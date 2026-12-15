@@ -1,44 +1,49 @@
-"""Daodan's secret rules: what the pinned Secretlint looks for, joined from Secretlint, gitleaks and Daodan's own.
+"""Daodan's secret rules: what the pinned Secretlint looks for, joined from Secretlint, Betterleaks and Daodan's own.
 
-The register `data/secret-rules.json` (schema `daodan/secret-rules/v1`, kept by hand) names them:
+The register `data/secret-rules.json` (schema `daodan/secret-rules/v2`, kept by hand) says which:
 - `secretlint`: the ids of Secretlint's built-in presets and rules, as its configuration names them;
-- `gitleaks`: the ids of rules of gitleaks's catalogue (`config/gitleaks.toml` at `VERSION`, MIT), each entered by the
-  measure of `benchmarks/secret-detection` («gitleaks's rules in Secretlint's engine»);
+- `betterleaks`: every rule of Betterleaks's catalogue (`config/betterleaks.toml` at `VERSION`, MIT) that `convert`
+  writes, but those under `except`, each with the measured harm that keeps it out (the owner's decision of
+  15 December 2026: every rule enters, since a project can be any project; a rule stays out only for a harm measured
+  in `benchmarks/secret-detection`, never because the corpus holds none of its secrets). A rule Betterleaks itself
+  never reports (`skipReport`: a part of another rule, such as a client id or a domain) is no secret and is not taken;
 - `patterns`: Daodan's own, as entries of the options of Secretlint's `@secretlint/secretlint-rule-pattern`.
-`build` reads the catalogue at `VERSION`, checked by `SHA256` and read as data (nothing of gitleaks is installed or
-run), writes each named rule with `convert`, and writes `daodan/data/secretlintrc.json` (`CONFIG`), the configuration
-`daodan.core.secret_mask` hands to Secretlint, with the catalogue it was written from under `gitleaks` (Secretlint
+`build` reads the catalogue at `VERSION`, checked by `SHA256` and read as data (nothing of Betterleaks is installed or
+run), writes each rule with `convert`, and writes `daodan/data/secretlintrc.json` (`CONFIG`), the configuration
+`daodan.core.secret_mask` hands to Secretlint, with the catalogue it was written from under `betterleaks` (Secretlint
 ignores a key it does not know): one engine runs all three, and one mask covers what they find.
 
-`convert`: Secretlint's pattern rule reads a JavaScript expression and masks its whole match; gitleaks reads RE2 and
+`convert`: Secretlint's pattern rule reads a JavaScript expression and masks its whole match; Betterleaks reads RE2 and
 keeps the secret in a group. A rule is written only in two forms:
-- a token rule made by gitleaks's `GenerateUniqueTokenRegex` (`cmd/generate/config/utils/generate.go`: `\\b(` token
-  `)(?:[\\x60'"\\s;]|\\\\[nr]|$)`), written `\\b(?:` token `)(?=[\\x60'"\\s;]|\\\\[nr]|$)` so the match is the token alone;
+- a token rule made by Betterleaks's `GenerateUniqueTokenRegex` (`cmd/generate/config/utils/generate.go`: `\\b(` token
+  `)(?:\\\\?['"\\x60]|[\\s;]|\\\\[nr]|$)`), written `\\b(?:` token `)(?=` the same alternatives `)` so the match is the
+  token alone;
 - an expression without a capturing group, whose match is the secret.
-A leading `(?i)` becomes the flag `i`, and the rule's `keywords` go with it: the pattern rule, like gitleaks, runs an
-entry only on a file that holds one of them (Secretlint 14.1.0 reads them per file, though its documentation says per
-match). Secretlint folds only ASCII letters, gitleaks lowercases the text by Unicode's rules: a keyword written with
-U+212A in a file is found by gitleaks alone. Any other rule is refused, with its reason.
-Python's parser (`re`) counts the capturing groups and refuses what is not one expression; `DIALECT` refuses the RE2
-constructs JavaScript reads otherwise or not at all. Secretlint compiles every expression with the flags `ug`
-(`DEFAULT_FLAGS` of `@textlint/regexp-string-matcher`), stricter than Python (an escaped `-` or `:`, a lone `]` or
-`{`): whether each rule `convert` writes compiles there is told by the pinned Secretlint itself, in the measure and
-in `test_the_real_secretlint_compiles_every_rule_convert_writes`. Read the same way except: JavaScript's `\\s` also
-takes the vertical tab and the Unicode spaces, so after a token Secretlint accepts a no-break space where gitleaks
-does not; its `.` does not take `\\r`, U+2028 or U+2029; and with `iu`, `\\w`, `\\b` and a class take U+017F and U+212A
-as `s` and `k`. Not written: a rule's `entropy` (the pattern rule has no such check), its `allowlists` and the
-catalogue's global `[allowlist]` (an allowlist only takes findings away, so without it a rule masks more, never
-less; the pattern rule's `allows` could hold the expressions on the secret, not the paths or `condition`), and a
-rule's `path`; the measure counts what that costs.
+A leading `(?i)` becomes the flag `i`, and the rule's `keywords` go with it: the pattern rule, like Betterleaks, runs an
+entry only where one of them is (Secretlint 14.1.0 reads them per file, Betterleaks per fragment of up to 125 kB, and
+Secretlint's documentation says per match). Secretlint folds only ASCII letters, Betterleaks also the Unicode letters
+that fold to one (`internal/ahocorasick`): a keyword written with U+212A in a file is found by Betterleaks alone. Any
+other rule is refused, with its reason. Python's parser (`re`) counts the capturing groups and refuses what is not one
+expression; `DIALECT` refuses the RE2 constructs JavaScript reads otherwise or not at all. Secretlint compiles every
+expression with the flags `ug` (`DEFAULT_FLAGS` of `@textlint/regexp-string-matcher`), stricter than Python (an
+escaped `-` or `:`, a lone `]` or `{`): whether each rule `convert` writes compiles there is told by the pinned
+Secretlint itself, in the measure and in `test_the_real_secretlint_compiles_every_rule_convert_writes`, and one it
+refuses is under `except`. Read the same way except: JavaScript's `\\s` also takes the vertical tab and the Unicode
+spaces, so after a token Secretlint accepts a no-break space where Betterleaks does not; its `.` does not take `\\r`,
+U+2028 or U+2029; and with `iu`, `\\w`, `\\b` and a class take U+017F and U+212A as `s` and `k`. Not written: a rule's
+`filter` (entropy, placeholders and paths, as Expr programs the pattern rule cannot run), the catalogue's `prefilter`
+and `filter`, a rule's `path`, `components` and `validate` (a request that carries the secret to its provider): a
+filter only takes findings away, so without it a rule masks more, never less; the measure counts what that costs.
 
-Evaluated: running gitleaks beside Secretlint (a second engine and a second mask for each text; rejected, one engine
-masks); translating every RE2 expression to JavaScript (a hand-written translator of a regex dialect; rejected, the
-two forms above need none); reading the expression with tree-sitter's `regex` grammar, in the pinned pack (its
-loader is `daodan.core`'s, which this package does not import, and what `u` refuses is still told by the engine that
-compiles); `regress`, an ECMAScript engine for Python (a new dependency for what the pinned Secretlint already
-tells); committing the catalogue (it holds Google's sample keys, which secret scanners report).
+Evaluated: running Betterleaks beside Secretlint (a second engine and a second mask for each text; rejected, one
+engine masks); translating every RE2 expression to JavaScript (a hand-written translator of a regex dialect; the two
+forms above need none); reading the expression with tree-sitter's `regex` grammar, in the pinned pack (its loader is
+`daodan.core`'s, which this package does not import, and what `u` refuses is still told by the engine that compiles);
+`regress`, an ECMAScript engine for Python (a new dependency for what the pinned Secretlint already tells); committing
+the catalogue (it holds Google's sample keys, which secret scanners report); gitleaks 8.30.1, the catalogue
+Betterleaks continues (its author declared it feature complete, with security fixes only).
 
-    daodan secrets build [--toml FILE]     # FILE: gitleaks.toml already fetched, checked by SHA256; else downloaded
+    daodan secrets build [--toml FILE]     # FILE: betterleaks.toml already fetched, checked by SHA256; else downloaded
     daodan secrets check
 """
 from __future__ import annotations
@@ -53,16 +58,17 @@ import warnings
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 PATH = DATA_DIR / "secret-rules.json"
-SCHEMA = "daodan/secret-rules/v1"
+SCHEMA = "daodan/secret-rules/v2"
 CONFIG = Path(__file__).resolve().parents[1] / "data" / "secretlintrc.json"
-VERSION = "8.30.1"
-URL = f"https://raw.githubusercontent.com/gitleaks/gitleaks/v{VERSION}/config/gitleaks.toml"
-SHA256 = "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf"
-MAX_BYTES = 1024 * 1024  # upper bound on the downloaded catalogue (98 KB at 8.30.1)
+VERSION = "1.10.1"
+URL = f"https://raw.githubusercontent.com/betterleaks/betterleaks/v{VERSION}/config/betterleaks.toml"
+SHA256 = "3489c5044d3a6e5abfd17a381e9de188b6f4fdee49f7f44bae89e2f8932464fa"
+MAX_BYTES = 1024 * 1024  # upper bound on the downloaded catalogue (571 KB at 1.10.1)
+SOURCE = "betterleaks"
 PATTERN_RULE = "@secretlint/secretlint-rule-pattern"
 CASE_INSENSITIVE = "(?i)"
-TOKEN_HEAD = "\\b("  # gitleaks's `secretPrefixUnique`
-CLOSE = "[\\x60'\"\\s;]|\\\\[nr]|$"  # the alternatives of gitleaks's `secretSuffix`, `)(?:` CLOSE `)`
+TOKEN_HEAD = "\\b("  # Betterleaks's `secretPrefixUnique`
+CLOSE = "\\\\?['\"\\x60]|[\\s;]|\\\\[nr]|$"  # the alternatives of Betterleaks's `secretSuffix`, `)(?:` CLOSE `)`
 TOKEN_TAIL = f")(?:{CLOSE})"
 # RE2 constructs (https://github.com/google/re2/wiki/Syntax) that JavaScript reads otherwise or not at all: POSIX
 # classes (`[:alpha:]`, anywhere in a class), Unicode classes, `\z`, `\A`, `\C`, `\Q…\E`, `\x{…}`, named groups, and flag
@@ -90,7 +96,7 @@ def _groups(expression: str) -> int | str:
 
 
 def convert(rule: dict) -> dict | str:
-    """The entry of Secretlint's pattern rule for one rule of gitleaks's catalogue, or why it has none."""
+    """The entry of Secretlint's pattern rule for one rule of Betterleaks's catalogue, or why it has none."""
     expression = rule.get("regex")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
@@ -113,51 +119,54 @@ def convert(rule: dict) -> dict | str:
         if groups:
             return "the secret is a group inside a wider match, and Secretlint's pattern rule masks the whole match"
         body = expression
-    entry = {"name": f"gitleaks:{rule['id']}", "patterns": [f"/{body}/{flags}"]}
+    entry = {"name": f"{SOURCE}:{rule['id']}", "patterns": [f"/{body}/{flags}"]}
     if rule.get("keywords"):  # without them Secretlint finds keywords in the expression, as for every pattern
         entry["keywords"] = list(rule["keywords"])
     return entry
 
 
 def catalogue(toml: Path | None = None) -> dict:
-    """gitleaks's catalogue at `VERSION`: `toml` when given, else downloaded; checked by `SHA256` either way."""
+    """Betterleaks's catalogue at `VERSION`: `toml` when given, else downloaded; checked by `SHA256` either way."""
     with tempfile.TemporaryDirectory() as folder:
         if toml is None:
             from daodan.formats import catalog  # its HTTPS-only, size-capped, sha256-checked download
-            toml = catalog._download(URL, Path(folder) / "gitleaks.toml", sha256=SHA256, max_bytes=MAX_BYTES)
+            toml = catalog._download(URL, Path(folder) / "betterleaks.toml", sha256=SHA256, max_bytes=MAX_BYTES)
         data = toml.read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA256:
-        raise ValueError(f"{toml}: not gitleaks {VERSION}'s config/gitleaks.toml (sha256 differs)")
+        raise ValueError(f"{toml}: not Betterleaks {VERSION}'s config/betterleaks.toml (sha256 differs)")
     return tomllib.loads(data.decode("utf-8"))
 
 
-def entries(register: dict, rules: dict) -> list[dict]:
-    """The entries of the register's gitleaks rules, in its order, from the catalogue's `rules` (by id)."""
+def entries(register: dict, rules: list[dict]) -> list[dict]:
+    """The entries of the catalogue's `rules`, in its order: each one `convert` writes, but those the register leaves
+    out and those Betterleaks never reports (`skipReport`)."""
+    left_out = register[SOURCE]["except"]
+    unknown = sorted(set(left_out) - {rule.get("id") for rule in rules})
+    if unknown:
+        raise ValueError(f"Betterleaks {VERSION} has no rule {unknown[0]}")
     written = []
-    for rule_id in register["gitleaks"]:
-        if rule_id not in rules:
-            raise ValueError(f"gitleaks {VERSION} has no rule {rule_id}")
-        entry = convert(rules[rule_id])
-        if isinstance(entry, str):
-            raise ValueError(f"gitleaks:{rule_id}: {entry}")
-        written.append(entry)
+    for rule in rules:
+        if rule.get("skipReport") or rule.get("id") in left_out:
+            continue
+        entry = convert(rule)
+        if isinstance(entry, dict):
+            written.append(entry)
     return written
 
 
-def configuration(register: dict, gitleaks: list[dict]) -> dict:
-    """Secretlint's configuration for `register`, with `gitleaks`, the entries of its gitleaks rules."""
-    patterns = [*gitleaks, *register["patterns"]]
+def configuration(register: dict, taken: list[dict]) -> dict:
+    """Secretlint's configuration for `register`, with `taken`, the entries of its Betterleaks rules."""
+    patterns = [*taken, *register["patterns"]]
     written = [{"id": rule_id} for rule_id in register["secretlint"]]
     if patterns:
         written.append({"id": PATTERN_RULE, "options": {"patterns": patterns}})
-    return {"gitleaks": {"version": VERSION, "url": URL, "sha256": SHA256}, "rules": written}
+    return {SOURCE: {"version": VERSION, "url": URL, "sha256": SHA256, "rules": len(taken)}, "rules": written}
 
 
 def build(toml: Path | None = None) -> Path:
-    """Write `CONFIG` from the register and gitleaks's catalogue."""
+    """Write `CONFIG` from the register and Betterleaks's catalogue."""
     register = load()
-    rules = {rule["id"]: rule for rule in catalogue(toml)["rules"]}
-    CONFIG.write_text(json.dumps(configuration(register, entries(register, rules)), indent=4) + "\n",
+    CONFIG.write_text(json.dumps(configuration(register, entries(register, catalogue(toml)["rules"])), indent=4) + "\n",
                       encoding="utf-8")
     return CONFIG
 
@@ -168,29 +177,32 @@ def _strings(value: object, ascii_only: bool = False) -> bool:
             and all(isinstance(item, str) and item and (item.isascii() or not ascii_only) for item in value))
 
 
-def _written_gitleaks(written: dict, count: int) -> list[dict] | None:
-    """The `patterns` and `keywords` of the first `count` entries of the pattern rule in `written`, as written; None
-    when `written` has no such entries, or one Secretlint refuses to load (no pattern, keywords that are not a list of
-    non-empty ASCII strings)."""
-    if not count:
-        return []
+def _written_rules(written: dict, left_out: dict) -> list[dict] | None:
+    """The Betterleaks entries of the pattern rule in `written` (its first ones, `betterleaks.rules` of them) with only
+    `name`, `patterns` and `keywords`, as written; None when `written` has no such entries, or one that is left out or
+    that Secretlint refuses to load (no pattern, keywords that are not a list of non-empty ASCII strings)."""
     try:
+        count = written[SOURCE]["rules"]
+        if not count:
+            return []
         [rule] = [rule for rule in written["rules"] if isinstance(rule, dict) and rule.get("id") == PATTERN_RULE]
         found = rule["options"]["patterns"][:count]
-        taken = [{key: entry[key] for key in ("patterns", "keywords") if key in entry} for entry in found]
+        taken = [{key: entry[key] for key in ("name", "patterns", "keywords") if key in entry} for entry in found]
     except (KeyError, TypeError, ValueError):
         return None
-    if len(taken) != count or not all(_strings(entry.get("patterns"))
-                                      and ("keywords" not in entry or _strings(entry["keywords"], ascii_only=True))
-                                      for entry in taken):
+    prefix = f"{SOURCE}:"
+    if len(taken) != count or not all(
+            isinstance(entry.get("name"), str) and entry["name"].startswith(prefix)
+            and entry["name"][len(prefix):] not in left_out and _strings(entry.get("patterns"))
+            and ("keywords" not in entry or _strings(entry["keywords"], ascii_only=True)) for entry in taken):
         return None
     return taken
 
 
 def check() -> list[str]:
     """Where `CONFIG` is not what `build` writes from the register, without the network: all of it (rules, their
-    order and keys, Daodan's own patterns, the catalogue it was written from) but the expressions and keywords of
-    gitleaks's rules, which only the catalogue gives (`test_the_real_secretlint_compiles_every_rule_convert_writes`
+    order and keys, Daodan's own patterns, the catalogue it was written from) but which Betterleaks rules it holds and
+    their expressions and keywords, which only the catalogue gives (`test_the_real_secretlint_compiles_every_rule_convert_writes`
     compares those). An empty list when it holds."""
     try:
         register = load()
@@ -198,17 +210,19 @@ def check() -> list[str]:
     except (OSError, ValueError) as error:
         return [f"{PATH.name} or {CONFIG.name}: {error}"]
     problems = []
-    for key, kind in (("secretlint", str), ("gitleaks", str), ("patterns", dict)):
+    for key, kind in (("secretlint", str), ("patterns", dict)):
         value = register.get(key)
         if not isinstance(value, list) or not all(isinstance(item, kind) and item for item in value):
             problems.append(f"{PATH.name}: `{key}` must be a list of {kind.__name__}")
+    left_out = register.get(SOURCE, {}).get("except") if isinstance(register.get(SOURCE), dict) else None
+    if not isinstance(left_out, dict) or not all(isinstance(reason, str) and reason for reason in left_out.values()):
+        problems.append(f"{PATH.name}: `{SOURCE}` must hold `except`, each rule id with the harm that keeps it out")
     if problems:
         return problems
     if not register["secretlint"]:
         problems.append(f"{PATH.name}: `secretlint` names no rule")
-    taken = _written_gitleaks(written, len(register["gitleaks"]))
-    gitleaks = [{"name": f"gitleaks:{rule_id}", **entry} for rule_id, entry in zip(register["gitleaks"], taken or ())]
-    if taken is None or configuration(register, gitleaks) != written:
-        problems.append(f"{CONFIG.name} is not what `daodan secrets build` writes from {PATH.name} and gitleaks "
+    taken = _written_rules(written, left_out) if isinstance(written, dict) else None
+    if taken is None or configuration(register, taken) != written:
+        problems.append(f"{CONFIG.name} is not what `daodan secrets build` writes from {PATH.name} and Betterleaks "
                         f"{VERSION}: run it")
     return problems

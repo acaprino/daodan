@@ -116,14 +116,14 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## gitleaks (rules in the secret masking configuration)
+## Betterleaks (rules in the secret masking configuration)
 
-`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/gitleaks.toml` of [gitleaks](https://github.com/gitleaks/gitleaks), at the version and sha256 of `patterns.VERSION` and `patterns.SHA256`. It holds, for each rule id `daodan/secrets/data/secret-rules.json` names, that rule's expression in the form Secretlint's pattern rule reads and its keywords; no code of gitleaks is copied or executed.
+`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/betterleaks.toml` of [Betterleaks](https://github.com/betterleaks/betterleaks), at the version and sha256 of `patterns.VERSION` and `patterns.SHA256`. It holds, for each rule it takes (all those `convert` writes but the ones `daodan/secrets/data/secret-rules.json` leaves out), that rule's id, its expression in the form Secretlint's pattern rule reads and its keywords; no code of Betterleaks is copied or executed.
 
 ```
 MIT License
 
-Copyright (c) 2019 Zachary Rice
+Copyright (c) 2026 Zachary Rice
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

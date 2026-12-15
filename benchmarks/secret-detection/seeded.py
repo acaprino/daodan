@@ -97,7 +97,7 @@ def main() -> int:
     scans = {
         "daodan": measure.secretlint(measure.tool("secretlint-14.1.0", work), measure.CONFIGS["daodan"], seeded, files),
         "canary": measure.secretlint(measure.tool("secretlint-14.1.0", work), measure.CONFIGS["canary"], seeded, files),
-        "gitleaks": measure.gitleaks(measure.tool("gitleaks", work), seeded, work),
+        "betterleaks": measure.betterleaks(measure.tool("betterleaks", work), seeded, work),
         "trufflehog": measure.trufflehog(measure.tool("trufflehog", work), seeded),
     }
     hits = {scanner: {item["file"].rsplit("/", 1)[0] for item in items} for scanner, items in scans.items()}

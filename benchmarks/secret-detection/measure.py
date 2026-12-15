@@ -1,4 +1,4 @@
-"""Secretlint, Secretlint's canary preset, gitleaks and TruffleHog on the tracked files of corpus projects.
+"""Secretlint, Secretlint's canary preset, Betterleaks and TruffleHog on the tracked files of corpus projects.
 
     python -I benchmarks/secret-detection/measure.py <work> [--out results.json] [case ...]
 
@@ -28,8 +28,8 @@ RELEASES = "https://github.com"
 TOOLS = {
     "secretlint-14.1.0": (f"{RELEASES}/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
                           "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3"),
-    "gitleaks": (f"{RELEASES}/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
-                 "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"),
+    "betterleaks": (f"{RELEASES}/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz",
+                    "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"),
     "trufflehog": (f"{RELEASES}/trufflesecurity/trufflehog/releases/download/v3.100.1/"
                    "trufflehog_3.100.1_linux_amd64.tar.gz",
                    "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69"),
@@ -116,13 +116,14 @@ def secretlint(binary: Path, config: Path, project: Path, files: list[str], opti
     return out
 
 
-def gitleaks(binary: Path, project: Path, work: Path, options: tuple[str, ...] = ()) -> list[dict]:
-    report = work / "gitleaks.json"
+def betterleaks(binary: Path, project: Path, work: Path, options: tuple[str, ...] = ()) -> list[dict]:
+    """`betterleaks dir` on `project`, without validation (off unless `--validation`) and with `options`."""
+    report = work / "betterleaks.json"
     run = subprocess.run([str(binary), "dir", str(project), "--no-banner", "--report-format", "json",
                           "--report-path", str(report), "--exit-code", "0", "--log-level", "error", *options],
                          capture_output=True, timeout=TIMEOUT)
     if run.returncode:
-        raise RuntimeError(f"gitleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+        raise RuntimeError(f"betterleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
     found = json.loads(report.read_text() or "[]")
     report.unlink()
     return [_finding(project, os.path.relpath(item["File"], project), item["StartLine"], item["RuleID"],
@@ -150,11 +151,11 @@ def measured(case: str, work: Path) -> dict:
     raw = {
         "daodan": secretlint(tool("secretlint-14.1.0", work), CONFIGS["daodan"], project, files),
         "canary": secretlint(tool("secretlint-14.1.0", work), CONFIGS["canary"], project, files),
-        "gitleaks": gitleaks(tool("gitleaks", work), project, work / case),
+        "betterleaks": betterleaks(tool("betterleaks", work), project, work / case),
         "trufflehog": trufflehog(tool("trufflehog", work), project),
     }
     tracked_set = set(files)
-    for scanner in ("gitleaks", "trufflehog"):  # the files Daodan reads are the tracked ones
+    for scanner in ("betterleaks", "trufflehog"):  # the files Daodan reads are the tracked ones
         raw[scanner] = [item for item in raw[scanner] if item["file"] in tracked_set]
     (work / case / "secrets.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files),

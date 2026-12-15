@@ -30,7 +30,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
 | Secretlint 14.1.0 | The private key rule does not read a PEM key encoded in base64, as a Kubernetes `Secret` holds it (`bank-of-anthos`, two places) | Declared gap ([known secret holes](architecture/services/secrets-and-masking.md#known-secret-holes)); measured in [`benchmarks/secret-detection`](../benchmarks/secret-detection/README.md) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release reads the base64 block: Daodan moves to it |
 | Secretlint 14.1.0 | The GitLab rule misses a token right after an escaped line break (`"…\nglpat-…"`, `atuin`): its lookbehind `(?<!\p{L})` reads the `n` as a letter | Declared gap (the same holes) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release finds the token there: Daodan moves to it |
-| gitleaks 8.30.1 | `gcp-api-key` misses a key followed by `<`, as in a property list (`kotlinconf`'s `GoogleService-Info.plist`): its token must be followed by a quote, a space, `;`, an escaped line break or the end | Declared gap (the same holes); Daodan runs the rule as gitleaks writes it ([Following gitleaks upstream](#following-gitleaks-upstream)) | An issue to open; the `google-api-key` rule proposed to Secretlint finds the key | 15 December 2026: v8.30.1 is the latest release, `master` has the same rule | A release of either tool finds the key: Daodan takes that rule |
+| Betterleaks 1.10.1 | `gcp-api-key` misses a key followed by `<`, as in a property list (`kotlinconf`'s `GoogleService-Info.plist`): its token must be followed by a quote, a space, `;`, an escaped line break or the end (`)` too on `main`). gitleaks 8.30.1's rule is the same | Declared gap (the same holes); Daodan runs the rule as Betterleaks writes it ([Following Betterleaks upstream](#following-betterleaks-upstream)) | An issue to open; the `google-api-key` rule proposed to Secretlint finds the key | 15 December 2026: v1.10.1 is the latest release; `main` (`v2.0.0-rc.23`) still misses it | A release of either tool finds the key: Daodan takes that rule |
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
@@ -126,8 +126,8 @@ their findings on 80 projects.
    and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
    `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
    canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`),
-   in the options of `@secretlint/secretlint-rule-pattern` that carries gitleaks's rules (whether it still reads an
-   entry's `keywords` per file, as gitleaks does, and not per match, as the documentation of v14.1.0 says), and in
+   in the options of `@secretlint/secretlint-rule-pattern` that carries Betterleaks's rules (whether it still reads an
+   entry's `keywords` per file, and not per match, as the documentation of v14.1.0 says), and in
    what the executable loads from its folder and its environment. Record the date, tag, commit and what was
    taken or skipped here.
 2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
@@ -137,30 +137,36 @@ their findings on 80 projects.
 3. **Verify** on Modal with `tests/test_codebase_map_secret_mask.py` and the test that the executable loads nothing of
    the project (`test_the_real_secretlint_loads_nothing_of_the_project` in `tests/test_codebase_map_host_programs.py`), then update the date above.
 
-## Following gitleaks upstream
+## Following Betterleaks upstream
 
-Daodan takes some rules of [gitleaks](https://github.com/gitleaks/gitleaks) as data: `daodan secrets build` reads its
-`config/gitleaks.toml` at a pinned version (`VERSION` and `SHA256` in
-[`patterns.py`](../daodan/secrets/patterns.py)) and writes the rules that
-[`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names into
-[`secretlintrc.json`](../daodan/data/secretlintrc.json), where Secretlint's pattern rule runs them. It runs no gitleaks
-executable and has no fork. A rule enters by id only after
-[the measure](../benchmarks/secret-detection/README.md#gitleakss-rules-in-secretlints-engine).
+Daodan takes the rules of [Betterleaks](https://github.com/betterleaks/betterleaks) as data: `daodan secrets build`
+reads its `config/betterleaks.toml` at a pinned version (`VERSION` and `SHA256` in
+[`patterns.py`](../daodan/secrets/patterns.py)) and writes every rule `convert` can write, but those
+[`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their harm, into
+[`secretlintrc.json`](../daodan/data/secretlintrc.json), where Secretlint's pattern rule runs them. It runs no
+Betterleaks executable and has no fork. A harm that keeps a rule out is measured by
+[the measure](../benchmarks/secret-detection/README.md#betterleakss-rules-in-secretlints-engine). Betterleaks
+continues gitleaks (the first source, v8.30.1, which receives security fixes only).
 
 **Last upstream review, 15 December 2026.** The latest release is
-[v8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) (commit `83d9cd68`). `master`, at `5f6ec56c`,
-has the same rules with the same expressions in `config/gitleaks.toml`.
+[v1.10.1](https://github.com/betterleaks/betterleaks/releases/tag/v1.10.1) (commit `39d5bdcf`). `main`, at
+`91147c08`, is the 2.0 line, tagged `v2.0.0-rc.23`: a release candidate with a stricter schema of the catalogue and a
+token suffix that also takes `)` (`[\s;)]` in `cmd/generate/config/utils/generate.go`), which `CLOSE` in
+`patterns.py` will have to follow. Not taken until 2.0 is released.
 
-1. **Compare gitleaks releases and `master`** on each [new release](https://github.com/gitleaks/gitleaks/releases)
-   and at least monthly. Fetch `config/gitleaks.toml` at the new tag and at `master`, and compare it with the pinned
-   one: new rules, and changed `regex`, `keywords`, `entropy` or `allowlists` of the rules `secret-rules.json` names.
-   Also read `cmd/generate/config/utils/generate.go`, whose token form `patterns.convert` relies on
-   (`secretPrefixUnique`, `secretSuffix`). Record the date, tag, commit and what was taken or skipped here.
-2. **Move to a release** by setting `VERSION` and `SHA256` (the sha256 of the raw `config/gitleaks.toml` at the tag)
-   and running `daodan secrets build`, on a short branch from `develop`. A rule whose expression changed, and every new
-   rule, is measured again with `benchmarks/secret-detection/measure_rules.py` before it enters or stays.
-3. **Verify** with `daodan secrets check` (all of `secretlintrc.json` but the expressions and keywords, which only the
-   catalogue gives) and `tests/test_secrets_module.py`, and on Modal with
+1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
+   and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
+   one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`. Also read
+   `cmd/generate/config/utils/generate.go`, whose token form `patterns.convert` relies on (`secretPrefixUnique`,
+   `secretSuffix`, which `TOKEN_HEAD` and `CLOSE` copy). Record the date, tag, commit and what was taken or skipped
+   here.
+2. **Move to a release** by setting `VERSION` and `SHA256` (the sha256 of the raw `config/betterleaks.toml` at the
+   tag) and running `daodan secrets build`, on a short branch from `develop`. Every new rule, and every rule whose
+   expression or keywords changed, enters with the build; the measure runs again with
+   `benchmarks/secret-detection/run.sh` on Modal, and a rule with a harm goes under `except`. A rule under `except`
+   that the release no longer has makes `build` fail: remove it from `except`.
+3. **Verify** with `daodan secrets check` (all of `secretlintrc.json` but which Betterleaks rules it holds and their
+   expressions and keywords, which only the catalogue gives) and `tests/test_secrets_module.py`, and on Modal with
    `test_the_real_secretlint_compiles_every_rule_convert_writes` (every rule `convert` writes loads in the pinned
    Secretlint, which compiles with the flag `u`, and `secretlintrc.json` is what `build` writes) and the Secretlint
    tests of [Following Secretlint upstream](#following-secretlint-upstream). Then update the date above.

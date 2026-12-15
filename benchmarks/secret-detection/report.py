@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LABELS = ("provider_token", "chosen_secret", "placeholder", "not_secret")
-SCANNERS = ("daodan", "canary", "gitleaks", "trufflehog")
+SCANNERS = ("daodan", "canary", "betterleaks", "trufflehog")
 
 
 def groups(raw: dict, scanners: tuple[str, ...] = SCANNERS) -> list[dict]:

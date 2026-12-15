@@ -162,8 +162,8 @@ project file without rescanning earlier analyses.
 `secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
 against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration
 (`daodan/data/secretlintrc.json`, written by `daodan secrets build` from the [secret rules](../../../daodan/secrets/README.md#secret-rules)
-of `daodan.secrets`: the recommended preset, by id the canary rules and gitleaks's rules
-[measured](../../../benchmarks/secret-detection/README.md), the latter through Secretlint's pattern rule), the text on standard input under a bare file name, the tool's own
+of `daodan.secrets`: the recommended preset, by id the canary rules, and every rule of Betterleaks's catalogue that
+Secretlint's pattern rule can run but those a [measured](../../../benchmarks/secret-detection/README.md) harm keeps out), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
 range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
 (`_neutralize_directives`), so project text cannot switch the scanner off.

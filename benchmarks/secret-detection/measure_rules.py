@@ -1,16 +1,17 @@
-"""gitleaks's rules in Secretlint's engine: each converted rule on the corpus and the seeded values, beside gitleaks.
+"""Betterleaks's rules in Secretlint's engine: each taken rule on the corpus and the seeded values, beside Betterleaks.
 
     python -I benchmarks/secret-detection/measure_rules.py <work> [--seeded FOLDER] [--out results.json] [case ...]
     python -I benchmarks/secret-detection/measure_rules.py <work> --report [--queue queue.jsonl] [--out summary.json]
 
-Measure: on each case of `measure.CASES`, fetched as `measure.py` does, Secretlint 14.1.0 with Daodan's configuration
-(`daodan`, timed) and with that configuration plus every rule `daodan.secrets.patterns.convert` writes from gitleaks's
-catalogue (`rules`, timed), and gitleaks 8.30.1 with the same expressions and keywords, without their entropy and
-allowlists, the global allowlist, a project's `.gitleaksignore` or `gitleaks:allow` and decoding (`gitleaks_bare`).
-Nothing of a project runs; it needs `measure.py`'s fetch and its `<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/rules.json`; the results hold no value. `--seeded` adds the
-folder `seeded.py` writes as the case `seeded`.
+Measure: on each case of `measure.CASES`, fetched as `measure.py` does, Secretlint 14.1.0 with Secretlint's own rules
+of the register (`own`, timed) and with those plus every rule `daodan.secrets.patterns.entries` takes from Betterleaks's
+catalogue with nothing left out (`rules`, timed), and Betterleaks 1.10.1 with the same expressions and keywords,
+without their filters, the catalogue's prefilter and filter, a project's `.betterleaksignore` or `betterleaks:allow`,
+decoding, archives and validation (`betterleaks_bare`). Nothing of a project runs; it needs `measure.py`'s fetch and
+its `<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/rules.json`; the results hold no value.
+`--seeded` adds the folder `seeded.py` writes as the case `seeded`.
 
-Report: the findings of each converted rule, grouped with the canary preset's findings of `measure.py`
+Report: the findings of each taken rule, grouped with the canary preset's findings of `measure.py`
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
 that shares a place or a value with it, else of `labels.json` under its own key; `--queue` writes the unlabelled ones,
 with their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10 and 12 of the
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 from daodan.secrets import patterns  # noqa: E402
 
 ENGINES = ("canary", "rules")
+NAMED = f"/PATTERN/{patterns.SOURCE}:"  # how measure.secretlint names a finding of a taken rule
 
 
 def _module(name: str):
@@ -45,70 +47,84 @@ def _module(name: str):
 measure, report = _module("measure"), _module("report")
 
 
-def candidates(catalogue: dict) -> tuple[dict, dict]:
-    """The converted rules by id, and the reason of each refused one."""
-    converted, refused = {}, {}
+def candidates(catalogue: dict) -> tuple[list[dict], dict, list[str]]:
+    """The rules `entries` takes with nothing left out, the reason of each refused one, and those Betterleaks never
+    reports."""
+    taken = patterns.entries({patterns.SOURCE: {"except": {}}}, catalogue["rules"])
+    names = {entry["name"] for entry in taken}
+    refused, unreported = {}, []
     for rule in catalogue["rules"]:
-        entry = patterns.convert(rule)
-        (converted if isinstance(entry, dict) else refused)[rule["id"]] = entry
-    return converted, refused
+        if rule.get("skipReport"):
+            unreported.append(rule["id"])
+        elif f"{patterns.SOURCE}:{rule['id']}" not in names:
+            refused[rule["id"]] = patterns.convert(rule)
+    return taken, refused, unreported
 
 
-def configurations(work: Path, catalogue: dict, converted: dict) -> tuple[Path, Path]:
-    """Secretlint's configuration with every converted rule, and gitleaks's with the same rules bare."""
-    rules = {rule["id"]: rule for rule in catalogue["rules"]}
-    register = dict(patterns.load(), gitleaks=sorted(converted), patterns=[])
+def configurations(work: Path, catalogue: dict, taken: list[dict]) -> tuple[Path, Path, Path]:
+    """Secretlint's configuration with its own rules, the same with every taken rule, and Betterleaks's with the same
+    rules bare."""
+    register = dict(patterns.load(), patterns=[])
+    own = work / "own.secretlintrc.json"
+    own.write_text(json.dumps({"rules": [{"id": rule_id} for rule_id in register["secretlint"]]}, indent=1),
+                   encoding="utf-8")
     secretlintrc = work / "rules.secretlintrc.json"
-    secretlintrc.write_text(json.dumps(patterns.configuration(register, patterns.entries(register, rules)), indent=1),
-                            encoding="utf-8")
+    secretlintrc.write_text(json.dumps(patterns.configuration(register, taken), indent=1), encoding="utf-8")
+    rules = {rule["id"]: rule for rule in catalogue["rules"]}
     lines = []
-    for rule_id in sorted(converted):
-        expression = rules[rule_id]["regex"]
-        assert "'''" not in expression
-        lines += ["[[rules]]", f"id = {json.dumps(rule_id)}", f"regex = '''{expression}'''",
-                  f"keywords = {json.dumps(rules[rule_id].get('keywords', []))}", ""]
-    toml = work / "rules.gitleaks.toml"
+    for entry in taken:
+        rule = rules[entry["name"].split(":", 1)[1]]
+        assert "'''" not in rule["regex"]
+        lines += ["[[rules]]", f"id = {json.dumps(rule['id'])}", f"regex = '''{rule['regex']}'''",
+                  f"keywords = {json.dumps(rule.get('keywords', []))}", ""]
+    toml = work / "rules.betterleaks.toml"
     toml.write_text("\n".join(lines), encoding="utf-8")
-    return secretlintrc, toml
+    return own, secretlintrc, toml
 
 
-def measured(case: str, project: Path, folder: Path, work: Path, secretlintrc: Path, toml: Path) -> dict:
+def measured(case: str, project: Path, folder: Path, work: Path, own: Path, secretlintrc: Path, toml: Path) -> dict:
     files = measure.tracked(project)
     tracked_files = set(files)
     binary = measure.tool("secretlint-14.1.0", work)
     raw, seconds = {}, collections.defaultdict(list)
-    for engine, config in (("daodan", patterns.CONFIG), ("rules", secretlintrc)) * 2:  # the faster of two, in turn
+    for engine, config in (("own", own), ("rules", secretlintrc)) * 2:  # the faster of two, in turn
         start = time.monotonic()
         raw[engine] = measure.secretlint(binary, config, project, files, ("--no-maskSecrets",))
         seconds[engine].append(time.monotonic() - start)
     seconds = {engine: round(min(times), 2) for engine, times in seconds.items()}
-    raw["rules"] = [item for item in raw["rules"] if "/PATTERN/gitleaks:" in item["rule"]]
-    raw["gitleaks_bare"] = [item for item in measure.gitleaks(
-        measure.tool("gitleaks", work), project, folder,
-        ("--config", str(toml), "--max-decode-depth", "0", "--ignore-gitleaks-allow",
-         "--gitleaks-ignore-path", str(work / "no-gitleaksignore")))
+    del raw["own"]
+    raw["rules"] = [item for item in raw["rules"] if NAMED in item["rule"]]
+    raw["betterleaks_bare"] = [item for item in measure.betterleaks(
+        measure.tool("betterleaks", work), project, folder,
+        ("--config", str(toml), "--max-decode-depth", "0", "--max-archive-depth", "0", "--ignore-gitleaks-allow",
+         "--gitleaks-ignore-path", str(work / "no-betterleaksignore")))
         if item["file"] in tracked_files]
     (folder / "rules.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files), "seconds": seconds, "findings": {engine: by_rule(raw[engine])
-                                                                  for engine in ("rules", "gitleaks_bare")}}
+                                                                  for engine in ("rules", "betterleaks_bare")}}
+
+
+def _rule(item: dict) -> str:
+    """The Betterleaks id of a finding of either engine."""
+    return item["rule"].rsplit(NAMED, 1)[-1]
 
 
 def by_rule(items: list[dict]) -> dict:
-    """`{gitleaks id: [[file, line, sha256, length], ...]}`: the findings without their values."""
+    """`{Betterleaks id: [[file, line, sha256, length], ...]}`: the findings without their values."""
     out: dict[str, list] = collections.defaultdict(list)
     for item in items:
-        out[item["rule"].rsplit("gitleaks:", 1)[-1]].append([item["file"], item["line"], item["sha256"],
-                                                             item["length"]])
+        out[_rule(item)].append([item["file"], item["line"], item["sha256"], item["length"]])
     return dict(sorted(out.items()))
 
 
 def measure_all(arguments) -> int:
     work = arguments.work.resolve()
-    (work / "no-gitleaksignore").mkdir(parents=True, exist_ok=True)
+    (work / "no-betterleaksignore").mkdir(parents=True, exist_ok=True)
     catalogue = patterns.catalogue()
-    converted, refused = candidates(catalogue)
-    secretlintrc, toml = configurations(work, catalogue, converted)
-    results: dict = {"gitleaks": patterns.VERSION, "converted": sorted(converted), "refused": refused, "cases": {}}
+    taken, refused, unreported = candidates(catalogue)
+    own, secretlintrc, toml = configurations(work, catalogue, taken)
+    results: dict = {"betterleaks": patterns.VERSION, "taken": [entry["name"].split(":", 1)[1] for entry in taken],
+                     "refused": refused, "unreported": unreported, "cases": {}}
     places = [(case, measure._cases_module().fetched(case, work), work / case)
               for case in arguments.cases or measure.CASES]
     if arguments.seeded:
@@ -116,7 +132,7 @@ def measure_all(arguments) -> int:
     for case, project, folder in places:
         folder.mkdir(parents=True, exist_ok=True)
         try:
-            results["cases"][case] = measured(case, project, folder, work, secretlintrc, toml)
+            results["cases"][case] = measured(case, project, folder, work, own, secretlintrc, toml)
         except Exception as error:  # one project that cannot be read is a row with its cause, not the end of the run
             results["cases"][case] = {"error": f"{type(error).__name__}: {error}"[:400]}
         row = results["cases"][case]
@@ -145,7 +161,8 @@ def report_all(arguments) -> int:
     results = json.loads((HERE / "results" / "rules.json").read_text(encoding="utf-8"))
     per_rule: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     differs: dict[str, list] = collections.defaultdict(list)
-    projects: dict[str, set] = collections.defaultdict(set)  # rule 9: the projects of its tokens the canary misses
+    harms: dict[str, list] = collections.defaultdict(list)  # rule 9: where it masks a `not_secret`
+    projects: dict[str, set] = collections.defaultdict(set)  # the projects of its tokens the canary misses
     raws, queue, seconds = {}, [], collections.Counter()
     for case, row in results["cases"].items():
         if "error" in row:
@@ -153,18 +170,18 @@ def report_all(arguments) -> int:
         if case != "seeded":  # rule 12 times the corpus
             seconds.update(row["seconds"])
         raws[case] = raw = json.loads((work / case / "rules.json").read_text(encoding="utf-8"))
-        bare = {(item["rule"], item["file"], item["line"], item["sha256"]) for item in raw["gitleaks_bare"]}
-        ours = {(item["rule"].rsplit("gitleaks:", 1)[1], item["file"], item["line"], item["sha256"])
-                for item in raw["rules"]}
+        bare = {(_rule(item), item["file"], item["line"], item["sha256"]) for item in raw["betterleaks_bare"]}
+        ours = {(_rule(item), item["file"], item["line"], item["sha256"]) for item in raw["rules"]}
         for rule, file, line, sha256 in sorted(bare ^ ours):
-            differs[rule].append([case, file, line, "gitleaks_bare" if (rule, file, line, sha256) in bare else "rules"])
+            differs[rule].append([case, file, line,
+                                  "betterleaks_bare" if (rule, file, line, sha256) in bare else "rules"])
     for case, raw in raws.items():
         if case == "seeded":
             continue
         first = json.loads((work / case / "secrets.json").read_text(encoding="utf-8"))
         known = _first_measure_labels(case, first, labels)
         for group in report.groups({"canary": first["canary"], "rules": raw["rules"]}, ENGINES):
-            rules = {item.split("gitleaks:", 1)[1] for item in group["rules"] if item.startswith("rules:")}
+            rules = {item.split(NAMED, 1)[1] for item in group["rules"] if item.startswith("rules:")}
             if not rules:
                 continue
             key = f"{case}:{group['file']}:{group['line']}:{group['sha256']}"
@@ -176,30 +193,32 @@ def report_all(arguments) -> int:
                 per_rule[rule][(label or "unlabelled") + ("" if missed else "+canary")] += 1
                 if missed and label == "provider_token":
                     projects[rule].add(case)
+                if label == "not_secret":
+                    harms[rule].append([case, group["file"], group["line"]])
             if label is None and any(rule not in differs for rule in rules):  # rule 8 decides the others
                 project = work / case / "project"
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
                 queue.append({"key": key, "rules": sorted(rules), "line": line, "value": group["value"][:120]})
-    ratio = round(seconds["rules"] / seconds["daodan"], 2) if seconds["daodan"] else None
+    ratio = round(seconds["rules"] / seconds["own"], 2) if seconds["own"] else None
     decisions = {}
-    for rule in results["converted"]:
+    for rule in results["taken"]:
         counts = per_rule.get(rule, collections.Counter())
         if rule in differs:
             decision = "out: the engines differ (8)"
-        elif any(label.startswith("not_secret") for label in counts):
-            decision = "out: not_secret (9)"
+        elif rule in harms:
+            decision = "out: masks a not_secret (9)"
         elif any(label.startswith("unlabelled") for label in counts):
             decision = "pending: unlabelled findings"
-        elif len(projects[rule]) >= 2:
-            decision = "the owner chooses: time (12)" if ratio is None or ratio > 1.5 else "enters (9)"
+        elif ratio is None or ratio > 1.5:
+            decision = "the owner chooses: time (12)"
         else:
-            decision = "candidate (10)"
+            decision = "taken (7, 10)"
         decisions[rule] = {"decision": decision, "findings": dict(sorted(counts.items())),
-                           "token_projects": sorted(projects[rule]),
+                           "token_projects": sorted(projects[rule]), "not_secret": harms.get(rule, [])[:10],
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
-    summary = {"gitleaks": results["gitleaks"], "refused": len(results["refused"]),
-               "converted": len(results["converted"]), "seconds": dict(seconds),
+    summary = {"betterleaks": results["betterleaks"], "refused": len(results["refused"]),
+               "unreported": len(results["unreported"]), "taken": len(results["taken"]), "seconds": dict(seconds),
                "time_ratio": ratio,
                "decisions": collections.Counter(d["decision"] for d in decisions.values()),
                "unlabelled": len(queue), "rules": decisions}

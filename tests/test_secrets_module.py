@@ -267,26 +267,30 @@ def test_filter_env_paths_and_find_env_shell():
 
 
 # ---------------------------------------------------------------------------
-# 4. The secret rules Secretlint runs: Secretlint's, gitleaks's converted, Daodan's own (`patterns`)
+# 4. The secret rules Secretlint runs: Secretlint's, Betterleaks's converted, Daodan's own (`patterns`)
 # ---------------------------------------------------------------------------
 
-TOKEN_TAIL = r"""(?:[\x60'"\s;]|\\[nr]|$)"""
+TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffix`
+AHEAD = r"""(?=\\?['"\x60]|[\s;]|\\[nr]|$)"""
 
 
 @pytest.mark.parametrize("regex, pattern, text, secret", [
-    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"""/\b(?:AIza[\w-]{35})(?=[\x60'"\s;]|\\[nr]|$)/""",
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"\b(?:AIza[\w-]{35})" + AHEAD,
      '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
-    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, r"""/\b(?:pul-[a-f0-9]{40})(?=[\x60'"\s;]|\\[nr]|$)/i""",
+    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, r"\b(?:pul-[a-f0-9]{40})" + AHEAD + "/i",
      "token: PUL-" + "a" * 40 + "\n", "PUL-" + "a" * 40),
-    (r"ghp_[0-9a-zA-Z]{36}", r"/ghp_[0-9a-zA-Z]{36}/", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
+    (r"\b(lin_api_[a-z0-9]{40})" + TOKEN_TAIL, r"\b(?:lin_api_[a-z0-9]{40})" + AHEAD,
+     '"key": \\"lin_api_' + "d" * 40 + '\\"', "lin_api_" + "d" * 40),
+    (r"ghp_[0-9a-zA-Z]{36}", r"ghp_[0-9a-zA-Z]{36}", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
 ])
-def test_a_gitleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_the_secret(regex, pattern, text, secret):
+def test_a_betterleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_the_secret(regex, pattern, text,
+                                                                                                secret):
     from daodan.secrets import patterns
 
+    body, _, flags = pattern.partition("/")
     entry = patterns.convert({"id": "sample", "regex": regex})
-    assert entry == {"name": "gitleaks:sample", "patterns": [pattern]}
+    assert entry == {"name": "betterleaks:sample", "patterns": [f"/{body}/{flags}"]}
     assert patterns.convert({"id": "sample", "regex": regex, "keywords": ["k_"]})["keywords"] == ["k_"]
-    body, flags = pattern[1:].rsplit("/", 1)
     match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)  # Python reads these forms as JavaScript does
     assert match and match.group(0) == secret
 
@@ -301,7 +305,7 @@ def test_a_gitleaks_rule_in_a_form_both_engines_read_is_written_so_the_match_is_
     ({"id": "n", "regex": r"\bZXlK(?P<alg>aGJHY2lPaU)"}, "`(?P`"),
     ({"id": "s", "regex": r"\b(a)|(b)" + TOKEN_TAIL}, "not one expression"),
 ])
-def test_a_gitleaks_rule_both_engines_would_read_otherwise_is_refused_with_its_reason(rule, reason):
+def test_a_betterleaks_rule_both_engines_would_read_otherwise_is_refused_with_its_reason(rule, reason):
     from daodan.secrets import patterns
 
     assert reason in patterns.convert(rule)
@@ -313,19 +317,22 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
 
     assert patterns.check() == []
     own = {"name": "daodan:sample", "patterns": ["/smp_[a-z]{20}/"]}
-    register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"], "gitleaks": ["github-pat"],
+    register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
+                "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
                 "patterns": [own]}
-    rules = {"github-pat": {"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"]},
-             "bad": {"id": "bad", "path": "x"}}
-    built = patterns.configuration(register, patterns.entries(register, rules))
-    assert built == {"gitleaks": {"version": patterns.VERSION, "url": patterns.URL, "sha256": patterns.SHA256},
+    rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"]},
+             {"id": "slack-legacy-token", "regex": "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+"},
+             {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},
+             {"id": "bad", "path": "x"}]
+    taken = patterns.entries(register, rules)
+    built = patterns.configuration(register, taken)
+    github = {"name": "betterleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"], "keywords": ["ghp_"]}
+    assert built == {"betterleaks": {"version": patterns.VERSION, "url": patterns.URL, "sha256": patterns.SHA256,
+                                     "rules": 1},
                      "rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"},
-                               {"id": patterns.PATTERN_RULE, "options": {"patterns": [
-                                   {"name": "gitleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"],
-                                    "keywords": ["ghp_"]}, own]}}]}
-    for missing in ("absent", "bad"):
-        with pytest.raises(ValueError, match=missing):
-            patterns.entries(dict(register, gitleaks=[missing]), rules)
+                               {"id": patterns.PATTERN_RULE, "options": {"patterns": [github, own]}}]}
+    with pytest.raises(ValueError, match="absent"):
+        patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), rules)
     listed = tmp_path / "secret-rules.json"
     listed.write_text("[]", encoding="utf-8")
     with pytest.raises(ValueError, match="schema"):
@@ -335,22 +342,27 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
     written.write_text(json.dumps(built), encoding="utf-8")
     assert patterns.check() == []
-    stale = "secretlintrc.json is not what `daodan secrets build` writes from secret-rules.json and gitleaks"
+    stale = "secretlintrc.json is not what `daodan secrets build` writes from secret-rules.json and Betterleaks"
     turned_off = json.loads(json.dumps(built))
     turned_off["rules"][1]["disabled"] = True  # a key Secretlint honours, which the register never writes
-    older = dict(built, gitleaks=dict(built["gitleaks"], version="8.0.0"))
-    for changed in ({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}, turned_off, older,
+    older = dict(built, betterleaks=dict(built["betterleaks"], version="1.0.0"))
+    fewer = dict(built, betterleaks=dict(built["betterleaks"], rules=0))
+    for changed in ({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}, turned_off, older, fewer,
                     {"rules": ["@secretlint/secretlint-rule-preset-recommend"]}, [built]):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
-    # a gitleaks entry renamed or widened, or one Secretlint refuses to load
-    for keys in ({"name": "gitleaks:renamed"}, {"allows": ["/ghp_/"]}, {"patterns": []}, {"keywords": "ghp_"},
-                 {"keywords": [""]}, {"keywords": ["ghp\u00e9"]}):
+    # a Betterleaks entry renamed, left out, widened, or one Secretlint refuses to load
+    for keys in ({"name": "gitleaks:github-pat"}, {"name": "betterleaks:slack-legacy-token"}, {"allows": ["/ghp_/"]},
+                 {"patterns": []}, {"keywords": "ghp_"}, {"keywords": [""]}, {"keywords": ["ghp\u00e9"]}):
         changed = json.loads(json.dumps(built))
         changed["rules"][1]["options"]["patterns"][0].update(keys)
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), keys
-    other = tmp_path / "gitleaks.toml"
+    for broken in ({"except": {"slack-legacy-token": ""}}, {"except": ["slack-legacy-token"]}, ["slack-legacy-token"]):
+        monkeypatch.setattr(patterns, "load", lambda path=None, b=broken: dict(register, schema=patterns.SCHEMA,
+                                                                               betterleaks=b))
+        assert "`betterleaks` must hold `except`" in patterns.check()[0], broken
+    other = tmp_path / "betterleaks.toml"
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):
         patterns.catalogue(other)

@@ -259,7 +259,7 @@ Registries are data files the steps consult.
 | `daodan/data/system-libraries.tsv` | System libraries for the container preparation | `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
-| `daodan/data/secretlintrc.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json` and gitleaks's pinned catalogue | Secretlint's configuration: its rules by id, and the entries of its pattern rule (gitleaks's rules and Daodan's own) | `secret_mask` |
+| `daodan/data/secretlintrc.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json` and Betterleaks's pinned catalogue | Secretlint's configuration: its rules by id, and the entries of its pattern rule (Betterleaks's rules and Daodan's own) | `secret_mask` |
 
 ## Common services
 

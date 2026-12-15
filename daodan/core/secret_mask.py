@@ -10,8 +10,8 @@ started the naive way, in the project or with the variable set (measured on Linu
 - `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
 So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
 `daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset,
-the canary rules and gitleaks's rules measured in `benchmarks/secret-detection`, the last through Secretlint's
-built-in pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
+the canary rules and Betterleaks's rules but those a harm measured in `benchmarks/secret-detection` keeps out, the
+last through Secretlint's built-in pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
