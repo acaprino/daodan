@@ -14,13 +14,15 @@ Pyright in the project's environment), from two kinds of node:
   then its file (the language reference, 5.2.1), and so does every import followed;
 - a function, method or class, for what calling it runs: the rows it holds (`caller`, or the definition around an
   import's line). The start calls `attr`; a call the graph resolves leads to the function called, whose file was
-  imported too, and a class called to its `__init__`.
+  imported too, and a class called (`attr` too) to its `__init__`. An import of a project name leads to the file of
+  the module that defines it.
 A node uses a toolkit when it imports, calls or reads an external symbol of the toolkit's module. So an import
-inside a function counts only when the start reaches that function. Not followed, so a start they alone lead to stays
-as it was: a call the graph leaves a hole or uncertain (`getattr`, a callback registered elsewhere, an untyped
-receiver), a class body, a decorator's effect. An import under `if TYPE_CHECKING:` or `if __name__ == "__main__":`
+inside a function counts only when the start reaches that function, and a function only imported, read or passed
+(`register(handler)`) is not called. Not followed, so a start they alone lead to stays as it was: a call the graph
+leaves a hole or uncertain (`getattr`, a callback registered elsewhere, an untyped receiver), a class body, a
+decorator's effect, an import of a module outside the start's unit (another unit's `src` layout). An import under `if TYPE_CHECKING:` or `if __name__ == "__main__":`
 counts as run, so the surface found there can be wrong. `reaches` holds the chain from the start (a file, or
-`file::function`), the toolkit, the import and its line: a surface found, never one a file states, so `ui.json`'s
+`file::function`), the toolkit, the import and its line (the node's own, where the file imports the toolkit twice): a surface found, never one a file states, so `ui.json`'s
 targets for its folder still hold over it (`dynamic.app.stated`). The walk is `graph_algorithms.breadth_first_search`;
 `flows.trace` walks the links' symbols, which hold no file's import and no external use.
 
@@ -65,12 +67,13 @@ def _declared(store, files: set[str]) -> dict[str, list[tuple]]:
     return found
 
 
-def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tuple]]] | None:
-    """What each holder of Python code runs, from `link_calls`' graph of this snapshot, and `_declared`; None without
-    that graph. A holder is a file (what importing it runs: the code outside every definition) or the id of a function,
+def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tuple]], dict[str, str]] | None:
+    """What each holder of Python code runs, from `link_calls`' graph of this snapshot, `_declared` and the `__init__`
+    of each class; None without that graph. A holder is a file (what importing it runs: the code outside every definition) or the id of a function,
     method or class (what calling it runs). Each holds `project`, the project modules it imports; `external`, the
-    modules of the external symbols it imports, calls or reads; `calls`, the ids of the project functions it calls,
-    with the `__init__` of a class it calls (the language reference, 3.3.1). An uncertain end is not followed."""
+    modules of the external symbols it imports, calls or reads; `calls`, the ids of the project functions it calls
+    (a `call` row; an import or a read is no call), with the `__init__` of a class it calls (the language reference,
+    3.3.1). An uncertain end is not followed."""
     from daodan.core import edge_store
     edges, binding, _why = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)
     if edges is None or "python" not in ((binding or {}).get("languages") or {}):
@@ -98,11 +101,14 @@ def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tu
         held = found.setdefault(at, {"project": set(), "external": set(), "calls": set()})
         if edge["verdict"] == "external":
             held["external"] |= {_module(edge.get("symbol"), imported=False)} - {None}
-        elif edge["verdict"] == "project-callable" and edge.get("target_id"):
+        elif edge["verdict"] == "project-callable" and edge.get("target_id") and edge.get("kind") == "call":
             held["calls"] |= {edge["target_id"], inits.get(edge["target_id"])} - {None}
         elif _module(edge.get("symbol")):
             held["project"].add(_module(edge.get("symbol")))
-    return found, declared
+        elif edge.get("kind") == "unknown" and edge["verdict"] in ("project-callable", "project-value"):
+            # an import of a name (`from a.b import f`) runs the module that defines it
+            held["project"] |= {_module(edge.get("symbol"), imported=False)} - {None}
+    return found, declared, inits
 
 
 def _files(store, unit: dict, name: str) -> list[str]:
@@ -121,30 +127,47 @@ def _toolkit(found, imported: set[str]) -> list[dict]:
                                         or str(one.get("import")).startswith(f"{name}.") for name in imported)]
 
 
-def _reaches(store, unit: dict, target, runs: dict, declared: dict, signs: dict) -> dict | None:
+def _reaches(store, unit: dict, target, runs: dict, declared: dict, inits: dict, signs: dict) -> dict | None:
     """The nearest use of a toolkit of `signs` that starting `target` (`module:attr`) runs, by breadth-first search
-    over `runs`: from the files importing the module runs and from the function `attr`, through the files a holder
-    imports and the functions it calls, whose file was imported too. Its chain from the start (a file, or
+    over `runs`: from the files importing the module runs and from the function `attr` (a class's `__init__` too),
+    through the files a holder imports and the functions it calls, whose file was imported too. Of the uses at the
+    nearest distance, the surface Daodan runs first (`app.ACTIVE`). Its chain from the start (a file, or
     `file::function`), toolkit, import and line; None if none. With no one function `attr` in the module's file
     (a callable object, a name bound by an import) only what importing the module runs is followed."""
+    from daodan.core.dynamic.app import ACTIVE
     match = metadata.EntryPoint.pattern.match(target) if isinstance(target, str) else None
     if match is None:  # Poetry's table form names no module
         return None
     names = {ident: (file, name) for file, rows in declared.items() for ident, name, *_rest in rows}
     starts = _files(store, unit, match["module"])
     entry = [ident for ident, name, *_rest in declared.get(starts[-1], ()) if name == match["attr"]] if starts else []
-    found = graph_algorithms.breadth_first_search(starts + (entry if len(entry) == 1 else []), lambda node: sorted(
+    entry = [*entry, *({inits[entry[0]]} - {None} if entry[0] in inits else ())] if len(entry) == 1 else []
+    found = graph_algorithms.breadth_first_search(starts + entry, lambda node: sorted(
         {path for name in (runs.get(node) or {}).get("project", ()) for path in _files(store, unit, name)}
         | {step for one in (runs.get(node) or {}).get("calls", ()) if one in names for step in (names[one][0], one)}))
-    for node in found:  # in the order of discovery: the nearest first
+    spans = {ident: (first, last) for rows in declared.values() for ident, _n, first, last, *_rest in rows}
+
+    def own(node: str, file: str, line: int) -> bool:
+        """Whether `node` holds line `line` of `file`: in its definition, or, for a file, outside every one."""
+        if node in spans:
+            return spans[node][0] <= line <= spans[node][1]
+        return not any(spans[row[0]][0] <= line <= spans[row[0]][1] for row in declared.get(file, ()))
+
+    hits = []
+    for order, (node, (depth, _parent)) in enumerate(found.items()):  # in the order of discovery: the nearest first
+        if hits and depth > hits[0][0]:
+            break
         file = names[node][0] if node in names else node
-        hit = _toolkit(signs.get(file, ()), (runs.get(node) or {}).get("external", set()))
-        if hit:
-            chain = [node]
-            while (parent := found[chain[-1]][1]) is not None:
-                chain.append(parent)
-            return {"chain": ["::".join(names[one]) if one in names else one for one in chain[::-1]], **hit[0]}
-    return None
+        for sign in _toolkit(signs.get(file, ()), (runs.get(node) or {}).get("external", set())):
+            hits.append((depth, (*ACTIVE, sign["surface"]).index(sign["surface"]),
+                         not own(node, file, sign.get("line") or 0), order, node, sign))
+    if not hits:
+        return None
+    *_rest, node, sign = min(hits, key=lambda hit: hit[:4])
+    chain = [node]
+    while (parent := found[chain[-1]][1]) is not None:
+        chain.append(parent)
+    return {"chain": ["::".join(names[one]) if one in names else one for one in chain[::-1]], **sign}
 
 
 def _on(held: list[str]) -> str:

@@ -513,7 +513,8 @@ def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_
 def test_the_indexes_and_the_url_dependencies_a_python_build_configuration_declares_are_registries(tmp_path):
     """pyproject.toml's direct references (dependencies, extras, groups), uv's and Poetry's indexes and their git
     and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out. The setup.cfg
-    whose requirements setuptools reads goes to step 6's environment."""
+    whose requirements setuptools reads goes to step 6's environment, with the fields it reads there alone, and one
+    setuptools' versions read differently is a gap."""
     pyproject = """[project]
 name = "svc"
 dependencies = ["mylib @ git+https://github.com/acme/mylib.git@v1", "click"]
@@ -537,15 +538,29 @@ pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
+    extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
+    dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
     _, _, record = build(tmp_path, "python_nested", extra={
-        "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": setup, "old/old.py": "Y = 2\n",
+        "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": extras, "old/old.py": "Y = 2\n",
         "tap/pyproject.toml": backend, "tap/setup.cfg": setup, "tap/tap.py": "Z = 3\n",
-        "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup})
+        "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup,
+        "dyn/pyproject.toml": dynamic.format("dyn"), "dyn/setup.cfg": extras,
+        "filed/pyproject.toml": dynamic.format("filed") + '[tool.setuptools.dynamic]\ndependencies = {file = ["r.txt"]}\n',
+        "filed/setup.cfg": setup, "hatch/pyproject.toml": '[build-system]\nbuild-backend = "hatchling.build"\n',
+        "hatch/setup.cfg": setup, "bare/pyproject.toml": '[project]\nname = "bare"\n', "bare/setup.cfg": setup})
     units = by_root(record, "python-project")
     # step 6's environment gets the setup.cfg setuptools reads: alone, or beside a pyproject.toml with no [project]
-    runs = {run["root"]: run["manifests"] for run in premap.python_runs(record)}
-    assert "old/setup.cfg" in runs["old"] and runs["tap"] == ["tap/pyproject.toml", "tap/setup.cfg"]
-    assert "new/setup.cfg" not in runs["new"]  # beside a [project] that declares its own, setuptools 69+ ignore it
+    runs = {run["root"]: run for run in premap.python_runs(record)}
+    assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
+    old = "old @ git+https://hg.example.org/old"
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    # [project.optional-dependencies] replaces setup.cfg's extras; `dynamic` lets it give the dependencies alone
+    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
+        assert f"{root}/setup.cfg" not in runs[root]["manifests"]
+    # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
+    assert [gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read"] == [
+        "bare/setup.cfg"]
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]

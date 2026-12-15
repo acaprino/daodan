@@ -104,14 +104,18 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
 
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
                            'tool = "tools.cli:run"\nquiet = "tools.cli:quiet"\nouter = "tools.cli:outer"\n'
-                           'build = "tools.cli:build"\nterm = "tools.term:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
+                           'build = "tools.cli:build"\nterm = "tools.term:run"\npanel = "tools.cli:Panel"\n'
+                           'mixed = "tools.mixed:run"\nlazy = "tools.lazy:run"\nnamed = "tools.named:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
          "porcu/_ui.py": "from tkinter import (\n    ttk,\n)\n", "porcu/main.py": "def run():\n    pass\n",
          "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"
                          "def quiet():\n    pass\ndef outer():\n    run()\n"
                          "class Panel:\n    def __init__(self):\n        import tkinter\n"
                          "def build():\n    Panel()\n",
-         "tools/term.py": "import textual\nimport tkinter\ndef run():\n    pass\n"}
+         "tools/term.py": "import textual\nimport tkinter\ndef run():\n    pass\n",
+         "tools/mixed.py": "import textual\ndef run():\n    import tkinter\n",
+         "tools/lazy.py": "from tools.cli import build\ndef run():\n    pass\n",
+         "tools/named.py": "from tools.term import run as go\ndef run():\n    pass\n"}
 
 
 # The imports of PORCU as `link_calls`' Python graph holds them (the shape scip-python 0.6.8 gives, `code_graph.build`):
@@ -122,8 +126,12 @@ LINKED = [("porcu/__init__.py", 1, "porcu", None, None), ("porcu/__init__.py", 1
           ("tools/cli.py", 3, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/run()."),
           ("tools/cli.py", 4, "porcu._ui", None, "scip-python python python _ `tools.cli`/run()."),
           ("tools/cli.py", 11, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/Panel#__init__()."),
-          ("tools/term.py", 1, "textual", "textual", None), ("tools/term.py", 2, "tkinter", "python-stdlib", None)]
+          ("tools/term.py", 1, "textual", "textual", None), ("tools/term.py", 2, "tkinter", "python-stdlib", None),
+          ("tools/mixed.py", 1, "textual", "textual", None),
+          ("tools/mixed.py", 3, "tkinter", "python-stdlib", "scip-python python python _ `tools.mixed`/run().")]
 CALLED = [("tools/cli.py", 8, "run"), ("tools/cli.py", 13, "Panel")]  # the calls it resolves: file, line, the callee
+# the imports of a project name it resolves (no call): file, line, the module and the name defined there
+NAMED = [("tools/lazy.py", 1, "tools.cli", "build"), ("tools/named.py", 1, "tools.term", "run")]
 
 
 def _linked(manifest, imports):
@@ -144,6 +152,12 @@ def _linked(manifest, imports):
             edges.append({**edges[0], "reference_id": reference, "file": file, "kind": "call", "caller": caller,
                           "l0": line, "verdict": "project-callable", "target_id": target, "payload": {"chain": []},
                           "symbol": f"scip-python python python _ `tools.cli`/{callee}()."})
+        for file, line, module, name in NAMED:
+            defined = f"{module.replace('.', '/')}.py"
+            [(target,)] = store.connection.execute("SELECT id FROM sem_declarations WHERE file=? AND name=?", (defined, name))
+            edges.append({**edges[0], "file": file, "l0": line, "verdict": "project-callable", "target_id": target,
+                          "symbol": f"scip-python python python _ `{module}`/{name}().",
+                          "payload": {"from": file, "chain": [], "detail": ""}})
         binding = edge_store.store_binding(store, manifest, store.metadata.get("parser_fingerprint"),
                                            {"python": {"engine": "scip"}}, {})
     edge_store.write_edge_store(edge_store.default_edge_store(manifest), edges, binding)
@@ -162,8 +176,9 @@ def _porcu(tmp_path, linked=True):
     def signs(value, *places):
         return [{"sign": "source", "source": "stack-analyser", "path": path, "value": value, "line": line}
                 for path, line in places]
-    found = [{"id": "textual", "signs": signs("textual", ("tools/term.py", 1))},
-             {"id": "tkinter", "signs": signs("tkinter", ("porcu/_ui.py", 1), ("tools/cli.py", 3), ("tools/term.py", 2))}]
+    found = [{"id": "textual", "signs": signs("textual", ("tools/term.py", 1), ("tools/mixed.py", 1))},
+             {"id": "tkinter", "signs": signs("tkinter", ("porcu/_ui.py", 1), ("tools/cli.py", 3), ("tools/cli.py", 11),
+                                               ("tools/term.py", 2), ("tools/mixed.py", 3))}]
     stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": found,
                                           "inventory_digest": record["binding"]["inventory_digest"]})
     return manifest, record
@@ -172,9 +187,9 @@ def _porcu(tmp_path, linked=True):
 def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_its_chain(tmp_path):
     """Through what `link_calls`' Python graph says the start runs: the imports outside a definition, from the package
     the import runs first, and what its function holds, calls (a class's `__init__` too) and imports. A start whose
-    function reaches no toolkit, though another function of its file imports one, or one Poetry names by a table,
-    stays as the pre-map wrote it, and so does every start without that graph. The surface is the toolkit's: of two
-    at the same distance, the one Daodan runs."""
+    function reaches no toolkit, though another function of its file imports one, or a function its file only
+    imports, or one Poetry names by a table, stays as the pre-map wrote it, and so does every start without that graph.
+    The surface is the toolkit's: of two at the same distance, the one Daodan runs; the line, the node's own import."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     starts = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"]}
@@ -184,14 +199,19 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
     tk = {"tech": "tkinter", "import": "tkinter", "line": 3}
     assert starts["tool"]["reaches"] == {"chain": ["tools/cli.py::run"], **tk}
     assert starts["outer"]["reaches"] == {"chain": ["tools/cli.py::outer", "tools/cli.py::run"], **tk}
-    assert starts["build"]["reaches"]["chain"] == ["tools/cli.py::build", "tools/cli.py::Panel.__init__"]
-    assert "surface" not in starts["quiet"] and "surface" not in starts["other"]
+    assert starts["build"]["reaches"] == {"chain": ["tools/cli.py::build", "tools/cli.py::Panel.__init__"],
+                                          **tk, "line": 11}
+    assert starts["panel"]["reaches"] == {"chain": ["tools/cli.py::Panel.__init__"], **tk, "line": 11}
+    assert all("surface" not in starts[name] for name in ("quiet", "other", "lazy"))
+    assert starts["named"]["reaches"]["chain"] == ["tools/named.py", "tools/term.py"]
     assert (starts["term"]["surface"], starts["term"]["reaches"]["line"]) == ("desktop", 2)
+    assert (starts["mixed"]["surface"], starts["mixed"]["reaches"]["line"]) == ("desktop", 3)
     from daodan.core import stack_recognition as stack
     held = stack.recorded(manifest)
     stack._publish(manifest, {**held, "found": [one for one in held["found"] if one["id"] == "textual"]})
-    [term] = [start for start in launchers.surfaces(manifest, record)["starts"] if start.get("surface")]
-    assert (term["runner"], term["surface"], term["reaches"]["tech"]) == ("term", "tui", "textual")
+    alone = {start["runner"]: start for start in launchers.surfaces(manifest, record)["starts"] if start.get("surface")}
+    assert {name: (start["surface"], start["reaches"]["tech"]) for name, start in alone.items()} == {
+        name: ("tui", "textual") for name in ("term", "mixed", "named")}
     assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
     unlinked, alone = _porcu(tmp_path / "alone", linked=False)
     assert launchers.surfaces(unlinked, alone) == alone
@@ -228,6 +248,9 @@ def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_f
                                                     "port": 8080}]}}
     [proposed] = [one for one in commands.merged(found, box)["starts"] if one.get("by") == "assistant"]
     assert "reaches" not in proposed and app.stated(proposed, app.ui_targets_by_root(desktop)) == "web"
+    box["output"]["commands"][0].pop("surface")  # a port alone: the surface stays one found, which the detector holds over
+    [proposed] = [one for one in commands.merged(found, box)["starts"] if one.get("by") == "assistant"]
+    assert proposed["reaches"] == porcu["reaches"] and app.stated(proposed, app.ui_targets_by_root(web)) is None
     stated = {key: value for key, value in porcu.items() if key != "reaches"}  # a file or a person states it
     for ui in (no_ui, web):
         [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=ui)["apps"]

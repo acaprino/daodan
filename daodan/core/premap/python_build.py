@@ -25,8 +25,9 @@ installed from the network: the upgrade when computed entry points are measured 
 --report` and `build`'s metadata hold no entry points. Where setuptools 61 to 68 and 69 onward differ, the programs are
 a gap, not a version rule: the pre-map reads files before any install, so it has no resolved setuptools version
 (`build-system.requires` is a range), and the difference is no parameter of the tool. A setup.cfg or setup.py whose
-requirements setuptools reads beside the folder's `pyproject.toml` (`_setup_requirements`) is in the unit's
-`setup_requirements`, so that the environment of step 6 installs them (`premap.python_runs`). Which of these starts opens a window is `script_discovery.launchers`'s.
+requirements setuptools reads beside the folder's `pyproject.toml` (`_setup_requirements`, by field) is in the unit's
+`setup_requirements`, with those requirements alone in its `wheel_requirements`, so that the environment of step 6
+installs them (`premap.python_runs`); where setuptools' versions differ, a `manifest_partial` gap, as for programs. Which of these starts opens a window is `script_discovery.launchers`'s.
 """
 from __future__ import annotations
 
@@ -37,7 +38,7 @@ from pathlib import PurePosixPath
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v15", "reader"
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -104,22 +105,30 @@ def _pyproject(data: dict) -> tuple[list[str], dict]:
     return found, package_dir
 
 
-def _setup_requirements(data: dict | None) -> bool:
-    """Whether setuptools reads the requirements of setup.cfg and setup() beside this `pyproject.toml`: with no build
-    backend or setuptools' own, and no `[project]`, or one whose `dynamic` names `dependencies` with no
-    `tool.setuptools.dynamic.dependencies` file to read them from (`_handle_missing_dynamic`, as `_setup_programs`).
-    Beside a `[project]` that declares them, 69 and later ignore them, so they are not read."""
+# the fields of `[project]` that setup.cfg's and setup()'s requirement keys fill (setuptools' `_PREVIOUSLY_DEFINED`)
+REQUIREMENT_FIELDS = {"install_requires": "dependencies", "extras_require": "optional-dependencies"}
+
+
+def _setup_requirements(data: dict | None) -> tuple[set[str], set[str]]:
+    """The keys of setup.cfg and setup() (`REQUIREMENT_FIELDS`) whose requirements setuptools reads beside this
+    `pyproject.toml`, and those its versions read differently. With no build backend or setuptools' own: every key with
+    no `[project]`; beside one, a key whose field `project.dynamic` names with no `tool.setuptools.dynamic` file to read
+    it from. A field `[project]` declares replaces the key in every version from 61 (`_apply_project_table`); one it
+    neither declares nor names in `dynamic`, 69 onward empty (`_handle_missing_dynamic`) where 61 to 68 only warn
+    (`_WouldIgnoreField`), as for `_setup_programs`."""
     data = data or {}
     table = python_manifests.table
     backend = table(data.get("build-system")).get("build-backend")
     if backend is not None and backend not in SETUPTOOLS:
-        return False
+        return set(), set()
     project = table(data.get("project"))
     if not project:
-        return True
+        return set(REQUIREMENT_FIELDS), set()
     dynamic = project.get("dynamic") if isinstance(project.get("dynamic"), list) else []
-    stated = table(table(table(data.get("tool")).get("setuptools")).get("dynamic")).get("dependencies")
-    return "dependencies" in dynamic and not stated
+    files = table(table(table(data.get("tool")).get("setuptools")).get("dynamic"))
+    read = {key for key, field in REQUIREMENT_FIELDS.items()
+            if field not in project and field in dynamic and not files.get(field)}
+    return read, {key for key, field in REQUIREMENT_FIELDS.items() if field not in project and field not in dynamic}
 
 
 def _setup_programs(data: dict | None, programs: dict) -> tuple[dict, str | None]:
@@ -189,7 +198,7 @@ def _origins(data: dict) -> set:
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
     projects, setup_points = {}, {}  # root -> its pyproject.toml; root -> (file, where, programs) of setup.cfg or setup()
-    setup_files = {}  # root -> the setup.cfg and setup.py that declare requirements
+    setup_files = {}  # root -> (file, its requirement groups) of each setup.cfg and setup.py that declares some
     configs, gaps, starts, packages = {}, [], [], []
     locked = python_manifests.uv_manifests(inventory)
 
@@ -260,7 +269,7 @@ def run(context):
                 found = [mapping[""]] if "" in mapping else []
                 origins = {requirement(line) for _where, items in groups for line in items} - {None}
                 if any(items for _where, items in groups):
-                    setup_files.setdefault(root, []).append(rel)
+                    setup_files.setdefault(root, []).append((rel, groups))
             else:
                 values = python_manifests.document(inventory, rel, text)
                 groups = list(python_manifests.setup_groups(values))
@@ -277,7 +286,7 @@ def run(context):
                     declarations(rel, build_units._python_requirements(groups, inventory, rel))
                 origins = {requirement(s) for _, items in groups for s in _strings(items)} - {None}
                 if any(_strings(items) for _, items in groups):
-                    setup_files.setdefault(root, []).append(rel)
+                    setup_files.setdefault(root, []).append((rel, groups))
                 mapping = values.get("package_dir", {})
                 if not isinstance(mapping, dict) or not all(isinstance(k, str) and isinstance(v, str)
                                                             for k, v in mapping.items()):
@@ -296,8 +305,21 @@ def run(context):
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
         registries.setdefault(root, set()).update(origins)
     for root, files in setup_files.items():
-        if _setup_requirements(projects.get(root)):
-            configs[root]["setup_requirements"] = sorted(files)
+        read, differ = _setup_requirements(projects.get(root))
+        for rel, groups in sorted(files):
+            keyed = [(where.split(".")[1], items) for where, items in groups if _strings(items)]
+            lines = sorted({item for key, items in keyed if key in read and isinstance(items, list)
+                            for item in items if isinstance(item, str)})
+            if any(key in read for key, _items in keyed):
+                configs[root].setdefault("setup_requirements", []).append(rel)
+                configs[root].setdefault("wheel_requirements", {})[rel] = lines
+            if split := sorted({key for key, _items in keyed if key in differ}):
+                fields = ", ".join(REQUIREMENT_FIELDS[key] for key in split)
+                gaps.append({"kind": "manifest_partial", "path": rel, "cause": "requirements not read",
+                             "detail": f"The {', '.join(split)} {rel} declares are not installed for the analysis: "
+                                       f"beside [project], setuptools 69 and later ignore them unless project.dynamic "
+                                       f"lists {fields}, while 61 to 68 install them.",
+                             "remedy": f"List {fields} in project.dynamic, or declare them in [project]."})
     for root, (rel, where, programs) in sorted(setup_points.items()):
         kept, why = _setup_programs(projects.get(root), programs)
         if why:
