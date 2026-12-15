@@ -16,6 +16,7 @@ On that run the folder also measures the parameters of the containers the module
 | System libraries | Does the scan of the shared objects after the restores install the system libraries a desktop start lacks? |
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
 | Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
+| Environment files | Can the app connect to its database when the URL comes from Kiri's copy of `.env`? |
 
 ## Component
 
@@ -33,6 +34,99 @@ On that run the folder also measures the parameters of the containers the module
 - Model discovery: the delegated task `commands` (`daodan/core/delegated_tasks/commands.py`, `SYSTEM`, `VERSION`).
 
 ## Method
+
+### Does replacing the environment file change what the app can connect to?
+
+Run `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short"`.
+This is the [Kiri prerequisite](../../docs/plans/indirizzi-e-connessioni.md) for addresses and connections.
+Measure the actual settings object and a database connection. A successful query does not establish web readiness.
+
+Use the two pins in `examples/` with different readers of the same key. Microblog loads `.env` with
+`python-dotenv` in `config.Config`. Full Stack FastAPI reads `../.env` from `backend` with Pydantic Settings
+in `app.core.config.settings`. Keep their source unchanged. In a disposable checkout supply a tracked root
+`.env` with a generated test password and a `DATABASE_URL` using it. This models an in-scope file even where
+the upstream normally ignores it. Use no personal values. Give the other required settings independently.
+
+In Kiri on Modal run each project three times with the same inputs and a fresh PostgreSQL service in its pod.
+The service gets `POSTGRES_PASSWORD` through `container.filled`. Use the normal proxy policy and record one-time
+answers separately for each analysis. Only the settings loader's input changes.
+
+| Arm | File in Kiri | Process at entry |
+|---|---|---|
+| File | Normal Daodan copy | No exported URL |
+| Process | Normal Daodan copy | Same URL selected through `dotenv_env` |
+| Reference | Unmodified test file using the test-only `real_env=True` | No exported URL |
+
+**Decision rule, fixed before running.** Count one divergence per project only if the file arm reads a
+placeholder and the project's settings reject that URL or pass the placeholder to the database driver, while
+both controls load a valid URL and run `SELECT 1` against the service. Require rejection of an incorrect
+test password in the controls. Record only outcomes, causes and network decisions. A failed checkout, restore,
+service or control is inconclusive. Require two independent projects with this divergence before changing the
+shared handling of authorised file values. Keep a single occurrence as a documented gap.
+
+**15 December 2026.** The protocol was committed in `a6a71f3b6`. The
+[first run](https://modal.com/apps/alfio-caprino/main/ap-tFR7f6TSEE603EmuXcK4kR) of
+[`tests/test_kiri_dotenv.py`](../../tests/test_kiri_dotenv.py) at `2ecbf5021` parsed the URL with SQLAlchemy's
+`make_url`. The [repeat](https://modal.com/apps/alfio-caprino/main/ap-rDjHLEhsgr9CJqjjOBFf0N) at `486c01d4b`
+passed the setting directly to `create_engine`. Both runs gave the same results with Kiri 0.3.2, PostgreSQL 16
+and Modal client 1.7.0. Client 1.5.5 had rejected the VM option before any tests ran.
+
+| Project at its pin | File | Process | Reference |
+|---|---|---|---|
+| Microblog `a975ef648` | `Config` returned the placeholder unchanged. SQLAlchemy rejected the URL (11) | Pass (0) | Pass (0) |
+| Full Stack FastAPI `aabb90126` | Pydantic rejected the placeholder in `DATABASE_URL` as its only validation error (10) | Pass (0) | Pass (0) |
+
+Each pass means PostgreSQL returned 1 and refused the same connection with a different password. Both file
+failures occurred before a database connection. All 12 analyses recorded empty lists of one-time network
+answers. No hosts were added to the allowlists.
+
+**Follow-up rule.** Add a fourth arm, `selected`, with exactly `DATABASE_URL` authorised in the root file.
+Require both projects to pass the same two database checks. At entry neither the URL nor the service password
+may be exported. The file must contain only the URL. Keep the three original arms and the same project pins.
+
+**Decision.** Both projects meet the threshold for changing how Daodan copies authorised file values.
+Both loaders gave an exported URL precedence over the placeholder. The failure occurs when the file is the
+only source of the URL. This comparison used generated credentials and did not start either web server.
+
+**Selected assignments, 15 December 2026.** [Kiri on Modal](https://modal.com/apps/alfio-caprino/main/ap-jSxHbcl9DdTvxicbWi6alt)
+at `1e9d7c69c` passed the fourth arm for both projects (0). The file contained only `DATABASE_URL`. Neither
+that key nor `POSTGRES_PASSWORD` was exported. PostgreSQL returned 1 and refused the wrong password.
+The three controls repeated the table above. No model was used.
+
+The same run started two synthetic Node HTTP servers in separate copies. Each module had to complete its build
+and test without either file's private values or a process override. The API read its own URL from its file.
+The web module read a different URL from its file and kept the explicit process override after loading it.
+Both returned HTTP responses. The eight database analyses and the module analysis all recorded empty
+one-time network decision lists.
+
+The [repeat at `6a9b31bd0`](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W50eFCpt18sJldgr) added a
+conflicting `URL` in both modules' `.env.example`. The two servers passed the same checks, the database
+outcomes matched the first run and all nine network decision lists were empty.
+
+**Output protection, 15 December 2026.** In the selected arm both probes also print the generated URL.
+Require `database=[.env:DATABASE_URL]` in the published log, no withheld output and no generated password
+in any saved file across all four arms. The reference must survive while the database checks still pass.
+
+[Kiri on Modal](https://modal.com/apps/alfio-caprino/main/ap-tTUZT14FEdl7Zejpeq22dP) at `648c9314b` passed all three tests
+without a model. Microblog returned 11 and Full Stack FastAPI 10 with the placeholder alone. Both returned
+0 in the other three arms. Both logs kept the reference. The two Node servers passed their HTTP checks.
+All nine network decision lists were empty.
+
+The [related suite](https://modal.com/apps/alfio-caprino/main/ap-gMIbLutZK3apEpnRnU4StB) covered an ordinary password,
+a short PIN, a scanner timeout and an interrupted phase. A synthetic App failure kept the same labels
+in a graph node, a copied `.daodan` file and an MCP response. The model tests used scripted responses.
+These checks cover literal values in new run outputs. They do not measure transformed secrets or older exports.
+
+**Boundary cases.** The [repeat at `30ea01422`](https://modal.com/apps/alfio-caprino/main/ap-OcSzqUeOs9m91Hg8E8HeDS)
+added `DEBUG=0` and `PORT=3811` to both Node modules' selected keys. Both still passed verification and
+served HTTP. A fourth test started a Node program that printed a generated failure message long enough to
+cut the password in the middle under the earlier limit. Its saved error contained `[user:PASSWORD]`
+and no trailing fragment. All four tests passed without a model. The database outcomes were unchanged
+and all ten network decision lists were empty.
+
+The [22 targeted tests](https://modal.com/apps/alfio-caprino/main/ap-pIYqMjUdcRIXfztSqEWiSv) also covered
+UTF-16 and UTF-32 JSON. With a simulated proxy, a refused private host stayed out of pending approvals,
+a held private host received a denial and a different host remained available for approval.
 
 ### Worker counts in Kiri
 

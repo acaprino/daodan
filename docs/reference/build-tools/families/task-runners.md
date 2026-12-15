@@ -30,8 +30,9 @@ Each runner is modelled by its own listing command, run in Daodan's container
 | mise | `mise tasks ls --json --hidden` | `premap/task_commands.py` |
 
 - The commands are data (`{tool, argv, cwd, env, phase}`) that `container.run_commands` runs in one container over a
-  copy of the project, in the folder of the file. They reach the network only through the run's proxy and see no value
-  of the tracked `.env` files, only each value's name.
+  copy of the project, in the folder of the file. They reach the network only through the run's proxy.
+  The [pre-map copy](../../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  uses placeholders, including for examples. Empty values, boolean words and numbers of up to five digits stay intact.
 - Each listed task becomes a **command node** in the `command_files` facet of `premap.json`
   ([data model](../../../concepts/data-model.md)): `id` (`<invocation file>:<name>`), `by` (`tool`), `file` and `line`
   of its declaration, `root` (the folder it runs in), `call` (the argv, such as `["just", "build"]`), `runs` (its

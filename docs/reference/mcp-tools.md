@@ -51,6 +51,10 @@ a result, not an error):
 **Masking.** Every result, every error message and the resource pass through Secretlint
 ([Secrets and masking](../architecture/services/secrets-and-masking.md)).
 
+Source reads apply an earlier check. A private environment file, or an example that fails verification,
+returns numbered lines without their text and a note. Allowing a program to read a key in Kiri does not
+give the MCP client access to the value. The table describes the final check on the response.
+
 | Case | What the client receives |
 |---|---|
 | No secret found | The result unchanged |

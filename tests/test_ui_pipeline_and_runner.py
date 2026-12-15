@@ -88,6 +88,7 @@ def test_ui_context_build_packet_names_every_file_and_never_executes_project_cod
         "setup.py": f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n",
         ".env": "API_SECRET=ultra-sensitive-token-999\n",
         "service.env": "DB_PASSWORD=top-secret-service-999\n",
+        "docker-compose.env": "DB_PASSWORD=private-compose-999\n",
         "src/App.tsx": "export function App() { return <button>Buy</button>; }\n",
     })
     _git_commit(project)
@@ -105,9 +106,10 @@ def test_ui_context_build_packet_names_every_file_and_never_executes_project_cod
     assert not marker.exists(), "project code must never execute on host"
     assert "ultra-sensitive-token-999" not in serialized
     assert "top-secret-service-999" not in serialized
+    assert "private-compose-999" not in serialized
     # an environment file is a file of the project as any other (the owner's rule of 10 December 2026): the packet
     # names it; its text is no snippet, and Secretlint masks the prompt where it leaves for the model
-    assert {".env", "service.env"} <= set(packet.paths)
+    assert {".env", "service.env", "docker-compose.env"} <= set(packet.paths)
     snippet_paths = {s.path for s in packet.files}
     assert {"package.json", "README.md", "Dockerfile"} <= snippet_paths
     pkg_snippet = next(s.content for s in packet.files if s.path == "package.json")

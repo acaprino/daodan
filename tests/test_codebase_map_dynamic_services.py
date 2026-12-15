@@ -889,16 +889,18 @@ def placed(file: str, name: str) -> str:
 PLACED = json.loads(json.dumps(CONFIG).replace('"changethis"', f'"{placed(".env", "POSTGRES_PASSWORD")}"'))
 
 
-def test_env_placeholders_and_log_masking_agree_on_booleans_and_ascii_ports():
+def test_private_output_masks_even_values_kept_in_structural_placeholders():
     public = ("True", "FALSE", "yEs", "No", "ON", "Off", "0", "00001", "65535")
     private = ("123456", "１２３４", "true ", "on!", "-123", "1.25")
     for value in (*public, *private, ""):
         values = {".env": {"VAR": value}}
         kept = value if value in public or not value else placed(".env", "VAR")
         assert container.compose_env.placeholder(".env", values[".env"]) == f"VAR={kept}\n"
-        short, unmasked = container._short(values)
-        assert unmasked == ([".env:VAR"] if value in public else [])
-        assert (value in short or value in container._labels(values)) == (value in private)
+        hide = container.masker(values)
+        if value:
+            assert hide(value) == "[.env:VAR]"
+        else:
+            assert hide is None
 
 
 def test_a_value_compose_takes_from_a_tracked_env_file_is_a_fact_with_its_name_and_its_file():
@@ -1261,11 +1263,8 @@ def test_every_environment_file_is_one_name_rule_for_the_host_the_copy_and_the_c
     assert container.RESOLVE.count(repr(list(secrets.ENV_PATTERNS)).replace("'", '"')) == 1
 
 
-def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_short_one_as_a_whole_word():
-    """What a run keeps names the variable in place of its value wherever it stands, inside a longer word too
-    (`-DVERSION=1.28.0x`); a value shorter than four characters only as a whole word, as it would mask the text's
-    own words inside longer ones; a boolean word or a number of five digits at most stays, as the text's own words
-    and ports would be masked with it. `partial` says once which values a run may keep."""
+def test_private_output_masks_even_short_embedded_numeric_and_boolean_values():
+    """Exact literal matches, longest first, with no exception for the shape of the value."""
     values = {".env": {
         "SECRET_KEY": "changethis", "FIRST_SUPERUSER_PASSWORD": "changethis", "SMTP_TLS": "False", "SMTP_PORT": "1025",
         "DB": "app", "MAIL": "admin@example.com", "DATABASE_URL": "postgresql://postgres:changethis@db:5432/app",
@@ -1273,17 +1272,20 @@ def test_each_value_of_a_tracked_env_file_is_masked_wherever_it_stands_and_a_sho
     hide = container.masker(values)
     assert hide("url postgresql://postgres:changethis@db:5432/app, key changethis, admin@example.com; False 1025 app "
                 "notchangethis -DVERSION=1.28.0x application /app/") == (
-        "url [.env:DATABASE_URL], key [.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY], [.env:MAIL]; False 1025 "
-        "[.env:DB] not[.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY] -DVERSION=[.env:VERSION]x application "
+        "url [.env:DATABASE_URL], key [.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY], [.env:MAIL]; [.env:SMTP_TLS] [.env:SMTP_PORT] "
+        "[.env:DB] not[.env:FIRST_SUPERUSER_PASSWORD,.env:SECRET_KEY] -DVERSION=[.env:VERSION]x [.env:DB]lication "
         "/[.env:DB]/")
-    assert container.masker({".env": {"TLS": "False", "PORT": "5432"}}) is None and container.masker({}) is None
-    [gap] = container.partial(values)
-    assert (gap["kind"], gap["variables"]) == ("mask_partial", [".env:DB", ".env:SMTP_PORT", ".env:SMTP_TLS"])
-    assert gap["detail"] == (
-        "Daodan masks the value of .env:DB, shorter than four characters, only where it stands as a whole word, and "
-        "does not mask those of .env:SMTP_PORT, .env:SMTP_TLS, a boolean word or a number of five digits at most: "
-        "what the run keeps may hold them")
-    assert container.partial({".env": {"KEY": "changethis", "EMPTY": ""}}) == []
+    assert container.masker({".env": {"EMPTY": ""}}) is None
+
+
+@pytest.mark.parametrize("encoding", ["utf-16-le", "utf-32"])
+def test_private_output_decodes_json_before_masking(tmp_path, encoding, secretlint_token):
+    path = tmp_path / "notice.json"
+    values = {"user": {"PASSWORD": "ordinary-pass"}}
+    path.write_bytes(json.dumps({"value": "ordinary-pass"}).encode(encoding))
+    kept, gaps = container.scrubbed([str(path)], container.masker(values), values, tmp_path)
+    assert kept and not gaps
+    assert json.loads(path.read_bytes()) == {"value": "[user:PASSWORD]"}
 
 
 def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_path):
@@ -1312,8 +1314,8 @@ def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_p
     assert (out / "build/notes.txt").read_text(encoding="utf-8") == "v[.env:VERSION]\n"  # inside a longer word
     assert (out / "build/build.log").read_text(encoding="utf-8") == "-- VERSION [.env:VERSION]\n"
     [database] = json.loads((out / "build/compile_commands.json").read_text(encoding="utf-8"))
-    assert database["command"] == 'c++ -DVERSION=\\"[.env:VERSION]\\" -DDEBUG=true -c main.cpp'
-    assert (out / "build/clean.json").read_bytes() == files["build/clean.json"]  # nothing masked: as written
+    assert database["command"] == 'c++ -DVERSION=\\"[.env:VERSION]\\" -DDEBUG=[.env:DEBUG] -c main.cpp'
+    assert json.loads((out / "build/clean.json").read_bytes()) == {"ok": "[.env:DEBUG]"}
     assert json.loads((out / "build/count.json").read_text(encoding="utf-8")) == {"build": "[.env:BUILD]"}  # D-311
     assert [(gap["kind"], gap["path"], gap["variables"]) for gap in gaps] == [
         ("output_withheld", "build/index.scip", [".env:VERSION"])]
@@ -1323,7 +1325,7 @@ def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_p
         "build/build.log", "build/clean.json", "build/compile_commands.json", "build/count.json", "build/notes.txt"]
     assert not any(b"cl\xc3\xa9-1.28.0" in p.read_bytes() or b"20261116" in p.read_bytes()
                    for p in out.rglob("*") if p.is_file())
-    assert container.scrubbed(paths[:1], None, {}, out) == (paths[:1], [])  # no value: nothing read
+    assert container.scrubbed(paths[:1], None, {}, out) == (paths[:1], [])
 
 
 def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_never_withheld(tmp_path):
@@ -1914,6 +1916,13 @@ class PodTest(unittest.TestCase):
                 [service] = result["services"]
                 self.assertEqual((service["name"], service["outcome"]), ("postgres", "failed"))
 
+    def test_private_output_service_failure_masks_the_password_before_shortening_the_error(self):
+        self.states(PINNED, "exited ", logs="password=ordinary-secret-phrase " + "x" * 390)
+        result = self.run_operation([SPEC], secret_env={"PASSWORD": "ordinary-secret-phrase"})
+        for rows in (result["services"], self.said.services, self.rows()):
+            self.assertNotIn("phrase", rows[0]["cause"])
+            self.assertIn("it exited", rows[0]["cause"])
+
     def order(self, states: dict, codes: dict | None = None, **after) -> dict:
         """Four services `api`, `db`, `migrate`, `web` of images `example/<name>:1`, `after` each one's."""
         pinned = {name: f"example/{name}@sha256:" + letter * 64
@@ -2106,7 +2115,89 @@ class PodTest(unittest.TestCase):
         assert "changethis" not in json.dumps(result) and "changethis" not in json.dumps(said)
         assert result["state"] == "done" and "[.env:" in result["services"][0]["cause"]
 
-    def test_the_variables_a_caller_names_reach_both_phases_with_their_values_and_never_what_the_run_keeps(self):
+    def test_selected_file_is_private_to_the_start_and_the_process_keeps_its_own_override(self):
+        body = ("# private note\r\nBASE='from file' # private note\r\n"
+                'URL="${BASE}/path #1"\r\nEMPTY=\r\nPIN=1234\r\nSERVER=database-only\r\n')
+        project = git_project(self.scratch / "selected", {"api/.env": body}, ["api/.env"])
+        spec = {**SPEC, "proxied": True, "env": {"PASSWORD": "${SERVER}"}, "dotenv": {"SERVER": "api/.env"}}
+        check = 'test -z "${URL+x}${BASE+x}${TOKEN+x}" && ! grep -Eq "from file|database-only|1234" api/.env'
+        script = ('test "$URL" = process-only && test "$TOKEN" = start-only && test -z "${BASE+x}${EMPTY+x}${PIN+x}" '
+                  '&& test "$(wc -l < api/.env)" -eq 3 && ! grep -q "private note" api/.env '
+                  '&& grep -Fq "BASE=\x27from file\x27" api/.env && grep -Fq \x27URL="${BASE}/path #1"\x27 api/.env '
+                  '&& grep -q "^EMPTY=" api/.env')
+        with container.beside([spec], {}):
+            result = container.run_in_container(
+                project, ["sh", "-c", script], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+                prepare=["sh", "-c", check], before_start=["sh", "-c", check],
+                file_env={"api/.env": ["BASE", "URL", "EMPTY"]}, secret_env={"URL": "process-only", "TOKEN": "start-only"})
+        assert result["state"] == "done" and result["exit_code"] == 0, result
+        prepared, verified, started = [args for args in self.phases() if "fake/runtime:1" in args]
+        service, = self.created("daodan-svc-")
+        assert "PASSWORD=database-only" in service and "PASSWORD=database-only" not in started
+        for args in (prepared, verified, service):
+            assert "URL=process-only" not in args and "TOKEN=start-only" not in args
+        assert (project / "api/.env").read_bytes() == body.encode()
+        assert all(["rm", "-f", args[args.index("--name") + 1]] in self.calls() for args in self.phases())
+        assert not list((self.state / "volumes").iterdir())
+
+    def test_selected_file_fails_closed_for_an_unselected_dependency_or_a_missing_key(self):
+        project = git_project(self.scratch / "dependency", {".env": "BASE=quiet-secret\nURL=${BASE}/path\n"}, [".env"])
+        for options in ({"file_env": {".env": ["URL"]}}, {"file_env": {".env": ["MISSING"]}},
+                        {"file_env": {"absent.env": ["URL"]}}, {"dotenv_env": [("MISSING", ".env")]},
+                        {"dotenv_env": [("*", ".env")]}):
+            result = container.run_in_container(project, ["exit", "0"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, **options)
+            assert result["state"] == "gap" and ".env" in result["cause"], result
+            assert "quiet-secret" not in json.dumps(result)
+        assert not self.phases()
+        with pytest.raises(container.Gap, match="MISSING"):
+            container.filled({**SPEC, "dotenv": {"MISSING": ".env"}}, {})
+
+    def test_selected_file_stays_out_of_the_sibling_and_the_driver_when_the_start_is_an_image(self):
+        project = self.dotenv_project()
+        services = [{**SPEC, "files": [[".env", "/app/.env"]], "proxied": True, "name": name}
+                    for name in ("app", "sibling")]
+        with container.beside(services, {}):
+            result = container.run_in_container(
+                project, ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+                file_env={".env": ["SECRET_KEY"]}, app_service="app", secret_env={"MODE": "app-only"})
+        assert result["state"] == "done", result
+        app, sibling = self.created("daodan-svc-")
+        for args in (app, sibling):
+            path = self.state / "containers" / args[args.index("--name") + 1] / "fs/app/.env"
+            if args == app:
+                assert path.read_text() == "SECRET_KEY=changethis\n" and "MODE=app-only" in args
+            else:
+                assert "changethis" not in path.read_text() and "MODE=app-only" not in args
+        assert "MODE=app-only" not in self.phases()[-1]
+
+    def test_selected_file_is_cleaned_up_even_when_the_execution_is_cancelled(self):
+        project = self.dotenv_project()
+        copies = []
+        original = container.phase
+
+        def cancel(engine, phase, **kwargs):
+            if phase == "execute":
+                copies.append(kwargs["copy"])
+                assert copies[-1].is_file()
+                raise KeyboardInterrupt
+            return original(engine, phase, **kwargs)
+
+        with self.assertRaises(KeyboardInterrupt), mock.patch.object(container, "phase", cancel), \
+                container.beside([], {}, file_env={".env": ["SECRET_KEY"]}):
+            container.run_in_container(project, ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine)
+        assert not copies[0].exists() and container.BESIDE_ENV.get() == ((), {}, {})
+        assert container.HELD.get() is None
+        assert not list((self.scratch / "volumes").glob("*.json"))
+
+    def test_selected_file_is_not_delivered_after_a_failed_build(self):
+        result = container.run_in_container(
+            self.dotenv_project(), ["exit", "0"], image="fake/runtime:1", out_dir=self.out, engine=self.engine,
+            prepare=["exit", "0"], before_start=["exit", "17"], file_env={".env": ["SECRET_KEY"]})
+        assert result["exit_code"] == 17 and len(self.phases()) == 2
+        assert not list((self.state / "volumes").iterdir())
+
+    def test_build_args_explicitly_selected_for_both_phases_never_reach_what_the_run_keeps(self):
         """`dotenv_env`: a Dockerfile stage's ARG from the tracked .env is in the environment of every RUN after it,
         as BuildKit gives it: the preparation's (its `${NAME}` words) and the execution's (the stage's RUN the
         analyzer runs), which writes it into a file the test reads back with the variable in place of its value."""
@@ -2114,7 +2205,7 @@ class PodTest(unittest.TestCase):
         result = container.run_in_container(self.dotenv_project(), ["sh", "-c", script], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, prepare=["exit", "0"],
                                             outputs=["/daodan/out"],
-                                            dotenv_env=[("SECRET_KEY", ".env"), ("MISSING", ".env")])
+                                            dotenv_env=[("SECRET_KEY", ".env")], prepare_dotenv=[("SECRET_KEY", ".env")])
         [prepared, executed] = [call for call in self.created("daodan-") if "fake/runtime:1" in call]
         assert "SECRET_KEY=changethis" in prepared and "SECRET_KEY=changethis" in executed
         assert not any(word.startswith("MISSING=") for call in (prepared, executed) for word in call)
@@ -2169,9 +2260,7 @@ class PodTest(unittest.TestCase):
         assert not any(b"changethis" in path.read_bytes() or b"sharedsecret" in path.read_bytes()
                        for path in self.out.rglob("*") if path.is_file())
 
-    def test_a_run_says_once_which_values_it_masks_only_as_whole_words_or_not_at_all(self):
-        """A short value is masked where it stands whole (`DB=app` in the log, `application` as it was); the result
-        says so once, as `partial` words it."""
+    def test_private_output_hides_short_values_even_when_they_match_part_of_a_word(self):
         project = git_project(self.scratch / "short", {".env": "DB=app\nDEBUG=true\nSECRET_KEY=changethis\n",
                                                        "main.js": "\n"}, [".env", "main.js"])  # no path holds `app`
         result = container.run_in_container(project, ["sh", "-c", "cat .env && echo application"],
@@ -2179,9 +2268,9 @@ class PodTest(unittest.TestCase):
                                             real_env=True)
         assert result["state"] == "done", result
         log = (self.out / "execute.log").read_text(encoding="utf-8")
-        assert "DB=[.env:DB]" in log and "application" in log and "SECRET_KEY=[.env:SECRET_KEY]" in log
-        assert [(gap["kind"], gap["variables"]) for gap in result["gaps"] if gap["kind"] == "mask_partial"] == [
-            ("mask_partial", [".env:DB", ".env:DEBUG"])]
+        assert "DB=[.env:DB]" in log and "[.env:DB]lication" in log and "SECRET_KEY=[.env:SECRET_KEY]" in log
+        assert "DEBUG=[.env:DEBUG]" in log
+        assert not any(g["kind"] == "mask_partial" for g in result.get("gaps", ()))
 
     def acme_project(self) -> Path:
         """A private project's words (D-311): its `.env.dev` and `.env.prod` hold values its files' names hold;
@@ -2281,7 +2370,8 @@ class PodTest(unittest.TestCase):
                                                 out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         assert result["state"] == "done" and result["exit_code"] == 0, result
         seen_env = (self.out / "out" / "seen-env.txt").read_text(encoding="utf-8")
-        assert seen_env == (f"DEBUG=true\nPORT=5432\nPOSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
+        assert seen_env == (f"DEBUG={placed('.env', 'DEBUG')}\nPORT={placed('.env', 'PORT')}\n"
+                            f"POSTGRES_PASSWORD={placed('.env', 'POSTGRES_PASSWORD')}\n"
                             f"SECRET_KEY={placed('.env', 'SECRET_KEY')}\n")
         assert (self.out / "out" / "seen-prod.txt").read_text(encoding="utf-8") == (
             f"PROD_TOKEN={placed('.env-prod', 'PROD_TOKEN')}\n"

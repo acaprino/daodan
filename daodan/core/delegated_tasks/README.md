@@ -56,8 +56,11 @@ DAODAN_TASK='{"engine": "claude_code"}'
 
 ## Guarantees of a call
 
-- **Masking**: the text of each call passes through Secretlint (`daodan.core.secret_mask`) before it is sent. Where
-  masking cannot run nothing is sent.
+- **Environment files.** Command discovery can include the contents of a checked example. Private files
+  contribute names only. [A command's permission in Kiri](../../../docs/reference/configuration.md#project-settings-in-kiri)
+  gives the model no access to the values.
+- **Masking.** Secretlint (`daodan.core.secret_mask`) checks each prompt. If it cannot check the text,
+  Daodan withholds the call.
 - **Empty folder**: each call runs in a temporary folder of its own, never in the project's.
 - **Schema**: the answer is the first JSON object in the engine's text, validated with JSON Schema; the schemas are
   strict (every field required, `null` where it says nothing).

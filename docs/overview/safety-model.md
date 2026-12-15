@@ -146,29 +146,32 @@ An analysis itself runs the project's build tools, restores and indexers, always
 
 ## Secrets
 
-No project file is left out of the analysis or of the container copy for its name. Secrets are masked where a text
-leaves Daodan
-([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
+An app may need a real database URL to run. The model does not need the password inside that URL.
+Daodan treats the two uses separately.
 
-- **Secretlint at the boundary.** A pinned Secretlint, with its recommended preset, scans and masks the prompts and
-  tool answers the pipeline and the App send to a model, every result and error of the MCP server, the context packets
-  Daodan saves, and the output of the source reader's command line. It fails closed: when the scan cannot run, the
-  text is withheld.
-- **Environment files in the container.** Before any project container starts, a reader container with the network off
-  reads the tracked `.env` files, and the copy carries placeholders in place of their values
-  ([ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). Example
-  files such as `.env.example` stay as written. The known values are masked, as exact strings, in the logs and outputs
-  a run keeps, and an output that still holds one is discarded.
+- **Before use.** Secretlint checks each recognised environment file in scope, including examples such as
+  `.env.example`. A flagged or unchecked example supplies no defaults. If a private file cannot be checked,
+  Kiri stops the copy. A successful scan grants no access to its values.
+- **Inside Kiri.** Private files normally contain placeholders. A locally approved command can receive
+  [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
+  Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
+  arguments use their own declared references. The project's files on disk stay unchanged.
+- **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
+  such as `[.env:DATABASE_URL]`. Secretlint checks the remaining text before Daodan publishes the log or
+  result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
+  setting, Daodan refuses the request without displaying the destination.
+- **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
+  the assignments even when Secretlint finds nothing. Only checked examples can supply source text.
+- **When sending text.** Secretlint masks recognised secrets in pipeline and App prompts, MCP results and
+  errors, saved context packets and source reader output. If it cannot check a guarded text, Daodan withholds it.
 
-What this does not cover:
+### Remaining risks
 
-- Secretlint masks only the formats its preset recognises. A password the project chose, such as
-  `POSTGRES_PASSWORD=changethis`, passes unmasked.
-- File contents are indexed in full on disk. The scan runs when a text leaves, not when it is read.
-- The values a Dockerfile stage or a CI service takes from a tracked `.env` file reach those containers as real
-  environment variables.
-- Some channels are not masked: the local embedding model, the standalone `daodan ui detect` command, the explorer
-  page's HTTP routes, a few command-line outputs, the on-disk journals and an exported `.daodan` file.
+- Use test credentials. Secretlint can miss an unknown password. Encoding a known value or printing it
+  in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
+- Other project files can still be indexed on disk without a full secret scan.
+- The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
+  on-disk journals and exported `.daodan` files lack a complete Secretlint check.
 - A coding assistant's own file tools are outside Daodan.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).

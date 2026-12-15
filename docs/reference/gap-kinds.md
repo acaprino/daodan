@@ -336,8 +336,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marke
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |
-| `mask_partial` | secrets | `daodan/core/container.py` | values of environment files could not be masked whole | |
-| `output_withheld` | secrets | `daodan/core/container.py` | an output holds a value Daodan keeps nowhere: the output is not kept | |
+| `output_withheld` | secrets | `daodan/core/container.py` | Daodan withheld a result it could not verify or safely redact | |
 
 See [Container and egress](../architecture/services/container-and-egress.md),
 [Secrets and masking](../architecture/services/secrets-and-masking.md) and

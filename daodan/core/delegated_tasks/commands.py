@@ -47,7 +47,8 @@ from dataclasses import dataclass
 from itertools import islice
 from pathlib import Path
 
-from daodan.core import delegated_tasks
+from daodan import secrets
+from daodan.core import delegated_tasks, secret_mask
 from daodan.core.preparation import system_packages
 
 NAME, VERSION = "commands", 8
@@ -338,6 +339,9 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_
 
         def text(rel: str) -> str | None:
             try:
+                if secrets.is_env_file(rel):
+                    expected = None if rel in outside else inventory.hash(rel) or ""
+                    return secret_mask.example_text(inventory.root, rel, expected)
                 if rel in outside:
                     confinement.reject_link_chain(inventory.root / rel)
                     return source_files.read_text(inventory.root / rel)
@@ -564,6 +568,8 @@ def project(root: Path) -> Project:
         path = (root / rel).resolve()
         if rel not in files or not path.is_relative_to(root):
             return None
+        if secrets.is_env_file(rel) or secrets.is_env_file(path.name):
+            return secret_mask.example_text(root, rel)
         try:
             return path.read_text(encoding="utf-8", errors="replace")
         except OSError:

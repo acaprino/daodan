@@ -263,8 +263,9 @@ Registries are data files the steps consult.
 
 - [Container isolation and egress firewall](../architecture/services/container-and-egress.md): the container engine,
   the preparation, the proxy and the approval of hosts.
-- [Secrets and masking](../architecture/services/secrets-and-masking.md): Secretlint on every text that goes to a
-  model or leaves through MCP.
+- [Secrets and masking](../architecture/services/secrets-and-masking.md) covers environment file checks,
+  private input delivery in Kiri and masking for model and MCP traffic. The
+  [boundary table](../architecture/services/secrets-and-masking.md#secretlint-boundary) lists current exceptions.
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md): the runner, the plan, the journal
   and the routers that gate sources.
 - [AI touchpoints](../architecture/services/ai-touchpoints.md): every place a model enters.

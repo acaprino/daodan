@@ -175,6 +175,27 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     assert [task["schema"] for task in small.tasks] == [box.OUTPUT]  # files that fit are all read: no choice asked
 
 
+@pytest.mark.parametrize("reference", ["[user:NEVER_GRANTED]", "[.env:OLD_PIN]"])
+def test_private_output_reference_in_a_model_answer_never_grants_a_value(tmp_path, reference):
+    from daodan.core import container
+
+    write(tmp_path, {"package.json": PACKAGE})
+    log = tmp_path / "failure.log"
+    log.write_text(f"login: a-plain-password code=6732 {SECRET}", encoding="utf-8")
+    values = {"user": {"PASSWORD": "a-plain-password", "PIN": "6732"}}
+    kept, gaps = container.scrubbed([str(log)], container.masker(values), values, tmp_path)
+    assert kept and not gaps
+    diagnostic = log.read_text(encoding="utf-8")
+    assert diagnostic == f"login: [user:PASSWORD] code=[user:PIN] {'*' * len(SECRET)}"
+    write(tmp_path, {"README.md": diagnostic + "\n"})
+    engine = Said(json.dumps(answer(command(env={"PIN": reference}, file_env={".env": ["PIN"]}))))
+    record = delegated_tasks.run(box.TASK, given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 90}}),
+                                 engine, box.project(tmp_path))
+    assert diagnostic in engine.tasks[-1]["prompt"]
+    assert not record["output"]["commands"] and record["gaps"][0]["kind"] == "box_item_malformed"
+    assert "a-plain-password" not in json.dumps(record) and "6732" not in json.dumps(record)
+
+
 def test_nothing_is_sent_where_masking_cannot_run(monkeypatch, tmp_path):
     def broken(*_):
         raise ValueError("no secretlint")

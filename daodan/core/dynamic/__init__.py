@@ -322,16 +322,23 @@ def preselected(alternatives: list[dict]) -> list[dict]:
     return list(_defaults(command_slots(alternatives)).values())
 
 
+def private_choice(choice: dict) -> bool:
+    """Does the command request private file assignments or private process variables?"""
+    return bool(choice.get("file_env")) or any(
+        src == USER_ENV or (src or "").startswith("dotenv:") for src in (choice.get("env") or {}).values())
+
+
 def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
-    is its folder, with no runner. A proposal, a Dockerfile stage or a CI suite is named by its words too so a
-    replacement at the same location needs a new choice."""
+    is its folder, with no runner. A replacement at the same location cannot inherit private inputs."""
     from daodan.core.commands import GRADES
     from .runner import STAGE_RUNNER
 
     # A CI suite is named by its place in the file, which another suite can take when the file changes (C06.1).
     fixed_command = (alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
-                     or alternative.get("source") == "ci")
+                     or alternative.get("source") == "ci"
+                     or (private_choice(choice) and (choice.get("argv") is not None
+                         or alternative.get("kind") == "tests" or alternative.get("source") == "user")))
     keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
             *(("argv",) if fixed_command else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
@@ -852,35 +859,29 @@ def example_store(project: Path | str) -> str:
     return f"command-examples-{compose.VERSION}-{key}.json"
 
 
-def _example_text(base: Path, rel: str) -> tuple[str, str]:
-    from daodan.core import confinement, source_files
-    read = confinement.read_source(base.absolute(), base / rel, source_files.MAX_PARSE_BYTES)
-    if read is None:
-        raise ValueError
-    return hashlib.sha256(read[1]).hexdigest(), read[1].decode("utf-8-sig")
-
-
 def _resolved_example(values) -> bool:
     return isinstance(values, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
 
 
 def prepare_examples(project: str) -> None:
-    """Resolve published examples during analysis. Only plan display uses the per-user cache."""
+    """Scan all tracked environment files. Only checked examples can enter the display cache."""
     from daodan import secrets
-    from daodan.core import commands, compose_env, container
+    from daodan.core import commands, compose_env, container, secret_mask
     store = example_store(project)
     previous, current = commands._read_store(store), {}
-    for rel in container.tracked(Path(project)):
-        if not secrets.is_env_example(rel):
-            continue
+    base = Path(project)
+    for rel, example in secrets.filter_env_paths(container.tracked(base)):
         try:
-            digest, text = _example_text(Path(project), rel)
-        except (OSError, ValueError):
-            continue  # the plan reports the unreadable file
+            data, _ = secret_mask.read_env(base, rel)
+        except (container.Gap, OSError, ValueError):
+            continue  # the plan reports the unreadable example, the run checks its own copy
+        if not example:
+            continue
+        digest = hashlib.sha256(data).hexdigest()
         if digest not in current:
             cached = previous.get(digest)
             try:
-                current[digest] = cached if _resolved_example(cached) else container.parse_dotenv(text)
+                current[digest] = cached if _resolved_example(cached) else container.parse_dotenv(data.decode("utf-8-sig"))
             except compose_env.Rejected:
                 current[digest] = None  # syntax failure, no diagnostics
             except TimeoutError:
@@ -895,7 +896,7 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
     if project is None:
         return []
     from daodan import secrets
-    from daodan.core import container
+    from daodan.core import container, secret_mask
     base = Path(project)
     if tracked is None:
         try:
@@ -904,15 +905,16 @@ def _example_files(project: Path | str | None, root: str, tracked: dict | None, 
             return []
     folder = "" if root == "." else root
     out = []
-    for rel in sorted(tracked):
-        if secrets.is_env_example(posixpath.basename(rel)) and posixpath.dirname(rel) == folder:
+    for rel, example in secrets.filter_env_paths(tracked):
+        if example and posixpath.dirname(rel) == folder:
             try:
-                digest, text = _example_text(base, rel)
+                data, _ = secret_mask.read_env(base, rel)
+                digest = hashlib.sha256(data).hexdigest()
                 if cached is not None and digest not in cached:
                     raise container.Gap("no current Compose result for this example",
                                         "run a full analysis to refresh the environment choices; if it logs "
                                         "«environment examples unavailable», follow that remedy first")
-                values = cached[digest] if cached is not None else container.parse_dotenv(text)
+                values = cached[digest] if cached is not None else container.parse_dotenv(data.decode("utf-8-sig"))
                 if not _resolved_example(values):
                     raise ValueError
                 out.append((rel, values))
@@ -1074,6 +1076,13 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
 
     # 5. User-written custom variables (local cache keys or chosen `"user"` source; never expose values in plan)
     chosen_map = (choice or {}).get("env") or {}
+    file_keys = {name for names in ((choice or {}).get("file_env") or {}).values() for name in names}
+    # A person's explicit source can be absent from Compose. Only the isolated reader can confirm its key.
+    for key, source_id in chosen_map.items():
+        if source_id and source_id.startswith("dotenv:"):
+            path = source_id.removeprefix("dotenv:")
+            add(key, {"id": source_id, "kind": "dotenv", "source": path, "value": None,
+                      "hidden": True, "other_folder": (posixpath.dirname(path) or ".") != norm})
     user_keys = set(user_values or ()) | {k for k, v in chosen_map.items() if v == USER_ENV}
     for key in sorted(user_keys):
         add(key, {"id": USER_ENV, "kind": USER_ENV, "source": "persona", "value": None, "hidden": True,
@@ -1105,6 +1114,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         ci_id, ex_id = _ci_default(opts), _example_default(opts)
         pre_id = ci_id if default_profile == "ci" else ex_id if default_profile == "example" else None
         prof_id = ci_id if active_profile == "ci" else ex_id if active_profile == "example" else None
+        if name in file_keys:
+            prof_id = None  # Only an explicit process selection may shadow a file assignment.
         if name in chosen_map:
             want = chosen_map[name]
             valid = want is None or want == USER_ENV or any(o["id"] == want for o in opts)
@@ -1115,6 +1126,7 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
 
     return {"kind": kind, "root": norm, "runner": slot_runner, "profiles": profiles,
+            **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),
             **({"declared_in": declared_in} if declared_in else {}),
             "default_profile": default_profile, "profile": active_profile,
             "items": items, "ci_steps": pre_steps, **({"gaps": gaps} if gaps else {})}
@@ -1124,7 +1136,7 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     """Resolve a `variables_of` bundle into `{env, dotenv_env, secret_env, steps}` for container execution."""
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
-    secret_env: dict[str, str] = {}
+    secret_env: dict[str, str | None] = {}
     selected_example: dict[str, set[str]] = collections.defaultdict(set)
     example_map: dict[str, set[str]] = collections.defaultdict(set)
     for item in bundle.get("items") or ():
@@ -1146,8 +1158,8 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
             selected_example[opt["source"]].add(name)
         elif opt["kind"] == "dotenv":
             dotenv_env.append((name, opt["source"]))
-        elif opt["kind"] == USER_ENV and user_values and name in user_values:
-            secret_env[name] = user_values[name]
+        elif opt["kind"] == USER_ENV:
+            secret_env[name] = (user_values or {}).get(name)
 
     # Collapse a whole example file to `("*", rel)` when every variable in it is selected from it;
     # otherwise pass only the explicitly selected `(name, rel)` pairs so unselected placeholders never leak in.
@@ -1164,14 +1176,16 @@ def resolve_env(bundle: dict, record: dict, user_values: dict[str, str] | None =
     candidates = _slot_steps(record, bundle.get("root", "."), bundle.get("declared_in"), _test_roots(record))
     steps = [_runnable_step(item) for item in candidates
              if item["declared_in"] in wanted_steps and not item.get("test") and not item.get("cause")]
-    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps}
+    return {"env": env, "dotenv_env": dotenv_env, "secret_env": secret_env, "steps": steps,
+            **({"file_env": bundle["file_env"]} if bundle.get("file_env") else {})}
 
 
 def _env_cache_token(env: dict[str, str], dotenv_env: list[tuple[str, str]],
-                     secret_env: dict[str, str], steps: list[dict]) -> str:
+                     secret_env: dict[str, str | None], steps: list[dict], file_env: dict | None = None) -> str:
     """Hash-only cache discriminator for chosen environment variables and steps (never holds plaintext secrets)."""
-    secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in sorted(secret_env.items())}
-    payload = ["compose-dotenv-v3", env, dotenv_env, secret_hashes, steps]
+    secret_hashes = {k: hashlib.sha256(v.encode("utf-8")).hexdigest() if v is not None else None
+                     for k, v in sorted(secret_env.items())}
+    payload = ["compose-dotenv-v4", env, dotenv_env, file_env, secret_hashes, steps]
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
@@ -1181,6 +1195,8 @@ def _test_context(record, project, run, choices, all_user_values, tracked, suite
 
     root, runner = slot(run)
     choice = _slot_choice(choices, "tests", root, runner, run.get("declared_in"))
+    if choice and private_choice(choice) and choice.get("argv") != run.get("argv"):
+        choice = None
     user_values = all_user_values.get(commands.env_slot_key("tests", root, runner, suite)) or {}
     bundle = variables_of(record, project, "tests", root, runner, choice=choice,
                           user_values=user_values, tracked=tracked, declared_in=run.get("declared_in"))

@@ -220,13 +220,14 @@ async function stopApp(app, port) {
   return { stopped, left };
 }
 
-const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(line => line.trim()).join(' | ').slice(-600);
+// Keep complete lines for Kiri's output check. The reader shortens the checked diagnostic.
+const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(line => line.trim()).join(' | ');
 
 function failureDetail(text) {
   const end = tail(text);
   // Stack frames at the end of a tool log can push its actual error out of the excerpt.
   const error = text.replace(COLOR, '').split('\n').find(line => /\b(?:\w*Error\b|ERR_[A-Z_]+|fatal:)/i.test(line));
-  return error && !end.includes(error.trim()) ? `${error.trim().slice(0, 400)} | ${end}` : end;
+  return error && !end.includes(error.trim()) ? `${error.trim()} | ${end}` : end;
 }
 
 // Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
@@ -390,7 +391,7 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = hide(String(error && error.stack || error)); }
   } else if (ready.state === 'ready' && process.env.DAODAN_READY_WINDOW === '1') {
     // A window that runs under a recorder: the calls of its start, until it showed (`app._window_recorded`). The
     // recorder writes them all at once, which takes long for a large start: it has the time the window had.

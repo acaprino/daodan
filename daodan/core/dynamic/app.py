@@ -782,8 +782,9 @@ def _browser_run_options(run_plan: dict) -> dict:
         "registries": javascript.ARCHIVES if need_browser else (),
         "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0),
         "keep_root": need_browser,
-        **({"outputs": {OUT: _ordinary_outputs(run_plan)}, "replay_execution": False}
-           if run_plan.get("passive_requested") else {}),
+        **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
+           if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
+        **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
         **({"after_execute": passive_run.Visits({
             one.get("_index", idx): {"port": one.get("port"), "seeds": sorted({*(run_plan.get("seeds") or ()),
                                                                               *one.get("seeds", ())}),
@@ -1000,7 +1001,10 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
     kept = 0
     for number, one in enumerate(planned["apps"]):
         root = posixpath.normpath(one["root"] or ".")
-        explored = _exploration(Path(out_dir) / Path(OUT).name, number) if read else None
+        folder = Path(out_dir)
+        if (planned.get("beside") or {}).get("per_app"):
+            folder, number = folder / f"module-{number}", 0
+        explored = _exploration(folder / Path(OUT).name, number) if read else None
         if explored is not None:
             pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
             kept += 1
@@ -1016,7 +1020,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
             "declared_in": one["declared_in"],
             "pages": pages,
             **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
-            **(_passive_verdict(Path(out_dir) / Path(OUT).name, number) if read and one.get("passive") else {}),
+            **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
     apps.sort(key=lambda one: one["root"])
     if apps == held:
@@ -1058,7 +1062,8 @@ def explore(
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
-    for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), *prep_files,
+    for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
+                 *prep_files,
                  *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, javascript.RECORDER, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())

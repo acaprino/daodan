@@ -29,10 +29,12 @@ Phase 0 collects leads. Phase 6 audits documents as evidence. Never let the seco
 ## Secretlint
 
 The snapshot defines the inventory. Apply the same reading procedure to every
-inventoried file, including `.env` and `credentials.json`. Secretlint alone
-detects secrets. Daodan masks the ranges it flags before returning source
-through `daodan source_reader` or the Codebase Map MCP tools (`secret_mask.tool_result`).
-Other values can pass through unchanged.
+inventoried file, including `.env` and `credentials.json`. For private environment
+files and examples that fail verification, Daodan returns numbered lines without
+their text and a note. The command's access to values in Kiri does not extend to
+source reads. Before returning source through `daodan source_reader` or the
+Codebase Map MCP tools, Daodan masks the ranges Secretlint flags
+(`secret_mask.tool_result`). Other values can pass through unchanged.
 
 Use those channels for project text. Keep masks in citations. If a checked
 read is unavailable or returns `status: withheld`, record the gap and its

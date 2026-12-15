@@ -386,7 +386,7 @@ def _listed(shown: list[dict], choices: list[dict] | None, env_ctx: dict | None 
             for gap in bundle.get("gaps", ()):
                 if gap not in env_ctx["gaps"]:
                     env_ctx["gaps"].append(gap)
-            if bundle["items"] or bundle["ci_steps"]:
+            if bundle["items"] or bundle["ci_steps"] or bundle.get("file_env"):
                 variables.append({**bundle, **({"suite": suite} if suite else {})})
     return {"alternatives": shown,
             "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner

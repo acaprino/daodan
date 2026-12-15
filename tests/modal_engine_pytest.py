@@ -46,6 +46,7 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
         raise SystemExit("--keep-sandbox needs a benchmark command and a result to fetch")
     mounted = image
     cases = {"MODULE_RUNTIME": ("solid-hackernews", "spring-petclinic"),
+             "DOTENV": ("microblog", "full-stack-fastapi"),
              "CI_PACKAGES": ("normcap", "healthchecks"), "NORMCAP": ("normcap",), "NORMCAP_DBUS": ("normcap",)}
     for case in cases.get(smoke.upper(), ()):
         source = f"examples/{case}/source.json"
