@@ -219,8 +219,12 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     49504948752 on `3f92c762`: elia and frogmouth, the two Textual cases, are on `tui` (reached through
     `elia_chat/app.py` and `frogmouth/app/app.py`) and are not started, the gap `ui_execution_deferred:tui`,
     where before they were started as a web app that never answered. In the same run tap-adql-sandbox's step 6
-    is `fresh` with no gap, so its environment is not the cause; the shard now carries the rows `link_calls` holds
-    at the toolkit imports (`toolkit_rows`), to read which row the import has.
+    is `fresh` with no gap. Run 49507579654 (`e50860af`, `toolkit_rows`) gives the cause: every `dearpygui` import is
+    a `dead-end` the project's own package names (`scip-python python tap-adql-sandbox _ dearpygui/__init__:`), so
+    Pyright resolved nothing. The pre-map gave step 6 only the unit's `pyproject.toml` (`premap.python_runs`), which
+    has no `[project]`; the requirements setuptools reads from `setup.cfg` never reached the environment, and an
+    environment with nothing to install says nothing. The pre-map now names that `setup.cfg` (`python_build`,
+    `setup_requirements`, v14), by setuptools' rule for it; to be measured again.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 

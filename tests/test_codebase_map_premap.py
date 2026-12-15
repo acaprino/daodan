@@ -512,7 +512,8 @@ def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_
 
 def test_the_indexes_and_the_url_dependencies_a_python_build_configuration_declares_are_registries(tmp_path):
     """pyproject.toml's direct references (dependencies, extras, groups), uv's and Poetry's indexes and their git
-    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out."""
+    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out. The setup.cfg
+    whose requirements setuptools reads goes to step 6's environment."""
     pyproject = """[project]
 name = "svc"
 dependencies = ["mylib @ git+https://github.com/acme/mylib.git@v1", "click"]
@@ -535,9 +536,16 @@ url = "https://corp.example/simple"
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
-    _, _, record = build(tmp_path, "python_nested", extra={"svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n",
-                                                          "old/setup.cfg": setup, "old/old.py": "Y = 2\n"})
+    backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
+    _, _, record = build(tmp_path, "python_nested", extra={
+        "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": setup, "old/old.py": "Y = 2\n",
+        "tap/pyproject.toml": backend, "tap/setup.cfg": setup, "tap/tap.py": "Z = 3\n",
+        "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup})
     units = by_root(record, "python-project")
+    # step 6's environment gets the setup.cfg setuptools reads: alone, or beside a pyproject.toml with no [project]
+    runs = {run["root"]: run["manifests"] for run in premap.python_runs(record)}
+    assert "old/setup.cfg" in runs["old"] and runs["tap"] == ["tap/pyproject.toml", "tap/setup.cfg"]
+    assert "new/setup.cfg" not in runs["new"]  # beside a [project] that declares its own, setuptools 69+ ignore it
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
