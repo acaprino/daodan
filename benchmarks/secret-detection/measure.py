@@ -26,8 +26,6 @@ EXAMPLES = ROOT / "examples"
 CASES = tuple(sorted(p.parent.name for p in EXAMPLES.glob("*/source.json"))[::3])
 RELEASES = "https://github.com"
 TOOLS = {
-    "secretlint-14.0.1": (f"{RELEASES}/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-                          "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98"),
     "secretlint-14.1.0": (f"{RELEASES}/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
                           "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3"),
     "gitleaks": (f"{RELEASES}/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
@@ -150,7 +148,7 @@ def measured(case: str, work: Path) -> dict:
     project = _cases_module().fetched(case, work)
     files = tracked(project)
     raw = {
-        "daodan": secretlint(tool("secretlint-14.0.1", work), CONFIGS["daodan"], project, files),
+        "daodan": secretlint(tool("secretlint-14.1.0", work), CONFIGS["daodan"], project, files),
         "canary": secretlint(tool("secretlint-14.1.0", work), CONFIGS["canary"], project, files),
         "gitleaks": gitleaks(tool("gitleaks", work), project, work / case),
         "trufflehog": trufflehog(tool("trufflehog", work), project),

@@ -29,10 +29,11 @@ configuration, `@secretlint/secretlint-rule-pattern`.
   runs beside Secretlint: one engine scans and one mask covers what all the rules find.
 - `patterns.convert` writes a gitleaks rule for the pattern rule only in two forms: a token rule of gitleaks's
   `GenerateUniqueTokenRegex`, written with a lookahead so the match, and so the mask, is the token alone; and an
-  expression without a capturing group; each with the rule's `keywords`, which the pattern rule reads as gitleaks
-  does. Any other rule is refused with its reason, never rewritten by hand. Secretlint compiles with the flag `u`, so
-  the pinned executable says that every rule `convert` writes compiles (a test on Modal). A rule's entropy, which
-  the pattern rule cannot express, and its allowlists are not written: without them a rule masks more, never less.
+  expression without a capturing group; each with the rule's `keywords`, which the pattern rule of 14.1.0 reads per
+  file, as gitleaks does (its documentation says per match: the monthly review checks it). Any other rule is refused
+  with its reason, never rewritten by hand. Secretlint compiles with the flag `u`, so the pinned executable says that
+  every rule `convert` writes compiles (a test on Modal). A rule's entropy, which the pattern rule cannot express,
+  and its allowlists are not written: without them a rule masks more, never less.
 - A gitleaks rule enters by id only after the measure (rules 7 to 12 of the benchmark): it means the same in both
   engines on the corpus and the seeded values, finds provider tokens the canary preset misses in at least two
   projects, and no `not_secret`.
@@ -53,8 +54,10 @@ configuration, `@secretlint/secretlint-rule-pattern`.
 ## Consequences
 
 - The measure lets in one of gitleaks's rules, `gcp-api-key`, which finds 2 of the 12 provider tokens Daodan missed
-  on 80 projects, with no false positive. Of the 222 rules, `convert` writes 81 and both engines read all of them the
-  same way; 79 stay candidates until a measure finds them needed (`pulumi-api-token` finds a token in one project).
+  on 80 projects, with no false positive. Of the 222 rules, `convert` writes 81, and both engines find the same with
+  each of them; 54 find nothing in either, so for those the sameness is measured again before one enters.
+  `private-key` stays out for a false positive; 79 stay candidates until a measure finds them needed
+  (`pulumi-api-token` finds a token in one project).
 - What gitleaks checks besides the expression and its keywords is lost: entropy and allowlists, so a rule masks more
   than gitleaks reports, never less. The measure counts it for each rule before it enters.
 - `secret_mask` reports the rules taken from gitleaks as one kind, `@secretlint/secretlint-rule-pattern`: Secretlint

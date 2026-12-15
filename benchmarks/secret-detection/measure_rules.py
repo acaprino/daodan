@@ -181,6 +181,7 @@ def report_all(arguments) -> int:
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
                 queue.append({"key": key, "rules": sorted(rules), "line": line, "value": group["value"][:120]})
+    ratio = round(seconds["rules"] / seconds["daodan"], 2) if seconds["daodan"] else None
     decisions = {}
     for rule in results["converted"]:
         counts = per_rule.get(rule, collections.Counter())
@@ -191,7 +192,7 @@ def report_all(arguments) -> int:
         elif any(label.startswith("unlabelled") for label in counts):
             decision = "pending: unlabelled findings"
         elif len(projects[rule]) >= 2:
-            decision = "enters (9)"
+            decision = "the owner chooses: time (12)" if ratio is None or ratio > 1.5 else "enters (9)"
         else:
             decision = "candidate (10)"
         decisions[rule] = {"decision": decision, "findings": dict(sorted(counts.items())),
@@ -199,7 +200,7 @@ def report_all(arguments) -> int:
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
     summary = {"gitleaks": results["gitleaks"], "refused": len(results["refused"]),
                "converted": len(results["converted"]), "seconds": dict(seconds),
-               "time_ratio": round(seconds["rules"] / seconds["daodan"], 2) if seconds["daodan"] else None,
+               "time_ratio": ratio,
                "decisions": collections.Counter(d["decision"] for d in decisions.values()),
                "unlabelled": len(queue), "rules": decisions}
     print(json.dumps({k: v for k, v in summary.items() if k != "rules"}, indent=1))

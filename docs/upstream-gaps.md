@@ -126,8 +126,9 @@ their findings on 80 projects.
    and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
    `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
    canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`),
-   in the options of `@secretlint/secretlint-rule-pattern` that carries gitleaks's rules, and in what the executable
-   loads from its folder and its environment. Record the date, tag, commit and what was
+   in the options of `@secretlint/secretlint-rule-pattern` that carries gitleaks's rules (whether it still reads an
+   entry's `keywords` per file, as gitleaks does, and not per match, as the documentation of v14.1.0 says), and in
+   what the executable loads from its folder and its environment. Record the date, tag, commit and what was
    taken or skipped here.
 2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
    `secretlint-<version>-sha256sum.txt`, on a short branch from `develop`. A rule moves from canary into

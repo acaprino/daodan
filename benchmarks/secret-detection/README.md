@@ -24,7 +24,9 @@ by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.
 
 **Scanners**, each at a pinned release checked by its sha256 (`TOOLS` in `measure.py`):
 
-- Secretlint 14.0.1 with Daodan's configuration: what Daodan masks today (`daodan`);
+- Secretlint 14.1.0, the release `secret_mask` pins, with Daodan's configuration: what Daodan masks (`daodan`). The
+  first run, before the move to 14.1.0, ran 14.0.1 with the recommended preset, Daodan's configuration then: since the
+  move that configuration names the canary rules, which 14.0.1 does not load;
 - Secretlint 14.1.0 with the canary preset, which holds the recommended rules and the new ones (`canary`);
 - gitleaks 8.30.1 (`gitleaks dir`) and TruffleHog 3.100.1 (`trufflehog filesystem --no-verification`): second
   opinions in this measure. gitleaks's rules became a source of rules in the next one
@@ -58,11 +60,15 @@ a longer string). A value its rule finds bare and misses in a context is a conte
 ```sh
 python -I benchmarks/secret-detection/measure.py <work> --out benchmarks/secret-detection/results/corpus.json
 python -I benchmarks/secret-detection/seeded.py <work> --out benchmarks/secret-detection/results/seeded.json
+python -I benchmarks/secret-detection/report.py <work> --queue <work>/queue.jsonl --out benchmarks/secret-detection/results/summary.json
 ```
 
 `<work>` is a folder outside the repository: the projects, the scanners and the raw findings with their lines stay
-there. The measure that holds a result runs on Modal:
-`modal run tests/modal_pytest.py --command "python -I benchmarks/secret-detection/measure.py /tmp/work --out benchmarks/secret-detection/results/corpus.json" --fetch benchmarks/secret-detection/results/corpus.json`.
+there. The measure that holds a result runs on Modal, the three steps in one container, since the raw findings stay
+in it (single quotes outside, so that no shell on this side reads the command):
+`modal run tests/modal_pytest.py --command 'bash -c "python -I benchmarks/secret-detection/measure.py /tmp/work --out benchmarks/secret-detection/results/corpus.json && python -I benchmarks/secret-detection/seeded.py /tmp/work --out benchmarks/secret-detection/results/seeded.json && python -I benchmarks/secret-detection/report.py /tmp/work --out benchmarks/secret-detection/results/summary.json"' --fetch benchmarks/secret-detection/results/corpus.json,benchmarks/secret-detection/results/seeded.json,benchmarks/secret-detection/results/summary.json`.
+A finding with no label is counted as unlabelled in `summary.json`; its line stays in the container, so it is labelled
+from a local run of the same three steps.
 
 ## Decision rule
 
@@ -158,7 +164,11 @@ expression with the flags `ug`, stricter than RE2 and than Python, which `conver
 executable itself says that each rule `convert` writes compiles (`test_the_real_secretlint_compiles_every_rule_convert_writes`,
 on Modal). A written expression can still read otherwise in the two engines, and rule 8 measures it: JavaScript's
 `\s` also takes the vertical tab and the Unicode spaces, its `.` does not take `\r`, U+2028 or U+2029, and with `iu`
-U+017F and U+212A count as `s` and `k`. Not written, and counted by the corpus: the rule's `entropy`, its
+U+017F and U+212A count as `s` and `k`. The keywords too: gitleaks looks for them in the text lowercased by Unicode's
+rules, Secretlint folds only ASCII letters, so a keyword written with U+212A in a file is found by gitleaks alone.
+Secretlint's documentation of the pattern rule also says that each match must hold one of the keywords; 14.1.0 reads
+them only per file, as gitleaks does, and the monthly review checks that it still does
+([`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#following-secretlint-upstream)). Not written, and counted by the corpus: the rule's `entropy`, its
 `allowlists` and `path`, and the global `[allowlist]`. An allowlist only takes findings away, so without it a rule
 masks more, never less; the pattern rule's `allows` could hold an allowlist's expressions on the secret, not its
 paths or its `condition`.
@@ -180,8 +190,10 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <
 ```
 
 It reads what `measure.py` and `seeded.py` leave in `<work>`. The measure that holds the result runs on Modal, all
-four steps in one command, since the raw findings stay in the container:
-`modal run tests/modal_pytest.py --command "bash -c 'w=/tmp/work; python -I benchmarks/secret-detection/measure.py $w && python -I benchmarks/secret-detection/seeded.py $w && python -I benchmarks/secret-detection/measure_rules.py $w --seeded $w/seeded --out benchmarks/secret-detection/results/rules.json && python -I benchmarks/secret-detection/measure_rules.py $w --report --out benchmarks/secret-detection/results/rules-summary.json'" --fetch benchmarks/secret-detection/results/rules-summary.json`.
+four steps in one container, since the raw findings stay in it:
+`modal run tests/modal_pytest.py --command 'bash -c "python -I benchmarks/secret-detection/measure.py /tmp/work && python -I benchmarks/secret-detection/seeded.py /tmp/work && python -I benchmarks/secret-detection/measure_rules.py /tmp/work --seeded /tmp/work/seeded --out benchmarks/secret-detection/results/rules.json && python -I benchmarks/secret-detection/measure_rules.py /tmp/work --report --out benchmarks/secret-detection/results/rules-summary.json"' --fetch benchmarks/secret-detection/results/rules.json,benchmarks/secret-detection/results/rules-summary.json`.
+`measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud container; `run` in `tests/modal_pytest.py`
+allows 3,600 s on 2.
 
 **Decision rule**, written on 15 December 2026 before this measure:
 
@@ -216,8 +228,9 @@ and the rules 9 and 10 above.
 - **8.** The 81 find the same values on the same lines in both engines. 27 find something on the corpus or the
   seeded values; the other 54 find nothing in either engine, so for them rule 8 holds only on nothing, and each is
   measured again before it can enter (rule 9 asks for findings). In the earlier run, without its keywords,
-  `sourcegraph-access-token` ran on every file and found 5,015 values gitleaks did not (mostly commit hashes, in
-  files without its keywords); with them it finds nothing in either engine.
+  `sourcegraph-access-token` ran on every file and found 2,701 values gitleaks did not, in 5,015 places, half of them
+  in `yarn.lock` (the SHA-1 checksums of packages), all in files without its keywords; with them it finds nothing in
+  either engine.
 - **9.** One rule enters `secret-rules.json`: `gcp-api-key`, for the Google API keys of `kotlinconf`
   (`google-services.json`) and `subtitleedit` (a C# constant). `pulumi-api-token` finds the Pulumi token of `atuin`
   alone: one project, so it stays a candidate and the token a gap, as in the table of the first measure.

@@ -95,7 +95,7 @@ def main() -> int:
     subprocess.run(["git", "-C", str(seeded), "add", "-A", "-f"], check=True)
     files = measure.tracked(seeded)
     scans = {
-        "daodan": measure.secretlint(measure.tool("secretlint-14.0.1", work), measure.CONFIGS["daodan"], seeded, files),
+        "daodan": measure.secretlint(measure.tool("secretlint-14.1.0", work), measure.CONFIGS["daodan"], seeded, files),
         "canary": measure.secretlint(measure.tool("secretlint-14.1.0", work), measure.CONFIGS["canary"], seeded, files),
         "gitleaks": measure.gitleaks(measure.tool("gitleaks", work), seeded, work),
         "trufflehog": measure.trufflehog(measure.tool("trufflehog", work), seeded),

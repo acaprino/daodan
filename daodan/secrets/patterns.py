@@ -16,7 +16,9 @@ keeps the secret in a group. A rule is written only in two forms:
   `)(?:[\\x60'"\\s;]|\\\\[nr]|$)`), written `\\b(?:` token `)(?=[\\x60'"\\s;]|\\\\[nr]|$)` so the match is the token alone;
 - an expression without a capturing group, whose match is the secret.
 A leading `(?i)` becomes the flag `i`, and the rule's `keywords` go with it: the pattern rule, like gitleaks, runs an
-entry only on a file that holds one of them (ASCII case-insensitive). Any other rule is refused, with its reason.
+entry only on a file that holds one of them (Secretlint 14.1.0 reads them per file, though its documentation says per
+match). Secretlint folds only ASCII letters, gitleaks lowercases the text by Unicode's rules: a keyword written with
+U+212A in a file is found by gitleaks alone. Any other rule is refused, with its reason.
 Python's parser (`re`) counts the capturing groups and refuses what is not one expression; `DIALECT` refuses the RE2
 constructs JavaScript reads otherwise or not at all. Secretlint compiles every expression with the flags `ug`
 (`DEFAULT_FLAGS` of `@textlint/regexp-string-matcher`), stricter than Python (an escaped `-` or `:`, a lone `]` or
@@ -72,7 +74,7 @@ def load(path: Path | None = None) -> dict:
     """The register, refused when its schema is not `SCHEMA`."""
     target = PATH if path is None else path
     data = json.loads(target.read_text(encoding="utf-8"))
-    if data.get("schema") != SCHEMA:
+    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
         raise ValueError(f"{target.name}: schema is not {SCHEMA}")
     return data
 
@@ -160,9 +162,16 @@ def build(toml: Path | None = None) -> Path:
     return CONFIG
 
 
+def _strings(value: object, ascii_only: bool = False) -> bool:
+    """Whether `value` is a non-empty list of non-empty strings (ASCII ones with `ascii_only`)."""
+    return (isinstance(value, list) and bool(value)
+            and all(isinstance(item, str) and item and (item.isascii() or not ascii_only) for item in value))
+
+
 def _written_gitleaks(written: dict, count: int) -> list[dict] | None:
     """The `patterns` and `keywords` of the first `count` entries of the pattern rule in `written`, as written; None
-    when `written` has no such entries."""
+    when `written` has no such entries, or one Secretlint refuses to load (no pattern, keywords that are not a list of
+    non-empty ASCII strings)."""
     if not count:
         return []
     try:
@@ -171,8 +180,9 @@ def _written_gitleaks(written: dict, count: int) -> list[dict] | None:
         taken = [{key: entry[key] for key in ("patterns", "keywords") if key in entry} for entry in found]
     except (KeyError, TypeError, ValueError):
         return None
-    if len(taken) != count or not all(isinstance(entry.get("patterns"), list)
-                                      and all(isinstance(item, str) for item in entry["patterns"]) for entry in taken):
+    if len(taken) != count or not all(_strings(entry.get("patterns"))
+                                      and ("keywords" not in entry or _strings(entry["keywords"], ascii_only=True))
+                                      for entry in taken):
         return None
     return taken
 

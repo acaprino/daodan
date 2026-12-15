@@ -326,6 +326,10 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
     for missing in ("absent", "bad"):
         with pytest.raises(ValueError, match=missing):
             patterns.entries(dict(register, gitleaks=[missing]), rules)
+    listed = tmp_path / "secret-rules.json"
+    listed.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="schema"):
+        patterns.load(listed)
     written = tmp_path / "secretlintrc.json"
     monkeypatch.setattr(patterns, "CONFIG", written)
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
@@ -339,6 +343,13 @@ def test_the_configuration_joins_the_three_sources_and_check_says_when_it_is_not
                     {"rules": ["@secretlint/secretlint-rule-preset-recommend"]}, [built]):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
+    # a gitleaks entry renamed or widened, or one Secretlint refuses to load
+    for keys in ({"name": "gitleaks:renamed"}, {"allows": ["/ghp_/"]}, {"patterns": []}, {"keywords": "ghp_"},
+                 {"keywords": [""]}, {"keywords": ["ghp\u00e9"]}):
+        changed = json.loads(json.dumps(built))
+        changed["rules"][1]["options"]["patterns"][0].update(keys)
+        written.write_text(json.dumps(changed), encoding="utf-8")
+        assert patterns.check()[0].startswith(stale), keys
     other = tmp_path / "gitleaks.toml"
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):
