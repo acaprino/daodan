@@ -13,12 +13,10 @@
 Keep a secret of the analysed project from leaving Daodan in clear text. No file is left out of the snapshot, the
 map or the container copy for its name or its content; three mechanisms guard what leaves, and no other rule:
 
-- a name rule that says which files are environment files (`.env` and its relatives) and which of them are published
-  examples;
-- a container step that replaces the values of true environment files with placeholders before project code starts,
-  and masks those values in what a run keeps;
-- Secretlint, the one secret detector, run fail-closed on every guarded text that leaves for a model, an MCP client
-  or a persisted context artifact.
+- A name rule identifies environment files (`.env` and its relatives) and published examples.
+- A container step substitutes placeholders for private values, restores selected inputs for the authorised
+  operation and masks values in what a run keeps.
+- Secretlint checks every guarded text that leaves for a model, an MCP client or a persisted context artifact.
 
 ## Contract
 
@@ -89,8 +87,8 @@ Search rebuilds older indexes on refresh. A file that fails verification leaves 
    contain private values.
 3. **Placeholders.** `dotenv_copy` replaces non-example environment files in the private run archive before
    preparation, including Node restores and BuildKit image builds. Each resolved key gets
-   `./daodan-dotenv-<file hex>-<name hex>`. Empty values, boolean words and numbers of up to five digits
-   (`UNMASKED`) keep their resolved values. Comments and continuation lines are discarded.
+   `./daodan-dotenv-<file hex>-<name hex>`. Empty values stay empty. Only the blind pre-map and the Dockerfile
+   helper retain boolean words and numbers of up to five digits for structural fields such as ports.
 4. **Blind commands.** Pre-map commands receive placeholders even for examples. Without services or
    `dotenv_env`, the isolated reader returns only the replacement texts. Other runs also receive the resolved
    variables and the values found in other tracked files for masking and service configuration. Only
@@ -108,10 +106,34 @@ Search rebuilds older indexes on refresh. A file that fails verification leaves 
    wherever it appears in a string of `explore-<n>.json`, in `between_error`, in the driver's own failure and in
    `app-<n>.log`, as `?[query]`. Each query is replaced as written, longest first, before the driver shortens a
    text. A query the application prints decoded, without its `?` or cut stays as written. `app-<n>.json` holds the app's output only when the start failed, before any visit.
-7. **Values that travel in clear.** The variables `dotenv_env` selects (`exported`) and those of `secret_env` are
-   `-e` arguments of every phase behind the proxy (tool install, prepare, generate, CI steps, execute);
-   `secret_env` also enters the environment of a proxied service. A service image written with `${NAME}` is filled
-   from the tracked values (`filled`) and pulled by the engine (`pin`).
+7. **Private command inputs.** `exported` resolves named process inputs and allows a wildcard only for examples.
+   `dotenv_env` and locally typed `secret_env` reach execution as engine `-e` arguments. A Dockerfile stage grants
+   its build arguments separately through `prepare_dotenv`. Each service gets its declared references through
+   `filled`. When the app itself is an image, only its service gets the start inputs. A selected file must
+   have a bind mount. A service needed before the start cannot receive the app's private start inputs.
+
+### Reading a private file at start
+
+The local command choice accepts `"file_env": {".env": ["DATABASE_URL"]}`. Paths are relative to the project,
+even for a nested module. A key selected for a file suppresses implicit process defaults from examples and
+CI. A separate `env` choice can set the same key in the process. The application loader applies its own
+precedence. Both choices are covered by local approval of the command selection. The graphical selector
+currently edits only process variables.
+
+Inside the offline reader, Daodan uses the [python-dotenv 1.2.2 parser](https://github.com/theskumar/python-dotenv/blob/v1.2.2/src/dotenv/parser.py)
+from a SHA-256 verified wheel to retain original assignments in order, without comments. Compose resolves
+the subset again. Missing keys, duplicate assignments of a selected key, ambiguous syntax or a change to the
+selected values stop delivery. The project's loader reads the file in Kiri.
+
+With private start inputs each module runs in a separate disposable copy. The build and tests finish before
+delivery. An offline helper checks the destination in the private work volume and replaces the placeholder
+file. Without preparation, the execution archive contains the selection directly. The shared Node restore
+and prepared images receive only placeholders. Run cleanup removes temporary archives, containers and volumes
+on exit or cancellation. The short-value limits of the output masks still apply.
+
+Private test inputs belong to the approved suite and its arguments. Changing the command requires a new
+choice. The observer can run that suite separately. Shared pre-start verification cannot isolate one suite's
+inputs, so it stops the affected module with a cause. BuildKit test stages reject private test inputs at selection.
 
 ### Secretlint boundary
 

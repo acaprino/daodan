@@ -142,10 +142,13 @@ For each module, in this order; each later step runs only while the module's sta
 
 ## Environment files in Kiri
 
-**Today.** `container.dotenv_copy` normally puts placeholders in the private copy of a non-example `.env` file.
-`container.exported` can still give a selected value to the process and `container.filled` can give it to a
-Compose service. An app reading the file directly can therefore get a different password from its database.
-[The existing test](../../tests/test_codebase_map_dynamic_services.py) covers that difference.
+**Today.** A locally approved command can [select assignments by file and name](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start)
+through `file_env`. An unselected private file keeps placeholders. Selecting a file key and exporting a process
+variable are independent decisions. Compose services receive their own declared references. The
+[Kiri probe](../../tests/test_kiri_dotenv.py) covers the database connection and the effect of process precedence.
+Implicit process defaults from examples and CI cannot override a file-only key. The graphical selector
+offers process variables only. A test with private inputs runs separately. If it is required in shared
+pre-start verification, Kiri stops that module with a cause. BuildKit test stages reject those inputs.
 
 Daodan now [checks environment files with Secretlint](../architecture/services/secrets-and-masking.md#environment-files-by-name)
 before using their contents for prompts, defaults or the Kiri copy. If Secretlint finds a secret in an
@@ -156,8 +159,8 @@ of a private environment file with the assignments withheld. The project files s
 ### Proposed rules for an authorised run
 
 These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
-The [current masking decision](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
-remains in force until the change is verified.
+The [current output masks](../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+still have exceptions for short values. Rule 5 remains open.
 
 1. **Check every environment file in scope (implemented).** Apply the check above to the files identified
    by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.

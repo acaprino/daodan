@@ -88,6 +88,21 @@ may be exported. The file must contain only the URL. Keep the three original arm
 Both loaders gave an exported URL precedence over the placeholder. The failure occurs when the file is the
 only source of the URL. This comparison used generated credentials and did not start either web server.
 
+**Selected assignments, 15 December 2026.** [Kiri on Modal](https://modal.com/apps/alfio-caprino/main/ap-jSxHbcl9DdTvxicbWi6alt)
+at `1e9d7c69c` passed the fourth arm for both projects (0). The file contained only `DATABASE_URL`. Neither
+that key nor `POSTGRES_PASSWORD` was exported. PostgreSQL returned 1 and refused the wrong password.
+The three controls repeated the table above. No model was used.
+
+The same run started two synthetic Node HTTP servers in separate copies. Each module had to complete its build
+and test without either file's private values or a process override. The API read its own URL from its file.
+The web module read a different URL from its file and kept the explicit process override after loading it.
+Both returned HTTP responses. The eight database analyses and the module analysis all recorded empty
+one-time network decision lists.
+
+The [repeat at `6a9b31bd0`](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W50eFCpt18sJldgr) added a
+conflicting `URL` in both modules' `.env.example`. The two servers passed the same checks, the database
+outcomes matched the first run and all nine network decision lists were empty.
+
 ### Worker counts in Kiri
 
 Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.

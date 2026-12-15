@@ -1,8 +1,8 @@
 # Piano di implementazione di indirizzi e connessioni
 
 **Stato al 15 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
-**File di ambiente controllati.** La divergenza è riprodotta su due progetti. Ora Kiri deve ricevere
-solo i valori autorizzati per l'operazione. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
+**Consegna in Kiri verificata.** Due progetti si autenticano usando il solo file autorizzato. Resta da
+proteggere ogni uscita, compresi i valori brevi. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
@@ -45,14 +45,14 @@ la verifica. Le prove con gli strumenti reali girano su Modal secondo
 ## Prima di I0 · Riprodurre la configurazione autorizzata in Kiri
 
 **Specifica.** [File di ambiente in Kiri](../specs/module-preparation-and-start.md#proposed-rules-for-an-authorised-run).
-Oggi l'app può leggere un segnaposto per `POSTGRES_PASSWORD` nel file mentre il servizio riceve la password vera.
-Il [test sul comportamento attuale](../../tests/test_codebase_map_dynamic_services.py) mostra la differenza.
-Attivare `real_env=True` per tutti consegnerebbe anche le chiavi non autorizzate.
+La scelta locale `file_env` indica le chiavi autorizzate per ciascun file. Senza questa scelta, l'app può
+ancora leggere un segnaposto mentre il servizio riceve la password vera. `real_env=True` resta un controllo
+di prova con dati generati.
 
 **Interfacce.** `dynamic.variables_of` e `dynamic.resolve_env` danno la scelta per comando e provenienza.
 `container.dotenv_values` usa il lettore Compose isolato. Daodan tiene per la durata della corsa la corrispondenza
-privata fra riferimento e valore, distinta per modulo, fonte, chiave, destinatario e fase. Prima di eliminarla,
-il runner registra per I6 solo l'eventuale nome host divulgabile e la sua provenienza.
+privata fra riferimento e valore, distinta per modulo, fonte, chiave, destinatario e fase. In I6 il runner
+dovrà registrare solo l'eventuale nome host divulgabile e la sua provenienza prima di eliminare la corrispondenza.
 
 - [x] **Riprodurre prima della modifica.** [Protocollo e risultati](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
   su Modal. Regola fissata in `a6a71f3b6`, [prova confermata](https://modal.com/apps/alfio-caprino/main/ap-rDjHLEhsgr9CJqjjOBFf0N)
@@ -65,13 +65,16 @@ il runner registra per I6 solo l'eventuale nome host divulgabile e la sua proven
   sono passati [200 test](https://modal.com/apps/alfio-caprino/main/ap-wYLGpfMswRfvqXAQoUhEe8) e
   [il test di preparazione ed esecuzione in Kiri](https://modal.com/apps/alfio-caprino/main/ap-OpdmeEeSrmgRzhv6ALCiSM).
   [Entrambi i progetti](https://modal.com/apps/alfio-caprino/main/ap-JVU5oFL0biPBJ3gNdk2mnF) riproducono ancora la divergenza.
-- [ ] **Consegnare i valori.** In `tests/test_codebase_map_dynamic_services.py` e `tests/test_codebase_map_dynamic_app.py`
-  provare la stessa chiave in due moduli, un file con una seconda chiave non autorizzata e una precedenza esplicita
-  fra file e processo. In `dynamic/runner.py` e `container.py` limitare `dotenv_copy`, `exported` e `filled` alla
-  scelta per fase e destinatario. Preservare percorsi, virgolette, interpolazione, valori vuoti e chiavi assenti.
-  Una chiave letta solo dal file non va esportata nel processo.
-  Se una chiave necessaria manca o non è isolabile, fermare l'operazione interessata con la causa. Rimuovere copie e
-  corrispondenza anche dopo errore o annullamento.
+- [x] **Consegnare i valori.** In `1e9d7c69c`, `dynamic/runner.py` e `container.py` separano i moduli con scelte
+  private e consegnano i valori dopo build e test. L'API dei comandi distingue le chiavi da lasciare nel file
+  da quelle da esportare. La scelta grafica riguarda ancora solo il processo.
+  In `6a9b31bd0` i valori predefiniti della CI e degli esempi rispettano la scelta del solo file. Un test
+  modificato perde l'autorizzazione. Se la verifica condivisa non può isolare i valori, si ferma solo il
+  modulo interessato. Gli stage di test BuildKit rifiutano questi ingressi.
+  [391 test superati](https://modal.com/apps/alfio-caprino/main/ap-5yLmK868oKXMtDUgDpD5K7) coprono anche i servizi,
+  le chiavi mancanti, l'interpolazione, le virgolette, i valori vuoti e la pulizia dopo errore o annullamento.
+  [Tre prove in Kiri](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W50eFCpt18sJldgr) verificano l'accesso
+  a PostgreSQL dal solo file in entrambi i progetti e l'avvio HTTP di due moduli Node con la stessa chiave.
 - [ ] **Proteggere le uscite.** In `tests/test_boxes.py` e `tests/test_codebase_map_container.py` provare una
   password generica, un PIN breve, un riferimento inventato o scaduto e un timeout del controllo. Coprire
   anche le eccezioni di `container.masker` per i valori privati brevi. Sostituire i valori privati conosciuti
