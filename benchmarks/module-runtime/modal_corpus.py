@@ -135,6 +135,22 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     return record, list(held.values()), approved
 
 
+
+def _toolkit_rows(manifest) -> dict:
+    """What `link_calls` holds of Python at the lines where the stack found an interface toolkit's import (40 rows at
+    most), and how many such imports there are: why a launcher's reach found a toolkit or not
+    (`script_discovery.launchers`)."""
+    from daodan.core import edge_store, stack_recognition
+    from daodan.core.snapshot_store import inventory_digest, open_snapshot
+    with open_snapshot(manifest) as store:
+        signs = stack_recognition.imports(manifest, inventory_digest(store))
+        edges = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)[0] or ()
+    lines = {(file, sign["line"]) for file, found in signs.items() for sign in found}
+    rows = [{"file": edge["file"], "line": edge["l0"], "kind": edge["kind"], "verdict": edge["verdict"],
+             "symbol": edge["symbol"], "from": edge.get("caller") or (edge.get("payload") or {}).get("from")}
+            for edge in edges if edge["language"] == "python" and (edge["file"], edge["l0"]) in lines]
+    return {"imports": sorted(f"{file}:{line}" for file, line in lines)[:40], "rows": rows[:40]}
+
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
@@ -185,6 +201,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                                      if "python" in (one.get("languages") or {})), {})
                         linked = {**linked, **{key: said[key] for key in ("gaps", "coverage") if key in said}}
                 record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
+                if linked is not None:
+                    linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands

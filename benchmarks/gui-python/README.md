@@ -215,8 +215,12 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   - tap-adql-sandbox is still not reached, though step 6 now reads `setup.cfg`'s requirements. The shard did not
     carry what step 6 said of its Python environment, so the cause is not read; the shard now carries the Python
     analyzer's gaps and coverage (`link_calls`), and the case is to be run again alone.
-  - The surface of any toolkit the registry knows (`launchers.surfaces`, `36203741`: `tui`, `webview`) came after
-    this run and is not measured: elia and frogmouth, the two Textual cases, are to be run again with it.
+  - The surface of any toolkit the registry knows (`launchers.surfaces`, `36203741`: `tui`, `webview`), run
+    49504948752 on `3f92c762`: elia and frogmouth, the two Textual cases, are on `tui` (reached through
+    `elia_chat/app.py` and `frogmouth/app/app.py`) and are not started, the gap `ui_execution_deferred:tui`,
+    where before they were started as a web app that never answered. In the same run tap-adql-sandbox's step 6
+    is `fresh` with no gap, so its environment is not the cause; the shard now carries the rows `link_calls` holds
+    at the toolkit imports (`toolkit_rows`), to read which row the import has.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
