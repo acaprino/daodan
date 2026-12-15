@@ -1,4 +1,4 @@
-import npa from 'npm-package-arg';
+import { resolve } from 'npm-package-arg';
 
 import { l } from '../../../common/log.js';
 import { Payload } from '../../../payload/index.js';
@@ -9,12 +9,12 @@ import type { Analyser } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 
 const FILES = new Set(['package.json']);
-const isAlias = (spec: string) => spec.toLowerCase().startsWith('npm:');
+const isAlias = (spec: string): boolean => spec.toLowerCase().startsWith('npm:');
 
 /** Only registry names and constraints can cross the evidence boundary. */
 export function npmAlias(key: string, spec: string): { name: string; version: string } | null {
   try {
-    const request = npa.resolve(key, spec);
+    const request = resolve(key, spec);
     if (request.type !== 'alias') return null;
     const { name, fetchSpec } = request.subSpec;
     return name && fetchSpec ? { name, version: fetchSpec } : null;
