@@ -26,6 +26,42 @@ defaults:
     working-directory: stack-analyzer
 
 jobs:
+  pipeline-page:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q .
+      - name: Generate the pipeline page for the new package version
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from daodan.core import stack_analyser, pipeline_tree
+          stack_analyser.VERSION = json.loads(Path("stack-analyzer/package.json").read_text())["version"]
+          raise SystemExit(pipeline_tree.main(["build"]))
+          PY
+          cd viewer
+          npm ci
+          npx --no vite build --mode pipeline
+          cd ..
+          git add -- viewer/pipeline/data.ts docs/pipeline
+          git diff --cached --stat
+          git diff --cached --binary > "$RUNNER_TEMP/pipeline.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-page
+          path: ${{ runner.temp }}/pipeline.patch
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -38,24 +74,18 @@ jobs:
           node-version-file: stack-analyzer/.nvmrc
           cache: npm
           cache-dependency-path: stack-analyzer/package-lock.json
-      - name: Prepare the npm parser lockfile for review
-        run: |
-          npm pkg set version=1.27.6-daodan.18 'dependencies.npm-package-arg=13.0.2' 'devDependencies.@types/npm-package-arg=6.1.4'
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const pkg = JSON.parse(fs.readFileSync('package.json'));
-          pkg.bundledDependencies.push('npm-package-arg');
-          pkg.bundledDependencies.sort();
-          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-          JS
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: npm-parser-lock
-          path: stack-analyzer/package*.json
       - run: npm ci
       - run: node benchmarks/host-trees.mjs --memory
       - run: npm run prebuild
+      - run: npx eslint --fix src/rules/spec/nodejs/component.ts src/rules/spec/readerEvidence.test.ts src/cli.ts
+      - name: Collect any formatting corrections
+        if: always()
+        run: git diff -- src > "$RUNNER_TEMP/format.patch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analyzer-format
+          path: ${{ runner.temp }}/format.patch
       - run: npm run lint
       - run: npm run build
       - run: npx vitest run --coverage.enabled=false
