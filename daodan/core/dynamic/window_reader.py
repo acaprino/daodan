@@ -16,7 +16,7 @@ It prints one JSON object: `apps` (the applications on the bus), `nodes` (how ma
 (whether the walk stopped at `NODES`), `roles` (how many of each role) and `controls`, the accessibles that offer an
 action, each with its `role`, `name`, `actions` and `path` (the child indexes from the desktop, which finds it again
 while the tree is the same). No tree in `SECONDS` is `apps` 0 or `nodes` equal to `apps`: Tk, Kivy and Dear PyGui
-put none on the bus.
+put none on the bus (Tk answers `window_tk.py` instead).
 
 `press` runs the first action of one control of that reading, given back as JSON (`path`, `role`, `name`). The
 first is the control's own in both toolkits measured: ATK, «If there are more than one, the first one is considered

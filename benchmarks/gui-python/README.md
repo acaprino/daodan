@@ -151,6 +151,15 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   interval holds calls of the project (`con_chiamate`), and none loses its window or its start calls. A press that
   ends the app leaves the controls after it unpressed, with the gap that names it: starting the app again for them
   is written only if that happens in 2 cases, and so is reading again what a press reveals.
+- **F4, a toolkit's own reader** (written on 15 December 2026, before its first run on the corpus). A toolkit that
+  puts no tree on the accessibility bus gets a reader of its own only where it has an official way to be asked from
+  outside the app. Tk has one, the `send` command (`dynamic/window_tk.py`): it stays if both Tk cases that open
+  their own window, porcupine (tkinter) and ctk-theme-builder (customtkinter), give `controlli`, each has a press
+  whose interval holds calls of the project (`con_chiamate`), and no case loses its window or its start calls. Its
+  two ways to press are measured by one case each, the corpus having no second one: `invoke` by porcupine, the click
+  on a widget the app bound by ctk-theme-builder; the way whose case has no press with calls is removed. Dear PyGui
+  (one case) and Kivy (none that starts) keep the gap `window_not_explored`: a reader for them is written when a
+  second case asks for it.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
   to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither

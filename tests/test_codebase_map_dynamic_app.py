@@ -1142,7 +1142,11 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
          {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
         ({"apps": 1, "nodes": 2, "controls": [redacted]},
          {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
-        ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0}, "put no element of it"),
+        # Tk's own reading (`window_tk.py`): a control's path is the application, the widget and a menu's index
+        ({"by": "tk", "apps": 1, "nodes": 4, "controls": [{**save, "actions": ["invoke"], "path": ["tk", ".m", 2]}]},
+         {"read": 4, "controls": 1}, "Tk gave 4 elements of it, 1 with an action, and none is pressed"),
+        ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
+         "no Tk application answered for it and its toolkit put no element of it"),
         ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
         ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
         ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
@@ -1351,6 +1355,85 @@ def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypa
     assert json.loads(capsys.readouterr().out) == {"failed": "bus gone"}
 
 
+class TkApp:
+    """A Tk application as `window_tk.Asker` asks it: each widget's class, children and what Tk says of it."""
+
+    error = KeyError  # an unknown widget or option, as `TclError`
+
+    def __init__(self, widgets: dict):
+        self.widgets, self.told = widgets, []
+
+    def apps(self):
+        return ["shop"]
+
+    def words(self, value):
+        return list(value)
+
+    def tell(self, app, *words):
+        self.told.append(words)
+
+    def ask(self, app, *words):
+        if words[:2] == ("winfo", "exists"):
+            return "1" if words[2] in self.widgets else "0"
+        if words[0] == "winfo":
+            return {"class": lambda w: w["class"], "children": lambda w: w.get("children", ()),
+                    "viewable": lambda w: w.get("viewable", "1")}[words[1]](self.widgets[words[2]])
+        if words[0] == "bind":
+            return self.widgets[words[1]].get("bind", ())
+        widget, command, *rest = words
+        one = self.widgets[widget]
+        if command == "cget":
+            return one[rest[0]]
+        if command == "index":
+            return one.get("end", len(one["entries"]) - 1)
+        return one["entries"][rest[0]][0 if command == "type" else 1]
+
+
+def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where_it_still_is(monkeypatch):
+    """`window_tk`: a widget with `invoke`, a menu's entries and a bound widget with a text are controls, when the
+    window shows them; a clone menu is not entered; the reading is the window reader's object, and a press is told to
+    the app only for the control that was read."""
+    import jsonschema
+    from daodan.core.dynamic import window_tk
+    shop = TkApp({
+        ".": {"class": "Tk", "children": (".save", ".hidden", ".label", ".plain", ".icon", ".menu", ".#menu", ".empty")},
+        ".save": {"class": "TButton", "-text": "Save"},
+        ".hidden": {"class": "Button", "-text": "Hidden", "viewable": "0"},
+        ".label": {"class": "Label", "-text": "Open", "bind": ("<Enter>", "<ButtonRelease-1>")},
+        ".plain": {"class": "Label", "-text": "Plain", "bind": ("<Enter>",)},
+        ".icon": {"class": "Canvas", "bind": ("<Button-1>",)},  # bound and without a text: no name to be told by
+        ".menu": {"class": "Menu", "-type": "normal", "children": (".menu.file",),
+                  "entries": [("tearoff", ""), ("cascade", "File"), ("checkbutton", "Wrap")]},
+        ".menu.file": {"class": "Menu", "-type": "normal", "entries": [("command", "Quit"), ("separator", "")]},
+        ".#menu": {"class": "Menu", "-type": "menubar", "children": (".#menu.file",), "entries": [("command", "Twice")]},
+        ".#menu.file": {"class": "Menu", "-type": "normal", "entries": [("command", "Twice")]},
+        ".empty": {"class": "Menu", "-type": "normal", "end": "none", "entries": []},
+    })
+    reading = window_tk.read(shop)
+    assert jsonschema.Draft202012Validator(app.WINDOW_READING).is_valid(reading)
+    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 10, False)  # not `.#menu.file`
+    assert reading["roles"] == {"Button": 1, "Canvas": 1, "Label": 2, "Menu": 4, "TButton": 1, "Tk": 1}
+    assert [(one["role"], one["name"], one["actions"], one["path"][1:]) for one in reading["controls"]] == [
+        ("push button", "Save", ["invoke"], [".save"]), ("push button", "Open", ["click"], [".label"]),
+        ("check menu item", "Wrap", ["invoke"], [".menu", 2]), ("menu item", "Quit", ["invoke"], [".menu.file", 0])]
+    save, opened, wrap, _quit = reading["controls"]
+    assert window_tk.press(shop, save) == {"pressed": True, "action": "invoke"}
+    assert window_tk.press(shop, opened) == {"pressed": True, "action": "click"}
+    assert window_tk.press(shop, wrap) == {"pressed": True, "action": "invoke"}
+    assert shop.told == [(".save", "invoke"), *[("event", "generate", ".label", event) for event in window_tk.CLICK],
+                         (".menu", "invoke", 2)]
+    shop.told.clear()
+    gone = {"pressed": False, "reason": "not_found_again"}
+    shop.widgets[".save"]["-text"] = "Saved"  # another control at its place
+    del shop.widgets[".label"]
+    assert [window_tk.press(shop, one) for one in (save, opened, {**wrap, "path": ["other", ".menu", 2]},
+                                                   {**wrap, "path": ["shop", ".menu", 1]})] == [gone] * 4
+    assert shop.told == []
+    monkeypatch.setattr(window_tk, "NODES", 2)
+    cut = window_tk.read(shop)
+    assert (cut["nodes"], cut["cut"]) == (2, True)
+
+
 def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_change(tmp_path, monkeypatch):
     record = {
         "starts": [PY_WINDOW],
@@ -1401,7 +1484,7 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
     assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
 
 
-PRESSES = """const { pressWindow } = require(process.argv.at(-1));
+PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
 const control = (role, name, path) => ({ role, name, actions: ['click'], path });
 const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
   control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('push button', 'Quit', [0, 0, 3]),
@@ -1409,13 +1492,28 @@ const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push but
 const app = { ended: null }, marks = [];
 const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }
   : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
-const ask = async ([, asked]) => {
+const readers = [];
+const ask = async ([, asked], _limit, reader) => {
+  readers.push(reader);
   const { name, path } = JSON.parse(asked);
   if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
   if (name === 'Quit') app.ended = { code: 0, signal: null };
   return { pressed: true, action: 'click', path };
 };
-pressWindow(reading, recorder, app, 'Shop', ask).then(found => console.log(JSON.stringify(found)));
+// which reader answers: Tk where a Tk application is on the display, else the bus; the one that read presses
+const asked = [];
+const answers = tk => async (args, _limit, reader) => { asked.push([reader, args[0]]);
+  return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: [] }; };
+(async () => {
+  const found = await pressWindow(reading, recorder, app, 'Shop', ask);
+  const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [] }));
+  const byBus = await readWindow(7, answers({ by: 'tk', apps: 0, nodes: 0, controls: [] }));
+  const noTk = await readWindow(7, answers({ failed: 'No module named tkinter' }));
+  app.ended = null;
+  await pressWindow({ by: 'tk', controls: [control('push button', 'Save', ['tk', '.save'])] }, recorder, app, 'Shop', ask);
+  console.log(JSON.stringify({ ...found, readers: [...new Set(readers.slice(0, -1))], last: readers.at(-1),
+    read: [byTk.by, byBus.by, noTk.nodes], asked }));
+})();
 """
 
 
@@ -1428,7 +1526,8 @@ def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_t
     done = subprocess.run(["node", "-e", PRESSES, "--", str(app.DRIVER)], capture_output=True, text=True, timeout=30,
                           check=True)
     found = json.loads(done.stdout.strip().splitlines()[-1])
-    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid(found)
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid(
+        {key: found[key] for key in ("pages", "totals", "limits", "gaps")})
     [page] = found["pages"]
     assert (page["url"], page["title"]) == ("window:/", "Shop")
     assert [(one["name"], one["occurrence"], one["state"], one.get("reason")) for one in page["controls"]] == [
@@ -1440,6 +1539,12 @@ def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_t
     assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
     [gap] = found["gaps"]
     assert gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and 'the press of "Quit"' in gap["detail"]
+    # a reading of the bus is pressed through the bus, Tk's through Tk; Tk is asked first and the bus where no Tk
+    # application answers, whether Tk says so or its reader has no tkinter
+    assert (found["readers"], found["last"]) == (["window_reader.py"], "window_tk.py")
+    assert found["read"] == ["tk", None, 3]
+    assert found["asked"] == [["window_tk.py", "read"], ["window_tk.py", "read"], ["window_reader.py", "7"],
+                              ["window_tk.py", "read"], ["window_reader.py", "7"]]
 
 
 RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
@@ -1531,7 +1636,7 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     # a session bus of its own, and Qt told to put its windows on the accessibility bus
     assert preparation.display.PRIVATE_SCREEN.startswith(
         f"env {preparation.display.ACCESSIBLE} dbus-run-session -- xvfb-run ")
-    assert {"dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0"} <= set(prepare.split())
+    assert {"dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0", "python3-tk"} <= set(prepare.split())
     out, site = tmp_path / "out", tmp_path / "site"
     # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
     # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
