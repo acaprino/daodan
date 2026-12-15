@@ -1452,7 +1452,12 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         "family": "node", "port": 4200, "declared_in": "web/package.json#scripts.start",
         "verify": [{"root": "web", "runner": "pnpm", "argv": ["pnpm", "nx", "test", "web"], "path": "web/package.json"}],
     }
-    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": []}
+    declared = [{"ecosystem": "pypi", "name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
+                {"ecosystem": "pypi", "name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"},
+                {"ecosystem": "pypi", "name": "rich", "declared_in": "svc/pyproject.toml#L5"},
+                {"ecosystem": "npm", "name": "pycairo", "declared_in": "svc/package.json"}]
+    assert python.source_builds(declared) == declared[:2]
+    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": [], "source_builds": declared[:2]}
     custom_log = "/tmp/custom-daodan-restore.log"
     with mock.patch.object(preparation, "LOG", custom_log):
         own = runner.restored(tmp_path, planned)
@@ -1467,6 +1472,13 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
     # the extras the start names (the one installing its toolkit), after the project, with their dependencies
     assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
+    # the system packages of a source build the environment's manifests declare (PyGObject's guide), from APT as root
+    # before the restores; a distribution another folder declares brings none
+    built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)
+    assert " ".join(python.SOURCE_BUILDS["pygobject"]) in built and "pycairo@" not in built
+    assert own["keep_root"] and set(preparation.ARCHIVES) <= set(own["hosts"])
+    assert prepare.index(built) < prepare.index(own["lines"][0])
+    assert "setup" not in python.plan(tmp_path, {"apps": [py_app]})
     assert f'PATH="$(dirname {py_bin})":"$PATH" timeout -k 30 900 python manage.py collectstatic' in execute
     assert "step providers" in own["jvm"][0]
     assert node.NX_ENV in execute and "corepack enable" in prepare

@@ -55,6 +55,18 @@ WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_B
 PYTHON = ("pyproject.toml", "requirements.txt", "setup.py")
 PIP = (("pip", "install"), ("pip3", "install"), ("python", "-m", "pip", "install"),
        ("python3", "-m", "pip", "install"))
+# The Ubuntu packages the source build of a distribution asks, as its own guide lists them: neither has a Linux wheel
+# on PyPI (pycairo 1.29.2 has Windows wheels alone, PyGObject 3.58.1 its sdist alone), so a restore that holds one
+# builds it (`benchmarks/gui-python/README.md`, «System packages of a toolkit»). Evaluated: PEP 725's `[external]`
+# table, where a distribution would state them for a tool to read; it is a draft and pycairo's `pyproject.toml` has
+# none, so the guide's line is the source.
+# pycairo: https://pycairo.readthedocs.io/en/latest/getting_started.html («Ubuntu/Debian»).
+# PyGObject: https://pygobject.gnome.org/getting_started.html («Installing from PyPI with pip», Ubuntu / Debian).
+# shortcut: the names the project declares, not the ones a dependency brings; read the lockfiles when a case asks.
+SOURCE_BUILDS = {
+    "pycairo": ("libcairo2-dev", "pkg-config", "python3-dev"),
+    "pygobject": ("libgirepository-2.0-dev", "gcc", "libcairo2-dev", "pkg-config", "python3-dev", "gir1.2-gtk-4.0"),
+}
 VENVS = f"{STATE}/venvs"
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
 UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
@@ -261,6 +273,12 @@ def packaged(project: Path, rel_folder: str) -> bool:
         return False
 
 
+def source_builds(packages) -> list[dict]:
+    """The declared packages among `packages` (the pre-map's) whose source build asks system packages
+    (`SOURCE_BUILDS`): what `plan` reads as `planned["source_builds"]`."""
+    return [one for one in packages or () if one.get("ecosystem") == "pypi" and one.get("name") in SOURCE_BUILDS]
+
+
 def python_vcs(files, read) -> dict:
     """`{names, hosts}` of VCS requirements declared in Python manifests among `files`."""
     from urllib.parse import urlsplit
@@ -337,7 +355,9 @@ def plan(
 ) -> dict:
     """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks. A start
     that names extras of its project (`extras`, `script_discovery.launchers`: the one that installs the toolkit it
-    shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`)."""
+    shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`). An environment whose manifests
+    declare a distribution of `SOURCE_BUILDS` (`planned["source_builds"]`) gets that distribution's system packages
+    before the restores, from APT as root (`setup`, `keep_root`)."""
     py_apps = [one for one in planned.get("apps") or () if used(one)]
     if not py_apps:
         return {}
@@ -409,7 +429,19 @@ def plan(
         *(RESTORES["uv"]["hosts"] if any(manager == "pip" for manager, _ in required) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
+    built = sorted({one["name"] for one in planned.get("source_builds") or ()
+                    if any(inside(folder_of(one["declared_in"].split("#", 1)[0]), env) for _, env, _ in resolved)})
+    system: dict = {}
+    if built:
+        from . import system_packages  # it imports this module
+        names = [name for distribution in built for name in SOURCE_BUILDS[distribution]]
+        system = {"keep_root": True, "setup": [
+            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.install(names)}"
+            f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
+            " not install (prepare.log)' >&2"]}
+        hosts = (*hosts, *system_packages.ARCHIVES)
     return {
+        **system,
         "needs": needs,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,

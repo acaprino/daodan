@@ -13,10 +13,10 @@ from pathlib import Path
 from . import libraries
 from .base import HOME, IN, OUT, folder
 from .python import VENVS
+from .system_packages import ARCHIVES
 
 NEED = None
 ENV = None
-ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
 GEOMETRY = "-screen 0 1280x800x24 -nolisten tcp"
 PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
 # What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window

@@ -494,6 +494,7 @@ def plan(
         "beside": beside,
         **({"passive_requested": True} if has_passive_request else {}),
         **({"no_ui": no_ui_roots} if no_ui_roots else {}),
+        **({"source_builds": built} if (built := preparation.python.source_builds(record.get("packages"))) else {}),
     }
 
 
