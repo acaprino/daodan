@@ -20,9 +20,11 @@ A case is one folder, `examples/<case>/`. A folder counts as a case when it hold
 | `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
 | `commands.json` | What tests, starts, builds, prepares or debugs each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
+| `secrets.json` | Where the project keeps a credential, or a text that looks like one: `secrets` and `gaps`. Optional: 2 cases have it | `daodan/real-secrets-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `<case>.daodan` | The project file of the case, generated from `source.json`, `system.json`, `graph.json` and `commands.json` | [Project file](../specs/project-file.md) |
 
-The JSON files are the source. `<case>.daodan` is generated and never edited by hand.
+The JSON files are the source. `<case>.daodan` is generated and never edited by hand. It is written from the four
+files its row names: `secrets.json` never enters it, since a project file is what a model is given.
 
 ## Tools
 
@@ -32,7 +34,7 @@ All are under `tests/references/`. None runs code of a project.
 | --- | --- | --- |
 | `reference.py` | `python reference.py check EXPECTED.json PROJECT_ROOT` | Checks a system map against the project's files. With `commit` in the map, the files are read from that commit with `git ls-tree` and `git cat-file`. Exit code 1 when there is a problem |
 | `reference.py` | `python reference.py pin EXPECTED.json PROJECT_ROOT [REPOSITORY_FOLDER ...]` | Binds a map to the commit each repository is at, moves a citation whose text moved to the nearest line that holds it, and writes the file back |
-| `real_references.py` | `python tests/references/real_references.py` | Checks the shape of every `graph.json` and `commands.json`, with no checkout |
+| `real_references.py` | `python tests/references/real_references.py` | Checks the shape of every `graph.json`, `commands.json` and `secrets.json`, with no checkout |
 | `real_references.py` | `python tests/references/real_references.py CASE CHECKOUT` | Also checks every path, line and symbol the case cites, in a checkout at the commit of `source.json` |
 | `real_references.py` | `python tests/references/real_references.py registry [OUT]` | Prints, or writes to `OUT`, the register of the commands of the corpus, from every `commands.json` |
 | `project_files.py` | `python tests/references/project_files.py [--strict] [--from-cache DIR \| --from-existing] [CASE ...]` | Writes `<case>.daodan` with Daodan's own writer (`daodan/core/project_file.py`) |
@@ -41,8 +43,11 @@ All are under `tests/references/`. None runs code of a project.
 
 ## Authoring a case
 
-1. Write `source.json`, `system.json`, `graph.json`, `commands.json` and `expected.json` by reading the source at the
-   commit. `reference.py pin` binds `system.json` to the commit of a checkout.
+The agent `.claude/agents/reference-intake.md` writes, reviews and maintains a case by these steps and under three
+rules: it never reads what Daodan produced, never runs code of the project and never writes the value of a secret.
+
+1. Write `source.json`, `system.json`, `graph.json`, `commands.json`, `expected.json` and `secrets.json` by reading
+   the source at the commit. `reference.py pin` binds `system.json` to the commit of a checkout.
 2. Check the map with `reference.py check`, and the graph and the commands with
    `real_references.py CASE CHECKOUT`.
 3. Generate `<case>.daodan` with `project_files.py`. It reads either a checkout, looked for as
@@ -115,6 +120,22 @@ the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node,
 - A gap has `what`, `why` and a class of `GAP_CLASSES` (`daodan/core/delegated_tasks/commands.py`).
 - In a checkout (`commands_cited`): every place exists, and the line a command or a login cites holds its `has`.
 
+### The secrets (`real_references.secrets_shape`)
+
+- The schema, the case name and the exact set of fields.
+- A secret has `at` (a `path`, or a `path:line`), the `key` written to the left of the value on that line, a `label`
+  of `SECRET_LABELS` (`provider_token`, `chosen_secret`, `placeholder`, `not_secret`: the labels of
+  `benchmarks/secret-detection`), a `carrier` of `SECRET_CARRIERS` (the places of `SET_IN_WHERE`, and `config`,
+  `code`, `test`), a `variable` that is null or a variable of `commands.json`, and a `what`. It may say its
+  `encoding`. No place and key is written twice.
+- The value is never written. A reference to a secret kept elsewhere holds none and has no entry: it is a `set_in`
+  of its variable in `commands.json`.
+- `in_pact` says whether Daodan is expected to mask the entry: a `provider_token` anywhere, and a `chosen_secret`
+  whose carrier is not `code`, `test` or `docs`. It is computed, not written, so the rule is in one place.
+- A gap has `what` and `why`.
+- In a checkout (`secrets_cited`): the place exists, its line holds the `key`, and no text of the register holds
+  what is to the right of the key when that is 12 characters or more.
+
 ### The four layers (`verify_corpus.py`)
 
 | Layer | Checks | Needs |
@@ -147,7 +168,7 @@ whole of `source.json`, `system.json`, `graph.json` and `commands.json` in 18 fi
 In Verify, `test_real_references.py` requires the five cases of its `COMPLETE` tuple to be there and checks every
 case of `examples/` on the files alone: `source.json` has its four
 fields and a 40-character commit, `system.json` names the same case and commit, `expected.json` is there, and the
-graph and the commands have no shape problem. The other tests exercise the tools on small projects they write
+graph, the commands and the secrets have no shape problem. The other tests exercise the tools on small projects they write
 themselves. Verify does not run `verify_corpus.py` on the corpus and reads nothing from GitHub: layers 3 and 4 are
 run by hand.
 

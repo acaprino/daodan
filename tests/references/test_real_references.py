@@ -22,6 +22,7 @@ def test_a_complete_case_is_one_folder_with_its_four_files_and_the_graph_keeps_i
         assert (system["case"], system["commit"]) == (case, source["commit"])
         assert (folder / "expected.json").is_file(), case
         assert real_references.shape(case) == [] and real_references.commands_shape(case) == []
+        assert real_references.secrets_shape(case) == []
 
 
 def test_a_place_that_is_not_in_the_checkout_is_named(tmp_path, monkeypatch):
@@ -196,3 +197,29 @@ def test_unit_lookup_flags_cross_name_root_collisions_while_preserving_exact_uni
     _, ref_t, _, amb_t = real_references._unit_lookup(trans)
     assert "libtransmission" not in amb_t
     assert real_references._lookup_ref("libtransmission", ref_t) == "libtransmission"
+
+
+def test_the_secrets_register_names_a_place_and_a_key_and_never_the_value(tmp_path, monkeypatch):
+    (tmp_path / ".env").write_text("PORT=8080\nDB_PASSWORD=correct-horse-battery\nMODE=dev\n", encoding="utf-8")
+    secret = {"at": ".env:2", "key": "DB_PASSWORD", "label": "chosen_secret", "carrier": "env file", "variable": "DB_PASSWORD",
+              "what": "Password of the database."}
+    register = {"schema": real_references.SECRETS_SCHEMA, "case": "x", "commit": "c", "made": "d", "gaps": [{"what": "w"}],
+                "secrets": [secret, secret, {**secret, "at": ".env:3", "carrier": "vault", "variable": "MODE"},
+                            {**secret, "at": ".env:1"}, {**secret, "at": "gone.env:1"}]}
+    monkeypatch.setattr(real_references, "_secrets", lambda case: register)
+    monkeypatch.setattr(real_references, "_commands", lambda case: {"environment": [{"name": "DB_PASSWORD"}]})
+    assert real_references.secrets_shape("x") == [
+        "x: secret 1: .env:2 DB_PASSWORD is written twice",
+        "x: secret 2: at (a path or a path:line), key, a label of provider_token, chosen_secret, placeholder, not_secret, "
+        "a carrier of ci, compose, dockerfile, deployment, template, env file, script, docs, config, code, test, "
+        "variable (a name or null) and what",
+        "x: secret 2: the variable MODE is not in the environment of commands.json",
+        "x: secrets gap 0: what and why"]
+    assert real_references.secrets_cited("x", tmp_path) == [
+        "x: secret 2: line .env:3 does not hold DB_PASSWORD",
+        "x: secret 3: line .env:1 does not hold DB_PASSWORD",
+        "x: secret 4: gone.env:1: gone.env is not in the checkout"]
+    register["secrets"] = [{**secret, "what": "It is correct-horse-battery."}]
+    assert real_references.secrets_cited("x", tmp_path) == ["x: secret 0: the value at .env:2 is written in the register"]
+    assert real_references.in_pact(secret) and real_references.in_pact({"label": "provider_token", "carrier": "code"})
+    assert not real_references.in_pact({**secret, "carrier": "code"}) and not real_references.in_pact({**secret, "label": "placeholder"})

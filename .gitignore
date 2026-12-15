@@ -4,7 +4,8 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-.claude/
+.claude/*
+!.claude/agents/
 .jcode/
 .marionette/
 .playwright-mcp/
