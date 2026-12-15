@@ -555,7 +555,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     service.create_run(".", "r1", engine=False)
     manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
                                     json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
     assert box.recorded(manifest)["state"] == "missing"  # the static graph first: the box is the dynamic step's
     pipeline.run(manifest, start="run_and_observe", stop="run_and_observe", fast_scan=True)
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"

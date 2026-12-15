@@ -1,6 +1,6 @@
 # Step 04 · `find_modules` — Module discovery
 
-[← Recognize stack](03-recognize-stack.md) · [L3 · Pipeline 4 of 9](../../README.md#l3--architecture) · [Find entry points →](05-find-entry-points.md)
+[← Recognize stack](03-recognize-stack.md) · [L3 · Pipeline 4 of 9](../../README.md#l3--architecture) · [Link calls →](05-link-calls.md)
 
 > **Pipeline position:** Step 4 (`find_modules`, second step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-4-of-9--find_modules-build-the-module-and-command-model) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [Build tool cards](../../reference/build-tools/README.md) · [`daodan.ui`](../../../daodan/ui/README.md)
@@ -19,7 +19,7 @@ and edges are defined in [Modules](../../concepts/modules.md).
 Keep the constraints the project declares in `packages` and each native resolution in `package_graphs`.
 For example, Cargo can describe the workspace with `--no-deps` even if `cargo metadata --locked` fails.
 The map keeps the available declarations and the reason the graph is missing. A complete graph here still
-leaves [Step 6](06-link-calls.md) to identify what the selected build and its index actually reference.
+leaves [Step 5](05-link-calls.md) to identify what the selected build and its index actually reference.
 For Python, pip's parser preserves the conditions on versions selected by `uv pip compile --universal`.
 The map carries these markers and the producing tool alongside the resolution. A failed model can be
 retried on the next analysis with a runner. Reading the existing map runs no build tool.
@@ -279,15 +279,15 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
 
 Without a container no model command falls back to the host. `premap.json` holds build facts only: routes, pages and
-UI events belong to Step 5.
+UI events belong to Step 6.
 
 ## Handoffs
 
 - [09 · `check_dependencies`](09-check-dependencies.md) reads the recorded versions, including npm locks,
   installed packages and registry tag observations. Kiri also performs a narrower [pre-installation check](../services/security.md#before-an-npm-restore).
-- [05 · `find_entry_points`](05-find-entry-points.md) reads `premap.json` for toolchains, declared `packages` and the
+- [05 · `link_calls`](05-link-calls.md) reads the build units, the toolchains and the Dockerfile stages.
+- [06 · `find_entry_points`](06-find-entry-points.md) reads `premap.json` for toolchains, declared `packages` and the
   restores a source refused (`preparation.refusals`).
-- [06 · `link_calls`](06-link-calls.md) reads the build units, the toolchains and the Dockerfile stages.
 - [07 · `run_and_observe`](07-run-and-observe.md) reads `tests`, `starts`, `builds`, `targets`, `services` and
   `ci_steps`, `technologies.json` and `ui.json`.
 - [08 · `assemble_graph`](08-assemble-graph.md) completes `modules.json` with the `imports` and `calls` edges
@@ -297,4 +297,4 @@ UI events belong to Step 5.
 
 ---
 
-[Reading guide](../../README.md#l3--architecture) · [Where can a request enter the code? →](05-find-entry-points.md)
+[Reading guide](../../README.md#l3--architecture) · [Which function does a call reach? →](05-link-calls.md)

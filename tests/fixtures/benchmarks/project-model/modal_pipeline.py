@@ -39,7 +39,7 @@ it uploaded and the paths where the two differ.
 each case says the hosts it approved and the requests its run left (`egress`).
 
 The last form runs the pipeline on a folder of this PC and brings its snapshot, pre-map, edge store and events
-back into DIR; `--folder-stop link_calls` ends it after that step, without the tests of the dynamic step.
+back into DIR; `--folder-stop find_entry_points` ends it after the static steps, without the tests of the dynamic step.
 """
 from __future__ import annotations
 

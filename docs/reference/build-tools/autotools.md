@@ -9,7 +9,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | orphan template checks, container model, command nodes, step 6 index, step 7 tests and starts; no restore |
+| Capabilities | orphan template checks, container model, command nodes, step 5 index, step 7 tests and starts; no restore |
 | Official site | [gnu.org/software/automake](https://www.gnu.org/software/automake/) |
 | Pinned version | none of its own: `autoconf`, `automake`, `libtool` and `make` are those of the image `buildpack-deps:noble`, pinned by digest (`IMAGE` in `daodan/core/container_runner.py`; `NEED = None` in `daodan/core/preparation/autotools.py`). Bear `3.1.3` as the family |
 | Trigger files | `configure.ac` or `configure.in`; `Makefile.am` in the folders below |
@@ -21,7 +21,7 @@ Family: [C and C++](families/c-cpp.md).
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`premap/autotools.py`, source `autotools`, rank `reader`) | checks whether each `Makefile.am` has an enclosing `configure.ac` or `configure.in` | `not_executed` for orphan templates |
 | 4 `find_modules` | container (source `autotools-model`, rank `model`) | traces `AC_INIT` and `AC_CONFIG_SUBDIRS`, generates and runs `configure` in a build folder of its own, reads Make's database and expanded Automake variables | `autotools-project` units (name, `subdirs`, `sources`), `command_files` (the goals `all`, `check`, `install`, `clean` the Makefile declares, as `make <goal>`), `builds`, `starts` (each `bin_PROGRAMS` entry, in its folder of the build tree), `tests` (`make check`) |
-| 6 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `autoreconf`, out-of-tree `configure`, `make` under Bear | `compile_commands.json`, then the SCIP index |
+| 5 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `autoreconf`, out-of-tree `configure`, `make` under Bear | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | configures with `-g -O0`, builds `all`, then runs `make check` under Callgrind, the shell of each recipe line traced | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/autotools.py`) | starts a `bin_PROGRAMS` program: `autoreconf` and `configure` in the preparation, `make` and the program in the execution | the outcome of the start |
 
@@ -45,7 +45,7 @@ For each folder with a `Makefile.am`, GNU Make expands `SOURCES` and `DIST_SOURC
 its configured Makefile with a dry-run goal each. The model keeps the source paths present in the snapshot. A
 program starts from the same folder of the build tree.
 
-Step 6 (`clang_run.py`, `autotools`; the last line runs once more with `bear --append` when it ends with an error):
+Step 5 (`clang_run.py`, `autotools`; the last line runs once more with `bear --append` when it ends with an error):
 
 ```sh
 dpkg -i /daodan/state/clang/bear/*.deb
@@ -88,7 +88,7 @@ make -C <b> -j2 all                                                             
 1. The fast scan reports `model_not_run`. The unit and its source list wait for the container. A failed
    default configure or Make probe leaves a `model_failed` gap.
 2. Missing `AC_INIT` output or a Makefile that fails to report its source lists leaves a `model_partial` gap.
-   The distribution list can include conditional sources. Step 6 uses the compilation database for the files
+   The distribution list can include conditional sources. Step 5 uses the compilation database for the files
    actually compiled.
 3. Only `bin_PROGRAMS` entries are starts.
 4. The outcome of `make check` is its exit code: no count of tests passed and failed. A non-zero code is

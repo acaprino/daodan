@@ -3,11 +3,11 @@
 [← Data model](../concepts/data-model.md) · [L3 · Architecture](../README.md#l3--architecture) · [List files →](steps/01-list-files.md)
 
 The [shop example](../overview/what-is-daodan.md) crosses three parts of the analysis.
-[Step 5](steps/05-find-entry-points.md) finds the handler for `POST /orders`.
-[Step 6](steps/06-link-calls.md) identifies the HTTP client call in the web app.
+[Step 6](steps/06-find-entry-points.md) finds the handler for `POST /orders`.
+[Step 5](steps/05-link-calls.md) identifies the HTTP client call in the web app.
 [Step 8](steps/08-assemble-graph.md#mechanics) connects the two ends.
 
-To study the whole analysis, start at [step 1](steps/01-list-files.md) or [simulate a run](../daodan-pipeline-explainer.html).
+To study the whole analysis, start at [step 1](steps/01-list-files.md).
 For a particular component, jump to the [steps](#steps), [shared services](#services) or
 [graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
 each language and framework.
@@ -24,8 +24,8 @@ caller (command line, MCP server, App)
 └─ pipeline.run, the seven steps of pipeline.STEPS in order, on that snapshot
      3 recognize_stack     host                      stack.json
      4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json
-     5 find_entry_points   container                 entry-points.json
-     6 link_calls          container                 engine-edges.sqlite
+     5 link_calls          container                 engine-edges.sqlite
+     6 find_entry_points   container                 entry-points.json
      7 run_and_observe     container, only if asked  commands-box.json, observed edges
      8 assemble_graph      host                      module edges, static links, gaps, graph.ready
      9 check_dependencies  host                      security.json
@@ -34,9 +34,9 @@ caller (command line, MCP server, App)
 `list_files` and `read_code` are not classes of `pipeline.STEPS`: `snapshot.read_project` runs them first, and the
 snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the nine ids in order.
 
-A caller may select a range of steps. Snapshot discovery runs steps 3 to 5 and then 9
+A caller may select a range of steps. Snapshot discovery runs steps 3, 4 and 6 and then 9
 (`pipeline.run(discovery_only=True)`). The detached [engine pass](../concepts/glossary.md)
-(`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3 to 5 are skipped while their records are fresh, and `link_calls`
+(`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3, 4 and 6 are skipped while their records are fresh, and `link_calls`
 runs one analyzer per technology of the plan (`engine_pass.pass_plan`).
 
 What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-nine-steps).
@@ -51,8 +51,8 @@ Which sources and analyzers run inside a step is decided by the routers and the 
 | 2 | `read_code` | [02 · Code reader](steps/02-read-code.md) | The content of each file | No |
 | 3 | `recognize_stack` | [03 · Stack recognition](steps/03-recognize-stack.md) | The stack | No |
 | 4 | `find_modules` | [04 · Module discovery](steps/04-find-modules.md) | The build model | In the container |
-| 5 | `find_entry_points` | [05 · Entry points](steps/05-find-entry-points.md) | Where a user or a request enters | In the container |
-| 6 | `link_calls` | [06 · Call resolution](steps/06-link-calls.md) | Where each call lands | In the container |
+| 5 | `link_calls` | [05 · Call resolution](steps/05-link-calls.md) | Where each call lands | In the container |
+| 6 | `find_entry_points` | [06 · Entry points](steps/06-find-entry-points.md) | Where a user or a request enters | In the container |
 | 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container, only when the caller asks |
 | 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | The union, and what is missing | No |
 | 9 | `check_dependencies` | [09 · Dependency security](steps/09-check-dependencies.md) | The dependency report and its coverage | No |
@@ -89,10 +89,10 @@ The linked section gives the details.
 |---|---|---|---|
 | `find_modules` | One owner per fact: a build tool is recognized by `recognize_stack` | Only the pre-map sources that `build-tools.json` names are gated by the stack. The others (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) look for their own files on every project | [04](steps/04-find-modules.md#contract-departures) |
 | `find_modules` | A step knows no model engine | `ui_context.ensure` resolves its own engine inside the step (`ui_context._runtime_engine`) | [04](steps/04-find-modules.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
-| `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/05-find-entry-points.md#contract-departures) |
+| `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/06-find-entry-points.md#contract-departures) |
 | `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key (`flows._links_reader_digest`) hashes a list of code files that leaves out `link_strategies.py`, which `link_facts` calls | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | Registries are data: a new entry is a row, not a branch in the code | Tauri is named in the link code: `link_strategies.IpcCommandAdapter`, and the `tauri_event` branch of `flows.link_facts` | [08](steps/08-assemble-graph.md#contract-departures) |
-| `find_entry_points`, `link_calls` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/05-find-entry-points.md#contract-departures) · [06](steps/06-link-calls.md#contract-departures) |
+| `link_calls`, `find_entry_points` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/06-find-entry-points.md#contract-departures) · [06](steps/05-link-calls.md#contract-departures) |
 | `run_and_observe` | A step knows no model engine; a `proposto` command runs only once confirmed | The step resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |
 | `assemble_graph` | The step declares its inputs | The step also reads `premap.json`, which `INPUTS` does not name | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | The step joins the facts of the other steps | `AssembleGraph.routes` also applies the link rules a model wrote, when `flow-rules.json` exists | [08](steps/08-assemble-graph.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |

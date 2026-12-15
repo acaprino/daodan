@@ -40,7 +40,7 @@ Gradle and Maven come only from verified official distributions
 ([ADR](../../../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)).
 
 - Step 4 always runs the pinned versions (`TOOLS` in `daodan/core/container_runner.py`).
-- Steps 6 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
+- Steps 5 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
   of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`; without a wrapper, the
   pinned version.
 - A Gradle URL must be `https://services.gradle.org/distributions/gradle-<version>-(bin|all).zip`; a Maven URL must be
@@ -86,12 +86,12 @@ version.
   `maven.google.com`, `jcenter.bintray.com`), plus Gradle's plugin portal for a Gradle build. A host beyond the
   registries passes `egress.preflight`: one nobody decided stops the run until the person answers
   ([ADR](../../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
-- Both phases of a run are behind the same proxy. In step 6 and in the observed tests of step 7 the execution does
+- Both phases of a run are behind the same proxy. In step 5 and in the observed tests of step 7 the execution does
   not set the JVM's proxy properties, and the test commands carry the tool's offline option (Gradle's `--offline`,
   Maven's `-o`): it reads the caches the preparation filled. A command of the step 7 runner (`jvm_started`) sets
   the proxy properties again.
 
-## Step 6: analyzers
+## Step 5: analyzers
 
 Two analyzers, both with `NEEDS_CONTAINER = True`, share `daodan/core/indexers/jvm.py`:
 
@@ -111,7 +111,7 @@ Two analyzers, both with `NEEDS_CONTAINER = True`, share `daodan/core/indexers/j
 - Under Kotlin, a standalone session of the Kotlin Analysis API (`KotlinAsk.kt`, jars pinned in
   `daodan/core/engine_tools.py`) settles overloads across compile tasks; its failure is an `analysis_failed` gap.
 
-How the indexes become edges is owned by [step 6](../../../architecture/steps/06-link-calls.md).
+How the indexes become edges is owned by [step 5](../../../architecture/steps/05-link-calls.md).
 
 ## Step 7: tests and starts
 
@@ -138,9 +138,9 @@ folder.
 | Gap | Where | Cause |
 | --- | --- | --- |
 | `model_failed` | step 4 | the tool's model command failed |
-| `toolchain_undeclared`, `toolchain_unavailable` | steps 4, 6, 7 | a JDK version is not stated, or cannot be installed |
-| `jdk_from_build_error` | steps 4, 6, 7 | the build named a JDK in its error and ran again on it |
-| `jdk_unsupported`, `build_edited`, `build_input_missing`, `implementations_both_ways` | step 6 | see above and `indexers/java.py` |
+| `toolchain_undeclared`, `toolchain_unavailable` | steps 4, 5 and 7 | a JDK version is not stated, or cannot be installed |
+| `jdk_from_build_error` | steps 4, 5 and 7 | the build named a JDK in its error and ran again on it |
+| `jdk_unsupported`, `build_edited`, `build_input_missing`, `implementations_both_ways` | step 5 | see above and `indexers/java.py` |
 | `no_tests`, `tests_not_started`, `tests_failed`, `tests_timeout`, `tests_killed` | step 7 | how the tests ended |
 | `not_observed` | step 7 | tests ran and no JVM recorded a call: the build starts its test JVMs without `JAVA_TOOL_OPTIONS` |
 | `classes_unrecorded`, `recorder_failed`, `sites_ambiguous` | step 7 | the agent could not rewrite a class, could not record, or two calls of one name share a line |
@@ -151,7 +151,7 @@ Every kind is defined in [gap kinds](../../gap-kinds.md).
 
 **What the JVM counts.** Every script of `preparation/jvm.py` (`HEAD`) exports
 `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"`: each JVM of a Gradle or
-Maven build, in steps 6 and 7, sizes its heap from the container's memory limit, not the machine's. No parameter
+Maven build, in steps 5 and 7, sizes its heap from the container's memory limit, not the machine's. No parameter
 receives the container's shape: the JVM reads the limit itself, so the family has no `VERSION_RULES` (the register
 is [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 
@@ -162,7 +162,7 @@ is [Version rules: how they are maintained](../../../upstream-gaps.md#version-ru
 | step 4, Maven | `MAVEN_OPTS=-Xmx512m` |
 | step 4, Gradle | `GRADLE_OPTS=-Xmx512m` |
 | sbt, every step | `SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g` |
-| step 6, Kotlin Analysis API | `-Xmx1g` to compile `KotlinAsk.kt`, `-Xmx3072m` to run it (`ASK_HEAP_MB`) |
+| step 5, Kotlin Analysis API | `-Xmx1g` to compile `KotlinAsk.kt`, `-Xmx3072m` to run it (`ASK_HEAP_MB`) |
 
 **The container's memory.** The limit is the larger of the tool's least and what the host gives from its free memory
 (`container.granted`; [ADR](../../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)):
@@ -171,19 +171,19 @@ is [Version rules: how they are maintained](../../../upstream-gaps.md#version-ru
 | --- | --- |
 | step 4, Gradle and sbt | 3 GB |
 | step 4, Maven, Ant, Clojure CLI | 2 GB |
-| step 6, `scip-java` | 2 GB (`MIN_FREE`) |
-| step 6, `scip-kotlin` | 5 GB (`MIN_FREE`) |
+| step 5, `scip-java` | 2 GB (`MIN_FREE`) |
+| step 5, `scip-kotlin` | 5 GB (`MIN_FREE`) |
 | step 7, observed tests | 4 GB (`MEMORY`) |
 | step 7, builds and starts | the project's shape (`runner.shape`), passed exactly |
 
-**CPUs.** `run` in `indexers/jvm.py`, which steps 6 and 7 share, passes no CPU limit to the container. In the step 7
+**CPUs.** `run` in `indexers/jvm.py`, which steps 5 and 7 share, passes no CPU limit to the container. In the step 7
 runner the script pins itself, with `taskset`, to the CPUs of the shape (`DAODAN_CPUS`); the processes it starts
 inherit that affinity. A JVM run allows 4,096 processes (`PIDS`).
 
 **A process killed for memory.**
 
 - Step 4: each answer carries the limit the run had (`memory`).
-- Step 6: every phase log ends with the container's memory peak (`DAODAN_PEAK`, from cgroup `memory.peak`), kept as
+- Step 5: every phase log ends with the container's memory peak (`DAODAN_PEAK`, from cgroup `memory.peak`), kept as
   `peak_mb` on each run. A stage whose log says it ran out of memory stops the heavier analyzers after it, with the
   remedy to close programs and analyze again
   ([ADR](../../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).

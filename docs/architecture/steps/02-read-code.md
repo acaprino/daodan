@@ -109,17 +109,17 @@ What a file's reading could not do is not a gap record: it is the entry's `statu
 | Tree-sitter syntax error: every fact outside the `ERROR` nodes is kept, with the unread line ranges | `parse-error` | `partial` (`syntax-error`) |
 | Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | |
 
-A reference with no lexical caller never proves dead code: Steps 6 and 7 supply compiler and runtime evidence.
+A reference with no lexical caller never proves dead code: Steps 5 and 7 supply compiler and runtime evidence.
 
 ## Handoffs
 
 - [Pipeline orchestration](../services/pipeline-orchestration.md) reads `sem_coverage` (`pipeline.plan.stored`) to
   plan `link_calls`; a missing grammar blocks the analyzers that depend on it (`engine_pass.unparsed`).
-- [03](03-recognize-stack.md), [04](04-find-modules.md) and [05](05-find-entry-points.md) bind their records to
+- [03](03-recognize-stack.md), [04](04-find-modules.md) and [06](06-find-entry-points.md) bind their records to
   `inventory_digest`, which is the same value on the inventory and on the snapshot.
-- [05 · `find_entry_points`](05-find-entry-points.md) binds routes to the snapshot's functions.
-- [06 · `link_calls`](06-link-calls.md) refuses a store that holds only its inventory and anchors compiler
+- [05 · `link_calls`](05-link-calls.md) refuses a store that holds only its inventory and anchors compiler
   occurrences on the snapshot's call sites.
+- [06 · `find_entry_points`](06-find-entry-points.md) binds routes to the snapshot's functions.
 - [08 · `assemble_graph`](08-assemble-graph.md) derives the `imports` and `calls` edges between modules from the
   symbols.
 

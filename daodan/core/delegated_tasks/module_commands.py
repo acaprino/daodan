@@ -131,14 +131,14 @@ EVIDENCE = {
     **dict.fromkeys(("technologies.json schema", "technologies.json checkers", "technologies.json inputs_digest",
                      "technologies.json manifest", "technologies.json root", "technologies.json stack_digest",
                      "technologies.json target"), _MADE),
-    # step 5, `entry_points`: the facets of `entry_points.IDENTITY`
+    # step 6, `entry_points`: the facets of `entry_points.IDENTITY`
     "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
     "entry-points.json framework_entries": _PART + "ENTRY has the entries that start something; a route is no start",
     "entry-points.json gaps": _GAPS,
     **dict.fromkeys(("entry-points.json schema", "entry-points.json binding", "entry-points.json bound",
                      "entry-points.json egress", "entry-points.json inputs_digest", "entry-points.json sources"),
                     _MADE),
-    # step 6, `engine-edges.sqlite` (`edge_store`)
+    # step 5, `engine-edges.sqlite` (`edge_store`)
     "engine-edges edges": _NOT + "the calls between symbols; SKELETON gives what the entry files declare",
     "engine-edges holes": _NOT + "the calls the analyzers did not resolve",
     "engine-edges externals": _NOT + "the calls into packages outside the project",

@@ -48,8 +48,8 @@ def _written(manifest: Path) -> dict:
     return out
 
 
-def test_the_steps_are_the_stack_the_modules_the_entry_points_then_the_calls():
-    assert [step.NAME for step in pipeline.STEPS][:4] == ["recognize_stack", "find_modules", "find_entry_points", "link_calls"]
+def test_the_steps_are_the_stack_the_modules_the_calls_then_the_entry_points():
+    assert [step.NAME for step in pipeline.STEPS][:4] == ["recognize_stack", "find_modules", "link_calls", "find_entry_points"]
 
 
 def test_scan_and_stack_write_the_same_on_the_inventory_as_on_the_read_snapshot(real_stack, tmp_path):

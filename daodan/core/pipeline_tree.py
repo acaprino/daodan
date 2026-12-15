@@ -200,20 +200,7 @@ def tree(decl: dict) -> dict:
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
     row("s4", "p4", "valutazione degli host", "delegated_tasks/hosts.py", "strumento", "host", "Modello scelto tramite Mukade", "Valuta menzioni e ipotesi dinamiche del catalogo. Riceve solo host, servizio, tipo di indizio, file e riga. Le proposte restano separate dai servizi configurati.", all=True)
 
-    # 5 punti di ingresso (find_entry_points)
-    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
-         ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
-         ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
-         ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),
-         ("angular", "angular.py", "Il compilatore di Angular (parseTemplate) e il suo type checker dei template", "Gli eventi dei template e che cosa chiamano.", ["angular"], ["typescript", "markup"]),
-         ("astro", "astro.py", "Il compilatore di Astro (@astrojs/compiler)", "Gli eventi nei file .astro.", ["astro-fw"], JS + ["astro"])]
-    for name, file, tool, does, fw, langs in F:
-        row("s5", "p5", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
-    row("s5", "p5", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
-    row("after", "p5", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
-    row("s5", "p5", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
-
-    # 6 chiamate (link_calls)
+    # 5 chiamate (link_calls)
     A = {"scip-python": ("scip-python (Pyright sotto)", "Dove punta ogni chiamata Python."),
          "scip-typescript": ("scip-typescript (il compilatore TypeScript sotto)", "Dove punta ogni chiamata JS e TS, anche dentro Vue e Svelte."),
          "scip-java": ("scip-java, dentro la build Maven o Gradle", "Dove punta ogni chiamata Java."),
@@ -226,13 +213,26 @@ def tree(decl: dict) -> dict:
     for a in decl["analyzers"]:
         tool, does = A.get(a["name"], ("", ""))
         langs = ["css", "markup", "vue", "svelte", "astro"] if a["name"] == "stylesheet" else a["languages"]
-        row("s6", "p6", a["name"], f"indexers/{a['module']}.py", "analizzatore", "container" if a["container"] else "host", tool, does, langs=langs)
-    row("s6", "p6", "buchi di Python", "indexers/python_unbound.py", "analizzatore", "host", "Il language server di Pyright, interrogato su ogni accesso x.y", "Dà la causa di una chiamata che l'indice non lega (Any, Unknown).", langs=["python"])
-    row("s6", "p6", "buchi di TypeScript", "indexers/typescript_unbound.js", "analizzatore", "container", "Il type checker di TypeScript", "Dà la causa di un membro che l'indice non lega.", langs=JS)
-    row("s6", "p6", "tipi mancanti", "indexers/typescript_types.py", "analizzatore", "container", "npm, pacchetti @types", "Installa a parte i tipi che il progetto non ha, senza toccarne l'albero.", langs=JS)
-    row("s6", "p6", "componenti", "indexers/components.py", "analizzatore", "container", "Vue: @vue/language-core (Volar). Svelte: svelte2tsx", "Traduce i componenti in TypeScript perché scip-typescript li indicizzi.", langs=["vue", "svelte"], fw=["nuxt", "sveltekit"])
-    row("s6", "p6", "dialetti CSS", "indexers/css_*.py", "analizzatore", "host", "Sass, Less, Stylus, Tailwind, css-tree", "Compila ogni dialetto per leggere le regole che produce.", langs=["css", "markup", "vue", "svelte", "astro"])
-    row("s6", "p6", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
+        row("s5", "p5", a["name"], f"indexers/{a['module']}.py", "analizzatore", "container" if a["container"] else "host", tool, does, langs=langs)
+    row("s5", "p5", "buchi di Python", "indexers/python_unbound.py", "analizzatore", "host", "Il language server di Pyright, interrogato su ogni accesso x.y", "Dà la causa di una chiamata che l'indice non lega (Any, Unknown).", langs=["python"])
+    row("s5", "p5", "buchi di TypeScript", "indexers/typescript_unbound.js", "analizzatore", "container", "Il type checker di TypeScript", "Dà la causa di un membro che l'indice non lega.", langs=JS)
+    row("s5", "p5", "tipi mancanti", "indexers/typescript_types.py", "analizzatore", "container", "npm, pacchetti @types", "Installa a parte i tipi che il progetto non ha, senza toccarne l'albero.", langs=JS)
+    row("s5", "p5", "componenti", "indexers/components.py", "analizzatore", "container", "Vue: @vue/language-core (Volar). Svelte: svelte2tsx", "Traduce i componenti in TypeScript perché scip-typescript li indicizzi.", langs=["vue", "svelte"], fw=["nuxt", "sveltekit"])
+    row("s5", "p5", "dialetti CSS", "indexers/css_*.py", "analizzatore", "host", "Sass, Less, Stylus, Tailwind, css-tree", "Compila ogni dialetto per leggere le regole che produce.", langs=["css", "markup", "vue", "svelte", "astro"])
+    row("s5", "p5", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
+
+    # 6 punti di ingresso (find_entry_points)
+    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
+         ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
+         ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
+         ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),
+         ("angular", "angular.py", "Il compilatore di Angular (parseTemplate) e il suo type checker dei template", "Gli eventi dei template e che cosa chiamano.", ["angular"], ["typescript", "markup"]),
+         ("astro", "astro.py", "Il compilatore di Astro (@astrojs/compiler)", "Gli eventi nei file .astro.", ["astro-fw"], JS + ["astro"])]
+    for name, file, tool, does, fw, langs in F:
+        row("s6", "p6", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
+    row("s6", "p6", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
+    row("after", "p6", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
+    row("s6", "p6", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
 
     # 7 esecuzione (run_and_observe)
     APP_LANGS = NPM + ["python", "rust", "go", "csharp", "java", "kotlin"]
@@ -357,11 +357,11 @@ def tree(decl: dict) -> dict:
         r["when_plan"] = ("se il passo 3 ha trovato " + FOUND[name]) if name in FOUND else r["when"]
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
               "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json, technologies.json e hosts-box.json",
-              "s5": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s6": "gli archi provati (engine-edges.sqlite)",
+              "s6": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s5": "gli archi provati (engine-edges.sqlite)",
               "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "s9": "security.json", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",
-              "p4": "il modello di build: moduli, dipendenze, comandi", "p5": "i punti di ingresso, legati alle funzioni",
-              "p6": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo", "p9": "security.json"}
+              "p4": "il modello di build: moduli, dipendenze, comandi", "p6": "i punti di ingresso, legati alle funzioni",
+              "p5": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo", "p9": "security.json"}
 
     for r in rows:
         r["ver"] = decl["versions"].get(r["name"], "")
@@ -370,8 +370,8 @@ def tree(decl: dict) -> dict:
                        ("s2", "Lettura del codice", "read_code", "Apre ogni file dell'elenco: simboli, import, chiamate."),
                        ("s3", "Tecnologie", "recognize_stack", "Riconosce strumenti di build, framework, librerie e servizi dai file, senza moduli."),
                        ("s4", "Moduli", "find_modules", "Moduli, pre-mappa (le sorgenti in build-tools.json solo se trovate al passo 3) e tecnologie per modulo."),
-                       ("s5", "Punti di ingresso", "find_entry_points", "Noir e gli strumenti dei framework trovati al passo 3; lega le rotte alle funzioni dello snapshot."),
-                       ("s6", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                       ("s5", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                       ("s6", "Punti di ingresso", "find_entry_points", "Noir e gli strumenti dei framework trovati al passo 3; lega le rotte alle funzioni dello snapshot."),
                        ("s7", "Esecuzione", "run_and_observe", "Facoltativo (spento di partenza): test e app scelti nel container, ciò che viene chiamato davvero."),
                        ("s8", "Grafo finale", "assemble_graph", "Unisce archi fra moduli, legami HTTP statici, copertura osservata e dice cosa manca."),
                        ("s9", "Sicurezza dipendenze", "check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),
@@ -381,8 +381,8 @@ def tree(decl: dict) -> dict:
                       ("p2", "Lettura del codice", "2_read_code", "Apre ogni file dell'elenco: simboli, import, chiamate."),
                       ("p3", "Tecnologie", "3_recognize_stack", "Solo analisi: quali strumenti di build, framework e tecnologie ci sono, e dove. Nessun modulo."),
                       ("p4", "Moduli", "4_find_modules", "Per ogni strumento di build trovato al 3, il suo adattatore dà moduli, dipendenze, comandi."),
-                      ("p5", "Punti di ingresso", "5_find_entry_points", "Per ogni framework trovato al 3, il suo strumento dà rotte, pagine ed eventi, legati alle funzioni."),
-                      ("p6", "Chiamate", "6_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                      ("p5", "Chiamate", "5_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                      ("p6", "Punti di ingresso", "6_find_entry_points", "Per ogni framework trovato al 3, il suo strumento dà rotte, pagine ed eventi, legati alle funzioni."),
                       ("p7", "Esecuzione", "7_run_and_observe", "Facoltativo: test e app scelti nel container, ciò che viene chiamato davvero."),
                       ("p8", "Grafo finale", "8_assemble_graph", "Unisce e dice cosa manca."),
                       ("p9", "Sicurezza dipendenze", "9_check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),

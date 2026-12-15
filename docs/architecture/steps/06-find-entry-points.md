@@ -1,9 +1,9 @@
-# Step 05 · `find_entry_points` — Entry points
+# Step 06 · `find_entry_points` — Entry points
 
-[← Find modules](04-find-modules.md) · [L3 · Pipeline 5 of 9](../../README.md#l3--architecture) · [Link calls →](06-link-calls.md)
+[← Link calls](05-link-calls.md) · [L3 · Pipeline 6 of 9](../../README.md#l3--architecture) · [Run and observe →](07-run-and-observe.md)
 
-> **Pipeline position:** Step 5 (`find_entry_points`, third step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-5-of-9--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Pipeline position:** Step 6 (`find_entry_points`, fourth step inside `pipeline.STEPS`)  
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-6-of-9--find_entry_points-find-routes-and-ui-entry-handlers) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -143,7 +143,7 @@ Step 8.
 - [07 · `run_and_observe`](07-run-and-observe.md) seeds the browser exploration with the static page routes of the
   record (`dynamic.app._pages`), gives the `commands` task the entries of each module (`flow_entries.evidence`), and
   returns the controls it pressed as entries (`observed-controls.json`).
-- [08 · `assemble_graph`](08-assemble-graph.md) joins the HTTP calls Step 6 resolved to the bound routes
+- [08 · `assemble_graph`](08-assemble-graph.md) joins the HTTP calls Step 5 resolved to the bound routes
   (`flows.cached_links`) and runs the host readers.
 - The envelope (`visual.py`) reads `framework_entries` for the pages of the explored interface; its format is in
   [`visual-envelope.md`](../../specs/visual-envelope.md).
@@ -153,4 +153,4 @@ Step 8.
 
 ---
 
-[Reading guide](../../README.md#l3--architecture) · [Which function does a call reach? →](06-link-calls.md)
+[Reading guide](../../README.md#l3--architecture) · [What can a run add to the map? →](07-run-and-observe.md)

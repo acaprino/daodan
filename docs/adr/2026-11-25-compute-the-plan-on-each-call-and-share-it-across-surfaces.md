@@ -21,7 +21,7 @@ exposed its own per-step keys, so each surface showed its own version of the sta
 - The same object reaches every surface: the App (`run.plan` of the state, read by `viewer/app/plan.ts`), MCP (`plan`
   of `codebase_map_status`) and the command line (`daodan snapshot plan MANIFEST`).
 - The plan is complete in its constraints before the run: steps, policy and stop conditions. It is incremental in its
-  actions: those that discovery finds are added as steps 3 to 5 write their records. Action kinds come from a
+  actions: those that discovery finds are added as steps 3, 4 and 6 write their records. Action kinds come from a
   closed list (`plan.ACTIONS`) and states from another (`plan.ACTION_STATES`). `not_possible` carries a cause and a
   remedy. `awaiting_approval` carries only the waiting `hosts`; host, port, address and declaring file stay in
   `egress`.

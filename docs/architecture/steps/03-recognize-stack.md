@@ -23,7 +23,7 @@ which build-tool sources and framework readers to run
 | **Failure policy** | Non-fatal (`WITHOUT`): the analysis goes on without technologies. A scanner failure is a `checker_failed` gap in the record. Only a snapshot store that cannot be read stops the run here |
 | **Freshness** | `stack_recognition.state`: the record's `inputs_digest` covers the inventory digest, the root, the header's `excluded`, the registry, the record's schema and `stack_analyser.VERSION` and `SHA256`. A fresh record needs a matching receipt. Missing contracts, malformed evidence, transient file and parser gaps and checker failures trigger a retry on the next analysis. A failed install waits for a new process |
 
-With `tools: null` every source of Steps 4 and 5 runs.
+With `tools: null` every source of Steps 4 and 6 runs.
 
 The working cache reuses `stack.json` and derived `technologies.json` only when their SHA-256 matches
 a receipt outside the snapshot, keyed by file location and the release hash. A missing or mismatched
@@ -133,13 +133,13 @@ scan runs the scanner again.
 
 ## Handoffs
 
-- Steps 4 and 5 pass the record's `tools` (`premap._chosen`) and `found_ids` (`entry_points._chosen`) to
+- Steps 4 and 6 pass the record's `tools` (`premap._chosen`) and `found_ids` (`entry_points._chosen`) to
   `CatalogRouter`, described in
-  [Pipeline orchestration](../services/pipeline-orchestration.md#gating-the-sources-of-steps-4-and-5-catalogrouter).
+  [Pipeline orchestration](../services/pipeline-orchestration.md#gating-the-sources-of-steps-4-and-6-catalogrouter).
 - [04 · `find_modules`](04-find-modules.md) runs the pre-map sources that `daodan/data/build-tools.json` names only
   for the tools declared (`stack_recognition.named`), then `technologies.ensure` writes `technologies.json`: it merges the
   signs (`technologies.merge`) and gives each module the technologies its files declare.
-- [05 · `find_entry_points`](05-find-entry-points.md) chooses the framework readers from `found_ids`
+- [06 · `find_entry_points`](06-find-entry-points.md) chooses the framework readers from `found_ids`
   (`registry_build.READERS`).
 - [07 · `run_and_observe`](07-run-and-observe.md): the `commands` delegated task reads the imports of the
   technologies the registry puts on the `desktop` surface (`stack_recognition.imports`). They say what a file uses,

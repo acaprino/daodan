@@ -8,7 +8,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | container model, command nodes, step 6 index, step 7 tests and starts; no static read, no restore |
+| Capabilities | container model, command nodes, step 5 index, step 7 tests and starts; no static read, no restore |
 | Official site | [mesonbuild.com](https://mesonbuild.com/) |
 | Pinned version | `1.12.1`, the PyPI wheel checked by SHA-256 (`VERSION` and `DOWNLOAD` in `daodan/core/premap/meson.py`; `VERSION` and `WHEEL` in `daodan/core/preparation/meson.py`), with Ninja `1.13.2` |
 | Trigger files | `meson.build`; a cross file under the same top folder (`.txt`, `.ini`, `.cross`, `.cfg` with a `[host_machine]` section) |
@@ -19,7 +19,7 @@ Family: [C and C++](families/c-cpp.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | container (`premap/meson.py`) | `meson setup` of each top folder, then its introspection; beside it the introspection of `meson.build` without a configure; one more setup per cross file | `units` (`meson-target`: type, sources, include folders, `-D` definitions, links, `cross_files`), `command_files`, `builds`, `starts`, `tests` (runner `meson test`, with `count`) |
-| 6 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `meson setup` from the outermost folder that holds a `meson.build` | `compile_commands.json`, then the SCIP index |
+| 5 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `meson setup` from the outermost folder that holds a `meson.build` | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a debug build, then `meson test` with Valgrind as its wrapper; a top folder whose count is zero is skipped | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/meson.py`) | starts an executable: setup in the preparation, `meson compile` and the artifact in the execution | the outcome of the start |
 
@@ -43,7 +43,7 @@ b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2 
   && meson introspect "$b" --targets --projectinfo --tests
 ```
 
-Step 6 (`clang_run.py`, `meson`):
+Step 5 (`clang_run.py`, `meson`):
 
 ```sh
 env PYTHONPATH=/tmp/daodan-clang/meson NINJA=/tmp/daodan-clang/ninja \

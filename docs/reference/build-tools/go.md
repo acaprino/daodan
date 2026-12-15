@@ -22,7 +22,7 @@ Every `go` command runs in Daodan's container
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
-| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
+| [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
 
 Go reports direct dependency versions through `go mod edit -json`. A local replacement or membership in the same
@@ -56,7 +56,7 @@ Restore, in the preparation, in each module:
 go mod download
 ```
 
-Step 6, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
+Step 5, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
 GOFLAGS=-mod=readonly GOPROXY=off GOTOOLCHAIN=local`; each run stops after 3600 seconds:
 
 ```sh
@@ -91,7 +91,7 @@ go run .                                       # the start; `go run ./<dir>` for
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: the killed command is a `model_failed` gap with the end of its output.
-  - Step 6: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. A module
+  - Step 5: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. A module
     whose scip-go run wrote no index is reported with the run's exit code, and each of its files says so. An
     analyzer that runs out of memory stops the heavier ones after it
     ([Run analyzers lightest first](../../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).

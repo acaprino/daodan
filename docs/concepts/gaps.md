@@ -70,8 +70,8 @@ and `cause`, one row per entity it names, and no remedy. See the [project file s
 | Place | What it holds |
 | --- | --- |
 | The manifest's metadata | files the inventory left out (`file_too_large`, `file_unreadable`) |
-| `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 5 |
-| the results of the analyzers (step 6) and of the observers (step 7) | each one's `gaps` list |
+| `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 6 |
+| the results of the analyzers (step 5) and of the observers (step 7) | each one's `gaps` list |
 | `pipeline-events.jsonl` | each gap a step emits, as an event of kind `gap` with its step |
 | `flow-links.json` | the gaps of the links, and `source_gaps` of the entry sources |
 | the envelope and the `.daodan` file | the gaps of the map |
@@ -153,7 +153,7 @@ last four are the runtime coverage (`RUNTIME_GAPS`).
 
 ## Gap and hole
 
-A hole is the narrower record of step 6. It is one reference of the code, a call or a read, that the index of a
+A hole is the narrower record of step 5. It is one reference of the code, a call or a read, that the index of a
 call-resolution engine does not answer. Holes are rows of the `holes` table of `engine-edges.sqlite`, each with its
 file, position, `class` and `reason`. The classes are listed in `code_graph.HOLES`, such as `no-occurrence`,
 `computed-callee` or `dynamic-import`; an engine's adapter may name its own cause for a position it does not answer.
@@ -161,13 +161,13 @@ file, position, `class` and `reason`. The classes are listed in `code_graph.HOLE
 | | Gap | Hole |
 | --- | --- | --- |
 | About | a step, a tool, a host, a file, a link | one reference at one position |
-| Written by | every step | step 6 only |
+| Written by | every step | step 5 only |
 | Kept in | the steps' records, the journal, the envelope, the `.daodan` file | `engine-edges.sqlite` |
 | Closed by | the remedy, then a new analysis | an edge observed in a run at that site |
 
 Holes are counted, not listed one by one as gaps: each language satisfies `sites = answered + holes`, and its coverage
 is `complete` only with no hole left, otherwise `lower-bound`. A hole is no answer; it never means "this call goes
-nowhere". See [06 · Call resolution](../architecture/steps/06-link-calls.md).
+nowhere". See [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 ## How a gap reaches the person
 

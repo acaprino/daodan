@@ -9,7 +9,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | Static read, model in the container, command nodes, restore, index (step 6), tests and starts (step 7) |
+| Capabilities | Static read, model in the container, command nodes, restore, index (step 5), tests and starts (step 7) |
 | Official site | [python-poetry.org](https://python-poetry.org/) |
 | Pinned version | `2.5.0`: `POETRY_VERSION` in `daodan/core/preparation/python.py`, installed from PyPI by uv (`POETRY_NEED`) |
 | Trigger files | A `poetry.lock` beside a `pyproject.toml` |
@@ -22,7 +22,7 @@ Poetry is a Python build tool and package manager (`pyproject.toml` with `[tool.
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `poetry` source is enabled |
 | 4 `find_modules` | Host | The family's readers read `[tool.poetry]`: `packages[].from`, `source`, `scripts`, the dependency tables | `source_roots`, `registries`, `starts`, `tests`; command nodes for `[tool.poetry.scripts]` |
 | 4 `find_modules` | Container | In each folder with a `poetry.lock`, Poetry prints its own resolution of the lock, creating no environment | One `package_graphs` entry (`pypi`) per folder |
-| 6 `link_calls` | Container | The wheel-only environment uses the lock's registry pins and markers, skipping Git, directory, file and URL sources. The rest follows the [family](families/python.md#the-index-step-6) | The environment `scip-python` reads |
+| 5 `link_calls` | Container | The wheel-only environment uses the lock's registry pins and markers, skipping Git, directory, file and URL sources. The rest follows the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
 | 7 `run_and_observe` | Container | `poetry install` restores the folder; Poetry names the interpreter | Poetry's own virtual environment |
 
 ## Commands Daodan runs
@@ -75,8 +75,8 @@ interpreter, as in the [family](families/python.md#restore-restores).
   Poetry's words. Daodan does not write the lock again.
 - `RESTORES["poetry"]` has no second attempt without the VCS requirements: one that cannot be installed is a
   `restore_failed` gap.
-- A registry package uv cannot install from wheels at step 6 produces a `restore_failed` gap with manager `uv`.
-- Without a lock, step 6 has only the names of Poetry's dependency tables (`dependencies`, `dev-dependencies`,
+- A registry package uv cannot install from wheels at step 5 produces a `restore_failed` gap with manager `uv`.
+- Without a lock, step 5 has only the names of Poetry's dependency tables (`dependencies`, `dev-dependencies`,
   `group.*.dependencies`), with no version.
 - A `directory` or `file` source of `poetry.lock` whose path is absolute or leaves the copy:
   `local_dependency_refused`.

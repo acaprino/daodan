@@ -366,7 +366,7 @@ def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_
         manifest = resolve_run_snapshot(
             project / ".daodan/map/runs/r1",
             json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-        pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+        pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     modules.ensure_graph(manifest)
     with module_commands.prepared(manifest) as (given, read):
         units = given["modules"]

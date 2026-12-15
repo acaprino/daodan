@@ -23,7 +23,7 @@ daodan security scan /path/to/run/manifest.sqlite --watch
 ```
 
 - [Step 9](../steps/09-check-dependencies.md) writes `security.json` beside the manifest once per pass.
-  Snapshot discovery runs steps 3–5 and 9. The full pass checks again after step 8 using all recorded evidence,
+  Snapshot discovery runs steps 3, 4 and 6 and 9. The full pass checks again after step 8 using all recorded evidence,
   even with the dynamic observer off, a failed observer, a module cache hit or unavailable HTTP links.
   The App's **Sicurezza dipendenze** page shows the saved coverage, counts, oldest source check and
   up to five alerts. **Ricontrolla dipendenze** uses the active snapshot and local catalog. Filter by

@@ -8,7 +8,7 @@ Family: [C and C++](families/c-cpp.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | manifest read (through Renovate), restore for a CMake consumer in steps 4, 6 and 7, package graph; no command nodes |
+| Capabilities | manifest read (through Renovate), restore for a CMake consumer in steps 4, 5 and 7, package graph; no command nodes |
 | Official site | [conan.io](https://conan.io/) |
 | Pinned version | `2.34.0`, installed from PyPI with uv into `/daodan/state/tools/conan` (`CONAN_NEED` in `daodan/core/preparation/cmake.py`) |
 | Trigger files | `conanfile.txt`, `conanfile.py`; beside them `conan.lock` and the profiles of a `profiles` folder (a file with a `[settings]` section) |
@@ -23,7 +23,7 @@ Conan restores only beside a `CMakeLists.txt`, and its dependencies are always R
 | --- | --- | --- | --- |
 | 4 `find_modules` | container (Renovate `44.239.1`, manager `conan`) | reads the requirements of the conanfile | `packages` of ecosystem `conan` |
 | 4 `find_modules` | container, preparation of [CMake](cmake.md)'s model | installs the dependencies of each top CMake folder that declares Conan, then asks Conan for its graph; one more install and configure per profile | `init.cmake` naming `conan_toolchain.cmake`; `package_graphs` (the project, each package, `context` `build` for a tool requirement); `config.conan_profiles` on the targets |
-| 6 `link_calls` | container, preparation of the index | the default install (Release consumer) before the configure | resolved headers for `scip-clang` |
+| 5 `link_calls` | container, preparation of the index | the default install (Release consumer) before the configure | resolved headers for `scip-clang` |
 | 7 `run_and_observe` | container, preparation of the tests and of a start | the install with a Debug consumer on Release dependencies before the Debug configure | dependencies ready for CTest and for the started program |
 
 The initial cache and how every configure reads it are in the [family](families/c-cpp.md#dependencies).
@@ -72,7 +72,7 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
 - [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `conan` manager's packages.
 - [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) (`BUILD_FOLDERS`): keeps the files without a
   suffix of a `profiles` folder in the inventory.
-- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 6 and 7
+- [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7
   share.
 
 ## Limits and known gaps
@@ -87,7 +87,7 @@ conan install . $([ -f conan.lock ] && echo --lockfile=conan.lock) -pr:h "$2" -p
 5. Profiles are installed in step 4 only. The INI parser reads `CC` and `CXX` under `[buildenv]` and
    the literal `tools.build:compiler_executables` dictionary under `[conf]` to select compilers before
    installation. A computed dictionary leaves a `model_partial` gap. Conan evaluates the profile in the
-   container. Steps 6 and 7 run the default install.
+   container. Steps 5 and 7 run the default install.
 6. `-c tools.cmake.cmaketoolchain:user_presets=""` keeps Conan from writing `CMakeUserPresets.json` into the project.
 7. With `vcpkg.json` beside the conanfile, see [CMake](cmake.md#limits-and-known-gaps), item 8.
 

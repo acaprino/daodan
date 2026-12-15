@@ -22,7 +22,7 @@ Family: [JavaScript monorepo task runners](families/js-monorepos.md).
 | 4 `find_modules` | host | `npm_tests.py` finds package scripts that run `lerna … run … test` | `tests` with runner `lerna`; `--watch` counts as a run that never ends |
 | 4 `find_modules` | container | `premap/lerna.py` asks Lerna for its packages and their graph | `workspace` (`tool: "lerna"`), `units` (`npm-package` with `depends_on` among members), `command_files` on `lerna.json` |
 | 4 to 7, every Node restore | container | where Lerna is before 7, `lerna bootstrap` installs and links the members the root's restore does not cover | linked `node_modules` |
-| 6 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
+| 5 `link_calls` | container | as the [family](families/js-monorepos.md#indexing) | |
 | 7 `run_and_observe` | container | recorded tests as the [family](families/js-monorepos.md#recorded-tests-run-live-never-from-the-cache): the package script, `npm run <script>` | observed call sites, run logs |
 
 What the model states:
