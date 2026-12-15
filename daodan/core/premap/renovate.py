@@ -621,10 +621,24 @@ def _ubuntu(step: dict, cwd: str, default_shell: str | None):
     return system_packages.extract(run)
 
 
-def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str | None, tests: str | None = None):
+# Commands that install the project of their folder before they run (uv's `uv run` syncs the project's environment,
+# the project included; `system_packages.installer`'s are installs)
+PROJECT_RUNS = (("uv", "run"),)
+
+
+def _installs_project(run: str) -> bool:
+    """Whether the step's script installs the project of its folder (`PROJECT_RUNS`, `system_packages.installer`),
+    by its direct commands."""
+    return any(system_packages.installer(words) or any(tuple(words[:len(one)]) == one for one in PROJECT_RUNS)
+               for group in shell.direct_commands(run) for _node, words in group)
+
+
+def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str | None, tests: str | None = None,
+              project: bool = False):
     """Offer literal installations, never selected, when the suite is unknown or the job's condition unresolved
     (`cause`, then said once beside them), each the suite's `tests` names where one does. Never offer the
-    surrounding shell text."""
+    surrounding shell text. `project`: the job installs the project of the offer's folder (`_installs_project`), so a
+    start there takes its APT packages (`dynamic.variables_of`)."""
     packages, run = install
     said = False
     for words in system_packages.declared({"packages": packages, "run": run}):
@@ -632,7 +646,7 @@ def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str |
             said = True
             yield {"declared_in": place, "cause": cause}
         if step := system_packages.option(cwd, words, place):
-            yield {**step, "tests": tests} if tests else step
+            yield {**step, **({"tests": tests} if tests else {}), **({"project": True} if project and step.get("packages") else {})}
 
 
 def _inline_setup(place, script, cwd, entry, read):
@@ -688,13 +702,16 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             unlinked and tests) else []
         if wanted:
             facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
+        projects = {cwd for step, cwd in zip(steps, cwds) if isinstance(step.get("run"), str)
+                    and step.get("daodanUbuntu") is not False and _installs_project(step["run"])}
         for index in range(len(steps)):
             here = f"{rel}#jobs.{job_id}.steps.{index}"
             # Only the Actions reader can attest to the platform. Older reports carry no assessment.
             eligible = _applies(job) and _applies(steps[index])
             if unlinked and "daodanUbuntu" in steps[index]:
                 reason = None if eligible else UNRESOLVED
-                facts.extend(_unlinked(here, cwds[index], installs[index], reason))
+                facts.extend(_unlinked(here, cwds[index], installs[index], reason,
+                                       project=reason is None and cwds[index] in projects))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if not eligible:

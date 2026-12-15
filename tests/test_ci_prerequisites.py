@@ -53,7 +53,12 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
     assert dynamic.ci_steps(record, [TEST])["steps"] == []
     choice = {"kind": "starts", "root": ".", "ci_steps": [fact["declared_in"]]}
     bundle = dynamic.variables_of(record, None, "starts", ".", choice=choice)
-    assert not bundle["ci_steps"][0]["preselected"] and bundle["ci_steps"][0]["chosen"]
+    # the job installs the project (`uv run`): a start in its folder takes the packages (the owner's choice,
+    # 2026-12-15), the tests are only offered them
+    assert bundle["ci_steps"][0]["preselected"] and bundle["ci_steps"][0]["chosen"]
+    assert [s["packages"] for s in runner.beside(record, [{"root": "."}], project=None, choices=[])["steps"]] == [
+        fact["packages"]]
+    assert not dynamic.variables_of(record, None, "tests", ".", declared_in=TEST["declared_in"])["ci_steps"][0]["chosen"]
     assert dynamic.variables_of(record, None, "starts", "other", choice=choice)["ci_steps"] == []
     [selected] = runner.beside(record, [{"root": "."}], choices=[choice])["steps"]
     assert selected["packages"] == fact["packages"] and "run" not in selected
@@ -186,6 +191,14 @@ def test_mixed_setup_behind_an_unknown_wrapper_never_offers_arbitrary_script_tex
     assert [s.get("run") for s in record["ci_steps"]] == [None, "npm ci"]
     assert all(s["cwd"] == "ui" and s["optional"] for s in record["ci_steps"])
     assert dynamic.variables_of(record, None, "starts", ".")["ci_steps"] == []
+    # a job that installs its folder's project (here `npm ci`; `uv run` too) gives a start there its APT packages,
+    # chosen, and still only offers them to the tests; one that does not, only offers them
+    ui = dynamic.variables_of(record, None, "starts", "ui")["ci_steps"]
+    assert [(s.get("packages"), s["chosen"]) for s in ui] == [(["ffmpeg"], True), (None, False)]
+    assert all(not s["chosen"] for s in dynamic.variables_of(record, None, "tests", "ui")["ci_steps"])
+    alone = workflow([{"daodanUbuntu": True, "run": "sudo apt-get install flatpak"},
+                      {"daodanUbuntu": True, "run": "./bundle.sh"}], tests=())
+    assert runner.beside(alone, [{"root": "."}], project=None, choices=[])["steps"] == []
 
 
 @pytest.mark.parametrize("line", [

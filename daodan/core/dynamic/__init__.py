@@ -1032,7 +1032,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
                           **({"step_name": item["name"]} if item.get("name") else {}),
                           **({"_own": True} if declared_in and item.get("tests") == declared_in else {})})
         elif not item.get("cause"):
-            pre_ok = not is_other and not item.get("optional")
+            # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
+            pre_ok = not is_other and (not item.get("optional") or (kind == "starts" and bool(item.get("project"))))
             if kind == "tests" and declared_in and item.get("tests") != declared_in:
                 pre_ok = False
             pre_steps.append({
