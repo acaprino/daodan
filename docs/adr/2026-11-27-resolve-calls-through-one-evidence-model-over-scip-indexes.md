@@ -43,7 +43,7 @@ syntax-only resolution of `read_code` is cheaper but weaker ([Resolve references
 
 ## Evidence
 
-- [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md)
+- [Step 05 · `link_calls`](../architecture/steps/05-link-calls.md)
 - [`tests/test_codebase_map_edge_view.py`](../../tests/test_codebase_map_edge_view.py) (`IndexStoreTests`: each
   reference falls in exactly one of target, candidate, hole)
 - [Graph construction literature](../research/graph-construction-literature.md): no published study compares a SCIP

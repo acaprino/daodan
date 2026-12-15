@@ -17,7 +17,7 @@ detail behind the [safety model](../../overview/safety-model.md); environment-fi
 |---|---|
 | [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
 | [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
-| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 5 (`runner`, `TOOLS`, `IMAGE`) |
+| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 6 (`runner`, `TOOLS`, `IMAGE`) |
 | [`daodan/core/sandbox_factory.py`](../../../daodan/core/sandbox_factory.py) | `SandboxSession`: preflight, then one engine lease shared by several runs |
 | [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
 | [`daodan/core/egress.py`](../../../daodan/core/egress.py) | The host policy: canonical list, kept and session answers, pending requests, `preflight` |
@@ -82,7 +82,7 @@ and the two Node seed volumes for a whole analysis.
 
 Symbols are in `container.py` unless another module is named.
 
-1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 5,
+1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 6,
    by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
    nobody decided gives `approval_required`; in the App the call waits for the answer instead.
 2. **Size and engine.** `_sized` sets the memory limit from the host's free memory (`granted`, `shape`: up to 4 CPUs
@@ -303,9 +303,9 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 
 ## Handoffs
 
-- **Steps 4 and 5** call `container_runner.runner`: [04](../steps/04-find-modules.md),
-  [05](../steps/05-find-entry-points.md).
-- **Step 6** analyzers call `run_in_container` or `SandboxSession`: [06](../steps/06-link-calls.md).
+- **Steps 4 and 6** call `container_runner.runner`: [04](../steps/04-find-modules.md),
+  [06](../steps/06-find-entry-points.md).
+- **Step 5** analyzers call `run_in_container` or `SandboxSession`: [05](../steps/05-link-calls.md).
 - **Step 7** observers, services and the app run through `beside` and `run_in_container`:
   [07](../steps/07-run-and-observe.md).
 - **The plan** reads `container.unavailable`, `egress.load` and `egress.pending` for its policy and for

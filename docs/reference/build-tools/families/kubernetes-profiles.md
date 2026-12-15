@@ -49,7 +49,7 @@ folder becomes a profile fact with `tool: "kubernetes"` and the `file:line` of e
 
 ## Dependencies, index and run
 
-The family restores no dependency, has no language to index in step 6 and runs nothing in step 7. Remote chart
+The family restores no dependency, has no language to index in step 5 and runs nothing in step 7. Remote chart
 repositories and remote Kustomize bases are not fetched; a profile that needs one fails to render.
 
 ## What a profile contributes to the map

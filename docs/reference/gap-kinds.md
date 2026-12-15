@@ -207,7 +207,7 @@ An analyzer may state its own cause as the class of a dead end (`code_graph._und
 and `classify`). These classes are each adapter's own and are not a closed list. Examples: `unnamed-constructor`
 (`indexers/csharp.py`), `implicit-operator` (`indexers/kotlin.py`), and for stylesheets `unparsed`,
 `value-not-matched`, `interpolated-selector`, `no-rule`, `undeclared`, `no-keyframes`, `no-font-face` and
-`unresolved-import` (`indexers/css.py`). See [06 · Link calls](../architecture/steps/06-link-calls.md).
+`unresolved-import` (`indexers/css.py`). See [05 · Link calls](../architecture/steps/05-link-calls.md).
 
 ## `run_and_observe`
 

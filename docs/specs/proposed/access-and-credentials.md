@@ -100,7 +100,7 @@ No value of a secret, a token, a query parameter or a DSN password enters a reco
 | --- | --- | --- | --- | --- |
 | Web and webview UI | exploration | the page, through Playwright | document `401` with `WWW-Authenticate`; visible `type=password` and `autocomplete` tokens, judged form by form; a navigation to another origin with `response_type` and `client_id`, or `SAMLRequest` | words on labels, framework selectors |
 | Other UI surfaces | exploration | Android autofill hints, AT-SPI, Windows UI Automation | fields normalised to `{password, tokens, form}`; `marked: false` without a token | OCR, screen text |
-| API, static | step 5 | OpenAPI `securitySchemes` and `security`, gRPC definitions, read with official parsers | scheme, protocol, header or cookie names | patterns on source files |
+| API, static | step 6 | OpenAPI `securitySchemes` and `security`, gRPC definitions, read with official parsers | scheme, protocol, header or cookie names | patterns on source files |
 | API, runtime | tests and exploration | `401`/`403` with `WWW-Authenticate`, gRPC status 16 and 7, TLS `certificate_required` | record with `layer: api`, refusals counted per address | parsing a client library's exceptions |
 | Services and identity providers | step 4, then runtime | the service registry's hosts, crossed with the egress proxy's log | which module asked for which identity host | reading encrypted payloads |
 | Databases, queues, storage, static | step 4 | URIs in Compose and configuration, parsed as RFC 3986; `environment` keys of pod services | `userinfo` or standard auth parameters; the password is dropped | word lists on variable names |

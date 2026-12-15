@@ -91,7 +91,7 @@ runner's cache. Reason:
 
 ## Indexing
 
-Step 6 has nothing of the runners' own: `scip-typescript` indexes the members as packages
+Step 5 has nothing of the runners' own: `scip-typescript` indexes the members as packages
 ([Node family](node.md)). The analyzer takes its folders from the pre-map: units of kind `npm-package` or
 `nx-project`, and workspaces whose tool is `npm`, `pnpm`, `yarn`, `lerna` or `nx`
 (`indexers/typescript.py`: `UNIT_KINDS`, `WORKSPACES`).

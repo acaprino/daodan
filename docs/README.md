@@ -70,7 +70,7 @@ Start with the [architecture index](architecture/README.md). Follow all nine ste
 | Question | Steps in order |
 |---|---|
 | What is in the project? | [1 List files](architecture/steps/01-list-files.md) → [2 Read code](architecture/steps/02-read-code.md) → [3 Recognize stack](architecture/steps/03-recognize-stack.md) |
-| Where does a request go? | [4 Find modules](architecture/steps/04-find-modules.md) → [5 Find entry points](architecture/steps/05-find-entry-points.md) → [6 Link calls](architecture/steps/06-link-calls.md) |
+| Where does a request go? | [4 Find modules](architecture/steps/04-find-modules.md) → [5 Link calls](architecture/steps/05-link-calls.md) → [6 Find entry points](architecture/steps/06-find-entry-points.md) |
 | What did Daodan establish? | [7 Run and observe](architecture/steps/07-run-and-observe.md) → [8 Assemble graph](architecture/steps/08-assemble-graph.md) → [9 Check dependencies](architecture/steps/09-check-dependencies.md) |
 
 ### Shared services

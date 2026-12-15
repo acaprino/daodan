@@ -9,7 +9,7 @@ installs the toolchains any project declares, in every step that runs in the con
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, model in the container, command nodes, run in step 7, toolchain install; no step 6 index |
+| Capabilities | static read, model in the container, command nodes, run in step 7, toolchain install; no step 5 index |
 | Official site | [mise.jdx.dev](https://mise.jdx.dev/) · [github.com/jdx/mise](https://github.com/jdx/mise) |
 | Pinned version | `2026.11.8`, the Linux x64 binary with its SHA-256 (`preparation/mise.py`, `VERSION` and `BINARY`) |
 | Trigger files (tasks) | `mise.toml`, `.mise.toml`, `mise/config.toml`, `.mise/config.toml`, `.config/mise.toml`, `.config/mise/mise.toml`, `.config/mise/config.toml` (`premap/command_nodes.py`, `MISEFILES`) |

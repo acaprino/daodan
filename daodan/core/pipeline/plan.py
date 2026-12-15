@@ -1,4 +1,4 @@
-"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): which adapter runs on which files, and what each needs first, as plain data.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)»): which adapter runs on which files, and what each needs first, as plain data.
 
 `plan(rows)` takes `(path, {"language": ...})` pairs, `stored` reads them from a store (every executor takes its rows
 from it); a row may carry the file's `status` and, when it stands for a group of files, their number (`files`).
@@ -213,7 +213,7 @@ def current(manifest, *, recorded=None, history: bool = False) -> dict:
       the project's containers (`commands.memory_gb`).
     - `actions`: each `{id, step, kind, target, project_code, container, state}`, `kind` one of `ACTIONS`: the nodes
       of the plan of the store (`plan(stored(store))`, `target` their `on`, with `needs` when non-empty); those the
-      steps 3–5 find in their fresh
+      steps 3, 4 and 6 find in their fresh
       records (`_found`: `recognize`, `model` and `entries` per source, with its `tools` and `network`, `explore` per
       app), else one for the step. The state, one of `ACTION_STATES`, comes from the step's `analyzer.*` events since
       it began (`fresh` is `skipped`) or the record; `not_possible`, with `cause` and `remedy`, from

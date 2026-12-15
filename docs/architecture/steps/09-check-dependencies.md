@@ -16,7 +16,7 @@ rebuilding a graph or depending on HTTP routes.
 | Property | Behavior |
 |---|---|
 | Owner | [`CheckDependencies.run`](../../../daodan/core/pipeline/__init__.py) calls [`scan.run`](../../../daodan/security/scan.py) |
-| Inputs | The snapshot, step 4's pre-map and module technologies, current distributions and external package references from step 6 and the local catalog |
+| Inputs | The snapshot, step 4's pre-map and module technologies, current distributions and external package references from step 5 and the local catalog |
 | Outputs | `security.json` beside the manifest and a summary on the step's journal event |
 | Full run | After step 8, including when step 7 was skipped or failed and the graph is static |
 | Discovery only | After steps 3–5. A subsequent full pass replaces the report using the evidence then available. |
@@ -47,7 +47,7 @@ file on disk. A matching advisory establishes neither execution nor exploitation
 
 ## Handoffs
 
-- [Module discovery](04-find-modules.md) owns the build model and Node observations. [Call resolution](06-link-calls.md)
+- [Module discovery](04-find-modules.md) owns the build model and Node observations. [Call resolution](05-link-calls.md)
   owns the index. If [assembly](08-assemble-graph.md) fails, the selected check still runs before the
   runner returns or raises the assembly error. An interruption or explicit stop at step 8 ends the pass there.
 - [Catalog operations](../services/security.md) explains the preventive npm check, coverage by ecosystem,

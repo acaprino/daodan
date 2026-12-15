@@ -1,4 +1,4 @@
-"""Strategy, Adapter, and Template contracts for Step 6 (`link_calls`) SCIP and stylesheet analyzers.
+"""Strategy, Adapter, and Template contracts for Step 5 (`link_calls`) SCIP and stylesheet analyzers.
 
 Unifies the implicit module-attribute conventions across `daodan/core/indexers/*.py` behind explicit frozen
 descriptors (`ContainerPolicy`, `AnalyzerDescriptor`, `TraversalHooks`) and a `CodeGraphStrategy` Protocol.
@@ -76,7 +76,7 @@ class TraversalHooks:
 
 @runtime_checkable
 class CodeGraphStrategy(Protocol):
-    """Strategy contract implemented by every Step 6 code-graph analyzer."""
+    """Strategy contract implemented by every Step 5 code-graph analyzer."""
 
     @property
     def descriptor(self) -> AnalyzerDescriptor: ...

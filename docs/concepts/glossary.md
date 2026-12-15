@@ -32,8 +32,8 @@ target, whether it needs the container, and a state. See [The plan](../specs/pip
 model command, an entry-point source, a SCIP indexer, a call recorder. The plan picks the adapters that match the
 project. See [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
-**Analyzer.** A call-resolution engine: the adapter of one compiler's indexer that step 6 runs for its languages.
-See *Engine* and [06 · Call resolution](../architecture/steps/06-link-calls.md#analyzers).
+**Analyzer.** A call-resolution engine: the adapter of one compiler's indexer that step 5 runs for its languages.
+See *Engine* and [05 · Call resolution](../architecture/steps/05-link-calls.md#analyzers).
 
 **Arrow.** An edge as it is drawn or named above the code. In the system map, a statement that one node acts on
 another, proved by links, declared with a cited line, or refused; in a view, one drawn line that may sum several
@@ -44,7 +44,7 @@ and stops that branch. See [Where a trace stops](flows-and-links.md#where-a-trac
 
 **Binder.** The one place where a route or handler that a tool reports is tied to a function of the snapshot
 (`daodan/core/binder.py`). A row it cannot tie is a gap. See
-[05 · Entry points](../architecture/steps/05-find-entry-points.md).
+[06 · Entry points](../architecture/steps/06-find-entry-points.md).
 
 **Box.** The record of a delegated task, in the format `daodan/box/v1`: its `state` (`ran`, `stub`, `failed`), the
 engine that answered, the checked `output` and the `gaps`. `commands-box.json` and `runnable-box.json`, kept beside
@@ -54,7 +54,7 @@ the snapshot, are boxes. See
 **Build unit.** A module that a build tool's manifest declares, such as a `package.json` or a `Cargo.toml`. It is a
 module of provenance `build`. See [Modules](modules.md#the-build-unit).
 
-**Call site.** A place in a file where a call is written, with its line; step 2 records them and step 6 resolves
+**Call site.** A place in a file where a call is written, with its line; step 2 records them and step 5 resolves
 them. See [02 · Read code](../architecture/steps/02-read-code.md).
 
 **Candidate link, proven link.** When several handlers tie, the map can show each candidate as `uncertain`.
@@ -146,8 +146,8 @@ asks (`daodan/core/engine_pass.py`). See
 - the *container engine*: Kiri;
 - a *model engine*: the endpoint or local harness a person configures for reasoning tasks (`daodan/core/engines.py`),
   see [AI touchpoints](../architecture/services/ai-touchpoints.md);
-- a *call-resolution engine* (analyzer): a compiler's indexer that step 6 runs, see
-  [06 · Call resolution](../architecture/steps/06-link-calls.md).
+- a *call-resolution engine* (analyzer): a compiler's indexer that step 5 runs, see
+  [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Entity, relation, membership.** The envelope's names for a node, an edge, and the fact that a node lies in a group.
 See the [visual envelope specification](../specs/visual-envelope.md).
@@ -155,7 +155,7 @@ See the [visual envelope specification](../specs/visual-envelope.md).
 **Entry point.** A place where a request or an action enters the code, bound to the function it reaches: a route, a
 UI control, a command, a message, a scheduled job. The closed list of entry kinds is in the last section. See
 [Flows and links](flows-and-links.md#entry-points); how they are found is in
-[05 · Entry points](../architecture/steps/05-find-entry-points.md).
+[06 · Entry points](../architecture/steps/06-find-entry-points.md).
 
 **Envelope (`daodan/visual@1`).** The JSON document the App draws, built from a run by `daodan/core/visual.py`:
 `meta`, `entities` (nodes), `relations` (edges), `memberships`, `gaps`, `flows`, `technologies` and, where the
@@ -185,7 +185,7 @@ the same page as the App's map. See [Surfaces](../overview/surfaces.md#mcp-serve
 build manifest, the group of build tools that share one ecosystem; see
 [Manifests that share a folder](modules.md#manifests-that-share-a-folder).
 
-**Fast scan.** A run of steps 3 to 5 and 9 with the host readers only: every container command is left `not_run`. See
+**Fast scan.** A run of steps 3, 4, 6 and 9 with the host readers only: every container command is left `not_run`. See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
 **Flow.** An automatic trace follows links from an entry point and can branch. A named process in the system
@@ -221,7 +221,7 @@ and that can serve as an engine. See *Vago* and [AI touchpoints](../architecture
 **Hole.** A reference the index of a call-resolution engine does not answer, kept with its class and reason in the
 `holes` table of `engine-edges.sqlite`, beside the resolved edges. A hole is no answer: it never reads as "this call
 goes nowhere". See [Gap and hole](gaps.md#gap-and-hole) and
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Imago.** The application shell the App's pages run in, the package `@acaprino/imago` at a pinned release. The app
 is defined once with Imago's `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions with Sigrid
@@ -313,7 +313,7 @@ folders, most dot folders and links, and says what it left out. See
 [01 · File inventory](../architecture/steps/01-list-files.md).
 
 **Pipeline.** The nine steps of an analysis, always in the same order: `list_files`, `read_code`,
-`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`,
+`recognize_stack`, `find_modules`, `link_calls`, `find_entry_points`, `run_and_observe`, `assemble_graph`,
 `check_dependencies`. See
 [How Daodan works](../overview/how-daodan-works.md) and the [pipeline contract](../specs/pipeline-contract.md).
 
@@ -358,7 +358,7 @@ a manifest, an observation. See [Entry points](flows-and-links.md#entry-points).
 [The artifacts](data-model.md#the-artifacts).
 
 **Refresh.** The update of the working run after the source changed: only the changed files are read again, then
-steps 3 to 5 and 9 run and the engine pass starts. See
+steps 3, 4, 6 and 9 run and the engine pass starts. See
 [Working run and published run](data-model.md#working-run-and-published-run).
 
 **Registry (service registry).** The shipped catalog of technologies, frameworks, tools and external services that
@@ -366,7 +366,7 @@ gives each recognized technology its id, category and type (`daodan/data/service
 [ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md).
 
 **Resolver.** The name, stored on an edge, of the analyzer, observer or rule that produced it. See
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Restore.** The download of a project's dependencies, done in the preparation of a container run. See
 [Container and egress](../architecture/services/container-and-egress.md).
@@ -380,7 +380,7 @@ reviewers computed for a change, and the rigor (`quick`, `standard`, `deep`) say
 review terms (job, wave, coordinator, isolated worker, verifier, critic, guard, ledger, learned fact) are defined in
 [Review](../architecture/services/review.md).
 
-**Router.** The selection of the sources of steps 4 and 5 from the recognized stack (`CatalogRouter`). See
+**Router.** The selection of the sources of steps 4 and 6 from the recognized stack (`CatalogRouter`). See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
 **Run.** One analysis of one project and the folder that holds its records: the snapshot `manifest.sqlite`, the
@@ -443,7 +443,7 @@ its own Node, outside the analyzed project. See
 [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
 **Stage.** One analyzer's run inside the engine pass. See
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Status.** How far Daodan vouches for a fact. A module or node is `confirmed`, `inferred` or `incomplete`; an edge
 is `uncertain`, `declared`, `observed`, `inferred` or `confirmed`, weakest first, and never more certain than the

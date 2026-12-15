@@ -9,7 +9,7 @@ services start in Daodan's pod.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading; container model in step 4; command nodes; step 7 start of services and built images; profiles in step 8. No restore and no step 6 index |
+| Capabilities | static reading; container model in step 4; command nodes; step 7 start of services and built images; profiles in step 8. No restore and no step 5 index |
 | Official site | [docs.docker.com/compose](https://docs.docker.com/compose/) · [`compose config`](https://docs.docker.com/reference/cli/docker/compose/config/) |
 | Pinned version | `5.6.1`, static binary `docker-compose-linux-x86_64` with its SHA-256: `VERSION` and `DOWNLOAD` in `daodan/core/premap/compose.py` |
 | Trigger files | `compose.{yaml,yml}`, `docker-compose.{yaml,yml}` (`COMPOSE_FILES`, one primary per folder in Compose's order); the override beside it (`OVERRIDE_FILES`); any other file `is_compose_file` accepts (`compose.`, `compose-`, `compose_` and the same with `docker-compose`); a `docker compose up` in a GitHub workflow step or an npm test script |
@@ -20,7 +20,7 @@ services start in Daodan's pod.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
-| 5 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
+| 6 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
 | 7 `run_and_observe` | host for published examples, container for the run | Compose reads environment files. Daodan [starts services in its pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) beside the tests and the app | environment choices, service rows in the run's record and started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
 

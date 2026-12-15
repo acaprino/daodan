@@ -42,8 +42,8 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 | 2 | `read_code` | The content of each file | The inventory | The snapshot (`manifest.sqlite`): symbols, imports, references and how each file's reading ended | No |
 | 3 | `recognize_stack` | The stack | `inventory` | `stack.json`: build tools, frameworks, libraries and services, each with the file that shows it | No |
 | 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json` (its structure: the `imports` and `calls` edges are added by the first reader of the whole graph, `modules.ensure_graph`), `premap.json` (units, toolchains, packages, test, start and build commands, services), `technologies.json`, `hosts-box.json` (optional review or stub), `ui.json` | Container |
-| 5 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot` | `entry-points.json`: routes and pages, each bound to its function where one target is certain | Container |
-| 6 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
+| 5 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
+| 6 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot` | `entry-points.json`: routes and pages, each bound to its function where one target is certain | Container |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
 | 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
 | 9 | `check_dependencies` | Dependency security | `snapshot`, `premap`, `technologies`, current `edges` when available, local catalog | `security.json` and the security summary in the journal | No |
@@ -73,7 +73,7 @@ What each step may not do:
 The architecture pages give each step's sources, mechanics and gaps:
 [01](../architecture/steps/01-list-files.md) · [02](../architecture/steps/02-read-code.md) ·
 [03](../architecture/steps/03-recognize-stack.md) · [04](../architecture/steps/04-find-modules.md) ·
-[05](../architecture/steps/05-find-entry-points.md) · [06](../architecture/steps/06-link-calls.md) ·
+[05](../architecture/steps/05-link-calls.md) · [06](../architecture/steps/06-find-entry-points.md) ·
 [07](../architecture/steps/07-run-and-observe.md) · [08](../architecture/steps/08-assemble-graph.md) ·
 [09](../architecture/steps/09-check-dependencies.md).
 For each language, build tool and framework, [`docs/pipeline/`](../pipeline/index.html) lists what each step uses; it
@@ -84,20 +84,22 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
 - `list_files` (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline. The
   snapshot they write is the pipeline's input (`pipeline.INPUTS`: `inventory`, `snapshot`).
 - The pipeline runs the seven other steps in the order of `pipeline.STEPS`. A caller may run a slice (`start`, `stop`)
-  that names steps of `STEPS` only. With `discovery_only=True`, the runner selects steps 3–5 and 9 within that
+  that names steps of `STEPS` only. With `discovery_only=True`, the runner selects steps 3, 4, 6 and 9 within that
   range. Step 9 uses any existing current index. It can run alone with `start="check_dependencies"`.
 - Every input of a step other than the snapshot is the output of a step before it.
 - `link_calls` is the first step that needs the files read: a store that holds only its inventory stops it.
+- `find_entry_points` reads no output of `link_calls`: when `link_calls` fails, `find_entry_points` still runs if it
+  is in the slice, and the run then stops.
 
 ### Failure
 
 | Step | Do later steps require its result? | When it fails |
 |---|---|---|
 | `list_files`, `read_code` | Yes | A snapshot that cannot be read stops the run at the first step that opens it, and the plan shows `list_files` `failed`. A store that holds only its inventory shows `read_code` `pending` and stops the run at `link_calls` |
-| `recognize_stack` | No | The run goes on; every source of steps 4 and 5 runs |
+| `recognize_stack` | No | The run goes on; every source of steps 4 and 6 runs |
 | `find_modules` | Yes | The run stops |
+| `link_calls` | Yes | `find_entry_points` runs if selected, then the run stops |
 | `find_entry_points` | No | The run goes on without routes |
-| `link_calls` | Yes | The run stops |
 | `run_and_observe` | No | The run goes on; the graph is the static one |
 | `assemble_graph` | No | Record the assembly failure and run step 9 if selected. Propagate unexpected assembly errors after the check. |
 | `check_dependencies` | No | Record unavailable coverage and the reason. The graph verdict stands. |

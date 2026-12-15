@@ -7,8 +7,8 @@
 
 ## Responsibility
 
-Complete the module graph with the edges that need the files read, join the HTTP calls Step 6 resolved to the
-routes Step 5 offers, and say what the graph does not hold: what a run left unobserved, the files an index left
+Complete the module graph with the edges that need the files read, join the HTTP calls Step 5 resolved to the
+routes Step 6 offers, and say what the graph does not hold: what a run left unobserved, the files an index left
 out, the languages no analyzer lists, the calls between separately indexed languages. It ends with one verdict,
 `graph.ready` or `graph.failed`, that every reader of the graph can trust.
 
@@ -65,10 +65,10 @@ included.
    the store: `java`/`kotlin`, `go`/`c`, `python`/`c`, `python`/`cpp`, `java`/`c`, `java`/`cpp`
    ([Report calls between separately indexed languages as `not-joined`](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
 4. **Count the routes** (`AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a cache miss):
-   - **Offered:** the bound routes of Step 5 after `entry_points.one_entry`, the routes of the recorded rules, and
+   - **Offered:** the bound routes of Step 6 after `entry_points.one_entry`, the routes of the recorded rules, and
      a route only an API specification declares (`flows._spec_routes`). The same pass runs the host entry readers
-     (see [05 · `find_entry_points`](05-find-entry-points.md#contract-departures)).
-   - **Called:** the calls Step 6 resolved into `daodan/data/http-clients.json` (`http_wrappers.CLIENTS`), and the
+     (see [06 · `find_entry_points`](06-find-entry-points.md#contract-departures)).
+   - **Called:** the calls Step 5 resolved into `daodan/data/http-clients.json` (`http_wrappers.CLIENTS`), and the
      calls of the project's own wrappers of a client, which `http_wrappers.py` proves through the edges
      ([List HTTP client functions in a data table keyed by the analyzer's symbol](../../adr/2026-11-27-list-http-client-functions-in-a-data-table.md)).
    - **Linked:** `link_types.join(REST, …)` meets a call and a route on service, method and path schema. The best
@@ -126,7 +126,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `observed-conflict` | An observed edge contradicts a proven edge at the same call; both are kept |
 
 The last four are `pipeline.RUNTIME_GAPS`. The gaps of the entry sources that the links read (`source_gaps` of
-`flow-links.json`, see [05 · `find_entry_points`](05-find-entry-points.md#gaps)) are emitted here with their own
+`flow-links.json`, see [06 · `find_entry_points`](06-find-entry-points.md#gaps)) are emitted here with their own
 kinds. `module_derive` adds `calls_unavailable` to the module graph's own gaps when the resolved calls cannot be
 read.
 
@@ -139,7 +139,7 @@ read.
 - The App, the MCP server (`codebase_map_*` tools, the resource `daodan://project/live`) and the review
   ([Review](../services/review.md)) read the graph through those services.
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
-  [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md),
+  [06 · `find_entry_points`](06-find-entry-points.md), [05 · `link_calls`](05-link-calls.md),
   [07 · `run_and_observe`](07-run-and-observe.md).
 
 ---

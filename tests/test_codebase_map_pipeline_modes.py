@@ -105,7 +105,7 @@ def test_with_no_container_every_fallback_says_where_its_data_comes_from(tmp_pat
     wait for their models. The entry points available to flows come from the snapshot."""
     monkeypatch.setenv("DAODAN_CONTAINER", "off")
     _, manifest = manifest_of(tmp_path, PROJECTS[name])
-    pipeline.run(manifest, stop="find_entry_points")
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True)
     record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
     deferred = [source for source in record["sources"] if source.get("state") == "not_run"]
     assert deferred

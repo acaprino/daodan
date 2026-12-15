@@ -149,7 +149,7 @@ a manager's row names, and mise's hosts for a stated toolchain.
 | `toolchain_unavailable` | Node, Corepack, a manager's version or a tool could not be installed |
 | `local_dependency_refused` | a local dependency outside the copy |
 | `lifecycle_scripts_not_run` | Bun only ([Bun](../bun.md)) |
-| `host_unreachable` | steps 6 and 7: the failed restore's detail names a host the project declares |
+| `host_unreachable` | steps 5 and 7: the failed restore's detail names a host the project declares |
 
 ## Shared seed volumes
 
@@ -173,7 +173,7 @@ analysis session, when a Bun restore is planned, or when the run has CI variable
 beside it.
 
 Consumers are the step 4 tools with `"restores": "node"` in `container_runner.TOOLS` (`tsc`, `angular-workspace`,
-`nx`, `lerna`, `turbo`), the step 5 extractors (`next`, `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`),
+`nx`, `lerna`, `turbo`), the step 6 extractors (`next`, `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`),
 the scip-typescript index, the JavaScript recorder, and step 7's builds and starts.
 
 ## Workspaces
@@ -186,9 +186,9 @@ the scip-typescript index, the JavaScript recorder, and step 7's builds and star
   another depends on, is mapped by its package name to its folder in the generated `paths`.
 - Lerna's bootstrap and the Nx and Turborepo environments are on [JavaScript monorepos](js-monorepos.md).
 
-## Index (step 6): scip-typescript
+## Index (step 5): scip-typescript
 
-[Step 6](../../../architecture/steps/06-link-calls.md) indexes JavaScript, TypeScript, Vue and Svelte with
+[Step 5](../../../architecture/steps/05-link-calls.md) indexes JavaScript, TypeScript, Vue and Svelte with
 `@sourcegraph/scip-typescript`, pinned as `VERSION = "0.6.2"` in `daodan/core/indexers/typescript.py`
 (`NEEDS_CONTAINER = True`; unit kinds `npm-package` and `nx-project`).
 
@@ -262,7 +262,7 @@ has less memory free
 | Tests under the recorder | the shape's, pinned with `taskset -c` | the shape's, exact | `cpus` of `javascript.scripts`; `memory` with `memory_exact` |
 | Builds, module tests, starts | the shape's, or 4 with the memory the person set | the shape's, or the person's setting | the variable `DAODAN_CPUS` (`runner.CPUS_ENV`), applied with `taskset -cp`; `memory` with `memory_exact` |
 | scip-typescript | not pinned | at least 3 GB (`MIN_FREE`), more where the host gives it | none for the shape; Node's heap is `--max-old-space-size`, four fifths of the analyzer's `memory` argument (3 GB by default), in MB |
-| Step 4 and 5 tools | not pinned | at least the tool's `memory` in `container_runner.TOOLS` (3 GB for the tools that restore, 2 GB for `npm`) | none: these commands read a model and are given no shape |
+| Step 4 and 6 tools | not pinned | at least the tool's `memory` in `container_runner.TOOLS` (3 GB for the tools that restore, 2 GB for `npm`) | none: these commands read a model and are given no shape |
 | Restore and `rebuild` | the consumer's | the consumer's limit | none |
 
 Node counts its parallelism by the CPU affinity, so a pinned process starts as many workers as the step is given.
@@ -300,7 +300,7 @@ is free, with the remedy to close programs.
 - `daodan/core/node_preparation.py`: the shared seed volumes.
 - `daodan/core/premap/npm.py`, `npm_lock.py`, `npm_start.py`, `npm_tests.py`, `tsc.py`, `angular_workspace.py`,
   `renovate.py`, and `daodan/core/build_units.py`: the model.
-- `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 5 tool.
+- `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 6 tool.
 - `daodan/core/indexers/typescript.py`, `components.py`: the index.
 - `daodan/core/dynamic/javascript.py`, `runner.py`, `app.py`, `module_runtime.py`: tests, builds and starts.
 

@@ -21,7 +21,7 @@ workspace. Advisories can also change while all project inputs remain identical.
 ## Decision
 
 - The analysis has nine steps with stable semantic ids, used by code, events, the journal and the App: `list_files`,
-  `read_code`, `recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`,
+  `read_code`, `recognize_stack`, `find_modules`, `link_calls`, `find_entry_points`, `run_and_observe`,
   `assemble_graph`, `check_dependencies` (`pipeline.IDS` in `daodan/core/pipeline/__init__.py`). The numbers 1 to 9
   are presentation order only. `list_files` and `read_code` write the snapshot in `snapshot.read_project`; the other seven are `pipeline.STEPS`.
 - One competence per step and one owner per fact. A step never rediscovers what an earlier step established: it
@@ -30,8 +30,8 @@ workspace. Advisories can also change while all project inputs remain identical.
 - Every step declares `NAME`, `INPUTS`, `OUTPUTS`, `EXECUTES` and `WITHOUT`. A failure the step foresees
   (`StepFailed`) stops dependent work and records a cause and remedy. An unexpected error propagates
   when `WITHOUT` is `None`. Otherwise the runner logs `WITHOUT` as the remedy and continues.
-  One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3 to 5 when their
-  records are fresh (`pipeline._fresh`, `step.skipped`); steps 6 and 7 skip per analyzer.
+  One orchestrator, `pipeline.run`, runs the steps in order. It skips steps 3, 4 and 6 when their
+  records are fresh (`pipeline._fresh`, `step.skipped`); steps 5 and 7 skip per analyzer.
   The independent final check also runs after an assembly failure when selected. The runner reports the
   original failure and propagates an unexpected assembly exception after the check. An explicit stop at
   assembly or an interruption ends the run there.
@@ -66,7 +66,7 @@ workspace. Advisories can also change while all project inputs remain identical.
   caller needs them first (`AssembleGraph.routes` in a run; outside it `visual._flows`, the system map, the brief,
   `flow_paths` or the MCP service) writes it; the others read it.
 - `check_dependencies` owns the security verdict. In a full pass it follows assembly. A discovery-only pass
-  runs steps 3–5 and 9. Both use the same local catalog and the same recorded inputs. The check reads step 4's
+  runs steps 3, 4 and 6 and 9. Both use the same local catalog and the same recorded inputs. The check reads step 4's
   records, current installed packages and referenced coordinates from step 6. Step 7 is optional. Neither a route join nor a
   successful graph verdict is required. Only step 9 replaces `security.json` beside the manifest.
 - A preventive decision must precede the install it protects. Kiri omits the npm restore and rebuild of a root

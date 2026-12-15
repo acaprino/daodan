@@ -105,13 +105,13 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | pip folder of a module the step 7 runner prepares (start, build or verified test) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
-| Step 6 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
+| Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
-`python_unavailable` (a range that excludes the image's Python and names no version, or in step 6 a stated Python
+`python_unavailable` (a range that excludes the image's Python and names no version, or in step 5 a stated Python
 the container could not provide or did not run on).
 
-## The index (step 6)
+## The index (step 5)
 
 The analyzer is `scip-python` (`daodan/core/indexers/python.py`): `@sourcegraph/scip-python` `0.6.8` (`VERSION`) with
 a second Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
@@ -143,7 +143,7 @@ in the container. Editable installs, local paths, URLs and options stay out.
 | `python_unavailable` | See the table above |
 | `checker_not_run` | Pyright's pass ended with an error: a member the index names nothing at keeps no cause |
 
-See [Step 6](../../../architecture/steps/06-link-calls.md).
+See [Step 5](../../../architecture/steps/05-link-calls.md).
 
 On the host, uv does one thing for Python, in step 2: where a file is written in a syntax newer than Daodan's own
 interpreter, `languages/python_newer.py` asks `engine_tools.python_environment` for an interpreter of the stated
@@ -186,7 +186,7 @@ container's shape (`container.shape`) to a Python tool as a parameter. The regis
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
-| Step 6, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
+| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
 | Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | Not limited | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
 | Step 7, a module's build, tests and start | The memory the person set for the project, else the shape of the host's free memory (`runner.shape`) | The shape's CPUs: the script is pinned to them with `taskset`, and gets the number in `DAODAN_CPUS` | `memory_limit_reached`: the kernel's count of killed processes rose during the step; the gap gives the limit, the log and, where the machine shows more CPUs than the step was given, both numbers |
 

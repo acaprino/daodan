@@ -385,7 +385,7 @@ class CodebaseMapWireTests(unittest.TestCase):
         # the one plan crosses the transport, in place of the older `pipeline` summary
         self.assertEqual(set(state["plan"]), {"steps", "policy", "actions", "gaps"})
         self.assertEqual([step["id"] for step in state["plan"]["steps"]], [
-            "list_files", "read_code", "recognize_stack", "find_modules", "find_entry_points", "link_calls",
+            "list_files", "read_code", "recognize_stack", "find_modules", "link_calls", "find_entry_points",
             "run_and_observe", "assemble_graph", "check_dependencies"])
         self.assertNotIn("pipeline", state)
 

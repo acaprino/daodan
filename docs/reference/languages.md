@@ -7,7 +7,7 @@
 This page lists the languages Daodan reads, what each pipeline step does with them, and the external tools it runs,
 each with its pinned version and the place of the pin. It is the owner of "which version is in use". The mechanics
 are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
-[06 link calls](../architecture/steps/06-link-calls.md),
+[05 link calls](../architecture/steps/05-link-calls.md),
 [07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
 [register of upstream gaps](../upstream-gaps.md).
 
@@ -18,7 +18,7 @@ The register of languages is data: `daodan/formats/data/file-formats.json`, read
 languages and 63 extensions
 ([ADR: Linguist as pinned static data](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)).
 
-| Language (id) | Extensions | Step 2 reader | Step 6 analyzer | Step 7 observer |
+| Language (id) | Extensions | Step 2 reader | Step 5 analyzer | Step 7 observer |
 |---|---|---|---|---|
 | Python (`python`) | `.py` `.pyi` | standard library `ast` (`python.py`) | `scip-python` | `dynamic-record-python` |
 | Java (`java`) | `.java` | tree-sitter (`java.py`) | `scip-java` | `dynamic-record-jvm` |
@@ -45,7 +45,7 @@ The `stylesheet` analyzer names the languages whose files it reads in `SNAPSHOT_
 Files outside the 17 languages:
 
 - `.pug`, `.jade`, `.styl`, `.stylus` (`presentation` in the register) are recorded as file-level entries, with no
-  symbols. In step 6 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
+  symbols. In step 5 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
 - Swift, Elixir and PHP sources (`stack_sources`: `.swift`, `.ex`, `.exs`, `.php`) are known by language only.
 - The 47 `documents` extensions (configuration, build and text files) are recorded without symbols.
 
@@ -127,15 +127,15 @@ Secretlint masks secrets in a text that leaves the machine or goes to a model
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
 tools) are in [step 04](../architecture/steps/04-find-modules.md) and in [Build tools](build-tools/README.md).
 
-### Finding entry points (step 5)
+### Finding entry points (step 6)
 
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
 | OWASP Noir | `1.5.0` | `VERSION`, `DOWNLOAD` in `daodan/core/entry_points/noir.py` | — | container |
 
-Mechanics and the framework sources beside Noir: [step 05](../architecture/steps/05-find-entry-points.md).
+Mechanics and the framework sources beside Noir: [step 06](../architecture/steps/06-find-entry-points.md).
 
-### Linking calls (step 6)
+### Linking calls (step 5)
 
 Every analyzer declares `NEEDS_CONTAINER = True`: none runs on the host. `MIN_FREE` is the free memory its stage
 needs to start. All use the same image, `buildpack-deps:noble` pinned by digest (`IMAGE` in
@@ -216,7 +216,7 @@ Limits that belong to a tool's defect are in the register of upstream gaps: [sci
 [scip-dotnet](../upstream-gaps.md#scip-dotnet), [Noir](../upstream-gaps.md#noir). The gaps each step declares, with
 their identifiers, are in [Gap kinds](gap-kinds.md). The limits below have no other owner.
 
-- **No analyzer.** SQL and PL/SQL have no step 6 analyzer: the plan declares `no-analyzer` for a language no analyzer
+- **No analyzer.** SQL and PL/SQL have no step 5 analyzer: the plan declares `no-analyzer` for a language no analyzer
   lists. Astro scripts are in no SCIP index, so an Astro file whose script was read gets `no-analyzer` too; the
   stylesheet graph reads its styles and class names.
 - **No observer.** Vue and Svelte are resolved by `scip-typescript` and no observer lists them: the plan declares

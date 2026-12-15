@@ -4,7 +4,7 @@ A task runner is a tool that runs named commands a project file declares: the ta
 a `justfile`, the tasks of a `Taskfile.yml` or of a `mise.toml`. This page states once what [GNU Make](../make.md),
 [Just](../just.md), [Task](../task.md) and [mise](../mise.md) share. Each card keeps only its differences.
 
-A task runner restores no dependencies and no analyzer of [step 6](../../../architecture/steps/06-link-calls.md)
+A task runner restores no dependencies and no analyzer of [step 5](../../../architecture/steps/05-link-calls.md)
 reads its files. Make's second role, building C and C++ under Bear for the compilation database, belongs to
 [C and C++](c-cpp.md).
 
@@ -63,7 +63,7 @@ or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`).
   (`delegated_tasks/commands.py`, `_calls`).
 - The `runnable` task reads the nodes through `module_commands._nodes`, native first, static as the fallback.
 
-## Step 6
+## Step 5
 
 No analyzer reads a task runner's file. See [C and C++](c-cpp.md) for Make targets that compile C or C++.
 

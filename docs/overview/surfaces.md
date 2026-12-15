@@ -158,7 +158,7 @@ commands.
 | Subcommand | What it does |
 |---|---|
 | `scope TARGET` | Counts what a run would analyze and what its perimeter leaves out |
-| `write TARGET --out FILE` | Writes the snapshot and the lexical index, runs steps 3–5 and starts steps 6–8 in the background (`--no-engine`, `--no-index`, `--no-modules` skip parts; `--run-commands preselected` also runs tests and starts) |
+| `write TARGET --out FILE` | Writes the snapshot and the lexical index, runs steps 3, 4 and 6 and starts steps 5, 7 and 8 in the background (`--no-engine`, `--no-index`, `--no-modules` skip parts; `--run-commands preselected` also runs tests and starts) |
 | `plan MANIFEST` | Prints the plan: steps, actions and gaps, as JSON |
 | `files`, `technologies` | Write the inventory, or the stack step's record, to `--out` |
 | `index`, `search` | Build or repair the lexical index; rank it for a query |

@@ -8,7 +8,7 @@ Just is a command runner: a `justfile` declares recipes with parameters and depe
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 6 index |
+| Capabilities | static read, model in the container, command nodes, run in step 7; no restore, no step 5 index |
 | Official site | [just.systems](https://just.systems/) · [github.com/casey/just](https://github.com/casey/just) |
 | Pinned version | `1.59.0`, a static musl binary for Linux x86-64 with its SHA-256 (`preparation/just.py`, `VERSION` and `ARCHIVE`) |
 | Trigger files | `justfile`, `Justfile`, `.justfile` (`premap/command_nodes.py`, `JUSTFILES`) |

@@ -50,13 +50,13 @@ flowchart TD
     direction LR
     H4["host: manifest readers,<br/>module graph, UI detection"] <--> C4["container: the build<br/>tools' own commands"]
   end
-  subgraph P5["5 · find_entry_points"]
+  subgraph P5["5 · link_calls"]
     direction LR
-    H5["host: bind each route<br/>to its function"] <--> C5["container: OWASP Noir,<br/>framework tools"]
+    H5["host: stage order,<br/>read indexes, coverage"] <--> C5["container: restores,<br/>SCIP indexers"]
   end
-  subgraph P6["6 · link_calls"]
+  subgraph P6["6 · find_entry_points"]
     direction LR
-    H6["host: stage order,<br/>read indexes, coverage"] <--> C6["container: restores,<br/>SCIP indexers"]
+    H6["host: bind each route<br/>to its function"] <--> C6["container: OWASP Noir,<br/>framework tools"]
   end
   subgraph P7["7 · run_and_observe"]
     direction LR
@@ -71,7 +71,7 @@ flowchart TD
 
   R8 --> S9["9 · check_dependencies<br/>local catalog + recorded versions"] --> Report[("security.json")]
   P4 -.-> S9
-  P6 -.-> S9
+  P5 -.-> S9
 
   classDef host fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
   classDef box fill:#f0fdf4,stroke:#16a34a,color:#14532d
@@ -90,8 +90,8 @@ Blue runs on the host and executes nothing of the project. Green runs in the con
 | 2 | `read_code` | Which symbols, imports and call sites does each file hold? | The whole step | — | `manifest.sqlite`, the snapshot | [02 · Code reader](../architecture/steps/02-read-code.md) |
 | 3 | `recognize_stack` | Which build tools, frameworks, libraries and services does the project declare? | The whole step | — | `stack.json` | [03 · Stack recognition](../architecture/steps/03-recognize-stack.md) |
 | 4 | `find_modules` | Which modules, packages, toolchains and commands exist? | Manifest readers, the merge, the module graph, UI detection | The build tools' own commands | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](../architecture/steps/04-find-modules.md) |
-| 5 | `find_entry_points` | Where do requests and UI actions enter, and into which function? | Binding each route to its function | OWASP Noir and each framework's own tool | `entry-points.json` | [05 · Entry points](../architecture/steps/05-find-entry-points.md) |
-| 6 | `link_calls` | Which definition does each call reach? | Stage order, reading each index, the coverage check | Package restores and the SCIP indexers | `engine-edges.sqlite`, `engine-report.json` | [06 · Call resolution](../architecture/steps/06-link-calls.md) |
+| 5 | `link_calls` | Which definition does each call reach? | Stage order, reading each index, the coverage check | Package restores and the SCIP indexers | `engine-edges.sqlite`, `engine-report.json` | [05 · Call resolution](../architecture/steps/05-link-calls.md) |
+| 6 | `find_entry_points` | Where do requests and UI actions enter, and into which function? | Binding each route to its function | OWASP Noir and each framework's own tool | `entry-points.json` | [06 · Entry points](../architecture/steps/06-find-entry-points.md) |
 | 7 | `run_and_observe` | What runs when the tests run or the app's controls are pressed? | The `commands` task, the list of runnable offers | Tests under call recorders, the app and its exploration, only when asked | `commands-box.json`, `dynamic-runs/offered.json`; when asked, observed edges and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
 | 8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | The whole step | — | Module edges in `modules.json`, the gaps, the event `graph.ready` | [08 · Graph assembly](../architecture/steps/08-assemble-graph.md) |
 | 9 | `check_dependencies` | Which recorded versions match advisories, and which remain uncertain? | The whole step | — | `security.json` | [09 · Dependency security](../architecture/steps/09-check-dependencies.md) |
@@ -114,7 +114,7 @@ beside the snapshot ([Pipeline orchestration](../architecture/services/pipeline-
    behind a thin adapter. Step 2 reads most languages with tree-sitter grammars and SQL and PL/SQL with declared regex
    readers ([ADR](../adr/2026-11-27-read-source-code-with-tree-sitter-except-sql-and-pl-sql.md)). Step 3 runs Daodan's
    [internal stack recognizer](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md), based on Specfy's `stack-analyser`.
-   Step 5 reads backend routes with OWASP Noir, and step 6 resolves calls with the compilers' own indexers.
+   Step 6 reads backend routes with OWASP Noir, and step 5 resolves calls with the compilers' own indexers.
 4. **Project code runs only in Daodan's container.** Build scripts, macros, framework CLIs, tests and the app never
    run on the host. Without a container, the step that needs one records a gap instead
    ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
@@ -221,7 +221,7 @@ In `shop/`:
 
 ## Step 3 of 9 · `recognize_stack`: detect build tools, frameworks, and services
 
-The files are read, while the ecosystems `shop/` uses are still unknown. Steps 4 and 5 need to know which build tools
+The files are read, while the ecosystems `shop/` uses are still unknown. Steps 4 and 6 need to know which build tools
 and frameworks exist before they start any tool. Step 3 reads only the inventory
 ([ADR](../adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md)).
 
@@ -232,7 +232,7 @@ and frameworks exist before they start any tool. Step 3 reads only the inventory
   `daodan/data/service-registry.json`).
 - **Output:** `stack.json`: the technologies `found`, each with its signs (file, line, source), and `tools`, the build
   tools.
-- **On failure:** records the gap `checker_failed` and goes on; steps 4 and 5 then run every source.
+- **On failure:** records the gap `checker_failed` and goes on; steps 4 and 6 then run every source.
 
 | Substep | What it does |
 |---|---|
@@ -260,18 +260,18 @@ steps 4–7 run, instead of running every tool it owns. The plan is not a step: 
 flowchart LR
   S3["Step 3<br/>stack.json"] --> Router["CatalogRouter"]
   Router --> S4["Step 4<br/>matching build tools"]
-  Router --> S5["Step 5<br/>matching frameworks + Noir"]
+  Router --> S5["Step 6<br/>matching frameworks + Noir"]
   S12["Steps 1–2<br/>languages"] --> Plan["pipeline.plan"]
-  Plan --> S6["Step 6<br/>matching indexers, lightest first"]
-  Plan --> S7["Step 7<br/>matching observers, after step 6"]
+  Plan --> S6["Step 5<br/>matching indexers, lightest first"]
+  Plan --> S7["Step 7<br/>matching observers, after step 5"]
 ```
 
-1. **`CatalogRouter` (steps 4–5, `daodan/core/router.py`).** A source that `daodan/data/build-tools.json` (step 4) or
-   `registry_build.READERS` (step 5) names runs only for a build tool or framework step 3 found. When step 3's tool did
+1. **`CatalogRouter` (steps 4 and 6, `daodan/core/router.py`).** A source that `daodan/data/build-tools.json` (step 4) or
+   `registry_build.READERS` (step 6) names runs only for a build tool or framework step 3 found. When step 3's tool did
    not run, or there is no stack record for this inventory, every source runs. A source neither catalog names always
    runs (Noir, Compose, CMake, Meson, Bazel, Make, sbt, .NET, …): it looks for its own files and ends `not_needed` when
    there are none.
-2. **`pipeline.plan` (steps 6–7).** Pairs each language with its analyzer, lightest first by each adapter's memory
+2. **`pipeline.plan` (steps 5 and 7).** Pairs each language with its analyzer, lightest first by each adapter's memory
    floor `MIN_FREE` (1.5 GiB for stylesheets up to 8 GiB for Rust), and each observer with the analyzer of its
    languages ([ADR](../adr/2026-12-11-run-analyzers-lightest-first-and-stop-heavier-ones-after-an-out-of-memory.md)).
 3. **Explicit gaps.** A language with no analyzer is the gap `no-analyzer`, one with no observer `no-observer`. A node
@@ -281,8 +281,8 @@ For `shop/`:
 - Step 4 runs the `npm*` sources and `tsc` (for `pnpm`, `nodejs`, `typescript`) and `uv`, `requirements`, `uv-pip`,
   `tox` and `python-tests` (for `python`, `uv`). It drops the sources of Cargo, Gradle, Maven and Go. Ungated sources
   such as `compose`, CMake and .NET run and end `not_needed` where they find none of their files.
-- Step 5 runs the Next.js source and Noir; it skips Angular, Astro, Nuxt, React Router and SvelteKit.
-- Step 6 schedules `scip-python` (1.9 GiB) and then `scip-typescript` (3 GiB); it skips JVM, Rust, Go, C# and C/C++.
+- Step 6 runs the Next.js source and Noir; it skips Angular, Astro, Nuxt, React Router and SvelteKit.
+- Step 5 schedules `scip-python` (1.9 GiB) and then `scip-typescript` (3 GiB); it skips JVM, Rust, Go, C# and C/C++.
 
 ---
 
@@ -319,34 +319,7 @@ In `shop/`:
 
 ---
 
-## Step 5 of 9 · `find_entry_points`: find routes and UI entry handlers
-
-Modules, toolchains and functions are known. Step 5 finds where external requests or clicks enter the code and binds
-each entry to a function of the snapshot
-([ADR](../adr/2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)).
-
-- **Input:** the inventory, the snapshot, `stack.json` and `premap.json`.
-- **Where:** Noir and the framework tools in the container; the binding on the host.
-- **Code:** `FindEntryPoints` (`entry_points.ensure`, then `entry_points.bound`; `daodan/core/entry_points/`,
-  `binder.py`).
-- **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, the `bound` links to functions, `gaps`).
-- **On failure:** records the cause and goes on; step 6 does not need routes.
-
-| Substep | Where | What it does |
-|---|---|---|
-| **5.1 · Check freshness and route** | Host | Skips the step when its record is fresh; otherwise keeps the framework sources the router selects. Noir always runs. |
-| **5.2 · Scan backend routes** | Container | Runs OWASP Noir, a scanner that reads routes from backend source without running it, for `noir_entries`. |
-| **5.3 · Ask the framework tools** | Container | Runs each detected framework's own tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) for `framework_entries`. |
-| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, binds each route to its step 2 function (by module export, or by handler name and `file:line`) and writes `entry-points.json`. |
-| **5.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
-
-In `shop/`:
-- `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
-- Noir and `binder.py` bind `POST /orders` to `api/orders/service.py::create_order`.
-
----
-
-## Step 6 of 9 · `link_calls`: resolve call targets with compilers
+## Step 5 of 9 · `link_calls`: resolve call targets with compilers
 
 Step 2 recorded the call sites and step 4 the build units and toolchains, but typed, overloaded and cross-file calls
 are still unresolved. Each language's SCIP indexer, built on the compiler's own analysis, writes an index in SCIP
@@ -363,7 +336,7 @@ are still unresolved. Each language's SCIP indexer, built on the compiler's own 
 - **On failure:** a failed stage leaves the other languages as they are. An out-of-memory stops the heavier stages
   still to run and keeps the lighter ones already done.
 
-Step 4 may already have the full dependency graph for a workspace. Step 6 still asks the build tools to
+Step 4 may already have the full dependency graph for a workspace. Step 5 still asks the build tools to
 prepare the selected target. The index can identify a package behind a call even if the build selected it
 indirectly. The edge store keeps the reference. The pre-map retains the original declarations and resolutions.
 
@@ -380,6 +353,33 @@ In `shop/`:
   the internal Python helpers.
 - `scip-typescript` resolves `fetch("/orders", {method: "POST"})` in `route.ts::POST` to the external `fetch`; the
   links later read it as an HTTP call through the table `daodan/data/http-clients.json`.
+
+---
+
+## Step 6 of 9 · `find_entry_points`: find routes and UI entry handlers
+
+Modules, toolchains and functions are known. Step 6 finds where external requests or clicks enter the code and binds
+each entry to a function of the snapshot
+([ADR](../adr/2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md)).
+
+- **Input:** the inventory, the snapshot, `stack.json` and `premap.json`.
+- **Where:** Noir and the framework tools in the container; the binding on the host.
+- **Code:** `FindEntryPoints` (`entry_points.ensure`, then `entry_points.bound`; `daodan/core/entry_points/`,
+  `binder.py`).
+- **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, the `bound` links to functions, `gaps`).
+- **On failure:** records the cause and goes on; step 5 does not need routes.
+
+| Substep | Where | What it does |
+|---|---|---|
+| **5.1 · Check freshness and route** | Host | Skips the step when its record is fresh; otherwise keeps the framework sources the router selects. Noir always runs. |
+| **5.2 · Scan backend routes** | Container | Runs OWASP Noir, a scanner that reads routes from backend source without running it, for `noir_entries`. |
+| **5.3 · Ask the framework tools** | Container | Runs each detected framework's own tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) for `framework_entries`. |
+| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, binds each route to its step 2 function (by module export, or by handler name and `file:line`) and writes `entry-points.json`. |
+| **5.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
+
+In `shop/`:
+- `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
+- Noir and `binder.py` bind `POST /orders` to `api/orders/service.py::create_order`.
 
 ---
 
@@ -433,10 +433,10 @@ module and HTTP edges, records every blind spot and marks the graph ready. The s
 
 | Substep | What it does |
 |---|---|
-| **8.1 · Module edges** | Completes `modules.json` with the module-to-module `imports`, `calls` and `uses` edges (`modules.ensure_graph`): `imports` from the resolved imports, `calls` from the lexical resolver, overridden by step 6's edges. |
+| **8.1 · Module edges** | Completes `modules.json` with the module-to-module `imports`, `calls` and `uses` edges (`modules.ensure_graph`): `imports` from the resolved imports, `calls` from the lexical resolver, overridden by step 5's edges. |
 | **8.2 · Coverage gaps** | Records per language: no graph (`no-graph`), files not in the index (`files-missing`), tests that did not run to their end (`tests-not-run`), files no test executed (`files-not-executed`), no observed edge (`not-observed`) and observed edges that contradict a proven one (`observed-conflict`). |
 | **8.3 · Unserved languages and seams** | Records languages without an analyzer (`no-analyzer`) and pairs of languages indexed apart that call each other, such as Java and Kotlin or Python and C (`not-joined`, [ADR](../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)). |
-| **8.4 · Join HTTP calls to routes** | Matches HTTP client calls, and the wrappers proven to make them, to step 5's routes by method and path ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)). The calls no single route answers are the gap `routes-not-joined`. |
+| **8.4 · Join HTTP calls to routes** | Matches HTTP client calls, and the wrappers proven to make them, to step 6's routes by method and path ([ADR](../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)). The calls no single route answers are the gap `routes-not-joined`. |
 | **8.5 · Seal the graph** | Emits `graph.ready` (`graph.failed` when the module graph is not fresh) with each language's state. The runner marks `engine-report.json` `pipeline_complete` after the selected steps finish. |
 
 In `shop/`:
@@ -473,26 +473,26 @@ request on each surface and which limits are accepted: [Safety model](safety-mod
 
 ## How an analysis is started, and where its results live
 
-The same steps run from four entry points. Each runs steps 1–5 and 9 in its own process. Steps 6–9 run in the engine
+The same steps run from four entry points. Each runs steps 1–4, 6 and 9 in its own process. Steps 5 and 7–9 run in the engine
 pass (`engine_pass.ensure_edges`): a detached process that runs the whole pipeline, skips what is fresh, and adds each
 language's edges as its stage ends.
 
-| Entry point | Project | Steps 1–5 and 9, in the calling process | Steps 6–9 |
+| Entry point | Project | Steps 1–4, 6 and 9, in the calling process | Steps 5 and 7–9 |
 |---|---|---|---|
 | `daodan snapshot write PROJECT --out OUT/manifest.sqlite` | A local folder | Steps 1–2, then 3–5 with their container commands | Engine pass (`--no-engine` skips it; `--run-commands none` or `preselected`) |
 | MCP: `codebase_map_create_run` of `daodan mcp --project DIR` | A local folder | Steps 1–2, then a fast scan of 3–5 | Engine pass, which also runs the container commands the fast scan left |
 | The App: `daodan app` | A public GitHub repository and branch, cloned shallowly into the App's work folder | As MCP | Engine pass; a pass the person starts again runs what they chose (`chosen`) |
 | After an edit: `daodan mcp --hook`, the Codebase Map plugin's PostToolUse hook | The project of the published MCP run | Steps 1–2, reusing unchanged files, then a fast scan of 3–5 | Engine pass |
 
-A fast scan uses the host readers for steps 3–5 and then checks dependencies offline. The container commands of steps 4 and 5 are left `not_run`,
+A fast scan uses the host readers for steps 3, 4 and 6 and then checks dependencies offline. The container commands of steps 4 and 6 are left `not_run`,
 with the gap `model_not_run`, until the engine pass runs them.
 
 - **Where the records live.** Every record of a run sits beside its snapshot `manifest.sqlite`, with the event
   journal `pipeline-events.jsonl`. The MCP server keeps its runs under `.daodan/map/runs/<run-id>/` in the project
   folder by default (`--store` names another). The App keeps them beside its checkout, never inside it.
 - **Running again.** Given the previous snapshot (the hook's refresh, `snapshot write --reuse`), step 2 reuses the
-  reading of files whose bytes did not change; a new MCP or App run reads every file. Steps 3–5 are skipped when their
-  records are fresh. Step 6 skips fresh analyzers and reuses cached indexes whose inputs did not change. Step 7 reuses
+  reading of files whose bytes did not change; a new MCP or App run reads every file. Steps 3, 4 and 6 are skipped when their
+  records are fresh. Step 5 skips fresh analyzers and reuses cached indexes whose inputs did not change. Step 7 reuses
   test runs that reached their end
   ([ADR](../adr/2026-11-28-reuse-an-observation-run-that-reached-its-end.md)). Steps 8 and 9 run whenever selected.
 

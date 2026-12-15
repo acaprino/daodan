@@ -2075,16 +2075,16 @@
                     </span>
                     <button type="button" class="step-card" data-step="4">
                       <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">05 · CONTAINER</span></span>
-                      <span class="step-card-name">find_entry_points</span>
-                      <span class="step-card-sub">Noir + framework</span>
+                      <span class="step-card-name">link_calls</span>
+                      <span class="step-card-sub">SCIP (MIN_FREE)</span>
                     </button>
                     <span class="step-arrow" id="e-4-5" aria-hidden="true">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
                     </span>
                     <button type="button" class="step-card" data-step="5">
                       <span class="step-card-top"><span class="step-card-ico"></span><span class="step-card-meta">06 · CONTAINER</span></span>
-                      <span class="step-card-name">link_calls</span>
-                      <span class="step-card-sub">SCIP (MIN_FREE)</span>
+                      <span class="step-card-name">find_entry_points</span>
+                      <span class="step-card-sub">Noir + framework</span>
                     </button>
                     <span class="step-arrow" id="e-5-6" aria-hidden="true">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15m-5.625 6 5.625-6-5.625-6"/></svg>
@@ -2253,7 +2253,7 @@
             <article class="engine-card">
               <div class="engine-head">
                 <h2 class="engine-title">2 · Indici SCIP per RAM</h2>
-                <span class="badge badge-info">Step 6 · container</span>
+                <span class="badge badge-info">Step 5 · container</span>
               </div>
               <p>I 9 analizzatori girano dal più leggero (<code>stylesheet</code> 1,5 GiB) al più pesante (<code>scip-rust</code> 8 GiB): un OOM salva gli stage già conclusi.</p>
               <p>Limite: un indice per linguaggio (le coppie in <code>APART</code> restano <code>not-joined</code>).</p>
@@ -2508,20 +2508,20 @@
           code: `def _chosen(sources, tools) -> tuple:\n    # ...\n    from daodan.core.router import CatalogRouter\n    sources = tuple(SOURCES if sources is None else sources)\n    return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)`
         },
         {
-          id: 'find_entry_points', num: '05', artifact: 'entry-points.json',
-          question: 'Dove entra una richiesta o un utente, e verso quale funzione?',
-          fail: 'Prosegue senza rotte',
-          doText: 'Lancia OWASP Noir e i lettori dei framework in READERS nel container, poi lega ogni rotta alla funzione dello snapshot.',
-          ref: 'daodan/core/entry_points/__init__.py:L68-L76', sym: 'entry_points._chosen',
-          code: `def _chosen(sources, found) -> tuple:\n    # ...\n    from daodan.core.registry_build import READERS\n    from daodan.core.router import CatalogRouter\n    sources = tuple(SOURCES if sources is None else sources)\n    catalog = {ident: (reader,) for ident, reader in READERS.items()}\n    return CatalogRouter("entry_points.readers", catalog, _reader).select(sources, found)`
-        },
-        {
-          id: 'link_calls', num: '06', artifact: 'engine-edges.sqlite',
+          id: 'link_calls', num: '05', artifact: 'engine-edges.sqlite',
           question: 'A quale definizione reale arriva ogni chiamata nel codice?',
           fail: 'Ferma; OOM blocca i successivi',
           doText: 'Avvia gli analizzatori SCIP/CSS dal più leggero al più pesante (MIN_FREE) e converte gli indici in archi e buchi.',
           ref: 'daodan/core/indexers/__init__.py:L8-L18', sym: 'indexers.analyzers',
           code: `def analyzers() -> list:\n    # ...\n    found = []\n    for item in pkgutil.iter_modules(__path__):\n        module = importlib.import_module(f"{__name__}.{item.name}")\n        if hasattr(module, "NAME"):\n            found.append(module)\n    return sorted(found, key=lambda module: (module.MIN_FREE, module.NAME))`
+        },
+        {
+          id: 'find_entry_points', num: '06', artifact: 'entry-points.json',
+          question: 'Dove entra una richiesta o un utente, e verso quale funzione?',
+          fail: 'Prosegue senza rotte',
+          doText: 'Lancia OWASP Noir e i lettori dei framework in READERS nel container, poi lega ogni rotta alla funzione dello snapshot.',
+          ref: 'daodan/core/entry_points/__init__.py:L68-L76', sym: 'entry_points._chosen',
+          code: `def _chosen(sources, found) -> tuple:\n    # ...\n    from daodan.core.registry_build import READERS\n    from daodan.core.router import CatalogRouter\n    sources = tuple(SOURCES if sources is None else sources)\n    catalog = {ident: (reader,) for ident, reader in READERS.items()}\n    return CatalogRouter("entry_points.readers", catalog, _reader).select(sources, found)`
         },
         {
           id: 'run_and_observe', num: '07', artifact: 'observed-controls.json',
@@ -2739,40 +2739,22 @@
           tools: t3
         });
 
-        const t4 = s.entryBox.map(x => ({ ...x, state: boxOn() ? 'ok' : 'gap' })).concat(
-          s.entryHost.map(x => ({ ...x, state: 'ok' }))
-        );
-        if (!boxOn()) {
-          s.entryBox.forEach(x => gaps.push({ step: 4, text: `Step 5 (${x.name}): container assente, rotte non estratte` }));
-        }
-        steps.push({
-          status: boxOn() ? 'container' : 'skipped',
-          env: boxOn() ? 'CONTAINER' : 'PARZIALE',
-          sub: boxOn() ? s.entryBox[0].name.split(' ')[0] : 'solo tree-sitter',
-          inp: 'Pre-mappa + ID framework (step 3) + snapshot',
-          bannerKind: boxOn() ? 'calm' : 'warn',
-          bannerText: boxOn()
-            ? "Noir e gli strumenti dei framework in READERS girano nel container; binder.py lega le rotte sull'host."
-            : 'Senza container Noir e gli strumenti dei framework restano lacune; restano attive solo le query tree-sitter locali.',
-          tools: t4
-        });
-
         let oomHit = false;
         const ramLimit = 2.5;
         const t5 = s.analyzers.map(an => {
           const box = analyzerNeedsBox(an);
           if (box && !boxOn()) {
-            gaps.push({ step: 5, text: `Step 6 (${an.name}): unavailable, nessun container` });
+            gaps.push({ step: 4, text: `Step 5 (${an.name}): unavailable, nessun container` });
             return { name: an.name, ver: an.ver, where: 'container', state: 'gap', note: an.note + ' [bloccato: container assente]' };
           }
           if (state.lowRamOn && (oomHit || an.ram > ramLimit)) {
             const firstOom = !oomHit;
             oomHit = true;
             gaps.push({
-              step: 5,
+              step: 4,
               text: firstOom
-                ? `Step 6 (${an.name}, ${an.ram} GiB): MEMORY_EXHAUSTED, stage successivi fermati`
-                : `Step 6 (${an.name}): non avviato dopo OOM precedente`
+                ? `Step 5 (${an.name}, ${an.ram} GiB): MEMORY_EXHAUSTED, stage successivi fermati`
+                : `Step 5 (${an.name}): non avviato dopo OOM precedente`
             });
             return {
               name: an.name, ver: an.ver, where: box ? 'container' : 'host', state: 'gap',
@@ -2810,6 +2792,24 @@
           bannerKind: banner5Kind, bannerText: banner5Text, tools: t5
         });
 
+        const t4 = s.entryBox.map(x => ({ ...x, state: boxOn() ? 'ok' : 'gap' })).concat(
+          s.entryHost.map(x => ({ ...x, state: 'ok' }))
+        );
+        if (!boxOn()) {
+          s.entryBox.forEach(x => gaps.push({ step: 5, text: `Step 6 (${x.name}): container assente, rotte non estratte` }));
+        }
+        steps.push({
+          status: boxOn() ? 'container' : 'skipped',
+          env: boxOn() ? 'CONTAINER' : 'PARZIALE',
+          sub: boxOn() ? s.entryBox[0].name.split(' ')[0] : 'solo tree-sitter',
+          inp: 'Pre-mappa + ID framework (step 3) + snapshot',
+          bannerKind: boxOn() ? 'calm' : 'warn',
+          bannerText: boxOn()
+            ? "Noir e gli strumenti dei framework in READERS girano nel container; binder.py lega le rotte sull'host."
+            : 'Senza container Noir e gli strumenti dei framework restano lacune; restano attive solo le query tree-sitter locali.',
+          tools: t4
+        });
+
         if (!state.dynamicOn) {
           steps.push({
             status: 'skipped', env: 'SPENTO', sub: 'run_commands=none',
@@ -2828,12 +2828,12 @@
             tools: s.observers.map(o => ({ ...o, state: 'gap' }))
           });
         } else if (ok5.length === 0) {
-          s.observers.forEach(o => gaps.push({ step: 6, text: `Step 7 (${o.name}): bloccato (no-static-graph da step 6)` }));
+          s.observers.forEach(o => gaps.push({ step: 6, text: `Step 7 (${o.name}): bloccato (no-static-graph da step 5)` }));
           steps.push({
             status: 'gap', env: 'BLOCCATO', sub: 'no-static-graph',
-            inp: 'Richiede il grafo statico dello step 6 (plan.blocked)',
+            inp: 'Richiede il grafo statico dello step 5 (plan.blocked)',
             bannerKind: 'gap',
-            bannerText: 'Nessun grafo statico prodotto allo step 6: plan.py marca gli osservatori come blocked (no-static-graph).',
+            bannerText: 'Nessun grafo statico prodotto allo step 5: plan.py marca gli osservatori come blocked (no-static-graph).',
             tools: s.observers.map(o => ({ ...o, state: 'gap' }))
           });
         } else {
@@ -2864,7 +2864,7 @@
           bannerText: gapBannerText,
           tools: [
             { name: 'modules.ensure_graph', ver: 'interno', where: 'host', state: 'ok', note: 'Deriva archi imports e calls fra moduli dallo snapshot.' },
-            { name: 'flows.cached_links', ver: 'http-clients.json', where: 'host', state: 'ok', note: 'Collega le chiamate HTTP statiche alle rotte dello step 5.' },
+            { name: 'flows.cached_links', ver: 'http-clients.json', where: 'host', state: 'ok', note: 'Collega le chiamate HTTP statiche alle rotte dello step 6.' },
             { name: 'AssembleGraph (lacune)', ver: 'graph.ready', where: 'host', state: step8Gaps.length ? 'warn' : 'ok', note: step8Gaps.length ? 'Registra le lacune di confine elencate sotto il diagramma.' : 'Verifica file mancanti, coppie APART e copertura osservata.' }
           ]
         });
@@ -3231,7 +3231,7 @@
           finishBox.hidden = false;
           finishBox.dataset.tone = gapsSoFar.length > 0 ? 'warn' : 'ok';
           const actBtn = document.getElementById('btn-finish-action');
-          const hasStep6Oom = state.lowRamOn && sim.gaps.some(g => g.step === 5);
+          const hasStep5Oom = state.lowRamOn && sim.gaps.some(g => g.step === 4);
           if (!boxOn()) {
             document.getElementById('finish-detail').textContent = state.isWindows
               ? 'Riattiva il container per vedere build tool, Noir e SCIP accendersi negli step 4–6.'
@@ -3242,8 +3242,8 @@
             document.getElementById('finish-detail').textContent = 'Il controllo delle dipendenze funziona anche con il grafo statico. Puoi attivare test e app nello step 7.';
             actBtn.textContent = 'Attiva Step 7 (test e app)';
             actBtn.dataset.action = 'enable-dynamic';
-          } else if (hasStep6Oom) {
-            document.getElementById('finish-detail').textContent = 'La soglia RAM < 2,5 GiB ha fermato gli analizzatori pesanti allo step 6.';
+          } else if (hasStep5Oom) {
+            document.getElementById('finish-detail').textContent = 'La soglia RAM < 2,5 GiB ha fermato gli analizzatori pesanti allo step 5.';
             actBtn.textContent = 'Disattiva RAM bassa';
             actBtn.dataset.action = 'disable-oom';
           } else {
@@ -3462,7 +3462,7 @@
         state.lowRamOn = !state.lowRamOn;
         saveState();
         render();
-        toast(state.lowRamOn ? 'Simulazione RAM bassa (< 2,5 GiB) attiva su step 6.' : 'Simulazione RAM bassa disattivata.');
+        toast(state.lowRamOn ? 'Simulazione RAM bassa (< 2,5 GiB) attiva su step 5.' : 'Simulazione RAM bassa disattivata.');
       });
 
       document.getElementById('sw-win').addEventListener('click', () => {
@@ -3484,7 +3484,7 @@
           document.getElementById('ins-title').focus(); toast("Step 7 attivato · vista sull'osservazione runtime.");
         } else if (act === 'disable-oom') {
           state.lowRamOn = false; state.step = 5; saveState(); render();
-          document.getElementById('ins-title').focus(); toast('RAM bassa disattivata · vista sullo step 6.');
+          document.getElementById('ins-title').focus(); toast('RAM bassa disattivata · vista sullo step 5.');
         } else {
           document.getElementById('btn-play').focus();
           startPlay(true);
@@ -3656,7 +3656,7 @@
           s7 = "Lacuna unavailable (container spento) — mai eseguito sull'host";
           s7Tone = ['badge-danger', 'lacuna'];
         } else if (s6Tone[1] === 'OOM') {
-          s7 = 'Bloccato (no-static-graph): lo step 6 si è fermato per RAM bassa.';
+          s7 = 'Bloccato (no-static-graph): lo step 5 si è fermato per RAM bassa.';
           s7Tone = ['badge-danger', 'bloccato'];
         } else {
           s7Tone = ['badge-info', 'container'];
@@ -3665,7 +3665,7 @@
         const cells = [
           ['Step 1 · list_files', rule.s1, s1Tone],
           ['Step 2 · read_code', rule.s2, s2Tone],
-          ['Step 6 · link_calls', s6, s6Tone],
+          ['Step 5 · link_calls', s6, s6Tone],
           ['Step 7 · run_and_observe', s7, s7Tone]
         ];
         traceOut.innerHTML = '';

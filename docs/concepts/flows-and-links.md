@@ -65,7 +65,7 @@ api/report.py:30    def weekly(): db.tasks.find(...)
 1. The [entry point](#entry-points) is `web/Tasks.tsx::addTask`. The reader finds `onClick` on line 12,
    the registry classifies it as `controllo dell'interfaccia` and an `attiva` edge connects the component to the handler.
 2. The [HTTP client table](#how-a-link-is-assembled-from-two-ends) tells Daodan where to read the URL and method
-   of `fetch`. The call asks for `(service, POST, /api/tasks)`. Step 5 offers `(*, POST, /api/tasks)` on `create_task`.
+   of `fetch`. The call asks for `(service, POST, /api/tasks)`. Step 6 offers `(*, POST, /api/tasks)` on `create_task`.
 3. Only one route matches. Daodan adds the `chiama` link from `addTask` to `create_task`. Its origin is
    `dedotto` because two keys matched. Its map relation is `confirmed` because the match is unambiguous.
 4. Two [link rules](#link-rules) identify the write (`db.*.insert_one`, `scrive`) and the read (`db.*.find`,
@@ -105,7 +105,7 @@ Entry points come from three places:
 
 - **The tools of step 5.** A framework's own tool or the scanner Noir reports routes and handlers, a manifest of
   the project declares commands and processes it starts (reader `manifesto`), and the binder ties each row to a
-  function. See [05 · Entry points](../architecture/steps/05-find-entry-points.md).
+  function. See [06 · Entry points](../architecture/steps/06-find-entry-points.md).
 - **Readers of the syntax tree** (`daodan/core/entries.py`). Each reader knows one way an entry is written: a markup
   attribute (`attributo`), an argument that is a handler (`argomento`), a decorator (`decoratore`). A reader yields
   a *candidate*: the reader, the *shape* it found (for example `onClick`), the site and the function.
@@ -151,7 +151,7 @@ with the pair (`rotta`, `offre`).
   has no key. A literal public host stays in front of the path (`//api.github.com/users/{}`): such a call asks another
   system and meets no route of the project.
 - **Meeting.** Same number of segments, every segment compatible, the same method, and the same service. A route that
-  step 5 declares carries the service `*`, which meets any service. The method `*`, which meets any method, is given
+  step 6 declares carries the service `*`, which meets any service. The method `*`, which meets any method, is given
   only to a declared route without a method when it is offered to the requests a run of the app really sent; in the
   static join such a route is a gap. A route of the call's own service is preferred to one of `*`, an explicit
   method to `*`, and the most literal path to a looser one.
@@ -163,7 +163,7 @@ each emitter to each listener of the same name on the other side of the bridge.
 
 ### How a link is assembled from two ends
 
-1. **The offering end.** Routes come from step 5's record (service `*`) and from `offre` rules. A store's writers come
+1. **The offering end.** Routes come from step 6's record (service `*`) and from `offre` rules. A store's writers come
    from `scrive` rules.
 2. **The asking end.** The call-resolution engine resolves a call down to a function listed in
    `daodan/data/http-clients.json` (`fetch`, the functions of `requests`, and so on); that table says which argument

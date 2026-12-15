@@ -19,7 +19,7 @@ const ready = (plan: Plan | null = DONE, pass = 'fresh') => ({ context, job: { s
 test('the path is «Repository» and then the steps of the plan, in its order, and why a step cannot be opened', () => {
   const rows = pathRows(of(ready(PLAN, 'running')));
   assert.deepEqual(rows.map(row => row.id), ['repository', ...PLAN.steps.map(step => step.id)]);
-  assert.deepEqual(rows.map(row => row.state), ['done', 'done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo', 'todo']);
+  assert.deepEqual(rows.map(row => row.state), ['done', 'done', 'done', 'done', 'done', 'running', 'todo', 'todo', 'todo', 'todo']);
   assert.deepEqual([rows[0].label, rows[0].detail, rows[3].label, rows[3].meta], ['Repository', 'demo/shop · main', 'Tecnologie', '4 s']);
   // A plan of eight is a path of nine: the app keeps no list of its own.
   const eight = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
@@ -69,7 +69,7 @@ test('the foot has the way back, one action, and why it waits or what comes afte
   assert.deepEqual(foot('repository', { context, job: { state: 'ready' }, run: null }), [null, 'Continua', 'repository', 'off', 'In attesa del piano dell’analisi.']);
   // The steps go on in the plan's order, and the last opens the graph once the analysis is over.
   assert.deepEqual(foot('list_files', done), ['repository', 'Continua', 'read_code', '', 'Poi: Lettura del codice']);
-  assert.deepEqual(foot('link_calls', done), ['find_entry_points', 'Continua', 'run_and_observe', '', 'Poi: Esecuzione']);
+  assert.deepEqual(foot('link_calls', done), ['find_modules', 'Continua', 'find_entry_points', '', 'Poi: Punti di ingresso']);
   assert.deepEqual(foot('assemble_graph', done), ['run_and_observe', 'Continua', 'check_dependencies', '', 'Poi: Sicurezza dipendenze']);
   assert.deepEqual(foot('check_dependencies', done), ['assemble_graph', 'Apri il grafo', 'graph', '', 'Ultimo passo']);
   assert.deepEqual(foot('check_dependencies', ready(PLAN, 'running')), ['assemble_graph', 'Apri il grafo', 'graph', 'off', 'Analisi in corso.']);

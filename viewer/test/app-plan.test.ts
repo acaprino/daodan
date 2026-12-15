@@ -37,15 +37,16 @@ test('a skipped step has no outcome and a requested one shows every recorded run
 test('the steps are those of the plan, in its order, with the words of the page of the pipeline', () => {
   const rows = planSteps(of(PLAN), Date.parse('2026-11-28T10:02:10Z'));
   assert.deepEqual(rows.map(row => row.id), PLAN.steps.map(step => step.id));
-  assert.deepEqual(rows.map(row => row.label), ['Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate',
+  assert.deepEqual(rows.map(row => row.label), ['Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso',
     'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze']);
-  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo', 'todo']);
-  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '0 s', '1 min 0 s', '', '', '']);
-  assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
+  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'running', 'todo', 'todo', 'todo', 'todo']);
+  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '1 min 0 s', '', '', '', '']);
+  const reused = planSteps(of({ ...PLAN, steps: PLAN.steps.map(step => (step.id === 'recognize_stack' ? { ...step, state: 'skipped' as const } : step)) }))[2];
+  assert.deepEqual([reused.note, reused.said, reused.tone, reused.why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
   // A plan of eight has eight steps: the app keeps no list of its own.
   const eight = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
   assert.deepEqual(planSteps(of(eight)).map(row => row.id), eight.steps.map(step => step.id));
-  assert.equal(planCount(of(eight)), '5 di 8 passi completati');
+  assert.equal(planCount(of(eight)), '4 di 8 passi completati');
   // A step the page has no words for is named by its id; no plan, no steps.
   assert.deepEqual(wordsOf('publish'), { title: 'publish', what: '' });
   assert.deepEqual(planSteps(of(null)), []);
@@ -55,10 +56,10 @@ test('a step under way says how far it is, and one that failed says why and what
   const failed = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'find_modules' ? { ...step, state: 'failed' as const, cause: 'disco pieno', remedy: 'libera spazio' } : step)) };
   const rows = planSteps(of(failed, { progress: { step: 'link_calls', done: 2, total: 4 } }));
   assert.equal(rows[3].note, 'Non riuscita · disco pieno · Rimedio: libera spazio');
-  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone, rows[5].count, rows[5].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
+  assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].count, rows[4].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
   assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
-  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / PLAN.steps.length));
+  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 4.5 / PLAN.steps.length));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');
 });

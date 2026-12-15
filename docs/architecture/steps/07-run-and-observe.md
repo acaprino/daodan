@@ -1,6 +1,6 @@
 # Step 07 · `run_and_observe` — Dynamic observation
 
-[← Link calls](06-link-calls.md) · [L3 · Pipeline 7 of 9](../../README.md#l3--architecture) · [Assemble graph →](08-assemble-graph.md)
+[← Find entry points](06-find-entry-points.md) · [L3 · Pipeline 7 of 9](../../README.md#l3--architecture) · [Assemble graph →](08-assemble-graph.md)
 
 > **Pipeline position:** Step 7 (`run_and_observe`, fifth step inside `pipeline.STEPS`)  
 > **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-7-of-9--run_and_observe-observe-real-tests-and-live-ui-opt-in) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) · [AI touchpoints](../services/ai-touchpoints.md#command-discovery-task)
@@ -237,9 +237,9 @@ outcome's `reason`, for every language left with no observed edge.
   `ui_gaps`. It reports what a run left unobserved, the files no test executed and the observed edges that
   contradict a proven one (`pipeline.RUNTIME_GAPS`).
 - The links read `observed-controls.json` as entries (`observed_entries`, `flows._observed_entries`); see
-  [05 · `find_entry_points`](05-find-entry-points.md).
+  [06 · `find_entry_points`](06-find-entry-points.md).
 - `edge_view` gives an observed end only where neither the store's proven rows nor the lexical resolver answer
-  ([06 · `link_calls`](06-link-calls.md#reading-the-store)).
+  ([05 · `link_calls`](05-link-calls.md#reading-the-store)).
 - The App and the plan read `dynamic-runs/offered.json` (`dynamic.offered_of`).
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
   [Container & Egress](../services/container-and-egress.md).

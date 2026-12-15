@@ -26,8 +26,8 @@ snapshot/manifest.sqlite ── file inventory, then every file as read (symbols
    │
    ├─ 3 recognize_stack ──► stack.json
    ├─ 4 find_modules ─────► premap.json, modules.json (+ modules.md) ─► technologies.json ─► ui.json
-   ├─ 5 find_entry_points ► entry-points.json
-   ├─ 6 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
+   ├─ 5 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
+   ├─ 6 find_entry_points ► entry-points.json
    ├─ 7 run_and_observe ──► commands-box.json, observed edges in engine-edges.sqlite, observed-controls.json
    ├─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
    └─ 9 check_dependencies ► security.json (separate from the graph)
@@ -79,18 +79,18 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 
 | Artifact | Format | Written by | Read by | What it holds |
 |---|---|---|---|---|
-| File inventory | Tables of `manifest.sqlite` | Step 1 `list_files` (`file_inventory.write`) | Step 2; steps 3 and 4, which need nothing else of the snapshot; step 5 | One row per file of the perimeter: size, time, hash of the bytes, language. The header names the files left out and why. It is staged in a temporary file and removed once step 2 has published the snapshot |
+| File inventory | Tables of `manifest.sqlite` | Step 1 `list_files` (`file_inventory.write`) | Step 2; steps 3 and 4, which need nothing else of the snapshot; step 6 | One row per file of the perimeter: size, time, hash of the bytes, language. The header names the files left out and why. It is staged in a temporary file and removed once step 2 has published the snapshot |
 | `manifest.sqlite` | SQLite (`manifest.json` when the run asks for the JSON format) | Step 2 `read_code` (`snapshot.write_reading`) | Every later step and every query | The snapshot: the inventory plus, per file, its outline, declarations, references and imports as the parser read them |
 | `retrieval.sqlite` | SQLite | `retrieval.ensure_index`, after the snapshot is written | Code search | The lexical index of the snapshot |
-| `stack.json` | JSON `daodan/stack/v2` | Step 3 `recognize_stack` (`stack_recognition.ensure`) | Steps 4 and 5, `technologies` | The frameworks, libraries, tools and services the pinned stack-analyser found, each with its signs, and the build tools that choose the pre-map's sources |
+| `stack.json` | JSON `daodan/stack/v2` | Step 3 `recognize_stack` (`stack_recognition.ensure`) | Steps 4 and 6, `technologies` | The frameworks, libraries, tools and services the pinned stack-analyser found, each with its signs, and the build tools that choose the pre-map's sources |
 | `premap.json` | JSON `daodan/premap/v1` | Step 4 `find_modules` (`premap.ensure`) | Steps 4 to 7, the static links | The pre-map: build units, toolchains, packages, declared services and commands, and the gaps, each fact with the sources that state it |
 | `modules.json`, `modules.md` | JSON `daodan/module-graph/v1`, and its Markdown view | Step 4 writes the modules before the pre-map (`modules.ensure_structure`) and aligns them with it afterwards (`modules.sync_with_premap`); step 8 adds the `imports` and `calls` edges (`modules.ensure_graph`) | Steps 7 and 8, the links, the envelope, the MCP module queries | The module graph: modules with provenance and status, their files, and the edges between them. See [Modules](modules.md) |
 | `proposals.json` | JSON `daodan/module-proposals/v1` | The module tool, from a model's answer | `modules` | The ledger of proposed modules, verified against the snapshot when the graph is derived |
 | `technologies.json` | JSON `daodan/technologies/v1` | Step 4 (`technologies.ensure`) | Step 7, the links, the envelope | The technologies of the project and, per module, the frameworks, libraries, services and tools its files declare |
 | `ui.json` | JSON | Step 4 (`ui_context.ensure`) | The plan, step 7, the envelope | The interfaces of the project: per target its folder, surface, kind and technology. A stub with the gap `ui_model_unavailable` when no model is configured |
-| `entry-points.json` | JSON `daodan/entry-points/v1` | Step 5 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
-| `engine-edges.sqlite` | SQLite, schema 5 | Step 6 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
-| `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 6; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `engine-edges.sqlite` | SQLite, schema 5 | Step 5 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
+| `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 5; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `entry-points.json` | JSON `daodan/entry-points/v1` | Step 6 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
 | `security.json` | JSON `daodan/security/v1` | Step 9 replaces it atomically | The person reviewing the [dependency check](../architecture/steps/09-check-dependencies.md) | Exact matches, unresolved requests, registry tags, release notices, catalog status and coverage gaps |
 | `commands-box.json` | JSON box | Step 7, before it runs anything (the delegated task `commands`) | Step 7, the plan | The start and test commands the task checked or proposed; a stub when no engine is set |
 | `runnable-box.json` | JSON box | The delegated task `runnable` (`daodan delegate runnable`) | The envelope | Per module, its category, kind, surfaces and whether it runs |
@@ -131,7 +131,7 @@ A store keeps one **published run**: the latest run whose delivery passed its ch
 
 The **working run** is the run named `working`. It follows the published run as the source changes: a refresh
 compares the files with the snapshot, reads again only what changed (everything, when more than 40% of the files
-changed), rebuilds the index, runs steps 3 to 5 and 9 and starts the engine pass. It writes how it went in
+changed), rebuilds the index, runs steps 3, 4, 6 and 9 and starts the engine pass. It writes how it went in
 `runs/working/refresh.json`.
 
 Queries on these two runs are gated. A query answers from the published or the working run only when the files on
@@ -152,8 +152,8 @@ owner compares that digest with the current inputs before the record is used:
   files it reads (the snapshot, the edge store, the module graph and its ledger, the pre-map, the entry points, the
   technologies, the observed controls).
 
-When the pipeline runs, steps 3 to 5 ask their records whether they are fresh; a fresh step is not run and the
-journal says `step.skipped`. Steps 6 and 7 skip one analyzer at a time. Steps 8 and 9 always run when selected. The live views keep a
+When the pipeline runs, steps 3, 4 and 6 ask their records whether they are fresh; a fresh step is not run and the
+journal says `step.skipped`. Steps 5 and 7 skip one analyzer at a time. Steps 8 and 9 always run when selected. The live views keep a
 stamp of the files an envelope was built from and build it again only when one of them changes.
 
 Reuse also works inside the snapshot: a new snapshot may be written from a previous one, and a file whose bytes are
