@@ -76,7 +76,7 @@ Each configuration is a run of the Kiri corpus (`benchmarks/module-runtime/modal
 with one-time network approvals (`approve_network`):
 
 ```sh
-CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,katrain,ibackep,\
+CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,gaphor,katrain,ibackep,\
 tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
 gh workflow run modal.yml --ref develop -f run=corpus -f catalogue="examples benchmarks/gui-python/cases" \
   -f only="$CASES" -f verify=false
@@ -130,7 +130,8 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   desktop surface in at least half of the `gui` and `mixed` cases. Below half, F2 is measured for the cases F1 does
   not reach and nothing of F1 is removed for it.
 - **System packages of a toolkit.** A package enters the preparation of a toolkit (`display.DESKTOP`, the library
-  table) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an `ImportError` of a shared object).
+  table, `python.SOURCE_BUILDS`) only if two cases stop on it, named in the log (`DAODAN-LIBRARIES`, an
+  `ImportError` of a shared object, the build of a distribution with no wheel).
   In one case it stays a gap with its cause.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
@@ -235,7 +236,51 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     | 7 | 7 | 4 | 0 | 0 | customtkinter, dearpygui, pyside6, tkinter |
 
     gtimelog (command not on the path), normcap (tesseract) and suncal (its GUI module fails at import) are reached
-    and on the desktop but do not start: causes of the app, not of the recognition.
+    and on the desktop but do not start. The owner: «they do not start is a big word, we must make them start»; the
+    step that recognizes build, test and start prepares them (next entry).
+- **Preparing what is recognized** (15 December 2026, `verify=false`, each run scored against the last one above:
+  no regression). Three causes, each of the preparation and none of the app:
+  - gtimelog had no environment: its folder has `setup.py` and `setup.cfg` alone, and an environment was made only
+    beside a `pyproject.toml` or a `requirements.txt`. A `setup.py` alone makes one too (`preparation.python.PYTHON`,
+    `392d912f`).
+  - suncal's PyQt6 is in its extra `gui`, which no install named. A start whose reach ends in a toolkit that one of
+    its project's extras holds gets that extra (`launchers.surfaces` → `extras`, `uv pip install -e 'folder[extra]'`,
+    `392d912f`). Run 49517435300: suncal opens «Suncal - v1.7.1», 1585 start calls.
+  - normcap's `tesseract` is installed by its CI with APT, in a job whose test command Daodan does not read, so the
+    packages were only offered. The owner's decision: a start takes the APT packages of a CI job that installs its
+    project (`62205dd3`). Run 49517814840: normcap opens «Introduction to NormCap», 1367 start calls.
+  - gtimelog, with its environment, stops on the next cause: `pycairo` has no Linux wheel and its build finds
+    neither Python's headers nor cairo (`../cairo/meson.build:51:15: ERROR: Python dependency not found`), so
+    PyGObject is not installed (next entry).
+- **PyGObject built from source** (15 December 2026, `verify=false`). For the rule «System packages of a toolkit» a
+  second PyGObject case joins gtimelog (GTK 3, setuptools): Gaphor (GTK 4, Poetry).
+  - Gaphor stopped before the build, on Poetry (run 49523905159: «The currently activated Python version 3.12.3 is
+    not supported by the project (>=3.13,<3.16)»), for two causes of the preparation.
+    - The record held no Python for it. Renovate's `poetry` manager replaces `pep621` on the same `pyproject.toml`
+      and reads the interpreter from a dependency named `python` alone, so `project.requires-python` was lost. The
+      Renovate reader states it from the file (`renovate._requires_python`, `3d12e07d`, row in
+      `docs/upstream-gaps.md`); run 49526504599 has `python >=3.13,<3.16` among the declared toolchains.
+    - A start's Poetry restore used the Python on the path. Where the path holds none for the project, Poetry is
+      given the one uv picks for it (`python.POETRY_PYTHON`, `e3f0a613`). Run 49529789827 still stopped: the line
+      that takes the project's Python was given only to a folder with a verified test, and this benchmark runs
+      with `verify=false`. The interpreter is the environment's, not the tests', so every start takes it
+      (`e50176d7`). Run 49532469618: Poetry makes Gaphor's environment on uv's CPython 3.14.6 and its restore
+      passes.
+  - `python.SOURCE_BUILDS` holds the system packages that pycairo's and PyGObject's own guides name for a build from
+    source, installed before the restore for an environment that declares one of the two (`dfe1c65d`; the name is
+    matched as PyPI normalizes it, `ffd1054d`). Run 49528209000: gtimelog's restore passes, both are built.
+  - What the rule has: gtimelog stops on the build without the packages (run 49526504599) and passes it with them
+    (49528209000, 49532469618). Gaphor builds both with them (49532469618); without them it never reached the
+    build, and its only stop there is step 6's, whose environment takes wheels alone («pygobject==3.58.1 has no
+    usable wheels»).
+  - Both now stop one step later, at the start, on a typelib: gtimelog on «Typelib files for Gtk-3.0 are not
+    available», Gaphor on `gi.require_version("GtkSource", "5")` («Namespace GtkSource not available»). The
+    package of a typelib (`gir1.2-*`) follows the namespaces a project asks, not PyGObject, so it is not in
+    `SOURCE_BUILDS`: two cases stop there, and the rule for them is not written yet.
+  - Gaphor has no desktop surface: `gi` has no wheel, so step 6's environment holds none and the graph has no
+    `external` node to reach. It is open, with the typelibs.
+  - The whole corpus on `e50176d7` (run 49532469618, 16 cases, scored against the last run above): no regression,
+    6 own windows (ctk-theme-builder, normcap, porcupine, suncal, syncplay, tap-adql-sandbox), no false desktop.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
