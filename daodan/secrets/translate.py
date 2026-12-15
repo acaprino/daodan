@@ -13,10 +13,20 @@ syntax with RE2's meaning: `\\s`, `\\d` and `\\w` as RE2's ASCII sets (JavaScrip
 and the Unicode spaces), `.` as `[^\\n]` (JavaScript's does not take `\\r`, U+2028 or U+2029 either), `^` and `$` as the
 ends of the text, or of a line under `m`. Before parsing, `_normalized` rewrites the few RE2 constructs Python's
 parser does not read, token by token with Python's tokenizer: a flag group that does not lead (`a(?i)b`, which holds
-to the end of its group, over each alternative), `\\z`, `\\x{…}`, `(?<name>`, a POSIX class.
+to the end of its group, over each alternative), `\\z`, `\\x{…}`, `(?<name>`, a POSIX class. A catalogue written
+for Rust's `regex` (Kingfisher's, compiled without Unicode, so with RE2's ASCII classes) also leads with `(?x)`, which
+RE2 does not read: Python's parser reads it as Rust does, but for a space inside a class, which Rust ignores and
+`_normalized` takes away, and its comments are taken away before the tokens are read.
 
 The secret is the group the rule names (`secretGroup`), else, as Betterleaks takes it (`detect/detect.go`), the first
 group, and in an alternation the first group of each alternative; an alternative without a group is its own secret.
+
+`keywords(expression)` gives the words Secretlint's pattern rule looks for before it runs an entry (`keywords`,
+ASCII, any case): the required literals of the expression, strings every match holds. Secretlint finds them itself
+in an entry without keywords, but in 14.1.0 not in an expression with a scoped flag (`(?-i:…)`: its
+`helper/extract-keywords.ts` reads none), which is how Kingfisher writes a secret under `i`: 27 of its rules ran on
+every file, and its 76 took five times the time of Secretlint's own rules on a project. `_required` is that same
+algorithm on Python's tree, and goes when Secretlint reads those groups (`docs/upstream-gaps.md`).
 
 A rule's `path` is an expression too, and Secretlint's pattern rule reads globs (`filePathGlobs`, picomatch):
 `globs` writes the one shape a glob can say, how a path ends, each ending as `**/*ending` with a letter as `[tT]`
@@ -24,10 +34,11 @@ under `i`; any other path is refused.
 
 Refused, with the reason (`Refused`): a group inside a repetition or an assertion; a secret that can be empty (the
 next group would be Betterleaks's); `\\p`, `\\Q`, `\\C`, the flag `U`, a negated POSIX class, `{,n}` (a literal in RE2, a
-repetition in Python), and whatever Python's parser refuses. Read otherwise in the two engines, and left so: with
+repetition in Python), `x` anywhere but in the flags that lead, and whatever Python's parser refuses. Read otherwise in the two engines, and left so: with
 `i` and `u`, JavaScript's `\\b` counts U+017F and U+212A as word characters; a consuming match hides the text it
-consumed from the next match, a lookahead does not. `benchmarks/secret-detection` measures both on the corpus,
-against Betterleaks with the same expressions.
+consumed from the next match, a lookahead does not; Rust's ASCII `\\s` also takes the vertical tab, RE2's and the
+one written here do not. `benchmarks/secret-detection` measures them on the corpus, against Betterleaks and
+Kingfisher with the same expressions.
 
 Evaluated: Go's `regexp/syntax`, RE2's own parser in Betterleaks's language (a compiled helper for a development
 tool, and it writes RE2, not JavaScript); tree-sitter's `regex` grammar (JavaScript's dialect, and its loader is
@@ -46,7 +57,7 @@ import warnings
 POSIX = {"alnum": "0-9A-Za-z", "alpha": "A-Za-z", "ascii": "\\x00-\\x7f", "blank": "\\t ", "cntrl": "\\x00-\\x1f\\x7f",
          "digit": "0-9", "graph": "!-~", "lower": "a-z", "print": " -~", "punct": "!-/:-@\\[-`{-~",
          "space": "\\t\\n\\v\\f\\r ", "upper": "A-Z", "word": "0-9A-Za-z_", "xdigit": "0-9A-Fa-f"}
-FLAG_LETTERS = frozenset("imsU-")
+FLAG_LETTERS = frozenset("imsxU-")
 UNREAD = ("\\p", "\\P", "\\Q", "\\C")  # RE2 escapes Python's parser reads otherwise or not at all
 # RE2's Perl classes are ASCII: the members, and whether the class is the negated one.
 CATEGORIES = {
@@ -60,6 +71,7 @@ NAMED = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
 REPEATS = (sre.MAX_REPEAT, sre.MIN_REPEAT)
 FOLDED = {"s": "\u017f", "k": "\u212a"}  # the letters outside ASCII that RE2 folds to an ASCII one under `i`
 LOOKED = 1000  # the longest secret that gets a lookahead before its lookbehind
+MIN_KEYWORD = 3  # a shorter keyword is in most files: `MIN_KEYWORD_LENGTH` of Secretlint's `extract-keywords.ts`
 LOOKS = {(sre.ASSERT, 1): "(?=", (sre.ASSERT, -1): "(?<=", (sre.ASSERT_NOT, 1): "(?!", (sre.ASSERT_NOT, -1): "(?<!"}
 
 
@@ -72,9 +84,14 @@ def _normalized(expression: str) -> str:
     source = parser.Tokenizer(expression)
     out: list[str] = []
     scoped: list[list[str]] = [[]]  # for each open group, the flag groups opened in it: closed at its end
-    in_class, leads = False, True
+    in_class, leads, verbose = False, True, False
     while (token := source.get()) is not None:
-        if in_class:
+        if verbose and token.isspace() and in_class:  # Rust's `x` ignores it there too, Python's keeps it
+            continue
+        if verbose and token == "#" and not in_class:
+            while source.next not in (None, "\n"):
+                source.get()
+        elif in_class:
             if token == "[" and source.next == ":":
                 source.get()
                 name = source.getuntil(":", "POSIX class")
@@ -98,6 +115,10 @@ def _normalized(expression: str) -> str:
                 letters += source.get()
             if "U" in letters:
                 raise Refused("the flag `U`, which swaps greedy and lazy")
+            if "x" in letters:
+                if not leads or "-" in letters or source.next != ")":
+                    raise Refused("the flag `x` anywhere but in the flags that lead")
+                verbose = True
             if letters and source.next == ")":
                 source.get()
                 if leads and "-" not in letters:
@@ -169,9 +190,12 @@ def _look(items: list, direction: int) -> list:
 
 def _ends_loose(items: list) -> bool:
     """Whether `items` end in any characters, up to a count (`key.{0,24}?`): a repetition from zero of what is not
-    one class or one literal, read through the groups that only hold flags."""
+    one class or one literal, read through the groups that only hold flags; or in an alternation with such an
+    alternative."""
     while items and items[-1][0] is sre.SUBPATTERN:
         items = list(items[-1][1][3])
+    if items and items[-1][0] is sre.BRANCH:
+        return any(_ends_loose(list(branch)) for branch in items[-1][1][1])
     if not items or items[-1][0] not in REPEATS or items[-1][1][0]:
         return False
     body = list(items[-1][1][2])
@@ -350,15 +374,61 @@ def globs(expression: str) -> list[str]:
     return [f"**/*{ending}" for ending in _endings(items[:-1], bool(tree.state.flags & re.IGNORECASE))]
 
 
-def javascript(expression: str, group: int | None = None) -> tuple[str, str]:
-    """The body and the flags of the JavaScript expression whose match is the secret of the RE2 `expression`:
-    `group` when the rule names one (`secretGroup`), else its first group, else its whole match. Raises `Refused`."""
+def _parsed(expression: str):
+    """Python's tree of the RE2 `expression`. Raises `Refused`."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error")  # a set Python will read otherwise (`[[`, `--`, `&&`) is refused too
-            tree = parser.parse(_normalized(expression))
+            return parser.parse(_normalized(expression))
     except (re.error, FutureWarning, RecursionError) as error:
         raise Refused(f"not an expression Python's parser reads: {error}") from None
+
+
+def names(expression: str) -> dict[str, int]:
+    """The named groups of the RE2 `expression`, each with its number. Raises `Refused`."""
+    return dict(_parsed(expression).state.groupdict)
+
+
+def _best(sets: list[list[str]]) -> list[str]:
+    """Of `sets`, the one whose shortest keyword is the longest; none when that is shorter than `MIN_KEYWORD`."""
+    best = max(sets, key=lambda words: min(map(len, words)), default=[])
+    return best if best and min(map(len, best)) >= MIN_KEYWORD else []
+
+
+def _required(items) -> list[list[str]]:
+    """The keyword sets of `items`: every match holds at least one keyword of each set (required literals, as
+    `parseSequence` of Secretlint's `extract-keywords.ts`, on a pre-order walk of Python's tree). A run of ASCII
+    literals is a set of one; an alternation is the union of the best set of each alternative, when each has one;
+    what is repeated at least once counts once, without what stands beside it."""
+    sets, run = [], ""
+    for op, value in [*items, (None, None)]:
+        if op is sre.LITERAL and value < 0x80:
+            run += chr(value).lower()
+            continue
+        if run:
+            sets.append([run])
+            run = ""
+        if op is sre.SUBPATTERN:
+            sets += _required(value[3])
+        elif op in REPEATS and value[0]:
+            sets += _required(value[2])
+        elif op is sre.BRANCH:
+            best = [_best(_required(branch)) for branch in value[1]]
+            if all(best):
+                sets.append(sorted({word for words in best for word in words}))
+    return sets
+
+
+def keywords(expression: str) -> list[str]:
+    """Words of which every match of the RE2 `expression` holds one, in lower case; none when it requires no word of
+    `MIN_KEYWORD` letters. Raises `Refused`."""
+    return _best(_required(_parsed(expression)))
+
+
+def javascript(expression: str, group: int | None = None) -> tuple[str, str]:
+    """The body and the flags of the JavaScript expression whose match is the secret of the RE2 `expression`:
+    `group` when the rule names one (`secretGroup`), else its first group, else its whole match. Raises `Refused`."""
+    tree = _parsed(expression)
     flags = tree.state.flags
     items = list(tree)
     if group or _groups(items):

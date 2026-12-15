@@ -33,6 +33,9 @@ TOOLS = {
     # the reference of `measure_rules.py`, whose rules Daodan takes; it continues gitleaks and keeps its command line
     "betterleaks": (f"{RELEASES}/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz",
                     "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"),
+    # the reference of `measure_rules.py --source kingfisher`
+    "kingfisher": (f"{RELEASES}/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-x64.tgz",
+                   "a2cbdddbff5d5e779ede609af477ddc517632f7cbc8dd9269b4bb4475f60e0f0"),
     "trufflehog": (f"{RELEASES}/trufflesecurity/trufflehog/releases/download/v3.100.1/"
                    "trufflehog_3.100.1_linux_amd64.tar.gz",
                    "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69"),
@@ -63,7 +66,7 @@ def tool(name: str, work: Path) -> Path:
     if hashlib.sha256(download.read_bytes()).hexdigest() != digest:
         download.unlink()
         raise RuntimeError(f"{name}: sha256 differs from the release's")
-    if url.endswith(".tar.gz"):
+    if url.endswith((".tar.gz", ".tgz")):
         with tarfile.open(download) as archive:
             archive.extract(binary.name, folder, filter="data")
         download.unlink()

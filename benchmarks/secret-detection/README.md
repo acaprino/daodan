@@ -67,13 +67,14 @@ python -I benchmarks/secret-detection/report.py <work> --queue <work>/queue.json
 ```
 
 `<work>` is a folder outside the repository: the projects, the scanners and the raw findings with their lines stay
-there. [`run.sh`](run.sh) runs every step of both measures in one go (this one and
-[Betterleaks's rules](#betterleakss-rules-in-secretlints-engine)), since the later steps read the raw findings in `<work>`.
+there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
+[Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
+[Kingfisher's](#kingfishers-rules-in-secretlints-engine)), since the later steps read the raw findings in `<work>`.
 The measure that holds a result runs it on Modal, in one container, through the workflow `modal.yml` with
-`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the five files of
+`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the seven files of
 `results/` as the artifact `secret-detection`. With Modal's keys in the shell, the same run is
 `modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch` followed by the
-five paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
+seven paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
 so it is labelled from a local run.
 
 ## Decision rule
@@ -148,6 +149,10 @@ the three PKCS#12 key stores (binary files), the base64 key of `bank-of-anthos` 
 `GoogleService-Info.plist`, which a `<` follows (a gap of Betterleaks's rule, in
 [the register](../../docs/upstream-gaps.md#register-of-forks-and-gaps)), and the Google OAuth client secret of
 `plausible`, which no rule of Secretlint or of Betterleaks reads. On a bare line it finds 66 of the 71 seeded values.
+
+The 65 rules of Kingfisher taken later the same day find one value on the corpus, the npm token of `atuin`, which
+`canary` finds too ([below](#kingfishers-rules-in-secretlints-engine)): the table holds with them. `measure.py` was
+not run again with them; the run on Modal counts the seeded values again.
 
 ## Limits
 
@@ -241,7 +246,7 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <
 
 It reads what `measure.py` and `seeded.py` leave in `<work>`. On Modal it runs with the first measure, through
 `run.sh` (above). With gitleaks's 81 rules, `measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud
-container; `run` in `tests/modal_pytest.py` allows 3,600 s on 2.
+container, and the measure of Kingfisher's rules 463 s more; `run` in `tests/modal_pytest.py` allows 5,400 s on 2.
 
 **Decision rule**, written on 15 December 2026 before this measure. It replaces the rules 7 to 10 and 12 written for
 gitleaks, which let a rule in only for tokens seen in two projects: the owner's decision above.
@@ -292,3 +297,85 @@ the token rule, whose token must be followed by a quote, a space, `;`, an escape
 property list `<` follows it: a gap of the rule upstream, a row of
 [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#register-of-forks-and-gaps); the rule proposed to Secretlint
 (`google-api-key`, which ends the key at any character that is not a letter, a digit, `_` or `-`) finds it.
+
+## Kingfisher's rules in Secretlint's engine
+
+**Question.** The owner, on 15 December 2026: after Betterleaks, Kingfisher's rules too, if they can be used as
+rules. Which of them does a harm in Secretlint's engine?
+
+**Source.** [Kingfisher](https://github.com/mongodb/kingfisher) 2.22.0 (Apache-2.0), the rules it carries built in
+(`crates/kingfisher-rules/generated/rules/`), two files pinned by sha256: `kingfisher.yml`, its own 83 rules, and
+`veles.yml`, 22 rules it adapted from Google's OSV-SCALIBR (Apache-2.0). The third file, `betterleaks.yml`, is
+Betterleaks's catalogue, which Daodan takes from Betterleaks. 19 of the 105 are rules Kingfisher does not show
+(`visible: false`): parts another rule needs to check its secret (a key id, a host, an address), no secret
+themselves, and left out as Betterleaks's parts are.
+
+**Conversion.** The same `convert`. Kingfisher's expressions are written for Rust's `regex`, which it compiles
+without Unicode: its classes are RE2's ASCII ones (its `\s` also takes the vertical tab, which the written one does
+not). 80 of the 105 lead with `(?x)`: `translate` reads it as Rust does, without the spaces and comments. The secret
+is the group `betterleaks_secret_group` names, else as Kingfisher chooses it (`find_secret_capture`): the group
+named `TOKEN`, else the first named one, else the first. Ten rules read only some files, by a `path` that names a
+folder (`.modal.toml` in the home folder, `.git/config`, `.prime/config.json`): Daodan hands Secretlint a file's
+name alone, and a glob of the pattern rule cannot say «a file of this name in any folder and no other», so
+`translate.globs` refuses them and they stay out. `convert` writes the other 76. Not written: a rule's `min_entropy`
+and `pattern_requirements` (a count of digits, words that make a match a placeholder), which only take findings
+away, and its `validation`.
+
+The rules bring no keywords: Kingfisher looks for all of them at once with a multi-pattern matcher. Secretlint finds
+keywords itself in an entry that has none, but 14.1.0 finds none in an expression with a scoped flag
+(`extract-keywords.ts`), and 27 of the 76 keep their secret's case under `i` with one (`(?-i:…)`). Those 27 ran on
+every file, and the 76 took five times the time of Secretlint's own rules on `actual` (10.9 s and 2.3 s, in a first
+run stopped there). `translate.keywords` writes the keywords with the algorithm Secretlint uses (the literals every
+match holds), on the expression as the catalogue writes it: all 76 get some. Betterleaks's rules, which bring their
+own, are written as before.
+
+**Measure.** `measure_rules.py --source kingfisher`, as for Betterleaks, with Kingfisher 2.22.0 itself as the
+reference for «the same meaning» (`kingfisher_bare`): `scan` with only the taken rules, each with its expression,
+its secret group, `min_entropy: -1` and nothing else (`--load-builtins=false --no-validate --no-dedup --no-base64
+--no-extract-archives --no-ignore --no-ignore-if-contains --git-history none --confidence low --verbose`).
+Kingfisher gives
+83 of its rules examples: texts that hold a secret of the rule (`examples`) and texts that hold none
+(`negative_examples`, which its entropy and requirements drop). Each example of a taken rule is a file of the case
+`kingfisher-examples`, read by both engines.
+
+```sh
+python -I benchmarks/secret-detection/measure_rules.py <work> --source kingfisher --seeded <work>/seeded --out benchmarks/secret-detection/results/kingfisher.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source kingfisher --report --queue <work>/kingfisher-queue.jsonl --out benchmarks/secret-detection/results/kingfisher-summary.json
+```
+
+**Decision rule**, written on 15 December 2026 before this measure. A prototype of the conversion had already
+counted, in Bun alone, that the examples that hold a secret were found and that 54 of the 360 that hold none still
+matched; no rule was read one by one. Rules 7 to 10 and 12 hold for Kingfisher's rules as they are written, with
+`kingfisher_bare` in the place of `betterleaks_bare`, and two more:
+
+13. Rule 8 reads the catalogue's examples too: a taken rule goes under `except` when `rules` and `kingfisher_bare`
+    find different values in an example, as in a file of the corpus.
+14. What a taken rule finds in an example the catalogue gives as no secret of that rule is labelled as a finding of
+    the corpus is, and rules 9 and 10 read the label: a `not_secret` keeps the rule out (the catalogue itself shows
+    the text it would mask without its filter), a `placeholder` or a secret of another shape does not.
+
+Rule 13 was amended the same day, after the first whole run and before any rule was decided. In that run seven
+values were found by `rules` alone, and none for the conversion: Kingfisher keeps two filters the bare rules had
+not turned off. It drops a value whose entropy is not above the rule's `min_entropy`, which at 0 is still `****`,
+`XXXX` and `aaaa…` (six of the seven): the bare rules now say `-1`. And it drops what its built-in safe list calls a
+placeholder (`src/safe_list.rs`; `bb_live_your_key_here_1234567890`, the seventh), which no option turns off: with
+`--verbose` it writes a line for each match dropped so, and `measure_rules.py` counts them (`filtered`). So, for
+rule 8 and rule 13: the values `rules` alone finds in a case are no difference when they are no more than the
+matches the reference says its safe list dropped there. A value the reference alone finds is a difference, as
+before.
+
+**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+([`results/kingfisher.json`](results/kingfisher.json),
+[`results/kingfisher-summary.json`](results/kingfisher-summary.json)). Of the 105 rules, 19 are parts of another
+rule, 10 read a path `translate.globs` refuses, and `convert` writes the other 76, which the pinned Secretlint
+compiles. 62 of the 76 have examples: 214 that hold a secret and 314 that hold none.
+
+| Rule | Rules of Kingfisher | What was measured |
+| --- | --- | --- |
+| 8, 13 | none out | The 76 find the same values in both engines: 11 on the corpus, in 4 projects, the 12 places of a seeded value, and in the examples 292, with one more in `rules`, the placeholder Kingfisher says its safe list dropped. Each of the 214 examples that hold a secret is found by its rule, in both. |
+| 9, 14 | 11 out: `blacksmith-api-key`, `browser-use.api-key`, `browserbase-api-key`, `dagger-cloud-token.prefixed`, `lovable-workspace-api-key`, `luma-agents-api-key`, `modal-token-secret`, `typesafe-jev-api-key`, `connection-string.password.unquoted`, `.double-quoted`, `.single-quoted` | 16 `not_secret`, each in an example Kingfisher gives as no secret of the rule: an identifier after the provider's prefix (`lov_stripe_layout_metadata_cleanup`, `bu_backup_scheduler_config_v2_production`, `as-AuthenticationServiceTokenName`), a reference to a variable in the place of a key or a password (`process.env.BLACKSMITH_API_KEY`, `${DB_PASSWORD}`, `$env:DB_PASSWORD`, `%DB_PASSWORD%`), a call (`getPassword()`). Kingfisher drops them by the rule's `min_entropy` and `pattern_requirements`, which the pattern rule cannot run. The unquoted connection string is the only one of the 11 that finds something on the corpus: passwords a project chose and placeholders, 9 places in 4 projects. |
+| 7, 10 | 65 in the configuration | One finds something on the corpus: `veles.secrets/npmjsaccesstoken`, the npm token of `atuin` (2 places), which the canary preset finds too. In the examples that hold no secret of the rule, 29 of the 65 find 19 placeholders (`sgamp_aaaa…`, `replace-with-your-prime-key`), 13 chosen secrets and 7 provider tokens of another rule's shape, and no `not_secret`. The other 64 find nothing on the corpus, which says nothing against them. |
+| 12 | the owner chooses | `daodan`, now Secretlint's own rules, Betterleaks's 418 and these 65, takes 2.67 times the time of `own` on the corpus (108.7 s and 40.7 s for 98,177 files; 9 of 80 projects stay under 1.5, the median is 2.12). The 76 alone, without Betterleaks's, take 1.63 times (66.5 s); Betterleaks's 418 alone took 2.24. One text at a time, a source file of 11 kB goes from 0.06 s to 0.10 s and a 3 MB bundle from 0.10 s to 1.17 s. |
+
+The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`. The cause is the one of
+Betterleaks's eight: a filter that runs after the expression matched.

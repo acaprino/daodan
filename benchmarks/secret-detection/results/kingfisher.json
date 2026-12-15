@@ -1,0 +1,1330 @@
+{
+ "cases": {
+  "actual": {
+   "files": 4580,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 5.02,
+    "own": 2.12,
+    "rules": 2.8
+   }
+  },
+  "antennapod": {
+   "files": 1275,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.88,
+    "own": 0.49,
+    "rules": 0.75
+   }
+  },
+  "ardalis-cleanarchitecture": {
+   "files": 574,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {
+     "kingfisher.connection-string.password.unquoted": 4
+    },
+    "rules": {
+     "kingfisher.connection-string.password.unquoted": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.82,
+    "own": 0.18,
+    "rules": 0.46
+   }
+  },
+  "atuin": {
+   "files": 1153,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {
+     "kingfisher.connection-string.password.unquoted": 2,
+     "veles.secrets/npmjsaccesstoken": 2
+    },
+    "rules": {
+     "kingfisher.connection-string.password.unquoted": 2,
+     "veles.secrets/npmjsaccesstoken": 2
+    }
+   },
+   "seconds": {
+    "daodan": 1.25,
+    "own": 0.4,
+    "rules": 0.87
+   }
+  },
+  "axum": {
+   "files": 510,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.48,
+    "own": 0.17,
+    "rules": 0.25
+   }
+  },
+  "bank-of-anthos": {
+   "files": 449,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.44,
+    "own": 0.23,
+    "rules": 0.36
+   }
+  },
+  "betterdiscord-installer": {
+   "files": 132,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.16,
+    "own": 0.07,
+    "rules": 0.09
+   }
+  },
+  "bluesky-social-app": {
+   "files": 5370,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 6.42,
+    "own": 2.28,
+    "rules": 3.88
+   }
+  },
+  "bottom": {
+   "files": 392,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.24,
+    "own": 0.18,
+    "rules": 0.17
+   }
+  },
+  "bubbletea-lib": {
+   "files": 245,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.18,
+    "own": 0.1,
+    "rules": 0.12
+   }
+  },
+  "chalk": {
+   "files": 35,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.11,
+    "own": 0.07,
+    "rules": 0.07
+   }
+  },
+  "clap": {
+   "files": 633,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.36,
+    "own": 0.16,
+    "rules": 0.24
+   }
+  },
+  "codex-monitor": {
+   "files": 860,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.79,
+    "own": 0.4,
+    "rules": 0.55
+   }
+  },
+  "ctk-theme-builder": {
+   "files": 215,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.61,
+    "own": 0.24,
+    "rules": 0.37
+   }
+  },
+  "devtoys": {
+   "files": 2013,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.83,
+    "own": 2.15,
+    "rules": 2.41
+   }
+  },
+  "documenso": {
+   "files": 3111,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 3.36,
+    "own": 1.61,
+    "rules": 2.46
+   }
+  },
+  "eartrumpet": {
+   "files": 482,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.47,
+    "own": 0.26,
+    "rules": 0.35
+   }
+  },
+  "electron-fiddle": {
+   "files": 1142,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.74,
+    "own": 0.37,
+    "rules": 0.67
+   }
+  },
+  "epic-stack": {
+   "files": 377,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.4,
+    "own": 0.19,
+    "rules": 0.25
+   }
+  },
+  "express": {
+   "files": 216,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.15,
+    "own": 0.07,
+    "rules": 0.1
+   }
+  },
+  "fd": {
+   "files": 61,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.07,
+    "rules": 0.08
+   }
+  },
+  "flameshot": {
+   "files": 507,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.68,
+    "own": 0.37,
+    "rules": 0.58
+   }
+  },
+  "fluent-m3u8": {
+   "files": 145,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.19,
+    "own": 0.11,
+    "rules": 0.13
+   }
+  },
+  "full-stack-fastapi": {
+   "files": 248,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.19,
+    "own": 0.09,
+    "rules": 0.13
+   }
+  },
+  "gh-dash": {
+   "files": 351,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.24,
+    "own": 0.51,
+    "rules": 0.65
+   }
+  },
+  "git-tui": {
+   "files": 32,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.14,
+    "own": 0.09,
+    "rules": 0.1
+   }
+  },
+  "glow": {
+   "files": 56,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.07,
+    "rules": 0.08
+   }
+  },
+  "gotify": {
+   "files": 284,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.19,
+    "own": 0.09,
+    "rules": 0.14
+   }
+  },
+  "gui-for-singbox": {
+   "files": 256,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.16,
+    "own": 0.07,
+    "rules": 0.11
+   }
+  },
+  "harlequin": {
+   "files": 451,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.77,
+    "own": 0.2,
+    "rules": 0.3
+   }
+  },
+  "hexapod-simulator": {
+   "files": 67,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.14,
+    "own": 0.07,
+    "rules": 0.1
+   }
+  },
+  "hoppscotch": {
+   "files": 2523,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.24,
+    "own": 0.78,
+    "rules": 1.37
+   }
+  },
+  "ice-macos": {
+   "files": 173,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.44,
+    "own": 0.35,
+    "rules": 0.39
+   }
+  },
+  "ilspy": {
+   "files": 2434,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.48,
+    "own": 0.6,
+    "rules": 1.16
+   }
+  },
+  "ionic-conference": {
+   "files": 260,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.37,
+    "own": 0.27,
+    "rules": 0.25
+   }
+  },
+  "javapoet": {
+   "files": 50,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.11,
+    "own": 0.06,
+    "rules": 0.07
+   }
+  },
+  "jhipster-sample": {
+   "files": 618,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.43,
+    "own": 0.16,
+    "rules": 0.22
+   }
+  },
+  "karakeep": {
+   "files": 2472,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 3.59,
+    "own": 1.86,
+    "rules": 2.72
+   }
+  },
+  "kingfisher-examples": {
+   "files": 528,
+   "filtered": 1,
+   "findings": {
+    "kingfisher_bare": {
+     "kingfisher.amp-access-token": 3,
+     "kingfisher.amp-personal-access-token": 3,
+     "kingfisher.attio-api-token": 4,
+     "kingfisher.azure-openai.api-key": 11,
+     "kingfisher.baseten-api-key": 7,
+     "kingfisher.baseten-legacy-api-key": 10,
+     "kingfisher.blacksmith-api-key": 7,
+     "kingfisher.blacksmith-api-key.sdk": 2,
+     "kingfisher.browser-use.api-key": 4,
+     "kingfisher.browserbase-api-key": 7,
+     "kingfisher.connection-string.password.double-quoted": 6,
+     "kingfisher.connection-string.password.jdbc-query": 3,
+     "kingfisher.connection-string.password.odbc-braced": 2,
+     "kingfisher.connection-string.password.single-quoted": 3,
+     "kingfisher.connection-string.password.unquoted": 10,
+     "kingfisher.convex-cli-access-token": 2,
+     "kingfisher.convex-deploy-key": 4,
+     "kingfisher.convex-preview-deploy-key": 3,
+     "kingfisher.dagger-cloud-token": 5,
+     "kingfisher.dagger-cloud-token.prefixed": 7,
+     "kingfisher.exa-api-key": 11,
+     "kingfisher.exa-eu-api-key": 6,
+     "kingfisher.fireworks-ai-api-key": 7,
+     "kingfisher.glean-api-token": 8,
+     "kingfisher.helicone-api-key": 6,
+     "kingfisher.hex-api-token": 2,
+     "kingfisher.higgsfield.combined": 6,
+     "kingfisher.higgsfield.split": 5,
+     "kingfisher.hightouch-api-key": 5,
+     "kingfisher.inngest-event-key": 3,
+     "kingfisher.inngest-signing-key": 4,
+     "kingfisher.litellm-proxy-api-key": 5,
+     "kingfisher.livekit-api-secret": 4,
+     "kingfisher.lovable-workspace-api-key": 9,
+     "kingfisher.luma-agents-api-key": 3,
+     "kingfisher.meta-model-api-key": 2,
+     "kingfisher.modal-oauth-client-secret": 3,
+     "kingfisher.modal-oauth-refresh-token": 3,
+     "kingfisher.modal-proxy-token-secret": 3,
+     "kingfisher.modal-token-secret": 3,
+     "kingfisher.n8n-api-key": 4,
+     "kingfisher.nango-environment-api-key": 6,
+     "kingfisher.novita-ai-api-key": 6,
+     "kingfisher.opencode-api-key": 4,
+     "kingfisher.prime-intellect-api-key": 4,
+     "kingfisher.qdrant-cloud-management-key": 3,
+     "kingfisher.qdrant-database-api-key": 4,
+     "kingfisher.railway-api-token": 7,
+     "kingfisher.railway-api-token.prefixed": 5,
+     "kingfisher.railway-project-token": 5,
+     "kingfisher.runway-api-key": 1,
+     "kingfisher.tinybird-api-token": 6,
+     "kingfisher.triggerdev-environment-secret": 3,
+     "kingfisher.triggerdev-personal-access-token": 1,
+     "kingfisher.turso-database-token": 4,
+     "kingfisher.turso-platform-api-token": 5,
+     "kingfisher.typesafe-jev-api-key": 4,
+     "kingfisher.vast-ai-api-key": 4,
+     "kingfisher.vast-ai-api-key.cli-argument": 2,
+     "kingfisher.venice-api-key.legacy": 4,
+     "kingfisher.venice-api-key.prefixed": 5,
+     "kingfisher.weaviate-api-key": 4
+    },
+    "rules": {
+     "kingfisher.amp-access-token": 3,
+     "kingfisher.amp-personal-access-token": 3,
+     "kingfisher.attio-api-token": 4,
+     "kingfisher.azure-openai.api-key": 11,
+     "kingfisher.baseten-api-key": 7,
+     "kingfisher.baseten-legacy-api-key": 10,
+     "kingfisher.blacksmith-api-key": 7,
+     "kingfisher.blacksmith-api-key.sdk": 2,
+     "kingfisher.browser-use.api-key": 4,
+     "kingfisher.browserbase-api-key": 8,
+     "kingfisher.connection-string.password.double-quoted": 6,
+     "kingfisher.connection-string.password.jdbc-query": 3,
+     "kingfisher.connection-string.password.odbc-braced": 2,
+     "kingfisher.connection-string.password.single-quoted": 3,
+     "kingfisher.connection-string.password.unquoted": 10,
+     "kingfisher.convex-cli-access-token": 2,
+     "kingfisher.convex-deploy-key": 4,
+     "kingfisher.convex-preview-deploy-key": 3,
+     "kingfisher.dagger-cloud-token": 5,
+     "kingfisher.dagger-cloud-token.prefixed": 7,
+     "kingfisher.exa-api-key": 11,
+     "kingfisher.exa-eu-api-key": 6,
+     "kingfisher.fireworks-ai-api-key": 7,
+     "kingfisher.glean-api-token": 8,
+     "kingfisher.helicone-api-key": 6,
+     "kingfisher.hex-api-token": 2,
+     "kingfisher.higgsfield.combined": 6,
+     "kingfisher.higgsfield.split": 5,
+     "kingfisher.hightouch-api-key": 5,
+     "kingfisher.inngest-event-key": 3,
+     "kingfisher.inngest-signing-key": 4,
+     "kingfisher.litellm-proxy-api-key": 5,
+     "kingfisher.livekit-api-secret": 4,
+     "kingfisher.lovable-workspace-api-key": 9,
+     "kingfisher.luma-agents-api-key": 3,
+     "kingfisher.meta-model-api-key": 2,
+     "kingfisher.modal-oauth-client-secret": 3,
+     "kingfisher.modal-oauth-refresh-token": 3,
+     "kingfisher.modal-proxy-token-secret": 3,
+     "kingfisher.modal-token-secret": 3,
+     "kingfisher.n8n-api-key": 4,
+     "kingfisher.nango-environment-api-key": 6,
+     "kingfisher.novita-ai-api-key": 6,
+     "kingfisher.opencode-api-key": 4,
+     "kingfisher.prime-intellect-api-key": 4,
+     "kingfisher.qdrant-cloud-management-key": 3,
+     "kingfisher.qdrant-database-api-key": 4,
+     "kingfisher.railway-api-token": 7,
+     "kingfisher.railway-api-token.prefixed": 5,
+     "kingfisher.railway-project-token": 5,
+     "kingfisher.runway-api-key": 1,
+     "kingfisher.tinybird-api-token": 6,
+     "kingfisher.triggerdev-environment-secret": 3,
+     "kingfisher.triggerdev-personal-access-token": 1,
+     "kingfisher.turso-database-token": 4,
+     "kingfisher.turso-platform-api-token": 5,
+     "kingfisher.typesafe-jev-api-key": 4,
+     "kingfisher.vast-ai-api-key": 4,
+     "kingfisher.vast-ai-api-key.cli-argument": 2,
+     "kingfisher.venice-api-key.legacy": 4,
+     "kingfisher.venice-api-key.prefixed": 5,
+     "kingfisher.weaviate-api-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.31,
+    "own": 0.14,
+    "rules": 0.19
+   }
+  },
+  "koa": {
+   "files": 126,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.13,
+    "own": 0.07,
+    "rules": 0.09
+   }
+  },
+  "kotlinconf": {
+   "files": 772,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.41,
+    "own": 0.21,
+    "rules": 0.25
+   }
+  },
+  "lapce": {
+   "files": 383,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.25,
+    "own": 0.12,
+    "rules": 0.19
+   }
+  },
+  "leptos-start-axum": {
+   "files": 17,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.09,
+    "own": 0.06,
+    "rules": 0.07
+   }
+  },
+  "lipgloss-lib": {
+   "files": 309,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.17,
+    "own": 0.07,
+    "rules": 0.1
+   }
+  },
+  "lively": {
+   "files": 794,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.1,
+    "own": 1.61,
+    "rules": 1.92
+   }
+  },
+  "localsend": {
+   "files": 1033,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.68,
+    "own": 0.33,
+    "rules": 0.55
+   }
+  },
+  "mantine": {
+   "files": 7220,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 3.41,
+    "own": 1.56,
+    "rules": 2.23
+   }
+  },
+  "mediamtx": {
+   "files": 697,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.41,
+    "own": 0.18,
+    "rules": 0.28
+   }
+  },
+  "microblog": {
+   "files": 73,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.07
+   }
+  },
+  "mremoteng": {
+   "files": 1465,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.98,
+    "own": 0.51,
+    "rules": 1.44
+   }
+  },
+  "nestjs-boilerplate": {
+   "files": 489,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.41,
+    "own": 0.15,
+    "rules": 0.22
+   }
+  },
+  "next-subscriptions": {
+   "files": 90,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.13,
+    "own": 0.07,
+    "rules": 0.08
+   }
+  },
+  "notepad-next": {
+   "files": 1931,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.33,
+    "own": 0.55,
+    "rules": 0.93
+   }
+  },
+  "openbudgeteer": {
+   "files": 403,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.25,
+    "own": 0.14,
+    "rules": 0.17
+   }
+  },
+  "opengym": {
+   "files": 22793,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 15.25,
+    "own": 7.16,
+    "rules": 10.6
+   }
+  },
+  "owncast": {
+   "files": 2234,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 6.71,
+    "own": 1.2,
+    "rules": 2.84
+   }
+  },
+  "pdfsam": {
+   "files": 959,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.88,
+    "own": 0.47,
+    "rules": 0.64
+   }
+  },
+  "plausible": {
+   "files": 2153,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.59,
+    "own": 0.57,
+    "rules": 1.24
+   }
+  },
+  "postal": {
+   "files": 602,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.33,
+    "own": 0.17,
+    "rules": 0.22
+   }
+  },
+  "pot-desktop": {
+   "files": 350,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.71,
+    "own": 0.19,
+    "rules": 0.34
+   }
+  },
+  "python-semver": {
+   "files": 115,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.16,
+    "own": 0.07,
+    "rules": 0.12
+   }
+  },
+  "quarkus-super-heroes": {
+   "files": 1287,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.15,
+    "own": 0.7,
+    "rules": 0.9
+   }
+  },
+  "radix-themes": {
+   "files": 668,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.64,
+    "own": 0.47,
+    "rules": 0.5
+   }
+  },
+  "reflex-chat": {
+   "files": 14,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.09,
+    "own": 0.06,
+    "rules": 0.06
+   }
+  },
+  "responsively-app": {
+   "files": 452,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.53,
+    "own": 0.17,
+    "rules": 0.32
+   }
+  },
+  "rn-template-obytes": {
+   "files": 218,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.24,
+    "own": 0.08,
+    "rules": 0.12
+   }
+  },
+  "screentogif": {
+   "files": 810,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.38,
+    "own": 0.27,
+    "rules": 0.75
+   }
+  },
+  "seeded": {
+   "files": 852,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {
+     "veles.secrets/digitaloceanapikey": 12
+    },
+    "rules": {
+     "veles.secrets/digitaloceanapikey": 12
+    }
+   },
+   "seconds": {
+    "daodan": 0.59,
+    "own": 0.32,
+    "rules": 0.35
+   }
+  },
+  "sharex": {
+   "files": 3115,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 3.8,
+    "own": 1.31,
+    "rules": 2.6
+   }
+  },
+  "spotify-player": {
+   "files": 80,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.15,
+    "own": 0.07,
+    "rules": 0.1
+   }
+  },
+  "sqlmodel": {
+   "files": 531,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.02,
+    "own": 0.23,
+    "rules": 0.47
+   }
+  },
+  "subtitleedit": {
+   "files": 5531,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 10.49,
+    "own": 1.4,
+    "rules": 3.65
+   }
+  },
+  "sveltekit-realworld": {
+   "files": 62,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.09,
+    "rules": 0.1
+   }
+  },
+  "teslamate": {
+   "files": 992,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 1.19,
+    "own": 0.59,
+    "rules": 0.78
+   }
+  },
+  "tinyxml2": {
+   "files": 273,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.21,
+    "own": 0.09,
+    "rules": 0.15
+   }
+  },
+  "tududi": {
+   "files": 2028,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 2.44,
+    "own": 0.88,
+    "rules": 1.49
+   }
+  },
+  "uptime-kuma": {
+   "files": 958,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {
+     "kingfisher.connection-string.password.unquoted": 1
+    },
+    "rules": {
+     "kingfisher.connection-string.password.unquoted": 1
+    }
+   },
+   "seconds": {
+    "daodan": 1.36,
+    "own": 0.31,
+    "rules": 0.68
+   }
+  },
+  "voting-app": {
+   "files": 51,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {
+     "kingfisher.connection-string.password.unquoted": 2
+    },
+    "rules": {
+     "kingfisher.connection-string.password.unquoted": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.07,
+    "rules": 0.08
+   }
+  },
+  "whisper-webui": {
+   "files": 111,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.06,
+    "rules": 0.08
+   }
+  },
+  "workbench-gtk": {
+   "files": 990,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 4.62,
+    "own": 0.66,
+    "rules": 3.08
+   }
+  },
+  "youtube-downloader": {
+   "files": 102,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.06,
+    "rules": 0.08
+   }
+  },
+  "zustand": {
+   "files": 144,
+   "filtered": 0,
+   "findings": {
+    "kingfisher_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.17,
+    "own": 0.08,
+    "rules": 0.1
+   }
+  }
+ },
+ "kingfisher": "2.22.0",
+ "refused": {
+  "kingfisher.glean-api-token.cli-config": "a path that is not a finite set of file-name endings",
+  "kingfisher.livekit-api-secret.cli-config": "a path that is not a finite set of file-name endings",
+  "kingfisher.modal-oauth-client-secret.profile": "a path that is not a finite set of file-name endings",
+  "kingfisher.modal-oauth-refresh-token.profile": "a path that is not a finite set of file-name endings",
+  "kingfisher.prime-intellect-api-key.cli-config": "a path that is not a finite set of file-name endings",
+  "kingfisher.vast-ai-api-key.cli-config": "a path that is not a finite set of file-name endings",
+  "veles.secrets/bitbucketcredentials": "a path that is not a finite set of file-name endings",
+  "veles.secrets/bitwardenoauth2access": "a path that is not a finite set of file-name endings",
+  "veles.secrets/codecatalystcredentials": "a path that is not a finite set of file-name endings",
+  "veles.secrets/codecommitcredentials": "a path that is not a finite set of file-name endings"
+ },
+ "taken": [
+  "kingfisher.amp-access-token",
+  "kingfisher.amp-personal-access-token",
+  "kingfisher.attio-api-token",
+  "kingfisher.azure-openai.api-key",
+  "kingfisher.baseten-api-key",
+  "kingfisher.baseten-legacy-api-key",
+  "kingfisher.blacksmith-api-key",
+  "kingfisher.blacksmith-api-key.sdk",
+  "kingfisher.browser-use.api-key",
+  "kingfisher.browserbase-api-key",
+  "kingfisher.connection-string.password.double-quoted",
+  "kingfisher.connection-string.password.jdbc-query",
+  "kingfisher.connection-string.password.odbc-braced",
+  "kingfisher.connection-string.password.single-quoted",
+  "kingfisher.connection-string.password.unquoted",
+  "kingfisher.convex-cli-access-token",
+  "kingfisher.convex-deploy-key",
+  "kingfisher.convex-preview-deploy-key",
+  "kingfisher.dagger-cloud-token",
+  "kingfisher.dagger-cloud-token.prefixed",
+  "kingfisher.exa-api-key",
+  "kingfisher.exa-eu-api-key",
+  "kingfisher.fireworks-ai-api-key",
+  "kingfisher.glean-api-token",
+  "kingfisher.helicone-api-key",
+  "kingfisher.hex-api-token",
+  "kingfisher.higgsfield.combined",
+  "kingfisher.higgsfield.split",
+  "kingfisher.hightouch-api-key",
+  "kingfisher.inngest-event-key",
+  "kingfisher.inngest-signing-key",
+  "kingfisher.litellm-proxy-api-key",
+  "kingfisher.livekit-api-secret",
+  "kingfisher.lovable-workspace-api-key",
+  "kingfisher.luma-agents-api-key",
+  "kingfisher.meta-model-api-key",
+  "kingfisher.modal-oauth-client-secret",
+  "kingfisher.modal-oauth-refresh-token",
+  "kingfisher.modal-proxy-token-secret",
+  "kingfisher.modal-token-secret",
+  "kingfisher.n8n-api-key",
+  "kingfisher.nango-environment-api-key",
+  "kingfisher.novita-ai-api-key",
+  "kingfisher.opencode-api-key",
+  "kingfisher.prime-intellect-api-key",
+  "kingfisher.qdrant-cloud-management-key",
+  "kingfisher.qdrant-database-api-key",
+  "kingfisher.railway-api-token",
+  "kingfisher.railway-api-token.prefixed",
+  "kingfisher.railway-project-token",
+  "kingfisher.runway-api-key",
+  "kingfisher.tinybird-api-token",
+  "kingfisher.triggerdev-environment-secret",
+  "kingfisher.triggerdev-personal-access-token",
+  "kingfisher.turso-database-token",
+  "kingfisher.turso-platform-api-token",
+  "kingfisher.typesafe-jev-api-key",
+  "kingfisher.vast-ai-api-key",
+  "kingfisher.vast-ai-api-key.cli-argument",
+  "kingfisher.venice-api-key.legacy",
+  "kingfisher.venice-api-key.prefixed",
+  "kingfisher.weaviate-api-key",
+  "veles.secrets/circleciproject",
+  "veles.secrets/cloudflareapitoken",
+  "veles.secrets/denopatorg",
+  "veles.secrets/digitaloceanapikey",
+  "veles.secrets/hcpclientcredentials",
+  "veles.secrets/herokuplatformkey",
+  "veles.secrets/npmjsaccesstoken",
+  "veles.secrets/packagistorgreadtoken",
+  "veles.secrets/packagistorgupdatetoken",
+  "veles.secrets/packagistsecret",
+  "veles.secrets/postmancollectiontoken",
+  "veles.secrets/slackappconfigaccesstoken",
+  "veles.secrets/slackappconfigrefreshtoken",
+  "veles.secrets/slackappleveltoken"
+ ],
+ "unreported": [
+  "kingfisher.azure-openai.resource",
+  "kingfisher.browser-use.api-host",
+  "kingfisher.glean-api-token.server-url",
+  "kingfisher.higgsfield.key-id",
+  "kingfisher.inngest-signing-key.api-url",
+  "kingfisher.livekit-api-key-id",
+  "kingfisher.livekit-api-url",
+  "kingfisher.modal-token-id",
+  "kingfisher.n8n-api-key.api-url",
+  "kingfisher.nango-environment-api-key.api-url",
+  "kingfisher.qdrant-cloud-management-key.endpoint",
+  "kingfisher.qdrant-database-api-key.url",
+  "kingfisher.triggerdev-api-url",
+  "kingfisher.turso-database-token.url",
+  "kingfisher.weaviate-api-key.url",
+  "veles.secrets/hcpclientcredentials-client-id",
+  "veles.secrets/packagistorgreadtoken-repository",
+  "veles.secrets/packagistorgupdatetoken-repository",
+  "veles.secrets/packagistsecret-api-key"
+ ]
+}

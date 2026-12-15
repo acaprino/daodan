@@ -710,17 +710,18 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
 @pytest.mark.skipif(not os.environ.get("DAODAN_SECRETLINT"), reason="DAODAN_SECRETLINT names no real executable")
 def test_the_real_secretlint_compiles_every_rule_convert_writes(tmp_path, monkeypatch):
     """Secretlint compiles each expression of its pattern rule with the flags `ug`, stricter than the Python reading
-    of `convert`: every rule `convert` writes from the pinned catalogue (downloaded, checked by sha256) loads in the
+    of `convert`: every rule `convert` writes from the pinned catalogues (downloaded, checked by sha256) loads in the
     pinned executable, so a catalogue update cannot write a configuration that withholds every text. And
-    `secretlintrc.json` is what `daodan secrets build` writes from it: the expressions and keywords `check` cannot
-    read without the catalogue."""
+    `secretlintrc.json` is what `daodan secrets build` writes from them: the expressions and keywords `check` cannot
+    read without the catalogues."""
     from daodan.core import secret_mask
     from daodan.secrets import patterns
-    rules = patterns.catalogue()["rules"]
+    rules = {source: patterns.catalogue(source) for source in patterns.SOURCES}
     register = patterns.load()
     assert json.loads(patterns.CONFIG.read_text(encoding="utf-8")) == patterns.configuration(
-        register, patterns.entries(register, rules))
-    written = [entry for rule in rules if isinstance(entry := patterns.convert(rule), dict)]
+        register, {source: patterns.entries(register, source, rules[source]) for source in rules})
+    written = [entry for source in rules for rule in rules[source]
+               if isinstance(entry := patterns.convert(rule, source), dict)]
     every = tmp_path / "every.secretlintrc.json"
     every.write_text(json.dumps({"rules": [{"id": patterns.PATTERN_RULE, "options": {"patterns": written}}]}),
                      encoding="utf-8")

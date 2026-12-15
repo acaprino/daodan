@@ -118,7 +118,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ## Betterleaks (rules in the secret masking configuration)
 
-`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/betterleaks.toml` of [Betterleaks](https://github.com/betterleaks/betterleaks), at the version and sha256 of `patterns.VERSION` and `patterns.SHA256`. It holds, for each rule it takes (all those `convert` writes but the ones `daodan/secrets/data/secret-rules.json` leaves out), that rule's id, its expression in the form Secretlint's pattern rule reads and its keywords; no code of Betterleaks is copied or executed.
+`daodan/data/secretlintrc.json` is written by `daodan/secrets/patterns.py` (`daodan secrets build`) from `config/betterleaks.toml` of [Betterleaks](https://github.com/betterleaks/betterleaks), at the version and sha256 of `patterns.SOURCES`. It holds, for each rule it takes (all those `convert` writes but the ones `daodan/secrets/data/secret-rules.json` leaves out), that rule's id, its expression in the form Secretlint's pattern rule reads and its keywords; no code of Betterleaks is copied or executed.
 
 ```
 MIT License
@@ -143,3 +143,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Kingfisher and Veles (rules in the secret masking configuration)
+
+`daodan/data/secretlintrc.json` also holds rules written by `daodan/secrets/patterns.py` (`daodan secrets build`) from two files of [Kingfisher](https://github.com/mongodb/kingfisher) (`crates/kingfisher-rules/generated/rules/kingfisher.yml` and `veles.yml`, at the version and sha256 of `patterns.SOURCES`). For each rule it takes (all those `convert` writes but the ones `daodan/secrets/data/secret-rules.json` leaves out) it holds the rule's id and its expression, changed by Daodan: rewritten in the form Secretlint's pattern rule reads (the secret as the whole match, its context as a lookbehind and a lookahead), with keywords Daodan finds in the expression and without the rule's entropy, requirements and validation. No code of Kingfisher is copied or executed.
+
+- `kingfisher.yml`: Kingfisher's own rules. Copyright 2025-2026 MongoDB, Inc. (<https://www.mongodb.com>), source repository <https://github.com/mongodb/kingfisher>, licensed under the Apache License, Version 2.0. Kingfisher's `NOTICE` says that its scanning engine derives from [Nosey Parker](https://github.com/praetorian-inc/noseyparker) (Copyright 2022 Praetorian Security, Inc), which «no longer supplies Kingfisher's candidate detector catalog».
+- `veles.yml`: rules Kingfisher adapted from the Veles detectors of [OSV-SCALIBR](https://github.com/google/osv-scalibr). Copyright 2026 Google LLC, licensed under the Apache License, Version 2.0; changed by Kingfisher's importer (`crates/kingfisher-rules/generated/NOTICES.txt` and `provenance.json` of Kingfisher name each source file and its revision).
+
+The Apache License, Version 2.0, is reproduced in [`daodan/security/NOTICE.txt`](../security/NOTICE.txt) and at <http://www.apache.org/licenses/LICENSE-2.0>.

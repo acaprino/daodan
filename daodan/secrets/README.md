@@ -24,17 +24,17 @@ including examples. Kiri uses placeholders in private files unless a command has
 ## Secret rules
 
 One engine masks: the pinned Secretlint (`daodan.core.secret_mask`). Which rules it runs is this module's
-(`patterns.py`), joined from three sources the way [`daodan.formats`](../formats/README.md) joins Linguist's
+(`patterns.py`), joined from four sources the way [`daodan.formats`](../formats/README.md) joins Linguist's
 catalogue with Daodan's register:
 
 - **Secretlint**: its built-in presets and rules, by id (`secretlint` in `data/secret-rules.json`).
-- **Betterleaks**: every rule of its catalogue (`config/betterleaks.toml` at `patterns.VERSION`, MIT) that Betterleaks
+- **Betterleaks**: every rule of its catalogue (`config/betterleaks.toml` at the version of `patterns.SOURCES`, MIT) that Betterleaks
   reports and `convert` writes, and the parts of another rule that are a secret themselves (`components`: the
   secret beside an Exoscale key id), but those under `except` in `betterleaks`, each with the harm
   [the measure](../../benchmarks/secret-detection/README.md#betterleakss-rules-in-secretlints-engine) found (a
   `not_secret` masked, or a meaning the conversion changed). The owner's decision of 15 December 2026: a project can
-  be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data at
-  `patterns.SHA256`: nothing of Betterleaks is installed or run. `convert` writes a rule for Secretlint's built-in
+  be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data, checked by
+  the sha256 of `patterns.SOURCES`: nothing of Betterleaks is installed or run. `convert` writes a rule for Secretlint's built-in
   `@secretlint/secretlint-rule-pattern` with `translate.javascript`: Betterleaks keeps the secret in a group of an
   RE2 expression, the pattern rule masks the whole match of a JavaScript one, so the context before and after the
   group becomes a lookbehind and a lookahead and the match is the secret alone (`translate.py`: Python's parser of
@@ -43,27 +43,41 @@ catalogue with Daodan's register:
   only). A rule's `filter`, `components` and `validate` and the catalogue's `prefilter` and `filter` are not
   written: without a filter a rule masks more, never less. The pinned Secretlint, which compiles with the flag `u`,
   loads every rule `convert` writes (a test on Modal).
+- **Kingfisher**: the rules [Kingfisher](https://github.com/mongodb/kingfisher) carries built in, its own
+  (`kingfisher.yml`) and those it adapted from OSV-SCALIBR (`veles.yml`), both Apache-2.0, at the version and
+  sha256 of `patterns.SOURCES`, under the same decision and with the same `convert`, but those under `except` in
+  `kingfisher`, each with the harm
+  [the measure](../../benchmarks/secret-detection/README.md#kingfishers-rules-in-secretlints-engine) found. Its
+  expressions are Rust's, compiled without Unicode: `translate` reads their leading `(?x)`. The secret is the group
+  `betterleaks_secret_group` names, else the one Kingfisher chooses (the group named `TOKEN`, else the first named
+  one, else the first). A rule Kingfisher does not show (`visible: false`) is a part of another and is not taken; a
+  rule whose `path` names a folder is refused, since Daodan hands Secretlint a file's name alone. Its rules bring no
+  keywords: `translate.keywords` writes the words every match of the expression holds, which Secretlint 14.1.0 does
+  not find in an expression with a scoped flag. Its `betterleaks.yml` is Betterleaks's catalogue, taken from
+  Betterleaks.
 - **Daodan's own** (`patterns`): entries in the options format of the pattern rule, for a documented shape seen in at
-  least two projects that neither Secretlint nor Betterleaks reads.
+  least two projects that none of the three reads.
 
 `daodan secrets build` writes `daodan/data/secretlintrc.json`, the configuration `secret_mask` names, from the
-register and the catalogue, with the catalogue's version, sha256 and the number of rules taken under `betterleaks`.
-`check`, without the network, says where the file is not what `build` writes: all of it but which Betterleaks rules it
-holds and their expressions, globs and keywords, which only the catalogue gives.
+register and the catalogues, with each catalogue's version, files, their sha256 and the number of rules taken under
+its name (`betterleaks`, `kingfisher`). `check`, without the network, says where the file is not what `build`
+writes: all of it but which rules of a catalogue it holds and their expressions, globs and keywords, which only the
+catalogue gives.
 
 ## Commands
 
 ```sh
 daodan secrets check
-daodan secrets build [--toml FILE]
+daodan secrets build [--catalogue FILE ...]
 daodan secrets classify <path> [<path> ...]
-python -m daodan.secrets check | build [--toml FILE] | classify <path> ...
+python -m daodan.secrets check | build [--catalogue FILE ...] | classify <path> ...
 ```
 
 `check` validates the data files, a fixed set of sample names and that `secretlintrc.json` is what `build` writes
 (above); it prints `daodan.secrets: ok (7 env patterns, <n> secret patterns)` and exits 0, or prints
-the problems on standard error and exits 1. `build` downloads Betterleaks's catalogue over HTTPS only (capped at 1 MiB),
-or reads `--toml FILE`; in both cases its SHA-256 must equal `patterns.SHA256`. It writes `secretlintrc.json`, then
+the problems on standard error and exits 1. `build` downloads each catalogue file over HTTPS only (capped at 1 MiB),
+or reads it from a `--catalogue FILE` (repeatable); in both cases its SHA-256 must equal the one `patterns.SOURCES`
+pins, and a file that is none of them is refused. It writes `secretlintrc.json`, then
 runs `check`; a download that fails is one line on standard error and exit 1. `classify` prints one JSON object keyed by each path as
 given, with `kind`, `pattern`, `env` and `example`, and exits 0. Without a subcommand the help is printed and the exit
 code is 2.
@@ -71,7 +85,7 @@ code is 2.
 ## What it never does
 
 Its classifier reads names only: it opens no project file and walks no tree. It scans no text itself, and runs no
-Betterleaks: Secretlint scans, with the rules above. It imports nothing from `daodan.core`. It leaves no file out
+Betterleaks or Kingfisher: Secretlint scans, with the rules above. It imports nothing from `daodan.core`. It leaves no file out
 and marks none as forbidden: `secrets.rs`, `server.pem`, `.npmrc` and `credentials.json` are `none`. Secrets inside a
 text are masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), see the
 [ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) and
@@ -82,10 +96,11 @@ text are masked by Secretlint where the text leaves for a model (`daodan.core.se
 `data/secret-files.json`, schema `daodan/secret-files/v1`: `env_linguist` (the Linguist language, `Dotenv`),
 `env_patterns` and `env_examples`. A file with another schema is refused at import.
 
-`data/secret-rules.json`, schema `daodan/secret-rules/v2`, kept by hand: `secretlint`, `betterleaks` (`except`: rule
-id → the harm that keeps it out) and `patterns`, as above. Updating Betterleaks means changing `VERSION` and `SHA256`
-in `patterns.py`, running `daodan secrets build`, measuring again and running the real-tool tests on Modal
-([Following Betterleaks upstream](../../docs/upstream-gaps.md#following-betterleaks-upstream)).
+`data/secret-rules.json`, schema `daodan/secret-rules/v2`, kept by hand: `secretlint`, `betterleaks` and `kingfisher`
+(`except`: rule id → the harm that keeps it out) and `patterns`, as above. Updating a catalogue means changing its
+version, files and sha256 in `patterns.SOURCES`, running `daodan secrets build`, measuring again and running the
+real-tool tests on Modal ([Following Betterleaks upstream](../../docs/upstream-gaps.md#following-betterleaks-upstream),
+[Following Kingfisher upstream](../../docs/upstream-gaps.md#following-kingfisher-upstream)).
 
 ## Tests
 

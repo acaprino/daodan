@@ -53,6 +53,12 @@
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:a204943256ea6967": {
   "label": "placeholder"
  },
+ "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:27:ea56230cd44a6723": {
+  "label": "chosen_secret"
+ },
+ "ardalis-cleanarchitecture:docs/content/data-and-migrations.md:90:dd81ca61fb57a4ff": {
+  "label": "placeholder"
+ },
  "atuin:.fossier.db:9:d2e6a38770661733": {
   "label": "not_secret"
  },
@@ -877,6 +883,168 @@
  },
  "karakeep:packages/trpc/routers/apiKeys.test.ts:760:61308216e519da97": {
   "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.amp-access-token/neg-1.txt:1:4806266dc7a4cd32": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.amp-personal-access-token/neg-1.txt:1:6ceaecc692f49aff": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.azure-openai.api-key/neg-11.txt:2:d54f3553efa4a09f": {
+  "label": "provider_token"
+ },
+ "kingfisher-examples:kingfisher.azure-openai.api-key/neg-6.txt:1:3ba3f5f43b926026": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.baseten-api-key/neg-3.txt:1:b1a005a90eb258fd": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.baseten-api-key/neg-4.txt:1:ab2d35667b7df606": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.baseten-api-key/neg-5.txt:1:b38f88712dbcb59e": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.baseten-legacy-api-key/neg-2.txt:1:3ceb79019c0ead35": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.baseten-legacy-api-key/neg-5.txt:1:9245fcf6098e8cdf": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.blacksmith-api-key.sdk/neg-1.txt:1:92eeec4dbe1354f7": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.blacksmith-api-key.sdk/neg-2.txt:1:aa314c8bc1d4fa49": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.browser-use.api-key/neg-1.txt:1:b69b884ee4f0f2bc": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.browser-use.api-key/neg-4.txt:1:d0f1b31640c77233": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.browserbase-api-key/neg-1.txt:1:162ba3c88bc2a9e7": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.browserbase-api-key/neg-5.txt:1:d3241d76e9ff49f2": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.double-quoted/neg-1.txt:1:2054e14fdd31b8fc": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.double-quoted/neg-2.txt:1:e54b74eb9192b480": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.double-quoted/neg-3.txt:1:cdb59ac48dc26ea4": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.odbc-braced/neg-1.txt:1:7b346904f63cc07f": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.single-quoted/neg-1.txt:1:69bf0bc46f51b333": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.unquoted/neg-4.txt:1:4fcc2526157e8d22": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.unquoted/neg-5.txt:1:db794b3ba2d91542": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.unquoted/neg-7.txt:1:96a48077f923990e": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.unquoted/neg-8.txt:1:90a80c5dd31cb995": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.connection-string.password.unquoted/neg-9.txt:1:057ba03d6c441048": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.convex-cli-access-token/neg-1.txt:1:e9621b2bbd7fa5da": {
+  "label": "provider_token"
+ },
+ "kingfisher-examples:kingfisher.convex-deploy-key/neg-4.txt:1:bf10389fbacd3399": {
+  "label": "provider_token"
+ },
+ "kingfisher-examples:kingfisher.dagger-cloud-token.prefixed/neg-0.txt:1:d06c25a915df579a": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.dagger-cloud-token.prefixed/neg-2.txt:1:baa933356cc91177": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.exa-api-key/neg-2.txt:1:aea93b7b039da21e": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.exa-api-key/neg-7.txt:1:db8055e0e0307d5a": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.exa-eu-api-key/neg-0.txt:1:3a598be405da2340": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.fireworks-ai-api-key/neg-1.txt:1:6df4c33eaac5156b": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.helicone-api-key/neg-5.txt:1:52f2ad028563f54e": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.higgsfield.split/neg-3.txt:1:60e05bd1b195af2f": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.inngest-signing-key/neg-2.txt:1:c16d51d0f0e97a8e": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.lovable-workspace-api-key/neg-1.txt:1:6c8af5b2789da3f7": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.lovable-workspace-api-key/neg-4.txt:1:68c80444133b36b2": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.lovable-workspace-api-key/neg-5.txt:1:0e9a3523113db9fd": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.lovable-workspace-api-key/neg-6.txt:1:34a3faa5f7daca0d": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.luma-agents-api-key/neg-4.txt:1:650085213b097b00": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.modal-oauth-client-secret/neg-2.txt:1:e31ed107f3f86a85": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.modal-oauth-refresh-token/neg-2.txt:1:d527fe93b0878621": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.modal-token-secret/neg-4.txt:1:e8a4a78f06e4e67c": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.novita-ai-api-key/neg-5.txt:1:95808e5d92709002": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.prime-intellect-api-key/neg-1.txt:1:eb2626c4cbe0bc63": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.railway-api-token.prefixed/neg-1.txt:1:838bfe2f1ef5d327": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.railway-api-token/neg-3.txt:1:2ccc29ba4163ade0": {
+  "label": "chosen_secret"
+ },
+ "kingfisher-examples:kingfisher.triggerdev-personal-access-token/neg-1.txt:1:38179aec0ede3ed6": {
+  "label": "provider_token"
+ },
+ "kingfisher-examples:kingfisher.turso-database-token/neg-1.txt:1:c23d105adcc630d8": {
+  "label": "provider_token"
+ },
+ "kingfisher-examples:kingfisher.typesafe-jev-api-key/neg-1.txt:1:bed433363ff77e66": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.typesafe-jev-api-key/neg-5.txt:1:828a5c93fb2263ea": {
+  "label": "not_secret"
+ },
+ "kingfisher-examples:kingfisher.vast-ai-api-key.cli-argument/neg-1.txt:1:c21257663ac81b71": {
+  "label": "placeholder"
+ },
+ "kingfisher-examples:kingfisher.venice-api-key.legacy/neg-4.txt:1:4aca06925c2affc4": {
+  "label": "provider_token"
  },
  "kotlinconf:app/androidApp/google-services.json:18:181424cbdd120a85": {
   "label": "provider_token"
