@@ -102,8 +102,9 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
 | pip folder, tests under the recorder | The image's `python3`; an exact stated version the image does not hold is installed by mise before the restore |
-| pip folder of a module the step 7 runner prepares (start, build or verified test) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
-| Poetry folder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
+| pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
+| Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
+| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
 | Step 6 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 

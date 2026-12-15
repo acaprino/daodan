@@ -1471,6 +1471,11 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
                  ' poetry install')
         assert given in preparation.restore("poetry", ["svc"], project_python=True)
         assert "uv python" not in preparation.restore("poetry", ["svc"])
+        # the interpreter is the environment's, not the tests': a start no test verifies takes the same line
+        for verified in (False, True):
+            [line] = base.restore_manager_folders(preparation.restore, "poetry", [("svc", verified)], project_python=True)
+            assert given in line
+        assert "uv python" not in base.restore_manager_folders(preparation.restore, "poetry", [("svc", False)])[0]
         assert custom_log in preparation.rebuild("pnpm", ["web"])
         assert custom_log in base.guarded("make", ".", "make")
     prepare, execute = runner.build_scripts(planned, [], own)

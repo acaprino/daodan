@@ -85,8 +85,8 @@ PIP_FILES = (
 # there for the folder's request (`uv python find --no-managed-python`: a version file, else `requires-python`, as
 # `uv sync` reads them), Poetry is given the one uv finds among its own, or downloads as it does for pip's environment
 # above (`uv venv`, the command of uv 0.11 that follows the project's request when it downloads; `uv python install`
-# without a version installs the latest). A Python uv downloaded earlier is no Python Poetry finds (Modal run
-# 49527958091).
+# without a version installs the latest). The test reads the path alone, so Poetry is told of a Python uv holds
+# among its own too: whether Poetry would find that one by itself is not measured.
 # shortcut: `tool.poetry.dependencies.python` alone is no request uv reads, so such a project keeps Poetry's stop;
 # upgrade when a case has it.
 POETRY_PYTHON = (
@@ -448,7 +448,7 @@ def plan(
         needs.append("uv")
         restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
     hosts = (
-        *(RESTORES["uv"]["hosts"] if any(manager == "pip" for manager, _ in required) else ()),
+        *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager, _ in required) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
     built = sorted({one["name"] for one in planned.get("source_builds") or ()

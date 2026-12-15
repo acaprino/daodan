@@ -434,7 +434,9 @@ def restore_manager_folders(
     *,
     project_python: bool = False,
 ) -> list[str]:
-    """Build dependency restore lines for `(folder, verified)` pairs, scoping failure markers when any is verified."""
+    """Build dependency restore lines for `(folder, verified)` pairs, scoping failure markers when any is verified.
+    `project_python` asks the line that takes the project's own Python, for a verified folder or not: the interpreter
+    is the environment's, not the tests'."""
     folders: list[str] = []
     scoped_roots: set[str] = set()
     for root, verified in entries:
@@ -445,11 +447,11 @@ def restore_manager_folders(
     if not folders:
         return []
     if not scoped_roots:
-        return [restore_fn(manager, folders)]
+        return [restore_fn(manager, folders, project_python=project_python)]
     lines: list[str] = []
     for root in folders:
         scoped = root in scoped_roots
-        recipe = restore_fn(manager, [root], scoped=scoped, project_python=project_python and scoped)
+        recipe = restore_fn(manager, [root], scoped=scoped, project_python=project_python)
         if scoped:
             marker = failure_marker(manager, root)
             recipe = f"DAODAN_RESTORE_FAILURE={marker} sh -c {shlex.quote(recipe)}"
