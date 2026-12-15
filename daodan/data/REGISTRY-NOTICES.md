@@ -152,3 +152,17 @@ SOFTWARE.
 - `veles.yml`: rules Kingfisher adapted from the Veles detectors of [OSV-SCALIBR](https://github.com/google/osv-scalibr). Copyright 2026 Google LLC, licensed under the Apache License, Version 2.0; changed by Kingfisher's importer (`crates/kingfisher-rules/generated/NOTICES.txt` and `provenance.json` of Kingfisher name each source file and its revision).
 
 The Apache License, Version 2.0, is reproduced in [`daodan/security/NOTICE.txt`](../security/NOTICE.txt) and at <http://www.apache.org/licenses/LICENSE-2.0>.
+
+## Titus (rules in the secret masking configuration)
+
+`daodan/data/secretlintrc.json` also holds rules written by `daodan/secrets/patterns.py` (`daodan secrets build`) from the rule files of [Titus](https://github.com/praetorian-inc/titus) (`pkg/rule/rules/*.yml` of its Go module at the version and sha256 of `patterns.SOURCES`). For each rule it takes it holds the rule's id and its expression, changed by Daodan in the same way as Kingfisher's (the secret as the whole match, keywords Daodan finds, without entropy, requirements, scores and validation). No code of Titus is copied or executed.
+
+Titus's `NOTICE`, as Titus 1.3.1 ships it:
+
+> Titus. Copyright 2026 Praetorian Security, Inc. This product includes software developed at Praetorian Security, Inc. (https://www.praetorian.com/).
+>
+> Detection rules in pkg/rule/rules/ are derived from NoseyParker (https://github.com/praetorian-inc/noseyparker), which is licensed under the Apache License, Version 2.0. NoseyParker. Copyright 2023-2026 Praetorian Security, Inc.
+>
+> Additional detection rules in pkg/rule/rules/ (prefixed with "kingfisher.") are derived from Kingfisher (https://github.com/mongodb/kingfisher), which is licensed under the Apache License, Version 2.0. Kingfisher. Copyright MongoDB, Inc.
+
+Titus is licensed under the Apache License, Version 2.0, reproduced in [`daodan/security/NOTICE.txt`](../security/NOTICE.txt) and at <http://www.apache.org/licenses/LICENSE-2.0>.

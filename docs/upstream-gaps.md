@@ -207,6 +207,34 @@ own executable is the reference.
    `tests/test_secrets_module.py`, and on Modal `test_the_real_secretlint_compiles_every_rule_convert_writes`. Then
    update the date above.
 
+## Following Titus upstream
+
+Daodan takes the rules [Titus](https://github.com/praetorian-inc/titus) carries built in as data, as it takes
+Kingfisher's: `daodan secrets build` reads Titus's Go module as the module proxy keeps it
+(`https://proxy.golang.org/github.com/praetorian-inc/titus/@v/<version>.zip`, which never changes for a version,
+`SOURCES["titus"]` in [`patterns.py`](../daodan/secrets/patterns.py)): the rules of `pkg/rule/rules/*.yml` that its
+`rulesets/default.yml` lists and that are neither `noisy` nor hidden, but those
+[`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their harm. It runs no Titus executable
+in the product and has no fork. Nosey Parker, which Titus replaces, is retired. A harm that keeps a rule out is
+measured by [the measure](../benchmarks/secret-detection/README.md#tituss-rules-in-secretlints-engine), where
+Titus's own release executable is the reference.
+
+**Last upstream review, 15 December 2026.** The latest release is v1.3.1 (commit `98fe664e`, 3 December 2026), the
+pinned one; the rules at `main` (`73b41d8b`) are the same.
+
+1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
+   monthly. Fetch the module of the new tag and compare its rule files and `rulesets/default.yml` with the pinned
+   ones: new rules, removed rules, and changed `pattern`, `secret_group`, `noisy` or `visible`. Read
+   `pkg/matcher/postfilter.go` (`SecretCapture`, the choice of the secret `_titus_group` in `patterns.py` follows),
+   `pkg/matcher/regexp_portable.go` (how an expression is compiled: regexp2 with `RE2` and `Multiline`, the dialect
+   `regexp2` of `translate`) and `pkg/matcher/crossrule.go` (the deduplication rule 15 of the measure works around).
+   Record the date, tag, commit and what was taken or skipped here.
+2. **Move to a release** by setting the version, the module's address and its sha256 in `SOURCES["titus"]`, and the
+   release and sha256 of the executable in `TOOLS` of `benchmarks/secret-detection/measure.py`, then
+   `daodan secrets build`, on a short branch from `develop`. The measure and `time_rules.js` run again on Modal
+   (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
+3. **Verify** as for [Betterleaks](#following-betterleaks-upstream). Then update the date above.
+
 ## Manifest coverage
 
 These gaps concern the models and grammars available to the pre-map. They require no tool fork.

@@ -1,32 +1,35 @@
-"""Daodan's secret rules: what the pinned Secretlint looks for, joined from Secretlint, Betterleaks, Kingfisher and
-Daodan's own.
+"""Daodan's secret rules: what the pinned Secretlint looks for, joined from Secretlint, Betterleaks, Kingfisher, Titus
+and Daodan's own.
 
 The register `data/secret-rules.json` (schema `daodan/secret-rules/v2`, kept by hand) says which:
 - `secretlint`: the ids of Secretlint's built-in presets and rules, as its configuration names them;
-- `betterleaks` and `kingfisher` (`SOURCES`): every rule of each catalogue that `convert` writes, but those under
+- `betterleaks`, `kingfisher` and `titus` (`SOURCES`): every rule of each catalogue that `convert` writes, but those under
   `except`, each with the measured harm that keeps it out (the owner's decision of 15 December 2026: every rule
   enters, since a project can be any project; a rule stays out only for a harm measured in
   `benchmarks/secret-detection`, never because the corpus holds none of its secrets). A rule a catalogue never
-  reports alone (Betterleaks's `skipReport`, Kingfisher's `visible: false`) is a part of another rule, reported or
+  reports alone (Betterleaks's `skipReport`, Kingfisher's and Titus's `visible: false`) is a part of another rule, reported or
   used only beside it, which the pattern rule cannot say: most are no secret (a client id, a domain, a user name) and
   are not taken; those that are one (the secret beside an Exoscale key id), named under `components` by what the
-  catalogue says of them, are taken as rules of their own, wherever they stand;
+  catalogue says of them, are taken as rules of their own, wherever they stand. Titus reports, unless asked, only the
+  rules of its `default` ruleset that are not `noisy`: the others are not taken either;
 - `patterns`: Daodan's own, as entries of the options of Secretlint's `@secretlint/secretlint-rule-pattern`.
 `build` reads each catalogue at its version (`SOURCES`: Betterleaks's `config/betterleaks.toml`, MIT; Kingfisher's
-own `kingfisher.yml` and the `veles.yml` it adapted from OSV-SCALIBR, Apache-2.0), each file checked by its sha256
-and read as data (nothing of either tool is installed or run), writes each rule with `convert`, and writes
+own `kingfisher.yml` and the `veles.yml` it adapted from OSV-SCALIBR, Apache-2.0; Titus's `pkg/rule/rules/*.yml`,
+in its Go module as the module proxy keeps it, Apache-2.0), each file checked by its sha256 and read as data (nothing
+of any of these tools is installed or run), writes each rule with `convert`, and writes
 `daodan/data/secretlintrc.json` (`CONFIG`), the configuration `daodan.core.secret_mask` hands to Secretlint, with
 what each catalogue's entries were written from under its name (Secretlint ignores a key it does not know): one
 engine runs them all, and one mask covers what they find.
 
 `convert`: Secretlint's pattern rule reads a JavaScript expression and masks its whole match; the catalogues read
-RE2 (Kingfisher: Rust's `regex` without Unicode, the same classes) and keep the secret in a group.
+RE2 (Kingfisher: Rust's `regex` without Unicode, the same classes; Titus: regexp2 in its RE2 mode, always
+`Multiline`, the dialect `regexp2` of `translate`, `DIALECTS`) and keep the secret in a group.
 `translate.javascript` writes each expression as the JavaScript one whose match is the secret, the context before and
 after it as a lookbehind and a lookahead, with RE2's meaning of `\\s`, `.`, `^` and `$`; a rule it refuses stays out
 with its reason. An entry goes with `keywords`: the pattern rule, like Betterleaks, runs an entry only where one of
 them is (Secretlint 14.1.0 reads them per file, Betterleaks per fragment of up to 125 kB, and Secretlint's
 documentation says per match). They are the rule's own (Betterleaks's), else those `translate.keywords` finds in its
-expression (Kingfisher's rules bring none). Secretlint folds only ASCII letters, Betterleaks also the Unicode
+expression (Kingfisher's and Titus's rules bring none). Secretlint folds only ASCII letters, Betterleaks also the Unicode
 letters that fold to one (`internal/ahocorasick`): a keyword written with U+212A in a file is found by Betterleaks
 alone. Secretlint compiles every expression with the flags `ug` (`DEFAULT_FLAGS` of
 `@textlint/regexp-string-matcher`): whether each rule `convert` writes compiles there is told by the pinned
@@ -40,12 +43,13 @@ programs the pattern rule cannot run; Kingfisher's `min_entropy` and `pattern_re
 more, never less; the measure counts what that costs, and a rule that masks code without its filter is under
 `except`.
 
-Evaluated: running Betterleaks or Kingfisher beside Secretlint (a second engine and a second mask for each text;
+Evaluated: running Betterleaks, Kingfisher or Titus beside Secretlint (a second engine and a second mask for each text;
 rejected, one engine masks); writing only the rules whose match is already the secret (163 of 421: the first
 version; the owner chose the translator on 15 December 2026, see `translate`); committing a catalogue (Betterleaks's
 holds Google's sample keys, which secret scanners report); gitleaks 8.30.1, the catalogue Betterleaks continues (its
 author declared it feature complete, with security fixes only); Kingfisher's `betterleaks.yml`, its copy of
-Betterleaks's catalogue (Daodan takes Betterleaks's own).
+Betterleaks's catalogue (Daodan takes Betterleaks's own); Titus's 321 files pinned one by one (its module is one
+file, and the proxy never changes it).
 
     daodan secrets build [--catalogue FILE ...]   # FILE: a catalogue file already fetched, checked by its sha256
     daodan secrets check
@@ -67,6 +71,8 @@ SCHEMA = "daodan/secret-rules/v2"
 CONFIG = Path(__file__).resolve().parents[1] / "data" / "secretlintrc.json"
 BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v1.10.1/config"
 KINGFISHER = "https://raw.githubusercontent.com/mongodb/kingfisher/v2.22.0/crates/kingfisher-rules/generated/rules"
+# Titus's rules are 321 files: its module as the Go module proxy keeps it, which never changes for a version.
+TITUS = "https://proxy.golang.org/github.com/praetorian-inc/titus/@v/v1.3.1.zip"
 # The catalogues, in the order their rules are written: each at one version, read from files checked by their sha256.
 SOURCES = {
     "betterleaks": {"version": "1.10.1", "files": {
@@ -74,8 +80,11 @@ SOURCES = {
     "kingfisher": {"version": "2.22.0", "files": {
         f"{KINGFISHER}/kingfisher.yml": "3a2c68046495770d67f43b3a5bba64d4bf585026cd5498717ad835e62c0a5c04",
         f"{KINGFISHER}/veles.yml": "60402de361c9512b392122e5cef9f2f7eba8eaa1fcf93e39369e33c361737ad2"}},
+    "titus": {"version": "1.3.1", "files": {
+        TITUS: "9994c3762ca6e1167200ee6d537e6898e16cb4d294df35ca582abb0c10d88a40"}},
 }
-MAX_BYTES = 1024 * 1024  # upper bound on a downloaded catalogue file (571 KB for Betterleaks 1.10.1's)
+DIALECTS = {"titus": "regexp2"}  # `translate`'s dialect of each catalogue's expressions, `re2` when not named
+MAX_BYTES = 8 * 1024 * 1024  # upper bound on a downloaded catalogue file (4.6 MB for Titus 1.3.1's module)
 PATTERN_RULE = "@secretlint/secretlint-rule-pattern"
 
 
@@ -91,13 +100,15 @@ def load(path: Path | None = None) -> dict:
 def convert(rule: dict, source: str = "betterleaks") -> dict | str:
     """The entry of Secretlint's pattern rule for one rule of `source`'s catalogue, in Betterleaks's keys (`id`,
     `regex`, `secretGroup`, `path`, `keywords`), or why it has none."""
-    expression = rule.get("regex")
+    expression, dialect = rule.get("regex"), DIALECTS.get(source, "re2")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
+    if rule.get("refused"):  # what the catalogue's reader found it cannot say
+        return rule["refused"]
     try:
-        body, flags = translate.javascript(expression, rule.get("secretGroup"))
+        body, flags = translate.javascript(expression, rule.get("secretGroup"), dialect)
         paths = translate.globs(rule["path"]) if rule.get("path") else []
-        keywords = list(rule.get("keywords") or translate.keywords(expression))
+        keywords = list(rule.get("keywords") or translate.keywords(expression, dialect))
     except translate.Refused as reason:
         return str(reason)
     entry = {"name": f"{source}:{rule['id']}", "patterns": [f"/{body}/{flags}"]}
@@ -108,19 +119,19 @@ def convert(rule: dict, source: str = "betterleaks") -> dict | str:
     return entry
 
 
-def _betterleaks(texts: list[str]) -> list[dict]:
-    return tomllib.loads(texts[0])["rules"]
+def _betterleaks(files: list[bytes]) -> list[dict]:
+    return tomllib.loads(files[0].decode("utf-8"))["rules"]
 
 
-def _kingfisher(texts: list[str]) -> list[dict]:
+def _kingfisher(files: list[bytes]) -> list[dict]:
     """Kingfisher's rules in Betterleaks's keys. A rule it does not show (`visible: false`) is a part of another, as
     one Betterleaks never reports alone. The secret is the group `betterleaks_secret_group` names (0: the first, as
     in Betterleaks), else as Kingfisher chooses it (`find_secret_capture` of `kingfisher-scanner`): the group named
     `TOKEN`, else the first named one (Kingfisher: the first that matched), else the first."""
     import yaml
     read = []
-    for text in texts:
-        for rule in yaml.safe_load(text)["rules"]:
+    for text in files:
+        for rule in yaml.safe_load(text.decode("utf-8"))["rules"]:
             group = rule.get("betterleaks_secret_group")
             if group is None:
                 try:
@@ -134,10 +145,55 @@ def _kingfisher(texts: list[str]) -> list[dict]:
     return read
 
 
-READERS = {"betterleaks": _betterleaks, "kingfisher": _kingfisher}
+def _titus_group(rule: dict) -> tuple[int | None, str | None]:
+    """The group of a Titus rule that holds its secret, as `SecretCapture` of Titus's `pkg/matcher/postfilter.go`
+    takes it: the group `secret_group` names, else the one named `token` (any case), else the only named one, else
+    the second of the groups that took part in the match, else the first; with why it cannot be said, when the place
+    among the groups that matched is not the same group in every match."""
+    named = translate.names(rule["pattern"], "regexp2")
+    if rule.get("secret_group"):
+        if rule["secret_group"] not in named:
+            return None, f"no group {rule['secret_group']}"
+        return named[rule["secret_group"]], None
+    token = [number for name, number in named.items() if name.lower() == "token"]
+    if token or len(named) == 1:
+        return (token or list(named.values()))[0], None
+    always, most = translate.taking_part(rule["pattern"], "regexp2")
+    if most <= 1:  # at most one group in a match: it, as the first group of each alternative
+        return None, None
+    if {1, 2} <= always:
+        return 2, None
+    return None, "a secret group Titus takes by its place among the groups that matched, not the same in every match"
 
 
-def texts(source: str, fetched: Iterable[Path] = ()) -> list[str]:
+def _titus(files: list[bytes]) -> list[dict]:
+    """Titus's built-in rules (`pkg/rule/rules/*.yml` of its module) in Betterleaks's keys. Titus reports, unless asked
+    otherwise, the rules of its `default` ruleset (not those of hashes and of assets) that are not `noisy`, and of
+    those the ones it shows (`visible: false`: a part of another rule): only those are reported here."""
+    import io
+    import yaml
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(files[0])) as module:
+        folder = next(name for name in module.namelist() if name.endswith("/pkg/rule/embed.go")).rsplit("/", 1)[0]
+        listed = yaml.safe_load(module.read(f"{folder}/rulesets/default.yml"))["rulesets"][0]["include_rule_ids"]
+        texts = [module.read(name) for name in sorted(module.namelist())
+                 if name.startswith(f"{folder}/rules/") and name.endswith(".yml")]
+    read = []
+    for text in texts:
+        for rule in yaml.safe_load(text.decode("utf-8"))["rules"]:
+            try:
+                group, refused = _titus_group(rule)
+            except translate.Refused:  # `convert` says why
+                group, refused = None, None
+            read.append({"id": rule["id"], "regex": rule["pattern"], "secretGroup": group, "refused": refused,
+                         "skipReport": rule.get("visible") is False or bool(rule.get("noisy")) or rule["id"] not in listed})
+    return read
+
+
+READERS = {"betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus}
+
+
+def files(source: str, fetched: Iterable[Path] = ()) -> list[bytes]:
     """The files of `source`'s catalogue at its version: each from `fetched` when one there has its sha256, else
     downloaded and checked by it."""
     have = {hashlib.sha256(data).hexdigest(): data for data in (path.read_bytes() for path in fetched)}
@@ -148,13 +204,13 @@ def texts(source: str, fetched: Iterable[Path] = ()) -> list[str]:
                 from daodan.formats import catalog  # its HTTPS-only, size-capped, sha256-checked download
                 target = catalog._download(url, Path(folder) / "catalogue", sha256=sha256, max_bytes=MAX_BYTES)
                 have[sha256] = target.read_bytes()
-            read.append(have[sha256].decode("utf-8"))
+            read.append(have[sha256])
     return read
 
 
 def catalogue(source: str, fetched: Iterable[Path] = ()) -> list[dict]:
     """The rules of `source`'s catalogue at its version, in Betterleaks's keys."""
-    return READERS[source](texts(source, fetched))
+    return READERS[source](files(source, fetched))
 
 
 def entries(register: dict, source: str, rules: list[dict]) -> list[dict]:

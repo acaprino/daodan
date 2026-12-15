@@ -24,7 +24,7 @@ including examples. Kiri uses placeholders in private files unless a command has
 ## Secret rules
 
 One engine masks: the pinned Secretlint (`daodan.core.secret_mask`). Which rules it runs is this module's
-(`patterns.py`), joined from four sources the way [`daodan.formats`](../formats/README.md) joins Linguist's
+(`patterns.py`), joined from five sources the way [`daodan.formats`](../formats/README.md) joins Linguist's
 catalogue with Daodan's register:
 
 - **Secretlint**: its built-in presets and rules, by id (`secretlint` in `data/secret-rules.json`).
@@ -55,12 +55,20 @@ catalogue with Daodan's register:
   keywords: `translate.keywords` writes the words every match of the expression holds, which Secretlint 14.1.0 does
   not find in an expression with a scoped flag. Its `betterleaks.yml` is Betterleaks's catalogue, taken from
   Betterleaks.
+- **Titus**: the rules [Titus](https://github.com/praetorian-inc/titus) carries built in (`pkg/rule/rules/*.yml`,
+  Nosey Parker's and an older Kingfisher's, Apache-2.0), read from its Go module as the module proxy keeps it, at
+  the version and sha256 of `patterns.SOURCES`, under the same decision and with the same `convert`, but those under
+  `except` in `titus`, each with the harm
+  [the measure](../../benchmarks/secret-detection/README.md#tituss-rules-in-secretlints-engine) found. Only what
+  Titus reports unless asked: the rules of its `default` ruleset that are neither `noisy` nor hidden. Its expressions
+  are regexp2's in RE2 mode, always `Multiline` (`translate`'s dialect `regexp2`); the secret is the group Titus
+  takes (`SecretCapture`), and a rule where that depends on which groups matched is refused.
 - **Daodan's own** (`patterns`): entries in the options format of the pattern rule, for a documented shape seen in at
-  least two projects that none of the three reads.
+  least two projects that none of the catalogues reads.
 
 `daodan secrets build` writes `daodan/data/secretlintrc.json`, the configuration `secret_mask` names, from the
 register and the catalogues, with each catalogue's version, files, their sha256 and the number of rules taken under
-its name (`betterleaks`, `kingfisher`). `check`, without the network, says where the file is not what `build`
+its name (`betterleaks`, `kingfisher`, `titus`). `check`, without the network, says where the file is not what `build`
 writes: all of it but which rules of a catalogue it holds and their expressions, globs and keywords, which only the
 catalogue gives.
 
@@ -85,7 +93,7 @@ code is 2.
 ## What it never does
 
 Its classifier reads names only: it opens no project file and walks no tree. It scans no text itself, and runs no
-Betterleaks or Kingfisher: Secretlint scans, with the rules above. It imports nothing from `daodan.core`. It leaves no file out
+Betterleaks, Kingfisher or Titus: Secretlint scans, with the rules above. It imports nothing from `daodan.core`. It leaves no file out
 and marks none as forbidden: `secrets.rs`, `server.pem`, `.npmrc` and `credentials.json` are `none`. Secrets inside a
 text are masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), see the
 [ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) and
@@ -96,11 +104,12 @@ text are masked by Secretlint where the text leaves for a model (`daodan.core.se
 `data/secret-files.json`, schema `daodan/secret-files/v1`: `env_linguist` (the Linguist language, `Dotenv`),
 `env_patterns` and `env_examples`. A file with another schema is refused at import.
 
-`data/secret-rules.json`, schema `daodan/secret-rules/v2`, kept by hand: `secretlint`, `betterleaks` and `kingfisher`
+`data/secret-rules.json`, schema `daodan/secret-rules/v2`, kept by hand: `secretlint`, `betterleaks`, `kingfisher` and `titus`
 (`except`: rule id → the harm that keeps it out) and `patterns`, as above. Updating a catalogue means changing its
 version, files and sha256 in `patterns.SOURCES`, running `daodan secrets build`, measuring again and running the
 real-tool tests on Modal ([Following Betterleaks upstream](../../docs/upstream-gaps.md#following-betterleaks-upstream),
-[Following Kingfisher upstream](../../docs/upstream-gaps.md#following-kingfisher-upstream)).
+[Following Kingfisher upstream](../../docs/upstream-gaps.md#following-kingfisher-upstream),
+[Following Titus upstream](../../docs/upstream-gaps.md#following-titus-upstream)).
 
 ## Tests
 

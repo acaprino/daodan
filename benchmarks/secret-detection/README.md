@@ -69,12 +69,13 @@ python -I benchmarks/secret-detection/report.py <work> --queue <work>/queue.json
 `<work>` is a folder outside the repository: the projects, the scanners and the raw findings with their lines stay
 there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
-[Kingfisher's](#kingfishers-rules-in-secretlints-engine)), since the later steps read the raw findings in `<work>`.
+[Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
+the later steps read the raw findings in `<work>`.
 The measure that holds a result runs it on Modal, in one container, through the workflow `modal.yml` with
-`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the seven files of
+`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the ten files of
 `results/` as the artifact `secret-detection`. With Modal's keys in the shell, the same run is
 `modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch` followed by the
-seven paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
+ten paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
 so it is labelled from a local run.
 
 ## Decision rule
@@ -246,7 +247,8 @@ python -I benchmarks/secret-detection/measure_rules.py <work> --report --queue <
 
 It reads what `measure.py` and `seeded.py` leave in `<work>`. On Modal it runs with the first measure, through
 `run.sh` (above). With gitleaks's 81 rules, `measure.py` and `measure_rules.py` took 822 s on 4 cores in the cloud
-container, and the measure of Kingfisher's rules 463 s more; `run` in `tests/modal_pytest.py` allows 5,400 s on 2.
+container, the measure of Kingfisher's rules 463 s more, and Titus's 4,180 s more (840 s of them `time_rules.js`);
+`run` in `tests/modal_pytest.py` allows 12,600 s on 2.
 
 **Decision rule**, written on 15 December 2026 before this measure. It replaces the rules 7 to 10 and 12 written for
 gitleaks, which let a rule in only for tokens seen in two projects: the owner's decision above.
@@ -379,3 +381,74 @@ compiles. 62 of the 76 have examples: 214 that hold a secret and 314 that hold n
 
 The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`. The cause is the one of
 Betterleaks's eight: a filter that runs after the expression matched.
+
+## Titus's rules in Secretlint's engine
+
+**Question.** The owner, on 15 December 2026: Titus's rules too, «se serve», if they can be used as rules. Which of
+them does a harm in Secretlint's engine, and which add nothing to the rules already taken?
+
+**Source.** [Titus](https://github.com/praetorian-inc/titus) 1.3.1 (Apache-2.0, with a `NOTICE`), which replaces
+Nosey Parker: its module as the Go module proxy keeps it (`v1.3.1.zip`, pinned by sha256), whose
+`pkg/rule/rules/*.yml` hold 544 rules: 247 of Nosey Parker (`np.*`), 295 of an older Kingfisher (`kingfisher.*`, no
+id the same as one of Kingfisher 2.22.0's) and 2 of Titus's own. Taken: what Titus reports unless asked otherwise,
+474 rules: those of its `default` ruleset (it leaves out hashes and assets), not `noisy` (credit card numbers, two
+generic rules, Windows commands), and shown (`visible: false`: a part of another rule).
+
+**Conversion.** The same `convert`, with `translate`'s dialect `regexp2`: Titus compiles every expression with
+regexp2 (.NET's syntax) in its RE2 mode and with `Multiline`, so `^` and `$` end a line, and under `x` a space
+inside a class is a member. Its `\b` knows Unicode's letters, the one written here only ASCII's: beside a secret's
+ASCII character it masks more, never less. The secret is the group Titus takes (`SecretCapture`): the one
+`secret_group` names, else the group named `token`, else the only named one, else the second of the groups that
+took part in the match, else the first; a rule where that is not the same group in every match is refused. `convert`
+writes 468 of the 474 (3 for that, 2 that name one group twice, 1 for a class inside a negated class), and the
+pinned Secretlint compiles the 468. The rules bring no keywords: `translate.keywords` writes them, for all but 9.
+Not written: `min_entropy`, `pattern_requirements`, the scores, `validation`.
+
+**Measure.** `measure_rules.py --source titus`, as for Kingfisher, with Titus 1.3.1's release executable as the
+reference (`titus_bare`): `scan` with only the taken rules, each with its expression and its `secret_group` and
+nothing else (no entropy, no requirements), on the files as they are (`--ignore /dev/null`, no size limit, no git
+history, no extraction, no validation). The 474 have examples; each example is a file of the case
+`titus-examples`. `time_rules.js`, run by the pinned Secretlint executable itself as Bun (`BUN_BE_BUN=1`: the same
+JavaScriptCore), times each taken entry alone on every file of the corpus, with its keywords as Secretlint reads
+them: in all and on the file where it is slowest.
+
+```sh
+python -I benchmarks/secret-detection/measure_rules.py <work> --source titus --seeded <work>/seeded --out benchmarks/secret-detection/results/titus.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source titus --report --queue <work>/titus-queue.jsonl --out benchmarks/secret-detection/results/titus-summary.json
+```
+
+**Decision rule**, written on 15 December 2026 before this measure. A prototype had counted, in Bun alone, the
+examples each translated rule finds, which of them the configuration already masked, and the time of all 539 rules
+together on three texts (25 s on a 3 MB bundle); no rule was decided. Rules 7 to 14, with rule 13 as amended,
+hold for Titus's rules, with `titus_bare` in the place of `kingfisher_bare`, and three more:
+
+15. Titus reports a value once per file and rule, and of the matches whose groups share a value, of one rule or of
+    several, it keeps one (`CrossRuleDeduplicator`, which no option turns off). So rule 8 compares, for each rule and
+    file, the values found, not how many times; and a value `rules` alone finds is no difference when Titus finds it
+    with that rule alone on a copy of that file, scanned again with the matches it reported blanked until it reports
+    nothing new. (Amended the same day after a trial on one project, before the whole measure: as first written,
+    with the rule alone on the file, it missed `postgres://user:****@host` beside `postgres://user:hunter2@host`,
+    which share the user and the host.)
+16. A taken rule goes under `except` when, alone, it takes more than 1 s on one file of the corpus (`time_rules.js`):
+    ten times what all of Secretlint's own rules take on the corpus's largest bundle (0.10 s on 3 MB). One rule
+    that slow turns a large text into one `secret_mask` withholds past its limit.
+17. «Se serve»: a taken rule goes under `except` when Daodan's configuration without Titus's rules (Secretlint's own,
+    Betterleaks's and Kingfisher's taken rules) already masks the secret of every example Titus gives the rule as one
+    (a finding of that configuration in the same example holds the secret). Titus gathers other catalogues' rules,
+    and such a rule adds no shape the configuration lacks. One example it alone masks is enough to take it.
+
+**Result**, measured on 15 December 2026 in a cloud container, to be run again on Modal
+([`results/titus.json`](results/titus.json), [`results/titus-summary.json`](results/titus-summary.json),
+[`results/titus-times.json`](results/titus-times.json)). `convert` writes 468 of the 474 rules, which the pinned
+Secretlint compiles; their examples are 1,053 that hold a secret and 445 that hold none. 253 findings were labelled.
+
+| Rule | Rules of Titus | What was measured |
+| --- | --- | --- |
+| 8, 13, 15 | 7 out: `np.generic.2`, `np.generic.4`, `np.generic.5`, `np.pem.1`, `np.google.3`, `kingfisher.cisco.1`, `kingfisher.powershell.1` | 185 differences, 167 of them `np.generic.2`: values Titus finds and `rules` does not, or the reverse, in the same file with the rule alone (a greedy context against the earliest start of a secret, a key block across lines). The other 461 find the same values in both engines. |
+| 9, 14 | 15 out: `np.generic.1`, `.3`, `.6`, `.15`, `.16`, `np.http.2`, `np.maven.1`, `np.odbc.1`, `kingfisher.curl.1`, `.dotnet.connstring.2`, `.jdbc.2`, `.jdbc.3`, `.mongodb.3`, `.mysql.1`, `.sqlddl.1` | `not_secret` without the rules' filters: translation strings (`'Password': 'Passwort'`, 33 locale lines of one project), identifiers after `secret` (`generateTwoFactorCredentialsFromEmail`), code (`typeof password !== "string"`, `IDENTIFIED BY @password`), references to variables and templates (`$MVNW_PASSWORD`, `${env.SONATYPE_DEPLOY_PASSWORD}`, `{{password}}`, `Password={password}`), on the corpus or in Titus's own examples of what the rule is not to find. |
+| 16 | 20 out | Alone, each takes over 1 s on one file: `np.mattermost.1` 3.3 s on a 7.8 MB C# client, `kingfisher.azurestorage.2` 1.1 s on a `.gitignore` of 3 kB (0.93 and 0.94 s when timed again: it stays near the limit), `kingfisher.travisci.2` 1.4 s on a page of documentation of 6 kB (and 1.0 s on a source file of `documenso` when timed again), the other 17 1.0 to 1.8 s on bundles and generated files of 3 to 17 MB. The 468 together take 679 s on the corpus, one entry at a time. |
+| 17 | 174 out | Daodan's configuration without Titus's rules already masks the secret of each of their examples: rules Titus took from Kingfisher or Nosey Parker that Betterleaks or Kingfisher 2.22 already carries. |
+| 7, 10 | 252 in the configuration | 16 find something on the corpus, in 21 projects, and none a `not_secret`: of the findings the canary preset lacks, on the corpus and in the examples, 70 placeholders, 35 chosen secrets and 13 provider tokens. The provider tokens on the corpus: Sentry DSNs with their key (`codex-monitor`, `electron-fiddle`, `karakeep`), Google OAuth client secrets (`GOCSPX-…` in `hoppscotch` and `plausible`), a HashiCorp Vault token (`atuin`), a key block (`bank-of-anthos`). The other 236 find nothing on the corpus, which says nothing against them. |
+| 12 | the owner chooses | `daodan`, now Secretlint's own rules, Betterleaks's 418, Kingfisher's 65 and these 252 (735 entries), takes 5.13 times the time of `own` on the corpus (206.6 s and 40.3 s; 1.9 times the configuration before Titus, 108.5 s; 2 of 80 projects stay under 1.5, the median is 3.13). One text at a time, a source file of 11 kB goes from 0.06 s to 0.10 s, as before, and a 3 MB bundle from 0.09 s to 4.58 s (1.17 s before Titus). |
+
+The harm of each rule left out is beside its id in `daodan/secrets/data/secret-rules.json`.

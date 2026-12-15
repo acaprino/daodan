@@ -3,7 +3,9 @@
     python -I benchmarks/secret-detection/measure_rules.py <work> [--source NAME] [--seeded FOLDER] [--out results.json] [case ...]
     python -I benchmarks/secret-detection/measure_rules.py <work> [--source NAME] --report [--queue queue.jsonl] [--out summary.json]
 
-`--source`: a catalogue of `daodan.secrets.patterns.SOURCES` (`betterleaks`, the default, or `kingfisher`).
+`--source`: a catalogue of `daodan.secrets.patterns.SOURCES` (`betterleaks`, the default, `kingfisher` or `titus`).
+`--times` (rule 16): `time_rules.js`, run by the pinned Secretlint executable as Bun, times each taken entry alone on
+every file of the corpus, and writes `--out`.
 
 Measure: on each case of `measure.CASES`, fetched as `measure.py` does, Secretlint 14.1.0 with Secretlint's own rules
 of the register (`own`, timed), with those plus every rule `daodan.secrets.patterns.entries` takes from the
@@ -12,7 +14,9 @@ of every catalogue without those left out), and the catalogue's own tool with th
 paths and nothing else of its rules (`<source>_bare`): Betterleaks 1.10.1 with the keywords too, without the rules'
 filters, the catalogue's prefilter and filter, a project's `.betterleaksignore` or `betterleaks:allow`, decoding,
 archives and validation; Kingfisher 2.22.0 without the rules' entropy and requirements, inline ignores, decoding,
-archives, validation and deduplication. Nothing of a project runs; it needs `measure.py`'s fetch and its
+archives, validation and deduplication; Titus 1.3.1 without the rules' entropy and requirements, its ignore list,
+size limit, git history, extraction and validation (its deduplication, which no option turns off, as rule 15 says).
+Nothing of a project runs; it needs `measure.py`'s fetch and its
 `<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/<stem>.json` (the seeded ones in
 `<work>/seeded-rules`, the examples' in `<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the
 catalogue's name); the results hold how many each rule has, and no value. `--seeded` adds the folder `seeded.py`
@@ -24,7 +28,7 @@ Report: the findings of each taken rule, grouped with the canary preset's findin
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
 that shares a place or a value with it, else of `labels.json` under its own key; of the examples, only what a rule
 finds in one the catalogue gives as no secret of that rule is labelled. `--queue` writes the unlabelled ones, with
-their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10 and 12 of the README.
+their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10 and 12 to 17 of the README (16 from `results/titus-times.json`).
 """
 from __future__ import annotations
 
@@ -33,6 +37,7 @@ import collections
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -156,8 +161,121 @@ def _kingfisher(work: Path, project: Path, folder: Path, bare: Path) -> tuple[li
             ], run.stderr.count(b"Skipping match: safe-list match")
 
 
-BARE = {"betterleaks": (_betterleaks_bare, _betterleaks), "kingfisher": (_kingfisher_bare, _kingfisher)}
-EXAMPLES = {"kingfisher": _kingfisher_examples}
+def _titus_rules() -> list[dict]:
+    """Titus's rules as its module holds them (`pkg/rule/rules/*.yml`), examples and all."""
+    import io
+    import yaml
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(patterns.files("titus")[0])) as module:
+        return [rule for name in sorted(module.namelist()) if "/pkg/rule/rules/" in name and name.endswith(".yml")
+                for rule in yaml.safe_load(module.read(name))["rules"]]
+
+
+BARE_ID = "bare."  # Titus runs its own rules beside those of `--rules`: the taken ones go under this prefix
+
+
+def _titus_bare(work: Path, taken: set[str]) -> Path:
+    """A rules file of Titus with the `taken` rules bare: expression and `secret_group`, as the catalogue writes them,
+    under `BARE_ID` (a score is required). No entropy and no requirements: a rule without them is not filtered."""
+    import yaml
+    bare = [{"name": rule["name"], "id": BARE_ID + rule["id"], "pattern": rule["pattern"], "base_score": 50}
+            | ({"secret_group": rule["secret_group"]} if rule.get("secret_group") else {})
+            for rule in _titus_rules() if rule["id"] in taken]
+    rules = work / "titus-bare" / "rules.yml"
+    rules.parent.mkdir(exist_ok=True)
+    rules.write_text(yaml.safe_dump({"rules": bare}, sort_keys=False, allow_unicode=True, width=10 ** 9),
+                     encoding="utf-8")
+    return rules
+
+
+def _titus_examples(work: Path, taken: set[str]) -> Path:
+    """The examples Titus gives its `taken` rules, as `_kingfisher_examples` writes Kingfisher's."""
+    folder = work / "titus-examples"
+    if not (folder / ".git").is_dir():
+        for rule in _titus_rules():
+            for kind, key in (("pos", "examples"), ("neg", "negative_examples")) if rule["id"] in taken else ():
+                for number, text in enumerate(rule.get(key) or []):
+                    target = folder / rule["id"] / f"{kind}-{number}.txt"
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(text, encoding="utf-8")
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        subprocess.run(["git", "-C", str(folder), "add", "-A", "-f"], check=True)
+    return folder
+
+
+def _titus_secret(item: dict, groups: dict) -> str:
+    """The secret of one match of Titus's JSON, as `SecretCapture` takes it; the whole match without a group."""
+    import base64
+    named = {name: base64.b64decode(value) for name, value in (item.get("NamedGroups") or {}).items()}
+    positional = [base64.b64decode(value) for value in item.get("Groups") or []]
+    wanted = groups.get(item["RuleID"])
+    value = (named.get(wanted) if wanted in named else
+             next((value for name, value in named.items() if name.lower() == "token"),
+                  next(iter(named.values())) if len(named) == 1 else
+                  positional[1] if len(positional) > 1 else positional[0] if positional else
+                  base64.b64decode(item["Snippet"]["Matching"])))
+    return value.decode("utf-8", "replace")
+
+
+def _titus_scan(work: Path, project: Path, bare: Path, only: str = "") -> list[dict]:
+    """The matches of Titus's JSON, from `scan` on the files of `project` (a folder, or one file) as they are, with
+    only the rules of `bare` (`only`: one of them), each with its secret under `secret`."""
+    import yaml
+    groups = {rule["id"]: rule.get("secret_group") for rule in yaml.safe_load(bare.read_text("utf-8"))["rules"]}
+    include = "^" + re.escape(BARE_ID + only) + "$" if only else "^" + re.escape(BARE_ID)
+    run = subprocess.run(
+        [str(measure.tool("titus", work)), "scan", str(project), "--rules", str(bare), "--rules-include", include,
+         "--format", "json", "--output", ":memory:", "--context-lines", "0", "--accessibility", "public",
+         "--ignore", os.devnull, "--max-file-size", str(1 << 40), "--quiet"],
+        capture_output=True, timeout=measure.TIMEOUT)
+    if run.returncode:
+        raise RuntimeError(f"titus exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+    return [dict(item, secret=_titus_secret(item, groups)) for item in json.loads(run.stdout or b"[]") or []]
+
+
+def _titus(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
+    """`scan` of Titus on the files of `project` as they are, with only the rules of `bare`."""
+    return [measure._finding(project, os.path.relpath(item["locations"][0]["absolute_path"], project),
+                             item["Location"]["Source"]["Start"]["Line"], item["RuleID"].removeprefix(BARE_ID),
+                             item["secret"]) for item in _titus_scan(work, project, bare)], 0
+
+
+BLANKED = 50  # the most times one file is scanned again with what Titus reported blanked
+
+
+def _titus_alone(work: Path, project: Path, bare: Path, raw: dict) -> list[dict]:
+    """Rule 15: where `rules` finds a value of a rule in a file that Titus does not, Titus with that rule alone on a
+    copy of that file, again and again with the matches it reported blanked (each byte a space, line breaks kept),
+    until it reports nothing new: its findings take the place of the others of that rule and file. Alone, no other
+    rule shares a value with it; blanked, no match it reported shares one with the next."""
+    found = collections.defaultdict(set)
+    for item in raw["titus_bare"]:
+        found[item["rule"], item["file"]].add(item["value"].strip("\n"))
+    more = {(_rule(item, "titus"), item["file"]) for item in raw["rules"]
+            if item["value"].strip("\n") not in found[_rule(item, "titus"), item["file"]]}
+    kept = [item for item in raw["titus_bare"] if (item["rule"], item["file"]) not in more]
+    for rule, file in sorted(more):
+        copy = work / "titus-alone" / Path(file).name
+        copy.parent.mkdir(exist_ok=True)
+        text = bytearray((project / file).read_bytes())
+        for _ in range(BLANKED):
+            copy.write_bytes(text)
+            matches = _titus_scan(work, copy, bare, rule)
+            if not matches:
+                break
+            for item in matches:
+                offset = item["Location"]["Offset"]
+                text[offset["Start"]:offset["End"]] = bytes(b if b == 0x0a else 0x20
+                                                            for b in text[offset["Start"]:offset["End"]])
+                kept.append(measure._finding(project, file, item["Location"]["Source"]["Start"]["Line"], rule,
+                                             item["secret"]))
+        copy.unlink(missing_ok=True)
+    return kept
+
+
+BARE = {"betterleaks": (_betterleaks_bare, _betterleaks), "kingfisher": (_kingfisher_bare, _kingfisher),
+        "titus": (_titus_bare, _titus)}
+EXAMPLES = {"kingfisher": _kingfisher_examples, "titus": _titus_examples}
 
 
 def configurations(work: Path, source: str, taken: list[dict]) -> tuple[Path, Path, Path]:
@@ -184,10 +302,14 @@ def measured(source: str, project: Path, folder: Path, work: Path, own: Path, se
         raw[engine] = measure.secretlint(binary, config, project, files, ("--no-maskSecrets",))
         seconds[engine].append(time.monotonic() - start)
     seconds = {engine: round(min(times), 2) for engine, times in seconds.items()}
-    del raw["own"], raw["daodan"]
+    del raw["own"]
+    if not folder.name.endswith("-examples-rules"):  # rule 17 reads what the configuration finds in the examples
+        del raw["daodan"]
     raw["rules"] = [item for item in raw["rules"] if _named(source) in item["rule"]]
     found, filtered = BARE[source][1](work, project, folder, bare)
     raw[f"{source}_bare"] = [item for item in found if item["file"] in tracked_files]
+    if source == "titus":
+        raw["titus_bare"] = _titus_alone(work, project, bare, raw)
     (folder / f"{STEMS.get(source, source)}.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files), "seconds": seconds, "filtered": filtered,
             "findings": {engine: by_rule(raw[engine], source) for engine in ("rules", f"{source}_bare")}}
@@ -242,6 +364,36 @@ def measure_all(arguments) -> int:
     return 0
 
 
+def times_all(arguments) -> int:
+    """Rule 16: `time_rules.js`, run by the pinned Secretlint executable as Bun, on every taken entry of the source and
+    every case of the corpus."""
+    work, source = arguments.work.resolve(), arguments.source
+    taken, _refused, _unreported = candidates(source, patterns.catalogue(source))
+    entries = work / f"{STEMS.get(source, source)}-entries.json"
+    entries.write_text(json.dumps(taken), encoding="utf-8")
+    projects = [str(measure._cases_module().fetched(case, work)) for case in arguments.cases or measure.CASES]
+    subprocess.run([str(measure.tool("secretlint-14.1.0", work)), "run", str(HERE / "time_rules.js"), str(entries),
+                    str(arguments.out), *projects], env={**measure._environment(), "BUN_BE_BUN": "1"}, check=True)
+    return 0
+
+
+def _needless(raw: dict | None, source: str) -> set[str]:
+    """Rule 17: the rules each of whose examples that hold a secret (`pos-*`, as the reference reads its secret) holds a
+    finding of Daodan's configuration as built, without the source's rules, that holds that secret."""
+    if raw is None:
+        return set()
+    masked = collections.defaultdict(list)
+    for item in raw["daodan"]:
+        masked[item["file"]].append(item["value"])
+    examples = collections.defaultdict(lambda: collections.defaultdict(set))
+    for item in raw[f"{source}_bare"]:
+        rule_folder, name = item["file"].split("/", 1)
+        if name.startswith("pos-") and item["rule"] == rule_folder:
+            examples[item["rule"]][item["file"]].add(item["value"])
+    return {rule for rule, files in examples.items()
+            if all(any(secret in value for value in masked[file]) for file, secrets in files.items() for secret in secrets)}
+
+
 def _first_measure_labels(case: str, first: dict, labels: dict) -> dict:
     """The label of each place and value of the first measure's labelled groups in `case`."""
     known = {}
@@ -271,6 +423,8 @@ def report_all(arguments) -> int:
             seconds.update(row["seconds"])
         raws[case] = raw = json.loads((_folder(work, case) / f"{stem}.json").read_text(encoding="utf-8"))
         found = {engine: collections.Counter(_same(item, source) for item in raw[engine]) for engine in (bare, "rules")}
+        if source == "titus":  # rule 15: Titus reports a value once per file and rule
+            found = {engine: collections.Counter(set(counter)) for engine, counter in found.items()}
         lines = {_same(item, source): item["line"] for engine in found for item in raw[engine]}
         for engine, other in ((bare, "rules"), ("rules", bare)):
             more = found[engine] - found[other]  # the values one engine finds more
@@ -305,7 +459,13 @@ def report_all(arguments) -> int:
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
                 queue.append({"key": key, "rules": sorted(rules), "line": line, "value": group["value"][:120]})
-    decided = differs.keys() | harms.keys()  # rules 8 and 9 need no other label of these rules
+    slow, needless = {}, set()
+    if source == "titus":
+        for entry in json.loads((HERE / "results" / f"{stem}-times.json").read_text(encoding="utf-8")):
+            if entry["slowest"] > 1000:  # rule 16
+                slow[entry["name"].split(":", 1)[1]] = [entry["slowest"], entry["slowestFile"]]
+        needless = _needless(raws.get(examples), source)
+    decided = differs.keys() | harms.keys() | slow.keys() | needless  # rules 8, 9, 16 and 17 need no label
     queue = [item for item in queue if not decided.issuperset(item["rules"])]
     ratio = round(seconds["daodan"] / seconds["own"], 2) if seconds["own"] and "daodan" in seconds else None
     decisions = {}
@@ -315,6 +475,10 @@ def report_all(arguments) -> int:
             decision = "out: the engines differ (8)"
         elif rule in harms:
             decision = "out: masks a not_secret (9)"
+        elif rule in slow:
+            decision = "out: over 1 s on one file (16)"
+        elif rule in needless:
+            decision = "out: the configuration masks its examples (17)"
         elif any(label.startswith("unlabelled") for label in counts):
             decision = "pending: unlabelled findings"
         elif ratio is None or ratio > 1.5:
@@ -324,6 +488,8 @@ def report_all(arguments) -> int:
         decisions[rule] = {"decision": decision, "findings": dict(sorted(counts.items())),
                            "token_projects": sorted(projects[rule]), "not_secret": harms.get(rule, [])[:10],
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
+        if rule in slow:
+            decisions[rule]["slowest"] = slow[rule]
     summary = {source: results[source], "refused": len(results["refused"]),
                "unreported": len(results["unreported"]), "taken": len(results["taken"]), "seconds": dict(seconds),
                "time_ratio": ratio,
@@ -344,10 +510,11 @@ def main() -> int:
     parser.add_argument("--source", choices=sorted(patterns.SOURCES), default="betterleaks")
     parser.add_argument("--seeded", type=Path)
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--times", action="store_true")
     parser.add_argument("--queue", type=Path)
     parser.add_argument("--out", type=Path)
     arguments = parser.parse_args()
-    return report_all(arguments) if arguments.report else measure_all(arguments)
+    return report_all(arguments) if arguments.report else times_all(arguments) if arguments.times else measure_all(arguments)
 
 
 if __name__ == "__main__":

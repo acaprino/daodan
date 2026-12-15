@@ -1,6 +1,6 @@
 #!/bin/sh
 # The measures of this benchmark in one go, from the repository's root: the raw findings stay in <work>, so the
-# steps that read them run in the same place (on Modal, in one container). Writes the seven files of results/.
+# steps that read them run in the same place (on Modal, in one container). Writes the ten files of results/.
 set -eu
 work=${1:?usage: sh benchmarks/secret-detection/run.sh <work>}
 here=benchmarks/secret-detection
@@ -11,3 +11,6 @@ python -I "$here/measure_rules.py" "$work" --seeded "$work/seeded" --out "$here/
 python -I "$here/measure_rules.py" "$work" --report --queue "$work/rules-queue.jsonl" --out "$here/results/rules-summary.json"
 python -I "$here/measure_rules.py" "$work" --source kingfisher --seeded "$work/seeded" --out "$here/results/kingfisher.json"
 python -I "$here/measure_rules.py" "$work" --source kingfisher --report --queue "$work/kingfisher-queue.jsonl" --out "$here/results/kingfisher-summary.json"
+python -I "$here/measure_rules.py" "$work" --source titus --times --out "$here/results/titus-times.json"
+python -I "$here/measure_rules.py" "$work" --source titus --seeded "$work/seeded" --out "$here/results/titus.json"
+python -I "$here/measure_rules.py" "$work" --source titus --report --queue "$work/titus-queue.jsonl" --out "$here/results/titus-summary.json"

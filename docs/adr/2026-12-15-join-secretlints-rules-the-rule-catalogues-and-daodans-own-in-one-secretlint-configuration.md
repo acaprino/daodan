@@ -11,12 +11,13 @@ The measure of 15 December 2026 on 80 projects ([`benchmarks/secret-detection`](
 found no false positive of Secretlint and 12 provider tokens it missed. Other scanners keep their rules as data:
 gitleaks (222 rules, MIT), and Betterleaks, which continues it by the same author (466 rules in
 `config/betterleaks.toml`, MIT), while gitleaks receives security fixes only; Kingfisher (MongoDB, Apache-2.0)
-carries 105 rules of its own beside Betterleaks's.
+carries 105 rules of its own beside Betterleaks's; Titus (Praetorian, Apache-2.0) carries 544, 295 of them
+taken from an older Kingfisher.
 The owner's decisions the same day: Daodan keeps a module of its own that joins Secretlint's rules with the others, as
 `daodan.formats` joins Linguist's catalogue with Daodan's register
 ([Use GitHub Linguist only as pinned static data](2026-11-27-use-github-linguist-only-as-pinned-static-data.md)), and
 improves the masking without changing Secretlint; the source is Betterleaks, not gitleaks, and Kingfisher's rules
-too where they can be used as rules; and every rule of the official catalogues is taken, since a project can be any project and a corpus of a few projects says nothing against
+and Titus's too where they can be used as rules; and every rule of the official catalogues is taken, since a project can be any project and a corpus of a few projects says nothing against
 a rule that finds nothing there. Secretlint 14 has a built-in rule that reads expressions from its configuration,
 `@secretlint/secretlint-rule-pattern`.
 
@@ -24,13 +25,13 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
 
 - `daodan.secrets` holds the rules Secretlint runs (`daodan/secrets/patterns.py`). Its register,
   `data/secret-rules.json`, kept by hand, names Secretlint's presets and rules by id (`secretlint`), the rules of
-  each catalogue left out, each with its harm (`betterleaks.except`, `kingfisher.except`), and Daodan's own
+  each catalogue left out, each with its harm (`betterleaks.except`, `kingfisher.except`, `titus.except`), and Daodan's own
   expressions (`patterns`). `daodan secrets build`, a development tool, writes `daodan/data/secretlintrc.json` from
   it, the configuration `secret_mask` names, with the catalogues it was written from; `daodan secrets check` says,
   without the network, where that file is not what `build` writes (all but which rules of a catalogue it holds and
   their expressions and keywords, which a test on Modal compares).
-- A catalogue is data, never code: Betterleaks's `config/betterleaks.toml` and Kingfisher's `kingfisher.yml` and
-  `veles.yml`, each at a fixed version, checked by sha256 (`patterns.SOURCES`). Neither executable runs beside
+- A catalogue is data, never code: Betterleaks's `config/betterleaks.toml`, Kingfisher's `kingfisher.yml` and
+  `veles.yml`, and Titus's Go module, each at a fixed version, checked by sha256 (`patterns.SOURCES`). No executable runs beside
   Secretlint: one engine scans and one mask covers what all the rules find.
 - Every rule Betterleaks reports and `patterns.convert` writes is taken. A `skipReport` rule is a part of another
   rule, reported only within some lines of it, which the pattern rule cannot say: the parts that are a secret
@@ -53,12 +54,19 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
   keywords, and Secretlint 14.1.0 finds none in an expression with a scoped flag and then runs it on every file, so
   `translate.keywords` writes them with Secretlint's own algorithm: the literals every match holds. A rule whose
   `path` names a folder is refused: Daodan hands Secretlint a file's name alone.
+- Titus's rules (Praetorian, Apache-2.0) are read from its Go module at a fixed version, `pkg/rule/rules/*.yml`, and
+  pass through the same `convert` in Titus's dialect: Go's `regexp2` with RE2's syntax and `Multiline`. Titus takes
+  the secret by its place among the groups that matched, so a rule is refused where that is not the same group in
+  every match (`translate.taking_part`). A rule Titus does not report by default (hidden, noisy, or outside its
+  default ruleset) is not taken. Titus checks no rule's time; Secretlint runs each on every file that holds its
+  keywords, so a rule that takes over a second on one file of the corpus stays out (rule 16 of the benchmark).
 - A rule stays out only for a measured harm (rules 7 to 14 of the benchmark): on the corpus, or in an example its
   own catalogue gives as no secret of that rule, it finds a `not_secret`, which masks code a model reads; or it
   finds otherwise than its catalogue's own tool with the same expression, so the conversion changed its meaning. A rule of Daodan's own enters only for a documented shape seen in at least two
   projects that neither tool reads.
 - Updates follow each upstream ([Following Betterleaks upstream](../upstream-gaps.md#following-betterleaks-upstream),
-  [Following Kingfisher upstream](../upstream-gaps.md#following-kingfisher-upstream)).
+  [Following Kingfisher upstream](../upstream-gaps.md#following-kingfisher-upstream),
+  [Following Titus upstream](../upstream-gaps.md#following-titus-upstream)).
 
 ## Alternatives considered
 
@@ -87,11 +95,13 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
 - Of Kingfisher 2.22.0's 105 rules, 19 are parts of another rule, 10 read a path that names a folder, and `convert`
   writes the other 76. Eleven stay out for a `not_secret` in an example Kingfisher itself gives as no secret of the
   rule (an identifier after a provider's prefix, a reference to a variable in the place of a password), so the
-  configuration holds 65 of them and 483 rules of the two catalogues. The same translator is to read Titus's
-  catalogue, whose rules need a limit of time each.
-- The 483 rules cost time: on the corpus the masking takes 2.67 times what Secretlint's own rules take (2.24 with
-  Betterleaks's alone; 0.10 s for a source file of 11 kB in place of 0.06 s, 1.17 s for a 3 MB bundle in place of
-  0.10 s). That is over the benchmark's rule 12, which leaves the choice to the owner.
+  configuration holds 65 of them.
+- Of Titus 1.3.1's 544 rules, 474 are reported by default and `convert` writes 468. 20 stay out for their time, 22
+  for a measured harm, and 174 because the configuration already masks every example Titus gives them, so the
+  configuration holds 252 of them and 735 rules of the three catalogues.
+- The 735 rules cost time: on the corpus the masking takes 5.13 times what Secretlint's own rules take (2.67 before
+  Titus, 2.24 with Betterleaks's alone; 0.10 s for a source file of 11 kB in place of 0.06 s, 4.58 s for a 3 MB bundle
+  in place of 0.09 s). That is over the benchmark's rule 12, which leaves the choice to the owner.
 - The translator is code of Daodan's own, on a private module of Python's standard library (`re._parser`): its tests
   pin what it writes, and the measure compares each rule with Betterleaks on the corpus.
 - A rule with a path runs by the name a text comes under. A tool result and a batch go to Secretlint under one
@@ -105,14 +115,14 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
 - A gap in a Betterleaks rule is an issue upstream and a row of [the register](../upstream-gaps.md#register-of-forks-and-gaps),
   as for Secretlint: its Google API key rule misses a key followed by `<` (a property list), which the rule proposed
   to Secretlint finds.
-- The masking now depends on three upstreams, each followed at every release and monthly.
+- The masking now depends on four upstreams, each followed at every release and monthly.
 
 ## Evidence
 
 - [`benchmarks/secret-detection`](../../benchmarks/secret-detection/README.md), «Betterleaks's rules in Secretlint's
-  engine» and «Kingfisher's rules in Secretlint's engine»
+  engine», «Kingfisher's rules in Secretlint's engine» and «Titus's rules in Secretlint's engine»
 - [`daodan.secrets`](../../daodan/secrets/README.md#secret-rules)
-- [`REGISTRY-NOTICES.md`](../../daodan/data/REGISTRY-NOTICES.md), «Betterleaks», «Kingfisher and Veles»
+- [`REGISTRY-NOTICES.md`](../../daodan/data/REGISTRY-NOTICES.md), «Betterleaks», «Kingfisher and Veles», «Titus»
 
 ## Related
 

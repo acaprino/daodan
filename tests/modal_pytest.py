@@ -168,9 +168,9 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     return done.returncode, done.stdout or "", durations
 
 
-# measured: the secret-detection benchmark's measure.py and measure_rules.py took 822 s on 4 cores, and
-# measure_rules.py for Kingfisher 463 s more (15 December 2026)
-@app.function(cpu=2, memory=4096, timeout=5400)
+# measured: the secret-detection benchmark's measure.py and measure_rules.py took 822 s on 4 cores,
+# measure_rules.py for Kingfisher 463 s more and for Titus 4,180 s more (15 December 2026); the job allows 240 min
+@app.function(cpu=2, memory=4096, timeout=12600)
 def run(arguments: list, fetch: list) -> tuple:
     """One command in the checkout, its output streamed: (exit code, the text of each path of `fetch` it left)."""
     print("$", shlex.join(arguments), flush=True)

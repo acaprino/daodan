@@ -8,11 +8,56 @@
  "actual:.yarn/releases/yarn-4.17.1.cjs:711:d0fb3657f84d5923": {
   "label": "not_secret"
  },
+ "actual:packages/cli/src/config.test.ts:349:08d37c61b50e563e": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:357:38a2c02669494a90": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:59:4a3907f83fb09cc7": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:60:5a85ca878d0a3503": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:63:e7de0cd724aaf7d7": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:64:cbd8db8ff2d053cf": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:69:846e568ba77ad555": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/cli/src/config.test.ts:70:d15bda498f327733": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/docs/docs/api/index.md:59:f52fbd32b2b3b86f": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/docs/docs/api/index.md:66:0b14d501a594442a": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/loot-core/src/server/encryption/encryption.test.ts:9:89e01536ac207279": {
+  "label": "chosen_secret"
+ },
  "actual:packages/sync-server/src/api-key-bank-sync.test.ts:45:f830a228bb8cc53b": {
   "label": "placeholder"
  },
+ "actual:packages/sync-server/src/app-account.test.js:270:9f735e0df9a1ddc7": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/sync-server/src/app-account.test.js:286:8ecd67dceb90a898": {
+  "label": "chosen_secret"
+ },
+ "actual:packages/sync-server/src/app-account.test.js:55:8810ad581e59f2bc": {
+  "label": "chosen_secret"
+ },
  "actual:packages/sync-server/src/app-https-config.test.ts:10:683b5529dd2942cf": {
   "label": "placeholder"
+ },
+ "actual:packages/sync-server/src/app-openid.test.ts:35:4defef0e4346b7f0": {
+  "label": "chosen_secret"
  },
  "actual:packages/sync-server/src/app-simplefin/app-simplefin.test.js:25:8a897a8c64f40b3b": {
   "label": "placeholder"
@@ -50,13 +95,22 @@
  "antennapod:net/discovery/build.gradle:15:bd603182b78bbc83": {
   "label": "chosen_secret"
  },
+ "antennapod:net/discovery/build.gradle:16:f6ebe610b4b945ec": {
+  "label": "chosen_secret"
+ },
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:a204943256ea6967": {
   "label": "placeholder"
+ },
+ "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:27:451a86c75ff6a655": {
+  "label": "chosen_secret"
  },
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:27:ea56230cd44a6723": {
   "label": "chosen_secret"
  },
  "ardalis-cleanarchitecture:docs/content/data-and-migrations.md:90:dd81ca61fb57a4ff": {
+  "label": "placeholder"
+ },
+ "ardalis-cleanarchitecture:docs/content/data-and-migrations.md:90:e24fd04271d9ff38": {
   "label": "placeholder"
  },
  "atuin:.fossier.db:9:d2e6a38770661733": {
@@ -77,7 +131,13 @@
  "atuin:crates/atuin-common/src/db/mod.rs:290:afa3060c40b27169": {
   "label": "chosen_secret"
  },
+ "atuin:crates/atuin-common/src/db/mod.rs:291:5d7ef864b2838254": {
+  "label": "placeholder"
+ },
  "atuin:crates/atuin-common/src/db/mod.rs:307:9e755afa79f16222": {
+  "label": "placeholder"
+ },
+ "atuin:crates/atuin-common/src/db/mod.rs:308:7cff71fee86dd4ec": {
   "label": "placeholder"
  },
  "atuin:crates/atuin-common/src/db/mod.rs:335:b927f6d363104ecf": {
@@ -143,6 +203,12 @@
  "atuin:crates/atuin-common/src/secrets.rs:403:4c13febcb0162271": {
   "label": "provider_token"
  },
+ "atuin:crates/atuin-common/src/secrets/structural.rs:108:bce05aed4b15f24d": {
+  "label": "chosen_secret"
+ },
+ "atuin:crates/atuin-common/src/secrets/structural.rs:118:c007ad9269c81625": {
+  "label": "chosen_secret"
+ },
  "atuin:crates/atuin-common/src/secrets/structural.rs:124:b4b91cddf7b82a01": {
   "label": "chosen_secret"
  },
@@ -178,6 +244,9 @@
  },
  "atuin:crates/atuin-common/src/secrets/vendors.rs:258:b5f966e56a41ba00": {
   "label": "placeholder"
+ },
+ "atuin:crates/atuin-common/src/secrets/vendors.rs:318:e61d9ed05619d859": {
+  "label": "not_secret"
  },
  "atuin:crates/atuin-common/src/secrets/vendors.rs:323:8a1dbd685d4df69a": {
   "label": "placeholder"
@@ -251,6 +320,12 @@
  "atuin:crates/atuin-server/src/db/mod.rs:606:18f5af010f966a5a": {
   "label": "placeholder"
  },
+ "atuin:crates/atuin-server/src/db/mod.rs:611:75ed9bb6bb9dda08": {
+  "label": "placeholder"
+ },
+ "atuin:docs/docs/configuration/config.md:546:a1592ac7ce1a434b": {
+  "label": "placeholder"
+ },
  "atuin:docs/docs/configuration/config.md:547:ef949e7fd2c07901": {
   "label": "placeholder"
  },
@@ -259,6 +334,9 @@
  },
  "atuin:docs/docs/self-hosting/kubernetes.md:26:cf860adae154f66c": {
   "label": "chosen_secret"
+ },
+ "atuin:docs/docs/self-hosting/server-setup.md:108:880c6c211596a65c": {
+  "label": "placeholder"
  },
  "atuin:docs/docs/self-hosting/server-setup.md:39:31a0938bb33dbf34": {
   "label": "placeholder"
@@ -289,6 +367,12 @@
  },
  "axum:examples/sqlx-postgres/src/main.rs:39:087389c98f5b46d7": {
   "label": "placeholder"
+ },
+ "bank-of-anthos:.github/workflows/ui-tests/cypress/integration/create_spec.js:39:254a82f42b25369e": {
+  "label": "chosen_secret"
+ },
+ "bank-of-anthos:docs/fleet-workload-identity.md:38:8c6976e5b5410415": {
+  "label": "chosen_secret"
  },
  "bank-of-anthos:docs/fleet-workload-identity.md:65:f91ac8334b930466": {
   "label": "not_secret"
@@ -323,6 +407,9 @@
  "bank-of-anthos:kubernetes-manifests/ledger-db.yaml:21:ec15ef8a1efeefff": {
   "label": "not_secret"
  },
+ "bank-of-anthos:mvnw:247:0bc5b87238514e06": {
+  "label": "not_secret"
+ },
  "bank-of-anthos:mvnw:247:c414fb047cff5380": {
   "label": "not_secret"
  },
@@ -341,11 +428,29 @@
  "bluesky-social-app:bskylink/src/dbAwsIamAuth.test.ts:226:3da8143e2056c21d": {
   "label": "chosen_secret"
  },
+ "bluesky-social-app:bskylink/src/dbAwsIamAuth.test.ts:81:43d6d63b060c2e89": {
+  "label": "chosen_secret"
+ },
+ "bluesky-social-app:dev-env/test-pds.ts:101:f52fbd32b2b3b86f": {
+  "label": "chosen_secret"
+ },
  "bluesky-social-app:pnpm-lock.yaml:183:c55c10996efa1293": {
   "label": "not_secret"
  },
+ "bluesky-social-app:src/components/dialogs/EmailDialog/components/TokenField.tsx:66:37025a96261a4753": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:src/screens/Settings/components/ChangePasswordDialog.tsx:26:e4e3265b884e2000": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:src/screens/Settings/components/__tests__/ChangePasswordDialog.test.tsx:180:b8b9f8f23992ebc2": {
+  "label": "chosen_secret"
+ },
  "clap:CHANGELOG.md:3545:d2461756f01c0d46": {
   "label": "not_secret"
+ },
+ "codex-monitor:src/main.tsx:9:ee70477ba7c67571": {
+  "label": "provider_token"
  },
  "documenso:.agents/skills/agent-browser/references/proxy-support.md:163:51af07b5ec195029": {
   "label": "placeholder"
@@ -422,6 +527,12 @@
  "documenso:apps/docs/content/docs/self-hosting/configuration/database.mdx:76:ff1ab345f59fa395": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/self-hosting/configuration/email.mdx:70:616384da8ed2fb86": {
+  "label": "placeholder"
+ },
+ "documenso:apps/docs/content/docs/self-hosting/configuration/environment.mdx:479:46898e565e94be5b": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/self-hosting/configuration/signing-certificate/google-cloud-hsm.mdx:60:c70a7b12b6d3b70b": {
   "label": "placeholder"
  },
@@ -446,20 +557,47 @@
  "documenso:apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:713:008767c526bd1207": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:718:6ed033055ec992ad": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:95:05d0ab0174f6767c": {
   "label": "placeholder"
  },
  "documenso:apps/remix/example/cert.p12:0:e3b0c44298fc1c14": {
   "label": "provider_token"
  },
+ "documenso:apps/remix/server/api/download/download.ts:28:a927550f236df04e": {
+  "label": "placeholder"
+ },
  "documenso:docker/testing/compose.yml:40:506ca61a2cd06c8a": {
   "label": "placeholder"
+ },
+ "documenso:packages/app-tests/e2e/user/auth-flow.spec.ts:12:d6b02a68f3081f45": {
+  "label": "chosen_secret"
+ },
+ "documenso:packages/app-tests/e2e/user/password.spec.ts:14:2f054a9e6e842db2": {
+  "label": "chosen_secret"
+ },
+ "documenso:packages/lib/server-only/2fa/email/generate-2fa-token-from-email.ts:16:a153d12dad126349": {
+  "label": "not_secret"
+ },
+ "documenso:packages/lib/types/user-auth-method.ts:7:0be64ae89ddd24e2": {
+  "label": "not_secret"
+ },
+ "documenso:packages/trpc/server/enterprise-router/update-organisation-authentication-portal.ts:69:78ef1cfa83d6a81d": {
+  "label": "not_secret"
  },
  "eartrumpet:EarTrumpet.Package/EarTrumpet.Package_StoreKey.pfx:0:e3b0c44298fc1c14": {
   "label": "provider_token"
  },
+ "electron-fiddle:.github/workflows/release.yml:229:1168b4b193e42d2e": {
+  "label": "not_secret"
+ },
  "electron-fiddle:.yarn/releases/yarn-4.10.3.cjs:713:d0fb3657f84d5923": {
   "label": "not_secret"
+ },
+ "electron-fiddle:packages/app/src/fiddle/env.test.ts:178:5e884898da280471": {
+  "label": "placeholder"
  },
  "electron-fiddle:packages/app/src/fiddle/env.test.ts:184:4b8e5815c18e21b3": {
   "label": "placeholder"
@@ -467,8 +605,17 @@
  "electron-fiddle:packages/app/src/fiddle/gist-id.test.ts:60:f58dda8f9ff83d3e": {
   "label": "placeholder"
  },
+ "electron-fiddle:packages/app/src/main/crash/scrub.test.ts:42:71c480df93d6ae2f": {
+  "label": "placeholder"
+ },
  "electron-fiddle:packages/app/src/main/crash/scrub.test.ts:45:4c49fb748a9d7408": {
   "label": "chosen_secret"
+ },
+ "electron-fiddle:packages/app/src/main/crash/scrub.test.ts:87:30c952fab122c3f9": {
+  "label": "placeholder"
+ },
+ "electron-fiddle:packages/app/src/main/crash/sentry.ts:13:a96814fcee26a988": {
+  "label": "provider_token"
  },
  "electron-fiddle:packages/app/src/main/modules/npm-client.ts:26:7094f05dc65f5b24": {
   "label": "chosen_secret"
@@ -481,6 +628,18 @@
  },
  "electron-fiddle:yarn.lock:3164:b0e02655290420d6": {
   "label": "not_secret"
+ },
+ "epic-stack:app/utils/auth.server.test.ts:26:f9ecbedc0193c2f2": {
+  "label": "chosen_secret"
+ },
+ "epic-stack:app/utils/auth.server.test.ts:8:9f735e0df9a1ddc7": {
+  "label": "chosen_secret"
+ },
+ "epic-stack:docs/skills/epic-testing/SKILL.md:188:ef92b778bafe771e": {
+  "label": "chosen_secret"
+ },
+ "express:examples/auth/index.js:50:c3ab8ff13720e8ad": {
+  "label": "chosen_secret"
  },
  "flameshot:.github/workflows/deploy-dev-docs.yml:47:14ebf39560ac5b72": {
   "label": "not_secret"
@@ -497,6 +656,12 @@
  "gotify:test/oidc/authelia/config/configuration.yml:46:11ded48463e2c6f0": {
   "label": "provider_token"
  },
+ "gotify:ui/src/tests/authentication.ts:8:8c6976e5b5410415": {
+  "label": "chosen_secret"
+ },
+ "gotify:ui/src/tests/dex.ts:11:5e884898da280471": {
+  "label": "placeholder"
+ },
  "harlequin:docs/plans/crash-recovery-design.md:463:ebcbf2293f7656ae": {
   "label": "chosen_secret"
  },
@@ -505,6 +670,12 @@
  },
  "harlequin:packaging/hsql/README.md:148:b588b78494d23eb7": {
   "label": "not_secret"
+ },
+ "harlequin:src/harlequin/hsql/skill/references/config.md:32:5ddd5be87f9e473c": {
+  "label": "not_secret"
+ },
+ "harlequin:tests/data/unit_tests/config/good_config.toml:21:90d85be30601c710": {
+  "label": "chosen_secret"
  },
  "harlequin:tests/unit_tests/test_config.py:1208:39fd76dde1630acd": {
   "label": "chosen_secret"
@@ -530,6 +701,9 @@
  "harlequin:tests/unit_tests/test_redact.py:115:f9c0e67140f67497": {
   "label": "chosen_secret"
  },
+ "harlequin:tests/unit_tests/test_redact.py:144:a81caaf933f0053c": {
+  "label": "chosen_secret"
+ },
  "harlequin:tests/unit_tests/test_redact.py:223:1b080b386512b12b": {
   "label": "chosen_secret"
  },
@@ -547,6 +721,9 @@
  },
  "hoppscotch:devenv.nix:43:441efe23759a767f": {
   "label": "chosen_secret"
+ },
+ "hoppscotch:packages/hoppscotch-backend/package.json:26:4097889236a2af26": {
+  "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-backend/src/access-token/access-token.service.spec.ts:46:076948bf5eb132a9": {
   "label": "placeholder"
@@ -566,6 +743,12 @@
  "hoppscotch:packages/hoppscotch-cli/src/__tests__/e2e/fixtures/collections/collection-with-variables.json:320:df60bc429705561b": {
   "label": "not_secret"
  },
+ "hoppscotch:packages/hoppscotch-cli/src/__tests__/e2e/fixtures/environments/jwt-auth-envs.json:16:f7e7c36e458e80e6": {
+  "label": "chosen_secret"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/components/collections/index.vue:3773:cc835237817e84f3": {
+  "label": "not_secret"
+ },
  "hoppscotch:packages/hoppscotch-common/src/components/http/authorization/AWSSign.vue:9:1a5d44a2dca19669": {
   "label": "placeholder"
  },
@@ -577,6 +760,9 @@
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:128:947d663467fa8f5b": {
   "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:137:d90e286c70d33c92": {
+  "label": "provider_token"
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:145:a4bbca34c7802c4f": {
   "label": "placeholder"
@@ -593,10 +779,22 @@
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:211:337266619d955218": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:225:c0814e37729faa25": {
+  "label": "not_secret"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:226:c6090f252c63cd44": {
+  "label": "not_secret"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:227:b1e35b318e158ec7": {
+  "label": "not_secret"
+ },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:23:758cfc4072b1e38f": {
   "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:253:66b314d31c72508f": {
+  "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:269:e1d47971da63b10a": {
   "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:368:47d3d9afc36075c3": {
@@ -617,6 +815,9 @@
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:71:5e93da2291cdfc4e": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:74:2040b13e98edbb87": {
+  "label": "chosen_secret"
+ },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:94:17980884f1c1f298": {
   "label": "placeholder"
  },
@@ -635,6 +836,9 @@
  "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:1014:a1b60dff15fa4940": {
   "label": "chosen_secret"
  },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:273:ce5ca673d13b3611": {
+  "label": "chosen_secret"
+ },
  "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:306:0e9d220616f08345": {
   "label": "placeholder"
  },
@@ -647,11 +851,20 @@
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-availability.spec.ts:167:0815fe67c32a9fcd": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:105:34731cc48f169be6": {
+  "label": "chosen_secret"
+ },
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:123:78966486407712e6": {
   "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-reset.spec.ts:125:bddbc12e9b29fdb8": {
   "label": "placeholder"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/services/persistence/index.ts:743:fb827f6c7c1c6d31": {
+  "label": "not_secret"
+ },
+ "hoppscotch:packages/hoppscotch-js-sandbox/src/__tests__/pm-namespace/request/headers/propertylist.spec.ts:150:b13ae34b9231f956": {
+  "label": "chosen_secret"
  },
  "hoppscotch:packages/hoppscotch-sh-admin/src/components/tokens/index.vue:11:949a11f626315b88": {
   "label": "not_secret"
@@ -664,6 +877,15 @@
  },
  "ilspy:ILSpy.BamlDecompiler.Tests.Windows/Cases/AvalonDockBrushes.xaml:31:88b9c24386316c7f": {
   "label": "not_secret"
+ },
+ "ionic-conference:src/app/pages/login/login.spec.ts:45:2bb80d537b1da3e3": {
+  "label": "placeholder"
+ },
+ "javapoet:.github/workflows/settings.xml:6:58d7665e49eee1f9": {
+  "label": "not_secret"
+ },
+ "javapoet:RELEASING.md:33:03ec8944b9e3dbc2": {
+  "label": "placeholder"
  },
  "jhipster-sample:.yo-rc.json:31:b43fb623e2d8153e": {
   "label": "placeholder"
@@ -680,8 +902,29 @@
  "jhipster-sample:src/main/resources/config/tls/keystore.p12:0:e3b0c44298fc1c14": {
   "label": "provider_token"
  },
+ "jhipster-sample:src/main/webapp/app/account/password-reset/finish/password-reset-finish.service.spec.ts:30:5e884898da280471": {
+  "label": "placeholder"
+ },
+ "jhipster-sample:src/main/webapp/app/account/password-reset/finish/password-reset-finish.spec.ts:53:4e3ec72bb3336f24": {
+  "label": "chosen_secret"
+ },
+ "jhipster-sample:src/main/webapp/app/account/password/password.spec.ts:39:0b14d501a594442a": {
+  "label": "chosen_secret"
+ },
+ "jhipster-sample:src/main/webapp/app/account/password/password.spec.ts:40:6cf615d5bcaac778": {
+  "label": "chosen_secret"
+ },
+ "jhipster-sample:src/main/webapp/app/account/password/password.spec.ts:53:6eee08d89a3542a4": {
+  "label": "chosen_secret"
+ },
+ "jhipster-sample:src/main/webapp/app/account/password/password.spec.ts:54:76549b827ec46e70": {
+  "label": "chosen_secret"
+ },
  "jhipster-sample:src/test/java/io/github/jhipster/sample/security/jwt/AuthenticationIntegrationTest.java:19:37c6119b554455c3": {
   "label": "chosen_secret"
+ },
+ "karakeep:apps/mobile/app/_layout.tsx:26:006d3f854f355388": {
+  "label": "provider_token"
  },
  "karakeep:docker/garage/garage.toml:9:a8ae6e6ee929abea": {
   "label": "placeholder"
@@ -1055,6 +1298,9 @@
  "kotlinconf:backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:43:491ec80e74534adf": {
   "label": "not_secret"
  },
+ "kotlinconf:backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ImageProxyRoutes.kt:11:5caa0de5bef28ecb": {
+  "label": "chosen_secret"
+ },
  "kotlinconf:backend/src/main/resources/years/2025/conference.json:1:5290a8e7da227bb0": {
   "label": "not_secret"
  },
@@ -1069,6 +1315,12 @@
  },
  "localsend:packages/core/src/crypto/cert.rs:248:db669035c49bfeae": {
   "label": "not_secret"
+ },
+ "mantine:packages/@docs/demos/src/demos/form/Form.demo.password.tsx:15:2bb80d537b1da3e3": {
+  "label": "placeholder"
+ },
+ "mantine:packages/@docs/demos/src/demos/form/Form.demo.password.tsx:16:d999268fedfeafc3": {
+  "label": "chosen_secret"
  },
  "mantine:yarn.lock:11511:f9cac51398a7729c": {
   "label": "not_secret"
@@ -1091,7 +1343,22 @@
  "mediamtx:docs/2-features/05-authentication.md:270:4b3c9fe1e07bb36a": {
   "label": "placeholder"
  },
+ "mediamtx:docs/2-features/05-authentication.md:311:371a286d5872a373": {
+  "label": "placeholder"
+ },
+ "mediamtx:docs/2-features/05-authentication.md:319:806877446fbb574f": {
+  "label": "placeholder"
+ },
+ "mediamtx:docs/2-features/05-authentication.md:359:1a17ea3569204d6c": {
+  "label": "placeholder"
+ },
+ "mediamtx:docs/3-publish/06-webrtc-servers.md:45:cfa998dd0cc2b38d": {
+  "label": "not_secret"
+ },
  "mediamtx:internal/api/api_config_global_test.go:50:a54b226e8f235ee1": {
+  "label": "chosen_secret"
+ },
+ "mediamtx:internal/auth/manager_test.go:472:13d249f2cb4127b4": {
   "label": "chosen_secret"
  },
  "mediamtx:internal/auth/manager_test.go:48:d1977d75fcfcd12b": {
@@ -1130,6 +1397,24 @@
  "mediamtx:mediamtx.yml:478:df5d0c0b6699181d": {
   "label": "placeholder"
  },
+ "mediamtx:mediamtx.yml:566:1e0584a25d9f43bf": {
+  "label": "not_secret"
+ },
+ "mremoteng:ExternalConnectors/DSS/SecretServerRestClient.cs:10733:494cb3e94f053943": {
+  "label": "not_secret"
+ },
+ "mremoteng:ExternalConnectors/DSS/SecretServerRestClient.cs:25344:b1be8164e2985c39": {
+  "label": "not_secret"
+ },
+ "mremoteng:ExternalConnectors/DSS/SecretServerRestClient.cs:70266:5af865f5d9b8d845": {
+  "label": "not_secret"
+ },
+ "mremoteng:ExternalConnectors/DSS/SecretServerRestClient.cs:70599:305ce2e037c536d1": {
+  "label": "not_secret"
+ },
+ "mremoteng:ExternalConnectors/DSS/SecretServerRestClient.cs:77433:f82cfc02ee7c2ea6": {
+  "label": "not_secret"
+ },
  "mremoteng:mRemoteNG.Plugins.AWS/AwsConnectionPlugin.cs:12:a6ec81fe5c589f93": {
   "label": "not_secret"
  },
@@ -1137,6 +1422,9 @@
   "label": "not_secret"
  },
  "mremoteng:mRemoteNG/UI/Forms/OptionsPages/AppearancePage.Designer.cs:42:94728cb05340421c": {
+  "label": "not_secret"
+ },
+ "mremoteng:mRemoteNG/UI/Forms/OptionsPages/SqlServerPage.cs:303:84c80a23b504eed4": {
   "label": "not_secret"
  },
  "mremoteng:mRemoteNGTests/Config/Serializers/ConnectionSerializers/Csv/CsvConnectionsSerializerMremotengFormatTests.cs:193:0b2309d0828faf93": {
@@ -1274,10 +1562,49 @@
  "nestjs-boilerplate:docker-compose.document.yaml:29:e021ef2b948d08a8": {
   "label": "not_secret"
  },
+ "nestjs-boilerplate:docs/benchmarking.md:10:6839c7e7a382881f": {
+  "label": "placeholder"
+ },
+ "nestjs-boilerplate:docs/database.md:311:2bb80d537b1da3e3": {
+  "label": "placeholder"
+ },
+ "nestjs-boilerplate:src/auth/auth.service.ts:446:2849dd340ac6dd28": {
+  "label": "chosen_secret"
+ },
+ "nestjs-boilerplate:src/auth/auth.service.ts:455:096ec968238a5108": {
+  "label": "chosen_secret"
+ },
+ "nestjs-boilerplate:src/auth/auth.service.ts:582:5021bae42ae54243": {
+  "label": "chosen_secret"
+ },
+ "nestjs-boilerplate:src/auth/auth.service.ts:59:11e56efd5eae1367": {
+  "label": "chosen_secret"
+ },
+ "nestjs-boilerplate:test/user/auth.e2e-spec.ts:175:5b6cb866b79cfaff": {
+  "label": "chosen_secret"
+ },
+ "nestjs-boilerplate:test/user/auth.e2e-spec.ts:263:fc97bb52861fcf32": {
+  "label": "chosen_secret"
+ },
  "next-subscriptions:.env.local.example:4:bf1725a8f98bea37": {
   "label": "placeholder"
  },
+ "openbudgeteer:OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs:26:8bc3cd217a6bf0e3": {
+  "label": "not_secret"
+ },
+ "opengym:api/server.js:1211:5e884898da280471": {
+  "label": "not_secret"
+ },
+ "opengym:api/server.js:1212:7c8718bdc78be44b": {
+  "label": "not_secret"
+ },
+ "opengym:api/test/adapters-http.test.js:625:30c952fab122c3f9": {
+  "label": "placeholder"
+ },
  "opengym:api/test/coach-failure.test.js:108:070ce0e42be84b6f": {
+  "label": "placeholder"
+ },
+ "opengym:api/test/coach-failure.test.js:168:9f9f5111f7b27a78": {
   "label": "placeholder"
  },
  "opengym:api/test/coach-failure.test.js:169:a6ce470f1af2ddd7": {
@@ -1285,6 +1612,15 @@
  },
  "opengym:api/test/coach-failure.test.js:58:34e6df50f48295fd": {
   "label": "placeholder"
+ },
+ "opengym:api/test/server-password.test.js:300:f9b0078b5df596d2": {
+  "label": "chosen_secret"
+ },
+ "opengym:api/test/server-password.test.js:301:a109e36947ad56de": {
+  "label": "chosen_secret"
+ },
+ "opengym:api/test/server-password.test.js:302:a77db0d8950ba0d8": {
+  "label": "chosen_secret"
  },
  "opengym:docs/SELF_HOSTING.md:618:d87e2fc47eaa2243": {
   "label": "not_secret"
@@ -1298,6 +1634,105 @@
  "opengym:frontend/src/lib/sister-nutrition.js:28:645af24b9cc53d1e": {
   "label": "not_secret"
  },
+ "opengym:frontend/src/locales/bn.js:649:16a4759c848a04bc": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/cs.js:629:a522b2e58855d49b": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/de.js:632:a36c101570cc4410": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/es.js:618:a389a638dec32538": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/hi.js:618:dc410ce2f1688b11": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/hu.js:623:0e57cbdca0d2208e": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/it.js:620:e7cf3ef4f17c3999": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/pl.js:618:ddbfc1939ef52814": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/pt-BR.js:1245:d482c10b3d4d2a19": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/pt.js:618:ae1e5df5f3973b37": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/ru.js:610:cb1a2074b3a027ff": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/sv.js:632:f144b2f4bead7a05": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:2268:1e2434fe8305a47f": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:622:ff739c785bee9f1c": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:623:f52f86f48149feb1": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:628:ad0b9e16e84c364c": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:631:d123629b4def6b04": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:632:482179b6f3a03da4": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:633:ca58d625933bb8b2": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:643:d1cb507973cbbc22": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:644:052f74d34e0a751d": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:649:ca867ea6d1633a52": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/th.js:729:36de9585d2945947": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/tr.js:618:e1ac97fff8268986": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh-TW.js:2250:e5fcf1f279c6ecd4": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh-TW.js:613:5e95f977c75d8288": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh-TW.js:623:9afe61cd579886f9": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh-TW.js:720:ea923bbd2c45eab5": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh.js:2257:b608c0031614e78b": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh.js:617:2fd6a58fc3dcd85e": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh.js:623:375834085922f8f1": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh.js:627:d0c9a0e81079a7b2": {
+  "label": "not_secret"
+ },
+ "opengym:frontend/src/locales/zh.js:724:2ab24ebfc67c63aa": {
+  "label": "not_secret"
+ },
  "owncast:auth/indieauth/client.go:20:e10039a5fdef3ca4": {
   "label": "not_secret"
  },
@@ -1306,6 +1741,15 @@
  },
  "owncast:test/automated/activitypub/test-fediverse-otp.sh:163:1228b98be435ef5c": {
   "label": "not_secret"
+ },
+ "owncast:test/automated/activitypub/test-fediverse-otp.sh:233:c17d9e58b64a328b": {
+  "label": "not_secret"
+ },
+ "owncast:test/automated/auth/auth-gate.test.js:10:1c8bfe8f801d7974": {
+  "label": "chosen_secret"
+ },
+ "owncast:test/automated/auth/auth-gate.test.js:187:216b9803b8082d6b": {
+  "label": "chosen_secret"
  },
  "owncast:test/automated/browser/run.sh:34:29eda1b7646a0d85": {
   "label": "chosen_secret"
@@ -1324,6 +1768,9 @@
  },
  "owncast:test/populateContent.sh:154:56e458792518f250": {
   "label": "chosen_secret"
+ },
+ "owncast:web/components/admin/TextField.tsx:10:5e884898da280471": {
+  "label": "not_secret"
  },
  "plausible:.github/workflows/build-public-images-ghcr.yml:44:823d049ad5bf16c0": {
   "label": "not_secret"
@@ -1357,6 +1804,12 @@
  },
  "plausible:config/runtime.exs:520:5aca884cc9cd44ba": {
   "label": "chosen_secret"
+ },
+ "plausible:e2e/tests/dashboard/annotations.spec.ts:15:5b64a12c828aa17a": {
+  "label": "chosen_secret"
+ },
+ "plausible:e2e/tests/dashboard/general.spec.ts:47:2bb80d537b1da3e3": {
+  "label": "placeholder"
  },
  "plausible:fixture/ga_refresh_token.json:2:70315961d7e8721f": {
   "label": "placeholder"
@@ -1454,6 +1907,9 @@
  "quarkus-super-heroes:grpc-locations/src/test/resources/pacts/rest-fights-grpc-locations.json:19:f14af1d1c4edb673": {
   "label": "not_secret"
  },
+ "quarkus-super-heroes:scripts/jmeter/mvnw:254:0bc5b87238514e06": {
+  "label": "not_secret"
+ },
  "quarkus-super-heroes:scripts/jmeter/mvnw:254:397a4106f3ede6d3": {
   "label": "not_secret"
  },
@@ -1463,6 +1919,9 @@
  "rn-template-obytes:docs/src/content/docs/recipes/sentry-setup.mdx:228:70df087b9044791c": {
   "label": "not_secret"
  },
+ "rn-template-obytes:src/features/auth/components/login-form.test.tsx:61:5e884898da280471": {
+  "label": "placeholder"
+ },
  "screentogif:ScreenToGif.Test/Facts/YandexUpload.cs:21:d8c99040da69ec3e": {
   "label": "chosen_secret"
  },
@@ -1471,6 +1930,15 @@
  },
  "screentogif:ScreenToGif/Resources/Localization/StringResources.ar.xaml:1215:2d18a283a2975127": {
   "label": "not_secret"
+ },
+ "sharex:Scripts/TranslationEnglishAllowlist.txt:607:480d53d1c89d60cb": {
+  "label": "not_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:47:e4d73197b6894b7a": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:66:c3d2271ff3f6739a": {
+  "label": "chosen_secret"
  },
  "subtitleedit:src/ui/Assets/TextToSpeech/PiperVoices.json:1865:7c32fb34dcb35da6": {
   "label": "not_secret"
@@ -1520,6 +1988,9 @@
  "subtitleedit:tests/UI/Features/Video/SpeechToText/OpenAiCompatible/OpenAiSttServiceTests.cs:599:8ffb24bfe0fe6316": {
   "label": "placeholder"
  },
+ "subtitleedit:tests/UI/Features/Video/SpeechToText/OpenAiCompatible/OpenAiSttServiceTests.cs:755:30c952fab122c3f9": {
+  "label": "placeholder"
+ },
  "subtitleedit:tests/UI/Features/Video/TextToSpeech/Engines/OmniVoiceCrispAsrTests.cs:48:d74aaaaaa869a45d": {
   "label": "not_secret"
  },
@@ -1538,8 +2009,161 @@
  "teslamate:elixir/test/tesla_api/auth/refresh_test.exs:160:1594839780d4e30f": {
   "label": "placeholder"
  },
+ "teslamate:nix/module.nix:370:5e884898da280471": {
+  "label": "not_secret"
+ },
+ "titus-examples:kingfisher.dbconn.perl.1/neg-2.txt:1:11fe522b60ba561e": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.dbconn.ruby.1/neg-2.txt:1:d1d501acc2ef245a": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.deviantart.1/neg-0.txt:1:b293d32bbd41bb0d": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:kingfisher.deviantart.1/neg-2.txt:1:c62e4615bd39e222": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.deviantart.1/neg-3.txt:1:b8af8510a5e53288": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.dotnet.connstring.1/neg-0.txt:1:fc445f069d0d0774": {
+  "label": "not_secret"
+ },
+ "titus-examples:kingfisher.dotnet.connstring.2/neg-1.txt:1:8d1eabe3f6c79f9d": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:kingfisher.gcp.3/neg-0.txt:1:bd913ff68243d41b": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.gpp.1/neg-1.txt:1:9a296d99beb356a3": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.jdbc.1/neg-3.txt:1:88f001c4af1911b2": {
+  "label": "not_secret"
+ },
+ "titus-examples:kingfisher.jdbc.2/neg-2.txt:1:54371c74b837b6c6": {
+  "label": "not_secret"
+ },
+ "titus-examples:kingfisher.jdbc.3/neg-2.txt:1:c129ff3f5f0ad820": {
+  "label": "not_secret"
+ },
+ "titus-examples:kingfisher.orcarouter.1/neg-0.txt:1:1db7b6550570a2d4": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.powershell.2/neg-2.txt:1:121ed098bae9537c": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.rabbitmq.1/neg-1.txt:1:84983c60f7daadc1": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:kingfisher.rabbitmq.1/neg-2.txt:1:5e884898da280471": {
+  "label": "placeholder"
+ },
+ "titus-examples:kingfisher.rabbitmq.1/neg-3.txt:1:ed02457b5c41d964": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.appcenter.1/neg-2.txt:1:9692e67b8378a6f6": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.auth0.1/neg-0.txt:4:27b11cd62200e4d8": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.aws.2/neg-0.txt:1:059815aa474e7951": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.aws.2/neg-1.txt:1:21c3ab9c0cccaf2e": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.aws.2/neg-10.txt:1:847462837416f28f": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.aws.2/neg-2.txt:1:cae42bb5b3bc6e79": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.aws.2/neg-3.txt:1:8928ed4e22e9590a": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.aws.6/neg-0.txt:2:78314b11be2e5815": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.azure.5/neg-4.txt:1:84e0c0eafaa95a34": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.azure.5/neg-5.txt:1:352302489bc2fcf0": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.azure.7/neg-0.txt:1:c179c4079b162a27": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.azure.8/neg-6.txt:1:d9a2ea32eb74a044": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.azure.8/neg-7.txt:1:f794f0d7cedd0781": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.browserstack.1/neg-2.txt:1:d4fc1db665446507": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.cypress.1/neg-2.txt:1:12b9377cbe7e5c94": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.generic.10/neg-0.txt:2:3afe777ac3a780e8": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.generic.4/neg-0.txt:2:e85135e0bbd21cb7": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.generic.5/neg-2.txt:1:69055a0ee265da2b": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.generic.9/neg-1.txt:1:add6455f3d636016": {
+  "label": "provider_token"
+ },
+ "titus-examples:np.gitalk.1/neg-0.txt:4:2a8ef971839e8592": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.gitalk.1/neg-1.txt:3:45eb632300eaf86c": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.hashicorp.1/neg-0.txt:1:609d2c34be560117": {
+  "label": "provider_token"
+ },
+ "titus-examples:np.hashicorp.2/neg-0.txt:1:df73092839d666bc": {
+  "label": "provider_token"
+ },
+ "titus-examples:np.hashicorp.3/neg-0.txt:1:9b349fadf291eb04": {
+  "label": "provider_token"
+ },
+ "titus-examples:np.helpscout.1/neg-2.txt:1:1e98a405718c430a": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.keenio.1/neg-2.txt:1:60e05bd1b195af2f": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.msteams.1/neg-0.txt:1:12c33b86397921a4": {
+  "label": "chosen_secret"
+ },
+ "titus-examples:np.newrelic.2/neg-0.txt:2:4ab8f12f52c0fe63": {
+  "label": "provider_token"
+ },
+ "titus-examples:np.openai.1/neg-0.txt:1:df22b2a1d17101c2": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.openai.1/neg-1.txt:1:708177b91ea0c5d6": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.redis.1/neg-3.txt:1:59ffe12a70df1510": {
+  "label": "placeholder"
+ },
+ "titus-examples:np.spotify.1/neg-2.txt:1:5d5c8fb6b6149324": {
+  "label": "placeholder"
+ },
  "tududi:.env.example:85:46d8fc7a9559abb7": {
   "label": "placeholder"
+ },
+ "tududi:.github/workflows/ci.yml:32:cf0991f2b7ef058d": {
+  "label": "chosen_secret"
  },
  "tududi:README.md:109:b227f0971a715a07": {
   "label": "placeholder"
@@ -1550,10 +2174,94 @@
  "tududi:backend/config/database-settings.js:53:60790780a3bbf796": {
   "label": "placeholder"
  },
+ "tududi:backend/modules/admin/validation.js:82:473287f8298dba71": {
+  "label": "not_secret"
+ },
+ "tududi:backend/modules/oidc/auditService.js:22:28c3656bf0e86a4f": {
+  "label": "not_secret"
+ },
+ "tududi:backend/tests/helpers/testUtils.js:31:ef92b778bafe771e": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/account-erasure.test.js:210:fc66b0c99eb4ce5b": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/admin-user-invite.test.js:72:c822a0abf4ef0a5f": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/admin-users-no-email.test.js:122:da7ba59615d96eaf": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/auth.test.js:78:8ecd67dceb90a898": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/backup-instance.test.js:294:62a703a2f6f9a57d": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/captcha.test.js:62:fb8f35129df87662": {
+  "label": "provider_token"
+ },
+ "tududi:backend/tests/integration/cloud-accounts.test.js:245:2efe14d318704e0e": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/demo.test.js:23:cc36c894532d7e96": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/demo.test.js:93:6cc1971351356713": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/mfa.test.js:370:0b60603bdc863c8b": {
+  "label": "chosen_secret"
+ },
  "tududi:backend/tests/integration/notification-telegram-rate-limit.test.js:15:95cf769da1f25c5d": {
   "label": "placeholder"
  },
+ "tududi:backend/tests/integration/password-reset.test.js:117:db2b1b3e04d72c4e": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:120:cc77b8fef441e727": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:132:be0bbcf5a7989961": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:149:b5305ca3af7d7ec1": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:169:ad1ed06c2995e97f": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:187:6786324d71483a9d": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/password-reset.test.js:82:ae29ff3ad4a0e144": {
+  "label": "chosen_secret"
+ },
  "tududi:backend/tests/integration/plan-enforcement.test.js:125:6b8a295d5d105d6a": {
+  "label": "placeholder"
+ },
+ "tududi:backend/tests/integration/user-create-script.test.js:160:eaaa4a79c4301947": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/user-create-script.test.js:209:b55c8792d1ce458e": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/user-create-script.test.js:242:727ded1c7f01588a": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/user-create-script.test.js:58:dda69783f28fdf6f": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/user-create-script.test.js:74:ef797c8118f02dfb": {
+  "label": "placeholder"
+ },
+ "tududi:backend/tests/integration/user-management-integrity.test.js:64:1ebfce10d8c1bb9b": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/integration/user-management-integrity.test.js:78:91462e04ed123e34": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/config/database-settings.test.js:136:7cff71fee86dd4ec": {
   "label": "placeholder"
  },
  "tududi:backend/tests/unit/config/database-settings.test.js:21:9e755afa79f16222": {
@@ -1562,11 +2270,35 @@
  "tududi:backend/tests/unit/config/database-settings.test.js:29:87ee0da01794265b": {
   "label": "chosen_secret"
  },
+ "tududi:backend/tests/unit/config/database-settings.test.js:37:2617e447fafc0f60": {
+  "label": "chosen_secret"
+ },
  "tududi:backend/tests/unit/config/database-settings.test.js:74:264f754fb241bc8c": {
   "label": "placeholder"
  },
+ "tududi:backend/tests/unit/middleware/rateLimiter.test.js:274:f1abe1b083d12d18": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/middleware/rateLimiter.test.js:298:8810ad581e59f2bc": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/middleware/rateLimiter.test.js:69:27042f4e6eca7d0b": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/models/user-hooks.test.js:108:d9298a10d1b07358": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/models/user.test.js:123:089542505d659cec": {
+  "label": "chosen_secret"
+ },
  "tududi:backend/tests/unit/scripts/legacy-sqlite-guard.test.js:15:326f48e65c1fddf5": {
   "label": "placeholder"
+ },
+ "tududi:backend/tests/unit/services/logService.test.js:128:b070a7d4c614be7b": {
+  "label": "chosen_secret"
+ },
+ "tududi:backend/tests/unit/services/logService.test.js:66:dc95963f93073b5c": {
+  "label": "chosen_secret"
  },
  "tududi:docker-compose.dev.yml:38:83f1aab3140ffb51": {
   "label": "chosen_secret"
@@ -1574,10 +2306,19 @@
  "tududi:docker-compose.yml:32:0a84647ed7df83f5": {
   "label": "not_secret"
  },
+ "tududi:docs/08-user-management.md:278:9aa1baf1dd96935e": {
+  "label": "placeholder"
+ },
  "tududi:docs/14-mcp-integration.md:1305:1e99ea978b4e2b57": {
   "label": "placeholder"
  },
  "tududi:docs/14-mcp-integration.md:1306:1e99ea978b4e2b57": {
+  "label": "placeholder"
+ },
+ "tududi:docs/architecture.md:164:8524e5f382c7de46": {
+  "label": "placeholder"
+ },
+ "tududi:docs/architecture.md:174:73d23252d1cf281e": {
   "label": "placeholder"
  },
  "tududi:docs/database.md:596:4b8e5815c18e21b3": {
@@ -1586,16 +2327,34 @@
  "tududi:docs/examples/kubernetes/secret.example.yaml:15:058bd0d6a4bfc0ac": {
   "label": "placeholder"
  },
+ "tududi:frontend/components/Auth/__tests__/ResetPassword.test.tsx:64:4b2647a769c5d279": {
+  "label": "chosen_secret"
+ },
+ "tududi:frontend/components/Profile/tabs/SecurityTab.tsx:243:82244417f956ac7c": {
+  "label": "not_secret"
+ },
  "uptime-kuma:.github/workflows/release-3.yml:64:f66c74f62d21e2cb": {
   "label": "not_secret"
  },
  "uptime-kuma:extra/release/update-wiki.mjs:102:7f175e929889f55e": {
   "label": "not_secret"
  },
+ "uptime-kuma:server/auth.ts:28:473287f8298dba71": {
+  "label": "not_secret"
+ },
+ "uptime-kuma:src/pages/EditMonitor.vue:3407:111ca2f3a450d9c5": {
+  "label": "placeholder"
+ },
+ "uptime-kuma:src/pages/EditMonitor.vue:3409:0a1c49d53ab7d115": {
+  "label": "placeholder"
+ },
  "uptime-kuma:src/pages/EditMonitor.vue:3412:29cb220d700293a7": {
   "label": "placeholder"
  },
  "uptime-kuma:test/backend-test/monitors/test-mssql.js:58:09230b3dbc35635f": {
+  "label": "chosen_secret"
+ },
+ "uptime-kuma:test/backend-test/monitors/test-mysql.js:55:5fc8e7b5807e5a81": {
   "label": "chosen_secret"
  },
  "uptime-kuma:test/backend-test/notification-providers/test-trigv.js:10:acc767e34bcc43b2": {

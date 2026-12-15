@@ -36,6 +36,9 @@ TOOLS = {
     # the reference of `measure_rules.py --source kingfisher`
     "kingfisher": (f"{RELEASES}/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-x64.tgz",
                    "a2cbdddbff5d5e779ede609af477ddc517632f7cbc8dd9269b4bb4475f60e0f0"),
+    # the reference of `measure_rules.py --source titus`
+    "titus": (f"{RELEASES}/praetorian-inc/titus/releases/download/v1.3.1/titus-linux-amd64",
+              "7c4a99b11cd94a02cf730711e82d69af3e6028a1a6fe3cc165ec7c93bf170792"),
     "trufflehog": (f"{RELEASES}/trufflesecurity/trufflehog/releases/download/v3.100.1/"
                    "trufflehog_3.100.1_linux_amd64.tar.gz",
                    "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69"),

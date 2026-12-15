@@ -16,7 +16,11 @@ parser does not read, token by token with Python's tokenizer: a flag group that 
 to the end of its group, over each alternative), `\\z`, `\\x{…}`, `(?<name>`, a POSIX class. A catalogue written
 for Rust's `regex` (Kingfisher's, compiled without Unicode, so with RE2's ASCII classes) also leads with `(?x)`, which
 RE2 does not read: Python's parser reads it as Rust does, but for a space inside a class, which Rust ignores and
-`_normalized` takes away, and its comments are taken away before the tokens are read.
+`_normalized` takes away, and its comments are taken away before the tokens are read. A catalogue written for Go's
+`regexp2` with RE2's syntax and `Multiline` (`dialect="regexp2"`, Titus's: `pkg/matcher/regexp2.go`) reads the same,
+but for a space inside a class under `x`, which `regexp2` keeps as a member, and `^` and `$`, which match at lines
+(`m`). `taking_part` says which groups take part in every match: Titus takes the secret by its place among the
+groups that matched, which is one group only when the same groups always match.
 
 The secret is the group the rule names (`secretGroup`), else, as Betterleaks takes it (`detect/detect.go`), the first
 group, and in an alternation the first group of each alternative; an alternative without a group is its own secret.
@@ -72,6 +76,9 @@ REPEATS = (sre.MAX_REPEAT, sre.MIN_REPEAT)
 FOLDED = {"s": "\u017f", "k": "\u212a"}  # the letters outside ASCII that RE2 folds to an ASCII one under `i`
 LOOKED = 1000  # the longest secret that gets a lookahead before its lookbehind
 MIN_KEYWORD = 3  # a shorter keyword is in most files: `MIN_KEYWORD_LENGTH` of Secretlint's `extract-keywords.ts`
+# The dialects of the catalogues' expressions: `re2`, RE2's syntax (Betterleaks's) and Rust's `regex` (Kingfisher's),
+# which reads `x` as RE2 would; `regexp2`, regexp2's in its RE2 mode with `Multiline` (Titus's).
+DIALECTS = ("re2", "regexp2")
 LOOKS = {(sre.ASSERT, 1): "(?=", (sre.ASSERT, -1): "(?<=", (sre.ASSERT_NOT, 1): "(?!", (sre.ASSERT_NOT, -1): "(?<!"}
 
 
@@ -79,15 +86,17 @@ class Refused(ValueError):
     """Why an expression is not written."""
 
 
-def _normalized(expression: str) -> str:
+def _normalized(expression: str, dialect: str = "re2") -> str:
     """`expression` with the RE2 constructs Python's parser does not read written as Python reads them."""
+    if dialect not in DIALECTS:
+        raise ValueError(f"no dialect {dialect!r}")
     source = parser.Tokenizer(expression)
     out: list[str] = []
     scoped: list[list[str]] = [[]]  # for each open group, the flag groups opened in it: closed at its end
     in_class, leads, verbose = False, True, False
     while (token := source.get()) is not None:
-        if verbose and token.isspace() and in_class:  # Rust's `x` ignores it there too, Python's keeps it
-            continue
+        if verbose and token.isspace() and in_class and dialect == "re2":  # Rust ignores it there too; Python and
+            continue  # regexp2 keep it
         if verbose and token == "#" and not in_class:
             while source.next not in (None, "\n"):
                 source.get()
@@ -110,6 +119,9 @@ def _normalized(expression: str) -> str:
                 out.append("\\" + source.get())
         elif token == "(" and source.next == "?":
             source.get()
+            if source.next == "#":  # a comment, `(?#…)`: to its first `)`, as Python and regexp2 read it
+                source.getuntil(")", "comment")
+                continue
             letters = ""
             while source.next is not None and source.next in FLAG_LETTERS:
                 letters += source.get()
@@ -374,19 +386,50 @@ def globs(expression: str) -> list[str]:
     return [f"**/*{ending}" for ending in _endings(items[:-1], bool(tree.state.flags & re.IGNORECASE))]
 
 
-def _parsed(expression: str):
-    """Python's tree of the RE2 `expression`. Raises `Refused`."""
+def _parsed(expression: str, dialect: str = "re2"):
+    """Python's tree of `expression`, written in `dialect`. Raises `Refused`."""
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error")  # a set Python will read otherwise (`[[`, `--`, `&&`) is refused too
-            return parser.parse(_normalized(expression))
+            return parser.parse(_normalized(expression, dialect))
     except (re.error, FutureWarning, RecursionError) as error:
         raise Refused(f"not an expression Python's parser reads: {error}") from None
 
 
-def names(expression: str) -> dict[str, int]:
-    """The named groups of the RE2 `expression`, each with its number. Raises `Refused`."""
-    return dict(_parsed(expression).state.groupdict)
+def names(expression: str, dialect: str = "re2") -> dict[str, int]:
+    """The named groups of `expression`, each with its number (Python's, left to right). Raises `Refused`."""
+    return dict(_parsed(expression, dialect).state.groupdict)
+
+
+def _taking(items) -> tuple[set[int], int]:
+    """The groups that take part in every match of `items`, and the most that take part in one."""
+    always, most = set(), 0
+    for op, value in items:
+        if op is sre.SUBPATTERN:
+            inner, count = _taking(value[3])
+            if value[0] is not None:
+                inner, count = inner | {value[0]}, count + 1
+        elif op is sre.BRANCH:
+            taken = [_taking(branch) for branch in value[1]]
+            inner, count = set.intersection(*(found for found, _count in taken)), max(count for _found, count in taken)
+        elif op in REPEATS or op is sre.POSSESSIVE_REPEAT:
+            inner, count = _taking(value[2])
+            inner = inner if value[0] else set()
+        elif op is sre.ASSERT:  # a negative one holds no group when it holds
+            inner, count = _taking(value[1])
+        else:
+            continue
+        always |= inner
+        most += count
+    return always, most
+
+
+def taking_part(expression: str, dialect: str = "re2") -> tuple[frozenset[int], int]:
+    """The groups of `expression` that take part in every match, and the most groups that take part in one: a
+    scanner that takes the secret by its place among the groups that matched (Titus) takes the same group in every
+    match only when these say so. Raises `Refused`."""
+    always, most = _taking(_parsed(expression, dialect))
+    return frozenset(always), most
 
 
 def _best(sets: list[list[str]]) -> list[str]:
@@ -419,17 +462,18 @@ def _required(items) -> list[list[str]]:
     return sets
 
 
-def keywords(expression: str) -> list[str]:
-    """Words of which every match of the RE2 `expression` holds one, in lower case; none when it requires no word of
+def keywords(expression: str, dialect: str = "re2") -> list[str]:
+    """Words of which every match of `expression` holds one, in lower case; none when it requires no word of
     `MIN_KEYWORD` letters. Raises `Refused`."""
-    return _best(_required(_parsed(expression)))
+    return _best(_required(_parsed(expression, dialect)))
 
 
-def javascript(expression: str, group: int | None = None) -> tuple[str, str]:
-    """The body and the flags of the JavaScript expression whose match is the secret of the RE2 `expression`:
-    `group` when the rule names one (`secretGroup`), else its first group, else its whole match. Raises `Refused`."""
-    tree = _parsed(expression)
-    flags = tree.state.flags
+def javascript(expression: str, group: int | None = None, dialect: str = "re2") -> tuple[str, str]:
+    """The body and the flags of the JavaScript expression whose match is the secret of `expression`, written in
+    `dialect`: `group` when the rule names one (`secretGroup`), else its first group, else its whole match. Raises
+    `Refused`."""
+    tree = _parsed(expression, dialect)
+    flags = tree.state.flags | (re.MULTILINE if dialect == "regexp2" else 0)
     items = list(tree)
     if group or _groups(items):
         items = _narrowed(items, [], [], group or None)
