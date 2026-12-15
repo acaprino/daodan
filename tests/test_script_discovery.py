@@ -293,22 +293,31 @@ def test_launchers_surfaces_handles_polyglot_starts_uncertain_reads_cross_file_c
             (file, name): ident
             for ident, file, name in store.connection.execute("SELECT id, file, name FROM sem_declarations")
         }
+        refs = {
+            (file, l0, kind): (ident, caller)
+            for ident, file, l0, kind, caller in store.connection.execute(
+                "SELECT id, file, l0, kind, caller FROM sem_references"
+            )
+        }
+        ref_call, caller_run = refs[("a/main.py", 2, "call")]
+        ref_unc, caller_unc = refs[("a/main.py", 4, "call")]
+        ref_read, caller_cb = refs[("a/main.py", 6, "read")]
         edges = [
             {"reference_id": None, "file": "b/ui.py", "language": "python", "kind": "unknown", "caller": None,
              "l0": 1, "c0": 0, "verdict": "external", "target_id": None,
              "symbol": "scip-python python textual 0.50 `textual.app`/__init__:",
              "resolver": "scip", "confidence": "confirmed", "payload": {"from": "b/ui.py", "chain": [], "detail": ""},
              "external": {"manager": "python", "package": "textual", "version": "0.50"}},
-            {"reference_id": "ref-call", "file": "a/main.py", "language": "python", "kind": "call",
-             "caller": decls[("a/main.py", "run")], "l0": 2, "c0": 4, "verdict": "project-callable",
+            {"reference_id": ref_call, "file": "a/main.py", "language": "python", "kind": "call",
+             "caller": caller_run, "l0": 2, "c0": 4, "verdict": "project-callable",
              "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
              "resolver": "scip", "confidence": "confirmed", "payload": {"chain": []}},
-            {"reference_id": "ref-unc", "file": "a/main.py", "language": "python", "kind": "call",
-             "caller": decls[("a/main.py", "unc")], "l0": 4, "c0": 4, "verdict": "project-callable",
+            {"reference_id": ref_unc, "file": "a/main.py", "language": "python", "kind": "call",
+             "caller": caller_unc, "l0": 4, "c0": 4, "verdict": "project-callable",
              "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
              "resolver": "scip", "confidence": "uncertain", "payload": {"chain": []}},
-            {"reference_id": "ref-read", "file": "a/main.py", "language": "python", "kind": "read",
-             "caller": decls[("a/main.py", "cb")], "l0": 6, "c0": 11, "verdict": "project-callable",
+            {"reference_id": ref_read, "file": "a/main.py", "language": "python", "kind": "read",
+             "caller": caller_cb, "l0": 6, "c0": 11, "verdict": "project-callable",
              "target_id": decls[("b/ui.py", "helper")], "symbol": "scip-python python python _ `b.ui`/helper().",
              "resolver": "scip", "confidence": "confirmed", "payload": {"chain": []}},
         ]

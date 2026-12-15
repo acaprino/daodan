@@ -501,7 +501,7 @@ def plan(
         wanted = shlex.quote(f"{posixpath.normpath(posixpath.join('/work', env))}[{','.join(sorted(names))}]")
         mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
         uv_env = "UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 " if manager == "poetry" else ""
-        overrides = f'$([ -s {WITHOUT} ] && printf -- "--overrides %s" {WITHOUT})'
+        overrides = f"$([ -s {WITHOUT} ] && printf '%s ' --overrides {WITHOUT})"
         installs.append(f"{uv_env}uv pip install -q --python {python_bin} -e {wanted} {overrides}"
                         f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                         f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2")

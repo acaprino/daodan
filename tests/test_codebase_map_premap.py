@@ -538,8 +538,7 @@ pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
     backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
-    extras = (f"{setup}\n[options.extras_require]\ngui = PySide6\n"
-              "gui:sys_platform=='linux' = PyQt6\n:python_version<'3.11' = tomli\n")
+    extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
     dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
     _, _, record = build(tmp_path, "python_nested", extra={
         "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": extras, "old/old.py": "Y = 2\n",
@@ -548,6 +547,11 @@ pkg = { git = "https://git.corp.example/pkg.git" }
         "dyn/pyproject.toml": dynamic.format("dyn"), "dyn/setup.cfg": extras,
         "pydyn/pyproject.toml": dynamic.format("pydyn"),
         "pydyn/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'], extras_require={'gui': ['PySide6']})\n",
+        "pysetup/setup.py": (
+            "from setuptools import setup\n"
+            "setup(name='pysetup', extras_require={'gui': ['PySide6'], \"gui:sys_platform=='linux'\": ['PyQt6'],"
+            " \":python_version<'3.11'\": ['tomli']})\n"
+        ),
         "pybare/pyproject.toml": '[project]\nname = "pybare"\n',
         "pybare/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'])\n",
         "filed/pyproject.toml": dynamic.format("filed") + '[tool.setuptools.dynamic]\ndependencies = {file = ["r.txt"]}\n',
@@ -558,7 +562,8 @@ pkg = { git = "https://git.corp.example/pkg.git" }
     runs = {run["root"]: run for run in premap.python_runs(record)}
     assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
     old = "old @ git+https://hg.example.org/old"
-    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6", "PyQt6", "tomli"])
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    assert runs["pysetup"]["wheel_requirements"] == {"pysetup/setup.py": ["PyQt6", "PySide6", "tomli"]}
     # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
     assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
     assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
@@ -566,7 +571,8 @@ pkg = { git = "https://git.corp.example/pkg.git" }
         assert f"{root}/setup.cfg" not in runs[root]["manifests"]
     assert "pybare/setup.py" not in runs["pybare"]["manifests"]
     # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads (markers stripped)
-    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"]) == ({"gui": ["pyqt6", "pyside6"]}, {"dev": ["pytest"]})
+    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"], units["pysetup"]["config"]["extras"]) == (
+        {"gui": ["pyside6"]}, {"dev": ["pytest"]}, {"gui": ["pyqt6", "pyside6"]})
     # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
     assert sorted(gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read") == [
         "bare/setup.cfg", "pybare/setup.py"]
