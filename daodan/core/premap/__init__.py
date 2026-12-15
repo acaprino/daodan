@@ -582,7 +582,7 @@ def _inputs(digest, root, sources, stack=None) -> str:
     if make in sources:
         value.append("make-command-files-v5")
     if npm in sources or renovate in sources:
-        value.append("npm-registry-aliases-v1")
+        value.append("npm-registry-aliases-v2")
     if npm in sources:
         value.append("npm-command-files-v2")
         value.append("npm-manager-gaps-v1")

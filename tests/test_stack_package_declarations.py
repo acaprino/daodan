@@ -203,6 +203,34 @@ def test_alias_groups_and_distinct_import_names_survive_the_merge(real_stack, tm
     assert all(len(p["sources"]) == 2 and not p.get("conflicts") for p in facts["packages"])
 
 
+@pytest.mark.parametrize("manager,catalog", [("pnpm", "pnpm-workspace.yaml"), ("yarn", ".yarnrc.yml")])
+def test_catalog_alias_keeps_the_request_and_the_member_that_runs_the_cli(real_stack, tmp_path, manager, catalog):
+    from daodan.core.entry_points import react_router
+    from daodan.core.snapshot_store import open_snapshot
+
+    member = "web/package.json"
+    manifest = snapshot_of(tmp_path, {member: '{"devDependencies":{"cli":"catalog:"}}'})
+    stack_recognition.ensure(manifest)
+    report = {"repositories": {"local": {"packageFiles": {"npm": [
+        {"packageFile": catalog, "deps": [{"depName": "cli", "currentValue": "^7",
+            "currentRawValue": "npm:@react-router/dev@^7", "depType": f"{manager}.catalog.default"}]},
+        {"packageFile": member, "deps": [{"depName": "cli", "currentValue": "catalog:"}]},
+    ]}}}}
+
+    def replay(commands):
+        return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""} for _ in commands]
+
+    facts = premap.write(manifest, (premap.npm_lock, premap.stack_packages, premap.renovate), runner=replay)
+    [request] = facts["packages"]
+    assert (request["name"], request["package_name"], request["version"]) == ("cli", "@react-router/dev", "^7")
+    assert request["declared_in"] == catalog and request["used_in"] == [member + "#L1"]
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        context.stated = facts
+        [command] = react_router.commands(context)
+    assert (command["cwd"], command["argv"][-3]) == ("web", "react-router")
+
+
 def test_an_unconditional_reader_can_confirm_only_the_matching_variant():
     site = {"ecosystem": "pypi", "name": "Demo_Lib", "version": "==2", "declared_in": "pyproject.toml#L3"}
     rows = premap.join([

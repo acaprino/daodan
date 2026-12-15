@@ -166,6 +166,8 @@ def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:
         return None
     ecosystem = stack_analyser.ECOSYSTEMS[kind]
     fields = {key: item[key] for key in (*TEXT_FIELDS, "inherited") if item.get(key)}
+    if ecosystem == "npm" and fields.get("version", "").startswith("catalog:"):
+        fields.pop("version")  # The catalog states the request. This is only a reference to it.
     if ecosystem == "npm" and "alias" in fields:
         # Manifest readers join on the local import name. Keep the requested registry identity separately.
         if not fields.get("version"):
@@ -417,7 +419,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v3"]
+                 stack_analyser.SHA256, "verified-inputs-v4"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.

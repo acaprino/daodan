@@ -133,7 +133,7 @@ def locked(packages, path, *, public_only=False):
     return declaration
 
 
-def _read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], gaps: list[dict]) -> None:
+def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], gaps: list[dict]) -> None:
     """Only requests missing from the stack scan need npm's parser, once for the whole inventory."""
     from daodan.core import stack_analyser, stack_recognition
     from daodan.core.container import Gap
@@ -214,7 +214,7 @@ def run(context):
         if declaration:
             declarations.append({"root": root, **declaration})
     if pending:
-        _read_aliases(pending, signs, gaps)
+        read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations)) if items},
             "gaps": gaps}
 

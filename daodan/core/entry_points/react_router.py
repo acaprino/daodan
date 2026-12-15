@@ -47,12 +47,13 @@ def seconds(folders: int) -> int:
 
 def _declared(record: dict) -> dict[str, set[str]]:
     """Use the same npm identities for command selection and library-only gaps."""
+    from daodan.core import service_registry
+
     declared = {}
-    for package in record.get("packages", ()):
-        file = (package.get("declared_in") or "").partition("#")[0]
-        if package["ecosystem"] != "npm" or posixpath.basename(file) != "package.json":
+    for eco, local, file, _, package in service_registry.package_declarations(record.get("packages")):
+        if eco != "npm" or not file or posixpath.basename(file) != "package.json":
             continue
-        name = package.get("package_name") or package["name"]
+        name = package.get("package_name") or local
         if name in CLI and package.get("group") not in (None, "dependencies", "devDependencies"):
             continue
         declared.setdefault(file, set()).add(name)
