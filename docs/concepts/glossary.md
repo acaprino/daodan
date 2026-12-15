@@ -199,7 +199,7 @@ a stale one is derived again. See [Freshness and reuse](data-model.md#freshness-
 
 **Gap.** A record of what Daodan could not do or establish, with its cause and, where there is one, a remedy. Whatever
 is skipped, blocked or unresolved becomes a gap instead of being dropped; the envelope and the `.daodan` file carry
-gaps. A hole is the narrower record of step 6. See [Gaps](gaps.md); every identifier is in
+gaps. A hole is the narrower record of step 5. See [Gaps](gaps.md); every identifier is in
 [Gap kinds](../reference/gap-kinds.md).
 
 **Gated query.** A query that answers only while the snapshot matches the source, and otherwise answers

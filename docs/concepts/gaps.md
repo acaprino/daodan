@@ -153,7 +153,7 @@ last four are the runtime coverage (`RUNTIME_GAPS`).
 
 ## Gap and hole
 
-A hole is the narrower record of step 6. It is one reference of the code, a call or a read, that the index of a
+A hole is the narrower record of step 5. It is one reference of the code, a call or a read, that the index of a
 call-resolution engine does not answer. Holes are rows of the `holes` table of `engine-edges.sqlite`, each with its
 file, position, `class` and `reason`. The classes are listed in `code_graph.HOLES`, such as `no-occurrence`,
 `computed-callee` or `dynamic-import`; an engine's adapter may name its own cause for a position it does not answer.

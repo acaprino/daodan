@@ -32,7 +32,7 @@ try {
   const onContent = () => page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');  // the focus is on the content itself
   // The steps of the analysis: the path (Repository, then the steps of the plan), the step on the screen, its title, its foot, and what
   // opens in place.
-  const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
+  const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
   const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, at ? `${at}. ${name}` : name]));
   const failing = id => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause: 'memoria', remedy: undefined } : one)) });
   const path = main.getByRole('list', { name: 'Percorso di analisi', exact: true });
@@ -104,11 +104,11 @@ try {
     assert.ok(await forward('Verifica accesso').isDisabled());
     await footBar.getByText('Scrivi l’URL della repository.', { exact: true }).waitFor();
     assert.deepEqual(await footAt(), place);
-    await serve({ run: { pass: { state: 'running' }, plan } });  // the steps are the plan's: done, up to date, under way, to do
+    await serve({ run: { pass: { state: 'running' }, plan } });  // the steps are the plan's: done, under way, to do
     await stageSays('Chiamate', 'in corso');
-    await stageSays('Punti di ingresso', 'non eseguito');  // up to date: Sigrid's skipped
-    await line('Analisi in corso').filter({ hasText: '56%' }).waitFor();  // five of nine
-    assert.equal(await line('Analisi in corso').getByText('56%', { exact: true }).getAttribute('aria-hidden'), 'true');  // the row is announced: not at every percent
+    await stageSays('Punti di ingresso', 'da fare');  // pending: Sigrid's upcoming
+    await line('Analisi in corso').filter({ hasText: '44%' }).waitFor();  // four of nine
+    assert.equal(await line('Analisi in corso').getByText('44%', { exact: true }).getAttribute('aria-hidden'), 'true');  // the row is announced: not at every percent
     await page.getByRole('progressbar', { name: 'Passi completati della pipeline' }).waitFor();
     await serve({ run: { pass: { state: 'failed' }, plan: failing('link_calls') } });
     await stageSays('Chiamate', 'non riuscito');
@@ -358,14 +358,14 @@ try {
     const treeSearch = search('Cerca una dipendenza');
     // The foot goes on and back, and Enter on the step goes on: it has the focus as the step opens.
     await forward('Continua').click();
-    await panel('Punti di ingresso').waitFor();
-    await onTitle('Punti di ingresso');
+    await panel('Chiamate').waitFor();
+    await onTitle('Chiamate');
     await back.click();
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
     await page.keyboard.press('Enter');
-    await panel('Punti di ingresso').waitFor();
-    await onTitle('Punti di ingresso');
+    await panel('Chiamate').waitFor();
+    await onTitle('Chiamate');
     await stage('Moduli').press('Enter');
     await panel('Moduli').waitFor();
     await onTitle('Moduli');

@@ -120,7 +120,7 @@ no call site
    Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
    (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration
-   is seeded with the static page routes of Step 5. What a press ran is kept in `observed-controls.json`
+   is seeded with the static page routes of Step 6. What a press ran is kept in `observed-controls.json`
    ([Explore programmatically first](../../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)).
 
 **Lifetime of passive results.** `observed_entries.expire_passive` removes the

@@ -103,7 +103,7 @@ Every entry point has one of ten kinds. The list is closed and is data, `entry_k
 
 Entry points come from three places:
 
-- **The tools of step 5.** A framework's own tool or the scanner Noir reports routes and handlers, a manifest of
+- **The tools of step 6.** A framework's own tool or the scanner Noir reports routes and handlers, a manifest of
   the project declares commands and processes it starts (reader `manifesto`), and the binder ties each row to a
   function. See [06 · Entry points](../architecture/steps/06-find-entry-points.md).
 - **Readers of the syntax tree** (`daodan/core/entries.py`). Each reader knows one way an entry is written: a markup

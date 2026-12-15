@@ -333,7 +333,8 @@ are still unresolved. Each language's SCIP indexer, built on the compiler's own 
   `externals` (symbols of packages outside the project) and holes. A hole is a call site no analyzer resolved, with
   its class.
 - **On failure:** a failed stage leaves the other languages as they are. An out-of-memory stops the heavier stages
-  still to run and keeps the lighter ones already done.
+  still to run and keeps the lighter ones already done. When the step itself fails, step 6 (`find_entry_points`) still
+  runs if selected, then the run stops.
 
 Step 4 may already have the full dependency graph for a workspace. Step 5 still asks the build tools to
 prepare the selected target. The index can identify a package behind a call even if the build selected it
@@ -341,11 +342,11 @@ indirectly. The edge store keeps the reference. The pre-map retains the original
 
 | Substep | Where | What it does |
 |---|---|---|
-| **6.1 · Order the stages** | Host | Checks that step 2 read the files, skips the analyzers whose results are fresh, and orders the rest lightest first. |
-| **6.2 · Prepare the environments** | Container | Restores the packages and compiler inputs of each language (for Python, a wheel-only virtual environment built by `python_prep.py`; for TypeScript, the lockfile and the `@types` packages; or the build tool's restore). |
-| **6.3 · Run the indexers** | Container | Runs each SCIP indexer, or the stylesheet graph, under memory guards. |
-| **6.4 · Follow each call** | Host and container | Follows every step 2 call site to a project function, an external symbol, a project value or a dead end, which is a hole with its class (`call-result`, `element`, `super-call`, `computed-callee`, …). Type checkers, in the container, give the cause of unbound calls. |
-| **6.5 · Check coverage and save** | Host | Checks per language that sites = answered + holes (a violation fails the stage) and writes `engine-edges.sqlite` and `engine-report.json`. |
+| **5.1 · Order the stages** | Host | Checks that step 2 read the files, skips the analyzers whose results are fresh, and orders the rest lightest first. |
+| **5.2 · Prepare the environments** | Container | Restores the packages and compiler inputs of each language (for Python, a wheel-only virtual environment built by `python_prep.py`; for TypeScript, the lockfile and the `@types` packages; or the build tool's restore). |
+| **5.3 · Run the indexers** | Container | Runs each SCIP indexer, or the stylesheet graph, under memory guards. |
+| **5.4 · Follow each call** | Host and container | Follows every step 2 call site to a project function, an external symbol, a project value or a dead end, which is a hole with its class (`call-result`, `element`, `super-call`, `computed-callee`, …). Type checkers, in the container, give the cause of unbound calls. |
+| **5.5 · Check coverage and save** | Host | Checks per language that sites = answered + holes (a violation fails the stage) and writes `engine-edges.sqlite` and `engine-report.json`. |
 
 In `shop/`:
 - `scip-python` resolves `session.add` and `session.commit` in `create_order` to the external `sqlalchemy` and links
@@ -366,15 +367,15 @@ each entry to a function of the snapshot
 - **Code:** `FindEntryPoints` (`entry_points.ensure`, then `entry_points.bound`; `daodan/core/entry_points/`,
   `binder.py`).
 - **Output:** `entry-points.json` (`framework_entries`, `noir_entries`, the `bound` links to functions, `gaps`).
-- **On failure:** records the cause and goes on; step 5 does not need routes.
+- **On failure:** records the cause and goes on; the steps after it go on without routes.
 
 | Substep | Where | What it does |
 |---|---|---|
-| **5.1 · Check freshness and route** | Host | Skips the step when its record is fresh; otherwise keeps the framework sources the router selects. Noir always runs. |
-| **5.2 · Scan backend routes** | Container | Runs OWASP Noir, a scanner that reads routes from backend source without running it, for `noir_entries`. |
-| **5.3 · Ask the framework tools** | Container | Runs each detected framework's own tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) for `framework_entries`. |
-| **5.4 · Bind routes to functions** | Host | Once the snapshot is read, binds each route to its step 2 function (by module export, or by handler name and `file:line`) and writes `entry-points.json`. |
-| **5.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
+| **6.1 · Check freshness and route** | Host | Skips the step when its record is fresh; otherwise keeps the framework sources the router selects. Noir always runs. |
+| **6.2 · Scan backend routes** | Container | Runs OWASP Noir, a scanner that reads routes from backend source without running it, for `noir_entries`. |
+| **6.3 · Ask the framework tools** | Container | Runs each detected framework's own tool (Next.js, React Router, Nuxt, SvelteKit, Angular, Astro) for `framework_entries`. |
+| **6.4 · Bind routes to functions** | Host | Once the snapshot is read, binds each route to its step 2 function (by module export, or by handler name and `file:line`) and writes `entry-points.json`. |
+| **6.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
 - `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.

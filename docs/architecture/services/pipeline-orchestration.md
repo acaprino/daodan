@@ -66,7 +66,7 @@ the code meets it.
    name is `egress.project_of(manifest)`; a store that cannot be read skips the egress scope and the first step says
    why.
 2. Builds the `Context`: the journal's `Bus`, the listeners, and the container runner `_runner(manifest)` for steps 4
-   and 5. The runner asks `container.find_engine` once per analysis; when there is none, every model source gets the
+   and 6. The runner asks `container.find_engine` once per analysis; when there is none, every model source gets the
    same `container.Gap`.
 3. For each step of the chosen slice, asks `_fresh(step, context)`. Only `RecognizeStack`, `FindModules` and
    `FindEntryPoints` define `fresh`; a record that cannot be read (`OSError`, `ValueError`, `KeyError`) is not fresh.
@@ -76,10 +76,11 @@ the code meets it.
    re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
    `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
 
-Assembly has one independent successor. When it fails, `_run_steps` runs the selected dependency check
-once and preserves the assembly failure. Cancellation skips that finalization.
+`link_calls` and `assemble_graph` each have one independent successor: when `link_calls` fails, `_run_steps` runs a
+selected `find_entry_points` once before stopping or re-raising; when `assemble_graph` fails, `_run_steps` runs a
+selected `check_dependencies` once and preserves the assembly failure. Cancellation skips both finalizations.
 
-Snapshot writes, refreshes and `mcp_service` pass `discovery_only=True`. This selects steps 3, 4 and 6 and 9.
+Snapshot writes, refreshes and `mcp_service` pass `discovery_only=True`. This selects steps 3, 4, 6 and 9.
 The detached pass (`resolve_edges --pass`) runs every step. Both finish with the same
 [dependency check](../steps/09-check-dependencies.md), even after a module cache hit.
 `engine_pass.pass_state` reads `pipeline_complete` so a pass that reached the end is not started again, and
@@ -99,7 +100,7 @@ analyzed, and before a new pass starts.
 | Step | Caller | Catalog | Key of a source |
 |---|---|---|---|
 | 4 | `premap._chosen` | [`daodan/data/build-tools.json`](../../../daodan/data/build-tools.json) (`premap.BUILD_TOOLS`): registry id of a build tool to the names of the sources it gates | `source.NAME` |
-| 5 | `entry_points._chosen` | `registry_build.READERS`: registry id of a framework to the module of its reader | the source's module path under `daodan/core/` |
+| 6 | `entry_points._chosen` | `registry_build.READERS`: registry id of a framework to the module of its reader | the source's module path under `daodan/core/` |
 
 `READERS` also names three stylesheet readers under `indexers/`; they are not step 6 sources, so they gate nothing
 there. `Router` is the plain keyed registry; `link_strategies.LinkRouter` uses it for the boundary link strategies.

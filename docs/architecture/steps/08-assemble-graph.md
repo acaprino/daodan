@@ -139,7 +139,7 @@ read.
 - The App, the MCP server (`codebase_map_*` tools, the resource `daodan://project/live`) and the review
   ([Review](../services/review.md)) read the graph through those services.
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
-  [06 · `find_entry_points`](06-find-entry-points.md), [05 · `link_calls`](05-link-calls.md),
+  [05 · `link_calls`](05-link-calls.md), [06 · `find_entry_points`](06-find-entry-points.md),
   [07 · `run_and_observe`](07-run-and-observe.md).
 
 ---

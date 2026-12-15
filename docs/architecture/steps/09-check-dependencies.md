@@ -19,7 +19,7 @@ rebuilding a graph or depending on HTTP routes.
 | Inputs | The snapshot, step 4's pre-map and module technologies, current distributions and external package references from step 5 and the local catalog |
 | Outputs | `security.json` beside the manifest and a summary on the step's journal event |
 | Full run | After step 8, including when step 7 was skipped or failed and the graph is static |
-| Discovery only | After steps 3–5. A subsequent full pass replaces the report using the evidence then available. |
+| Discovery only | After steps 3, 4 and 6. A subsequent full pass replaces the report using the evidence then available. |
 | Explicit range | `start` and `stop` bound the selected steps. `start="check_dependencies"` runs only this check. |
 | Freshness | Each selected check reads the current catalog even if the build model came from the cache |
 | Failure | The security outcome is independent of graph completeness. An unexpected check failure leaves the graph usable. |

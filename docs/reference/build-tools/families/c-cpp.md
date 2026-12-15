@@ -222,7 +222,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 - [`daodan/core/preparation/libraries.py`](../../../../daodan/core/preparation/libraries.py): the system-library
   table and its install lines.
 - [`daodan/core/indexers/clang.py`](../../../../daodan/core/indexers/clang.py),
-  [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 6.
+  [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 5.
 - [`daodan/core/dynamic/clang.py`](../../../../daodan/core/dynamic/clang.py),
   [`callgrind.py`](../../../../daodan/core/dynamic/callgrind.py),
   [`callgrind_sites.py`](../../../../daodan/core/dynamic/callgrind_sites.py): the observer of step 7.

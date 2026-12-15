@@ -80,7 +80,7 @@ runs with Daodan's unprivileged flags.
   facet.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["daodan-dockerfile"]`,
   `DOCKERFILE`.
-- [`daodan/core/docker_build.py`](../../../daodan/core/docker_build.py): the stage replay of step 6.
+- [`daodan/core/docker_build.py`](../../../daodan/core/docker_build.py): the stage replay of step 5.
 - [`daodan/core/container.py`](../../../daodan/core/container.py): `build_image`, `BUILDKIT_IMAGE`,
   `BUILDKIT_FLAGS`, `BUILDKIT_ARGS`, `remove_image`.
 - [`daodan/core/dynamic/runner.py`](../../../daodan/core/dynamic/runner.py) (`_build_images`, `image_service`,

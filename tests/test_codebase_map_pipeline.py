@@ -294,7 +294,7 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
 
 def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_path):
     """The choice changes at any time: a first analysis with nothing chosen skips the dynamic step with its cause; a
-    second on the same snapshot with `preselected` reuses the fresh static steps 3–5 (`step.skipped`) and the
+    second on the same snapshot with `preselected` reuses the fresh static steps 3, 4 and 6 (`step.skipped`) and the
     dynamic step runs, told what to run."""
     from daodan.core import dynamic
     project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"

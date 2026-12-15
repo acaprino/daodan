@@ -222,17 +222,17 @@ their identifiers, are in [Gap kinds](gap-kinds.md). The limits below have no ot
   stylesheet graph reads its styles and class names.
 - **No observer.** Vue and Svelte are resolved by `scip-typescript` and no observer lists them: the plan declares
   `no-observer`.
-- **Markup in step 6.** The stylesheet graph reads `.html`, `.htm` and `.ejs`. The other template suffixes and
+- **Markup in step 5.** The stylesheet graph reads `.html`, `.htm` and `.ejs`. The other template suffixes and
   `.xhtml` are listed as missing with the reason `no reader` (`UNREAD` in `indexers/css.py`).
 - **Go imports in step 2.** The Go reader does not read `go.mod`, so it records imports as not internal and step 2
-  resolves no cross-file import edge for Go; `scip-go` resolves them in step 6.
+  resolves no cross-file import edge for Go; `scip-go` resolves them in step 5.
 - **C and C++ headers.** `rules/header.py` reads a bounded prefix of a `.h` file: a header whose first C++
   declaration lies beyond it is read as C. Without the include context of a file, the C and C++ reader
   (`cfamily.py`) takes an upper-case word where an annotation stands for a macro, which is wrong for a type named so.
 - **C and C++ builds.** An MSBuild build gives no compilation database: its units have no index.
 - **TypeScript declaration files.** Where an `include` matches both `x.ts` (or `x.tsx`) and `x.d.ts`, TypeScript
   keeps the first; the `.d.ts` has no document and says why.
-- **Python 3.14 syntax in step 6.** The parser of `scip-python` `0.6.8` gives no occurrence to the types after the
+- **Python 3.14 syntax in step 5.** The parser of `scip-python` `0.6.8` gives no occurrence to the types after the
   first of an `except A, B:` without parentheses; the site carries that reason.
 - **Java and Kotlin below 17.** The compiler plugin of scip-java runs on javac 17 or newer (`OLDEST_JDK` in
   `indexers/java.py`).

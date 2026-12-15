@@ -74,7 +74,7 @@ uv venv <shared cache>/python/<digest> --python <stated version>
 - [`daodan/core/preparation/python.py`](../../../daodan/core/preparation/python.py): `UV_NEED`, `RESTORES["uv"]`.
 - [`daodan/core/preparation/base.py`](../../../daodan/core/preparation/base.py): `UV`, `UNPACK_UV`, `WITHOUT`.
 - [`daodan/core/indexers/python_prep.py`](../../../daodan/core/indexers/python_prep.py): the export and the
-  wheel-only environment of step 6.
+  wheel-only environment of step 5.
 - [`daodan/core/dynamic/python.py`](../../../daodan/core/dynamic/python.py): `_installs`, the interpreter request.
 - [`daodan/core/engine_tools.py`](../../../daodan/core/engine_tools.py) and
   [`daodan/core/languages/python_newer.py`](../../../daodan/core/languages/python_newer.py): the host's uv.

@@ -279,15 +279,15 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
 
 Without a container no model command falls back to the host. `premap.json` holds build facts only: routes, pages and
-UI events belong to Step 5.
+UI events belong to Step 6.
 
 ## Handoffs
 
 - [09 · `check_dependencies`](09-check-dependencies.md) reads the recorded versions, including npm locks,
   installed packages and registry tag observations. Kiri also performs a narrower [pre-installation check](../services/security.md#before-an-npm-restore).
+- [05 · `link_calls`](05-link-calls.md) reads the build units, the toolchains and the Dockerfile stages.
 - [06 · `find_entry_points`](06-find-entry-points.md) reads `premap.json` for toolchains, declared `packages` and the
   restores a source refused (`preparation.refusals`).
-- [05 · `link_calls`](05-link-calls.md) reads the build units, the toolchains and the Dockerfile stages.
 - [07 · `run_and_observe`](07-run-and-observe.md) reads `tests`, `starts`, `builds`, `targets`, `services` and
   `ci_steps`, `technologies.json` and `ui.json`.
 - [08 · `assemble_graph`](08-assemble-graph.md) completes `modules.json` with the `imports` and `calls` edges
