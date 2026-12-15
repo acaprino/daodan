@@ -78,6 +78,19 @@ PIP_FILES = (
 )
 
 
+# Poetry installs no Python: on a project that admits none of the installed ones it stops and names `env use`
+# (measured on Gaphor, `>=3.13,<3.16` on the image's 3.12: `benchmarks/gui-python/README.md`). Where uv finds none for
+# the folder's request (`uv python find`: a version file, else `requires-python`, as `uv sync` reads them), uv
+# downloads one as it does for pip's environment above (`uv venv`, the command of uv 0.11 that follows the project's
+# request when it downloads; `uv python install` without a version installs the latest), and Poetry is given it.
+# shortcut: `tool.poetry.dependencies.python` alone is no request uv reads, so such a project keeps Poetry's stop;
+# upgrade when a case has it.
+POETRY_PYTHON = (
+    '{ uv python find > /dev/null 2>&1 || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)"'
+    ' && poetry env use "$(uv python find)"; }; '
+)
+
+
 def _pip_restore(venv: str) -> str:
     return (
         f'{PIP_FILES}; {venv} "{VENVS}/$f"'
@@ -109,6 +122,7 @@ RESTORES = {
         "error": "poetry.lock|Error|error",
         "hosts": (),
         "line": "poetry install --no-root --no-interaction",
+        "project_line": POETRY_PYTHON + "poetry install --no-root --no-interaction; }",
     },
     "pip": {
         "marks": PYTHON,

@@ -1462,6 +1462,10 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     with mock.patch.object(preparation, "LOG", custom_log):
         own = runner.restored(tmp_path, planned)
         assert custom_log in preparation.restore("uv", ["svc"])
+        # a start's Poetry restore is given the project's Python where no installed one is it; the tests' is as it was
+        given = 'uv python find > /dev/null 2>&1 || { UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && poetry env use'
+        assert given in preparation.restore("poetry", ["svc"], project_python=True)
+        assert "uv python" not in preparation.restore("poetry", ["svc"])
         assert custom_log in preparation.rebuild("pnpm", ["web"])
         assert custom_log in base.guarded("make", ".", "make")
     prepare, execute = runner.build_scripts(planned, [], own)
