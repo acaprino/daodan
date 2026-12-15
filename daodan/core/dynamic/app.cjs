@@ -68,10 +68,19 @@ function askReader(args, limit, reader = WINDOW_READERS.atspi) {
 }
 
 // What the app's windows show. Tk is asked first: it says at once whether a Tk application is on the display, while
-// the bus is waited for (`limit`) before it is known to hold no tree.
+// the bus is waited for (`limit`) before it is known to hold no tree. Tk's reading is the window's where it has
+// controls; one with none (a Qt app that keeps a hidden Tk root) is kept only if the bus has none either. Why Tk's
+// reader gave no reading goes with the bus's (`tk_failed`).
+// shortcut: one reader per start, so a start with Tk controls and Qt or GTK ones gets Tk's alone; read both when a
+// case has them.
 async function readWindow(limit, ask = askReader) {
   const tk = await ask(['read'], WINDOW_READ, WINDOW_READERS.tk);
-  return tk.apps > 0 && Array.isArray(tk.controls) ? tk : ask([String(limit)], limit, WINDOW_READERS.atspi);
+  const answered = tk.apps > 0 && Array.isArray(tk.controls);
+  if (answered && tk.controls.length) return tk;
+  const bus = await ask([String(limit)], limit, WINDOW_READERS.atspi);
+  const has = Array.isArray(bus.controls);
+  if (answered && !(has && bus.controls.length)) return tk;
+  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 400) } : bus;
 }
 
 // Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the

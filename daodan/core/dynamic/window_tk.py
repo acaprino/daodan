@@ -8,7 +8,8 @@ has a command of its own to ask an application from outside: `send`, «This comm
 executed in the application named by app» (https://www.tcl-lang.org/man/tcl8.6/TkCmd/send.htm), and `winfo interps`
 names the applications of a display. This asks through them, with the system interpreter's `tkinter` (`python3-tk`),
 as `window_probe.py` and `window_reader.py` are run: no code enters the app, and every question is a Tk command of
-its manual. Measured between the system's Tk 8.6 and the Tk 9.0 of a downloaded interpreter. The display is this
+its manual. The reader's Tk (the system's 8.6) and the app's (the one of the project's interpreter) need not be the
+same: the Tk cases of `benchmarks/gui-python` are read across the two. The display is this
 start's alone and `xvfb-run` gives it an xauth cookie, which `send` asks of a display («unless they use some other
 form of authorization such as that provide by xauth», the same page). Evaluated and not used: a driver inside the
 app's process (it enters the project's interpreter and must run on the loop's thread), `xdotool` and PyAutoGUI
@@ -29,21 +30,30 @@ A control is one of three things Tk itself says:
   window system» (TkCmd/event.htm). A bound widget with no text has no name to be told by and is not a control.
 
 Only a widget the window shows is a control (`winfo viewable`); a menu is none until posted, and its entries are
-read all the same. The roles are libatspi's names for the same controls, so the driver presses the same ones
-(`WINDOW_ROLES`, `app.cjs`).
+read all the same. One Tk says is disabled is none (`-state` of a widget or an entry, `instate disabled` of a ttk
+widget): «This command is ignored if the button's state is disabled» (TkCmd/button.htm). The roles are libatspi's
+names for the same controls, so the driver presses the same ones (`WINDOW_ROLES`, `app.cjs`).
 
 `read` prints the object `window_reader.py` prints, with `by: "tk"`: `apps` (the Tk applications on the display),
 `nodes` (the widgets read), `cut`, `roles` (how many of each Tk class) and `controls`, each with its `role`, `name`,
 `actions` and `path` (the application, the widget's path name and, for a menu's entry, its index). No Tk application
 is `apps` 0. `press` presses one control of that reading, given back as JSON (`path`, `role`, `name`), if it is still
-there with that role and name (`not_found_again` otherwise). The press is sent `-async` («the send command will
-complete immediately without waiting for cmd to complete») and as a script for the app's own loop (`after 0`), so
-the handler never runs inside the `send`: one that opens a modal dialog there returns only when it closes, and on
-Tk 8.6 the application then stopped answering the next questions (measured). It prints `{"pressed": true,
-"action"}` once the press is sent; the driver waits for what it runs (`WINDOW_LIMITS.settle`, `app.cjs`).
+there with that role and name (`not_found_again` otherwise) and no other window holds the application's grab
+(`grab current`: a modal dialog or a posted menu takes the pointer's events of the other windows, so a click there
+would be dropped by Tk and an `invoke` would run what a person cannot reach; `grabbed by` the window that holds it).
+The press is sent `-async` («the send command will complete immediately without waiting for cmd to complete») and as
+a script for the app's own loop (`after 0`), so the handler never runs inside the `send`: one that opens a modal
+dialog there returns only when it closes. Two questions follow it: the first carries the press to the app, the
+second is answered when the app's loop is free again, that is when the handler returned or waits in a loop of its
+own (a modal dialog). It prints `{"pressed": true, "action"}` then; a handler longer than the driver's limit for a
+press is a failed press. The Tk script of `test_python_gui_from_import_to_selected_command_and_visible_window`
+(Modal) proves each of these on a real Tk.
 
 It starts no workers and keeps one widget at a time beside the rows it prints, at most `NODES` of them and `CONTROLS`
-controls, so it takes no shape of the container; killed for memory, the driver has no reading and says so.
+controls, so it takes no shape of the container. Killed for memory, or with no answer for any other cause, the
+driver asks the accessibility bus and keeps why Tk's reader gave nothing (`tk_failed`), which the gap of the window
+says. It names no dependency of the project (Tk classes and texts only): nothing enters the inventory of step 9, and
+`python3-tk` is a package of Daodan's own tools in the container, as `python3-gi` is.
 """
 from __future__ import annotations
 
@@ -124,7 +134,7 @@ def seen(asker: Asker, app: str, widget: str) -> tuple[str, bool, list[dict[str,
         controls = []
         for index in range(last + 1):
             role = ENTRIES.get(str(asker.ask(app, widget, "type", index)))
-            if role:
+            if role and str(asker.ask(app, widget, "entrycget", index, "-state")) != "disabled":
                 name = str(asker.ask(app, widget, "entrycget", index, "-label"))[:LETTERS]
                 controls.append({"role": role, "name": name, "actions": ["invoke"], "path": [app, widget, index]})
         return cls, True, controls
@@ -135,7 +145,11 @@ def seen(asker: Asker, app: str, widget: str) -> tuple[str, bool, list[dict[str,
     except asker.error:  # a class with no text
         name = ""
     if cls in INVOKED:
-        return cls, True, [{"role": INVOKED[cls], "name": name, "actions": ["invoke"], "path": [app, widget]}]
+        # a ttk widget keeps its states apart from its options (`instate`, ttk_widget.htm)
+        off = (str(asker.ask(app, widget, "instate", "disabled")) == "1" if cls.startswith("T") else
+               str(asker.ask(app, widget, "cget", "-state")) == "disabled")
+        return cls, True, [] if off else [
+            {"role": INVOKED[cls], "name": name, "actions": ["invoke"], "path": [app, widget]}]
     if name and POINTER & set(asker.words(asker.ask(app, "bind", widget))):
         return cls, True, [{"role": BOUND, "name": name, "actions": ["click"], "path": [app, widget]}]
     return cls, True, []
@@ -182,6 +196,9 @@ def press(asker: Asker, control: dict[str, Any]) -> dict[str, Any]:
         found = next((one for one in seen(asker, app, widget)[2] if one["path"] == path), None)
         if found is None or (found["role"], found["name"]) != (control["role"], control["name"]):
             return {"pressed": False, "reason": "not_found_again"}
+        grab = str(asker.ask(app, "grab", "current", widget))
+        if grab and widget != grab and not widget.startswith(grab.rstrip(".") + "."):
+            return {"pressed": False, "reason": f"grabbed by {grab}"[:LETTERS]}
         action = found["actions"][0]
         if action == "invoke":
             asker.tell(app, widget, "invoke", *path[2:])
@@ -191,8 +208,9 @@ def press(asker: Asker, control: dict[str, Any]) -> dict[str, Any]:
     except asker.error as error:
         return {"pressed": False, "reason": str(error)[:LETTERS]}
     try:
-        # A question after it carries the press to the app: an asynchronous send alone stayed in this process's
-        # buffer when it ended (measured).
+        # The first question carries the press to the app (an asynchronous send alone stays in this process's
+        # buffer when it ends); the second is answered once the app's loop is free of what the press ran.
+        asker.ask(app, "winfo", "exists", ".")
         asker.ask(app, "winfo", "exists", ".")
     except asker.error:
         pass  # the press ended the application: it was pressed all the same

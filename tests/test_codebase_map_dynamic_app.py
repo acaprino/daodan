@@ -1151,6 +1151,8 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
          "no Tk application answered for it and its toolkit put no element of it"),
         ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+        ({"apps": 0, "nodes": 0, "controls": [], "tk_failed": "Killed"}, {"read": 0, "controls": 0},
+         "the Tk reader gave no reading (Killed) and its toolkit put no element of it"),
         ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
         ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
     ]:
@@ -1364,7 +1366,7 @@ class TkApp:
     error = KeyError  # an unknown widget or option, as `TclError`
 
     def __init__(self, widgets: dict):
-        self.widgets, self.told = widgets, []
+        self.widgets, self.told, self.grab = widgets, [], ""
 
     def apps(self):
         return ["shop"]
@@ -1383,12 +1385,18 @@ class TkApp:
                     "viewable": lambda w: w.get("viewable", "1")}[words[1]](self.widgets[words[2]])
         if words[0] == "bind":
             return self.widgets[words[1]].get("bind", ())
+        if words[0] == "grab":
+            return self.grab
         widget, command, *rest = words
         one = self.widgets[widget]
         if command == "cget":
-            return one[rest[0]]
+            return one.get(rest[0], "normal") if rest[0] == "-state" else one[rest[0]]
+        if command == "instate":
+            return "1" if one.get("state") == rest[0] else "0"
         if command == "index":
             return one.get("end", len(one["entries"]) - 1)
+        if command == "entrycget" and rest[1] == "-state":
+            return (*one["entries"][rest[0]], "normal")[2]
         return one["entries"][rest[0]][0 if command == "type" else 1]
 
 
@@ -1399,32 +1407,53 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
     import jsonschema
     from daodan.core.dynamic import window_tk
     shop = TkApp({
-        ".": {"class": "Tk", "children": (".save", ".hidden", ".label", ".plain", ".icon", ".menu", ".#menu", ".empty")},
+        ".": {"class": "Tk", "children": (".save", ".hidden", ".label", ".plain", ".icon", ".menu", ".#menu", ".empty",
+                                          ".off", ".toff", ".go", ".pick")},
         ".save": {"class": "TButton", "-text": "Save"},
         ".hidden": {"class": "Button", "-text": "Hidden", "viewable": "0"},
+        ".off": {"class": "Button", "-text": "Off", "-state": "disabled"},  # Tk ignores the invoke of a disabled one
+        ".toff": {"class": "TCheckbutton", "-text": "TOff", "state": "disabled"},
+        ".go": {"class": "Button", "-text": "Go"},
+        ".pick": {"class": "Radiobutton", "-text": "Pick"},
         ".label": {"class": "Label", "-text": "Open", "bind": ("<Enter>", "<ButtonRelease-1>")},
         ".plain": {"class": "Label", "-text": "Plain", "bind": ("<Enter>",)},
         ".icon": {"class": "Canvas", "bind": ("<Button-1>",)},  # bound and without a text: no name to be told by
-        ".menu": {"class": "Menu", "-type": "normal", "children": (".menu.file",),
-                  "entries": [("tearoff", ""), ("cascade", "File"), ("checkbutton", "Wrap")]},
-        ".menu.file": {"class": "Menu", "-type": "normal", "entries": [("command", "Quit"), ("separator", "")]},
+        # a menu is not viewable until posted: its entries are read all the same
+        ".menu": {"class": "Menu", "-type": "normal", "children": (".menu.file",), "viewable": "0",
+                  "entries": [("tearoff", ""), ("cascade", "File"), ("checkbutton", "Wrap"),
+                              ("command", "Undo", "disabled")]},
+        ".menu.file": {"class": "Menu", "-type": "normal", "viewable": "0",
+                       "entries": [("command", "Quit"), ("separator", ""), ("radiobutton", "Big")]},
         ".#menu": {"class": "Menu", "-type": "menubar", "children": (".#menu.file",), "entries": [("command", "Twice")]},
         ".#menu.file": {"class": "Menu", "-type": "normal", "entries": [("command", "Twice")]},
         ".empty": {"class": "Menu", "-type": "normal", "end": "none", "entries": []},
     })
     reading = window_tk.read(shop)
     assert jsonschema.Draft202012Validator(app.WINDOW_READING).is_valid(reading)
-    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 10, False)  # not `.#menu.file`
-    assert reading["roles"] == {"Button": 1, "Canvas": 1, "Label": 2, "Menu": 4, "TButton": 1, "Tk": 1}
+    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 14, False)  # not `.#menu.file`
+    assert reading["roles"] == {"Button": 3, "Canvas": 1, "Label": 2, "Menu": 4, "Radiobutton": 1, "TButton": 1,
+                                "TCheckbutton": 1, "Tk": 1}
     assert [(one["role"], one["name"], one["actions"], one["path"][1:]) for one in reading["controls"]] == [
         ("push button", "Save", ["invoke"], [".save"]), ("push button", "Open", ["click"], [".label"]),
-        ("check menu item", "Wrap", ["invoke"], [".menu", 2]), ("menu item", "Quit", ["invoke"], [".menu.file", 0])]
-    save, opened, wrap, _quit = reading["controls"]
+        ("check menu item", "Wrap", ["invoke"], [".menu", 2]), ("menu item", "Quit", ["invoke"], [".menu.file", 0]),
+        ("radio menu item", "Big", ["invoke"], [".menu.file", 2]),
+        ("push button", "Go", ["invoke"], [".go"]), ("radio button", "Pick", ["invoke"], [".pick"])]
+    save, opened, wrap, quit_, *_others = reading["controls"]
     assert window_tk.press(shop, save) == {"pressed": True, "action": "invoke"}
     assert window_tk.press(shop, opened) == {"pressed": True, "action": "click"}
     assert window_tk.press(shop, wrap) == {"pressed": True, "action": "invoke"}
-    assert shop.told == [(".save", "invoke"), *[("event", "generate", ".label", event) for event in window_tk.CLICK],
-                         (".menu", "invoke", 2)]
+    # a click as the window system sends it: the pointer enters, the button goes down and comes up
+    click = [("event", "generate", ".label", event) for event in ("<Enter>", "<ButtonPress-1>", "<ButtonRelease-1>")]
+    assert shop.told == [(".save", "invoke"), *click, (".menu", "invoke", 2)]
+    shop.told.clear()
+    # a window that holds the grab (a modal dialog, a posted menu) keeps the press from the others
+    shop.grab = ".menu.file"
+    held = {"pressed": False, "reason": "grabbed by .menu.file"}
+    assert [window_tk.press(shop, one) for one in (save, opened, wrap)] == [held] * 3 and shop.told == []
+    assert window_tk.press(shop, quit_) == {"pressed": True, "action": "invoke"}
+    shop.grab = "."
+    assert window_tk.press(shop, save)["pressed"] is True
+    shop.grab = ""
     shop.told.clear()
     gone = {"pressed": False, "reason": "not_found_again"}
     shop.widgets[".save"]["-text"] = "Saved"  # another control at its place
@@ -1432,6 +1461,10 @@ def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where
     assert [window_tk.press(shop, one) for one in (save, opened, {**wrap, "path": ["other", ".menu", 2]},
                                                    {**wrap, "path": ["shop", ".menu", 1]})] == [gone] * 4
     assert shop.told == []
+    shop.widgets[".go"]["-state"] = "disabled"  # disabled since it was read
+    assert window_tk.press(shop, _others[1]) == gone and shop.told == []
+    monkeypatch.setattr(window_tk, "CONTROLS", 3)
+    assert len(window_tk.read(shop)["controls"]) == 3
     monkeypatch.setattr(window_tk, "NODES", 2)
     cut = window_tk.read(shop)
     assert (cut["nodes"], cut["cut"]) == (2, True)
@@ -1503,19 +1536,22 @@ const ask = async ([, asked], _limit, reader) => {
   if (name === 'Quit') app.ended = { code: 0, signal: null };
   return { pressed: true, action: 'click', path };
 };
-// which reader answers: Tk where a Tk application is on the display, else the bus; the one that read presses
+// which reader answers: Tk where a Tk application shows controls, else the bus; the one that read presses
 const asked = [];
-const answers = tk => async (args, _limit, reader) => { asked.push([reader, args[0]]);
-  return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: [] }; };
+const answers = (tk, bus = []) => async (args, _limit, reader) => { asked.push([reader, args[0]]);
+  return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: bus }; };
+const save = control('push button', 'Save', ['tk', '.save']);
 (async () => {
   const found = await pressWindow(reading, recorder, app, 'Shop', ask);
-  const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [] }));
+  const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [save] }));
+  const bare = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }));
+  const hybrid = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }, [save]));
   const byBus = await readWindow(7, answers({ by: 'tk', apps: 0, nodes: 0, controls: [] }));
   const noTk = await readWindow(7, answers({ failed: 'No module named tkinter' }));
   app.ended = null;
-  await pressWindow({ by: 'tk', controls: [control('push button', 'Save', ['tk', '.save'])] }, recorder, app, 'Shop', ask);
+  await pressWindow({ by: 'tk', controls: [save] }, recorder, app, 'Shop', ask);
   console.log(JSON.stringify({ ...found, readers: [...new Set(readers.slice(0, -1))], last: readers.at(-1),
-    read: [byTk.by, byBus.by, noTk.nodes], asked }));
+    read: [byTk.by, bare.by, hybrid.by, byBus.by, noTk.nodes, noTk.tk_failed], asked }));
 })();
 """
 
@@ -1542,12 +1578,14 @@ def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_t
     assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
     [gap] = found["gaps"]
     assert gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and 'the press of "Quit"' in gap["detail"]
-    # a reading of the bus is pressed through the bus, Tk's through Tk; Tk is asked first and the bus where no Tk
-    # application answers, whether Tk says so or its reader has no tkinter
+    # a reading of the bus is pressed through the bus, Tk's through Tk. Tk is asked first and its reading is the
+    # window's where it has controls; with none (a bare Tk window, a Qt app that keeps a hidden Tk root) the bus is
+    # asked and its controls win; where no Tk application answers the bus's reading stands, with why Tk's reader gave
+    # none where it failed
     assert (found["readers"], found["last"]) == (["window_reader.py"], "window_tk.py")
-    assert found["read"] == ["tk", None, 3]
-    assert found["asked"] == [["window_tk.py", "read"], ["window_tk.py", "read"], ["window_reader.py", "7"],
-                              ["window_tk.py", "read"], ["window_reader.py", "7"]]
+    assert found["read"] == ["tk", "tk", None, None, 3, "No module named tkinter"]
+    tk, bus = ["window_tk.py", "read"], ["window_reader.py", "7"]
+    assert found["asked"] == [tk, tk, bus, tk, bus, tk, bus, tk, bus]
 
 
 RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
@@ -1602,10 +1640,46 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
     assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
 
 
+# A Tk window with each kind of control `window_tk.py` reads (a button, a widget bound to the pointer, a menu's
+# entry), a disabled button, and a button whose handler opens a modal dialog before the last one.
+TK_WINDOW = """import tkinter as tk
+from tkinter import messagebox
+root = tk.Tk()
+root.title('Daodan Tk test')
+
+
+def note():
+    return 1
+
+
+def save():
+    note()
+
+
+def ask():
+    note()
+    messagebox.showinfo('Daodan', 'saved')
+
+
+tk.Button(root, text='Save', command=save).pack()
+label = tk.Label(root, text='Open')
+label.pack()
+label.bind('<Button-1>', lambda event: save())
+menu = tk.Menu(root)
+file = tk.Menu(menu, tearoff=0)
+file.add_command(label='About', command=save)
+menu.add_cascade(label='File', menu=file)
+root.config(menu=menu)
+tk.Button(root, text='Off', command=save, state='disabled').pack()
+tk.Button(root, text='Ask', command=ask).pack()
+tk.Button(root, text='After', command=save).pack()
+root.mainloop()
+"""
+
+
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the pinned release in Modal")
 @pytest.mark.parametrize(("script", "title"), [
-    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\n\n\ndef note():\n    return 1\n\n\n"
-     "def save():\n    note()\n\n\ntk.Button(root, text='Save', command=save).pack()\nroot.mainloop()\n", "Daodan Tk test"),
+    (TK_WINDOW, "Daodan Tk test"),
     ("from PyQt5.QtWidgets import QApplication, QWidget\napp = QApplication([])\nwindow = QWidget()\n"
      "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
 ])
@@ -1655,7 +1729,7 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
                    check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
     by_tk, kinds = title == "Daodan Tk test", [gap["kind"] for gap in gaps]
-    # Tk answers for its own window and its button is pressed under the recorder: nothing is left to say of it.
+    # Tk answers for its own window and its controls are pressed under the recorder: nothing is left to say of it.
     # PyQt5's wheel puts no control on the accessibility bus: its window stays unexplored
     if recorded:
         assert kinds == ([] if by_tk else [app.WINDOW_GAP]), gaps
@@ -1663,22 +1737,33 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
         assert app.UNRECORDED in kinds, gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
-    # a reader ran: Tk's own `send` for the Tk window (the window and its button), the session bus for Qt's
+    # a reader ran: Tk's own `send` for the Tk window, the session bus for Qt's (the Tk reader, which is on the
+    # display too while it asks, is no Tk application of it)
     assert "read" in result, result
-    if by_tk:
-        reading = json.loads((out / "window-0.json").read_text(encoding="utf-8"))
-        assert reading["by"] == "tk" and (result["read"], result["controls"]) == (2, 1), reading
-        assert [(c["role"], c["name"], c["actions"]) for c in reading["controls"]] == [("push button", "Save", ["invoke"])]
+    reading = json.loads((out / "window-0.json").read_text(encoding="utf-8"))
+    assert reading.get("by") == ("tk" if by_tk else None), reading
+    if by_tk:  # the disabled button is no control, the menu bar's clone is not read twice
+        assert [(c["role"], c["name"], c["actions"]) for c in reading["controls"]] == [
+            ("push button", "Save", ["invoke"]), ("push button", "Open", ["click"]), ("menu item", "About", ["invoke"]),
+            ("push button", "Ask", ["invoke"]), ("push button", "After", ["invoke"])], reading
+        assert result["controls"] == 5 and result["read"] == reading["nodes"] > 5, result
     if not recorded:  # said, not passed: the part below is what this test is for
         pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
     # Qt waits in C: the recorder's thread answers, not the signal's handler
     first = {"Daodan Tk test": "Tk", "Daodan Qt test": "QApplication"}[title]  # the script's first call
     assert first in {one["name"] for one in app._startup(out, 0)}, result
-    if by_tk:  # the press of «Save» ran the project's `save`, which calls `note`
-        [pressed] = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
-        assert (pressed["state"], pressed["action"]) == ("pressed", "invoke"), pressed
-        assert "note" in {site["name"] for site in pressed["server_sites"]}, pressed
-        assert result["explored"]["pressed"] == result["explored"]["recorded"] == 1, result
+    if by_tk:
+        # each press ran the project's handler, which calls `note`: by `invoke`, by the events of a click, by the
+        # menu's `invoke`, and one that opens a modal dialog and does not return. The dialog then holds the grab:
+        # the button after it is not pressed
+        *pressed, after = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
+        assert [(one["name"], one["state"], one["action"]) for one in pressed] == [
+            ("Save", "pressed", "invoke"), ("Open", "pressed", "click"), ("About", "pressed", "invoke"),
+            ("Ask", "pressed", "invoke")], pressed
+        assert all("note" in {site["name"] for site in one["server_sites"]} for one in pressed), pressed
+        assert after["state"] == "failed" and after["reason"].startswith("grabbed by "), after
+        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed")} == {
+            "pressed": 4, "recorded": 4, "failed": 1}, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")

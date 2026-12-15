@@ -62,13 +62,15 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
 
 | Reader | Asks through | Toolkits | A control is | A press is |
 |---|---|---|---|---|
-| `window_tk.py` | Tk's own `send` command, from the system's `tkinter` | Tk, ttk, customtkinter | a widget with `invoke`, a menu's entry, a widget the app bound to the pointer and that has a text | `invoke`, or the events of a click (`event generate`), run from the app's own loop |
+| `window_tk.py` | Tk's own `send` command, from the system's `tkinter` | Tk, ttk, customtkinter | a widget with `invoke`, a menu's entry, a widget the app bound to the pointer and that has a text; none that Tk says is disabled | `invoke`, or the events of a click (`event generate`), run from the app's own loop and waited for until the loop is free again |
 | `window_reader.py` | the accessibility bus (AT-SPI, libatspi through PyGObject) | Qt 6 (PyQt6, PySide6), GTK 3, GTK 4 | an accessible that offers an action | its first action (`do_action(0)`), the one the toolkit calls the default |
 | none | | Dear PyGui, Kivy; PyQt5 from its wheel | | the gap `window_not_explored` |
 
 - **The order.** The driver asks Tk first (`readWindow`): a Tk application answers at once on its display, while
-  the bus has to be waited for (`WINDOW_READ`, 10 s) before it is known to hold no tree. Where no Tk application
-  answers, the bus is asked.
+  the bus has to be waited for (`WINDOW_READ`, 10 s) before it is known to hold no tree. Tk's reading is the
+  window's where it has controls. Where no Tk application answers, or the one that answers shows no control (a Qt
+  app that keeps a hidden Tk root), the bus is asked, and its controls are the window's. One reader per start: a
+  start with Tk controls and Qt or GTK ones gets Tk's alone.
 - **Why the bus needs help for Qt.** Qt 6 puts its windows on the bus only if a screen reader was up at its start,
   or with `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1`, which the start is given (`display.ACCESSIBLE`).
 - **Which controls are pressed.** Those whose press is their use: buttons, check boxes, radio buttons, menu items,
@@ -76,12 +78,15 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
   that asks a value and a list's row are read and not pressed.
 - **A control that changed.** Before a press the reader finds the control again at its path, with its role and
   name; one that is no longer there is not pressed (`not_found_again`).
+- **A window that holds the pointer.** In Tk a modal dialog or a posted menu holds the application's grab, and a
+  person cannot reach the other windows: the Tk reader presses nothing outside it (`grabbed by`, a failed press).
 
 ## Limits and gaps
 
 | What happens | What the result says |
 |---|---|
-| No reader has the window's controls | `window_not_explored`, with the cause: no Tk application answered and the bus holds no tree |
+| No reader has the window's controls | `window_not_explored`, with the cause: no Tk application answered (or why Tk's reader gave no reading, `tk_failed`) and the bus holds no tree |
+| A press opens a modal dialog in a Tk app | the presses after it fail, each with the window that holds the grab |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |
@@ -90,6 +95,16 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
 Known and not handled: what a press reveals (a dialog, a second window, another page of a tab) is not read again;
 a press that opens a modal dialog leaves it open for the presses after it; one start and one reading per app. Each
 is written when a measure on two cases asks for it ([the rules](../../../benchmarks/gui-python/README.md#decision-rule)).
+
+## The dependency check
+
+The readers add nothing to the dependency check of step 9
+([the rule](../../../AGENTS.md#evoluzione-coordinata-del-controllo-delle-dipendenze-la-regola-del-proprietario-2026-12-13)).
+They report classes, roles and texts of a window: no dependency of the analysed project becomes identifiable and no
+field enters the inventory. Their packages (`preparation.display.WINDOW`: `xauth`, `python3-tk`, `python3-gi`,
+`gir1.2-atspi-2.0`, `at-spi2-core`, `dbus-daemon`, `python3-xlib`) are Daodan's own tools in the container, in no
+fact of the project, so they are not components of its inventory. The registry of ecosystems, `versions.py`, the
+advisory sources and the catalogue are untouched.
 
 ## A reader for another toolkit
 

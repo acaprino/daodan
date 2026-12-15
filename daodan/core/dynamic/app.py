@@ -107,7 +107,7 @@ WINDOW_READING = {
     "type": "object", "required": ["apps", "nodes", "controls"],
     "properties": {
         "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
-        "cut": {"type": "boolean"}, "by": {"enum": ["tk"]},
+        "cut": {"type": "boolean"}, "by": {"enum": ["tk"]}, "tk_failed": {"type": "string", "maxLength": 2048},
         "controls": {"type": "array", "maxItems": 300, "items": {
             "type": "object", "required": ["role", "name", "actions"],
             "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
@@ -554,8 +554,10 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         gave = "Tk" if reading.get("by") == "tk" else "the accessibility bus"
         said = f"{gave} gave {reading['nodes']} elements of it, {len(reading['controls'])} with an action, and {why}"
     elif reading:
-        said = ("no Tk application answered for it and its toolkit put no element of it on the accessibility bus "
-                "(Kivy and Dear PyGui put none): the window is not explored")
+        no_tk = reading.get("tk_failed", "").strip()[:300]
+        said = ((f"the Tk reader gave no reading ({no_tk})" if no_tk else "no Tk application answered for it") +
+                " and its toolkit put no element of it on the accessibility bus (Kivy and Dear PyGui put none): the "
+                "window is not explored")
     else:
         failed = runner.checked_json(window_file, WINDOW_FAILED)
         detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
