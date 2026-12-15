@@ -45,8 +45,8 @@ The stack recognizer returns to declarations.
 | Phase | Owner | What it gives |
 |---|---|---|
 | Stack recognition | stack-analyser | Dependencies and technologies the files declare. No hostname, no interpolation |
-| Candidate sites | Daodan, from the syntax tree | Every expression that holds an address or a path, whole or with interpolated parts, with its file, line, enclosing function and the lines around it. No interpretation |
-| Model judgement | delegated task | For each site: what it calls (host, method, path), the source of each part that is not written (a constant, a configuration key, a value computed at run time), whether the target is a route of the project or an address outside it, and whether the site is application, test or example |
+| Candidate sites | `find_entry_points`, from the syntax tree | Every expression that holds an address or a path, whole or with interpolated parts, with its file, line, enclosing function and the lines around it. No interpretation |
+| Model judgement | a delegated task of `find_entry_points` | For each site: what it calls (host, method, path), the source of each part that is not written (a constant, a configuration key, a value computed at run time), whether the target is a route of the project or an address outside it, and whether the site is application, test or example |
 | Observed connections | `run_and_observe` | The host and port of each connection the proxy allowed, and of each one it refused or asked. From the recorder, the site that opened each connection |
 | Correlation | Daodan | The route or the service of each judged site, joined with a declared route, a value Daodan gave the start or a connection observed. An address no registry entry names stays an address |
 
@@ -79,6 +79,9 @@ The stack recognizer returns to declarations.
   `sys.audit`, the channels of Node's `diagnostics_channel`), never one per client library. It covers a host that is
   wholly computed and a call made inside a package, where the project holds no string. A runtime with no hook is a
   gap with its cause.
+- Two steps own the work and stay separate. `find_entry_points` owns the static part: it has the snapshot among
+  its inputs, the fast scan runs it, and the scan of sites runs nothing of the project. `run_and_observe` owns the
+  dynamic part. Neither rediscovers the other's facts: the join reads the two records, as `flows` reads the routes.
 - In an analysis the static phases run first and stand alone: the fast scan runs nothing, and a run sees only the
   code it executes. A site whose host is not written enters the graph as an unresolved address on its function. The
   run adds the host and confirms what the static phases found.
@@ -118,8 +121,6 @@ The stack recognizer returns to declarations.
   the new reader must keep the 23 fixture sites and the real-project digests, and is scored on the same 20 labelled
   sites, cases 14 and 15 included.
 - To settle before acceptance:
-  - which step owns the scan, under [one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md):
-    a sub-step of an existing step or a new one, and whether the fast scan runs it;
   - what makes an expression a candidate, so that no site is lost and the count stays payable: the cost of the
     judgement grows with the number of sites;
   - what the model sees. The current host task withholds URLs and project values. Giving it source lines,
@@ -145,6 +146,6 @@ The stack recognizer returns to declarations.
   supplied the annotated proof lines alongside the masked context. One `janura-bench` batch failed
   (`box_engine_failed`). All 20 sites went unanswered. Host and target accuracy remain unknown.
   The sample contains only external destinations and says nothing about finding the bindings automatically.
-- The owner's statements of 2026-12-13 and 2026-12-14 in the project threads: the resolution of addresses configured
+- The owner's statements of 2026-12-13 to 2026-12-15 in the project threads: the resolution of addresses configured
   or computed at run time was missing, the place in the code matters for the graph and the flows also when the proxy
-  names the host, and the static phases come first.
+  names the host, the static phases come first, and the static and the dynamic part are two separate steps.
