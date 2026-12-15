@@ -35,12 +35,17 @@ secret when the hash matches, or when the file and the line match.
 **Labels.** Every finding of `daodan` and `canary`, and every finding of a second opinion that `daodan` lacks, gets
 one label, read in the project at its line (`labels.json`):
 
-- `provider_token`: a credential with a shape its provider documents (a prefix, a checksum, a key block);
-- `chosen_secret`: a password or key a project chose, without a fixed shape (`POSTGRES_PASSWORD=changethis`);
-- `placeholder`: an example, a test fixture, a value written to be fake (`sk-xxxx`, `your-api-key`);
-- `not_secret`: code or data that is no credential (an integrity hash, an identifier, a UUID).
+- `provider_token`: a credential with a shape its provider documents (a prefix, a checksum, a key block), a test
+  fixture included when it has that shape;
+- `chosen_secret`: a secret without a fixed shape: a password a project chose (`POSTGRES_PASSWORD=changethis`), a
+  key whose provider documents no prefix (32 hex characters);
+- `placeholder`: a value written to stand for one: `your-api-key`, `[password]`, `user:pass`, `****`, a run of
+  `1234567890` or `XXXX`, a key block cut short, a token split across two literals;
+- `not_secret`: code or data that is no credential (an integrity hash, a commit, an identifier, a UUID).
 
-A label says what the text is, not whether the secret is live: nothing is verified against a provider.
+A label says what the text is, not whether the secret is live: nothing is verified against a provider. The URLs
+with a password (`Postgres`, `URI`, `BasicAuth` and the like) are labelled by their password: `placeholder` when it
+is one of the words above, `chosen_secret` otherwise, `not_secret` without one.
 
 **Contexts.** `seeded.py` takes, from Secretlint's own tests at v14.1.0
 (`packages/@secretlint/core/test/builtin/rules/*/snapshots/ng.*`), one value per message that a rule reports on a
@@ -78,11 +83,43 @@ Secretlint by the owner's rule of 10 December 2026 and outside these rules.
 
 ## Result
 
-Not measured yet.
+Measured on 15 December 2026: 80 projects, 98,177 tracked files, 443 secrets to label
+([`results/corpus.json`](results/corpus.json), [`results/summary.json`](results/summary.json),
+[`labels.json`](labels.json)); the contexts in [`results/seeded.json`](results/seeded.json).
+
+| Label | `daodan` | `canary` | gitleaks | TruffleHog | missed by `daodan` |
+| --- | --- | --- | --- | --- | --- |
+| `provider_token` | 14 | 14 | 24 | 19 | 12 |
+| `chosen_secret` | 37 | 37 | 75 | 39 | 86 |
+| `placeholder` | 32 | 34 | 67 | 58 | 103 |
+| `not_secret` | 0 | 0 | 120 | 40 | 159 |
+
+**Contexts.** Of 71 values from Secretlint's tests, `canary` finds 65 on a bare line, and each of the 65 in all eleven
+other contexts: no context miss. The six it does not find are by design: the AWS key id is reported only with the
+`enableIDScanRule` option, the AWS secret key and account id only beside an AWS variable name, and the Azure rule is
+in neither preset. `daodan` finds 43 (the recommended rules), gitleaks 14, TruffleHog 15.
+
+**The `provider_token` values `daodan` misses**, by rule:
+
+| Value | Projects | Rule that applies |
+| --- | --- | --- |
+| Google API key (`AIza…`): `google-services.json`, `GoogleService-Info.plist`, a constant in C# | 2 (`kotlinconf`, `subtitleedit`) | 2: a pull request upstream for a new canary rule |
+| PKCS#12 key store (`.p12`, `.pfx`), a binary file | 3 (`documenso`, `eartrumpet`, `jhipster-sample`) | 2 by count; a binary file is no text Daodan sends to a model, so it changes nothing in Daodan |
+| A PEM private key encoded in base64 in a Kubernetes `Secret` | 1 (`bank-of-anthos`) | 1: a variant of `privatekey`; an issue upstream |
+| Google OAuth client secret (`GOCSPX-`) | 1 (`plausible`) | 2: one project, a gap |
+| PostHog project key (`phc_`), Pulumi token (`pul-`), Vault legacy token (`s.`) | 1 each (`hoppscotch`, `atuin`, `atuin`) | 2: one project, a gap; the `s.` shape alone also matches `s.MergeTwoSubtitlesItalic1` in `subtitleedit` |
+
+**Rule by rule.** 1: one issue (base64 key blocks). 2: one rule upstream (Google API key); PKCS#12 by count, outside
+Daodan's texts. 3: the canary preset adds 2 findings (Telegram tokens of tests, `placeholder`) and no `not_secret`:
+its ten rules may enter by id. 4: no `not_secret` from `daodan`. 5: no fix needs Secretlint's source: no subtree.
+6 does not apply.
 
 ## Limits
 
 - The corpus is public code: a live credential is rare there, and most `provider_token` findings are fixtures or
   revoked keys. Recall on real secrets is measured by the contexts, not by the corpus.
 - gitleaks and TruffleHog find what their own rules know: a secret none of the three knows is not counted.
-- The labels are read by one reader; each label cites the file and the line, so it can be checked again.
+- The labels are read by one reader (Claude), the URLs with a password by the word rule above; each label is keyed by
+  file, line and hash, so it can be checked again.
+- This first run was made in a disposable cloud container, not on Modal: nothing of a project ran, but the measure
+  that holds the result is to be run again on Modal with the command above.
