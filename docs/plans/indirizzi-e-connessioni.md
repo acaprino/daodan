@@ -76,8 +76,9 @@ restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del pro
 ## I2 · Far giudicare ogni sito al modello
 
 - [ ] Un task delegato nuovo in `delegated_tasks/` al posto di `hosts.py`, chiamato da `find_entry_points` dopo la
-  scansione. Per ogni sito chiede: host, metodo e path; la fonte di ogni parte non scritta (`constant`, `configuration` con il nome della chiave, `computed`); se la
-  destinazione è una rotta del progetto o un indirizzo esterno; se il sito è applicazione, test o esempio.
+  scansione. Per ogni sito chiede: host, metodo e path; la fonte di ogni parte non scritta (`constant`,
+  `configuration` con il nome della chiave, `computed`); se la destinazione è una rotta del progetto o un indirizzo
+  esterno; se il sito è applicazione, test o esempio.
 - [ ] Il codice tiene solo la forma (`delegated_tasks.commands._object`): lo schema del task, un sito che esiste
   nell'inventario, un nome o un testo citato che le righe citate contengono. Una risposta scartata è una lacuna con
   il motivo. Il codice non riscrive un giudizio.
