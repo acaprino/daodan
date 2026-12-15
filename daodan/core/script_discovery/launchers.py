@@ -1,16 +1,24 @@
 """The Python launchers that open a window: the desktop surface of a start no file puts on a surface.
 
 A start of the pre-map's `python-build` (a program of `[project.scripts]`, `[tool.poetry.scripts]` or setup.cfg and
-setup()'s `console_scripts`) is on the `desktop` surface when the module of its program (`module:attr`), or a package
-its import runs first, reaches a file that imports a toolkit the registry puts on that surface (`stack_recognition.imports`,
-the stack-analyser's signs of this inventory) through what importing a file runs. That is read from `link_calls`' graph
-of Python (scip-python, which resolves each import with Pyright in the project's environment): an import runs when the
-module is imported if its occurrence has no enclosing definition (`code_graph.build`'s edge from the module node,
-the row's `from`), never inside a function, a method or a class body; the module it names leads to its file, and to its
-packages' `__init__.py`, which the import runs first (the language reference, 5.2.1). An import under
-`if TYPE_CHECKING:` or `if __name__ == "__main__":` counts as run, so the surface found there can be wrong. `reaches`
-holds the chain of files from the module, the toolkit, the import and its line: a surface found, never one a file
-states, so `ui.json`'s targets for its folder still hold over it (`dynamic.app.stated`).
+setup()'s `console_scripts`) is on the `desktop` surface when starting its program (`module:attr`) runs code that uses
+a toolkit the registry puts on that surface (`stack_recognition.imports`, the stack-analyser's signs of this
+inventory). What a start runs is walked on `link_calls`' graph of Python (scip-python, which resolves each name with
+Pyright in the project's environment), from two kinds of node:
+- a file, for what importing it runs: the rows outside every definition (`code_graph.build`'s edge from the module
+  node, the row's `from`; a call or read with no `caller`). The start imports the module's packages' `__init__.py`,
+  then its file (the language reference, 5.2.1), and so does every import followed;
+- a function, method or class, for what calling it runs: the rows it holds (`caller`, or the definition around an
+  import's line). The start calls `attr`; a call the graph resolves leads to the function called, whose file was
+  imported too, and a class called to its `__init__`.
+A node uses a toolkit when it imports, calls or reads an external symbol of the toolkit's module. So an import
+inside a function counts only when the start reaches that function. Not followed, so a start they alone lead to stays
+as it was: a call the graph leaves a hole or uncertain (`getattr`, a callback registered elsewhere, an untyped
+receiver), a class body, a decorator's effect. An import under `if TYPE_CHECKING:` or `if __name__ == "__main__":`
+counts as run, so the surface found there can be wrong. `reaches` holds the chain from the start (a file, or
+`file::function`), the toolkit, the import and its line: a surface found, never one a file states, so `ui.json`'s
+targets for its folder still hold over it (`dynamic.app.stated`). The walk is `graph_algorithms.breadth_first_search`;
+`flows.trace` walks the links' symbols, which hold no file's import and no external use.
 
 With no edge store of this snapshot holding Python (`link_calls` did not run, as without a container), or no stack
 record of this inventory, every start stays as the pre-map wrote it. It runs nothing of the project. Evaluated and not
@@ -26,29 +34,71 @@ from importlib import metadata
 from daodan.core import graph_algorithms
 
 
-def _module(symbol: str | None) -> str | None:
-    """The module a SCIP symbol of scip-python names (`` `a.b`/__init__: ``), None for any other symbol."""
+def _module(symbol: str | None, *, imported: bool = True) -> str | None:
+    """The module a SCIP symbol of scip-python names (`` `a.b`/__init__: ``), None for any other symbol; with
+    `imported` false, the module any symbol is in (`` `a.b`/Name# ``)."""
     from daodan.core import code_graph
     parts = code_graph.split_symbol(symbol or "")
     items = code_graph.descriptors(parts[4]) if parts else []
-    return items[0][0] if [suffix for _name, suffix in items] == ["namespace", "meta"] else None
+    if imported:
+        return items[0][0] if [suffix for _name, suffix in items] == ["namespace", "meta"] else None
+    return items[0][0] if items and items[0][1] == "namespace" else None
 
 
-def _at_import(manifest, store) -> dict[str, dict[str, set]] | None:
-    """What importing each Python file runs: the modules its imports outside a definition name, by file, as
-    `{"project": names, "external": names}`; None without `link_calls`' Python graph of this snapshot."""
+def _declared(store, files: set[str]) -> dict[str, list[tuple]]:
+    """The functions, methods and classes the snapshot declares in `files`, by file: `(id, qualified name, first
+    line, last line, kind, owner)`, `owner` the id of the class or function that holds it."""
+    from daodan.core import semantic_store
+    found: dict[str, list[tuple]] = {}
+    with semantic_store.semantic_reader(store) as db:
+        for ident, file, name, kind, first, last, blob in db.execute(
+                "SELECT id,file,name,kind,l0,l1,payload FROM sem_declarations WHERE kind IN ('function','method','class')"):
+            if file in files:
+                payload = semantic_store._unpack(blob) or {}
+                owner = f"{file}::{str(payload.get('scope') or '').removeprefix('scope-')}"
+                found.setdefault(file, []).append(
+                    (ident, payload.get("qualified_name") or name, first, last or first, kind, owner))
+    return found
+
+
+def _runs(manifest, store) -> tuple[dict[str, dict[str, set]], dict[str, list[tuple]]] | None:
+    """What each holder of Python code runs, from `link_calls`' graph of this snapshot, and `_declared`; None without
+    that graph. A holder is a file (what importing it runs: the code outside every definition) or the id of a function,
+    method or class (what calling it runs). Each holds `project`, the project modules it imports; `external`, the
+    modules of the external symbols it imports, calls or reads; `calls`, the ids of the project functions it calls,
+    with the `__init__` of a class it calls (the language reference, 3.3.1). An uncertain end is not followed."""
     from daodan.core import edge_store
     edges, binding, _why = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)
     if edges is None or "python" not in ((binding or {}).get("languages") or {}):
         return None
+    edges = [edge for edge in edges if edge.get("language") == "python"]
+    declared = _declared(store, {edge["file"] for edge in edges})
+    inits = {owner: ident for rows in declared.values() for ident, name, _f, _l, kind, owner in rows
+             if kind != "class" and name.rpartition(".")[2] == "__init__"}
+
+    def holder(edge: dict) -> str | None:
+        """The definition `edge` is written in, the file when in none; None for an import in a definition the
+        snapshot does not declare."""
+        if edge.get("reference_id") is not None:
+            return edge.get("caller") or edge["file"]
+        if (edge.get("payload") or {}).get("from") == edge["file"]:
+            return edge["file"]
+        inside = [row for row in declared.get(edge["file"], ()) if row[2] <= (edge.get("l0") or 0) <= row[3]]
+        return min(inside, key=lambda row: row[3] - row[2])[0] if inside else None  # the innermost
+
     found: dict[str, dict[str, set]] = {}
     for edge in edges:
-        name = _module(edge.get("symbol")) if edge.get("language") == "python" else None
-        if name is None or (edge.get("payload") or {}).get("from") != edge["file"]:
+        at = holder(edge)
+        if at is None or edge.get("confidence") == "uncertain":
             continue
-        held = found.setdefault(edge["file"], {"project": set(), "external": set()})
-        held["external" if edge["verdict"] == "external" else "project"].add(name)
-    return found
+        held = found.setdefault(at, {"project": set(), "external": set(), "calls": set()})
+        if edge["verdict"] == "external":
+            held["external"] |= {_module(edge.get("symbol"), imported=False)} - {None}
+        elif edge["verdict"] == "project-callable" and edge.get("target_id"):
+            held["calls"] |= {edge["target_id"], inits.get(edge["target_id"])} - {None}
+        elif _module(edge.get("symbol")):
+            held["project"].add(_module(edge.get("symbol")))
+    return found, declared
 
 
 def _files(store, unit: dict, name: str) -> list[str]:
@@ -67,22 +117,29 @@ def _toolkit(found, imported: set[str]) -> list[dict]:
                                         or str(one.get("import")).startswith(f"{name}.") for name in imported)]
 
 
-def _reaches(store, unit: dict, target, runs: dict, signs: dict) -> dict | None:
-    """The nearest file holding a toolkit of `signs` that the module of `target` (`module:attr`) imports, itself or
-    through the files it imports, at import (`runs`), by breadth-first search: its chain from the module, toolkit,
-    import and line; None if none."""
+def _reaches(store, unit: dict, target, runs: dict, declared: dict, signs: dict) -> dict | None:
+    """The nearest use of a toolkit of `signs` that starting `target` (`module:attr`) runs, by breadth-first search
+    over `runs`: from the files importing the module runs and from the function `attr`, through the files a holder
+    imports and the functions it calls, whose file was imported too. Its chain from the start (a file, or
+    `file::function`), toolkit, import and line; None if none. With no one function `attr` in the module's file
+    (a callable object, a name bound by an import) only what importing the module runs is followed."""
     match = metadata.EntryPoint.pattern.match(target) if isinstance(target, str) else None
     if match is None:  # Poetry's table form names no module
         return None
-    found = graph_algorithms.breadth_first_search(_files(store, unit, match["module"]), lambda file: sorted({
-        path for name in (runs.get(file) or {}).get("project", ()) for path in _files(store, unit, name)}))
-    for file in found:  # in the order of discovery: the nearest first
-        hit = _toolkit(signs.get(file, ()), (runs.get(file) or {}).get("external", set()))
+    names = {ident: (file, name) for file, rows in declared.items() for ident, name, *_rest in rows}
+    starts = _files(store, unit, match["module"])
+    entry = [ident for ident, name, *_rest in declared.get(starts[-1], ()) if name == match["attr"]] if starts else []
+    found = graph_algorithms.breadth_first_search(starts + (entry if len(entry) == 1 else []), lambda node: sorted(
+        {path for name in (runs.get(node) or {}).get("project", ()) for path in _files(store, unit, name)}
+        | {step for one in (runs.get(node) or {}).get("calls", ()) if one in names for step in (names[one][0], one)}))
+    for node in found:  # in the order of discovery: the nearest first
+        file = names[node][0] if node in names else node
+        hit = _toolkit(signs.get(file, ()), (runs.get(node) or {}).get("external", set()))
         if hit:
-            chain = [file]
+            chain = [node]
             while (parent := found[chain[-1]][1]) is not None:
                 chain.append(parent)
-            return {"chain": chain[::-1], **hit[0]}
+            return {"chain": ["::".join(names[one]) if one in names else one for one in chain[::-1]], **hit[0]}
     return None
 
 
@@ -104,12 +161,12 @@ def desktop(manifest, record: dict) -> dict:
         return record
     with open_snapshot(manifest) as store:
         signs = stack_recognition.imports(manifest, inventory_digest(store), "desktop")
-        runs = _at_import(manifest, store) if signs else None
-        if not runs:
+        graph = _runs(manifest, store) if signs else None
+        if not graph or not graph[0]:
             return record
         starts = []
         for start in record["starts"]:
             target = program(start)
-            reach = target and _reaches(store, units[start["root"]], target, runs, signs)
+            reach = target and _reaches(store, units[start["root"]], target, *graph, signs)
             starts.append({**start, "surface": "desktop", "reaches": reach} if reach else start)
     return {**record, "starts": starts}

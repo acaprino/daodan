@@ -103,10 +103,14 @@ def test_delegated_tool_reads_a_gui_source_and_supplies_an_alternative_launch(tm
 
 
 PORCU = {"pyproject.toml": '[project]\nname = "porcu"\nversion = "1"\n[project.scripts]\nporcu = "porcu.main:run"\n'
-                           'tool = "tools.cli:run"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
+                           'tool = "tools.cli:run"\nquiet = "tools.cli:quiet"\nouter = "tools.cli:outer"\n'
+                           'build = "tools.cli:build"\n[tool.poetry.scripts]\nother = { reference = "x", type = "file" }\n',
          "porcu/__init__.py": "from porcu import _state\n", "porcu/_state.py": "from porcu import _ui\n",
          "porcu/_ui.py": "from tkinter import (\n    ttk,\n)\n", "porcu/main.py": "def run():\n    pass\n",
-         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"}
+         "tools/__init__.py": "", "tools/cli.py": "import json\ndef run():\n    import tkinter\n    from porcu import _ui\n"
+                         "def quiet():\n    pass\ndef outer():\n    run()\n"
+                         "class Panel:\n    def __init__(self):\n        import tkinter\n"
+                         "def build():\n    Panel()\n"}
 
 
 # The imports of PORCU as `link_calls`' Python graph holds them (the shape scip-python 0.6.8 gives, `code_graph.build`):
@@ -115,7 +119,9 @@ LINKED = [("porcu/__init__.py", 1, "porcu", None, None), ("porcu/__init__.py", 1
           ("porcu/_state.py", 1, "porcu", None, None), ("porcu/_state.py", 1, "porcu._ui", None, None),
           ("porcu/_ui.py", 1, "tkinter", "python-stdlib", None), ("tools/cli.py", 1, "json", "python-stdlib", None),
           ("tools/cli.py", 3, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/run()."),
-          ("tools/cli.py", 4, "porcu._ui", None, "scip-python python python _ `tools.cli`/run().")]
+          ("tools/cli.py", 4, "porcu._ui", None, "scip-python python python _ `tools.cli`/run()."),
+          ("tools/cli.py", 11, "tkinter", "python-stdlib", "scip-python python python _ `tools.cli`/Panel#__init__().")]
+CALLED = [("tools/cli.py", 8, "run"), ("tools/cli.py", 13, "Panel")]  # the calls it resolves: file, line, the callee
 
 
 def _linked(manifest, imports):
@@ -129,6 +135,13 @@ def _linked(manifest, imports):
               **({"external": {"manager": "python", "package": package, "version": "3.12"}} if package else {})}
              for file, line, module, package, held in imports]
     with open_snapshot(manifest) as store:
+        for file, line, callee in CALLED:
+            [(reference, caller)] = store.connection.execute(
+                "SELECT id,caller FROM sem_references WHERE file=? AND l0=? AND kind='call'", (file, line))
+            [(target,)] = store.connection.execute("SELECT id FROM sem_declarations WHERE file=? AND name=?", (file, callee))
+            edges.append({**edges[0], "reference_id": reference, "file": file, "kind": "call", "caller": caller,
+                          "l0": line, "verdict": "project-callable", "target_id": target, "payload": {"chain": []},
+                          "symbol": f"scip-python python python _ `tools.cli`/{callee}()."})
         binding = edge_store.store_binding(store, manifest, store.metadata.get("parser_fingerprint"),
                                            {"python": {"engine": "scip"}}, {})
     edge_store.write_edge_store(edge_store.default_edge_store(manifest), edges, binding)
@@ -152,16 +165,21 @@ def _porcu(tmp_path, linked=True):
 
 
 def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_its_chain(tmp_path):
-    """Through the imports `link_calls`' Python graph holds outside a definition, from the package the import runs
-    first; a start whose toolkit, or the file that imports it, is imported inside a function, or one Poetry names by a
-    table, stays as the pre-map wrote it, and so does every start without that graph."""
+    """Through what `link_calls`' Python graph says the start runs: the imports outside a definition, from the package
+    the import runs first, and what its function holds, calls (a class's `__init__` too) and imports. A start whose
+    function reaches no toolkit, though another function of its file imports one, or one Poetry names by a table,
+    stays as the pre-map wrote it, and so does every start without that graph."""
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     starts = {start["runner"]: start for start in launchers.desktop(manifest, record)["starts"]}
     assert starts["porcu"]["surface"] == "desktop"
     assert starts["porcu"]["reaches"] == {"chain": ["porcu/__init__.py", "porcu/_state.py", "porcu/_ui.py"],
                                           "tech": "tkinter", "import": "tkinter", "line": 1}
-    assert "surface" not in starts["tool"] and "surface" not in starts["other"]
+    tk = {"tech": "tkinter", "import": "tkinter", "line": 3}
+    assert starts["tool"]["reaches"] == {"chain": ["tools/cli.py::run"], **tk}
+    assert starts["outer"]["reaches"] == {"chain": ["tools/cli.py::outer", "tools/cli.py::run"], **tk}
+    assert starts["build"]["reaches"]["chain"] == ["tools/cli.py::build", "tools/cli.py::Panel.__init__"]
+    assert "surface" not in starts["quiet"] and "surface" not in starts["other"]
     assert "reaches" not in json.dumps(record)  # the pre-map states only what its files declare
     unlinked, alone = _porcu(tmp_path / "alone", linked=False)
     assert launchers.desktop(unlinked, alone) == alone
