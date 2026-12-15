@@ -97,7 +97,7 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 
 | I want to… | Open |
 |---|---|
-| Run or configure Daodan | [Command line](reference/cli.md) · [Configuration](reference/configuration.md) · [MCP tools](reference/mcp-tools.md) |
+| Run or configure Daodan | [Command line](reference/cli.md) · [Configuration](reference/configuration.md) · [Project settings in Kiri](reference/configuration.md#project-settings-in-kiri) · [MCP tools](reference/mcp-tools.md) |
 | Understand a plugin | [Codebase Map](reference/plugins/codebase-map.md) · [Senior Review catalog](reference/plugins/senior-review-catalog.md) |
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
 | Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) |

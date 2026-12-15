@@ -24,7 +24,8 @@ The owner's direction: the model reads a subgraph of the module, detailed where 
   nodes: the module's own nodes with all their lines, those of the folders above cut at `NODE_CHARS`, then a name under
   `also:`. Prose and environment whole: the `README*` files of the root, of each folder above and of the module, each
   line numbered and citable, the root's first and identical for every module of the project (a prefix an engine with a
-  cache pays once); the example environment files; a true environment file only named (`ENV:`).
+  cache pays once). Only [checked examples](../architecture/services/secrets-and-masking.md#environment-files-by-name)
+  can supply environment file contents. A private file contributes its name only (`ENV:`).
 - **More on request.** The other prose files are a list (`PROSE:`), build files with no node another (`MANIFESTS:`);
   which matter the model decides, not a list of names. A request (`read`) gives the module one second call, whose
   answer replaces the first; a request outside the lists is the gap `box_read_dropped`. Prose is what Linguist's

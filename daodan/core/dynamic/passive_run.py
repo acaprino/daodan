@@ -158,11 +158,15 @@ class Visits:
             for number, app in sorted(self.apps.items()):
                 if number in turns:
                     try:
-                        verdict = {"gap": NOT_STARTED, "detail": run["cause"][:300]} if run.get("cause") \
+                        verdict = {"gap": NOT_STARTED, "detail": run["cause"]} if run.get("cause") \
                             else self.visit(run, number, app, Path(work))
                     except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
                         # no verdict of ZAP: the scan is not started, never clean (`app._passive_verdict`)
                         verdict = {"gap": NOT_STARTED, "detail": type(error).__name__}
+                    if active := container.RUN_OUTPUT.get():
+                        container.mask_row(verdict, active.hide)
+                    if verdict.get("gap") == NOT_STARTED and verdict.get("detail"):
+                        verdict["detail"] = verdict["detail"][:300]
                     back.mkdir(parents=True, exist_ok=True)
                     (back / f"passive-{number}.json").write_text(json.dumps(verdict), encoding="utf-8")
         return {}
@@ -201,7 +205,7 @@ class Visits:
         if app.get("marks"):
             env.update(DAODAN_MARKS=f"127.0.0.1:{app['marks']}", DAODAN_RECORDER="1" if app.get("recorded") else "0")
         self.browser(run, number, app, work, run["network"], env, None)
-        return {"gap": NOT_STARTED, "detail": cause[:300]}
+        return {"gap": NOT_STARTED, "detail": cause}
 
     def pinned(self, run: dict) -> str | None:
         """The passive path's images pulled, or the cause."""
@@ -290,7 +294,7 @@ class Visits:
             return declared in (None, port) and str(port) not in checked and str(marks) not in checked
         said, interrupted = None, False
         try:
-            said = self.ready(folder / f"served-{number}.log", thread, run.get("paused"),
+            said = self.ready(container.phase_log(folder, f"served-{number}"), thread, run.get("paused"),
                               runner.READY + 300 + (runner.BUILD if app.get("build") else 0), own,
                               lambda marks: self.answers(run, number, work, marks))
             if said is None:

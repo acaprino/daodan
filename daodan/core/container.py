@@ -137,7 +137,7 @@ eval "${{_script%.}}"
 """  # the final dot preserves trailing newlines through command substitution
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
 OUTPUT_COPY_TIMEOUT = 300  # wall-clock seconds for one declared output, including the end of the stream
-LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole (`mask_file`); the rest is dropped
+LOG_CAP = 2**26  # what one phase may print into its log, which is then read whole
 LOG_CUT = b"\n[daodan] the log is cut here: the container printed more than Daodan keeps of one phase\n"
 BUILD_LOG_CAP = 2**21
 BUILD_LOG_TAIL = 2**16
@@ -187,15 +187,15 @@ KIRI_ISOLATED = (0, 3, 0)
 SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner waits as long as its health check
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
-BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}))  # `beside`'s chosen `dotenv_env` and `secret_env`
+BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}, {}))
 HELD = contextvars.ContextVar("held", default=None)  # the run in course: its registry entry and what it names (`hold`)
 PHASE_REPORT = contextvars.ContextVar("phase_report", default=None)
 
 
 @contextlib.contextmanager
-def phase_reporting(report):
-    """Observe phase boundaries and output of the current run without changing the container's logs."""
-    token = PHASE_REPORT.set(report)
+def phase_reporting(report, *, read_status=None):
+    """Keep the internal status reader separate from the public progress listener."""
+    token = PHASE_REPORT.set((report, read_status))
     try:
         yield
     finally:
@@ -208,12 +208,16 @@ CONDITIONS = {"service_started": "to start", "service_healthy": "to be healthy",
 REACH = ("import socket, sys\nfor port in sys.argv[1:]:\n"
          "    socket.create_connection(('127.0.0.1', int(port)), 2).close()")  # `reached`: each port answers
 TEXTS = (".log", ".txt")  # the outputs that are a run's text, masked as its logs are (`masker`)
-STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed: a run's text too, never removed
+STREAMS = ("stdout", "stderr")  # what a command of `run_commands` printed
 JSONS = (".json",)  # the outputs that are JSON, masked string by string so they stay JSON (`scrubbed`)
 DOTENV_VALUES = STATE + "/dotenv-values.json"  # for Daodan's Dockerfile helper alone, never an output
 PUBLIC_SECONDS = 60  # how long the reader of the .env files looks for their values in the project
 MARKER = re.compile(r"\$\{([\w.\[\]-]+)\}")  # Daodan's marker for a key already read by Compose
 RESOLVE = Path(compose_env.__file__).read_text(encoding="utf-8") + f"\nresolve({json.dumps(secrets.ENV_PATTERNS)})"
+# python-dotenv's pure Python parser, read from the verified wheel only inside the isolated reader.
+DOTENV_PARSER = (
+    "https://files.pythonhosted.org/packages/0b/d7/1959b9648791274998a9c3526f6d0ec8fd2233e4d4acce81bbae76b44b2a/"
+    "python_dotenv-1.2.2-py3-none-any.whl", "1d8214789a24de455a8b8bd8ae6fe3c6b69a5e3d64aa8a8e5d68e694bbcb285a")
 # Docker Compose 5.6.1 release checksums for the other platforms. The Linux reader uses
 # the same release as the pre-map, which embeds compose-go/v2 v2.16.1, the version in premap/go.mod.
 COMPOSE_HOSTS = {
@@ -703,13 +707,13 @@ def _within(relative: str, target: str) -> bool:
     return not PureWindowsPath(target).anchor and resolved != ".." and not resolved.startswith("../")
 
 
-def secret(values: dict[str, dict[str, str]], public=()) -> dict[str, dict[str, str]]:
+def secret(values: dict[str, dict[str, str]], public=(), protected=()) -> dict[str, dict[str, str]]:
     """The values of the tracked `.env` files (`dotenv_values`) that are secret: what the masks hide and an output
     must not hold. Those of an `example` file are aside (D-291), and so is a value in `public`, which the project's
     other tracked files hold (`RESOLVE`): the project publishes it (`VERTEX_LOCATION=global` beside
     a tracked file whose name holds `global`, D-311). A value an example shares with a true file stays, by the true file's
-    variable."""
-    kept = {path: {name: value for name, value in found.items() if value not in public}
+    variable. A file flagged by Secretlint keeps its masks even for a value repeated elsewhere."""
+    kept = {path: {name: value for name, value in found.items() if path in protected or value not in public}
             for path, found in values.items() if not secrets.is_env_example(posixpath.basename(path))}
     return {path: found for path, found in kept.items() if found}
 
@@ -720,7 +724,13 @@ def exported(dotenv_env, values: dict[str, dict[str, str]]) -> dict[str, str]:
     out = {}
     for name, file in dotenv_env:
         found = values.get(file, {})
-        out.update(found if name == "*" else {name: found[name]} if name in found else {})
+        if name == "*" and secrets.is_env_example(file):
+            out.update(found)
+        elif name != "*" and name in found:
+            out[name] = found[name]
+        else:
+            raise Gap(f"{file}: cannot supply the selected variable {name}",
+                      "select an available variable by name or remove the selection")
     return out
 
 
@@ -777,12 +787,15 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     What Git ignores stays out. A tracked file keeps the executable bit Git records, also where the disk has none.
     A link Git tracks whose target lies inside the project is that link in the copy, never followed; one whose
     target lies outside stays out, a `link_outside` gap of the returned `gaps`, which the run's result carries.
-    `dotenv` names its `.env` files, and `published` the other files Git tracks, where their values may stand
-    (`dotenv_values`).
+    `dotenv` names the environment files the isolated reader gets. A withheld example keeps its path and
+    has no assignments. `published` names only other files Git tracks, where values may stand (`dotenv_values`).
     """
+    from daodan.core import secret_mask
+
     walked, files, tracked_links, gaps = carried(project)
-    dotenv_files = [relative for relative, path, _ in files if secrets.is_env_file(path.name)]
-    published = [relative for relative, path, mode in files if mode is not None and not secrets.is_env_file(path.name)]
+    environment = dict(secrets.filter_env_paths(relative for relative, _, _ in files))
+    dotenv_files, protected = [], []
+    published = [relative for relative, _, mode in files if mode is not None and relative not in environment]
     folders = {"work", *(f"work/{folder}" for folder in walked if folder != ".")}
     kept = [(f"work/{relative}", path, mode) for relative, path, mode in files]
     links = [(f"work/{relative}", path, link) for relative, path, link in tracked_links]
@@ -802,6 +815,23 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
             entry.mode = (mode or 0o644) if os.name == "nt" else status.st_mode & 0o777
             if readable:
                 entry.mode |= 0o444
+            rel = name.removeprefix("work/")
+            if name.startswith("work/") and rel in environment:
+                try:
+                    data, flagged = secret_mask.read_env(project, rel)
+                except Gap as gap:
+                    if not environment[rel]:
+                        raise
+                    data = b""
+                    gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": gap.cause,
+                                 "detail": f"{gap.cause}. Example values withheld.", "remedy": gap.remedy})
+                else:
+                    dotenv_files.append(rel)
+                    if flagged:
+                        protected.append(rel)
+                entry.size = len(data)
+                bundle.addfile(entry, io.BytesIO(data))
+                continue
             with path.open("rb") as handle:
                 bundle.addfile(entry, handle)
         for name, path, link in links:  # last: no file of the copy is written through one
@@ -812,7 +842,8 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
     with target.open("rb") as handle:
         return {"files": len(kept) - len(inputs or {}), "inputs": len(inputs or {}), "links": len(links),
                 "sha256": hashlib.file_digest(handle, "sha256").hexdigest(), "gaps": gaps,
-                **({"dotenv": dotenv_files, "published": published} if dotenv_files else {})}
+                **({"dotenv": dotenv_files, "published": published} if dotenv_files else {}),
+                **({"protected": protected} if protected else {})}
 
 
 def dotenv_args(files) -> list[str]:
@@ -824,7 +855,9 @@ def dotenv_args(files) -> list[str]:
 
 
 def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
-                  tracked: list[str] = (), *, placeholders: dict[str, str | None] | None = None, blind: bool = False
+                  tracked: list[str] = (), *, placeholders: dict[str, str | None] | None = None, blind: bool = False,
+                  file_env: dict[str, list[str]] | None = None, selected: dict[str, str] | None = None,
+                  scoped: bool = True
                   ) -> tuple[dict[str, dict[str, str]], set[str]]:
     """The variables of the tracked `.env` files of the copy (`files`, relative to the project), by file, and the
     values the project's other tracked files (`tracked`) hold, which it publishes (`secret`): read in a container
@@ -834,15 +867,23 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
     placeholder text (`./daodan-dotenv-<file>-<name>`) for each tracked `.env` file (`_named_answer`). RuntimeError
     when the container does not answer. In blind mode the reader returns only the placeholders."""
     binary = dotenv_program()
+    extra = ["-e", "DAODAN_SCOPED=1"] if scoped else []
+    wheel = None
+    if file_env:
+        from daodan.core import engine_tools, preparation
+        wheel = preparation.fetched(*DOTENV_PARSER, "python-dotenv")
+        if engine_tools._sha256(wheel) != DOTENV_PARSER[1]:
+            raise Gap("python-dotenv failed its SHA-256 check", "remove the cached wheel and retry")
+        extra += ["-e", "DAODAN_FILES=" + json.dumps(file_env)]
     box = f"daodan-dotenv-{token}"
     hold("containers", box)
     try:
         checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(256 * 2**20),
                     "--pids-limit", "64", "-e", "DAODAN_BLIND=1" if blind else f"DAODAN_PUBLIC={PUBLIC_SECONDS}",
-                    "-w", WORKDIR, PROXY_IMAGE, "python3", "-I", "-c", RESOLVE, "../docker-compose", *dotenv_args(files)),
+                    *extra, "-w", WORKDIR, PROXY_IMAGE, "python3", "-I", "-c", RESOLVE, "../docker-compose", *dotenv_args(files)),
                 "create of the reader of the .env files")
         paths = files if blind else (*files, *tracked)
-        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in paths], readable=True, binary=binary) as handle:
+        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in paths], readable=True, binary=binary, wheel=wheel) as handle:
             checked(run("cp", "-", f"{box}:/", stdin=handle), "cp of the .env files")
         said = run("start", "-a", box, timeout=PUBLIC_SECONDS + 120)
     finally:
@@ -852,7 +893,16 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
         except (OSError, subprocess.TimeoutExpired):
             pass  # the run still holds this container for cleanup
     text = said.stdout.decode("utf-8", "replace")
+    if file_env and said.returncode == 4:
+        raise Gap(f"{', '.join(file_env)}: a selected .env assignment is missing or cannot be isolated",
+                  "check the names, syntax and explicitly selected interpolation dependencies")
     found = dotenv_answer(text, said.returncode)
+    if file_env:
+        delivered = _named_answer(text, "@@daodan-files ")
+        if selected is None or delivered.keys() != file_env.keys() or not all(
+                isinstance(value, str) and value for value in delivered.values()):
+            raise Gap("the isolated .env reader did not return the selected files", "retry the run")
+        selected.update(delivered)
     if placeholders is not None:
         placeholders.update(_named_answer(text))
     return found, published(text)
@@ -879,13 +929,13 @@ def dotenv_answer(stdout: str, code: int | None) -> dict[str, dict[str, str]]:
                        "could not mask them in what it keeps, does not start")
 
 
-def _named_answer(stdout: str) -> dict[str, str | None]:
+def _named_answer(stdout: str, marker: str = "@@daodan-named ") -> dict[str, str | None]:
     """`RESOLVE`'s placeholder texts for the tracked `.env` files, by relative path; empty without its line."""
     malformed = False
     for line in stdout.splitlines():
-        if line.startswith("@@daodan-named "):
+        if line.startswith(marker):
             try:
-                parsed = json.loads(line[len("@@daodan-named "):])
+                parsed = json.loads(line[len(marker):])
             except ValueError:
                 malformed = True
                 break
@@ -914,6 +964,42 @@ def dotenv_copy(copy: Path, files: list[str], replacements: dict[str, str | None
         return copy
     return _named_copy(copy, copy.with_name("copy-named.tar"), masked,
                        {rel: text or "" for rel, text in replacements.items()}, helper_values)
+
+
+# The prepared volume may now contain links. Only this offline helper has it mounted during replacement.
+DELIVER = """
+import json
+from pathlib import Path
+root = Path.cwd()
+for rel, body in json.loads(Path("../selected.json").read_bytes()).items():
+    path = root / rel
+    if path.resolve(strict=True) != path or not path.is_relative_to(root) or not path.is_file():
+        raise SystemExit(1)
+    path.unlink()
+    with path.open("xb") as target:
+        target.write(body.encode())
+"""
+
+
+def deliver(engine: Engine, copy: Path, selected: dict[str, str], mounts: list[str], limits: dict, out_dir: Path,
+            record: Path) -> Path | None:
+    """Only the disposable execution copy receives original assignments, after all preparation and checks."""
+    archive = copy.with_name("selected.tar")
+    if not mounts:
+        return _named_copy(copy, archive, list(selected), selected)
+    with tarfile.open(archive, "w") as bundle:
+        data = json.dumps(selected).encode()
+        entry = tarfile.TarInfo("selected.json")
+        entry.size, entry.mode = len(data), 0o400
+        bundle.addfile(entry, io.BytesIO(data))
+    row = phase(engine, "dotenv", image=PROXY_IMAGE, network="none", command=["python3", "-I", "-c", DELIVER],
+                env={}, limits=limits, timeout=60, copy=archive, outputs=[], out_dir=out_dir, volumes=mounts[:1],
+                flags=(*CAPLESS, "--cap-add", "DAC_OVERRIDE"))
+    append_record(record, row)
+    if row["outcome"] != "exited" or row["exit_code"] != 0:
+        raise Gap("could not safely replace the selected .env files after preparation",
+                  "check for moved files, links or changes to their folders")
+    return None
 
 
 def _named_copy(source: Path, target: Path, files: list[str], replacements: dict[str, str],
@@ -968,138 +1054,153 @@ def published(stdout: str) -> set[str]:
 
 
 def _labels(values: dict[str, dict[str, str]]) -> dict[str, list[str]]:
-    """Each value `masker` masks, with the `<file>:<name>` of the variables that hold it."""
     labels: dict[str, list[str]] = {}
     for path, found in values.items():
         for name, value in found.items():
-            if len(value) >= 4 and not compose_env.unmasked(value):
+            if value:
                 labels.setdefault(value, []).append(f"{path}:{name}")
     return labels
 
 
-def _short(values: dict[str, dict[str, str]]) -> tuple[dict[str, list[str]], list[str]]:
-    """The values shorter than four characters `masker` masks only where they stand whole, with the variables that
-    hold them, and the variables whose value it does not mask (a boolean word, a number of five digits at most)."""
-    short: dict[str, list[str]] = {}
-    unmasked = []
-    for path, found in values.items():
-        for name, value in found.items():
-            if compose_env.unmasked(value):
-                unmasked.append(f"{path}:{name}")
-            elif 0 < len(value) < 4:
-                short.setdefault(value, []).append(f"{path}:{name}")
-    return short, unmasked
-
-
-def partial(values: dict[str, dict[str, str]]) -> list[dict]:
-    """The gap that says once which values of the tracked `.env` files a run may keep (`_short`), none without."""
-    short, unmasked = _short(values)
-    whole = sorted(label for said in short.values() for label in said)
-    if not whole and not unmasked:
-        return []
-
-    def named(labels: list[str]) -> str:
-        return f"value{'s' if len(labels) > 1 else ''} of {', '.join(sorted(labels))}"
-
-    said = [f"masks the {named(whole)}, shorter than four characters, only where "
-            f"{'they stand' if len(whole) > 1 else 'it stands'} as a whole word"] if whole else []
-    said += [f"does not mask {'those of ' + ', '.join(sorted(unmasked)) if whole else 'the ' + named(unmasked)}, a "
-             "boolean word or a number of five digits at most"] if unmasked else []
-    return [{"kind": "mask_partial", "variables": sorted([*whole, *unmasked]),
-             "detail": f"Daodan {', and '.join(said)}: what the run keeps may hold them"}]
-
-
 def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
-    """A text with each value of the tracked `.env` files (`dotenv_values`) replaced by `[<file>:<name>]`, the names
-    of all that hold it, wherever it stands, inside a longer word too; the longer first. One shorter than four
-    characters only where it stands whole, as it would mask the text's own words inside longer ones; a boolean word
-    or a number of five digits at most stays, as the text's own words and ports would be masked with it (`partial`
-    says so). None when no value is masked."""
-    short = _short(values)[0]
-    labels = {**_labels(values), **short}
+    """Replace every non-empty private value, even a PIN inside a longer word. Never expand a reference."""
+    labels = _labels(values)
     if not labels:
         return None
-
-    def whole(value: str) -> str:
-        edge = r"[A-Za-z0-9_]"
-        return ((f"(?<!{edge})" if re.fullmatch(edge, value[0]) else "") + re.escape(value)
-                + (f"(?!{edge})" if re.fullmatch(edge, value[-1]) else ""))
-
-    pattern = re.compile("|".join(whole(value) if value in short else re.escape(value)
-                                  for value in sorted(labels, key=len, reverse=True)))
-    return lambda text: pattern.sub(lambda found: f"[{','.join(sorted(labels[found.group()]))}]", text)
+    # Literal alternatives in unstructured output, longest first, so replacements are never matched again.
+    pattern = re.compile("|".join(map(re.escape, sorted(labels, key=len, reverse=True))))
+    references = {value: f"[{','.join(sorted(names))}]" for value, names in labels.items()}
+    return lambda text: pattern.sub(lambda match: references[match.group()], text)
 
 
-def mask_file(path, hide: Callable[[str], str] | None) -> None:
-    """A text file of the run written again with `hide`'s masks (`masker`), its bytes otherwise as they were."""
-    if hide and path and Path(path).is_file():
-        text = Path(path).read_bytes().decode("utf-8", "surrogateescape")
-        masked = hide(text)
-        if masked != text:
-            Path(path).write_bytes(masked.encode("utf-8", "surrogateescape"))
+class RunOutput(NamedTuple):
+    scratch: Path
+    values: dict[str, dict[str, str]]
+    hide: Callable[[str], str] | None
+    gaps: list[dict]
 
 
-def _mask_json(path: Path, hide: Callable[[str], str]) -> None:
-    """A JSON output written again with `hide`'s masks in each of its strings, keys too, so it stays JSON whatever
-    escapes a value takes there, and in each number, which becomes the string of its mask where one holds a value;
-    one that is not JSON is masked as text."""
+RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
+
+
+def _redact(item, hide: Callable[[str], str]):
+    if isinstance(item, str):
+        return hide(item)
+    if isinstance(item, (list, tuple)):
+        return [_redact(part, hide) for part in item]
+    if isinstance(item, dict):
+        result = {hide(key): _redact(part, hide) for key, part in item.items()}
+        if len(result) != len(item):
+            raise ValueError("ambiguous masked keys")
+        return result
+    raw = json.dumps(item)
+    return said if (said := hide(raw)) != raw else item
+
+
+def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[dict]) -> list | None:
+    """Scan only after substitution. A scanner diagnostic may itself quote the input."""
+    from daodan.core import secret_mask
+
+    gap = {"kind": "output_withheld", "detail": secret_mask.UNAVAILABLE}
+    if gap in gaps:
+        return None
     try:
-        document = json.loads(path.read_bytes())
-    except ValueError:
-        return mask_file(path, hide)
+        protected = _redact(items, hide) if hide else items
+        checked = secret_mask.tool_result({"output": protected})
+        if "output" in checked:
+            return checked["output"]
+    except (ValueError, RecursionError):
+        pass
+    gaps.append(gap)
+    return None
 
-    def masked(item):
-        if isinstance(item, str):
-            return hide(item)
-        if isinstance(item, (int, float)) and not isinstance(item, bool):
-            return said if (said := hide(json.dumps(item))) != json.dumps(item) else item
-        if isinstance(item, list):
-            return [masked(part) for part in item]
-        return {hide(key): masked(part) for key, part in item.items()} if isinstance(item, dict) else item
 
-    if (written := masked(document)) != document:
-        path.write_bytes((json.dumps(written, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
+def public_requests(rows: list[dict]) -> list[dict]:
+    """An approval names an actual destination. Never persist one containing a private value or approve a label."""
+    active = RUN_OUTPUT.get()
+    if not active or not rows:
+        return rows
+    checked = _checked_output(rows, active.hide, active.gaps)
+    if checked is None:
+        return []
+    safe = [row for row, shown in zip(rows, checked) if row == shown]
+    gap = {"kind": "output_withheld", "detail": "Network request withheld to protect private settings."}
+    if len(safe) != len(rows) and gap not in active.gaps:
+        active.gaps.append(gap)
+    return safe
 
 
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root) -> tuple[list[str], list[dict]]:
-    """The outputs `paths` a run keeps, with no secret value of the tracked `.env` files (`secret`) in them. Text is
-    masked as the logs are and kept, a text output or what a command printed (`STREAMS`), a JSON one string by
-    string and number by number (`_mask_json`): a result is never destroyed for a coincidence. Any other output
-    whose bytes hold a value (an index, an object file) is never patched: it is removed, and a gap names it by its
-    path under `root` and the variables that hold the value."""
-    labels = _labels(values) if hide else {}
-    if not hide:
-        return list(paths), []
-    kept, gaps = [], []
+    """Check staged text and decoded JSON together. Never patch a binary that contains a private value."""
+    labels = _labels(values)
+    gaps, pending, contents = [], [], []
+
+    def flush() -> None:
+        checked = _checked_output(contents, hide, gaps)
+        for index, (path, document, editable) in enumerate(pending):
+            if checked is None:
+                path.unlink()
+                continue
+            value = checked[index]
+            if not editable:
+                if value != contents[index]:
+                    path.unlink()
+                    gaps.append({"kind": "output_withheld", "detail": "Cannot safely edit this output format."})
+                continue
+            text = json.dumps(value, ensure_ascii=False) + "\n" if document else value
+            path.write_bytes(text.encode())
+        pending.clear()
+        contents.clear()
+
+    size = 0
     for item in paths:
         path = Path(item)
-        if path.is_file() and (path.name.endswith(TEXTS) or path.name in STREAMS):
-            mask_file(path, hide)
-        elif path.is_file() and path.name.endswith(JSONS):
-            _mask_json(path, hide)
-        data = path.read_bytes() if path.is_file() and path.suffix not in (*TEXTS, *JSONS) and (
-            path.name not in STREAMS) else b""
-        names = sorted({label for value, said in labels.items() if value.encode("utf-8") in data for label in said})
-        if not names:
-            kept.append(item)
+        if not path.is_file():
             continue
-        path.unlink()
+        data = path.read_bytes()
+        editable = path.name.endswith((*TEXTS, *JSONS)) or path.name in STREAMS
+        if not editable:
+            names = sorted({label for value, said in labels.items() if value.encode() in data for label in said})
+            if names:
+                path.unlink()
+                rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.name
+                gaps.append({"kind": "output_withheld", "path": rel, "variables": names,
+                             "detail": f"{rel} holds the value of {', '.join(names)}, which Daodan keeps nowhere: "
+                                       "the output is not kept"})
+                continue
+            if b"\0" in data:
+                continue
+        document = path.name.endswith(JSONS)
         try:
-            rel = path.relative_to(root).as_posix()
-        except ValueError:
-            rel = path.name
-        gaps.append({"kind": "output_withheld", "path": rel, "variables": names,
-                     "detail": f"{rel} holds the value of {', '.join(names)}, which Daodan keeps nowhere: the output "
-                               "is not kept"})
-    return kept, gaps
+            text = json.loads(data) if document else data.decode("utf-8-sig", "replace" if editable else "strict")
+        except (ValueError, RecursionError):
+            if document:
+                path.unlink()
+                gaps.append({"kind": "output_withheld", "detail": "Cannot verify malformed JSON."})
+            continue
+        if pending and size + len(data) > LOG_CAP:
+            flush()
+            size = 0
+        pending.append((path, document, editable))
+        contents.append(text)
+        size += len(data)
+    if pending:
+        flush()
+    return [path for path in paths if Path(path).is_file()], gaps
 
 
-def mask_row(row: dict, hide: Callable[[str], str] | None) -> dict:
-    """`row` with what the run printed in it, its `cause` and an engine's answer, masked in place (`masker`)."""
-    for key in ("cause", "commit_failed"):
-        if hide and isinstance(row.get(key), str):
-            row[key] = hide(row[key])
+def mask_row(row: dict, hide: Callable[[str], str] | None, gaps: list[dict] | None = None) -> dict:
+    """Protect diagnostic text in place, before recording it or giving it to observers."""
+    active = RUN_OUTPUT.get()
+    if gaps is None:
+        gaps = active.gaps if active else []
+    keys = [k for k in ("cause", "commit_failed", "remedy", "command", "image", "pinned", "detail", "log_text")
+            if row.get(k)]
+    if keys and (hide or active):
+        safe = _checked_output([row[k] for k in keys], hide, gaps)
+        for index, key in enumerate(keys):
+            row[key] = safe[index] if safe is not None else ([] if key == "command" else "output withheld")
     return row
 
 
@@ -1112,10 +1213,10 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     names = service.get("dotenv") or {}
     if not names:
         return service
+    resolved = exported(names.items(), values)
 
     def put(text: str) -> str:
-        return MARKER.sub(lambda found: values.get(names[found.group(1)], {}).get(found.group(1), found.group())
-                          if found.group(1) in names else found.group(), str(text))
+        return MARKER.sub(lambda found: resolved.get(found.group(1), found.group()), str(text))
 
     def inside(source: str) -> str:
         given = posixpath.normpath(put(source))
@@ -1278,6 +1379,20 @@ def output_requests(outputs: Outputs, out_dir: Path):
             yield posixpath.join(path, leaf), folder, True
 
 
+def phase_log(folder: Path, name: str) -> Path:
+    """Only the live readiness probe reads an unfinished log."""
+    active = RUN_OUTPUT.get()
+    return (active.scratch if active else folder) / f"{name}.log"
+
+
+def _log_text(data: bytes, gaps: list[dict] | None) -> str:
+    if gaps is not None and data.endswith(LOG_CUT):
+        # A partial password at the cut cannot match its reference.
+        gaps.append({"kind": "output_withheld", "detail": "The private log exceeded the capture limit."})
+        return "output withheld"
+    return data.decode("utf-8", "replace")
+
+
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
@@ -1313,7 +1428,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
            **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
-    report = PHASE_REPORT.get()
+    report, read_status = PHASE_REPORT.get() or (None, None)
+    active = RUN_OUTPUT.get()
     if report:
         report(name, None)
     try:
@@ -1324,10 +1440,11 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                 checked(cli(engine, "cp", "-", f"{box}:/", stdin=handle), "cp of the copy")
         path = out_dir / f"{log or name}.log"
         row["log"] = str(path)
-        with path.open("ab" if log else "wb") as handle:
+        pending = phase_log(out_dir, name) if active else path
+        with pending.open("ab" if log and not active else "wb") as handle:
             try:
                 row["exit_code"] = attached(engine, box, handle, timeout, paused,
-                                            **({"output": lambda chunk: report(name, chunk)} if report else {}))
+                                            **({"output": lambda chunk: report(name, chunk)} if report and not active else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -1343,13 +1460,28 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
             if done.returncode == 0:
                 row["committed"] = commit
             else:
-                row["commit_failed"] = (done.stderr or done.stdout or b"").decode("utf-8", "replace").strip()[-400:]
+                row["commit_failed"] = (done.stderr or done.stdout or b"").decode("utf-8", "replace").strip()
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         row["outcome"], row["cause"] = "failed", str(error)
     finally:
         if _removed(engine, "container", box):
             forget_container(box)
         row["duration_seconds"] = round(time.monotonic() - started, 3)
+    if active:
+        if row.get("log") and pending.is_file():
+            row["log_text"] = _log_text(pending.read_bytes(), active.gaps)
+            if name == "execute" and read_status:
+                read_status(row["log_text"])
+        mask_row(row, active.hide)
+        if "log_text" in row:
+            data = row.pop("log_text").encode()
+            with Path(row["log"]).open("ab" if log else "wb") as handle:
+                handle.write(data)
+            if report:
+                with contextlib.suppress(Exception):
+                    report(name, data)
+    if row.get("commit_failed"):
+        row["commit_failed"] = row["commit_failed"][-400:]
     return row
 
 
@@ -1520,6 +1652,8 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
             lowered = message.lower()
             if path in message and ("could not find the file" in lowered or "no such file or directory" in lowered):
                 return [], 0
+            if active := RUN_OUTPUT.get():
+                message, = _checked_output([message], active.hide, active.gaps) or [""]
             raise RuntimeError(f"copy of {path} failed with code {code}: {message[-400:] or 'no message'}")
         archive.seek(0)
         try:
@@ -1535,9 +1669,20 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                 if total > budget:
                     raise RuntimeError(f"output {path} holds {total} bytes, over the {budget} the run may still "
                                        "bring back")
-                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=out_dir))
+                active = RUN_OUTPUT.get()
+                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=active.scratch if active else out_dir))
                 try:
                     unpack(bundle, members, fresh, path)
+                    if active:
+                        names = [entry.name for entry in members]
+                        # A single file has already matched the exact name Daodan requested.
+                        if not single_file and _checked_output(names, active.hide, active.gaps) != names:
+                            active.gaps.append({"kind": "output_withheld", "detail": "Unsafe output path."})
+                            return [], total
+                        paths = [str(fresh / entry.name) for entry in members if entry.isfile()]
+                        _, withheld = scrubbed(paths, active.hide, active.values, fresh)
+                        active.gaps.extend(withheld)
+                        members = [entry for entry in members if (fresh / entry.name).is_file()]
                     for item in sorted(fresh.iterdir()):
                         if item.name in RUN_FILES or (out_dir / item.name).exists():
                             raise RuntimeError(f"output {path} refused: it would replace {out_dir / item.name}")
@@ -1636,8 +1781,13 @@ class Asked:
             log = cli(self.engine, "logs", self.box, timeout=60).stdout.decode("utf-8", "replace")
         except (OSError, subprocess.TimeoutExpired):
             return
+        pending = [row for row in egress.refused(log, egress.ASKED)
+                   if row["host"] not in self.rows and row["host"] not in self.said]
+        fresh = public_requests(pending)
+        for row in pending:
+            if row not in fresh:
+                self.answer(row["host"], "deny")
         with self.lock:
-            fresh = [row for row in egress.refused(log, egress.ASKED) if row["host"] not in self.rows]
             self.rows.update((row["host"], row) for row in fresh)
             self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
         if fresh:  # the requests, at once: the app shows them while the connection waits
@@ -1701,7 +1851,8 @@ class Said(NamedTuple):
 
 @contextlib.contextmanager
 def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
-           dotenv_env: list[tuple[str, str]] = (), secret_env: dict[str, str] | None = None):
+           dotenv_env: list[tuple[str, str]] = (), secret_env: dict[str, str | None] | None = None,
+           file_env: dict[str, list[str]] | None = None):
     """Within it every `run_in_container` starts `services` in the pod its execution joins, gives both phases
     `env` under its caller's variables and runs `steps` at the end of its preparation: the dynamic step's, so the
     tests of every observer get the services the project's CI declares, the variables its jobs give them and the
@@ -1710,11 +1861,12 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
     where it has them (`start_services`); the pod's hosts name 127.0.0.1 for a `host` or an alias other than
     localhost (the module's docstring). Each step is `{declared_in, cwd, run}`, with `name`, `env` and `shell`
     where it has them (`steps_script`). Optional `dotenv_env` and `secret_env` carry chosen `.env` references and
-    user-written values (masked in logs/outputs, never recorded). It yields a `Said` each run within extends with
+    user-written values to execution. `file_env` grants assignments in the execution's files independently.
+    It yields a `Said` each run within extends with
     its result's `services`, `ci_steps` and `asked`."""
     said = Said([], [], [])
     token = BESIDE.set((list(services), dict(env), list(steps), said))
-    env_token = BESIDE_ENV.set((list(dotenv_env), dict(secret_env or {})))
+    env_token = BESIDE_ENV.set((list(dotenv_env), dict(secret_env or {}), file_env or {}))
     try:
         yield said
     finally:
@@ -1854,17 +2006,20 @@ def reached(run: Callable, network: str, ports: list[str]) -> bool:
         return False
 
 
-def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary: Path | None = None):
+def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary: Path | None = None,
+          wheel: Path | None = None, selected: dict[str, str] | None = None):
     """A tar of the project's files a service's bind mounts name (`files`, each `[source in the project, target]`),
     from the copy's `work/` (`copy_perimeter`), each at its target: an empty folder for a source the copy does not
     hold, as the engine makes one for a bind mount's missing source. `readable`: each readable by any user, for a
     container of Daodan's (`NOBODY`), where the engine's `cp` makes them root's."""
     out = tempfile.TemporaryFile()
     with tarfile.open(copy) as source, tarfile.open(fileobj=out, mode="w") as target:
-        if binary is not None:
-            entry = tarfile.TarInfo("docker-compose")
-            entry.mode, entry.size = 0o555, binary.stat().st_size
-            with binary.open("rb") as program:
+        for name, tool in (("docker-compose", binary), ("python-dotenv.whl", wheel)):
+            if tool is None:
+                continue
+            entry = tarfile.TarInfo(name)
+            entry.mode, entry.size = 0o555, tool.stat().st_size
+            with tool.open("rb") as program:
                 target.addfile(entry, program)
         members = source.getmembers()
         by_name = {member.name: member for member in members}  # a file at once, a folder by its members
@@ -1875,8 +2030,14 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
                 member for member in members if member.name == prefix or member.name.startswith(prefix + "/")]
             for member in held:
                 mode = member.mode | (0o555 if member.isdir() else 0o444) if readable else member.mode
-                target.addfile(member.replace(name=root + member.name[len(prefix):], mode=mode, deep=False),
-                               source.extractfile(member) if member.isfile() else None)
+                entry = member.replace(name=root + member.name[len(prefix):], mode=mode, deep=False)
+                rel = member.name.removeprefix("work/")
+                if selected and rel in selected and member.isfile():
+                    data = selected[rel].encode()
+                    entry.size = len(data)
+                    target.addfile(entry, io.BytesIO(data))
+                else:
+                    target.addfile(entry, source.extractfile(member) if member.isfile() else None)
             if not held:
                 folder = tarfile.TarInfo(root)
                 folder.type, folder.mode = tarfile.DIRTYPE, 0o755
@@ -1891,8 +2052,10 @@ def _settle(run: Callable, item: dict, network: str) -> None:
 
     def failed(cause: str) -> None:
         logs = run("logs", "--tail", "5", box, timeout=60)
-        tail = " | ".join(line.strip() for line in (logs.stdout + logs.stderr).decode("utf-8", "replace").splitlines()
-                          if line.strip())
+        text = (logs.stdout + logs.stderr).decode("utf-8", "replace")
+        if active := RUN_OUTPUT.get():
+            text, = _checked_output([text], active.hide, active.gaps) or [""]
+        tail = " | ".join(line.strip() for line in text.splitlines() if line.strip())
         row.update(outcome="failed", cause=f"{cause}: {tail[-400:]}" if tail else cause)
 
     while "outcome" not in row:
@@ -1934,7 +2097,8 @@ def _settle(run: Callable, item: dict, network: str) -> None:
 
 
 def start_services(run: Callable, services: list[dict], network: str, limits: dict, token: str,
-                   copy: Path | None = None, created: bool = False) -> list[dict]:
+                   copy: Path | None = None, created: bool = False, *,
+                   service_files: dict[str, dict[str, str]] | None = None) -> list[dict]:
     """The pinned `services` (`beside`'s, each with `pinned`) created in `network` and started, then
     awaited as GitHub's runner awaits a service container: ready once running, or once healthy where it has a
     health check, and with `wait` `ports` once the ports its image exposes accept a connection (GitLab's runner,
@@ -2010,7 +2174,7 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
             if service.get("files") and not created:
                 if copy is None:
                     raise RuntimeError("its bind mounts name files of the project, and the run has no copy of it")
-                with bound(copy, service["files"]) as files:
+                with bound(copy, service["files"], selected=(service_files or {}).get(service["name"])) as files:
                     checked(run("cp", "-", f"{box}:/", stdin=files), "cp of its files")
             checked(run("start", box), "start")
         except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
@@ -2116,13 +2280,16 @@ def _sized(options: dict, least: int) -> dict:
     return options
 
 
-def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
+def declared(record: Path, image: str, command: list[str], gap: Gap,
+             hide: Callable[[str], str] | None = None) -> dict:
     """The result of a run that cannot happen, recorded."""
-    append_record(record, {"phase": "execute", "image": image, "command": list(command), "outcome": "gap",
-                           "cause": gap.cause, "remedy": gap.remedy, "duration_seconds": 0,
-                           "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
-    return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "exit_code": None, "outputs": [],
-            "record": str(record)}
+    gaps = []
+    row = mask_row({"phase": "execute", "image": image, "command": list(command), "outcome": "gap",
+                    "cause": gap.cause, "remedy": gap.remedy, "duration_seconds": 0,
+                    "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}, hide, gaps)
+    append_record(record, row)
+    return {"state": "gap", "cause": row["cause"], "remedy": row["remedy"], "exit_code": None, "outputs": [],
+            "record": str(record), **({"gaps": gaps} if gaps else {})}
 
 
 def run_in_container(project: Path, command: list[str], **options) -> dict:
@@ -2141,14 +2308,15 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
         result = run_once(project, command, **first_options)
         if result.pop("again", False):
             out_dir = Path(options["out_dir"]).resolve()
-            for path in options.get("outputs") or ():
-                target = out_dir / posixpath.basename(path.rstrip("/"))
-                if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
-                    continue
-                if target.is_dir() and not target.is_symlink():
-                    shutil.rmtree(target)
-                else:
-                    target.unlink(missing_ok=True)
+            for folder in ([out_dir, out_dir / "checks"] if options.get("before_start") else [out_dir]):
+                for path in options.get("outputs") or ():
+                    target = folder / posixpath.basename(path.rstrip("/"))
+                    if target.name in RUN_FILES or target == folder:  # never an output (`fetch`): the run's own
+                        continue
+                    if target.is_dir() and not target.is_symlink():
+                        shutil.rmtree(target)
+                    else:
+                        target.unlink(missing_ok=True)
             stopped = True
             result = run_once(project, command, **options)
             result.pop("again", None)
@@ -2185,6 +2353,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              engine: Engine | str | None = None,
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
+             file_env: dict[str, list[str]] | None = None, prepare_dotenv: list[tuple[str, str]] = (),
+             before_start: list[str] | None = None, app_service: str | None = None,
              real_env: bool = False, helper_values: bool = False, node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
@@ -2209,9 +2379,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     services, each `{name, image, pinned, outcome}`, `outcome` `ready` or `failed` with `cause`: the execution
     runs without a service that failed. Within `beside` with steps, they run at the end of the preparation
     (`steps_script`), with the services beside them; `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
-    duration_seconds, cause}` (`stepped`). `dotenv_env`, `(name, file)` of tracked .env files, reach both phases
-    with their values (`dotenv_values`), never on record and masked in what the run keeps: a Dockerfile stage's
-    ARG, in the environment of every RUN after it, as BuildKit gives it. With `keep_root`, execution starts from
+    duration_seconds, cause}` (`stepped`). `dotenv_env` and `secret_env` are process inputs, `file_env` names
+    the assignments to preserve in their files. They reach only execution (or the selected `app_service`),
+    after the build and verification in `before_start`. A Dockerfile stage grants its ARG separately to the
+    preparation with `prepare_dotenv`. With `keep_root`, execution starts from
     everything the preparation wrote
     (a Dockerfile's build stage installs into the image's own folders: `docker_build.py`): its container committed
     as `daodan-prepared-<token>`, on record before it exists and removed by name as the volumes are; an engine that
@@ -2252,18 +2423,23 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
     if steps and prepare_steps:
         steps = prepare_steps(steps)
-    beside_dotenv, beside_secret = BESIDE_ENV.get()
+    beside_dotenv, beside_secret, beside_files = BESIDE_ENV.get()
     dotenv_env = [*beside_dotenv, *dotenv_env]
+    file_env = {**beside_files, **(file_env or {})}
     merged_secrets = {**beside_secret, **(secret_env or {})}
+    hide = masker({"user": merged_secrets})
     env = {**variables, **(env or {})}
     try:
+        for key, value in merged_secrets.items():
+            if value is None:
+                raise Gap(f"missing selected value for {key}", "supply the value or change the selection")
         free = free_memory()
         if free is not None and free < memory:
             raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
                       "close programs or lower the memory limit")
         found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
-        return declared(record, image, command, gap)
+        return declared(record, image, command, gap, hide)
     token = uuid.uuid4().hex[:12]
     walled: list[str] = []  # the run's network, once `firewall` made it with its proxy
     asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
@@ -2274,14 +2450,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     mark = HELD.set(run)
     service_images = []
     kept_image: str | None = None  # `keep_root`'s image, on record with the volumes
-    hide: Callable[[str], str] | None = None  # the masks of the tracked .env files' values (`masker`)
+    output_mark = None
+    withheld = []
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
     logged: list[str] = []  # the proxy whose refusals are still to read, in `finally`
 
     def read_refusals() -> None:
         while logged:
             log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
-            if turned := egress.refused(log):
+            if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
                 result["gaps"] = [*(result.get("gaps") or ()), *closed]
@@ -2302,20 +2479,43 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if digest["gaps"] or digest.get("dotenv"):  # the reader can add gaps to the copy
                 result["gaps"] = digest["gaps"]
             named_texts: dict[str, str | None] = {}
+            selected: dict[str, str] = {}
             files = digest.get("dotenv") or []
+            if file_env and (blind or real_env or helper_values):
+                raise Gap("incompatible .env copy modes", "use only the selected .env assignments for this run")
+            for path, keys in file_env.items():
+                if path not in files or secrets.is_env_example(path) or not keys or "*" in keys:
+                    raise Gap(f"{path}: unavailable or invalid .env selection", "select named keys of a private .env file")
+            private = bool(file_env or merged_secrets or prepare_dotenv or any(s.get("dotenv") for s in services)
+                           or any(not secrets.is_env_example(p) for _, p in dotenv_env))
             values, public = dotenv_values(engine_cli, copy, files, token, digest["published"], placeholders=named_texts,
-                                           blind=blind and not services and not dotenv_env) if files else ({}, set())
+                                           blind=blind and not services and not dotenv_env, file_env=file_env,
+                                           selected=selected, scoped=not (blind or helper_values)) if files else ({}, set())
             copy = dotenv_copy(copy, files, named_texts, gaps=digest["gaps"], blind=blind, real_env=real_env,
                                helper_values=values if helper_values else None)
-            hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
+            hidden_values = secret(values, () if private else public, digest.get("protected", ()))
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
             hide = masker(hidden_values)
-            if said_partial := partial(hidden_values):  # what the masks leave, said once
-                result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
+            if private or hide:
+                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
+            exported_values = exported(dotenv_env, values)
+            prepare_values = exported(prepare_dotenv, values)
+            if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):
+                raise Gap(f"{app_service}: cannot isolate the selected start inputs in this image",
+                          "use a process start or a unique app service without earlier service steps")
+            service_files = {}
             for number, item in enumerate(services):
-                service = filled(item, values)  # the values only here, never on record
+                service = item
                 try:
+                    service = filled(item, values)  # the values only here, never on record
+                    if app_service and service["name"] == app_service:
+                        for path in selected:
+                            if not any(path == src or src == "." or path.startswith(src + "/")
+                                       for src, _ in service.get("files", ())):
+                                raise Gap(f"{app_service}: no bind mount for {path}", "select a mounted .env file")
+                        service_files[app_service] = selected
+                        service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
                     if service.get("local_image"):
                         tag = service["image"]
                     elif build := service.get("build"):
@@ -2331,19 +2531,20 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     else:
                         tag = pin(engine_cli, service.get("pull") or service["image"], prepare_timeout)
                     pinned.append({**service, "pinned": tag})
-                except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                except (Gap, OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                     served.append({"phase": "service", "name": service["name"], "image": service["image"],
                                    "outcome": "failed", "cause": str(error)})
-            exported_values = exported(dotenv_env, values)
             run_copy, mounts, env = copy, [], {"HOME": HOME, **(env or {})} if prepare else dict(env or {})
             joined, said_steps, steps = None, [], list(steps)
             network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
             local = ("localhost", "127.0.0.1", "::1", *sorted({name for s in pinned for name in (
                 s.get("host"), *s.get("aliases", ())) if name and name != "localhost"}))
             pod_proxy = proxy_environment(f"http://proxy:{PROXY_PORT}", local)
-            pinned = [{**item, "env": {**(item.get("env") or {}), **merged_secrets, **pod_proxy}}
+            pinned = [{**item, "env": {**(item.get("env") or {}), **pod_proxy}}
                       if item.get("proxied") else item for item in pinned]
-            proxied = {**exported_values, **env, **merged_secrets, **pod_proxy}
+            proxied = {**prepare_values, **env, **pod_proxy}
+            execution_env = {**env, **pod_proxy} if app_service else {
+                **exported_values, **env, **merged_secrets, **pod_proxy}
 
             def firewall() -> None:
                 """The run's internal network and its proxy, its only way out, made once: every phase that runs the
@@ -2360,13 +2561,6 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
 
             def paused() -> Callable[[], bool] | None:
                 return asking[0].waiting if asking else None
-
-            def hidden(row: dict) -> dict:  # what the run printed, masked in its log, its outputs and its row
-                mask_file(row.get("log"), hide)
-                if row.get("outputs"):
-                    row["outputs"], withheld = scrubbed(row["outputs"], hide, hidden_values, out_dir)
-                    result["gaps"] = [*(result.get("gaps") or ()), *withheld]
-                return mask_row(row, hide)
 
             def unrun(cause: str) -> list[dict]:
                 return [{"phase": "ci_step", "declared_in": step["declared_in"],
@@ -2431,13 +2625,13 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     from daodan.core import node_preparation
                     visibility = ("blind" if blind else "values" if real_env else "named") if digest.get("dotenv") else "plain"
                     prepare_copy, restore_gaps = node_preparation.clone(
-                        found, image, project, copy, node_restore, visibility, mounts, limits, prepare_timeout, out_dir, hide)
+                        found, image, project, copy, node_restore, visibility, mounts, limits, prepare_timeout, out_dir)
                     if restore_gaps:
                         result["gaps"] = [*(result.get("gaps") or ()), *restore_gaps]
                 if split:
                     owned = own(found, image, prepare_copy, mounts, limits, prepare_timeout, out_dir,
                                 not tools.get("lines"))
-                    append_record(record, hidden(owned))
+                    append_record(record, owned)
                     if owned["outcome"] != "exited" or owned["exit_code"] != 0:
                         result["cause"] = owned.get("cause") or f"the copy was not given to {NOBODY}; see own.log"
                         report()
@@ -2447,7 +2641,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 if split and tools.get("lines"):
                     made = tool_phase(found, image, tools, network, proxied, mounts[1], limits, prepare_timeout,
                                       out_dir, paused=paused())
-                    append_record(record, hidden(made))
+                    append_record(record, made)
                     if made["outcome"] != "exited" or made["exit_code"] != 0:
                         result["cause"] = made.get("cause") or f"the tools did not install; see {made['log']}"
                         report()
@@ -2473,7 +2667,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
                             paused=paused(), entrypoint=entrypoint)
-                append_record(record, {**hidden(row), "copy": digest})
+                append_record(record, {**row, "copy": digest})
                 last = row  # the row of the container committed as `kept_image`
                 if generate and row["outcome"] == "exited" and row["exit_code"] == 0 and (
                         not kept_image or "committed" in row):
@@ -2485,7 +2679,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
                                     volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
                                     log="prepare", paused=paused(), entrypoint=entrypoint)
-                        append_record(record, hidden(row))
+                        append_record(record, row)
                         last = row if name == "steps" else last
                         if row["outcome"] != "exited" or row["exit_code"] != 0:
                             break
@@ -2521,7 +2715,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 pod, failure = start_pod(found, pinned, network, token, timeout)
                 if pod:
                     joined = f"container:{pod}"
-                    started = start_services(engine_cli, pinned, joined, limits, token, copy)
+                    started = start_services(engine_cli, pinned, joined, limits, token, copy, service_files=service_files)
                     served += started
                 else:
                     served += unstarted(failure)
@@ -2530,25 +2724,36 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             # Beyond this boundary the command may have performed actions, even
             # when no output came back. A late approval can still retry preparation.
             execution_started = True
-            row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
-                        limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=out_dir,
-                        volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
-            append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
-            result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
-                          state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
-            if "cause" in row:
-                result["cause"] = row["cause"]
+            for checking in ([True, False] if before_start else [False]):
+                folder = out_dir / "checks" if checking else out_dir
+                if checking:
+                    folder.mkdir(exist_ok=True)
+                elif selected and not app_service:
+                    run_copy = deliver(found, copy, selected, mounts, limits, out_dir, record)
+                row = phase(found, "execute", image=image, command=before_start if checking else command,
+                            network=joined or network, env=proxied if checking else execution_env,
+                            limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
+                            volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
+                append_record(record, {**row, "copy": digest, **({"from": based} if kept_image else {})})
+                result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
+                              state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
+                if "cause" in row:
+                    result["cause"] = row["cause"]
+                if checking and (row["outcome"] != "exited" or row["exit_code"] != 0):
+                    return result
             if after_execute and joined and row.get("outcome") == "exited":
                 def project(name: str, more: dict, folder: Path, wanted: Outputs, seconds: float, box: str) -> dict:
                     served = phase(found, name, image=image, command=command, network=joined,
-                                   env={**proxied, **more}, limits=limits, timeout=seconds, copy=run_copy,
+                                   env={**execution_env, **more}, limits=limits, timeout=seconds, copy=run_copy,
                                    outputs=wanted, out_dir=folder, volumes=mounts, flags=execute_flags,
                                    paused=paused(), entrypoint=entrypoint, box=box)
-                    append_record(record, hidden(served))
+                    append_record(record, served)
                     return served
 
                 result.update(after_execute({
-                    "engine": found, "network": joined, "services": pinned, "rows": started,
+                    "engine": found, "network": joined, "rows": started,
+                    "services": [{key: item[key] for key in ("name", "host", "aliases") if key in item}
+                                 for item in pinned],
                     "boxes": [f"daodan-svc-{token}-{number}" for number in range(len(started))],
                     "egress": pod_proxy["HTTP_PROXY"], "limits": limits, "out_dir": out_dir, "project": project,
                     "paused": paused()}))
@@ -2557,7 +2762,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             return result
     except Gap as gap:
         gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap
-        result.update(declared(record, image, command, gap), **({"gaps": gaps} if gaps else {}))
+        failure = declared(record, image, command, gap, hide)
+        gaps.extend(failure.pop("gaps", []))
+        result.update(failure)
+        if gaps:
+            result["gaps"] = gaps
         return result
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         result["cause"] = str(error)
@@ -2566,12 +2775,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         interrupted = True
         raise
     finally:
-        if asking:  # its last read while the proxy is there
-            asking[0].end()
         try:  # a run stopped during its preparation still says what its proxy refused
+            if asking:
+                asking[0].end()
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
+        finally:
+            if output_mark is not None:
+                RUN_OUTPUT.reset(output_mark)
         HELD.reset(mark)
         clean_run(found, run)
         for tag, entry in service_images:
@@ -2595,8 +2807,12 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*(result.get("gaps") or ()), *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "done" else ())]
-        if hide and isinstance(result.get("cause"), str):
-            result["cause"] = hide(result["cause"])
+        if hide:
+            mask_row(result, hide, withheld)
+            for gap in result.get("gaps") or ():
+                mask_row(gap, hide, withheld)
+        if withheld:
+            result["gaps"] = [*(result.get("gaps") or ()), *withheld]
 
 
 def command_lines(commands: list[tuple[int, dict]], into: str) -> str:
@@ -2821,6 +3037,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     run = running(found, token)  # `reg_entry`: the build's containers and network, then its image (`hold`)
     mark = HELD.set(run)
     hide: Callable[[str], str] | None = None
+    output_mark = None
+    withheld = []
     result: dict = {"state": "failed", "dockerfile": df_posix, "line": None, "engine": found.name,
                     "record": str(record), "gaps": []}
     started = time.monotonic()
@@ -2829,7 +3047,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
     def read_refusals() -> None:
         while proxies:
             log = cli(found, "logs", proxies.pop()).stdout.decode("utf-8", "replace")
-            if turned := egress.refused(log):
+            if turned := public_requests(egress.refused(log)):
                 result["refused"] = turned
             if closed := egress.full(log, PROXY_PIDS):
                 result["gaps"] = [*result["gaps"], *closed]
@@ -2850,10 +3068,10 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"],
                                            placeholders=named_texts) if digest.get("dotenv") else ({}, set())
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
-            hidden_values = secret(values, public)
+            hidden_values = secret(values, () if spec.get("dotenv") else public, digest.get("protected", ()))
             hide = masker(hidden_values)
-            if said_partial := partial(hidden_values):
-                result["gaps"] = [*result["gaps"], *said_partial]
+            if hide:
+                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
 
             dotenv_map = spec.get("dotenv") or {}
 
@@ -2986,15 +3204,18 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                     if th.ident is not None:
                         th.join(timeout=10)
 
-            stderr_text = build_log.getvalue().decode("utf-8", "replace")
-            load_err_text = load_log.getvalue().decode("utf-8", "replace").strip()
-            if build_log.tell() > BUILD_LOG_CAP:
+            stderr_text = _log_text(build_log.getvalue(), result["gaps"] if hide else None)
+            load_err_text = _log_text(load_log.getvalue(), result["gaps"] if hide else None).strip()
+            if not hide and build_log.tell() > BUILD_LOG_CAP:
                 stderr_text += build_tail.decode("utf-8", "replace")
-            if load_log.tell() > BUILD_LOG_CAP:
+            if not hide and load_log.tell() > BUILD_LOG_CAP:
                 load_err_text += load_tail.decode("utf-8", "replace").strip()
             log_path = out_dir / log_name
+            if hide:
+                checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
+                stderr_text, load_err_text = checked_logs or ("output withheld", "")
             combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
-            log_path.write_text(hide(combined_log) if hide else combined_log, encoding="utf-8", errors="replace")
+            log_path.write_text(combined_log, encoding="utf-8", errors="replace")
             result["log"] = str(log_path)
 
             duration = round(time.monotonic() - started, 3)
@@ -3011,8 +3232,6 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
                     cause = f"image build timed out after {int(timeout)} s" + (f": {tail}" if tail else "")
                 else:
                     cause = tail or load_err_text[-400:] or f"buildctl exited with code {build_code} (load {load_code})"
-                if hide:
-                    cause = hide(cause)
                 append_record(record, {**build_row, "engine": found.name, "outcome": "timeout" if timed_out else "failed",
                                        "line": line, "cause": cause, "duration_seconds": duration,
                                        "started_at": started_at, "copy": digest, "log": str(log_path)})
@@ -3028,12 +3247,16 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
         interrupted = True
         raise
     finally:
-        if asking:
-            asking[0].end()
         try:
+            if asking:
+                asking[0].end()
             read_refusals()
         except (OSError, subprocess.TimeoutExpired):
             pass
+        finally:
+            if output_mark is not None:
+                RUN_OUTPUT.reset(output_mark)
+            result["gaps"].extend(withheld)
         HELD.reset(mark)
         clean_run(found, run, keep_images=[tag] if loaded_ok else ())
         if not keep_engine:
@@ -3047,8 +3270,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*result["gaps"], *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "built" else ())]
-        if hide and isinstance(result.get("cause"), str):
-            result["cause"] = hide(result["cause"])
+        if hide and result["state"] != "built":
+            mask_row(result, hide, result["gaps"])
 
 
 def build_image(project: Path, spec: dict, **options) -> dict:

@@ -124,8 +124,8 @@ Fifteen tools are marked read-only and thirteen as writing. The server also publ
 - `codebase_map_ui` starts the explorer, the same map page as the App's, on `127.0.0.1` with a token, bound to this
   project. The person can start a run there and leave requests for the agent (`codebase_map_ui_requests`). The page
   answers no network request.
-- Secretlint masks secrets in every tool result and in every error message
-  ([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+- Secretlint masks recognised secrets in tool results and error messages. Source reads withhold private
+  environment assignments even when a command can use them in Kiri. See [MCP masking](../reference/mcp-tools.md).
 
 ## Claude Code plugins
 

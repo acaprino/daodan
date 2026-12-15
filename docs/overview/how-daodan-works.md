@@ -463,10 +463,11 @@ the snapshot. See [step 9](../architecture/steps/09-check-dependencies.md) and t
 
 Steps 4–7 copy the project's files, those Git tracks and those the perimeter walks, into a disposable container on
 Daodan's own pinned Kiri ([Container & Egress](../architecture/services/container-and-egress.md)). Every phase that
-runs the project's code reaches the network only through the egress proxy. The copy carries placeholders in place of
-the values of environment files, and Secretlint masks secrets in the prompts sent to a model
-([Secrets & Masking](../architecture/services/secrets-and-masking.md)). What this guarantees, who answers a network
-request on each surface and which limits are accepted: [Safety model](safety-model.md).
+runs the project's code reaches the network only through the egress proxy. Private environment files start
+with placeholders. For an approved command, Kiri can supply selected keys in the file, the process or both.
+An app's private start values arrive after its build and tests. The original files stay unchanged.
+See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) and the
+[safety model](safety-model.md#secrets) for what Secretlint checks and what can still appear in outputs.
 
 ---
 

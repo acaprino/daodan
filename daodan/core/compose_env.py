@@ -1,7 +1,7 @@
 """Use the pinned Compose CLI's compose-go/dotenv reader for service env files.
 
-The host passes only public examples. The isolated reader runs this module's source with the standard
-library alone. It never uses the project's Compose files, Docker daemon or shell. Each file belongs to
+The host passes only public examples. The isolated reader also uses Daodan's pinned python-dotenv wheel
+when a command needs original assignments. It never uses the project's Compose files, daemon or shell. Each file belongs to
 a separate scratch service. Files cannot reference variables from one another. Compose's own project
 environment takes precedence, including DOCKER_CONFIG, COMPOSE_PROJECT_NAME and SystemRoot on Windows.
 """
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from configparser import ConfigParser
 import fnmatch
+import io
 import json
 import os
 from pathlib import Path
@@ -92,11 +93,47 @@ def unmasked(value: str) -> bool:
     return value.lower() in ConfigParser.BOOLEAN_STATES or (len(value) <= 5 and value.isascii() and value.isdecimal())
 
 
-def placeholder(path: str, values: dict[str, str]) -> str:
+def placeholder(path: str, values: dict[str, str], *, structural: bool = True) -> str:
     """Write only resolved names, never comments or continuations. A path keeps Compose bind mounts valid."""
     prefix = f"./daodan-dotenv-{path.encode().hex()}-"
-    return "".join(f"{key}={value if not value or unmasked(value) else prefix + key.encode().hex()}\n"
+    return "".join(f"{key}={value if not value or (structural and unmasked(value)) else prefix + key.encode().hex()}\n"
                    for key, value in sorted(values.items()))
+
+
+def selected_file(data: bytes, keys: list[str], values: dict[str, str]) -> str:
+    """Compose flattens assignments. Preserve the loader's tokens, omitting comments and all other keys."""
+    from dotenv import parser
+    from dotenv.variables import Variable, parse_variables
+
+    class Assignment(parser.Reader):
+        # python-dotenv 1.2.2 parser.py includes comments in Binding.original, even for an unquoted value.
+        def read_regex(self, regex):
+            if regex is parser._unquoted_value:
+                self.unquoted = self.position.chars
+            if regex is parser._comment:
+                self.end = self.position.chars
+            if regex is parser._end_of_line:
+                self.eol = self.position.chars
+            return super().read_regex(regex)
+
+    reader = Assignment(io.StringIO(data.decode("utf-8")))
+    selected = {}
+    while reader.has_next():
+        reader.unquoted = None
+        binding = parser.parse_binding(reader)
+        if binding.error:
+            raise Rejected(ERROR)
+        if binding.key not in keys:
+            continue
+        if binding.key in selected or binding.value is None or any(
+                isinstance(ref, Variable) and ref.name in values and ref.name not in keys
+                for ref in parse_variables(binding.value)):
+            raise Rejected(ERROR)
+        end = reader.end if reader.unquoted is None else reader.unquoted + len(binding.value)
+        selected[binding.key] = reader.string[reader.mark.chars:end] + reader.string[reader.eol:reader.position.chars]
+    if set(selected) != set(keys):
+        raise Rejected(ERROR)
+    return "".join(selected.values())
 
 
 def public(found, seconds, patterns):
@@ -145,8 +182,22 @@ def resolve(patterns) -> None:
     except OSError:
         sys.exit(3)
     blind = os.environ.get("DAODAN_BLIND")
+    if requested := os.environ.get("DAODAN_FILES"):
+        sys.path.insert(0, "../python-dotenv.whl")
+        try:
+            selection = json.loads(requested)
+            chosen = {p: selected_file(files[p], keys, found[p]) for p, keys in selection.items()}
+            # A different interpretation or a missing interpolation dependency cannot be delivered faithfully.
+            if read(binary, {p: text.encode() for p, text in chosen.items()}) != {
+                    p: {key: found[p][key] for key in keys} for p, keys in selection.items()}:
+                raise Rejected(ERROR)
+        except (KeyError, ValueError, Rejected):
+            sys.exit(4)
+        print("@@daodan-files " + json.dumps(chosen))
     print("@@daodan-dotenv " + json.dumps({} if blind else found))
-    print("@@daodan-named " + json.dumps({p: placeholder(p, found[p]) if p in found else None for p in paths}))
+    structural = not os.environ.get("DAODAN_SCOPED")
+    print("@@daodan-named " + json.dumps({p: placeholder(p, found[p], structural=structural) if p in found else None
+                                        for p in paths}))
     if not blind and os.environ.get("DAODAN_PUBLIC"):
         held = public(found, float(os.environ["DAODAN_PUBLIC"]), patterns)
         print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in held)))

@@ -1,9 +1,9 @@
 # `daodan.secrets`
 
-The one place in Daodan that says, from a file's name alone, whether it is an environment file and whether it is a
-published example of one. The container uses the answer to put placeholders in place of the values of the copy's
-environment files before any project code runs
-([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
+`daodan.secrets` recognises environment files and examples by name. Its classification says nothing about
+whether a file is safe to share. [Secretlint checks the contents](../../docs/architecture/services/secrets-and-masking.md#environment-files-by-name),
+including examples. Kiri uses placeholders in private files unless a command has
+[permission to read selected keys](../../docs/reference/configuration.md#project-settings-in-kiri).
 
 ## Contract
 

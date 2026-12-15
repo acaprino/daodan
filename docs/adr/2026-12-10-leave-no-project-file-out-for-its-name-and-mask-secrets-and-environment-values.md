@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-10
+- **Implementation update, 2026-12-15.** [Kiri now delivers selected assignments](../reference/configuration.md#project-settings-in-kiri).
+  A [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+  verifies that the application uses the actual URL and the log retains its reference.
 
 ## Context
 
@@ -48,20 +51,23 @@ The owner's rule: what is in the project is in the project.
    reader, the dynamic step, the Compose pre-map and the measure (`benchmarks/box-context/measure_env_files.py`). A
    sign gets code only if, in more than one project, it finds files the other signs miss (written before the
    measure).
-4. **An environment file's name decides what the container does with its values, never whether the file is read.**
-   A true file's variables are parsed only in a reader container of Daodan's, `RESOLVE` in the proxy's image with
-   `--network none` (`container.dotenv_values`). Before project code starts, the copy's true files carry
-   `./daodan-dotenv-<file>-<name>` placeholders in place of their values (`_named_copy` in `run_once` and
-   `_build_image_once`; the shell `named` in `run_commands`, whose commands take no value). What a run keeps is masked
-   with the values of the true files that no other tracked file holds, and those a person typed (`container.secret`,
-   `masker`, `scrubbed`). The real values reach only Daodan's helper `daodan-dockerfile`, which runs BuildKit's
-   parser and Compose's `config` and no project code (`container_runner.TOOLS["daodan-dockerfile"]["values"]`,
-   `container.run_commands(values=True)`), the services a run starts that name them (`container.filled`), and the
-   variables a run names from a tracked `.env` file (`dotenv_env`: the person's choice, a Dockerfile build argument),
-   which reach its phases with their value, never on record.
-   Examples are public: the dynamic step offers their values and names a true file's variables with none
-   (`dynamic._example_files`, `variables_of`, `runner.examples`), and the Compose pre-map copies the one example
-   beside a file a Compose `env_file` requires and the project lacks (`premap.compose.env_examples`).
+4. **Check the file and authorise each use separately.** Secretlint checks every recognised environment file
+   in scope, including examples. Only a verified example may supply a default, a Compose fallback or text for
+   a model. An unchecked private file stops the Kiri copy. A clean scan does not make a private value public.
+
+   The offline reader (`container.dotenv_values`) resolves private files with Compose. The preparation
+   copy carries placeholders. A locally approved command can read selected assignments at their original
+   path (`file_env`), receive process variables (`env`) or use both. This matters when an app opens the
+   file directly. Its loader decides precedence. Build and verification finish before private start inputs
+   arrive. A service and a Dockerfile build receive their own declared references separately. The Dockerfile
+   helper can resolve paths with the original values and runs no project code.
+
+   If a selected assignment is missing or cannot be isolated, stop the affected operation and report the
+   cause. Keep private assignments out of source responses.
+
+   For private runs, replace known values with references before checking the remaining text with Secretlint.
+   Only checked text may enter published logs, command results and diagnostics. A label grants no access to
+   a value. See [how Daodan checks a run's output](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 5. **`env_file` goes into the Compose node.** A declaration (`env_file:` of Compose, `--env-file`) finds no tracked
    file the name misses. It does show that a start asks for a file the project may lack, so Compose's `env_file`
    line enters the service's node (`command_nodes.COMPOSE_KEYS`).
@@ -78,22 +84,22 @@ a whole repository is measured.
 - Recognise environment files by content (a file the shell grammar reads as assignments only): 13 such files, 10 of
   them not environment files (Gradle and Maven wrapper properties, pip requirements). The three true ones had no sign
   in common.
-- python-dotenv: it reads a file's variables, so it opens the file; only the question of which files qualify was
-  needed.
+- python-dotenv would have to open each file to classify it. Daodan uses it only after classification,
+  inside the offline reader, to preserve the original assignments that Compose resolves.
 
 ## Consequences
 
-- A secret in any file is read, hashed and indexed in full (`manifest.sqlite`, `retrieval.sqlite`), and a true `.env`
-  file is in the `commands` task's index of files like any other: it is guarded only where a text leaves, until the
-  scan before the graph is built.
-- What the preset does not recognise, such as a password the project chose (`POSTGRES_PASSWORD=changethis`), passes
-  unmasked; it is a listed secret hole, as are the channels Secretlint does not guard.
-- Placeholders keep empty values, booleans and numbers of up to five digits (`container.UNMASKED`), so Compose still
-  reads ports and flags. The masks leave those values and match one shorter than four characters only as a whole
-  word, a `mask_partial` gap (`container.partial`).
-- An output that is neither text nor JSON and holds a masked value is removed, never patched (`output_withheld`).
-- The measured variant `module_commands` gives an example whole and names a true file `ENV:` unread
-  (`_environment`, `_around`).
+- Private environment files remain in the inventory. Source and search retain references to them while
+  withholding assignments. Other text can still enter local indexes without a general secret scan.
+- The preset alone can miss an ordinary password. Literal substitution covers known values. Encoded
+  values and fragments printed separately can escape it.
+- Empty values stay empty. Only the blind pre-map and the Dockerfile helper retain boolean words and numbers
+  of up to five digits in placeholder files for ports and flags. Output masks include those private values
+  even inside words. A short PIN can hide an unrelated port.
+- A failed check, a truncated private log or a file Daodan cannot safely redact leaves `output_withheld`.
+  An export retains the checked diagnostic. Earlier project data receives no new scan on export.
+- The measured variant `module_commands` can include a verified example. It names a private file
+  (`ENV:`) without its contents (`_environment`, `_around`).
 - Measured on 46 projects (the 13 box cases and 33 Python projects): 19 had environment files. Of 41 files found, 30
   came from the data file's names and 11 only from Linguist (`*.env`, in 7 projects). No declared and tracked file was
   missed. The data file also names `.env-*`, `.env_*`, `.flaskenv` and `.flaskenv.*`; no measure admitting them is
@@ -103,6 +109,8 @@ a whole repository is measured.
 
 ## Evidence
 
+- [File and process precedence in Kiri](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+  and the [PostgreSQL and Node probes](../../tests/test_kiri_dotenv.py)
 - [`benchmarks/box-context/environment-files.md`](../../benchmarks/box-context/environment-files.md)
 - [Secrets and masking](../architecture/services/secrets-and-masking.md), including «Known secret holes»
 - [`daodan/secrets/__init__.py`](../../daodan/secrets/__init__.py), [`daodan/secrets/README.md`](../../daodan/secrets/README.md)

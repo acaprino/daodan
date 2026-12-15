@@ -140,6 +140,54 @@ For each module, in this order; each later step runs only while the module's sta
   scheduled test logs. The app's own log, recorder directories and other files
   stay outside this list. Phase logs and image builds keep their separate paths.
 
+## Environment files in Kiri
+
+**Today.** A locally approved command can [select assignments by file and name](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start)
+through `file_env`. An unselected private file retains its placeholders. Selecting a key for the file and
+exporting a variable to the process are independent decisions. Each Compose service receives the references
+it declares. The [Kiri probe](../../tests/test_kiri_dotenv.py) covers the database connection and the effect
+of process precedence. Implicit process defaults from examples and CI cannot override a key selected only
+for the file. The graphical selector offers only process variables. A test that uses private inputs runs
+separately. If shared pre-start verification requires that test, Kiri stops the affected module and reports
+why. BuildKit test stages reject those inputs.
+
+Daodan now [checks environment files with Secretlint](../architecture/services/secrets-and-masking.md#environment-files-by-name)
+before using their contents for prompts, defaults or the Kiri copy. If Secretlint finds a secret in an
+example or cannot check the entire example, Daodan withholds all its assignments, including any previously
+cached defaults. A clean scan does not grant access to private values. Source requests retain the path and line numbers
+of a private environment file with the assignments withheld. The project files stay unchanged.
+
+See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) for the three choices.
+
+### Rules for an authorised run
+
+These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
+The [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+tests delivery and disclosure together. The application opens the connection with the selected URL.
+When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
+
+1. **Check every environment file in scope.** Apply the check above to the files identified
+   by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.
+2. **Resolve references privately.** Only a local selection grants access to a value for this run, module,
+   consumer and phase. A label in a log or a model response is inert. Daodan rejects model-supplied
+   environment selections, even if a label names a real key. Permission to contact a host grants no access
+   to credentials.
+3. **Preserve how the project reads configuration.** In Kiri, give each authorised consumer the real inputs
+   through the channels the project uses. Keep file paths, quoting, interpolation, empty and missing values, and
+   the original precedence between files, process variables and Compose. A file-only key stays file-only.
+   Let the project's loader interpret the file in Kiri. Use the isolated Compose reader for Compose.
+   Never expose a whole private file to satisfy one approved key.
+4. **Limit access to the approved work.** A start's values do not automatically reach installers, builds, tests,
+   other modules or services. If a required input is missing, denied or cannot be isolated faithfully, report the
+   affected operation and cause without the value. Do not run that operation with a substitute. Remove private
+   copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
+5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
+   the remaining text with Secretlint before publishing a log, diagnostic or file. Withhold unchecked
+   content and report `output_withheld`. If an approval would reveal a destination containing a private
+   value, keep the connection closed and omit the prompt. A hidden port must not turn a successful start
+   into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
+   inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
+
 ## Control during the preparation
 
 - The interface shows the phase in progress from the events above.

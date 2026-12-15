@@ -97,6 +97,9 @@ no call site
 3. **Pick** (`dynamic.picked`). The App asks once for the whole step. On Yes, `dynamic.all_commands` includes
    one alternative per eligible suite, one start per app folder and each named CI stage.
    The worker replays the locally approved set (`commands.chosen`). MCP and the CLI can ask for `preselected`.
+   A [local choice](../../reference/configuration.md#project-settings-in-kiri) can grant file assignments
+   (`file_env`) and process variables (`env`) independently. A change to a suite's arguments invalidates
+   its private selection. A BuildKit test stage rejects private test inputs.
 4. **Run the tests.** Every host the project declares passes `egress.preflight`, then the engine is asked once.
    The services the project's CI starts beside its tests (`premap`'s `services`) start beside every container run,
    and the steps a CI job runs before the tests (`ci_steps`) run at the end of the preparation
@@ -110,8 +113,11 @@ no call site
    with BuildKit, and its `RUN` instructions are the check
    ([Build the Dockerfile stage a CI names as a test](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
 7. **Start and explore the apps** (`dynamic._app`, `app.plan`, `app.observe`). The start uses the selected
-   tests for module verification. Its result keeps each required check under `work[].tests`, even when a check
-   prevented startup. Services without a UI appear in the plan and start without a browser. For
+   tests for module verification. If a suite needs private inputs that shared verification cannot isolate,
+   Daodan stops that module and explains why. The observer can run the suite separately. Each module with
+   private start inputs gets a separate copy. [Delivery](../services/secrets-and-masking.md#reading-a-private-file-at-start)
+   follows successful build and verification. The result keeps required checks under `work[].tests`.
+   Services without a UI appear in the plan and start without a browser. For
    web content `explore.cjs` reads the controls from the accessibility tree and presses each once, within `LIMITS`
    (25 pages, 300 presses, 900 seconds, depth 3). Value fields (text boxes, sliders) are not pressed. The exploration
    is seeded with the static page routes of Step 5. What a press ran is kept in `observed-controls.json`

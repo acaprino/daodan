@@ -384,8 +384,11 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
         volume.commit()
         secret = container.secret(values, public)
         hide = container.masker(secret)
-        if said_partial := container.partial(secret):  # what the masks leave, said once
-            result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
+        def protect_log(row):
+            _, withheld = container.scrubbed([row["log"]], hide, secret, out_dir)
+            if withheld:
+                result.setdefault("gaps", []).extend(withheld)
+
         services = [container.filled(item, values) for item in services]  # the values only here, never on record
         exported = container.exported(dotenv_env, values)  # `("*", file)`: every variable of an example file
         base = modal.Image.from_registry(image)
@@ -399,7 +402,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                 script = f'mkdir -p {preparation.T}/bin "$HOME"\n' + tools + node_restore["script"]
                 row = _phase(boxes[-1], "node-restore", f"{unpack} && sh -ec {shlex.quote(script)}"
                              f" && rm -rf {preparation.T}", preparation.ENV, prepare_timeout, out_dir)
-                container.mask_file(row["log"], hide)
+                protect_log(row)
                 container.append_record(record, {**container.mask_row(row, hide), "image": image})
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
                     result["cause"] = row.get("cause") or "Node dependency preparation failed (node-restore.log)"
@@ -440,7 +443,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                 run = ["sh", "-c", container.steps_script(steps, timeout, token), "sh", *prepare] if steps else prepare
                 row = _phase(boxes[-1], "prepare", prepare_line(unpack, run, tools),
                              {**env, **exported}, prepare_timeout + (timeout if steps else 0), out_dir)
-                container.mask_file(row["log"], hide)
+                protect_log(row)
                 container.append_record(record, {**container.mask_row(row, hide), "image": image,
                                                  "command": list(prepare), "copy": digest})
                 for item in container.stepped(Path(row["log"]).read_text(encoding="utf-8", errors="replace")
@@ -473,7 +476,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             said.services.extend(result["services"])
         row = _phase(boxes[-1], "execute", f"{unpack} && exec {shlex.join(command)}", {**env, **exported}, timeout,
                      out_dir)
-        container.mask_file(row["log"], hide)
+        protect_log(row)
         container.append_record(record, {**container.mask_row(row, hide), "image": image, "command": list(command),
                                          "copy": digest})
         if outputs and row["outcome"] != "failed":

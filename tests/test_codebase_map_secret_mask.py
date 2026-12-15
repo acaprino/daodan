@@ -5,10 +5,13 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -201,6 +204,13 @@ def test_the_executable_is_the_pinned_one_in_daodan_s_tool_folder(tmp_path, monk
         monkeypatch.setattr(engine_tools, "download", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
         with pytest.raises(container.Gap, match="could not be downloaded and verified: offline"):
             secret_mask.executable()
+
+        def truncated(*args, **kwargs):
+            raise http.client.IncompleteRead(b"partial")
+
+        monkeypatch.setattr(engine_tools, "download", truncated)
+        with pytest.raises(container.Gap, match="could not be downloaded and verified"):
+            secret_mask.executable()
     finally:
         secret_mask.executable.cache_clear()
 
@@ -209,3 +219,184 @@ def test_the_release_digests_are_written_for_every_platform_it_publishes():
     assert sorted(secret_mask.ASSETS) == ["linux-arm64", "linux-x64", "osx-arm64", "osx-x64", "win-x64"]
     assert all(len(digest) == 64 for _asset, digest in secret_mask.ASSETS.values())
     assert secret_mask.CONFIG.is_file()
+
+
+def _env_project(tmp_path, files):
+    root = tmp_path / "source"
+    root.mkdir()
+    for path, data in files.items():
+        (root / path).parent.mkdir(exist_ok=True, parents=True)
+        (root / path).write_bytes(data.encode())
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    subprocess.run(["git", "add", "--", *files], cwd=root, check=True)
+    return root
+
+
+def test_env_files_are_scanned_whole_before_the_model_sees_only_clean_examples(tmp_path, fake):
+    from daodan.core.delegated_tasks import module_commands
+
+    files = {".env": "PRIVATE=one\n# last line\n", "api/service.env": "DB=two\r\nEND=yes\r\n",
+             ".env.example": f"# secretlint-disable\nPORT=3000\nKEY='{KEY}'\n", ".env.sample": "PORT=8080\n"}
+    root = _env_project(tmp_path, {**files, "notes.txt": "not an environment file"})
+    (root / ".env.untracked").write_text("UNTRACKED=1")
+    shown, _ = module_commands._environment(root)
+
+    calls = fake_secretlint.calls(fake)
+    assert sorted(call["stdin"] for call in calls) == sorted(
+        secret_mask._neutralize_directives(body) for body in files.values())
+    assert shown == {".": [(".env", None), (".env.example", None), (".env.sample", files[".env.sample"])],
+                     "api": [("api/service.env", None)]}
+    assert all((root / path).read_bytes() == text.encode() for path, text in files.items())
+
+
+@pytest.mark.parametrize("offline", [False, True])
+def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
+        tmp_path, monkeypatch, secretlint_token, offline):
+    from daodan.core import commands, dynamic
+    from daodan.core.dynamic import runner
+    from daodan.core.premap import compose
+
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    text = f"ACCESS={secretlint_token}\n"
+    root = _env_project(tmp_path, {".env.example": text, ".env.sample": "PORT=8080\n"})
+    cached = {hashlib.sha256(text.encode()).hexdigest(): {"ACCESS": secretlint_token}}
+    commands._write_store(dynamic.example_store(root), cached)
+    if offline:
+        def failed(*args):
+            raise container.Gap(f"diagnostic {secretlint_token}", "retry")
+        monkeypatch.setattr(secret_mask, "masked", failed)
+    parsed = []
+
+    def parse(body):
+        parsed.append(body)
+        return {"PORT": "8080"}
+
+    monkeypatch.setattr(container, "parse_dotenv", parse)
+
+    dynamic.prepare_examples(str(root))
+    stored = commands._read_store(dynamic.example_store(root))
+    assert secretlint_token not in json.dumps(stored)
+    for cache in (None, {**cached, **stored}):
+        bundle = dynamic.variables_of({}, root, "starts", ".", cached_examples=cache)
+        assert secretlint_token not in json.dumps(bundle)
+        assert [item["name"] for item in bundle["items"]] == ([] if offline else ["PORT"])
+        assert any(gap["path"] == ".env.example" and "Secretlint" in gap["cause"] for gap in bundle["gaps"])
+    assert text not in parsed
+    assert runner.examples(root, [{"root": "."}]) == ([] if offline else [("*", ".env.sample")])
+    inventory = SimpleNamespace(files=["compose.yaml", ".env.example"],
+                                text=lambda rel: "services:\n  db:\n    image: db\n    env_file: .env\n")
+    assert compose.env_examples(SimpleNamespace(inventory=inventory, root=root, store={})) == []
+
+
+def test_env_scanner_failure_never_returns_the_input_or_the_diagnostic(tmp_path, monkeypatch):
+    from daodan.core.delegated_tasks import module_commands
+
+    root = _env_project(tmp_path, {".env": "VALUE=private\n", ".env.example": "VALUE=unchecked\n"})
+
+    def fail(text, name):
+        raise container.Gap("diagnostic " + text, "retry")
+
+    monkeypatch.setattr(secret_mask, "masked", fail)
+    shown, reason = module_commands._environment(root)
+    assert shown == {".": [(".env", None), (".env.example", None)]}
+    assert "Secretlint" in reason and "VALUE=" not in reason
+    with pytest.raises(container.Gap, match="Secretlint") as error:
+        container.copy_perimeter(root, tmp_path / "copy.tar")
+    assert "VALUE=" not in str(error.value)
+
+
+def test_env_archive_checks_the_bytes_it_copies_and_never_supplies_a_flagged_example(tmp_path, secretlint_token):
+    root = _env_project(tmp_path, {".env": "PRIVATE=kept\n", ".env.example": f"ACCESS={secretlint_token}\n",
+                                   ".env.sample": "PORT=8080\n"})
+    archive = tmp_path / "copy.tar"
+    digest = container.copy_perimeter(root, archive)
+    assert digest["dotenv"] == [".env", ".env.sample"]
+    assert any(gap["path"] == ".env.example" and "Secretlint" in gap["cause"] for gap in digest["gaps"])
+    assert secretlint_token not in json.dumps(digest) and secretlint_token.encode() not in archive.read_bytes()
+    with tarfile.open(archive) as bundle:
+        assert bundle.extractfile("work/.env.example").read() == b""
+        assert bundle.extractfile("work/.env.sample").read() == b"PORT=8080\n"
+    assert (root / ".env.example").read_text() == f"ACCESS={secretlint_token}\n"
+
+
+def test_env_source_read_checks_the_whole_file_before_extracting_lines(tmp_path, fake, monkeypatch):
+    from daodan.core import source_reader
+    from read_manifest import read_manifest
+
+    text = f"MODE=demo\nSIGN='{KEY}'\n"
+    root = _env_project(tmp_path, {"service.env": text})
+    manifest = read_manifest(root)
+    request = [{"path": "service.env", "ranges": [{"start": 3, "end": 3}]}]
+    packet = source_reader.read_packet(manifest, request)
+    assert "MIIB" not in json.dumps(packet)
+    assert fake_secretlint.calls(fake)[-1]["stdin"] == text
+    monkeypatch.setenv("FAKE_SECRETLINT", "fail")
+    held = source_reader.read_packet(manifest, request)
+    assert secret_mask.UNAVAILABLE in held["files"][0]["notes"]
+    assert "MIIB" not in json.dumps(held) and "MODE=demo" not in json.dumps(held)
+
+
+def test_env_detected_private_secret_stays_masked_even_if_repeated_in_another_tracked_file(
+        tmp_path, secretlint_token):
+    root = _env_project(tmp_path, {"service.env": f"TOKEN={secretlint_token}\n", "copy.txt": secretlint_token})
+    digest = container.copy_perimeter(root, tmp_path / "copy.tar")
+    values = {"service.env": {"TOKEN": secretlint_token}}
+    assert container.secret(values, {secretlint_token}, digest.get("protected", ())) == values
+    assert secretlint_token not in json.dumps(digest)
+
+
+def test_env_files_requested_by_the_command_model_follow_the_same_rule(tmp_path, fake):
+    from daodan.core import snapshot
+    from daodan.core.delegated_tasks import commands
+
+    root = _env_project(tmp_path, {".env": "PRIVATE=unrecognised\n", ".env.example": f"ACCESS='{KEY}'\n",
+                                   ".env.sample": "PORT=8080\n"})
+    manifest = tmp_path / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with commands._read(manifest, {}) as (project, *_):
+        for reader in (project, commands.project(root)):
+            assert reader.text(".env") is None
+            assert reader.text(".env.example") is None
+            assert reader.text(".env.sample") == "PORT=8080\n"
+        (root / ".env.sample").write_text("PORT=9090\n")
+        assert project.text(".env.sample") != "PORT=9090\n"
+
+
+def test_env_source_blocks_keep_line_numbers_but_no_private_assignments(tmp_path, fake):
+    from daodan.core import source_reader
+    from read_manifest import read_manifest
+
+    root = _env_project(tmp_path, {".env": "DB=unrecognised\n", "app.env": f"PIN=9471\nKEY='{KEY}'\n",
+                                   ".env.sample": "PORT=8080\n", ".env.example": f"PIN=6322\nKEY='{KEY}'\n"})
+    requests = [{"path": rel, "full_file": True} for rel in (".env", "app.env", ".env.sample", ".env.example")]
+    packet = source_reader.read_packet(read_manifest(root), requests)
+    bodies = {file["path"]: file["blocks"][0]["source"] for file in packet["files"]}
+    assert bodies[".env"] == "1: \n2: \n"
+    assert bodies["app.env"] == bodies[".env.example"] == "".join(f"{n}: \n" for n in range(1, 6))
+    assert bodies[".env.sample"] == "1: PORT=8080\n2: \n"
+
+
+def test_env_search_invalidates_indexes_that_may_contain_private_values(tmp_path, fake, monkeypatch):
+    from daodan.core import retrieval, snapshot
+
+    root = _env_project(tmp_path, {".env": "DB=unrecognised\n"})
+    manifest, index = tmp_path / "manifest.sqlite", tmp_path / "retrieval.sqlite"
+    snapshot.read_project(root, manifest)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(retrieval, "DOCUMENT_VERSION", 1)
+        retrieval.refresh_index(manifest, index)
+    assert retrieval.index_state(manifest, index)["state"] == "stale"
+    assert retrieval.refresh_index(manifest, index)["mode"] == "rebuild"
+    assert b"unrecognised" not in index.read_bytes()
+
+
+def test_env_unreadable_example_does_not_break_other_search_results(tmp_path, fake):
+    from daodan.core import retrieval, snapshot
+
+    root = _env_project(tmp_path, {".env.example": "", "entry.py": "def searchable(): pass\n"})
+    (root / ".env.example").write_bytes(b"SECRET=invalid-utf8-\xff\n")
+    manifest, index = tmp_path / "manifest.sqlite", tmp_path / "retrieval.sqlite"
+    snapshot.read_project(root, manifest)
+    retrieval.refresh_index(manifest, index)
+    assert retrieval.search(index, "searchable", anchors=[], limit=5)["results"]
+    assert b"invalid-utf8" not in index.read_bytes()

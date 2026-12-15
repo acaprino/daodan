@@ -114,8 +114,8 @@ Everything Daodan downloads goes once into the shared folder, verified by checks
 | uv | `0.11.28` | `UV_VERSION`, `UV_ASSETS` in `daodan/core/engine_tools.py` | — | host: provides the interpreter that parses newer Python syntax |
 | Secretlint | `14.0.1` | `VERSION`, `ASSETS` in `daodan/core/secret_mask.py` | — | host, in a folder of its own outside the project |
 
-Secretlint masks secrets in a text that leaves the machine or goes to a model
-([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+Secretlint checks environment files, including examples, and masks recognised secrets in
+[guarded prompts and results](../architecture/services/secrets-and-masking.md#secretlint-boundary).
 
 ### Recognizing the stack (step 3)
 
@@ -180,6 +180,7 @@ own recorders:
 | Tool | Version | Pin | Runs |
 |---|---|---|---|
 | Kiri, the container engine | `0.3.2` | `KIRI_VERSION`, `KIRI_PACKAGES` in `daodan/core/container.py` | host |
+| python-dotenv | `1.2.2` | `DOTENV_PARSER` in `daodan/core/container.py` | offline reader container, only for [selected file assignments](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start) |
 | Base image | `buildpack-deps:noble`, by digest | `IMAGE` in `daodan/core/preparation/__init__.py` | container |
 | Node.js for the container | `24.22.3` | `VERSION`, `NODE` in `preparation/node.py` | container |
 | Bun | `1.4.4` | `BUN` in `preparation/node.py` | container |

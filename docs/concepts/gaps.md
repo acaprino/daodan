@@ -142,7 +142,8 @@ The tools ran and one fact could not be tied to another.
 
 - `link_outside`: a symbolic link that points outside the project, or a path that passes through a link, is left
   out of the copy the container gets.
-- `output_withheld`: an output file holds the value of a variable Daodan keeps nowhere, so the file is not kept.
+- `output_withheld` means Daodan could not verify the text or safely remove a secret. The affected content
+  stays out of the results. Check the command's exit code separately.
 
 ### Coverage of the observation
 
