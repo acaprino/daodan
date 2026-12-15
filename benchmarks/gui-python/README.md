@@ -405,7 +405,7 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     rule of «pressing a control», reading again what a press reveals is now asked by two cases. It is not written
     here.
   - The proof on a real Tk that is run again is the Tk window of
-    `test_python_gui_from_import_to_selected_command_and_visible_window` (Modal): a button, a
+    `test_python_gui_from_import_to_selected_command_and_visible_window` (Modal, run 49614258924 on `22237f1a`): a button, a
     menu's entry, a disabled button, a handler that opens a modal dialog and the press refused after it.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
