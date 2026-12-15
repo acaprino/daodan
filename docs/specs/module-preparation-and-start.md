@@ -159,21 +159,19 @@ of a private environment file with the assignments withheld. The project files s
 
 See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) for the three choices.
 
-### Proposed rules for an authorised run
+### Rules for an authorised run
 
 These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
-File delivery and process precedence have been [verified in Kiri](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
-Model reference validation and protection across all outputs remain open. The
-[current masks](../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
-still have exceptions for short values.
+The [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+tests delivery and disclosure together. The application opens the connection with the selected URL.
+When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
 
-1. **Check every environment file in scope (implemented).** Apply the check above to the files identified
+1. **Check every environment file in scope.** Apply the check above to the files identified
    by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.
-2. **Resolve references privately.** Daodan keeps the binding from a variable and its selected source to the real
-   value for this run, module, consumer and phase. A name alone is ambiguous across files and modules. A model
-   may cite a reference. Only Daodan resolves it against the person's choices. An invented or expired reference
-   grants nothing. Permission to contact a host grants no access to credentials. A model's free text is never
-   a template for inserting private values.
+2. **Resolve references privately.** Only a local selection grants access to a value for this run, module,
+   consumer and phase. A label in a log or a model response is inert. Daodan rejects model-supplied
+   environment selections, even if a label names a real key. Permission to contact a host grants no access
+   to credentials.
 3. **Preserve how the project reads configuration.** In Kiri, give each authorised consumer the real inputs
    through the channels the project uses. Keep file paths, quoting, interpolation, empty and missing values, and
    the original precedence between files, process variables and Compose. A file-only key stays file-only.
@@ -183,10 +181,10 @@ still have exceptions for short values.
    other modules or services. If a required input is missing, denied or cannot be isolated faithfully, report the
    affected operation and cause without the value. Do not run that operation with a substitute. Remove private
    copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
-5. **Protect what leaves the run.** Replace known private values with references even when Secretlint would miss
-   them. Check the resulting text with Secretlint before sending or saving it. Withhold unchecked content and
-   report a gap if the check fails. This applies to model input, logs, diagnostics, App and MCP results, the
-   graph, `.daodan` and exports. The reverse mapping stays private to Daodan.
+5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
+   the remaining text with Secretlint before publishing a log, diagnostic or file. Withhold unchecked
+   content and report `output_withheld`. Model input, App and MCP results, the graph, `.daodan` and exports
+   inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 
 ## Control during the preparation
 

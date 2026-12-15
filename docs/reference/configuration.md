@@ -34,6 +34,10 @@ Each service receives its own declared inputs. Neither network approval nor a su
 grants access to a private key. If a key is missing or Kiri cannot isolate it, Daodan stops the affected
 operation and explains why. See [delivery and limits](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start).
 
+If a program prints the selected URL, the log shows `[api/.env:DATABASE_URL]`. A typed value appears as
+`[user:DATABASE_URL]`. These labels grant no access. Daodan checks the text before publishing it. If the
+check fails, the result reports `output_withheld`. The program can still have run successfully.
+
 ## Precedence
 
 One rule holds for the engine (the model that answers questions and tasks), and it is `engines.setting`

@@ -156,6 +156,9 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
+- **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
+  such as `[.env:DATABASE_URL]`. Secretlint checks the remaining text before Daodan publishes the log or
+  result. A failed check leaves an `output_withheld` gap.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when Secretlint finds nothing. Only checked examples can supply source text.
 - **When sending text.** Secretlint masks recognised secrets in pipeline and App prompts, MCP results and
@@ -163,8 +166,8 @@ Daodan treats the two uses separately.
 
 ### Remaining risks
 
-- Secretlint can miss an ordinary password. Kiri also masks known values in logs and outputs, but short
-  numbers, booleans and altered values can escape those masks. Use test credentials.
+- Use test credentials. Secretlint can miss an unknown password. Encoding a known value or printing it
+  in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
 - The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
   on-disk journals and exported `.daodan` files lack a complete Secretlint check.

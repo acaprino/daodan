@@ -142,7 +142,9 @@ Symbols are in `container.py` unless another module is named.
 14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
     `prepare`, `generate`, `steps`, `dotenv`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine,
     limits, duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. The row omits the environment.
-    [Output masks](secrets-and-masking.md#known-secret-holes) have limits, particularly for short values.
+    For private runs, [output checks](secrets-and-masking.md#container-environment-protection-and-output-masking)
+    cover the command, image, failure messages and staged files before publication. The phase starts reporting
+    immediately. Its log text reaches progress listeners only after the check.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
     App, `Asked.settle` waits for answers the tool did not wait for. A late approval

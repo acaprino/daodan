@@ -103,6 +103,20 @@ The [repeat at `6a9b31bd0`](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W
 conflicting `URL` in both modules' `.env.example`. The two servers passed the same checks, the database
 outcomes matched the first run and all nine network decision lists were empty.
 
+**Output protection, 15 December 2026.** In the selected arm both probes also print the generated URL.
+Require `database=[.env:DATABASE_URL]` in the published log, no withheld output and no generated password
+in any saved file across all four arms. The reference must survive while the database checks still pass.
+
+[Kiri on Modal](https://modal.com/apps/alfio-caprino/main/ap-tTUZT14FEdl7Zejpeq22dP) at `648c9314b` passed all three tests
+without a model. Microblog returned 11 and Full Stack FastAPI 10 with the placeholder alone. Both returned
+0 in the other three arms. Both logs kept the reference. The two Node servers passed their HTTP checks.
+All nine network decision lists were empty.
+
+The [related suite](https://modal.com/apps/alfio-caprino/main/ap-gMIbLutZK3apEpnRnU4StB) covered an ordinary password,
+a short PIN, a scanner timeout and an interrupted phase. A synthetic App failure kept the same labels
+in a graph node, a copied `.daodan` file and an MCP response. The model tests used scripted responses.
+These checks cover literal values in new run outputs. They do not measure transformed secrets or older exports.
+
 ### Worker counts in Kiri
 
 Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.

@@ -1,8 +1,9 @@
 # Piano di implementazione di indirizzi e connessioni
 
 **Stato al 15 dicembre 2026** · Il proprietario ha approvato il prerequisito di Kiri e le due scelte di I0.
-**Consegna in Kiri verificata.** Due progetti si autenticano usando il solo file autorizzato. Resta da
-proteggere ogni uscita, compresi i valori brevi. L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
+**Prerequisito Kiri verificato.** Due progetti si autenticano leggendo il file autorizzato. Se stampano
+l'URL, nel log resta `[.env:DATABASE_URL]`. Il prossimo lavoro è la misura I0.
+L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)
 resta *Proposed*. Le misure sugli indirizzi stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
 
@@ -79,15 +80,14 @@ dovrà registrare solo l'eventuale nome host divulgabile e la sua provenienza pr
   le chiavi mancanti, l'interpolazione, le virgolette, i valori vuoti e la pulizia dopo un errore o un annullamento.
   [Tre prove in Kiri](https://modal.com/apps/alfio-caprino/main/ap-VKa5w9W50eFCpt18sJldgr) verificano l'accesso
   a PostgreSQL con l'URL letto solo dal file in entrambi i progetti e l'avvio HTTP di due moduli Node con la stessa chiave.
-- [ ] **Proteggere le uscite.** In `tests/test_boxes.py` e `tests/test_codebase_map_container.py` provare una
-  password generica, un PIN breve, un riferimento inventato o scaduto e un timeout del controllo. Coprire
-  anche le eccezioni di `container.masker` per i valori privati brevi. Sostituire i valori privati conosciuti
-  con riferimenti, poi controllare il testo con `secret_mask.tool_result`. Se il controllo fallisce, trattenere
-  il contenuto e indicare la lacuna. Verificare anche log, errori, App, MCP, grafo, `.daodan` ed esportazioni.
-  Il modello non può ampliare la scelta della persona.
-- [ ] **Ripetere le prove** su Modal con gli stessi ingressi, anche senza modello. Scrivere risultati e commit nel benchmark.
-  Aggiornare i limiti delle uscite nell'[ADR sui segreti](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
-  e nella specifica di avvio solo per il comportamento verificato.
+- [x] **Proteggere le uscite.** In `648c9314b` Daodan sostituisce i valori privati conosciuti, anche PIN e booleani,
+  prima di chiamare `secret_mask.tool_result`. Se il controllo fallisce trattiene il testo e segnala
+  `output_withheld`. Le [prove su Modal](https://modal.com/apps/alfio-caprino/main/ap-gMIbLutZK3apEpnRnU4StB) coprono log,
+  errori, interruzione, timeout e un errore dell'App salvato nel grafo, esportato e letto via MCP.
+  Lo schema rifiuta le scelte di ambiente proposte dal modello, anche con riferimenti inventati o scaduti.
+- [x] **Ripetere le prove.** [Kiri su Modal](https://modal.com/apps/alfio-caprino/main/ap-tTUZT14FEdl7Zejpeq22dP) senza modello.
+  Microblog e Full Stack FastAPI usano l'URL vero e ne stampano solo il riferimento nel log conservato.
+  I due moduli Node superano ancora build, test e avvio. [Risultati e limiti](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to).
 
 **Criterio di accettazione.** L'app che legge il file si autentica sul servizio con il valore di prova autorizzato.
 Il processo rispetta la precedenza dichiarata. Una chiave riservata all'avvio resta assente da installazione,

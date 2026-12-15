@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-10
 - **Implementation update, 2026-12-15.** [Kiri now delivers selected assignments](../reference/configuration.md#project-settings-in-kiri).
-  Full output protection remains [open](../plans/indirizzi-e-connessioni.md).
+  A [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+  verifies that the application uses the actual URL and the log retains its reference.
 
 ## Context
 
@@ -62,8 +63,11 @@ The owner's rule: what is in the project is in the project.
    helper can resolve paths with the original values and runs no project code.
 
    If a selected assignment is missing or cannot be isolated, stop the affected operation and report the
-   cause. Keep private assignments out of source responses. See [Secrets and masking](../architecture/services/secrets-and-masking.md)
-   for the checks, the lifetime of copies and the limits of output masking.
+   cause. Keep private assignments out of source responses.
+
+   For private runs, replace known values with references before checking the remaining text with Secretlint.
+   Only checked text may enter published logs, command results and diagnostics. A label grants no access to
+   a value. See [how Daodan checks a run's output](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 5. **`env_file` goes into the Compose node.** A declaration (`env_file:` of Compose, `--env-file`) finds no tracked
    file the name misses. It does show that a start asks for a file the project may lack, so Compose's `env_file`
    line enters the service's node (`command_nodes.COMPOSE_KEYS`).
@@ -87,12 +91,13 @@ a whole repository is measured.
 
 - Private environment files remain in the inventory. Source and search retain references to them while
   withholding assignments. Other text can still enter local indexes without a general secret scan.
-- What the preset does not recognise, such as a password the project chose (`POSTGRES_PASSWORD=changethis`), passes
-  unmasked; it is a listed secret hole, as are the channels Secretlint does not guard.
+- The preset alone can miss an ordinary password. Literal substitution covers known values. Encoded
+  values and fragments printed separately can escape it.
 - Empty values stay empty. Only the blind pre-map and the Dockerfile helper retain boolean words and numbers
-  of up to five digits in placeholder files for ports and flags. Output masks still skip those values and
-  match other strings shorter than four characters only as whole words (`mask_partial`).
-- An output that is neither text nor JSON and holds a masked value is removed, never patched (`output_withheld`).
+  of up to five digits in placeholder files for ports and flags. Output masks include those private values
+  even inside words. A short PIN can hide an unrelated port.
+- A failed check, a truncated private log or a file Daodan cannot safely redact leaves `output_withheld`.
+  An export retains the checked diagnostic. Earlier project data receives no new scan on export.
 - The measured variant `module_commands` can include a verified example. It names a private file
   (`ENV:`) without its contents (`_environment`, `_around`).
 - Measured on 46 projects (the 13 box cases and 33 Python projects): 19 had environment files. Of 41 files found, 30

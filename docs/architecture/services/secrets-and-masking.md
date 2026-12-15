@@ -93,13 +93,9 @@ Search rebuilds older indexes on refresh. A file that fails verification leaves 
    variables and the values found in other tracked files for masking and service configuration. Only
    `run_commands(values=True)` gives the Dockerfile helper a private file of values at
    `/daodan/state/dotenv-values.json` outside the checkout. The run discards its temporary archive on exit.
-5. **Masks.** For a command with private inputs, Daodan includes private file values and any values the
-   person entered. Otherwise `secret()` can omit a value repeated in another tracked file, except when
-   Secretlint flagged the private file. `masker` replaces exact matches with `[<file>:<name>]`. It skips
-   `UNMASKED` values and matches strings shorter than four characters only as whole words. `mask_file`
-   masks a phase's log when the phase returns. `scrubbed` masks `.log`, `.txt` and `.json` outputs and
-   printed streams. It deletes other outputs containing a masked value. `mask_row` covers the `cause`
-   and `commit_failed` fields.
+5. **Outputs.** A run with private inputs protects the private file values and any values the person
+   entered. Otherwise `secret()` can omit a value repeated in another tracked file, except when Secretlint
+   flagged the private file. See [how Daodan checks a run's output](#how-daodan-checks-a-runs-output).
 6. **Queries the browser sent.** `masker` knows environment values only and runs on the host after the copy. Inside
    the container `explore.cjs` keeps the queries its browser context asked for, popups included, and writes each,
    wherever it appears in a string of `explore-<n>.json`, in `between_error`, in the driver's own failure and in
@@ -128,11 +124,32 @@ With private start inputs each module runs in a separate disposable copy. The bu
 delivery. An offline helper checks the destination in the private work volume and replaces the placeholder
 file. Without preparation, the execution archive contains the selection directly. The shared Node restore
 and prepared images receive only placeholders. Run cleanup removes temporary archives, containers and volumes
-on exit or cancellation. The short-value limits of the output masks still apply.
+on exit or cancellation.
 
 Private test inputs belong to the approved suite and its arguments. Changing the command requires a new
 choice. The observer can run that suite separately. Shared pre-start verification cannot isolate one suite's
 inputs, so it stops the affected module with a cause. BuildKit test stages reject private test inputs at selection.
+
+### How Daodan checks a run's output
+
+1. **Keep unfinished output private.** During a protected run, Kiri's phase logs and extracted files stay
+   in a temporary directory. Progress listeners receive the phase name immediately and the checked text
+   when the phase finishes. Stopping a phase cannot publish its unfinished log.
+2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
+   PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
+   `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
+   The command schema rejects model-supplied environment selections.
+3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log
+   and command streams, diagnostic fields, commands, image references, output names and decoded JSON.
+   A JSON number or boolean that matches a private value becomes a string. Very short values can also
+   hide unrelated text or an output path.
+4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. It withholds
+   files it cannot edit safely, including binary files containing a known value. A failed check leaves
+   `output_withheld` and suppresses the unchecked content, including scanner diagnostics.
+
+An App error derived from these outputs therefore reaches the model, graph, MCP and exported project with
+the same references. Other data entering those destinations has its own checks. Export copies the current
+project file without rescanning earlier analyses.
 
 ### Secretlint boundary
 
@@ -158,15 +175,15 @@ range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env`
 | Standalone `daodan ui detect` and other text served by explorer HTTP routes | no response-wide scan | `daodan/ui/remote_model.py`, `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
-| `pipeline-events.jsonl`, `container-runs.jsonl`, `.daodan` and its export | at most the container masks | on disk |
+| Kiri output in phase records, the graph, `.daodan` and exports | private runs replace known values before Secretlint checks the text | `container.phase`, `scrubbed`, `mask_row` |
+| Other event and project data | no general scan on storage or export | `pipeline-events.jsonl`, `project_file.copy` |
 | The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 
 ## Gaps
 
 | Kind | Cause |
 |---|---|
-| `mask_partial` | a short, boolean or numeric environment value that the masks leave or match only as a whole word (`container.partial`) |
-| `output_withheld` | a non-text output held a masked value and was deleted (`container.scrubbed`) |
+| `output_withheld` | Secretlint could not verify the output, a path was unsafe or the file could not be safely redacted |
 | `link_outside` | a tracked link or a path through a link leaves the project and stays out of the copy (`container.carried`) |
 
 `box_prompt_withheld` and `ui_model_error`, raised when Secretlint cannot check a prompt, belong to
@@ -181,11 +198,11 @@ Isolation limits of the container are in [Container and egress](container-and-eg
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
-| A password the project chose (`POSTGRES_PASSWORD=changethis`) is no format of the preset and passes | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
+| Secretlint alone can miss an ordinary password unknown to the run | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
-| Masks match exact strings only: encoded or split forms, a row's `command` and a failed service's `pinned` image stay; the log of a phase stays unmasked when the run is interrupted before the phase returns | medium | `container.masker`, `mask_row`, `unstarted`, `hidden` in `run_once` | mask in `finally`; pass `pinned` through the mask |
+| An application can encode a value or print its parts in separate fields. Literal matching can miss both forms | medium | `container.masker` | use disposable test credentials and avoid printing credentials |
 | `.daodan` stores node names and descriptions and a command's `argv` with no Secretlint pass, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
 | Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
 | The review guard does not match Bash and an uncaught error ends the hook without blocking; `review_html` skips directive neutralisation and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.source_lines`, `article` | catch every exception and exit `2`; call `_neutralize_directives` first |
