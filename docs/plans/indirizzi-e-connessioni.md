@@ -1,6 +1,6 @@
 # Piano di implementazione di indirizzi e connessioni
 
-**Stato al 14 dicembre 2026** · Proposta. **Nessuna fase è iniziata.**
+**Stato al 15 dicembre 2026** · Proposta. **Nessuna fase è iniziata.**
 L'[ADR](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) motiva la scelta
 ed è ancora *Proposed*. Le misure fatte finora stanno in [`benchmarks/service-hosts/`](../../benchmarks/service-hosts/README.md).
 Il [piano attivo di refactoring](refactoring.md) resta invariato.
@@ -23,7 +23,10 @@ una rotta dichiarata, un valore dato all'avvio, una connessione osservata con il
 | I5 · Connessioni osservate | I0, I3 | Per ogni connessione: host, porta e sito che l'ha aperta |
 | I6 · Correlazione e consegna | I5 | Lo stesso fatto in grafo, flussi, App e MCP. ADR accettato |
 
-Le fasi statiche (I1–I4) si costruiscono per prime e reggono da sole: la scansione veloce non esegue niente.
+**Due passi separati** (deciso dal proprietario il 15 dicembre 2026). La parte statica (I1–I4) è di
+`find_entry_points`: ha `snapshot` negli `INPUTS` e la scansione veloce lo esegue. La parte dinamica (I5) è di
+`run_and_observe`. L'unione (I3, I6) legge i due record in `flows`, come per le rotte.
+Le fasi statiche si costruiscono per prime e reggono da sole: la scansione veloce non esegue niente.
 I percorsi del motore sono relativi a `daodan/core/`. Spuntare un'attività dopo la verifica, indicando accanto il
 test o il risultato riproducibile e il commit. Le prove con gli strumenti reali girano su Modal secondo
 [AGENTS.md](../../AGENTS.md). Nessuna prova sulla macchina di sviluppo.
@@ -41,8 +44,6 @@ test o il risultato riproducibile e il commit. Le prove con gli strumenti reali 
   codice o l'indirizzo del proxy? Sulla pila c'è un frame del progetto, anche quando la richiesta parte in una
   callback o dentro un pacchetto? I client HTTP provati sono casi della misura, mai righe di una tabella.
 - [ ] **Scelte del proprietario**, da scrivere nell'ADR prima di I1:
-  - quale passo possiede la scansione. Proposta: `find_entry_points`, perché tra i passi della scansione veloce è
-    quello che ha `snapshot` negli `INPUTS` (`pipeline.FindEntryPoints`). `find_modules` legge solo `inventory` e `stack`;
   - che cosa vede il modello. Oggi il task degli host non riceve URL né valori del progetto. Dare righe di sorgente,
     anche mascherate da Secretlint, sposta un confine di privacy;
   - se il proxy registra le connessioni permesse in ogni corsa del container o solo in quella dell'app.
@@ -61,19 +62,21 @@ la fase che ne dipende entra, cambia o resta una lacuna.
   una libreria, una funzione o un identificatore.
 - [ ] Ogni sito porta file, riga, funzione che lo contiene, schema (il testo scritto, con un segnaposto per ogni
   parte non scritta) e i nomi delle parti non scritte con le righe della loro dichiarazione, se I0 le tiene.
-- [ ] Un record accanto allo snapshot, legato al digest dell'inventario come `stack.json`
-  (`stack_recognition.publish_record`, `verified_record`). Letterali ripetuti contati una volta.
+- [ ] `pipeline.FindEntryPoints` scrive un record accanto allo snapshot e lo aggiunge ai suoi `OUTPUTS`. Il record
+  è legato al digest dell'inventario come `stack.json` (`stack_recognition.publish_record`, `verified_record`).
+  Letterali ripetuti contati una volta.
 - [ ] Lacune con la causa: file non letto, grammatica senza query `strings`, file di configurazione (JSON, YAML,
   dotenv) finché non hanno un lettore qui.
 
 **Criterio di accettazione.** Sui 20 progetti di [`cases.json`](../../benchmarks/service-hosts/cases.json) ogni riga
 etichettata è un sito, casi 8, 14 e 15 compresi. I 23 siti sintetici e i digest dei progetti reali del benchmark
-restano. Il passo dichiara `EXECUTES = "no"`.
+restano. La scansione dei siti legge solo lo snapshot e non esegue nulla del progetto, anche se il suo passo
+(`pipeline.FindEntryPoints`) dichiara `EXECUTES = "container"` per gli strumenti dei framework.
 
 ## I2 · Far giudicare ogni sito al modello
 
-- [ ] Un task delegato nuovo in `delegated_tasks/` al posto di `hosts.py`. Per ogni sito chiede: host, metodo e
-  path; la fonte di ogni parte non scritta (`constant`, `configuration` con il nome della chiave, `computed`); se la
+- [ ] Un task delegato nuovo in `delegated_tasks/` al posto di `hosts.py`, chiamato da `find_entry_points` dopo la
+  scansione. Per ogni sito chiede: host, metodo e path; la fonte di ogni parte non scritta (`constant`, `configuration` con il nome della chiave, `computed`); se la
   destinazione è una rotta del progetto o un indirizzo esterno; se il sito è applicazione, test o esempio.
 - [ ] Il codice tiene solo la forma (`delegated_tasks.commands._object`): lo schema del task, un sito che esiste
   nell'inventario, un nome o un testo citato che le righe citate contengono. Una risposta scartata è una lacuna con
@@ -122,6 +125,7 @@ memoria di Node sulla fixture a grammatiche miste (3,26 GiB nella misura del 13 
 
 ## I5 · Osservare le connessioni e chi le apre
 
+È il lavoro di `run_and_observe`, che scrive il suo record (`observed`) senza leggere né rifare la scansione.
 Entra solo se la misura degli agganci in I0 passa. Altrimenti resta una lacuna con la causa.
 
 - [ ] `egress_proxy.py`: un marcatore per la connessione permessa, accanto a `MARK_REFUSED`, `MARK_ASKED`,
