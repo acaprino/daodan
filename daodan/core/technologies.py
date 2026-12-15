@@ -30,6 +30,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core.build_units import _family  # noqa: E402
+from daodan.core import ecosystems  # noqa: E402
 from daodan.core import graph_algorithms  # noqa: E402
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM, package_scopes  # noqa: E402
 from daodan.core import modules  # noqa: E402
@@ -157,11 +158,22 @@ def python_environments(facts: dict) -> dict[str, str]:
     return {path: run["root"] or "." for run in premap.python_runs(facts) for path in run["manifests"]}
 
 
-def python_installed(module, environment):
+def python_installed(module: dict, environment: dict, evidence: dict) -> list[dict]:
+    """A run owns all its distributions. Nested members see only packages in their own dependency graph."""
+    roots = python_roots(module)
+    if not roots:
+        return []
+    shared: dict[str, set[str]] = {}
+    for field in ("libraries", "resolved_libraries"):
+        for item in evidence.get(field, ()):
+            root = item.get("environment_root")
+            if root and root not in roots and item["ecosystem"] == "pypi":
+                shared.setdefault(root, set()).add(ecosystems.key("pypi", item["name"]))
     return [{"ecosystem": "pypi", "name": name, "version": version,
              "root": root, "source": environment["source"]}
-            for root in python_roots(module)
-            for name, version in sorted(environment["packages"].get(root, {}).items())]
+            for root in [*roots, *shared]
+            for name, version in sorted(environment["packages"].get(root, {}).items())
+            if root not in shared or ecosystems.key("pypi", name) in shared[root]]
 
 
 def runtime_stack(manifest: Path) -> dict:
@@ -177,7 +189,8 @@ def runtime_stack(manifest: Path) -> dict:
     if not environment:
         return record
     graph = modules.load_graph(modules.graph_name(manifest))
-    packages = {m["id"]: python_installed(m, environment) for m in graph["modules"]}
+    evidence = {unit["id"]: unit for unit in record["modules"]}
+    packages = {m["id"]: python_installed(m, environment, evidence.get(m["id"], {})) for m in graph["modules"]}
 
     def enrich(unit):
         installed = packages.get(unit["id"])

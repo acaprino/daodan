@@ -236,6 +236,23 @@ def _assert_saved_environment(manifest, producer):
     assert all(lib["name"] != "build-helper" for lib in unit.get("libraries", []))
 
 
+def test_shared_python_installations_keep_the_members_packages_and_map_stores(tmp_path, monkeypatch):
+    from daodan.core import app_view, flows, visual
+
+    module = {"id": "app", "name": "app", "provenance": "build", "paths": ["packages/app"], "ecosystems": ["python"]}
+    environment = {"source": "indexer", "packages": {".": {"my_lib": "1.2", "sibling": "2.0"}}}
+    links = {"environments": {"python": environment}, "stores": ["disk"], "entries": [], "edges": [], "gaps": []}
+    monkeypatch.setattr(flows, "cached_links", lambda *_: links)
+    record = {"resolved_libraries": [{"ecosystem": "pypi", "name": "my-lib", "version": "1.2.0", "direct": False,
+                                      "path": "uv.lock", "declared_in": "packages/app/pyproject.toml", "environment_root": "."}]}
+    entities = {"module:app": record}
+    entity, _ = visual._collector(entities, {})
+    visual._flows(tmp_path / "manifest.sqlite", entities, {"app": "module:app"}, {"modules": [module]}, [], entity)
+    [row] = app_view._dependencies(record)
+    assert (row["resolved_version"], row["installed_version"]) == ("1.2.0", "1.2")
+    assert "store:disk" in entities
+
+
 def test_an_interrupted_restore_is_not_a_completed_index(checkout, tmp_path, monkeypatch):
     ran = []
 

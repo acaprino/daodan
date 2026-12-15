@@ -74,7 +74,16 @@ def test_a_resolution_that_fails_is_a_model_failed_gap_with_uv_s_words(tmp_path)
     assert gap["path"] == "." and "No solution" in gap["detail"]
 
 
-def test_included_requirements_keep_their_site_and_share_the_indexers_environment(tmp_path):
+def test_uv_sites_stay_within_the_units_recorded_requirements():
+    nodes = uv_pip._graph("one==1\n    # via -r ../other/requirements.txt\n"
+                          "two==2\n    # via\n    #   -r /work/api/requirements/base.txt\n    #   -r requirements.txt\n",
+                          "api/requirements.txt", cwd="api", root="/work", members={"api/requirements/base.txt"})
+    assert nodes[1]["requested_in"] == []
+    assert nodes[2]["requested_in"] == ["api/requirements/base.txt", "api/requirements.txt"]
+
+
+@pytest.mark.parametrize("root", ["api", "."])
+def test_included_requirements_keep_their_site_and_share_the_indexers_environment(tmp_path, root):
     from daodan.core import app_view, technologies
     from daodan.security import scan
 
@@ -83,6 +92,8 @@ def test_included_requirements_keep_their_site_and_share_the_indexers_environmen
     facts = premap.write(manifest, sources=(requirements, uv_pip), runner=lambda commands, **_: [
         {"returncode": 0, "stdout": "idna==3.10\n    # via -r requirements/base.txt\n", "root": "/work"}
         for _ in commands])
+    if root == ".":
+        facts["workspace"] = [{"tool": "uv", "root": "."}]
     unit = {"id": "api", "name": "api", "kind": "python-project", "provenance": "build",
             "paths": ["api"], "ecosystems": ["python"], "manifests": ["api/requirements.txt"]}
     record = technologies.derive(manifest, {"entries": []}, facts,
@@ -97,8 +108,10 @@ def test_included_requirements_keep_their_site_and_share_the_indexers_environmen
     assert (row["source"], row["resolved_version"]) == ("api/requirements/base.txt:1", "3.10")
     assert not scan.report(None, record, facts)["unresolved"]
 
-    environment = {"source": "indexer", "packages": {"api": {"idna": "3.11"}}}
-    module["installed_libraries"] = technologies.python_installed(unit, environment)
+    environment = {"source": "indexer", "packages": {root: {"idna": "3.11"}}}
+    if root == ".":
+        environment["packages"][root]["sibling-only"] = "1.0"
+    module["installed_libraries"] = technologies.python_installed(unit, environment, module)
     [row] = app_view._dependencies(module)
     assert (row["version"], row["resolved_version"], row["installed_version"]) == (">=3", "3.10", "3.11")
     module.pop("resolved_libraries")

@@ -599,10 +599,10 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     if environment:
         from daodan.core import technologies
         for module in graph.get("modules", []):
-            installed = technologies.python_installed(module, environment)
+            target = entities[by_id[module["id"]]]
+            installed = technologies.python_installed(module, environment, target)
             if installed:
-                entity = entities[by_id[module["id"]]]
-                entity["installed_libraries"] = [*entity.get("installed_libraries", ()), *installed]
+                target["installed_libraries"] = [*target.get("installed_libraries", ()), *installed]
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
     store_types = links.get("store_types", {})
 
