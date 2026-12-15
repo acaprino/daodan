@@ -69,7 +69,7 @@ test('preserves npm alias groups and drops invalid or private registry targets',
     'package.json': JSON.stringify({
       dependencies: {
         short: 'npm:@scope/name@next',
-        other: 'npm:@scope/name@>=1 <3',
+        other: 'NPM:@scope/name@>=1 <3',
         invalid: 'npm:x@npm:y',
         private: 'npm:x@https://user:secret@example.invalid/x',
       },

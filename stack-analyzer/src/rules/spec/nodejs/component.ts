@@ -9,6 +9,7 @@ import type { Analyser } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 
 const FILES = new Set(['package.json']);
+const isAlias = (spec: string) => spec.toLowerCase().startsWith('npm:');
 
 /** Only registry names and constraints can cross the evidence boundary. */
 export function npmAlias(key: string, spec: string): { name: string; version: string } | null {
@@ -60,7 +61,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
         if (typeof version !== 'string') continue;
         deps.set(key, version);
         const spec = version.trim();
-        if (!spec.startsWith('npm:')) continue;
+        if (!isAlias(spec)) continue;
         const target = npmAlias(key, spec);
         if (target) {
           external.add(target.name);
@@ -74,7 +75,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
       const spec = version.trim();
       if (/^(?:file:|link:|workspace:|portal:|\.{1,2}[/\\]|[/\\]|[A-Za-z]:[/\\]|~\/)/i.test(spec))
         continue;
-      if (spec.startsWith('npm:')) continue;
+      if (isAlias(spec)) continue;
       external.add(key);
       pl.declare({ type: 'npm', name: key, path: file.fp, version: spec });
     }
