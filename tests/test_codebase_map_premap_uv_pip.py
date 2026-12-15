@@ -150,7 +150,8 @@ def test_every_requirements_file_the_pre_map_names_is_read_and_restored(tmp_path
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text("x\n", encoding="utf-8")
     names = ["requirements/base.txt", "requirements-dev.txt", "requirements.in", "setup.py"]
-    assert engine_tools.python_manifests(tmp_path, names) == ["requirements-dev.txt", "requirements/base.txt"]
+    assert engine_tools.python_manifests(tmp_path, names) == ["requirements-dev.txt", "requirements/base.txt",
+                                                               "setup.py"]
     line = preparation.restore("pip", ["."])
     # the root file, the project's own dependencies, always; every other requirements file beside it
     assert 'a="-r $r"; for x in *requirements*.txt requirements/*.txt' in line and "$a --overrides" in line

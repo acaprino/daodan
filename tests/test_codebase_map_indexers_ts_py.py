@@ -773,9 +773,10 @@ def test_the_declared_source_roots_are_told_to_pyright(tmp_path):
 def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environment_lacks(sandbox):
     assert python.NEEDS_CONTAINER is True
     project = _written(sandbox["root"] / "project" / "py", {
-        "svc/pyproject.toml": '[project]\nname = "svc"\n', "svc/setup.py": "from setuptools import setup\nsetup()\n",
+        "svc/pyproject.toml": '[project]\nname = "svc"\n', "svc/setup.py": "from setuptools import setup\nsetup(install_requires=['demo==1.0'])\n",
+        "svc/Pipfile": "[packages]\n",
         "svc/lib/app/__init__.py": "", "tools/x.py": "print(1)\n"})
-    units = [{"root": "svc", "name": "svc", "manifests": ["svc/pyproject.toml", "svc/setup.py"],
+    units = [{"root": "svc", "name": "svc", "manifests": ["svc/Pipfile", "svc/pyproject.toml", "svc/setup.py"],
               "source_roots": ["lib"]}]
     sandbox["monkeypatch"].setattr(
         rx, "python_environment",
@@ -795,12 +796,13 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     result = python.index(project, sandbox["root"] / "work", units=units)
     assert "state" not in result, result.get("reason")
     assert sandbox["fake"].calls == []
-    # Manifests are passed to python_prep.py inside the container; setup.py is an unread manifest gap.
+    # Manifests are passed to python_prep.py inside the container, setup.py's requirements as lines; the Pipfile is an
+    # unread manifest gap.
     inputs = box.asked[0]["inputs"]
     assert box.asked[0]["workers"]["variables"] == preparation.python.WORKERS
     assert box.asked[0]["memory_exact"]
     assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == {
-        "manifests": ["svc/pyproject.toml"], "requirements": []}
+        "manifests": ["svc/pyproject.toml"], "requirements": ["demo==1.0"]}
     assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert f"{IN}/uv.tar.gz" in inputs and f"{IN}/node.tar.gz" in inputs
     [run] = result["runs"]
@@ -808,7 +810,7 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     assert "gaps" not in run
     assert LINK in result["gaps"]
     gaps = [gap for gap in result["gaps"] if gap != LINK]
-    assert [(gap["kind"], gap["path"]) for gap in gaps] == [("manifest_unread", "svc/setup.py"),
+    assert [(gap["kind"], gap["path"]) for gap in gaps] == [("manifest_unread", "svc/Pipfile"),
                                                             ("restore_failed", "svc")]
     assert gaps[1]["manager"] == "uv" and "no wheel for demo" in gaps[1]["detail"]
     roots = python.tasks(result["configs"])

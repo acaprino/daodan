@@ -435,7 +435,7 @@ def _manifests(project: Path) -> list[str]:
         directories[:] = [name for name in directories if not name.startswith(".")
                           and name not in ("node_modules", "__pycache__")]
         here = Path(current).relative_to(project)
-        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock")
+        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock", "setup.cfg", "setup.py")
                   or (name.endswith(".txt") and is_requirements((here / name).as_posix()))]
     return sorted(names)
 
@@ -528,8 +528,8 @@ def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
         {
             "kind": "manifest_unread",
             "path": name,
-            "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock and the requirements files "
-                      "the pre-map names: the packages this file declares are not installed",
+            "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock, setup.cfg, setup.py and the "
+                      "requirements files the pre-map names: the packages this file declares are not installed",
         }
         for name in names if name not in read
     ]

@@ -132,8 +132,10 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
 
 The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
-(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables)
-and standalone `uv.lock` files. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
+(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
+standalone `uv.lock` files, and the literal `install_requires` and `extras_require` of `setup.cfg` and `setup()`, read
+on the host by the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`, `engine_tools.python_inputs`),
+where a computed value gives nothing. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
 in the container. Editable installs, local paths, URLs and options stay out.
 
 | Gap | When |

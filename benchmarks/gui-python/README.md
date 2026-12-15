@@ -190,10 +190,15 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
   cases B did not put on the desktop, so the rule holds. It no longer reaches ctk-theme-builder and tap-adql-sandbox,
   which the snapshot's imports reached. Without the desktop surface, they started with no display, so they lost the
   window they had in the third run:
-  - ctk-theme-builder: step 6 has no Python graph, because its environment holds only wheels and `pyperclip==1.8.2`
-    has none (`link_calls` reason in the row).
-  - tap-adql-sandbox: step 6 is `fresh`, but no import of `dearpygui` at module level reaches the graph. The probable
-    cause is that Pyright resolves no symbol for its compiled module; not checked on the index.
+  - ctk-theme-builder: its start imports `customtkinter` only inside functions. `main()` in
+    `ctk_tb/controller/ctk_theme_builder.py` imports `ctk_tb.view.control_panel` at line 89, and that module imports
+    `customtkinter` at module level. By the rule, an import inside a function does not count, so the start is not
+    reached. `pyperclip==1.8.2`, which has no wheel, only makes step 6 `partial`: the other packages install.
+  - tap-adql-sandbox: `src/tap_adql_sandbox/__main__.py:14` imports `dearpygui` at module level, but the project
+    declares its dependencies in `setup.cfg` (`options.install_requires`). Step 6's environment reads only
+    `pyproject.toml`, `uv.lock`, `poetry.lock` and requirements files (`engine_tools.python_manifests`), so
+    `dearpygui` is not installed and Pyright resolves no symbol for the import. Step 6 now reads the requirements of
+    `setup.cfg` and `setup()` too (`engine_tools.python_inputs`); not yet measured.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
 
