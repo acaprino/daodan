@@ -57,6 +57,10 @@ on:
         description: "corpus: start an app only after its module's required tests pass (off: the start alone, as the Python GUI benchmark measures it)"
         type: boolean
         default: true
+      explore:
+        description: "corpus: also explore each started app (a page's controls in the browser, a desktop window's through AT-SPI)"
+        type: boolean
+        default: false
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -203,6 +207,7 @@ jobs:
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
+          KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
           SHARD: ${{ matrix.shard }}
