@@ -74,7 +74,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
+  group: modal-${{ inputs.run == 'ui-probe' && inputs.only == 'control' && 'ui-control' || inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -224,7 +224,9 @@ jobs:
         if: inputs.run == 'ui-probe'
         env:
           ONLY: ${{ inputs.only }}
-        run: modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY"
+        run: |
+          trap 'python benchmarks/ui-probe/report.py < "$RUNNER_TEMP/ui.log"' EXIT
+          modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY" 2>&1 | tee "$RUNNER_TEMP/ui.log"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'

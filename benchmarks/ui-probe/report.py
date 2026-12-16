@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -34,16 +35,29 @@ def report(run):
         return
     job = next(j for j in json.loads(api(f"runs/{run}/jobs"))["jobs"] if j["name"] == "modal")
     log = api(f"jobs/{job['id']}/logs")
+    summarize(run, log, job["status"])
+
+
+def summarize(run, log, status):
     lines = []
     for line in log.splitlines():
         # Terminal colour codes and GitHub's timestamp prefix in text logs.
-        line = re.sub(r"\x1b\[[0-9;]*m", "", line).partition(" ")[2]
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line)
+        if line.startswith("20"):
+            line = line.partition(" ")[2]
         if line.startswith(("PROBE {", "NO_SCHEMA {", "UI {")):
             lines.append(line)
-    if not lines or job["conclusion"] == "failure":
+    if not lines or "Traceback" in log:
         lines.extend(line[:230] for line in log.splitlines()[-32:] if "│" in line or "Error" in line or "failed" in line)
-    notice(run, "\n".join(lines)[:30000] or job["status"])
+    notice(run, "\n".join(lines)[:30000] or status)
 
 
-for selected in os.environ["ONLY"].split(","):
-    report(selected)
+if os.environ["ONLY"] in ("control", "convertx", "rounds"):
+    summarize(os.environ["GITHUB_RUN_ID"], sys.stdin.read(), "no measurements")
+else:
+    for selected in os.environ["ONLY"].split(","):
+        try:
+            report(selected)
+        except Exception as error:
+            notice(selected if selected.isdecimal() else "invalid", str(error)[:250])
+            raise

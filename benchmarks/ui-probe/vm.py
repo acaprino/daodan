@@ -23,6 +23,7 @@ def exchange(engine, box, app):
     command = [*engine.argv, "exec", "-i", box, "sh", "-c",
                "while ! test -S /tmp/ui-probe.sock; do sleep .2; done; "
                f"exec {app.T}/node/bin/node {app.IN}/relay.cjs attach"]
+    engine.check()
     for attempt in range(12):
         time.sleep(0.5)
         proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -90,13 +91,17 @@ def main(source):
             runner = container_runner.runner(manifest)
             record = premap.write(manifest, runner=runner)
             tell("premap", starts=len(record.get("starts", [])))
-            resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
-            record = launchers.surfaces(manifest, record)
-            entry_points.ensure(manifest, runner=runner)
-            rows = entries.cached_syntax(manifest)
+            rows = []
+            if len(sys.argv) < 3:
+                resolve_edges.run_pass(manifest, manifest.with_name(resolve_edges.REPORT_NAME))
+                record = launchers.surfaces(manifest, record)
+                entry_points.ensure(manifest, runner=runner)
+                rows = entries.cached_syntax(manifest)
             goals = [{key: row[key] for key in ("label", "event", "site", "method", "path") if row.get(key)}
                      for row in rows if row.get("event") or row.get("path")]
             plan = app.plan(record, project=project, explore=True, verify=False)
+            if not plan["apps"]:
+                tell("unavailable", gaps=[row["kind"] for row in plan["gaps"]])
             tell("plan", goals=secret_mask.tool_result({"items": goals[:40]}).get("items", []),
                  starts=[(a["declared_in"], a.get("runner"), app._recorded(a)) for a in plan["apps"]])
             attached = container.attached
@@ -119,7 +124,7 @@ def main(source):
                     thread.join(10)
 
             relay = HERE / "relay.cjs"
-            with (patch.object(app, "DRIVERS", (*app.DRIVERS, relay)), patch.object(app, "EXPLORER", relay),
+            with (patch.object(app, "DRIVERS", (*app.DRIVERS, relay, HERE / "mcp.cjs")), patch.object(app, "EXPLORER", relay),
                   patch.object(app, "EXPLORE", 1850), patch.object(container, "attached", intercept),
                   egress.asking("app")):
                 result = app.observe(project, plan, Path("/work/result/apps"))

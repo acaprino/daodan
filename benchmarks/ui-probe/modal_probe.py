@@ -81,7 +81,14 @@ def convertx(live):
     boxes = modal.App.lookup("daodan-ui-probe-boxes", create_if_missing=True)
     box = modal.Sandbox.create(app=boxes, image=project_image, runtime="vm", cpu=4, memory=16384, timeout=3450)
     try:
-        drive.remote(box.object_id, source, live)
+        if live:
+            drive.remote(box.object_id, source, live)
+        else:
+            sys.path.insert(0, str(HERE))
+            import pilot
+            process = box.exec("env", "PYTHONPATH=/repo", "python", "-u", REMOTE + "/vm.py",
+                               json.dumps(source), "control", workdir="/repo", timeout=2000)
+            pilot.run(process, None, False)
     finally:
         box.terminate()
 

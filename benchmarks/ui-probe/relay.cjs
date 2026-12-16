@@ -3,6 +3,7 @@
 // exec -i attaches one stdio stream. The original process has the prepared env.
 const fs = require('node:fs');
 const net = require('node:net');
+const {DatabaseSync} = require('node:sqlite');
 const {randomBytes} = require('node:crypto');
 const {createInterface} = require('node:readline');
 const {setTimeout: sleep} = require('node:timers/promises');
@@ -40,7 +41,7 @@ async function session(peer) {
     const cmd = await next();
     if (cmd.stop) break;
     if (cmd.ping !== undefined) { send(cmd); continue; }
-    const prefix = cmd.arm === 'H' || cmd.arm === 'P';
+    const prefix = ['H', 'P', 'P+'].includes(cmd.arm);
     if (!prefix) {
       secrets.email = randomBytes(6).toString('hex') + '@example.invalid';
       secrets.password = randomBytes(12).toString('hex') + 'Z9!';
@@ -56,8 +57,34 @@ async function session(peer) {
       entered = true;
       const origin = new URL(ready.address).origin;
       const baseline = [];
+      const counts = () => {
+        if (!fs.existsSync(db)) return null;
+        const connection = new DatabaseSync(db, {readOnly: true});
+        try {
+          return connection.prepare('SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM jobs) AS jobs').get();
+        } finally { connection.close(); }
+      };
+      const empty = counts();
+      if (cmd.arm === 'MCP') {
+        const metrics = await require('./mcp.cjs').measure(origin, secrets);
+        send({metrics, empty, final: counts()});
+        await next();
+        finished = true;
+        return;
+      }
+      let storageState, pilot;
+      if (cmd.arm === 'P+') {
+        const shared = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
+        pilot = {first: null, close: () => shared.close(), visit: async () => {
+          const context = await shared.newContext({storageState});
+          return {context, page: await context.newPage(), counted: true, close: async () => {
+            storageState = await context.storageState();
+            await context.close();
+          }};
+        }};
+      }
       if (prefix) {
-        await explorer.explore(ready, dir, id, JSON.parse(args[6] || '[]'), null, running);
+        await explorer.explore(ready, dir, id, JSON.parse(args[6] || '[]'), pilot, running);
         const record = JSON.parse(fs.readFileSync(dir + '/explore-' + id + '.json'));
         for (const page of record.pages) for (const c of page.controls) if (c.state === 'pressed') {
           baseline.push({from: new URL(page.url, origin).pathname, role: c.role, name: c.name,
@@ -67,7 +94,7 @@ async function session(peer) {
       }
       const browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
       try {
-        const context = await browser.newContext({serviceWorkers: 'block'});
+        const context = await browser.newContext({serviceWorkers: 'block', storageState});
         await context.route('**/*', route => new URL(route.request().url()).origin === origin
           ? route.continue() : route.abort());
         const page = await context.newPage();
@@ -106,7 +133,7 @@ async function session(peer) {
             c.name = c.name.slice(0, 100);
           }
           send(clean({path: url.pathname, controls, events: events.splice(0), frames: frames.splice(0),
-            baseline: baseline.splice(0), db: fs.existsSync(db), error}));
+            baseline: baseline.splice(0), db: fs.existsSync(db), empty, counts: counts(), error}));
           const action = await next();
           if (action.end) break;
           error = null;

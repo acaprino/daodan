@@ -26,3 +26,10 @@ method, status and destination in the trace. Count distinct browser CDP event lo
 no per-action recorder in app._recorded. HTTP paths and browser frames do not establish step 6 coverage.
 40 tool rounds maximum per model, limited to six operations on local test data. Report duration and token usage
 when present. No default changes or multi-project inferences from this single pilot.
+
+The extended `control` run skips static indexing and uses no model. P+ repeats P retaining browser
+storage in memory between visits, including the final probe of /. Compare the final document and
+read-only SQLite user and job counts against P. D and MCP use the same three typed targets from a
+fresh setup. The latter uses the bundled MCP client and server with testing capability and an
+init-page hook. Record tool response lengths and elapsed ms, raw fixture echoes, reachability of
+the refs and generation of locators. A debugger pause alone does not identify a project handler.

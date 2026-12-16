@@ -53,8 +53,12 @@ def run(process, ask, live):
     def arm(name, trace=None):
         start = time.monotonic()
         current = move({"arm": name})
-        events, frames, steps = [], [], []
-        emit("start", arm=name, path=current["path"], db=current["db"], baseline=current["baseline"],
+        if name == "MCP":
+            emit("mcp", **current)
+            assert move({"end": True})["finished"]
+            return []
+        events, frames, steps = [], []
+        emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"],
              controls=[locator(c) for c in current["controls"]])
         if not current["db"] or (name in ("M","R","D") and current["path"] != "/setup"):
             raise RuntimeError("missing clean database or unexpected initial state")
@@ -71,7 +75,7 @@ def run(process, ask, live):
                     return {"error": "unknown ref", "page": current}
             step = {"from": current["path"], "op": op, "locator": locator(target) if target else None}
             current = move(action)
-            step.update(path=current["path"], error=current["error"], http=current["events"], frames=current["frames"])
+            step.update(path=current["path"], error=current["error"], http=current["events"], counts=current["counts"], frames=current["frames"])
             steps.append(step)
             events.extend(current["events"])
             frames.extend(current["frames"])
@@ -136,9 +140,12 @@ def run(process, ask, live):
 
     try:
         arm("P")
+        if not live:
+            arm("P+")
         control = arm("D")
         if not live:
             arm("R", control)
+            arm("MCP")
         else:
             trace = arm("M")
             if trace:
