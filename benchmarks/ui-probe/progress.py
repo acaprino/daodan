@@ -20,6 +20,9 @@ for app in json.loads(subprocess.check_output(["modal", "app", "list", "--json"]
     for key in ["Traceback", "worker", "Timeout", "failed", "error", "UI ", "Starting", "Unhealthy"]:
         counts[key] = sum(key in line for line in lines)
     print("::notice title=UI diagnostics::", len(lines), str(errors[-1:]).replace("%", "%25"))
+    if counts["Traceback"]:
+        trace = [s[:200] for s in lines[-36:] if not any(w in s.lower() for w in ("key","token","https","secret","password"))]
+        print("::notice title=UI stack::" + str(trace).replace("%", "%25")[-3400:])
     for line in lines:
         if "UI {" not in line:
             continue
