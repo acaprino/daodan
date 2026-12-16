@@ -110,25 +110,6 @@ def _logs(folder: Path) -> dict:
     return found
 
 
-def _presses(folder: Path) -> list[dict]:
-    """Each press of a desktop window that was tried (`explore-<n>.json`, the page `window:/` of `pressWindow`): its
-    role, name, state, the action or the reason, and whether its interval held calls. The app's totals count the
-    presses, not by which action nor why one failed."""
-    found = []
-    for path in sorted(folder.rglob("explore-*.json")):
-        try:
-            pages = json.loads(path.read_text(encoding="utf-8"))["pages"]
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-        for page in pages if isinstance(pages, list) else ():
-            if isinstance(page, dict) and page.get("url") == "window:/":
-                found += [{**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
-                           "recorded": bool(one.get("server_sites"))}
-                          for one in page.get("controls") or () if isinstance(one, dict)
-                          and one.get("state") in ("pressed", "failed")]
-    return found
-
-
 def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     """Use the ordinary app selector. The pinned references stand in for a person's selection only
     when a missing start's folder and complete argv exactly match a command the model identified, or
@@ -179,6 +160,7 @@ def _toolkit_rows(manifest) -> dict:
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
+    import window_handlers
     from daodan.core import commands as kept
     from daodan.core import container_runner, egress, node_preparation, premap, resolve_edges, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
@@ -228,6 +210,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
                 if linked is not None:
                     linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
+                    if explore():
+                        linked["handlers"] = window_handlers.measure(manifest)
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
@@ -262,7 +246,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
-            **({"presses": tried} if (tried := _presses(output / "apps")) else {}),
+            **({"presses": tried} if (tried := window_handlers.presses(output / "apps", manifest if linked else None)) else {}),
         }
     except Exception as error:  # a failed checkout or planner still owns a row
         cause = f"{type(error).__name__}: {error}"
@@ -300,6 +284,8 @@ else:
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True, ignore=["**/__pycache__/**"])
              .add_local_file(REPO / "tests" / "real_build_tools.py",
                              "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
+             .add_local_file(REPO / "benchmarks/gui-python/window_handlers.py",
+                             "/repo/benchmarks/module-runtime/window_handlers.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-module-corpus", image=image)
 

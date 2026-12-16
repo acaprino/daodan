@@ -59,6 +59,26 @@ def _model_starts(row: dict) -> list[dict]:
             if one.get("kind") == "starts"]
 
 
+def handlers(row: dict, recorded: int) -> dict:
+    """Only intersection by declaration ID within one shard. Older runs have no IDs to compare."""
+    graph = (row.get("link_calls") or {}).get("handlers")
+    if not graph or "sites" not in graph:
+        return {}
+    by_toolkit: dict[str, set[str]] = {}
+    for site in graph["sites"]:
+        by_toolkit.setdefault(site["tech"], set()).add(site["id"])
+    found = set().union(*by_toolkit.values())
+    intervals = [set(one.get("joined", ())) for one in row.get("presses", ())
+                 if one.get("state") == "pressed" and one.get("recorded")]
+    if len(intervals) != recorded:
+        raise ValueError("the press records do not account for the recorded intervals")
+    seen = found.intersection(set().union(*intervals))
+    return {"gestori": {"distinti": len(found), "per_toolkit": {k: len(v) for k, v in by_toolkit.items()},
+                        "raggiunti": len(seen), "non_raggiunti": len(found - seen),
+                        "pressioni_con_gestore": sum(bool(found & ids) for ids in intervals),
+                        "senza_join": intervals.count(set()), "dubbi": graph["doubt"]}}
+
+
 def case(row: dict | None, references: list[dict], window: str | None, negative: bool = False) -> dict:
     """One case's measures from its row (None: not measured) and the starts of its reference; in a case with no
     window (`negative`) every desktop start is a false one."""
@@ -97,6 +117,7 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
     startup = sum(app.get("startup") or 0 for app in ready)
     read = [app for app in ready if type(app.get("read")) is int]  # the window reader ran (`window_reader.py`)
     pressed = [app["explored"] for app in ready if isinstance(app.get("explored"), dict)]  # `pressWindow`, `app.cjs`
+    recorded = sum(one.get("recorded") or 0 for one in pressed)
     by_action, failed = {}, {}
     for one in row.get("presses") or ():  # each press that was tried (`modal_corpus._presses`)
         if one.get("state") == "pressed":
@@ -110,8 +131,8 @@ def case(row: dict | None, references: list[dict], window: str | None, negative:
             "chiamate_avvio": startup,
             **({"elementi_letti": sum(app["read"] for app in read),
                 "controlli": sum(app.get("controls") or 0 for app in read)} if read else {}),
-            **({"premuti": sum(one.get("pressed") or 0 for one in pressed),
-                "con_chiamate": sum(one.get("recorded") or 0 for one in pressed)} if pressed else {}),
+            **({"premuti": sum(one.get("pressed") or 0 for one in pressed), "con_chiamate": recorded} if pressed else {}),
+            **(handlers(row, recorded) if own else {}),
             **({"per_azione": by_action} if by_action else {}), **({"falliti": failed} if failed else {}),
             **({"titoli": titles} if titles else {}), **({"causa": cause[:300]} if cause else {}),
             **({"causa_modello": "; ".join(f"{gap['kind']}: {gap.get('detail') or ''}".strip(": ")
@@ -149,6 +170,9 @@ def score(run: Path, base: Path | None = None, root: Path = ROOT) -> dict:
         "modello_non_misurati": sorted(name for name, one in cases.items()
                                        if one.get("avvio_modello") == "non_misurato"),
     }
+    if any("gestori" in one for one in gui):
+        totals["casi_con_gestori_non_raggiunti"] = [
+            name for name, one in cases.items() if one.get("gestori", {}).get("non_raggiunti")]
     result = {"casi": cases, "totali": totals}
     if base is not None:
         before = score(base, root=root)["casi"]
