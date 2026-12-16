@@ -57,7 +57,7 @@ def run(process, ask, live):
             emit("mcp", **current)
             assert move({"end": True})["finished"]
             return []
-        events, frames, steps = [], []
+        events, frames, steps = [], [], []
         emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"], idle=current.get("marks"),
              controls=[locator(c) for c in current["controls"]])
         if not current["db"] or (name in ("M","R","D") and current["path"] != "/setup"):
