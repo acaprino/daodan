@@ -325,6 +325,43 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     assert not any(n["kind"] in ("dispositivo", "applicazione", "schermata") for n in code_graph["nodes"])
 
 
+def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_path: Path) -> None:
+    """An observed page must survive serialization. Only relations can carry the observed grade."""
+    from daodan.core import observed_entries, project_rows
+    project = tmp_path / "explored"
+    write(project, {
+        "web/package.json": json.dumps({"name": "shop-web", "version": "1.0.0", "scripts": {"dev": "vite"}}),
+        "web/main.tsx": "export function start() {}\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "e1", engine=False)
+    run_dir = project / ".daodan/map/runs/e1"
+    manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    def model(_stack, *, context=None, root=None):
+        return (ui.UITarget(name="Shop Web", technology="react", kind="app", surface="web", root="web"),), ()
+
+    ui_context.ensure(manifest, model=model)
+    with open_snapshot(manifest) as store:
+        explored_on = logical_digest(store)
+    observed_entries.write(manifest, [{
+        "root": "web", "declared_in": "web/package.json#scripts.dev", "digest": explored_on,
+        "pages": [{"url": "http://localhost:5173/settings", "title": "Impostazioni", "controls": []}],
+    }])
+
+    envelope = visual.build_envelope(run_dir, symbols=False)
+    visual.validate_envelope(envelope)
+    [screen] = [e for e in envelope["entities"] if e["type"] == "schermata" and e["name"] == "Impostazioni"]
+    assert screen["status"] == "confirmed"
+    [contains] = [r for r in envelope["relations"] if r["kind"] == "contains" and r["target"] == screen["ref"]]
+    assert contains["status"] == "observed"
+
+    rows = {row["key"]: row for row in project_rows.from_envelope(envelope)}
+    assert rows[screen["ref"]]["fields"]["status"] == "confermato"
+    assert rows[contains["ref"]]["fields"]["grade"] == "observed"
+
+
 # ---------------------------------------------------------------------------
 # 3. no_ui Chromium guard in dynamic.app and pipeline.plan
 # ---------------------------------------------------------------------------
