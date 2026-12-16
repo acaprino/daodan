@@ -73,10 +73,12 @@ def handlers(row: dict, recorded: int) -> dict:
     if len(intervals) != recorded:
         raise ValueError("the press records do not account for the recorded intervals")
     seen = found.intersection(set().union(*intervals))
+    written = {site["id"] for site in graph["sites"] if site.get("symbol") == site["id"]}  # a lambda is its own declaration
     return {"gestori": {"distinti": len(found), "per_toolkit": {k: len(v) for k, v in by_toolkit.items()},
                         "raggiunti": len(seen), "non_raggiunti": len(found - seen),
                         "pressioni_con_gestore": sum(bool(found & ids) for ids in intervals),
-                        "senza_join": intervals.count(set()), "dubbi": graph["doubt"]}}
+                        "senza_join": intervals.count(set()), "dubbi": graph["doubt"],
+                        "scritti": {"distinti": len(written), "raggiunti": len(written & seen)}}}
 
 
 def case(row: dict | None, references: list[dict], window: str | None, negative: bool = False) -> dict:

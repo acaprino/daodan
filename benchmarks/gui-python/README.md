@@ -3,7 +3,8 @@
 ## Status
 
 **16 December 2026.** The [desktop handler rule](#desktop-handlers-16-december-2026) holds in 5 of 7 windows.
-A lambda written as the argument is a handler since the same day, [not yet measured](#lambdas-as-handlers-16-december-2026-not-measured).
+A lambda written as the argument has its entry and its edges since the same day: the 157 of the corpus are in
+the graph, and [the presses reach 1 of them](#lambdas-as-handlers-16-december-2026), a timer.
 Step 6 keeps the candidates as inferred entries. A press supplies the name of the control and a trace.
 The [site review](#verifying-the-542-candidates) found evidence of interface events for 360 of 542 candidates.
 
@@ -136,7 +137,7 @@ new project instrumentation or change to the presses.
   the argument must have a confirmed scip-python read of a project function or method. A lexical answer alone,
   a class or the result of a call does not count. The shard keeps the two ends (`link_calls.handlers.sites`).
   Since 16 December 2026, after the run in Result, a lambda written as the argument is a site too, by its own
-  declaration ([Lambdas as handlers](#lambdas-as-handlers-16-december-2026-not-measured)).
+  declaration ([Lambdas as handlers](#lambdas-as-handlers-16-december-2026)).
 - For each attempted press, `presses` keeps the recorder flag and the endpoints joined by
   `app._join_control_calls`. `score.py` counts handlers by declaration ID, once even if bound several times.
   `pressioni_con_gestore` counts recorded presses that contain at least one of those IDs. `senza_join` counts
@@ -505,20 +506,26 @@ window counts, all handler sites and attempted presses with their joined IDs. Ru
 to repeat the comparison offline. `test_score.py` checks the seven intersections. `test_window_handlers.py`
 checks Step 6 against the same rule with stand-in SCIP rows, including a project that would leave a mark if run.
 
-### Lambdas as handlers, 16 December 2026, not measured
+### Lambdas as handlers, 16 December 2026
 
-**The need.** The run above counted 157 lambdas written as arguments of resolved toolkit calls, in 5 of the 7
-cases (21, 14, 15, 92 and 15). Step 6 gave them no entry: the snapshot declares each lambda and holds the calls
-of its body, but nothing said that a control starts it, so what the lambda calls had no way in from the
-interface (Alfio, 16 December 2026: the lambdas must be in the graph, and in what the model is given).
+**The press rule is not met: 1 case, where it asked for 2.** The lambdas stay in the graph, where the argument
+alone places them, and out of the count of handlers a press confirmed. Measured in
+[Modal 49795830086](https://github.com/acaprino/daodan/actions/runs/49795830086) (`ac014333e`, the same seven
+commits and command, no model).
+
+**The need.** The earlier run counted 157 lambdas written as arguments of resolved toolkit calls, in 5 of the 7
+cases. Step 6 gave them no entry: the snapshot declares each lambda and holds the calls of its body, but nothing
+said that a control starts it, so what the lambda calls had no way in from the interface (Alfio, 16 December
+2026: the lambdas must be in the graph, and in what the model is given).
 
 **The change.** `desktop.target` takes a lambda written as the whole argument as its own declaration. Step 6
 writes the `desktop:` row with `handler_source: inline`. The links give the edge `attiva` from the function the
 lambda is written in to the lambda, and `chiama` from the lambda to what its body calls. The argument is the
 lambda in the syntax tree: nothing is inferred from its body, a string or a wrapper. `functools.partial` is
-unchanged. `window_handlers.measure` lists the lambda among the sites and still counts it in `dubbi`.
+unchanged. `window_handlers.measure` lists the lambda among the sites and still counts it in `dubbi`;
+`score.py` counts these sites apart (`scritti`).
 
-**The rule, written before any run.** On the same seven cases and commits, with the same command:
+**The rule, written before the run** ([`ac014333e`](https://github.com/acaprino/daodan/commit/ac014333e)):
 
 - The lambda sites stay if, in at least 2 cases, a recorded press interval holds a lambda site's ID or a
   function the lambda calls directly, and the 542 earlier candidates and their 44 reached are unchanged.
@@ -526,9 +533,39 @@ unchanged. `window_handlers.measure` lists the lambda among the sites and still 
   it calls, and Result says so. A count of zero in every case removes the lambda sites from the measure, not
   from the graph: a static registration needs no press to exist.
 
-Not measured: no run of the corpus has this revision. `test_window_handlers.py` checks the rule, the two edges
-and the row of Step 6 on stand-in SCIP rows; `tests/test_codebase_map_entries.py::DesktopTests` checks the tree
-reader's rows without an index.
+| Case | Named, earlier | Named, now | Reached, earlier | Reached, now | Lambdas | Lambdas reached | Intervals with calls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ctk-theme-builder | 54 | 54 | 4 | 4 | 21 | 1 | 6 |
+| gtimelog | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| normcap | 37 | 37 | 3 | 3 | 14 | 0 | 2 |
+| porcupine | 156 | 156 | 35 | 34 | 15 | 0 | 5 |
+| suncal | 286 | 286 | 2 | 2 | 92 | 0 | 2 |
+| syncplay | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| tap-adql-sandbox | 9 | 9 | 0 | 0 | 15 | 0 | 0 |
+| **Total** | **542** | **542** | **44** | **43** | **157** | **1** | **21** |
+
+- **The 542 are the same**, by declaration ID in every case, and the 157 lambda sites are the 157 that `dubbi`
+  counted, all distinct.
+- **One lambda is in an interval, in one case, and it is a timer.** `ctk_tb/view/control_panel.py:983` is the
+  argument of Tk's `after`, in the interval of the menu item «Blue»: work the app schedules, not the handler of
+  the control pressed. The recorder does give a lambda its ID, so the count is by ID. The count by the
+  functions a lambda calls is not measured: the shard keeps the IDs joined to a press, not the edges of a lambda.
+- **The 44 reached are 43.** `porcupine/utils.py::run_in_thread.check`, the poll of a thread, was in the
+  interval of «Create an issue on GitHub» in the earlier run and is in none of this one. The static sites of
+  porcupine are the same, so the difference is the run's, not the change's; the rule's second clause, read to
+  the letter, is not met by it either.
+- **What the presses can say is little.** 21 intervals with calls, of 46 controls pressed, against 699 static
+  sites: 43 of the 542 named ones (8%) and 1 of the 157 lambdas are in an interval. Of 165 presses tried, 119
+  failed: 68 on a modal dialog that held the two Tk windows (34 each), 51 on a control no longer found after
+  the tree changed (36 of them in suncal). A site the exploration never presses is not shown to be no handler.
+- **A lambda given to a timer is among the sites**, as a named function given to one already was (`schedule` in
+  the review below). The shape of the row holds the callee (`desktop:tkinter:*.after#arg1`), so a timer and a
+  menu command are told apart by shape, not here.
+
+The [two shards](results/49795830086/) are kept with the fields of the earlier ones.
+`test_score.py::test_the_run_with_the_lambdas_keeps_the_named_handlers_and_counts_the_written_ones_apart` repeats
+the table offline. `test_window_handlers.py` checks the row of Step 6 and the two edges on stand-in SCIP rows;
+`tests/test_codebase_map_entries.py::DesktopTests` checks the tree reader's rows without an index.
 
 ### Verifying the 542 candidates
 
