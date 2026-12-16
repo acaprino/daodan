@@ -161,6 +161,17 @@ gateway down, a failed checkout) leaves both sides of the comparison.
   on a widget the app bound by ctk-theme-builder; the way whose case has no press with calls is removed. Dear PyGui
   (one case) and Kivy (none that starts) keep the gap `window_not_explored`: a reader for them is written when a
   second case asks for it.
+- **Static desktop handlers** (16 December 2026, before measuring). Keep the rule in Step 6 if at least **2 of
+  the 7** F4 cases with a window each give at least one distinct project function or method **not seen in any
+  press**. Count a direct argument (positional or keyword) only where scip-python resolves the call to an
+  external desktop toolkit symbol and the argument's read to a single project function or method. Use the
+  syntax tree for argument boundaries. No inference from method names, labels or proximity on a line.
+  Count lambdas, partials, decorators and possible string signals separately, without inferring their targets.
+  Compare presses with project calls against 49592238244 (bus and Dear PyGui) and 49612571451 (Tk). Those
+  shards lack function IDs, so repeat F4 on the same pins and intersect each recorded press's joined caller
+  and callee IDs with the static IDs in that run. Report presses with any match once, distinct handlers
+  reached and the remainder per case and toolkit. A window with no controls has no matches. A missing graph
+  or a failed start cannot qualify. An interval is evidence of execution, never proof of which call caused it.
 - **F2, the model.** The model's starts (`proposto`, never preselected) are kept offered for the desktop if, on the
   median of three runs against F1, they add the window of its own in at least 2 cases and give the desktop surface
   to no start that opens none. `daodan.ui` enters if it gives the right surface in at least 2 cases where neither
