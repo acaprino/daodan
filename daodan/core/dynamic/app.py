@@ -41,7 +41,6 @@ IN, T = runner.IN, runner.T
 OUT = runner.OUT
 PY_SITE = runner.PY_SITE
 READY = runner.READY
-READY_LIMIT = runner.READY_LIMIT
 BUILD = runner.BUILD
 TOOLCHAINS = runner.TOOLCHAINS
 NODE_PROGRAMS = runner.NODE_PROGRAMS

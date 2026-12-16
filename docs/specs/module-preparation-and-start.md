@@ -59,7 +59,7 @@ For each module, in this order; each later step runs only while the module's sta
 | Environment check | the technologies' checks | | `execute.log` | gap `module_environment_failed`; nothing else runs |
 | Build | the declared build, in the module's folder | 900 s | `build-<n>.log` | gap `build_failed` |
 | Tests | each test of `verify`, in its own folder | 900 s each | `verify-<n>-<i>.log` | see below |
-| Start | the declared start, through `app.cjs` | a port's wait ends 90 s after the start last printed, within 600 s (`runner.READY`, `READY_LIMIT`); a window or a pilot has 90 s (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
+| Start | the declared start, through `app.cjs` | 90 s to be ready (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
 
 - Every test of the module runs, also after another one failed, and each prints its own exit code
   (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed`,

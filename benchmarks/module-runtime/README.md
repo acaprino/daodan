@@ -17,7 +17,7 @@ On that run the folder also measures the parameters of the containers the module
 | Command citations | Does version 6 of the `commands` task halve the commands discarded because the cited line does not hold `has`? |
 | Model-planned environment and start | Does the model's plan of each module's environment and start, corrected from Kiri's report, beat the base plan without the model? |
 | Environment files | Can the app connect to its database when the URL comes from Kiri's copy of `.env`? |
-| Readiness | Does a start become ready more often when any HTTP answer but 502, 503 and 504 counts and the wait follows the start's output up to ten minutes? |
+| Readiness | Does a start become ready more often when any HTTP answer but 502, 503 and 504 counts? |
 
 ## Component
 
@@ -256,15 +256,11 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   that of the runs of «Python desktop apps». A missing library the table does not know, or knows in more than one
   package, stays a gap with its cause (the line `DAODAN-LIBRARIES` of the log) until two projects show it. If the
   scan does not stay, the hand-written list returns.
-- **Readiness** (written 16 December 2026, before the run with the change). Before: `waitReady` in
-  `daodan/core/dynamic/app.cjs` waited 90 s whatever the start printed and took only an HTTP status below 500 as
-  ready. After: any HTTP answer but 502, 503 and 504 is ready (RFC 9110, 15.6.3 to 15.6.5), and the wait ends 90 s
-  after the start last printed, within `runner.READY_LIMIT` (600 s). The baseline is the full run with discovery
-  `49805948747` at `1e80b121`; the other is the same run at the commit of the change. The change stays if no project
-  loses a ready module, at least two of the projects whose start ended with `not_ready` or `port_not_declared` in the
-  baseline gain a ready module, and the seconds of the whole corpus rise by no more than 10%. Otherwise the part that
-  does not pay is removed, read project by project from the gaps. The model's answers differ between two runs: a
-  project whose selected proposals differ is read by hand.
+- **Readiness** (written 16 December 2026, before the run with the change). Before: a verified web start
+  (`DAODAN_VERIFY_HTTP`) was ready only on an HTTP status below 500. After: any HTTP answer but 502, 503 and 504 is
+  ready (RFC 9110, 15.6.3 to 15.6.5), the review's reproduction R3-5 (`tests/test_findings_execution.py`). The
+  baseline is the full run `49805948747` at `1e80b121`; the other is the same run at the commit of the change. The
+  change stays if no project loses a ready module. Otherwise it is removed.
 - **Command citations.** Sample: the fourteen projects with most discards in the four parts of the full run the
   gateway served without interruption (lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode,
   clash-verge-rev, czkawka, actual, auth0-go, paperless-ngx, quarkus-super-heroes, jasontaylor-cleanarchitecture).

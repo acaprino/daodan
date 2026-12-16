@@ -35,8 +35,7 @@ WINDOW_READER = Path(__file__).with_name("window_reader.py").resolve()
 WINDOW_TK = Path(__file__).with_name("window_tk.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
-READY = 90  # seconds a start may stay silent before readiness gives up (`DAODAN_READY_QUIET`), and a window's wait
-READY_LIMIT = 600  # seconds a start that keeps printing may take to answer on its port (a build first, a JVM booting)
+READY = 90
 SERVE = 1500  # seconds a served process app waits for its visit behind ZAP, which ends it sooner (`passive_run`)
 CPUS_ENV = preparation.CPUS_ENV
 BUILD = 900
@@ -400,15 +399,13 @@ def build_scripts(
         extra_timeout = int(spec.get("extra_timeout", 0))
         if planned.get("_phase") != "checks":
             execute.extend(spec.get("pre_lines") or ())
-        quiet = not one.get("pilot") and not by_window(one)  # a port's wait (`waitReady`), not a window's or a pilot's
-        ready = READY + BUILD if one.get("pilot") == "tauri" else READY_LIMIT if quiet else READY
-        quiet_env = f"DAODAN_READY_QUIET={READY} " if quiet else ""
+        ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
         http_probe = "DAODAN_VERIFY_HTTP=1 " if "verify" in one and one.get("surface") == "web" else ""
         window_probe = "DAODAN_READY_WINDOW=1 " if by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
-            f"{node_env}{quiet_env}{path_prefix}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
+            f"{node_env}{path_prefix}{app_env}{http_probe}{window_probe}timeout -k 30 {extra_timeout + ready + 60}"
             f" {screen}{T}/node/bin/node"
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
@@ -417,7 +414,7 @@ def build_scripts(
             line = f"echo 'DAODAN-PASSIVE {number}'"
         started = jvm_started(one["jvm"], line, number=number if verify else None) if "jvm" in one else line
         if serving:  # the start alone, by `app.cjs`, which prints `DAODAN-READY <port> <marks>` and waits for the visit
-            served = (f"{node_env}{quiet_env}{path_prefix}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
+            served = (f"{node_env}{path_prefix}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
                       f" timeout -k 30 {SERVE + ready + 60} {screen}{T}/node/bin/node"
                       f" {IN}/{DRIVER.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}"
                       f" 2> {OUT}/driver-{number}.log")
@@ -579,7 +576,6 @@ def outcome(
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or ""
-    waited = found.get("seconds") or READY  # the driver's own count: a start that kept printing waited longer
     if len(log_tail) > 1000:
         log_tail = log_tail[:400] + " | " + log_tail[-600:]
     if state == "not_launched":
@@ -605,12 +601,12 @@ def outcome(
                 "not_ready", f"{command}: could not verify that port {port} belongs to the started process group"
             )
         return {**entry, "state": "not_started", "port": port, **probe}, gap(
-            "not_ready", f"{command}: readiness check failed on port {port} after {waited} s: {log_tail}"
+            "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}"
         )
     if state == "no_address":
         return {**entry, "state": "not_started"}, gap(
             "port_not_declared",
-            f"{command}: no local address could be established in {waited} s: {log_tail}",
+            f"{command}: no local address could be established in {READY} s: {log_tail}",
         )
     if state != "ready":
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command}: unknown driver state {state!r}")
@@ -1053,7 +1049,7 @@ def run_processes(
                     **({"in_pod": True} if opts.get("in_pod") else {}),
                     **preparation.resources(*experts, shape=(cpus, limit),
                                             env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
-                    timeout=(len(runnable_apps) * (BUILD + READY_LIMIT + extra_timeout + 300)
+                    timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
                              + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
                     prepare_timeout=3600,
                     engine=eng,

@@ -245,8 +245,8 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" taskset -c "$cpus
   `services_unreachable`.
 
 **Builds and starts** (`daodan/core/dynamic/runner.py`, `app.py`): a Node module restores through the same
-`node_prepare`, keeping the project's own linker. A build runs under `timeout -k 30 900`; a start becomes
-ready within 90 s of its last output, and 600 s in all. A start on Node that is not run by Bun and has no pilot (Electron, Tauri) is wrapped by the same recorder
+`node_prepare`, keeping the project's own linker. A build runs under `timeout -k 30 900`; a start has 90 s to become
+ready. A start on Node that is not run by Bun and has no pilot (Electron, Tauri) is wrapped by the same recorder
 (`app._recorded`). A runner with no
 preparation is the `start_runner_not_supported` gap.
 
