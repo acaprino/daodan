@@ -8,8 +8,8 @@ engine that caches pays once), then the README files of each folder above the un
 example environment files of those folders; the other prose files of those folders are a list of paths and sizes
 (`PROSE`). Build tool files as a graph of command nodes, those of the unit's own files with every line, and sources
 as a map (`module_graph.text`). An answer may ask for more (`read`: a listed prose or CI file, a command file, the
-lines of a source file of the skeleton): then, and only then, the unit has one second call with them
-(`_requested`), whose answer replaces the first."""
+lines of a source file of the skeleton or of one that imports a desktop toolkit): then, and only then, the unit has
+one second call with them (`_requested`), whose answer replaces the first."""
 from __future__ import annotations
 
 import contextlib
@@ -32,6 +32,7 @@ SOURCE_LINES = 200  # the lines of a source file the requests of a call are give
 UNREAD = "values withheld"
 CI_CHARS = commands.READ  # the CI files given whole, the same for every unit: past it a file is listed and may be asked
 VERDICTS = {True: "yes", False: "no", None: "?"}  # Daodan's verdict on a CI job or step (`ci_jobs`)
+SYSTEM_UNIT = {"id": "", "paths": ["."]}  # the unit "", what no module holds (`commands.entries`), as a module
 
 _MADE = "gap: how the record was made (schema, digests, binding, sources, approvals), no evidence"
 _GAPS = "gap: a record's gaps are not in the text; the command readers' give the task's box_evidence_partial"
@@ -43,7 +44,7 @@ _PART = "gap: in part: "  # a section holds some of it, and says what it leaves
 SECTIONS = ("README", "CI", "ENV", "PROSE", "UNIT", "ENTRY", "FOUND", "NODES", "VARS", "SKELETON", "MANIFESTS")
 EVIDENCE = {
     # step 3, `stack_recognition`
-    "stack.json found": "UNIT",  # its technologies, through `technologies.json`
+    "stack.json found": "UNIT",  # its technologies, through `technologies.json`, and its desktop toolkit imports
     "stack.json tools": "gap: it chooses the pre-map's readers, whose facts are FOUND and NODES",
     "stack.json gaps": _GAPS,
     **dict.fromkeys(("stack.json schema", "stack.json inputs_digest", "stack.json inventory_digest", "stack.json ran",
@@ -396,15 +397,17 @@ def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[
     return {rel: files[rel] for rel in found}
 
 
-def _meta(row: dict, tools: list[str], stack: dict) -> str:
-    """A unit's facts as one JSON line: the runnable step's row, its tools with their versions, and the stack step's
-    technologies and libraries (`name version`); what is empty left out."""
+def _meta(row: dict, tools: list[str], stack: dict, gui=()) -> str:
+    """A unit's facts as one JSON line: the runnable step's row, its tools with their versions, the stack step's
+    technologies and libraries (`name version`) and the desktop toolkit imports of its files (`gui`); what is empty
+    left out."""
     libraries = [" ".join(filter(None, (one.get("name"), one.get("version")))) for one in stack.get("libraries") or ()
                  if isinstance(one, dict)]
     more = len(libraries) - commands.LIST_ITEMS
     said = {**{key: value for key, value in row.items() if key not in ROW_ONLY},
             "tools": tools, "technologies": (stack.get("technologies") or [])[:commands.LIST_ITEMS],
-            "libraries": [*libraries[:commands.LIST_ITEMS], *([f"+{more}"] if more > 0 else [])]}
+            "libraries": [*libraries[:commands.LIST_ITEMS], *([f"+{more}"] if more > 0 else [])],
+            "gui_imports": list(gui)}
     return json.dumps({key: value for key, value in said.items() if value not in (None, "", [], 0)},
                       ensure_ascii=False, separators=(",", ":"))
 
@@ -425,18 +428,22 @@ def _evidence(one: dict, text) -> list[str]:
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite and what it may ask to read, from the records beside `manifest`, the project's command files,
-    its CI and its prose; None selects all units. Nothing of the project runs. The evidence is computed here, from
-    what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text and of the
-    files it may ask for (`_digest`), is what a record made from it is keyed by. The text is the project's data:
-    The secret check masks it before any call, and a call whose text cannot be masked is not sent (`delegated_tasks.run`).
-    The root's README files and the CI come first, the same for every unit and within the call's `CALL_CHARS`."""
+    its CI and its prose; None selects all units, the system unit "" (`SYSTEM_UNIT`) among them where it holds a file,
+    an entry or a pre-map command whose folder no module holds. Nothing of the project runs. The evidence is computed
+    here, from what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text
+    and of the files it may ask for (`_digest`), is what a record made from it is keyed by. The text is the project's
+    data: The secret check masks it before any call, and a call whose text cannot be masked is not sent
+    (`delegated_tasks.run`). The root's README files and the CI come first, the same for every unit and within the
+    call's `CALL_CHARS`."""
     from daodan.core import technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
+    from daodan.core.modules import owners_of
     from daodan.core.snapshot_store import open_snapshot
 
     manifest = Path(manifest).resolve()
     graph = commands._graph(manifest) if graph is None else graph
+    graph = {**graph, "modules": graph.get("modules") or []}  # `owners_of` reads it: a graph not loaded has none
     record = commands._premap(manifest) if premap_record is None else premap_record
     names = commands._units(graph)
     selected = set(names.values() if units is None else units)
@@ -444,15 +451,22 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     for one in commands._physical(graph):
         if names[one["id"]] in selected:
             modules.setdefault(names[one["id"]], one)
-    if not modules:
+    if not modules and units is not None and "" not in selected:
         yield {"modules": {}, "evidence_partial": None}, None
         return
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     entry_rows, _ = flow_entries.evidence(manifest)
     entries = commands.entries(manifest, graph, rows=entry_rows)
     found = _found(record)
+    # the system unit's FOUND: the facts whose folder no module holds, as `commands.entries` places a file
+    loose = {key: fact for key, fact in found.items()
+             if not owners_of(graph, posixpath.normpath(fact.get("root") or "."))}
+    gui = commands._gui(manifest, record)
     with commands._read(manifest, graph, include_source=True) as (project, index, _marks, why), \
             open_snapshot(manifest) as store:
+        if "" in selected or units is None and (index.get("") or entries.get("") or loose):
+            modules[""] = SYSTEM_UNIT
+        names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):
@@ -469,6 +483,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
         nodes, variables, unread = _nodes(project, manifest, store, record)
         rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
+        # the modules, as the per-unit task's header names them for the whole system
+        rows[""] = {"root": ".", "modules": [f"{one['name']} @{one['root']}" for one in commands._modules(graph)]}
         linked = module_graph.links(nodes)
         known = {rel for module in graph.get("modules") or () for rel in module.get("manifests") or ()}
         inputs = {}
@@ -477,15 +493,17 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             tools = sorted({f"{tool['tool']}@{tool['version']}" if tool.get("version") else tool["tool"]
                             for tool in one.get("toolchains") or () if isinstance(tool.get("tool"), str)})
             roots = _parents(module["root"])
-            candidates = {key: fact for key, fact in found.items()
-                          if posixpath.normpath(fact.get("root") or ".") in roots}
+            candidates = loose if name == "" else {key: fact for key, fact in found.items()
+                                                   if posixpath.normpath(fact.get("root") or ".") in roots}
             pool = module_graph.subgraph(nodes, linked, one, graph, names)
             declared = module_graph.skeleton(store, graphs[name])
             facts = list(candidates.items())
+            signs = commands.gui_signs(gui, index.get(name, {}))
             text, citable, shown = module_graph.text(
-                name, _meta(rows[name], tools, stack.get(one["id"], {})), _evidence(one, project.text),
-                entries.get(name, []), dict(facts[:commands.HEAD_ITEMS]), pool, variables, declared,
-                CALL_CHARS - head)
+                name or commands.WHOLE,
+                _meta(rows[name], tools, stack.get(one["id"], {}), signs[:commands.HEAD_ITEMS]),
+                _evidence(one, project.text), entries.get(name, []), dict(facts[:commands.HEAD_ITEMS]), pool,
+                variables, declared, CALL_CHARS - head)
             from_nodes = {path for node in pool["nodes"]
                           for path in (node["file"], entry_file(node), ownership_file(node))}
             files = _manifests(index.get(name, {}), known, from_nodes)
@@ -496,8 +514,10 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             above = [parent.as_posix() for parent in (*reversed(folder.parents), folder)]
             around = _around(above, documents, environment, sizes, project.text,
                              CALL_CHARS - len(text) - len(ci["text"]))
-            # what an answer may ask: a listed file or a command file in any lines, a file of the skeleton in few
+            # what an answer may ask: a listed file or a command file in any lines, a file of the skeleton or one
+            # that imports a desktop toolkit in few
             readable = {**{line: False for line in declared if line in project.files},
+                        **{sign["path"]: False for sign in signs[:commands.HEAD_ITEMS]},
                         **{node["file"]: True for node in pool["nodes"]}, **{rel: True for rel in around["listed"]},
                         **{rel: True for rel in built}, **{rel: True for rel in ci["listed"]}}
             shared = around["prefix"] + len(ci["text"])  # the root's README files, then the CI
@@ -506,6 +526,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             left = {f"past the {CALL_CHARS} characters of a call": [*around["left"], *cut],
                     f"past the {ci_room} characters the CI is given": ci["left"], "not readable": ci["unread"],
                     f"past the {commands.HEAD_ITEMS} facts of FOUND": [key for key, _ in facts[commands.HEAD_ITEMS:]],
+                    f"past the {commands.HEAD_ITEMS} desktop toolkit imports": [
+                        sign["path"] + (f":{sign['line']}" if sign["line"] else "")
+                        for sign in signs[commands.HEAD_ITEMS:]],
                     f"past the {commands.FACT_ITEMS} files of a list": [*around["more"],
                                                                          *list(files)[commands.FACT_ITEMS:]]}
             inputs[name] = {"module": {**module, "tools": tools}, "found": candidates,
@@ -603,7 +626,8 @@ def asked(given: dict, ask, project: commands.Project | None) -> dict | None:
         return None
     return {**{field: [{**row, "unit": name} for (name, _), (answer, _notes) in zip(units, answers) if answer
                        for row in answer[field]] for field in ("commands", "gaps")},
-            "unread": [f"{name}: {note}" for (name, _), (_answer, notes) in zip(units, answers) for note in notes]}
+            "unread": [f"{name or commands.WHOLE}: {note}" for (name, _), (_answer, notes) in zip(units, answers)
+                       for note in notes]}
 
 
 def repeated(given: dict) -> int:
@@ -684,21 +708,23 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     if given.get("evidence_partial"):
         gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
     for name, unit in sorted(given["modules"].items()):
+        said = name or commands.WHOLE
         gaps += [delegated_tasks.gap("box_evidence_partial", detail) for why, names in (unit.get("left") or {}).items()
-                 for detail in _named(f"{name}: not in its text, {why}: ", names)]
+                 for detail in _named(f"{said}: not in its text, {why}: ", names)]
         if len(unit["text"]) > CALL_CHARS:  # what a text keeps whatever its room: UNIT, ENTRY, FOUND and the lists
-            detail = f"{name}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
+            detail = f"{said}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail))
     gaps += [delegated_tasks.gap("box_read_dropped", note[:delegated_tasks.GAP_TEXT]) for note in output.get("unread", ())]
     chosen = {}
     for one in output["commands"]:
         rank = 0 if one["node"] is not None else 2 if one["source"] == "proposal" else 1
         one, why, unprepared = _settled(given["modules"][one["unit"]], grounds, one)
+        said = one["unit"] or commands.WHOLE
         if why:
-            gaps.append(delegated_tasks.gap("box_commands_dropped", f"{one['unit']}: {why}"[:delegated_tasks.GAP_TEXT]))
+            gaps.append(delegated_tasks.gap("box_commands_dropped", f"{said}: {why}"[:delegated_tasks.GAP_TEXT]))
             continue
         if unprepared:
-            detail = f"{one['unit']}: {unprepared}; the {one['kind']} command stays without it"
+            detail = f"{said}: {unprepared}; the {one['kind']} command stays without it"
             gaps.append(delegated_tasks.gap("box_commands_dropped", detail[:delegated_tasks.GAP_TEXT]))
         surface = one["surface"] if one["kind"] == "starts" else None
         key = one["unit"], one["kind"], surface

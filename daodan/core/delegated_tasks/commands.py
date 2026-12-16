@@ -44,7 +44,6 @@ import posixpath
 import stat
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import islice
 from pathlib import Path
 
 from daodan import secrets
@@ -74,6 +73,7 @@ HEAD_ITEMS = 20  # the found commands of a header
 FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
 WORKERS = 4  # the units asked side by side
 NEAR = 3  # a cited text is looked for this many lines around its line, as the corpus' checker does
+WHOLE = "the whole system"  # how a text names the unit "", what no module holds
 
 
 def _object(**properties) -> dict:
@@ -409,6 +409,11 @@ def _gui(manifest: Path, record: dict) -> dict:
     return found if found and premap.binding_matches(manifest, binding) else {}
 
 
+def gui_signs(gui: dict, files) -> list[dict]:
+    """The desktop toolkit imports (`_gui`) of `files`, each with its path."""
+    return [{"path": rel, **sign} for rel in files for sign in gui.get(rel, ())]
+
+
 def _input(manifest, graph, record, evidence, calls, gui_imports):
     modules, found = _modules(graph), declared(record)
     index = {name: dict(files) for name, files in evidence[0].items()}
@@ -433,7 +438,7 @@ def header(given: dict, name: str) -> str:
     then its entries and what the pre-map found in its folder (all of it for the whole system)."""
     modules = given.get("modules") or ()
     module = next((one for one in modules if unit(one, modules) == name), None)
-    lines = [f"UNIT: {name or 'the whole system'}"]
+    lines = [f"UNIT: {name or WHOLE}"]
     if module is None:
         lines += ["MODULES: " + ", ".join(f"{one['name']} @{one['root']}" for one in modules)]
     else:
@@ -446,10 +451,8 @@ def header(given: dict, name: str) -> str:
              for kind, found in (given.get("found") or {}).items()]
     lines += ([group[0] for group in facts if group] + [line for group in facts for line in group[1:]])[:HEAD_ITEMS]
     lines += [f"CALL: {_call_text(call)}" for call in (given.get("calls") or {}).get(name, ())]
-    gui = given.get("gui_imports") or {}
-    imports = ({"path": rel, **sign} for rel in (given.get("evidence") or {}).get(name, ())
-               for sign in gui.get(rel, ()))
-    hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in islice(imports, HEAD_ITEMS)]
+    imports = gui_signs(given.get("gui_imports") or {}, (given.get("evidence") or {}).get(name, ()))
+    hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in imports[:HEAD_ITEMS]]
     if hints:
         lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
                      "to identify the actual launcher. If no start is supported, report a gap.")

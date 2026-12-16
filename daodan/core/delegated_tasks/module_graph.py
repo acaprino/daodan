@@ -124,8 +124,9 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
 
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
-    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file), those that name it
-    (`_names`), those of a file directly in a folder above it. An explicit ownership file limits a node to its owners.
+    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
+    module holds), those that name it (`_names`), those of a file directly in a folder above it. An explicit ownership
+    file limits a node to its owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
     line. `own` and `named` are ids, `named` with what runs a node that names the unit within those two steps (a
@@ -138,7 +139,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     pool, own, named = {}, set(), set()
     for node in nodes:
         owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
-        if unit in owners:
+        if unit in (owners or {""}):
             own.add(node["id"])
         elif node.get("owner_file") and owners:
             continue

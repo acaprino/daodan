@@ -26,15 +26,19 @@ JOBS = [{"declared_in": f"{WORKFLOW}#jobs.test", "ubuntu": True, "steps": [True,
         {"declared_in": f"{WORKFLOW}#jobs.mac", "ubuntu": False, "steps": [False]}]
 
 
-def _snapshot(tmp_path: Path, files: dict) -> Path:
-    """The records of steps 3, 4 and 6 of a two-module npm workspace with `files`, and its module graph."""
+def _snapshot(tmp_path: Path, files: dict, *, root: bool = True) -> Path:
+    """The records of steps 3, 4 and 6 of a two-module npm workspace with `files`, and its module graph; with `root`
+    False, two packages in `apps` and no module at the root."""
     from model_answers import answered, npm_package
-    root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
+    first = ({"package.json": PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],'),
+              "src/main.js": "console.log(1)\n"} if root else
+             {"apps/api/package.json": PACKAGE.replace("shop", "api"), "apps/api/src/main.js": "console.log(1)\n"})
     project = write(tmp_path / "shop", {
-        "package.json": root, "src/main.js": "console.log(1)\n", "README.md": "# Shop\n",
+        **first, "README.md": "# Shop\n",
         "apps/web/package.json": PACKAGE.replace("shop", "web"), "apps/web/src/main.js": "console.log(2)\n", **files})
     service = mcp_service.MapService(project)
-    with answered(premap.npm, [npm_package(".", "shop"), npm_package("apps/web", "web")]):
+    with answered(premap.npm, [npm_package(".", "shop") if root else npm_package("apps/api", "api"),
+                               npm_package("apps/web", "web")]):
         service.create_run(".", "r1", engine=False)
         manifest = resolve_run_snapshot(
             project / ".daodan/map/runs/r1",
@@ -143,6 +147,81 @@ def test_the_text_holds_what_the_records_give_where_evidence_places_it(tmp_path)
     assert module_commands.EVIDENCE["entry-points.json noir_entries"].startswith("gap: ")
     route = {"name": "GET /x", "method": "GET", "site": "app.py:3", "module": "web"}
     assert commands.entries(manifest, graph, rows=[route]) == {}
+
+
+def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_only_where_it_holds_something(tmp_path):
+    """F2, step 1: the files and the pre-map commands whose folder no module holds are the system unit's, "", with
+    its own unit line, which its gaps name too; None selects it where it holds something, a list of units where it is
+    named, and with no module in the graph it holds every file, as the per-unit task asks it."""
+    from test_module_commands import _said
+    files = {"Makefile": "up:\n\tcd apps/web && npm run dev\n", "ops/justfile": "deploy:\n    echo deploy\n"}
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI, **files}, root=False)
+    record = commands._premap(manifest)
+    held = {kind: len(record.get(kind) or ()) for kind in ("starts", "tests")}
+    record = {**record, "starts": [*(record.get("starts") or ()), {"root": "ops", "argv": ["./deploy.sh"],
+                                                                   "declared_in": "ops/justfile:2"}],
+              "tests": [*(record.get("tests") or ()), {"root": ".", "argv": ["npm", "test", "--workspaces"],
+                                                       "declared_in": f"{WORKFLOW}#jobs.test"}]}
+    deploy, workspaces = f"starts:{held['starts']}", f"tests:{held['tests']}"
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        units = given["modules"]
+        assert sorted(units) == ["", "api", "web"]
+        system = units[""]["text"]
+        assert "\nUNIT: the whole system\n" in system and "\nUNIT: \n" not in system
+        assert '\n{"root":".","modules":["api @apps/api","web @apps/web"]}\n' in system
+        # a file outside every module's folders is the system's own, in its text alone; the CI is every unit's
+        assert "== ops/justfile | just <name> | root ops | static | in UNIT" in system
+        assert all("ops/justfile" not in unit["text"] and WORKFLOW in unit["text"] for name, unit in units.items()
+                   if name)
+        assert "== Makefile | make <name> | root . | static | in UNIT" in system  # a module reads it from above
+        # FOUND: the pre-map's commands whose folder no module holds; a module reads those of the folders above it
+        assert set(units[""]["found"]) == {deploy, workspaces}
+        assert f"\n {deploy} | ./deploy.sh | root ops | ops/justfile:2\n" in system
+        assert all(deploy not in unit["found"] and workspaces in unit["found"] for name, unit in units.items() if name)
+        assert module_commands.check(given, {"commands": [], "gaps": []}, read)[0] == {"commands": [], "gaps": []}
+        nowhere = {"commands": [_said(node="nope")], "gaps": [], "read": [{"path": "nope", "from": None, "to": None}]}
+        _output, gaps = module_commands.check(given, module_commands.asked(given, lambda *_: nowhere, read), read)
+        details = [gap["detail"] for gap in gaps]
+        assert {f"{commands.WHOLE}: 'nope' is no node of this module's text",
+                f"{commands.WHOLE}: 'nope' is no file this module's text offers to read"} <= set(details)
+        assert not any(detail.startswith(":") for detail in details)
+    with module_commands.prepared(manifest, premap_record=record, units=["web"]) as (given, _read):
+        assert list(given["modules"]) == ["web"]
+    with module_commands.prepared(manifest, premap_record=record, units=[""]) as (given, _read):
+        assert list(given["modules"]) == [""] and given["modules"][""]["text"] == system
+    # no module in the graph, or no graph: the system unit holds every file
+    for graph in ({"modules": []}, {}):
+        for units in (None, [""]):
+            with module_commands.prepared(manifest, graph=graph, premap_record=record, units=units) as (given, _read):
+                assert list(given["modules"]) == [""] and "== apps/web/package.json" in given["modules"][""]["text"]
+    # every file in a module, no command outside them: no system unit
+    with module_commands.prepared(_snapshot(tmp_path / "held", {WORKFLOW: CI})) as (given, _read):
+        assert len(given["modules"]) == 2 and "" not in given["modules"]
+
+
+def test_a_desktop_toolkit_import_is_a_fact_of_the_unit_that_holds_the_importing_file(tmp_path):
+    """The imports the stack step read (`commands._gui`), as the per-unit task gives them (`GUI_IMPORT`): in the
+    UNIT line of the unit whose file imports, the first `HEAD_ITEMS`, the others named by a gap; the importing file
+    may be asked, as a source file."""
+    from daodan.core import stack_recognition
+    window = "apps/web/src/window.py"
+    manifest = _snapshot(tmp_path, {window: "import tkinter\n" * 21})
+    record = commands._premap(manifest)
+    signs = [{"sign": "source", "source": "stack-analyser", "path": window, "value": "tkinter", "line": line}
+             for line in range(1, 22)]
+    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter",
+                                                                                          "signs": signs}],
+                                          "inventory_digest": record["binding"]["inventory_digest"]})
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        web = next(unit for unit in given["modules"].values() if unit["module"]["root"] == "apps/web")
+        meta = json.loads(web["text"].split("\nUNIT: ", 1)[1].splitlines()[1])
+        assert meta["gui_imports"] == [{"path": window, "tech": "tkinter", "import": "tkinter", "line": line}
+                                       for line in range(1, commands.HEAD_ITEMS + 1)]
+        assert web["left"][f"past the {commands.HEAD_ITEMS} desktop toolkit imports"] == [f"{window}:21"]
+        assert all("gui_imports" not in unit["text"] for unit in given["modules"].values() if unit is not web)
+        assert web["readable"][window] is False
+        _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
+        assert any(f"{window}:21" in gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial")
 
 
 def test_every_field_of_the_records_of_steps_3_to_6_has_a_place_in_the_text_or_a_gap(tmp_path):

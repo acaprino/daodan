@@ -109,6 +109,25 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own)[2] == ["apps/web/Makefile:all"]
 
 
+def test_a_node_of_a_file_no_module_holds_is_the_system_unit_s_own():
+    """A node whose file no module holds belongs to the unit "" (`module_commands.SYSTEM_UNIT`), in a folder of none
+    above a module (dropped from every unit before) or at the root; a module keeps reading the root's from above."""
+    graph = {"modules": [{"id": "w", "name": "web", "paths": ["apps/web"], "excluded": [], "provenance": "build"},
+                         {"id": "a", "name": "api", "paths": ["apps/api"], "excluded": [], "provenance": "build"}]}
+    nodes = [_command("ops/justfile", 1, "deploy", ["just", "deploy"], [[2, "echo deploy"]]),
+             _command("Makefile", 1, "up", ["make", "up"], [[2, "cd apps/web && npm run dev"]]),
+             _command("apps/web/package.json", 4, "dev", ["npm", "run", "dev"], [[4, "vite"]])]
+    linked, units = module_graph.links(nodes), {"w": "web", "a": "api", "": ""}
+    system = module_graph.subgraph(nodes, linked, module_commands.SYSTEM_UNIT, graph, units)
+    assert [node["id"] for node in system["nodes"]] == ["ops/justfile:deploy", "Makefile:up"]
+    assert system["own"] == {"ops/justfile:deploy", "Makefile:up"} and not system["named"]
+    web = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, units)
+    assert [node["id"] for node in web["nodes"]] == ["apps/web/package.json:dev", "Makefile:up"]
+    assert web["own"] == {"apps/web/package.json:dev"} and web["named"] == {"Makefile:up"}
+    api = module_graph.subgraph(nodes, linked, graph["modules"][1], graph, units)
+    assert [node["id"] for node in api["nodes"]] == ["Makefile:up"] and not api["own"]
+
+
 def _said(**given) -> dict:
     """A command of the v6 schema: every field, null or empty where `given` says nothing."""
     return {"kind": "starts", **_part(), "surface": None, "port": None, "runner": None, "premap_id": None,
