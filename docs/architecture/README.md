@@ -26,7 +26,7 @@ caller (command line, MCP server, App)
      4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json
      5 link_calls          container                 engine-edges.sqlite
      6 find_entry_points   container                 entry-points.json
-     7 run_and_observe     container, only if asked  commands-box.json, observed edges
+     7 run_and_observe     container, unless off     commands-box.json, observed edges
      8 assemble_graph      host                      module edges, static links, gaps, graph.ready
      9 check_dependencies  host                      security.json
 ```
@@ -53,7 +53,7 @@ Which sources and analyzers run inside a step is decided by the routers and the 
 | 4 | `find_modules` | [04 · Module discovery](steps/04-find-modules.md) | The build model | In the container |
 | 5 | `link_calls` | [05 · Call resolution](steps/05-link-calls.md) | Where each call lands | In the container |
 | 6 | `find_entry_points` | [06 · Entry points](steps/06-find-entry-points.md) | Where a user or a request enters | In the container |
-| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container, only when the caller asks |
+| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container unless disabled before the run |
 | 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | The union, and what is missing | No |
 | 9 | `check_dependencies` | [09 · Dependency security](steps/09-check-dependencies.md) | The dependency report and its coverage | No |
 

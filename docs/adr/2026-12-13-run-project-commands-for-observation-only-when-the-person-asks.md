@@ -1,7 +1,16 @@
 # Run project commands for observation only when the person asks
 
-- **Status:** Accepted
+- **Status:** Amended on 2026-12-16 for the initial execution mode
 - **Date:** 2026-12-13
+
+## Amendment of 16 December
+
+The owner asked to recover the automatic observation branch. A new analysis now uses the saved local choice
+by default and falls back to preselection when no selection exists. An explicit empty list stays empty.
+The App remembers the switch on the repository screen. For a static pass use that switch, `--run-commands none`
+on the command line or `run_commands="none"` over MCP. Host approvals, the container boundary, the exclusion
+of unconfirmed proposals from preselection and the option to change the selection later still apply.
+The original decision below records the previous default.
 
 ## Context
 

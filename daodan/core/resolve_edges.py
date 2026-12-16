@@ -76,9 +76,9 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
                         help="optional file path for the complete JSON report")
     parser.add_argument("--compact", action="store_true",
                         help="emit a compact summary on stdout instead of the full report")
-    parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default="none",
-                        help="with --pass, what the dynamic step runs: nothing (the default), each slot's "
-                             "preselection, or the person's choice")
+    parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default=dynamic.DEFAULT,
+                        help="with --pass, use saved choices or their preselection by default, "
+                             "force preselection, or disable execution with none")
     parser.add_argument(engine_pass.ALLOW_ALL_HOSTS, dest="allow_all_hosts", action="store_true",
                         help="DANGEROUS: with --pass, answer every request for a public host \"allow once\" for this "
                              "one analysis, with no approval: the project's code reaches any public host. For corpora "

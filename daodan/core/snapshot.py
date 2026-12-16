@@ -1793,7 +1793,7 @@ def cmd_write(args: argparse.Namespace) -> int:
             else:
                 print("security: not checked:", security.get("reason") or security.get("failed") or "no report")
     if not getattr(args, "no_engine", False):
-        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
+        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", None),
                                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
         if engine["state"] in ("running", "fresh"):
             print(f"engine: {engine['state']} -> {engine['edges_store']}")
@@ -2038,9 +2038,9 @@ def _add_tree_commands(sub) -> None:
                                    "derives beside the manifest")
     write_parser.add_argument("--no-engine", action="store_true",
                               help="skip the call-resolution engine pass that write starts in the background")
-    write_parser.add_argument("--run-commands", choices=("none", "preselected"), default="none",
-                              help="what the pass's dynamic step runs in Daodan's container: nothing (the default) "
-                                   "or each folder's preselected test and start command, which costs time and memory")
+    write_parser.add_argument("--run-commands", choices=("none", "preselected"),
+                              help="run saved choices or preselected tests and apps in Daodan's container by default. "
+                                   "Use none to disable execution or preselected to ignore saved choices.")
     write_parser.add_argument("--dangerously-allow-all-hosts", dest="allow_all_hosts", action="store_true",
                               help="DANGEROUS: answer every request for a public host \"allow once\" for this one "
                                    "analysis (the steps write runs and the pass it starts), with no approval: the "

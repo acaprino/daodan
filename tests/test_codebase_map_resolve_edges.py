@@ -337,18 +337,20 @@ class PassLifecycleTests(unittest.TestCase):
             self.assertEqual(snap.rel, {"server/app.py": "server/app.py"})
 
     def test_a_fresh_store_starts_the_pass_only_when_asked_to_run_commands_and_tells_it_what(self):
-        """With nothing to run a fresh store starts nothing; asked to run (`run_commands`), the pass starts on it and
-        its command says what, so its static steps answer fresh and its dynamic step runs what is picked. A pass that
-        runs is not started twice, and a value the pass does not know is refused before any process."""
+        """With nothing said, or `none`, a fresh store starts nothing; asked by name to run (`run_commands`), the pass
+        starts on it and its command says what, so its static steps answer fresh and its dynamic step runs what is
+        picked. A pass that runs is not started twice, and a value the pass does not know is refused before any
+        process."""
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
-        self.assertNotIn("--run-commands", resolve_edges.engine_command(self.manifest, report))
-        self.assertEqual(resolve_edges.engine_command(self.manifest, report, "preselected")[-2:],
-                         ["--run-commands", "preselected"])
+        self.assertNotIn("--run-commands", resolve_edges.engine_command(self.manifest, report))  # the pass's own
+        for said in ("preselected", "none"):
+            self.assertEqual(resolve_edges.engine_command(self.manifest, report, said)[-2:], ["--run-commands", said])
         self.run_pass()
         self.addCleanup(resolve_edges.running_record(self.manifest).unlink, missing_ok=True)
         child = mock.Mock(pid=os.getpid())
         with mock.patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn:
             self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "none")
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest, run_commands="none")["action"], "none")
             spawn.assert_not_called()
             with self.assertRaises(ValueError):
                 resolve_edges.ensure_edges(self.manifest, run_commands="all")
@@ -378,7 +380,8 @@ class PassLifecycleTests(unittest.TestCase):
         import contextlib
         import io
         from daodan.core import pipeline
-        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, "none")
+        from daodan.core import dynamic
+        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, dynamic.DEFAULT)
         self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass", "--run-commands", "chosen"])
                          .run_commands, "chosen")
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):

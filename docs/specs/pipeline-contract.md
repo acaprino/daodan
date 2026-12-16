@@ -113,9 +113,9 @@ can follow a failed assembly. Cancellation and an explicit stop at step 8 always
   with `step.skipped` (`reason: "inputs unchanged"`) and its result is read from its records.
 - `link_calls` and `run_and_observe` skip per analyzer or observer. Steps 8 and 9 run whenever selected.
   A cached build model does not imply a current security catalog.
-- `run_and_observe` is opt-in: with `run_commands` `none`, the default, it plans, runs nothing and ends with
-  `step.skipped` and its cause
-  ([Run project commands for observation only when the person asks](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+- `run_and_observe` uses the saved selection by default, or the preselection where no selection exists.
+  With `run_commands` set to `none` it plans, runs nothing and records `step.skipped` with the cause
+  ([decision and amendment](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
   Yes runs every eligible command. The worker uses `preselected` for defaults or `chosen` for locally approved
   alternatives. Each named Dockerfile test stage is independent.
 
