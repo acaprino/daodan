@@ -500,6 +500,23 @@ window counts, all handler sites and attempted presses with their joined IDs. Ru
 to repeat the comparison offline. `test_score.py` checks the seven intersections. `test_window_handlers.py`
 checks Step 6 against the same rule with stand-in SCIP rows, including a project that would leave a mark if run.
 
+### Verifying the 542 candidates
+
+Freeze the population at the two shards of 49752491758. This is a separate precision audit. The original
+threshold tests additional coverage and stays unchanged. Check every registration of each declaration
+against the toolkit's documented argument role and the event visible in the pinned syntax tree.
+
+1. Count a function once per project when at least one site binds it to a documented interface action,
+   window or widget event. Include changes a program can also trigger. Report direct input separately.
+2. Keep indirect and unverified cases apart, including custom signals, generic application notifications
+   and callbacks whose event source cannot be established. A connection alone does not identify a UI event.
+3. If all its sites only pass data, remove a connection, schedule work or install a non-UI callback,
+   the original rule has supplied no interface registration for that candidate.
+
+Record each site's evidence and count distinct IDs, giving confirmed sites precedence over uncertain sites.
+Missing evidence stays unknown. A press interval never promotes a function. These are static registrations,
+with no assumption that the project executed the site or that a user caused a call.
+
 ## Limits
 
 - One app per toolkit measures the toolkit through that app: a toolkit whose app stops for a cause of its own
