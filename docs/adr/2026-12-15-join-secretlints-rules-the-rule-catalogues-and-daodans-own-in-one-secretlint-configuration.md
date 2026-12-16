@@ -1,6 +1,6 @@
 # Join Secretlint's rules, the rule catalogues and Daodan's own in one Secretlint configuration
 
-- **Status:** Accepted
+- **Status:** Accepted; its Secretlint configuration superseded by [Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md) (16 December 2026)
 - **Date:** 2026-12-15
 
 ## Context
@@ -26,10 +26,9 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
 - `daodan.secrets` holds the rules the masking runs (`daodan/secrets/patterns.py`). Its register,
   `data/secret-rules.json`, kept by hand, names Secretlint's presets and rules by id (`secretlint`), the rules of
   each catalogue left out, each with its harm (`betterleaks.except`, `kingfisher.except`, `titus.except`), and Daodan's own
-  expressions (`patterns`). `daodan secrets build`, a development tool, writes from it `daodan/data/secretlintrc.json`, the
-  configuration `secret_mask` hands to Secretlint, and `daodan/data/secret-patterns.json`, the catalogues' rules
-  that Daodan's engine runs ([Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md));
-  `daodan secrets check` says, without the network, where those files are not what `build` writes (all but which
+  expressions (`patterns`). `daodan secrets build`, a development tool, writes from it
+  `daodan/data/secret-patterns.json`, every rule that Daodan's engine runs ([Run the rule catalogues in Daodan's own engine](2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md));
+  `daodan secrets check` says, without the network, where that file is not what `build` writes (all but which
   rules of a catalogue they hold and their expressions and keywords, which a test on Modal compares).
 - A catalogue is data, never code: Betterleaks's `config/betterleaks.toml`, Kingfisher's `kingfisher.yml` and
   `veles.yml`, and Titus's Go module, each at a fixed version, checked by sha256 (`patterns.SOURCES`). No executable of a catalogue's tool runs: one mask covers what all the rules find.
@@ -72,8 +71,8 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
   engine runs 419 of the others. Of Kingfisher 2.22.0's 105 rules, 19 are parts of another rule and the engine runs
   74. Of Titus 1.3.1's 544 rules, 474 are reported by default and the engine runs 268. Each rule left out is named in
   the register with its harm or its reason.
-- A tool result and a batch go to Secretlint under one name for several files, so `secret_mask` checks the source
-  of such a file under its own name as well.
+- A tool result goes to the engine under one name for several files, so `secret_mask` checks the source of such a
+  file under its own name as well.
 - What a rule's filter checks is lost: entropy, placeholders and paths, so a rule masks more than its catalogue's
   tool reports, never less. A placeholder masked is no harm; a `not_secret` is, and keeps the rule out.
 - A gap in a catalogue's rule is an issue upstream and a row of [the register](../upstream-gaps.md#register-of-forks-and-gaps),

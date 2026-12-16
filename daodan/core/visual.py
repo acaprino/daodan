@@ -72,7 +72,7 @@ TECHNOLOGIES = "group:technologies"
 
 
 def sanitize_address(text: str) -> str:
-    """Keep the endpoint of a URL and let Secretlint check the displayed text."""
+    """Keep the endpoint of a URL and let the secret check read the displayed text."""
     parts = urlsplit(text) if isinstance(text, str) else None
     if parts and parts.scheme and parts.netloc:
         host = parts.hostname or ""

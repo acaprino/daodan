@@ -507,3 +507,37 @@ read again; the rules `convert` had refused ran in the bare tools now. 33 findin
 
 The three sections above measured Secretlint's pattern rule, which no longer runs these rules: their results stay as
 they were measured, with the commands of commit `c29f5a1f`.
+
+## Secretlint's rules in Daodan's engine
+
+**Question.** The owner's decision of 16 December 2026 («Sì, porta anche Secretlint»): Secretlint's own rules run in
+Daodan's engine too, and Secretlint's executable leaves Daodan. Does the engine find what the executable finds, with
+the same rules, in no more time?
+
+**Port.** `daodan/secrets/secretlint.py` reads each rule's patterns from `@secretlint/core` 14.1.0 (its npm tarball,
+by sha256) with tree-sitter's TypeScript grammar; `translate.javascript` writes them for RE2, a lookaround at an edge
+as a consumed group around the secret; `checks.py` holds what each rule's `report` checks. A pattern behind an option
+Daodan does not set (`when`) is not taken, nor `filter-comments`, which reads Secretlint's own directives.
+
+**Measure.** `compare_secretlint.py`, with the rules the register names in `secretlint` alone: Secretlint's own
+snapshot inputs (`packages/@secretlint/core/test/builtin/rules/*/snapshots/*/input.*` at tag `v14.1.0`, commit
+`1ef7689b`), each in the engine and in the release's executable, by rule and UTF-16 range; and the 80 corpus projects,
+by file, rule and value, against the `canary` findings `measure.py` kept, with the engine's time.
+
+```sh
+python -I benchmarks/secret-detection/compare_secretlint.py <work> --snapshots <secretlint checkout at v14.1.0> --out benchmarks/secret-detection/results/compare-secretlint-14.1.0.json
+```
+
+**Decision rule**, written on 16 December 2026 in the plan the owner approved, before this measure:
+
+21. The port replaces the executable only if, on every snapshot input and every corpus project, the engine finds the
+    same rules at the same ranges as Secretlint 14.1.0, and takes no more time on the corpus than Secretlint's own
+    rules took in the executable (40.3 s, rule 12). A difference is fixed in the port, never labelled away.
+
+**Result**, measured on 16 December 2026 in a cloud container
+([`results/compare-secretlint-14.1.0.json`](results/compare-secretlint-14.1.0.json)): 193 of 193 snapshot inputs
+the same, 0 different; on the 80 projects the same 138 findings, 0 projects different; 27.3 s in the engine against
+40.3 s. A case neither set holds, two secrets glued together at the text's start, came out of the tests
+(`tests/test_secrets_secretlint.py`): the second search read `\A` where JavaScript reads the character before
+`lastIndex`. Fixed in the engine (`engine._compiled`, `resume`) and measured again with these numbers. The executable
+left Daodan the same day.

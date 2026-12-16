@@ -285,7 +285,7 @@ Both the graph and the system map report a projection gap if a cyclic witness se
 - The graph builds three levels (`persone`, `codice`, `fisico`). The `natures` filter and the system
   map flow accept all five natures, including `logico` and `dati`.
 - An envelope read from a project file has no symbols and no calls between them.
-- The explorer's HTTP answers and the `.daodan` file are not masked by Secretlint
+- The explorer's HTTP answers and the `.daodan` file are not masked by the secret check
   ([Secrets and masking](secrets-and-masking.md)).
 - In the project file a gap of the envelope becomes one `gaps` row per entity it names, with the reason as cause
   and no remedy (`project_rows.from_envelope`); an unsettled identity is a gap too (`reconcile`).

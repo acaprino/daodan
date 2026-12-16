@@ -141,7 +141,7 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       estende con ogni job e passo CI, il suo verdetto `daodanUbuntu` e il testo del job. Nessun lettore nuovo.
 - [ ] L'evidenza si calcola a richiesta da ciò che i passi 3-6 possiedono; non ha un record suo. Il suo digest entra
       nella chiave del record del pianificatore.
-- [ ] Trattare il testo del progetto, README compreso, come dato. Se Secretlint non può controllarlo,
+- [ ] Trattare il testo del progetto, README compreso, come dato. Se il controllo dei segreti non può leggerlo,
       trattenerlo. Per i [file di ambiente](../specs/module-preparation-and-start.md#environment-files-in-kiri)
       il modello può citare i nomi delle chiavi private. Solo Daodan risolve i valori autorizzati per Kiri.
 - [ ] Entro il bilancio il testo tiene i suoi tre livelli. Ciò che non entra si elenca per identità e il modello può
@@ -202,7 +202,7 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       | Benchmark | il piano del modello | blocchi confermati solo dal flag esplicito, registrato `by: flag` |
 ### F4 · Correzione
 
-- [ ] La coda del log va al modello solo dopo `container.masker` e poi Secretlint, fail-closed, con un tetto di
+- [ ] La coda del log va al modello solo dopo `container.masker` e poi il controllo dei segreti, fail-closed, con un tetto di
       caratteri. La coda di una fase che non è tornata (timeout, interruzione) non si manda: la voce porta `log_withheld`.
 - [ ] Il pianificatore riceve la revisione e il rapporto e risponde una revisione nuova.
 - [ ] Regola del proprietario (13 dicembre): tre tentativi automatici, poi la persona conferma e altri tre, e così via

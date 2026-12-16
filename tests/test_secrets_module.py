@@ -444,11 +444,9 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     assert taken == [github]
     seen = {"name": "kingfisher:k.seen", "expression": "sgamp_[a-z]{20}", "take": "first", "keywords": ["sgamp_"]}
     titus = {"name": "titus:t.seen", "expression": "glpat-[a-z]{20}", "take": "titus", "keywords": []}
-    built = patterns.engine_rules({"betterleaks": taken, "kingfisher": [seen], "titus": [titus]})
-    assert built == {**{source: {**pinned, "rules": 1, "entries": built[source]["entries"]}
+    built = patterns.engine_rules({"secretlint": [], "betterleaks": taken, "kingfisher": [seen], "titus": [titus]})
+    assert built == {**{source: {**pinned, "rules": int(source != "secretlint"), "entries": built[source]["entries"]}
                         for source, pinned in patterns.SOURCES.items()}, "rules": [github, seen, titus]}
-    assert patterns.configuration(register) == {"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"},
-                                                          {"id": patterns.PATTERN_RULE, "options": {"patterns": [own]}}]}
     assert set(patterns.SOURCES["kingfisher"]) == {"version", "files"} and built["betterleaks"] != built["kingfisher"]
     with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
@@ -463,18 +461,13 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     listed.write_text("[]", encoding="utf-8")
     with pytest.raises(ValueError, match="schema"):
         patterns.load(listed)
-    config, written = tmp_path / "secretlintrc.json", tmp_path / "secret-patterns.json"
-    monkeypatch.setattr(patterns, "CONFIG", config)
+    written = tmp_path / "secret-patterns.json"
     monkeypatch.setattr(patterns, "RULES", written)
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
-    config.write_text(json.dumps(patterns.configuration(register)), encoding="utf-8")
     written.write_text(json.dumps(built), encoding="utf-8")
     assert patterns.check() == []
     assert [rule.name for rule in patterns.rules(written)] == ["betterleaks:github-pat", "kingfisher:k.seen",
                                                                "titus:t.seen"]
-    config.write_text(json.dumps({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}), encoding="utf-8")
-    assert patterns.check()[0].startswith("secretlintrc.json is not what `daodan secrets build` writes")
-    config.write_text(json.dumps(patterns.configuration(register)), encoding="utf-8")
     stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
     older = dict(built, betterleaks=dict(built["betterleaks"], version="1.0.0"))
     fewer = dict(built, betterleaks=dict(built["betterleaks"], rules=0))

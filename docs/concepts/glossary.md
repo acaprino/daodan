@@ -396,8 +396,9 @@ referenced. Compilers' indexers write it in the container and Daodan reads it as
 `codebase_map_scope` returns the target's inventory and what its perimeter leaves out, and starts no analysis. See
 *Perimeter* and [MCP tools](../reference/mcp-tools.md).
 
-**Secretlint.** The scanner Daodan uses to check environment files, including examples, and to mask
-recognised secrets in guarded prompts and results. A clean scan never authorises a private value.
+**Secret check.** Daodan's engine (`daodan.secrets.engine`) with the rules of Secretlint, Betterleaks, Kingfisher
+and Titus: it checks environment files, including examples, and masks recognised secrets in guarded prompts and
+results. A clean scan never authorises a private value.
 See [Secrets and masking](../architecture/services/secrets-and-masking.md).
 
 **Seed volume.** A volume holding a restored Node dependency tree that the containers of a run share. See

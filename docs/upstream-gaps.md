@@ -109,33 +109,38 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 
 ## Following Secretlint upstream
 
-Daodan runs the official Secretlint executable at a pinned release (`VERSION` and the per-platform sha256 in
-`ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with the recommended preset and, by id, the rules of the canary preset that
-[the measure](../benchmarks/secret-detection/README.md) let in: [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names
-them, and `daodan secrets build` writes [`secretlintrc.json`](../daodan/data/secretlintrc.json). It has no fork and no copy of the source. Since v14 the
-rules are built into `@secretlint/core` (`packages/@secretlint/core/src/builtin/`): a new rule enters the canary
-preset first and the recommended preset at a major release, and the executable carries both.
+Daodan reads Secretlint's rules from its npm package `@secretlint/core` at a pinned release (`SOURCES["secretlint"]` in
+[`patterns.py`](../daodan/secrets/patterns.py): the version and the tarball's address with its sha256), the
+recommended preset and, by id, the rules of the canary preset that [the measure](../benchmarks/secret-detection/README.md)
+let in ([`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names them). `daodan.secrets.secretlint` reads
+each rule's expressions from `src/builtin/rules/*/index.ts` with tree-sitter, and `checks.py` holds what its `report`
+checks, ported; Daodan's engine runs them with the catalogues' rules
+([ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). No executable runs: it masked until
+16 December 2026. Each ported rule's `index.ts` is pinned by its sha256 (`PORTS` in
+[`secretlint.py`](../daodan/secrets/secretlint.py)), so a rule that changes upstream stops `build` until it is ported
+again. Since v14 the rules are built into `@secretlint/core`: a new rule enters the canary preset first and the
+recommended preset at a major release.
 
 **Last upstream review, 15 December 2026.** Daodan pinned v14.0.1 and moves to v14.1.0. The latest release is
 [v14.1.0](https://github.com/secretlint/secretlint/releases/tag/v14.1.0) (commit `1ef7689b`), and `main` points at
 the same commit. Between the two releases the recommended preset is unchanged: ten rules entered the canary preset
 (DigitalOcean, Doppler, Nuntiq, Postman, PyPI, Replicate, RubyGems, Sentry, Supabase, Telegram), with tooling and
-dependency updates. Taken: the ten rules enter `secretlintrc.json` by id, after the measure found no `not_secret` among
+dependency updates. Taken: the ten rules enter `secret-rules.json` by id, after the measure found no `not_secret` among
 their findings on 80 projects.
 
 1. **Compare Secretlint releases and `main`** on each [new release](https://github.com/secretlint/secretlint/releases)
-   and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
-   `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
-   canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`),
-   in the options of `@secretlint/secretlint-rule-pattern` that carries Daodan's own patterns, and in
-   what the executable loads from its folder and its environment. Record the date, tag, commit and what was
-   taken or skipped here.
-2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
-   `secretlint-<version>-sha256sum.txt`, on a short branch from `develop`. A rule moves from canary into
-   `secret-rules.json` only by its id and only with a measurement on the benchmark projects behind it; then
-   `daodan secrets build`.
-3. **Verify** on Modal with `tests/test_codebase_map_secret_mask.py` and the test that the executable loads nothing of
-   the project (`test_the_real_secretlint_loads_nothing_of_the_project` in `tests/test_codebase_map_host_programs.py`), then update the date above.
+   and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD -- packages/@secretlint/core/src/builtin`
+   after `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in
+   the canary preset and in each rule's `index.ts`: its expressions and what its `report` checks. Record the date,
+   tag, commit and what was taken or skipped here.
+2. **Move to a release** by setting `VERSION`, `URL` and `SHA256` in `secretlint.py` from the npm registry
+   (`npm view @secretlint/core@<version> dist.tarball dist.integrity`), on a short branch from `develop`. For each
+   rule whose `index.ts` changed, port the change (an expression the reader reads, a check in `checks.py`) and set its
+   sha256 in `PORTS`. A rule moves from canary into `secret-rules.json` only by its id and only with a measurement on
+   the benchmark projects behind it; then `daodan secrets build`.
+3. **Verify** the port against the release's own executable on its snapshot inputs and on the corpus
+   (`benchmarks/secret-detection/compare_secretlint.py`: the same ranges with the same rules, and no more time), and
+   with `tests/test_secrets_secretlint.py`, then update the date above.
 
 ## Following Betterleaks upstream
 

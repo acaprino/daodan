@@ -604,7 +604,7 @@ def build_packet(plan, request, *, authority, recipient, indexes=None, cursor=No
 
 
 def persist_packet(packet, output, *, authority, reuse_identical=False):
-    """Publish one immutable, Secretlint-verified JSON receipt beside its bound candidate manifest."""
+    """Publish one immutable, secret-checked JSON receipt beside its bound candidate manifest."""
     root = Path(authority['root'])
     path = scope._path(output, root)
     manifest = Path(packet['candidate']['path'])

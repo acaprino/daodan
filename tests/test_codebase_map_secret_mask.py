@@ -1,11 +1,10 @@
-"""The secrets of a text are masked by Secretlint, or no text passes (`secret_mask`).
+"""The secrets of a text are masked by Daodan's engine, or no text passes (`secret_mask`).
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_secret_mask.py
 """
 from __future__ import annotations
 
 import hashlib
-import http.client
 import json
 import subprocess
 import sys
@@ -19,80 +18,97 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import container  # noqa: E402
-from daodan.core import engine_tools  # noqa: E402
-import fake_secretlint  # noqa: E402
 from daodan.core import secret_mask  # noqa: E402
+from daodan.secrets import engine  # noqa: E402
 
-KEY = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+KEY = "ghp_" + "a1B2" * 9  # a GitHub token by its form: Secretlint's `github` rule and Betterleaks's `github-pat`
 
 
 @pytest.fixture
-def fake(tmp_path, monkeypatch):
-    program = fake_secretlint.install(tmp_path / "tool")
-    monkeypatch.setattr(secret_mask, "executable", lambda: program)
-    return program
+def seen(monkeypatch):
+    """The `(text, name)` each check gave the engine; the engine itself answers."""
+    real, calls = secret_mask._engine(), []
+
+    class Recording:
+        by_name = staticmethod(real.by_name)
+
+        @staticmethod
+        def findings(text, name=""):
+            calls.append((text, name))
+            return real.findings(text, name)
+
+    monkeypatch.setattr(secret_mask, "_engine", Recording)
+    return calls
 
 
-def test_a_secret_is_masked_and_counted_and_the_lines_stay(fake):
-    text = f"# café \U0001F600\nKEY = '''{KEY}'''\nprint(KEY)\n"
+def test_a_secret_is_masked_and_counted_and_the_lines_stay(seen):
+    text = f"# café \U0001F600\nKEY = '{KEY}'\nprint(KEY)\n"
     checked = secret_mask.masked(text, "src/signing.py")
-    assert checked["found"] == 1 and checked["kinds"] == ["@secretlint/secretlint-rule-fake"]
-    assert "MIIB" not in checked["text"] and checked["text"].count("\n") == text.count("\n")
+    assert checked["found"] == 1 and checked["kinds"] == ["betterleaks:github-pat", "secretlint:github"]
+    assert KEY not in checked["text"] and checked["text"].count("\n") == text.count("\n")
     assert checked["text"].splitlines()[0] == "# café \U0001F600"  # UTF-16 ranges, the emoji is two units
-    assert checked["text"].splitlines()[1] == "KEY = '''" + "*" * 20
-    assert checked["text"].endswith("'''\nprint(KEY)\n")
-    assert fake_secretlint.calls(fake)[0]["stdin"] == text
+    assert checked["text"].splitlines()[1] == "KEY = '" + "*" * len(KEY) + "'"
+    assert checked["text"].endswith("'\nprint(KEY)\n")
+    assert seen == [(text, "src/signing.py")]
 
 
-def test_the_engine_masks_what_the_catalogues_rules_find_beside_secretlint(fake):
-    """The catalogues' rules run in Daodan's engine on the same text: one mask covers both, in UTF-16 units."""
-    token = "ghp_" + "a1B2" * 9
-    text = f"﻿# \U0001F600 café\nKEY = '''{KEY}'''\ntoken = '{token}'\n"
-    checked = secret_mask.masked(text, "src/signing.py")
-    assert "@secretlint/secretlint-rule-fake" in checked["kinds"] and "betterleaks:github-pat" in checked["kinds"]
-    assert checked["found"] >= 2 and token not in checked["text"] and "MIIB" not in checked["text"]
-    assert checked["text"].endswith("\ntoken = '" + "*" * len(token) + "'\n")
-    assert checked["text"].startswith("﻿# \U0001F600 café\nKEY = '''")
+def test_a_text_without_secrets_passes_as_it_is_and_a_blank_one_asks_nothing(seen):
+    assert secret_mask.masked("\ufeffx = 1\n", "a.py") == {"text": "\ufeffx = 1\n", "found": 0, "kinds": []}
+    assert seen == [("x = 1\n", "a.py")]  # the BOM stays here, the ranges stay right
+    assert secret_mask.masked(" \n", "b.py")["found"] == 0 and len(seen) == 1
 
 
-def test_a_text_without_secrets_passes_as_it_is_and_a_blank_one_starts_nothing(fake):
-    assert secret_mask.masked("﻿x = 1\n", "a.py") == {"text": "﻿x = 1\n", "found": 0, "kinds": []}
-    assert fake_secretlint.calls(fake)[0]["stdin"] == "x = 1\n"  # the BOM stays here, the ranges stay right
-    assert secret_mask.masked(" \n", "b.py")["found"] == 0 and len(fake_secretlint.calls(fake)) == 1
+def test_a_project_comment_cannot_turn_a_rule_off():
+    for directive in ("// secretlint-disable-line", "# gitleaks:allow", "# betterleaks:allow", "# nosec"):
+        assert KEY not in secret_mask.masked(f"token = '{KEY}' {directive}\n", "a.py")["text"], directive
 
 
-@pytest.mark.parametrize("mode, cause", [("fail", "exit status 2; Error: the fake failed"),
-                                         ("garbage", "Secretlint failed on a.py"),
-                                         ("sleep", "did not answer within")])
-def test_a_failure_is_a_gap_and_no_text(fake, monkeypatch, mode, cause):
-    monkeypatch.setenv("FAKE_SECRETLINT", mode)
-    monkeypatch.setattr(secret_mask, "TIMEOUT", 0.5 if mode == "sleep" else secret_mask.TIMEOUT)
-    with pytest.raises(container.Gap, match=cause):
-        secret_mask.masked(KEY, "a.py")
+def test_without_the_rules_no_text_passes(tmp_path, monkeypatch):
+    secret_mask._engine.cache_clear()
+    monkeypatch.setattr(secret_mask, "RULES", tmp_path / "missing.json")
+    try:
+        with pytest.raises(container.Gap, match="secret rules could not be loaded"):
+            secret_mask.masked(KEY, "a.py")
+    finally:
+        secret_mask._engine.cache_clear()
 
 
-def test_without_the_executable_no_text_passes(monkeypatch):
-    def unavailable():
-        raise container.Gap("Secretlint 14.0.1 could not be downloaded and verified: offline", "check")
-    monkeypatch.setattr(secret_mask, "executable", unavailable)
-    with pytest.raises(container.Gap, match="offline"):
-        secret_mask.masked(KEY, "a.py")
+def test_a_text_that_cannot_be_read_is_a_gap_and_no_text():
+    with pytest.raises(container.Gap, match="secret check failed on a.py"):
+        secret_mask.masked(f"{KEY} \ud800", "a.py")
 
 
 def _scanner(monkeypatch, ranges):
-    """Answer the local CLI's JSON protocol with synthetic UTF-16 ranges. No executable or connection."""
+    """An engine that finds the synthetic UTF-16 ranges `ranges(text)` gives; the texts it was given."""
     calls = []
-    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
 
-    def run(command, **options):
-        text = options["input"].decode()
-        calls.append(text)
-        messages = [{"range": span, "ruleId": "fixture"} for span in ranges(text)]
-        result = json.dumps([{"messages": messages}]).encode()
-        return subprocess.CompletedProcess(command, int(bool(messages)), result, b"")
+    class Synthetic:
+        @staticmethod
+        def by_name(name):
+            return False
 
-    monkeypatch.setattr(secret_mask.subprocess, "run", run)
+        @staticmethod
+        def findings(text, name=""):
+            calls.append(text)
+            found = []
+            for start, end in ranges(text):
+                if not (type(start) is int and type(end) is int):
+                    raise ValueError(f"range {start}..{end} is not one")
+                found.append(engine.Finding("fixture", _offset(text, start), _offset(text, end)))
+            return found
+
+    monkeypatch.setattr(secret_mask, "_engine", Synthetic)
     return calls
+
+
+def _offset(text, units):
+    """The character offset of `units` UTF-16 code units into `text`, past its end when they are."""
+    count = 0
+    for index, character in enumerate(text):
+        if count >= units:
+            return index
+        count += 2 if ord(character) > 0xFFFF else 1
+    return len(text) + max(0, units - count)
 
 
 def _span(text, start, end):
@@ -140,15 +156,18 @@ def test_tool_result_scans_numbered_source_and_adjacent_strings_as_actual_lines(
 
 
 def _scanner_by_name(monkeypatch):
-    """A Secretlint that finds nothing; the names it was given."""
-    names = []
-    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
+    """The engine with its rules; the names it was given."""
+    real, names = secret_mask._engine(), []
 
-    def run(command, **options):
-        names.append(command[-1].removeprefix("--stdinFileName="))
-        return subprocess.CompletedProcess(command, 0, json.dumps([{"messages": []}]).encode(), b"")
+    class Naming:
+        by_name = staticmethod(real.by_name)
 
-    monkeypatch.setattr(secret_mask.subprocess, "run", run)
+        @staticmethod
+        def findings(text, name=""):
+            names.append(name)
+            return real.findings(text, name)
+
+    monkeypatch.setattr(secret_mask, "_engine", Naming)
     return names
 
 
@@ -168,13 +187,13 @@ def test_a_file_a_rule_reads_by_its_name_is_checked_under_that_name_in_a_tool_re
         "start": 7, "end": 7, "reason": "selection",
         "source": "7: " + line.replace('"hunter2hunter2"', "*" * 16)}  # the rule's secret holds its quotes
     assert checked["files"][1] == other and checked["note"] == "hunter2hunter2" and checked["masked_secrets"] == 1
-    assert names == ["main.tf", "tool-output.txt"] and terraform["blocks"][0]["source"] == "7: " + line
+    assert names == ["infra/main.tf", "tool-output.txt"] and terraform["blocks"][0]["source"] == "7: " + line
     clean = {"files": [other]}
     assert secret_mask.tool_result(clean) is clean
 
     names.clear()
     hits = secret_mask.scan_texts([("app.py", line), ("infra/main.tf", line), ("b.py", line)])
-    assert hits == {"infra/main.tf": ["betterleaks:hashicorp-tf-password"]} and names == ["main.tf", "batch.txt"]
+    assert hits == {"infra/main.tf": ["betterleaks:hashicorp-tf-password"]} and names == ["app.py", "infra/main.tf", "b.py"]
 
 
 @pytest.mark.parametrize("match", ["fixture_key", "1245", '": '])
@@ -205,69 +224,14 @@ def test_tool_result_withholds_for_invalid_scanner_ranges(monkeypatch, bad_range
 
 def test_tool_result_withholds_on_unverifiable_source_numbers_or_offline_scanner(monkeypatch):
     def offline():
-        raise OSError("synthetic private diagnostic")
-    monkeypatch.setattr(secret_mask, "executable", offline)
+        raise container.Gap("synthetic private diagnostic", "retry")
+    monkeypatch.setattr(secret_mask, "_engine", offline)
     withheld = {"status": "withheld", "error": secret_mask.UNAVAILABLE}
     assert secret_mask.tool_result({"value": "demo"}) == withheld
     calls = _scanner(monkeypatch, lambda text: [])
     assert secret_mask.tool_result({"start": 2, "end": 3, "source": "2: demo\n4: fixture\n"}) == withheld
     assert secret_mask.tool_result({"1": "first", 1: "second"}) == withheld
     assert calls == []
-
-
-@pytest.mark.parametrize("status, report", [(0, []), (0, {}), (1, [{"messages": []}])])
-def test_tool_result_withholds_when_the_scanner_omits_its_report(monkeypatch, status, report):
-    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
-    monkeypatch.setattr(secret_mask.subprocess, "run", lambda *args, **options:
-                        subprocess.CompletedProcess(args, status, json.dumps(report).encode(), b"fixture diagnostic"))
-    assert secret_mask.tool_result({"note": "fixture"}) == {"status": "withheld", "error": secret_mask.UNAVAILABLE}
-
-
-def test_the_executable_is_the_pinned_one_in_daodan_s_tool_folder(tmp_path, monkeypatch):
-    """Downloaded on the first call only, by the release's sha256; a file that differs is never started."""
-    content = b"the release's executable"
-    platform = engine_tools._platform()
-    monkeypatch.setattr(secret_mask, "ASSETS", {platform: ("x", hashlib.sha256(content).hexdigest())})
-    monkeypatch.setattr(engine_tools, "shared_engine_dir", lambda name: tmp_path / "engines" / name)
-    fetched = []
-
-    def download(url, target, sha256=None):
-        fetched.append((url, target, sha256))
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
-        return target
-    monkeypatch.setattr(engine_tools, "download", download)
-    secret_mask.executable.cache_clear()
-    try:
-        binary = secret_mask.executable()
-        assert binary == tmp_path / "engines/secretlint/14.1.0" / engine_tools.executable_name("secretlint")
-        assert fetched == [("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-x",
-                            binary, hashlib.sha256(content).hexdigest())]
-        secret_mask.executable.cache_clear()
-        assert secret_mask.executable() == binary and len(fetched) == 1  # kept, checked again, not fetched
-        binary.write_bytes(b"something else")
-        secret_mask.executable.cache_clear()
-        with pytest.raises(container.Gap, match="sha256 differs"):
-            secret_mask.executable()
-        binary.unlink()
-        monkeypatch.setattr(engine_tools, "download", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
-        with pytest.raises(container.Gap, match="could not be downloaded and verified: offline"):
-            secret_mask.executable()
-
-        def truncated(*args, **kwargs):
-            raise http.client.IncompleteRead(b"partial")
-
-        monkeypatch.setattr(engine_tools, "download", truncated)
-        with pytest.raises(container.Gap, match="could not be downloaded and verified"):
-            secret_mask.executable()
-    finally:
-        secret_mask.executable.cache_clear()
-
-
-def test_the_release_digests_are_written_for_every_platform_it_publishes():
-    assert sorted(secret_mask.ASSETS) == ["linux-arm64", "linux-x64", "osx-arm64", "osx-x64", "win-x64"]
-    assert all(len(digest) == 64 for _asset, digest in secret_mask.ASSETS.values())
-    assert secret_mask.CONFIG.is_file()
 
 
 def _env_project(tmp_path, files):
@@ -281,7 +245,7 @@ def _env_project(tmp_path, files):
     return root
 
 
-def test_env_files_are_scanned_whole_before_the_model_sees_only_clean_examples(tmp_path, fake):
+def test_env_files_are_scanned_whole_before_the_model_sees_only_clean_examples(tmp_path, seen):
     from daodan.core.delegated_tasks import module_commands
 
     files = {".env": "PRIVATE=one\n# last line\n", "api/service.env": "DB=two\r\nEND=yes\r\n",
@@ -290,9 +254,7 @@ def test_env_files_are_scanned_whole_before_the_model_sees_only_clean_examples(t
     (root / ".env.untracked").write_text("UNTRACKED=1")
     shown, _ = module_commands._environment(root)
 
-    calls = fake_secretlint.calls(fake)
-    assert sorted(call["stdin"] for call in calls) == sorted(
-        secret_mask._neutralize_directives(body) for body in files.values())
+    assert sorted(text for text, _name in seen) == sorted(files.values())
     assert shown == {".": [(".env", None), (".env.example", None), (".env.sample", files[".env.sample"])],
                      "api": [("api/service.env", None)]}
     assert all((root / path).read_bytes() == text.encode() for path, text in files.items())
@@ -329,7 +291,7 @@ def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
         bundle = dynamic.variables_of({}, root, "starts", ".", cached_examples=cache)
         assert secretlint_token not in json.dumps(bundle)
         assert [item["name"] for item in bundle["items"]] == ([] if offline else ["PORT"])
-        assert any(gap["path"] == ".env.example" and "Secretlint" in gap["cause"] for gap in bundle["gaps"])
+        assert any(gap["path"] == ".env.example" and "secret check" in gap["cause"] for gap in bundle["gaps"])
     assert text not in parsed
     assert runner.examples(root, [{"root": "."}]) == ([] if offline else [("*", ".env.sample")])
     inventory = SimpleNamespace(files=["compose.yaml", ".env.example"],
@@ -348,8 +310,8 @@ def test_env_scanner_failure_never_returns_the_input_or_the_diagnostic(tmp_path,
     monkeypatch.setattr(secret_mask, "masked", fail)
     shown, reason = module_commands._environment(root)
     assert shown == {".": [(".env", None), (".env.example", None)]}
-    assert "Secretlint" in reason and "VALUE=" not in reason
-    with pytest.raises(container.Gap, match="Secretlint") as error:
+    assert "secret check" in reason and "VALUE=" not in reason
+    with pytest.raises(container.Gap, match="secret check") as error:
         container.copy_perimeter(root, tmp_path / "copy.tar")
     assert "VALUE=" not in str(error.value)
 
@@ -360,7 +322,7 @@ def test_env_archive_checks_the_bytes_it_copies_and_never_supplies_a_flagged_exa
     archive = tmp_path / "copy.tar"
     digest = container.copy_perimeter(root, archive)
     assert digest["dotenv"] == [".env", ".env.sample"]
-    assert any(gap["path"] == ".env.example" and "Secretlint" in gap["cause"] for gap in digest["gaps"])
+    assert any(gap["path"] == ".env.example" and "secret check" in gap["cause"] for gap in digest["gaps"])
     assert secretlint_token not in json.dumps(digest) and secretlint_token.encode() not in archive.read_bytes()
     with tarfile.open(archive) as bundle:
         assert bundle.extractfile("work/.env.example").read() == b""
@@ -368,7 +330,7 @@ def test_env_archive_checks_the_bytes_it_copies_and_never_supplies_a_flagged_exa
     assert (root / ".env.example").read_text() == f"ACCESS={secretlint_token}\n"
 
 
-def test_env_source_read_checks_the_whole_file_before_extracting_lines(tmp_path, fake, monkeypatch):
+def test_env_source_read_checks_the_whole_file_before_extracting_lines(tmp_path, seen, monkeypatch):
     from daodan.core import source_reader
     from read_manifest import read_manifest
 
@@ -377,12 +339,15 @@ def test_env_source_read_checks_the_whole_file_before_extracting_lines(tmp_path,
     manifest = read_manifest(root)
     request = [{"path": "service.env", "ranges": [{"start": 3, "end": 3}]}]
     packet = source_reader.read_packet(manifest, request)
-    assert "MIIB" not in json.dumps(packet)
-    assert fake_secretlint.calls(fake)[-1]["stdin"] == text
-    monkeypatch.setenv("FAKE_SECRETLINT", "fail")
+    assert KEY not in json.dumps(packet)
+    assert seen[-1] == (text, "service.env")
+
+    def failing():
+        raise container.Gap("synthetic private diagnostic", "retry")
+    monkeypatch.setattr(secret_mask, "_engine", failing)
     held = source_reader.read_packet(manifest, request)
     assert secret_mask.UNAVAILABLE in held["files"][0]["notes"]
-    assert "MIIB" not in json.dumps(held) and "MODE=demo" not in json.dumps(held)
+    assert KEY not in json.dumps(held) and "MODE=demo" not in json.dumps(held)
 
 
 def test_env_detected_private_secret_stays_masked_even_if_repeated_in_another_tracked_file(
@@ -394,7 +359,7 @@ def test_env_detected_private_secret_stays_masked_even_if_repeated_in_another_tr
     assert secretlint_token not in json.dumps(digest)
 
 
-def test_env_files_requested_by_the_command_model_follow_the_same_rule(tmp_path, fake):
+def test_env_files_requested_by_the_command_model_follow_the_same_rule(tmp_path, seen):
     from daodan.core import snapshot
     from daodan.core.delegated_tasks import commands
 
@@ -411,7 +376,7 @@ def test_env_files_requested_by_the_command_model_follow_the_same_rule(tmp_path,
         assert project.text(".env.sample") != "PORT=9090\n"
 
 
-def test_env_source_blocks_keep_line_numbers_but_no_private_assignments(tmp_path, fake):
+def test_env_source_blocks_keep_line_numbers_but_no_private_assignments(tmp_path, seen):
     from daodan.core import source_reader
     from read_manifest import read_manifest
 
@@ -421,11 +386,11 @@ def test_env_source_blocks_keep_line_numbers_but_no_private_assignments(tmp_path
     packet = source_reader.read_packet(read_manifest(root), requests)
     bodies = {file["path"]: file["blocks"][0]["source"] for file in packet["files"]}
     assert bodies[".env"] == "1: \n2: \n"
-    assert bodies["app.env"] == bodies[".env.example"] == "".join(f"{n}: \n" for n in range(1, 6))
+    assert bodies["app.env"] == bodies[".env.example"] == "".join(f"{n}: \n" for n in range(1, 4))
     assert bodies[".env.sample"] == "1: PORT=8080\n2: \n"
 
 
-def test_env_search_invalidates_indexes_that_may_contain_private_values(tmp_path, fake, monkeypatch):
+def test_env_search_invalidates_indexes_that_may_contain_private_values(tmp_path, seen, monkeypatch):
     from daodan.core import retrieval, snapshot
 
     root = _env_project(tmp_path, {".env": "DB=unrecognised\n"})
@@ -439,7 +404,7 @@ def test_env_search_invalidates_indexes_that_may_contain_private_values(tmp_path
     assert b"unrecognised" not in index.read_bytes()
 
 
-def test_env_unreadable_example_does_not_break_other_search_results(tmp_path, fake):
+def test_env_unreadable_example_does_not_break_other_search_results(tmp_path, seen):
     from daodan.core import retrieval, snapshot
 
     root = _env_project(tmp_path, {".env.example": "", "entry.py": "def searchable(): pass\n"})

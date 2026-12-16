@@ -19,7 +19,7 @@ attribuita al sito.
 **Decisioni del proprietario**
 
 1. Il modello, anche remoto, può leggere la chiamata e le sole dichiarazioni necessarie, dopo la sostituzione
-   dei valori privati e il controllo di Secretlint. Frammenti di codice proprietario possono uscire.
+   dei valori privati e il controllo dei segreti. Frammenti di codice proprietario possono uscire.
 2. Il proxy registra le connessioni consentite in tutte le corse di Kiri, distinguendo le fasi. Le autorizzazioni
    di rete restano quelle di Daodan.
 

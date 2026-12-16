@@ -25,7 +25,7 @@ MAX_FILE_BYTES = 20_000_000
 # .NET project files), infrastructure as code (Terraform, `.tfvars`) and
 # application config (`.properties`, `.config`) are inventoried as file-level
 # entries: a claim can cite them and a diff notices their edits, with no symbols
-# invented for them. Outbound reads and reviews pass through Secretlint
+# invented for them. Outbound reads and reviews pass through the secret check
 # (`secret_mask` / `review_guard`).
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 

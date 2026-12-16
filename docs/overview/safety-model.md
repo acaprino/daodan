@@ -47,7 +47,6 @@ nothing of the project. The main ones:
 | tree-sitter grammars | Parse source files into syntax trees | A parser reads text and executes nothing |
 | Git | Says which files are tracked and ignored | Every command starts with the file-system monitor and the hooks turned off, and Daodan runs no Git command that reads a file through a filter the project declares |
 | The pinned `stack-analyser` fork | Recognises technologies from the inventory | It runs on Daodan's own pinned Node, in a folder of its own |
-| Secretlint | Finds secrets in a text that leaves Daodan | It runs in a folder of its own, outside every project, with Daodan's configuration and the text on standard input |
 | Model engine CLIs, when configured | Call a model | They start by default in an empty temporary folder |
 
 A host program is found only through an absolute `PATH` entry, never in the working directory, so a project cannot
@@ -149,7 +148,7 @@ An analysis itself runs the project's build tools, restores and indexers, always
 An app may need a real database URL to run. The model does not need the password inside that URL.
 Daodan treats the two uses separately.
 
-- **Before use.** Secretlint checks each recognised environment file in scope, including examples such as
+- **Before use.** The secret check reads each recognised environment file in scope, including examples such as
   `.env.example`. A flagged or unchecked example supplies no defaults. If a private file cannot be checked,
   Kiri stops the copy. A successful scan grants no access to its values.
 - **Inside Kiri.** Private files normally contain placeholders. A locally approved command can receive
@@ -157,21 +156,21 @@ Daodan treats the two uses separately.
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
 - **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
-  such as `[.env:DATABASE_URL]`. Secretlint checks the remaining text before Daodan publishes the log or
+  such as `[.env:DATABASE_URL]`. The secret check reads the remaining text before Daodan publishes the log or
   result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
   setting, Daodan refuses the request without displaying the destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
-  the assignments even when Secretlint finds nothing. Only checked examples can supply source text.
-- **When sending text.** Secretlint masks recognised secrets in pipeline and App prompts, MCP results and
+  the assignments even when the secret check finds nothing. Only checked examples can supply source text.
+- **When sending text.** The secret check masks recognised secrets in pipeline and App prompts, MCP results and
   errors, saved context packets and source reader output. If it cannot check a guarded text, Daodan withholds it.
 
 ### Remaining risks
 
-- Use test credentials. Secretlint can miss an unknown password. Encoding a known value or printing it
+- Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
 - The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
-  on-disk journals and exported `.daodan` files lack a complete Secretlint check.
+  on-disk journals and exported `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
@@ -192,7 +191,7 @@ Every model call goes through one adapter, the Mukade CLI
   - each target the UI detection model names becomes an application node with the status `inferred`, joined to the
     module of its folder by a `uses` edge that is `inferred` too, with `generators: ["model"]`.
 - **What a model receives.** Prompts built from the map (module summaries, manifests, selected source lines) and the
-  answers of the tools it calls, masked by Secretlint for the formats it recognises. In the App, a model reaches
+  answers of the tools it calls, masked by the secret check for the formats it recognises. In the App, a model reaches
   Daodan only through the tools the task names. Daodan's MCP server enforces that list on its side, so the model
   cannot start an analysis or run a command.
 - **Prompt injection.** Daodan does not try to detect instructions hidden in project text. It limits what a model's
@@ -206,7 +205,7 @@ client sends the text it receives is outside Daodan's control.
 ## Downloads
 
 Daodan downloads its own tools on first use. The ones that run on the host are pinned to a version and checked by
-SHA-256 before use: the Kiri engine and the base of its WSL distribution, Secretlint, the stack-analyser fork, Node
+SHA-256 before use: the Kiri engine and the base of its WSL distribution, the stack-analyser fork, Node
 and uv. A file whose hash differs is not used. Daodan's own container images are named by digest. Gradle and Maven
 come only from verified official distributions
 ([ADR](../adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md)), and long command
