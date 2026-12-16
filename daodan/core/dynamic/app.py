@@ -99,19 +99,20 @@ DEFERRED = "ui_execution_deferred"
 # whose presses stopped when one ended the app (`app.cjs`, `pressWindow`).
 WINDOW_GAP = "window_not_explored"
 WINDOW_PRESS = 300  # seconds a window's presses may add to its driver: above `WINDOW_LIMITS.seconds` of `app.cjs`
-# What the window reader says of a start's windows (`window_reader.py`, through `app.cjs`: `window-<n>.json`). The
-# project's processes share the output folder, so the file is checked before use (`runner.checked_json`). maxLength
-# gives headroom above `window_reader.LETTERS` (120) so Kiri's `[redacted]` substitutions cannot invalidate the file.
+# What a window reader says of a start's windows (`window_reader.py`, or `window_tk.py` with `by`, through `app.cjs`:
+# `window-<n>.json`). The project's processes share the output folder, so the file is checked before use
+# (`runner.checked_json`). maxLength gives headroom above the readers' `LETTERS` (120) so Kiri's `[redacted]`
+# substitutions cannot invalidate the file; a path is the bus's child indexes, or Tk's application, widget and index.
 WINDOW_READING = {
     "type": "object", "required": ["apps", "nodes", "controls"],
     "properties": {
         "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
-        "cut": {"type": "boolean"},
+        "cut": {"type": "boolean"}, "by": {"enum": ["tk"]}, "tk_failed": {"type": "string", "maxLength": 2048},
         "controls": {"type": "array", "maxItems": 300, "items": {
             "type": "object", "required": ["role", "name", "actions"],
             "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
                            "actions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
-                           "path": {"type": "array", "items": {"type": "integer"}}}}},
+                           "path": {"type": "array", "items": {"type": ["integer", "string"], "maxLength": 2048}}}}},
     },
 }
 WINDOW_FAILED = {
@@ -534,8 +535,8 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
                           kept: dict[str, list[dict]] | None = None) -> tuple[dict, list[dict]]:
     """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
     `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
-    answer, whose earlier calls then stay), the controls the accessibility bus gave of it (`controls`, those that
-    offer an action; `read`, every accessible), and, where the exploration was asked, what its presses gave
+    answer, whose earlier calls then stay), the controls its reader gave of it (`controls`, those that
+    offer an action; `read`, every element read), and, where the exploration was asked, what its presses gave
     (`explored`, the totals of `explore-<n>.json`, with the driver's gaps) or the gap that says why none was pressed."""
     window_file = back / f"window-{number}.json"
     reading = runner.checked_json(window_file, WINDOW_READING)
@@ -546,15 +547,17 @@ def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, aske
         read["explored"] = totals
     if totals and totals.get("pressed"):
         said = None  # the driver's own gaps say what the presses left out
-    elif reading and (reading["controls"] or reading["nodes"] > reading["apps"]):
+    elif reading and (reading.get("by") == "tk" or reading["controls"] or reading["nodes"] > reading["apps"]):
         why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
                "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
                "none is pressed: a press runs only under the call recorder of a Python app")
-        said = (f"the accessibility bus gave {reading['nodes']} elements of it, {len(reading['controls'])} with an "
-                f"action, and {why}")
+        gave = "Tk" if reading.get("by") == "tk" else "the accessibility bus"
+        said = f"{gave} gave {reading['nodes']} elements of it, {len(reading['controls'])} with an action, and {why}"
     elif reading:
-        said = ("its toolkit put no element of it on the accessibility bus (Tk, Kivy and Dear PyGui put none): "
-                "the window is not explored")
+        no_tk = reading.get("tk_failed", "").strip()[:300]
+        said = ((f"the Tk reader gave no reading ({no_tk})" if no_tk else "no Tk application answered for it") +
+                " and its toolkit put no element of it on the accessibility bus (Kivy and Dear PyGui put none): the "
+                "window is not explored")
     else:
         failed = runner.checked_json(window_file, WINDOW_FAILED)
         detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
@@ -1105,7 +1108,7 @@ def explore(
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
     for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
                  *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, javascript.RECORDER, python_tests.RECORDER,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}

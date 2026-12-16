@@ -26,8 +26,9 @@ ACCESSIBLE = "QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1"
 PRIVATE_SCREEN = f"env {ACCESSIBLE} dbus-run-session -- xvfb-run -a -s '{GEOMETRY}'"
 # What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
 # probe's (`dynamic/window_probe.py`, run by the system interpreter); `dbus-daemon` has `dbus-run-session`, and
-# `at-spi2-core`, `python3-gi` and `gir1.2-atspi-2.0` are the window reader's (`benchmarks/gui-atspi`).
-WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
+# `at-spi2-core`, `python3-gi` and `gir1.2-atspi-2.0` are the window reader's (`benchmarks/gui-atspi`); `python3-tk`
+# is the Tk reader's (`dynamic/window_tk.py`), which asks a Tk application of any language with the system's Tk.
+WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0", "python3-tk")
 # The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come

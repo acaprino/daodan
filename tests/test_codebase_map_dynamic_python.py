@@ -7,6 +7,8 @@ image, the limits) and plays a run's outputs into the output folder, as the engi
 """
 from __future__ import annotations
 
+import importlib.metadata
+import importlib.util
 import json
 import os
 import signal
@@ -545,6 +547,23 @@ def test_an_interval_is_written_while_the_main_thread_waits_in_c_and_only_once(t
         assert any(site["name"] == "work" for site in json.loads((intervals / name).read_text())["sites"])
         assert app.wait(timeout=30) == 0
     assert _intervals(intervals) == [name]
+
+
+def test_the_installed_distributions_are_read_once_for_all_the_intervals(tmp_path, monkeypatch):
+    """Each SIGUSR2 writes an interval within the driver's 2 s: walking every file of every distribution at each write
+    took longer than that with a Qt binding installed (measured), so no press of a Qt window was recorded."""
+    spec = importlib.util.spec_from_file_location("record_once", SCRIPTS / "dynamic/python_record.py")
+    record = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(record)
+    read = []
+    plain = importlib.metadata.distributions
+    monkeypatch.setattr(importlib.metadata, "distributions", lambda: read.append(1) or plain())
+    for number in range(2):
+        out = tmp_path / f"interval-{number}.json"
+        record.write(out, str(tmp_path), None, None, [(("c", "pytest", "fixture"), None)], {}, {}, {})
+        assert json.loads(out.read_text())["stats"]["callees"] == 1
+    assert read == [1]
+    assert record.PACKAGES[os.path.normcase(os.path.abspath(pytest.__file__))] == ("pytest", pytest.__version__)
 
 
 @recorded

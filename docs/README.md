@@ -76,7 +76,8 @@ Start with the [architecture index](architecture/README.md). Follow all nine ste
 ### Shared services
 
 - **Run an analysis.** [Orchestration](architecture/services/pipeline-orchestration.md) ·
-  [Container and egress](architecture/services/container-and-egress.md) · [Secrets and masking](architecture/services/secrets-and-masking.md)
+  [Container and egress](architecture/services/container-and-egress.md) · [Secrets and masking](architecture/services/secrets-and-masking.md) ·
+  [Desktop windows](architecture/services/desktop-windows.md)
 - **Understand the graph.** [Algorithms and tree walks](architecture/algorithms.md) ·
   [Views and project file](architecture/services/views-and-project-file.md) · [Arrows through hidden nodes](architecture/services/hidden-node-projection.md)
 - **Inspect the results.** [AI touchpoints](architecture/services/ai-touchpoints.md) ·

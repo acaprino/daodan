@@ -5,7 +5,8 @@
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
 // With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers; under a
 // call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json,
-// and what the accessibility bus says of the window in window-<name>.json (`readWindow`). With DAODAN_PRESS_WINDOW=1
+// and what the window shows in window-<name>.json (`readWindow`: a Tk application answers for itself, the
+// accessibility bus for the others). With DAODAN_PRESS_WINDOW=1
 // it presses the controls it read, each between two marks of the recorder, and writes explore-<name>.json
 // (`pressWindow`), the file the browser's exploration writes for a page.
 // `startApp`, `waitReady` and `stopApp` are the exploration's too (it opens the browser between the two).
@@ -24,6 +25,9 @@ const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const WINDOW_READ = 10; // seconds the window reader waits for a toolkit to put its tree on the accessibility bus
+// The readers of a window, each run by the system interpreter in isolated mode as the probe is: the accessibility
+// bus (Qt, GTK), and Tk's own `send` for the toolkit that puts nothing on the bus. `by` of a reading names its reader.
+const WINDOW_READERS = { atspi: 'window_reader.py', tk: 'window_tk.py' };
 // The roles whose press is the control's use, the ones `explore.cjs` presses on a page (`PRESS`), in the names
 // libatspi gives them (`atspi_role_get_name`). A field that asks a value, a list's row and the window's frame are read
 // and not pressed.
@@ -52,11 +56,10 @@ function waitWindow(app, limit) {
   });
 }
 
-// One question to the window reader (`window_reader.py`, the system interpreter in isolated mode as the probe): its
-// one JSON object, or `{failed}` with why there is none.
-function askReader(args, limit) {
+// One question to a window reader (`WINDOW_READERS`): its one JSON object, or `{failed}` with why there is none.
+function askReader(args, limit, reader = WINDOW_READERS.atspi) {
   return new Promise(resolve => {
-    execFile('/usr/bin/python3', ['-I', '-W', 'ignore', path.join(__dirname, 'window_reader.py'), ...args],
+    execFile('/usr/bin/python3', ['-I', '-W', 'ignore', path.join(__dirname, reader), ...args],
       { timeout: (limit + 20) * 1000, maxBuffer: 4 * 1024 * 1024 }, (error, stdout, stderr) => {
         if (error) return resolve({ failed: failureDetail(stderr || error.message) });
         try { resolve(JSON.parse(stdout)); } catch (err) { resolve({ failed: err.message }); }
@@ -64,8 +67,21 @@ function askReader(args, limit) {
   });
 }
 
-// What the app's windows show, as the accessibility bus gives it.
-const readWindow = limit => askReader([String(limit)], limit);
+// What the app's windows show. Tk is asked first: it says at once whether a Tk application is on the display, while
+// the bus is waited for (`limit`) before it is known to hold no tree. Tk's reading is the window's where it has
+// controls; one with none (a Qt app that keeps a hidden Tk root) is kept only if the bus has none either. Why Tk's
+// reader gave no reading goes with the bus's (`tk_failed`).
+// shortcut: one reader per start, so a start with Tk controls and Qt or GTK ones gets Tk's alone; read both when a
+// case has them.
+async function readWindow(limit, ask = askReader) {
+  const tk = await ask(['read'], WINDOW_READ, WINDOW_READERS.tk);
+  const answered = tk.apps > 0 && Array.isArray(tk.controls);
+  if (answered && tk.controls.length) return tk;
+  const bus = await ask([String(limit)], limit, WINDOW_READERS.atspi);
+  const has = Array.isArray(bus.controls);
+  if (answered && !(has && bus.controls.length)) return tk;
+  return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 400) } : bus;
+}
 
 // Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the
 // interval are what the press ran (`server_sites`, as a page's press has them). The result is one page of an
@@ -75,6 +91,7 @@ const readWindow = limit => askReader([String(limit)], limit);
 async function pressWindow(reading, recorder, app, title, ask = askReader) {
   const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
   let presses = 0, closedBy = null, silent = 0;
+  const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi; // the one that read it presses it
   for (const control of reading.controls) {
     if (!WINDOW_ROLES.has(control.role)) continue;
     const key = `${control.role}\0${control.name}`, occurrence = seen.get(key) || 0;
@@ -88,7 +105,7 @@ async function pressWindow(reading, recorder, app, title, ask = askReader) {
     }
     presses += 1;
     await recorder.mark(); // what the app ran by itself since the last press is not this press's
-    const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10);
+    const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
     if (said.pressed !== true) { Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) }); continue; }
     await sleep(WINDOW_LIMITS.settle);
     const server = await recorder.mark();
@@ -476,4 +493,4 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow, readWindow };

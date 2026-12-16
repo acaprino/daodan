@@ -52,6 +52,10 @@ TOOL_IDS = (4, 3, 5)
 CALLS = {"CALL", "CALL_KW", "CALL_FUNCTION_EX", "LOAD_SUPER_ATTR"}  # CALL reports their callee
 NOT_CALLS = {"IMPORT_NAME", "IMPORT_FROM", "CALL_INTRINSIC_1", "CALL_INTRINSIC_2"}
 STEPS = 0x20 | 0x80 | 0x200  # CO_GENERATOR, CO_COROUTINE, CO_ASYNC_GENERATOR: a start is a first step
+# The installed files and their distribution, read once per process: an interval's write (SIGUSR2) answers within the
+# driver's wait (`app.cjs`, 2 s a press), and walking a Qt binding's thousands of files took longer (measured).
+# shortcut: a distribution installed while the process runs is not seen; read again if one ever has to be.
+PACKAGES: dict = {}
 SITE = '''# Written by python_record.py site: loads the recorder, then the sitecustomize this file shadows.
 import importlib.machinery
 import importlib.util
@@ -354,15 +358,15 @@ def write(path, root, inside, relative, callees, calls, implicit, counts, *, pla
     places = places or Places(os.path.abspath(root))
     stdlib = {os.path.normcase(os.path.abspath(sysconfig.get_paths()[k])) + os.sep for k in ("stdlib", "platstdlib")}
     version = "%d.%d.%d" % sys.version_info[:3]
-    packages: dict = {}
+    packages = PACKAGES
 
     def package_of(file):
         if not packages:
             packages[None] = None
             for dist in importlib.metadata.distributions():
+                said = (dist.metadata["Name"], dist.version)  # one parse of METADATA per distribution, not per file
                 for item in dist.files or ():
-                    packages[os.path.normcase(os.path.abspath(dist.locate_file(item)))] = (
-                        dist.metadata["Name"], dist.version)
+                    packages[os.path.normcase(os.path.abspath(dist.locate_file(item)))] = said
         return packages.get(os.path.normcase(os.path.abspath(file)))
 
     def where(module, file=None) -> dict:

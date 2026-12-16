@@ -4,8 +4,10 @@
 
 Spike measured on 15 December 2026 (Result), on toy apps and outside Daodan's container. AT-SPI reads and presses
 Qt 6, GTK 3 and GTK 4 windows; the PyQt5 wheel and tkinter give no tree. It is the spike of F4 of the plan in the
-project thread «Completare avvio e click delle GUI Python». The reading is now in the product
-(`daodan/core/dynamic/window_reader.py`, measured in `benchmarks/gui-python`); the press is not written.
+project thread «Completare avvio e click delle GUI Python». The reading and the press are now in the product
+(`daodan/core/dynamic/window_reader.py`, measured in `benchmarks/gui-python`). A Tk window, which gives no tree
+here, is read and pressed through Tk's own `send` instead (`daodan/core/dynamic/window_tk.py`; the rule «F4, a
+toolkit's own reader» of `benchmarks/gui-python`).
 
 ## Question
 
