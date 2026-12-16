@@ -67,3 +67,9 @@ networkx>=3.4,<4
 
 # Authenticate signed security catalogs.
 cryptography>=43
+
+# The secret rules of the catalogues (`daodan.secrets.engine`): RE2, the engine Betterleaks compiles them with
+# (Google, BSD-3-Clause), and one Aho-Corasick pass for their keywords (BSD-3-Clause). Pinned: what the engine
+# finds is part of what Daodan masks.
+google-re2==1.1.20261208
+pyahocorasick==2.3.1

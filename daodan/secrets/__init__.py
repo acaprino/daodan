@@ -1,7 +1,8 @@
 """Daodan's single module for environment configuration files and for the secret rules Secretlint runs (`daodan.secrets`).
 
 Zero dependencies on `daodan.core`: standard library plus `daodan.formats` (the Linguist catalogue, and the pinned
-download `catalog._download` that fetches the rule catalogues for `patterns.build`). Used by
+download `catalog._download` that fetches the rule catalogues for `patterns.build`); `engine` also needs `google-re2`
+and `pyahocorasick`. Used by
 `daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
 environment file everywhere. Callers pass already-discovered names or paths and receive a typed `Classification`.
 

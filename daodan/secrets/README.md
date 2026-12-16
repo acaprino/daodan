@@ -72,6 +72,13 @@ its name (`betterleaks`, `kingfisher`, `titus`). `check`, without the network, s
 writes: all of it but which rules of a catalogue it holds and their expressions, globs and keywords, which only the
 catalogue gives.
 
+**Daodan's own engine** (`engine.py`, the owner's decision of 16 December 2026, being built): the catalogues' rules
+run as their catalogue writes them, in RE2, the engine Betterleaks compiles them with (`google-re2`), with no
+lookbehind. `translate.re2` writes an expression in RE2's own syntax with its groups (Rust's `x` and regexp2's
+`Multiline` written out); `Engine` finds, in one Aho-Corasick pass (`pyahocorasick`), which rules' keywords a text
+holds, runs those, and takes the secret as each tool takes it (`Rule.take`). Not yet used by `secret_mask`: the
+catalogues join it next, then Secretlint's own rules, written in Python.
+
 ## Commands
 
 ```sh
@@ -119,4 +126,6 @@ expression and what it refuses, the configuration it joins, `check` on a file `b
 fails. On Modal, `test_the_real_secretlint_compiles_every_rule_convert_writes` (in
 `tests/test_codebase_map_host_programs.py`) loads every rule `convert` writes in the pinned Secretlint and compares
 `secretlintrc.json` with what `build` writes from the catalogue.
+`tests/test_secrets_engine.py` holds what `translate.re2` writes and how `Engine` takes the secret, runs a rule by its
+keywords and path, counts offsets in characters and refuses what RE2 does not read.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.
