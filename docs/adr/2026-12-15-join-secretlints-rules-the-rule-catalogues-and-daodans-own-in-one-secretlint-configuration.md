@@ -101,7 +101,8 @@ a rule that finds nothing there. Secretlint 14 has a built-in rule that reads ex
   configuration holds 252 of them and 735 rules of the three catalogues.
 - The 735 rules cost time: on the corpus the masking takes 5.13 times what Secretlint's own rules take (2.67 before
   Titus, 2.24 with Betterleaks's alone; 0.10 s for a source file of 11 kB in place of 0.06 s, 4.58 s for a 3 MB bundle
-  in place of 0.09 s). That is over the benchmark's rule 12, which leaves the choice to the owner.
+  in place of 0.09 s). That is over the benchmark's rule 12, which leaves the choice to the owner: on 16 December 2026 he chose
+  to keep all 735.
 - The translator is code of Daodan's own, on a private module of Python's standard library (`re._parser`): its tests
   pin what it writes, and the measure compares each rule with Betterleaks on the corpus.
 - A rule with a path runs by the name a text comes under. A tool result and a batch go to Secretlint under one
