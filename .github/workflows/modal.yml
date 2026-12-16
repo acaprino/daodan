@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, secrets]
+        options: [suite, proof, measure, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -74,7 +74,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
+  group: modal-${{ inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -90,12 +90,20 @@ env:
 
 jobs:
   modal:
-    if: inputs.run != 'corpus' && inputs.run != 'report'
+    if: inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: >-
+            ${{ inputs.run == 'retry-sample' && '5b84f1ab037ecdad7c84f4370c97aeb1f5ff6af3'
+             || inputs.run == 'compare-free-slot' && 'e73ef8ba9f3eea658a5d8c4e783a278056366076'
+             || inputs.run == 'iced-free-slot' && '482325dea49a5eda33a07d1744b6bb3945894b02'
+             || github.sha }}
           persist-credentials: false
 
       - name: The secrets
@@ -111,6 +119,66 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/venv/bin/pip" install -q modal pytest -r daodan/core/requirements.txt
+
+      - name: Client event counts for the active Kiri corpus
+        if: inputs.run == 'client-events'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORPUS_RUN: ${{ inputs.corpus_run }}
+          COMPLETED_APPS: ${{ inputs.only }}
+        run: python benchmarks/module-runtime/client_events.py
+
+      - name: Check that the corpus has released the readers for the targeted runs
+        if: inputs.run == 'retry-sample' || inputs.run == 'compare-free-slot' || inputs.run == 'iced-free-slot'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OTHER_READERS: ${{ inputs.run == 'retry-sample' && '3' || '2' }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48579102463/jobs?per_page=100" > "$RUNNER_TEMP/corpus-jobs.json"
+          jq -e --argjson limit "$OTHER_READERS" '[.jobs[] | select(.name | test("^corpus \\([0-9]+\\)$"))] |
+              length == 8 and all(.status == "in_progress" or .status == "completed") and
+              ([.[] | select(.status == "in_progress")] | length <= $limit)' "$RUNNER_TEMP/corpus-jobs.json"
+      - name: Check that the OpenFGA reader has also finished before starting iced
+        if: inputs.run == 'iced-free-slot'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/48620145957" --jq .status)" = completed
+      - name: Replay the project at its recorded fix with one free reader
+        if: inputs.run == 'retry-sample' || inputs.run == 'iced-free-slot'
+        env:
+          KIRI_CORPUS_LLM: "1"
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+          PROJECT: ${{ inputs.run == 'iced-free-slot' && 'iced-lib' || 'openfga' }}
+        run: modal run benchmarks/module-runtime/modal_corpus.py --only "$PROJECT" --parallel 1 --out retry-sample.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.run == 'retry-sample' || inputs.run == 'iced-free-slot'
+        with:
+          name: ${{ inputs.run == 'iced-free-slot' && 'kiri-iced-recheck' || 'kiri-openfga-retry' }}
+          path: retry-sample.json
+          if-no-files-found: error
+
+      - name: Downloadable client counters
+        if: inputs.run == 'client-events'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kiri-llm-live
+          path: kiri-llm-live.json
+          if-no-files-found: error
+
+      - name: Compare one masked commands request per selected project
+        if: inputs.run == 'compare-effort' || inputs.run == 'compare-free-slot'
+        env:
+          ONLY: ${{ inputs.only }}
+          KIRI_CORPUS_LLM: "1"
+          KIRI_COMPARE_EFFORT: "1"
+          KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
+        run: modal run benchmarks/module-runtime/modal_corpus.py --only "$ONLY" --out "$RUNNER_TEMP/effort.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: inputs.run == 'compare-free-slot'
+        with:
+          name: kiri-confronto-alacritty-atuin
+          path: ${{ runner.temp }}/effort.json
+          if-no-files-found: error
 
       - name: Every suite
         if: inputs.run == 'suite'
@@ -161,6 +229,49 @@ jobs:
           name: secret-detection
           path: benchmarks/secret-detection/results/
           if-no-files-found: warn
+
+  verified-report:
+    if: inputs.run == 'verified-report'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MODAL_TOKEN_ID: ""
+      MODAL_TOKEN_SECRET: ""
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.corpus_run }}
+          name: kiri-corpus-report
+          path: report
+      - name: Verify the pinned corpus before including the separate measurements
+        run: |
+          python - <<'PY'
+          import csv, json
+          from pathlib import Path
+          expected = {p.parent.name: json.loads(p.read_text())["commit"] for p in Path("examples").glob("*/source.json")}
+          report = Path("report")
+          summary = json.loads((report / "kiri-summary.json").read_text())
+          with (report / "kiri-corpus.csv").open(newline="") as stream:
+              rows = list(csv.DictReader(stream))
+          assert len(expected) == len(rows) == summary["misurati"] == 238
+          assert len({r["progetto"] for r in rows}) == 238
+          assert {r["progetto"]: r["commit"] for r in rows} == expected
+          assert not any(r["esito"] in {"senza_esito", "in_attesa"} for r in rows)
+          assert summary["daodan"] == "117b77a442d1b7fa956a5c66ee115adae7333247"
+          assert not summary["presenti_in_entrambe_le_corse"]
+          PY
+          cp benchmarks/module-runtime/verification/LEGGIMI.md benchmarks/module-runtime/verification/prove-mirate.json report/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daodan-kiri-238-progetti
+          path: report/
+          if-no-files-found: error
 
   corpus-plan:
     if: inputs.run == 'corpus'

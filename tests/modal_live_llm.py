@@ -72,7 +72,7 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 # Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
-def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench") -> dict:
+def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0) -> dict:
     from time import monotonic
 
     deadline = monotonic() + READER_SECONDS
@@ -92,7 +92,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench") ->
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-            return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline)
+            return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline, compare_call=compare_call)
 
 
 @app.function(
