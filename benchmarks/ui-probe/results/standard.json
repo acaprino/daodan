@@ -1,0 +1,151 @@
+{
+  "run": 49864759525,
+  "daodan": "f7b47f57258b591b24beb2080137e2ac6cc1dd8c",
+  "convertx": {
+    "repo": "https://github.com/C4illin/ConvertX",
+    "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
+    "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+    "app": {
+      "state": "ran",
+      "apps": 1,
+      "kept": 1
+    },
+    "apps": [
+      {
+        "root": ".",
+        "declared_in": "package.json#scripts.dev",
+        "presses": {
+          "pressed": 1,
+          "navigated": 1,
+          "handler_id": 0,
+          "both": 0,
+          "neither": 0
+        },
+        "screens": {
+          "reached": 1,
+          "with_login": 1
+        }
+      }
+    ],
+    "presses": {
+      "pressed": 1,
+      "navigated": 1,
+      "handler_id": 0,
+      "both": 0,
+      "neither": 0
+    },
+    "screens": {
+      "reached": 1,
+      "with_login": 1
+    },
+    "login_pages": [
+      {
+        "url": "http://localhost:3000/setup",
+        "login": {
+          "kind": "form",
+          "asks": [
+            "password"
+          ],
+          "marked": true
+        }
+      }
+    ],
+    "map": {
+      "screens": 2,
+      "attiva": 1,
+      "pairs": 1,
+      "triggers": 0,
+      "names": [
+        "/",
+        "/setup"
+      ]
+    },
+    "gaps": [
+      {
+        "analyzer": null,
+        "kind": "no-observer",
+        "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+      },
+      {
+        "analyzer": "dynamic-record-javascript",
+        "kind": "lifecycle_scripts_not_run",
+        "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+      },
+      {
+        "analyzer": "dynamic-record-javascript",
+        "kind": "processes_killed",
+        "detail": "npm test in .: 1 process of the run ended with no exit handler (a SIGKILL, as Playwright stops its webServer, or a crash): what each ran after its last write is not recorded"
+      },
+      {
+        "analyzer": "dynamic-record-javascript",
+        "kind": "not_observed",
+        "detail": "npm test in .: 1 files of the project ran unrecorded (printed by another tool with no source map inline, or loaded where the recorder has no hook): public/results.ts"
+      },
+      {
+        "analyzer": "app",
+        "kind": "lifecycle_scripts_not_run",
+        "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"
+      },
+      {
+        "analyzer": "app",
+        "kind": "ci_step_failed",
+        "detail": ".github/workflows/run-bun-test.yml#jobs.test.steps.2 (Install dependencies): it exited with code 127: bash: line 1: bun: command not found; the app ran after it"
+      },
+      {
+        "analyzer": "app",
+        "kind": "calls_unmapped",
+        "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+      },
+      {
+        "analyzer": "app",
+        "kind": "login_not_passed",
+        "kinds": [
+          "form"
+        ],
+        "pages": 1,
+        "of": 2,
+        "detail": "1 of the 2 pages reached show a login (0 by one password field that no token marks as a sign-in: it may be another secret's), 1 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so nothing beyond the login is explored"
+      },
+      {
+        "analyzer": "app",
+        "kind": "frontiers_not_observed",
+        "detail": "bun run dev in . was explored beside non-HTTP frontiers (github.actions), which Daodan does not instrument at runtime (OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: 0/50 spans carried a snapshot site and it conflicted with the call recorders): database, cache, queue and se"
+      }
+    ],
+    "asked": [
+      {
+        "host": "github.com",
+        "port": "443",
+        "tool": "dynamic-record-javascript",
+        "reply": "once"
+      },
+      {
+        "host": "release-assets.githubusercontent.com",
+        "port": "443",
+        "tool": "dynamic-record-javascript",
+        "reply": "once"
+      },
+      {
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "tool": "stages",
+        "reply": "once"
+      },
+      {
+        "host": "auth.docker.io",
+        "port": "443",
+        "tool": "stages",
+        "reply": "once"
+      },
+      {
+        "host": "production.cloudfront.docker.com",
+        "port": "443",
+        "tool": "stages",
+        "reply": "once"
+      }
+    ],
+    "seconds": 626.6,
+    "expected": [],
+    "missing": []
+  }
+}

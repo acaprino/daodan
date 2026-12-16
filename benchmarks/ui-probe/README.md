@@ -1,60 +1,134 @@
 # UI exploration pilot
 
-Run on Modal from this branch via `gh workflow run modal.yml --ref ui-probe -f run=ui-probe -f only=rounds`.
-Use the existing pinned Mukade image, janura-fast, 900 s, openai-chat, stdio and a strict final schema.
-Daodan exposes only a counter. Each call needs the random ticket returned by the previous call.
-Pass if both the server journal and Mukade record exactly 40 calls in 40 rounds and the final JSON says done.
-If no ticket was accepted, try without the schema as a diagnostic. Reported usage is from Mukade.
-A failed inference without usage is missing data. No model output or tickets go into the results.
+ConvertX `6c4e3eca96b831efae1932bcd77bc9914e514bd4` on Daodan `f7b47f572`, 16 December 2026.
 
-## ConvertX
+**The current explorer created an account on all three control runs.** A fresh visit then reached
+`/login`. Restoring the session for the same visit showed History and Account. A Bun preload measured
+server calls on submit, including on the project's real dev command. Model exploration remains unmeasured.
 
-Use `-f only=convertx` for one web pilot. The catalog pin runs in Kiri (Modal VM 4 CPU, 16 GiB).
-The separate Mukade worker has the model key. Use Daodan's one-analysis approvals and record the answers.
-Measure 200 numbered echoes on one Kiri exec -i connection before the actions. R0 requires all in order and
-median <= 500 ms. The timer excludes browser work, Modal transport and startup. Stop on a missing echo.
+## Measurements
 
-Use a separate DB_PATH per start and a fresh Chromium context. P runs explore.cjs then probes / in a clean
-context. D fills the two typed fields and submits once as a positive control. M uses janura-bench from the
-first screen. H runs P again then offers the same disposable credentials to the model on the remaining pages.
-R restores M by role, name, input type and occurrence, three times from empty databases. Require the same
-destination path and error status at each step. For a diagnostic without inference use `-f only=control` (P, D,
-one replay of D). App preparation and assets are shared. The Firefox/WebKit paths and ZAP are outside this pilot.
+The [standard run on develop](https://github.com/acaprino/daodan/actions/runs/49864759525)
+took 626.6 s inside the sandbox. One press, one navigation, zero mapped browser handlers, one login
+form at `/setup`. The [ConvertX row](results/standard.json) includes `login_not_passed`,
+`calls_unmapped` and an unavailable Bun command during a CI preparation step. The dev server ran.
 
-The signal is successful navigation past setup and distinct HTTP 200 GET paths after actions. Inspect the
-method, status and destination in the trace. Count distinct browser CDP event locations separately. Bun has
-no per-action recorder in app._recorded. HTTP paths and browser frames do not establish step 6 coverage.
-40 tool rounds maximum per model, limited to six operations on local test data. Report duration and token usage
-when present. No default changes or multi-project inferences from this single pilot.
+The [last control run](https://github.com/acaprino/daodan/actions/runs/49869844174)
+at `a78bcec2b` produced [these events](results/control.jsonl). Each arm starts with an empty SQLite
+database and fresh Chromium context. Times include app and browser starts and exclude shared preparation.
 
-The extended `control` run skips static indexing and uses no model. P+ repeats P retaining browser
-storage in memory between visits, including the final probe of /. Compare the final document and
-read-only SQLite user and job counts against P. D and MCP use the same three typed targets from a
-fresh setup. The latter uses the bundled MCP client and server with testing capability and an
-init-page hook. Record tool response lengths and elapsed ms, raw fixture echoes, reachability of
-the refs and generation of locators. A debugger pause alone does not identify a project handler.
+| Arm | Observed outcome | Seconds |
+| --- | --- | ---: |
+| P | Create account navigated to /, one user and one job. Revisiting / with a fresh context landed at /login. | 7.90 |
+| P+ | Same press. Revisiting / with storage restored showed History and Account, one user and two jobs. | 7.83 |
+| D | Direct Playwright, POST /register 302, GET / 200, one user and one job | 3.66 |
+| Replay of D | All three paths, errors, HTTP sequences and database counts identical | 3.65 |
+| B0 | Standalone Bun, same registration and database outcome as D | 3.66 |
+| B | Same as B0 with preload, 0 idle sites, 0 for each fill, 33 for the click | 4.25 |
+| Bdev | Same as B on bun run dev, no missing files reported | 4.29 |
 
-### Bun interval check
+[Three runs](results/replications.jsonl) reproduced the session difference, the three-action replay
+of D and the standalone Bun counts. Bdev ran twice, with matching counts. The Kiri relay returned
+600 of 600 ordered echoes. The three medians were 0.115, 0.177 and 0.111 ms. The last p95 was
+0.295 ms and maximum 3.78 ms. R0 passes on this Linux setup. This measures the transport alone.
 
-B0 and B use the pinned standalone `bun run src/index.tsx` command, after the development server has
-prepared assets. Only B preloads the benchmark adapter. It exports two private helpers in a staged copy
-of Daodan's own Bun test recorder and reuses its loader, Babel plugin and call hooks. The Kiri launcher
-retains the same CPU and memory bounds. No new dependency or application changes. The adapter reports
-caller sites only, without attempting to resolve callees via the inspector. Use the existing
-`app.makeRecorder` signals, take a 400 ms idle interval and bracket each UI action. Require the same
-registration effects in B0 and B, answered marks and at least one registration call site absent from idle
-and both fills. Report skipped files and failures separately. This trial cannot qualify general Bun support.
+### Why the login gap persists
 
-Bdev repeats the typed actions on the actual `scripts.dev` start with Bun's preload through
-`BUN_OPTIONS`. Check for a ready signal and answered intervals independently of B. A missing recorder
-does not count as zero calls. MCP receives the actual headless-shell executable under Daodan's browser
-prefix. Its default full Chromium executable is absent from the pinned installation.
+[The explorer](../../daodan/core/dynamic/explore.cjs) fills typed fields with fixtures (lines 149–173).
+It opens a fresh context per visit (259) and puts / in its visited set before the initial redirect
+(529–548). When registration lands on /, the queue receives that URL again (623) and skips it (534).
+P+ retains storage in memory and probes / explicitly after exploration. The work queue stays unchanged.
+Preserving the session alone leaves the URL deduplication in place.
 
-For the live pilot, retain three replays on the original dev launch and one additional replay on the
-standalone Bun start with the recorder. Compare HTTP sequences and database counts independently of the
-path test. Record any difference in the two launches separately. The model never gets the call-site log.
+Prefer inspecting the page reached by the press in the same flow. A second authenticated GET /
+created a second job, consistent with the [route implementation](https://github.com/C4illin/ConvertX/blob/6c4e3eca96b831efae1932bcd77bc9914e514bd4/src/pages/root.tsx#L109-L116).
+Compare against this programmatic control before attributing extra coverage to a model.
 
-After Bdev passes, repeat MCP with the same dev recorder. Ask for `browser_snapshot` explicitly
-after navigation. Check whether it returns all three hook refs and whether the same click activates
-the direct arm's number of call sites. Compare DB changes separately. Subsequent live runs use Bdev
-for the fourth replay.
+### Bun and Playwright MCP
+
+[app._recorded](../../daodan/core/dynamic/app.py#L624-L631) skips Bun for web intervals.
+The [Bun test recorder](../../daodan/core/dynamic/javascript_record_bun.cjs#L246-L250) flushes
+through `bun:test` afterAll. The adapter exports two private helpers in a staged copy of Daodan's
+recorder, reuses its loader, Babel plugin and call hooks, and responds to `app.makeRecorder` marks.
+B0 and B run `bun run src/index.tsx` without and with preload. Bdev uses `BUN_OPTIONS` on the dev
+command. Require equal registration effects, answered marks and at least one registration site
+absent from the 400 ms idle interval and both fills. Missing marks are gaps.
+
+The 33 distinct caller sites during submission include the redirect. Examples from
+[the registration code](https://github.com/C4illin/ConvertX/blob/6c4e3eca96b831efae1932bcd77bc9914e514bd4/src/pages/user.tsx#L283-L337)
+include hashing (301), insertion (303), signing (314), cookie setup (326) and redirect (334).
+The adapter does not resolve callees. Step 6 handler coverage remains unknown.
+
+The [first MCP attempt](https://github.com/acaprino/daodan/actions/runs/49867287390) failed on
+navigation with the full-browser path. The [headless-shell retry](https://github.com/acaprino/daodan/actions/runs/49868691247)
+succeeded with the pinned executable. In the last run the bundled Playwright 1.64.1 CLI, SDK and
+`--init-page` hook completed 7/7 calls. Navigation returned none of the three inline refs.
+An explicit `browser_snapshot` returned all three (10 ms). All three `browser_generate_locator`
+calls succeeded with `--caps testing`. Filling recorded zero sites, clicking recorded 33. SQLite
+held one user and one job. A CDP pause occurred. The direct driver identified no project browser
+listener on the form. Literal fixture values were absent from these seven responses. Files,
+encodings, error responses and other tools still require separate checks.
+
+### Model availability
+
+- [Janura fast](https://github.com/acaprino/daodan/actions/runs/49871022709) and
+  [retry](https://github.com/acaprino/daodan/actions/runs/49871415912) accepted zero counter calls.
+  The retry timed out with schema (13.38 s), without schema (11.77 s) and without tools or schema
+  (10.22 s). [Mukade records](results/rounds.jsonl) show no usage. The old jobs exited successfully
+  even when the measurement failed. The revised counter exits with an error on schema failure.
+- [Janura bench](https://github.com/acaprino/daodan/actions/runs/49871026923) stopped after
+  the pre-map when Modal disabled the workspace. No static checklist or model trace was emitted.
+- [OpenRouter Sonnet](https://github.com/acaprino/daodan/actions/runs/49872455644) was selected
+  explicitly for the counter. Modal rejected startup at its workspace spend limit before inference.
+
+The 40-round test is inconclusive. There is no comparison of M and H, no model replay, no measured
+model cost and no basis to change defaults or evaluate corpus-level thresholds.
+
+## Reproduce
+
+Run these manual jobs separately when Modal has capacity. Each launch incurs infrastructure cost.
+
+```sh
+gh workflow run modal.yml --ref develop -f run=measure -f only=convertx
+gh workflow run modal.yml --ref ui-probe -f run=ui-probe -f only=control
+gh workflow run modal.yml --ref ui-probe -f run=ui-probe -f only=shared
+gh workflow run modal.yml --ref ui-probe -f run=ui-probe -f only=rounds
+gh workflow run modal.yml --ref ui-probe -f run=ui-probe -f only=convertx
+```
+
+The standard command follows develop. The original run is pinned above. For the explicitly approved
+paid fallback, append `-f endpoint=openrouter-sonnet` to rounds or convertx and keep the results separate.
+Run the counter before the live pilot. Neither control nor shared requests inference.
+
+- **Transport.** The project runs in Kiri on a Modal VM with 4 CPUs and 16 GiB. Record per-analysis
+  network decisions. A single `exec -i` attaches to a Unix socket in the container. R0 requires 200
+  ordered echoes without loss and median at most 500 ms. The timer excludes startup, browser work
+  and Modal transport. This leg uses JSON lines. Full MCP traffic over the socket remains unmeasured.
+- **Control.** Skip indexing. Run P, P+, D, a replay of D, MCP via stdio, B0, B and Bdev.
+  Replay uses role, name, input type and occurrence from a fresh snapshot at each step.
+- **Rounds.** Mukade 0.1.6 uses janura-fast by default over openai-chat with a 900 s limit.
+  Each call to the sole Daodan MCP counter tool needs the previous random ticket. Require exactly
+  40 accepted calls, 40 tool calls, 40 rounds and a final JSON done flag. If zero calls succeed,
+  retry without schema for diagnosis. The Janura probe also checks inference without tools.
+- **ConvertX.** The separate Mukade worker uses janura-bench by default. Run P and D, then M from
+  setup, three clean replays of M, H after a fresh P, and one replay under Bdev if M produced steps.
+  Supply up to 40 masked static candidates. The six actions use direct Playwright via the Daodan
+  gateway, capped at 40 rounds per ask. Compare destinations and errors at every step, HTTP sequences
+  and database counts separately. Record distinct 200 GET paths, browser locations, time and usage.
+  The model has no access to the recorder log. These signals cannot establish handler coverage.
+
+### Shared browser test prepared after the controls, pending execution
+
+`shared` pairs Bdev with a new database and the same dev command. The relay opens a page before
+the first tool call. Playwright's `tools.createConnection` receives its context with `isolated: false`.
+The pinned implementation throws on a request for another context through SimpleBrowser.
+The relay requests explicit structured snapshots and supplies the JSON option internally.
+It adds the password to the existing in-memory secrets map after the first snapshot. The CLI dotenv
+loader reads a file during configuration. The in-process lookup reads the map during each fill.
+
+Require one context request, the same page, both field values verified locally, no literal fixture
+in the five responses, a form before registration and none after, one user and one job. Require
+answered marks, zero fill sites and the direct arm's positive click count. Record CDP pauses and
+app script counts as diagnostics only. ZAP and source-level browser attribution remain open.
+For a shared session, register response listeners once per context and cache listeners per page.
+Compare the final exchange digests against ZAP before declaring parity.
