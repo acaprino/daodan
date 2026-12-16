@@ -19,7 +19,7 @@ if modal.is_local():
     image = image.add_local_dir(HERE, REMOTE, ignore=["**/__pycache__/**"])
 
 
-def ask(folder, profile, prompt, schema=True):
+def ask(folder, profile, prompt, schema=True, *, tools=True):
     sys.path[:0] = ["/repo", "/repo/tests"]
     import llm_gateway
     from daodan.core import engines
@@ -33,12 +33,18 @@ def ask(folder, profile, prompt, schema=True):
     def counted(*args, **kwargs):
         result = original(*args, **kwargs)
         payload = result[2] or {}
+        message = (payload.get("error") or {}).get("message", "")
+        if message.startswith("the provider " ) or message.startswith("the provider's "):
+            # Mukade 0.1.6 provider.rs uses fixed diagnostics with no request/response bodies.
+            stats["provider_error"] = message[:125]
         stats.update(rounds=payload.get("tool_rounds"), usage=payload.get("usage"),
                      calls=len(payload.get("tool_calls") or []))
         return result
 
     from unittest.mock import patch
     task = {"prompt": prompt, "mcp": {"command": sys.executable, "args": [REMOTE + "/gateway.py", str(folder)]}}
+    if not tools:
+        del task["mcp"]
     if schema:
         task["schema"] = {"type": "object", "properties": {"done": {"type": "boolean"}},
                           "required": ["done"], "additionalProperties": False}
@@ -61,6 +67,8 @@ def rounds(schema: bool):
     print("UI", json.dumps({"kind":"counter","arm":"schema" if schema else "plain"}), flush=True)
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
+        if schema:
+            print("PLAIN", json.dumps(ask(folder, "janura-fast", 'Return {"done":true} only.', False, tools=False)), flush=True)
         stats = ask(folder, "janura-fast", "Execute the advance tool exactly 40 times, one call per turn. "
                     "Start with ticket 'start'. Copy each next_ticket into the following call. "
                     'Only after the tool returns done=true, finish with {"done":true}.', schema)
