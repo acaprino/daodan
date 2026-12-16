@@ -49,3 +49,7 @@ Bdev repeats the typed actions on the actual `scripts.dev` start with Bun's prel
 `BUN_OPTIONS`. Check for a ready signal and answered intervals independently of B. A missing recorder
 does not count as zero calls. MCP receives the actual headless-shell executable under Daodan's browser
 prefix. Its default full Chromium executable is absent from the pinned installation.
+
+For the live pilot, retain three replays on the original dev launch and one additional replay on the
+standalone Bun start with the recorder. Compare HTTP sequences and database counts independently of the
+path test. Record any difference in the two launches separately. The model never gets the call-site log.

@@ -74,7 +74,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run == 'ui-probe' && inputs.only == 'control' && 'ui-control' || inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
+  group: modal-${{ inputs.run == 'ui-probe' && format('ui-{0}', inputs.only) || inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:

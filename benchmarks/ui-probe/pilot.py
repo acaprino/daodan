@@ -58,6 +58,7 @@ def run(process, ask, live):
             assert move({"end": True})["finished"]
             return []
         events, frames, steps = [], [], []
+        prefix_presses = len(current["baseline"])
         emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"], idle=current.get("marks"),
              controls=[locator(c) for c in current["controls"]])
         if not current["db"] or (name in ("M","R","D") and current["path"] != "/setup"):
@@ -100,6 +101,8 @@ def run(process, ask, live):
                 act({"op": saved["op"], "ref": ref})
                 if steps[-1]["path"] != saved["path"] or steps[-1]["error"] != saved["error"]:
                     break
+            stats["same_http"] = [s["http"] for s in steps] == [s["http"] for s in trace]
+            stats["same_counts"] = [s["counts"] for s in steps] == [s["counts"] for s in trace]
             stats["matched"] = len(steps) == len(trace) and all(
                 (a["path"], a["error"]) == (b["path"], b["error"]) for a, b in zip(steps, trace))
         elif name in ("D","B0","B","Bdev"):
@@ -138,7 +141,7 @@ def run(process, ask, live):
                         thread.join()
         assert move({"end": True})["finished"]
         emit("result", arm=name, seconds=round(time.monotonic()-start, 2), actions=len(steps),
-             routes=sorted({path for method,path,status in events if method == "GET" and status == 200}),
+             automatic_presses=prefix_presses, routes=sorted({path for method,path,status in events if method == "GET" and status == 200}),
              frames=len(set(map(tuple, frames))), stats=stats)
         return steps
 
@@ -159,6 +162,8 @@ def run(process, ask, live):
                 for _ in range(3):
                     arm("R", trace)
             arm("H")
+            if trace:
+                arm("B", trace)
     finally:
         send({"stop": True})
     for row in stream:
