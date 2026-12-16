@@ -612,11 +612,12 @@ def test_the_engine_masks_each_secret_exactly_where_it_stands_and_a_rule_with_a_
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="with the real tools only (on Modal): it downloads")
 def test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues():
     """`secret-patterns.json` is what `daodan secrets build` writes from the pinned catalogues and Secretlint's source
-    (downloaded, checked by sha256): the expressions and keywords `check` cannot read without them."""
+    (downloaded, checked by sha256): the expressions, keywords and placeholders `check` cannot read without them."""
     from daodan.secrets import patterns
     register = patterns.load()
     taken = {source: patterns.entries(register, source, patterns.catalogue(source)) for source in patterns.SOURCES}
-    assert json.loads(patterns.RULES.read_text(encoding="utf-8")) == patterns.engine_rules(taken)
+    placeholders = patterns._placeholders(patterns.files("betterleaks")[0])
+    assert json.loads(patterns.RULES.read_text(encoding="utf-8")) == patterns.engine_rules(taken, placeholders)
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it
