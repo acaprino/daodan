@@ -64,7 +64,9 @@ def main() -> int:
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="*")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--jobs", type=int, default=2)
+    # Daodan's engine runs one operation at a time (`engine.lock`): cases side by side find it busy, the pre-map's
+    # commands do not run, and the modules fall back to the unit `project`.
+    parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--control", action="store_true", help="run the same benchmark with the engine disabled")
     args = parser.parse_args()
     names = args.names or cases.CASES
