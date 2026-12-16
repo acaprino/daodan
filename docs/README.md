@@ -121,6 +121,7 @@ and [which other connection points were studied](research/flow-connection-points
 uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
 `flows.investigate`; no tool returns it to the LLM yet.
 
+The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
 The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
 Proposals cover [access and credentials](specs/proposed/access-and-credentials.md) and
 [ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved evidence.
