@@ -296,9 +296,10 @@ def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source:
             continue
         text = data.decode("utf-8", "replace").removeprefix("\ufeff")
         encoded = text.encode("utf-8", "surrogatepass")
+        lowered = encoded.lower()
         for compiled in scanner._candidates(text, name):
             start = time.perf_counter()
-            spans = [engine._secret(compiled, match) for match in compiled.pattern.finditer(encoded)]
+            spans = engine.spans_of(compiled, encoded, lowered, name)
             took = time.perf_counter() - start
             rule = compiled.rule.name.split(":", 1)[1]
             if took > max(SLOW, slowest.get(rule, [0])[0]):
@@ -344,11 +345,8 @@ def measured_engine(source: str, project: Path, folder: Path, work: Path, scanne
     seconds = round(time.monotonic() - start, 2)
     if source == "titus":
         raw["titus_bare"] = _titus_alone(work, project, bare, raw)
-    if folder.name.endswith("-examples-rules"):  # rule 17: Secretlint's own rules and the engine with the others
-        own = [item for item in raw["daodan"] if "/PATTERN/" not in item["rule"]] if "daodan" in raw else \
-            measure.secretlint(measure.tool("secretlint-14.1.0", work), patterns.CONFIG, project, files,
-                               ("--no-maskSecrets",))
-        raw["daodan"] = own + engine_scan(_configured(source), project, files, source)[0]
+    if folder.name.endswith("-examples-rules"):  # rule 17: the engine with the other catalogues, Secretlint's included
+        raw["daodan"] = engine_scan(_configured(source), project, files, source)[0]
     (folder / f"{stem}-engine.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files), "seconds": {"engine": seconds}, "filtered": filtered, "slowest": slowest,
             "findings": {engine_name: by_rule(raw[engine_name], source) for engine_name in ("rules", named)}}

@@ -48,7 +48,7 @@ a result, not an error):
 | `reason` | why: the files that changed, or the state of the last refresh |
 | `action` | what to run, then to query the run `working` |
 
-**Masking.** Every result, every error message and the resource pass through Secretlint
+**Masking.** Every result, every error message and the resource pass through the secret check
 ([Secrets and masking](../architecture/services/secrets-and-masking.md)).
 
 Source reads apply an earlier check. A private environment file, or an example that fails verification,
@@ -59,7 +59,7 @@ give the MCP client access to the value. The table describes the final check on 
 |---|---|
 | No secret found | The result unchanged |
 | A secret found | The same JSON shape with the secret replaced, plus `masked_secrets`: the number found |
-| The response cannot be verified or redacted without changing its shape | `{"status": "withheld", "error": "Project content withheld: Secretlint could not verify the response."}` |
+| The response cannot be verified or redacted without changing its shape | `{"status": "withheld", "error": "Project content withheld: the secret check could not verify the response."}` |
 
 **Errors.** A failed call is an MCP tool error whose text is the message; the session continues.
 

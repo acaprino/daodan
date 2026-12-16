@@ -22,7 +22,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import review_html, secret_mask  # noqa: E402
 from daodan.core.container import Gap  # noqa: E402
-import fake_secretlint  # noqa: E402
 
 FIXTURE = REPO_ROOT / "tests/fixtures/benchmarks/flow-model/app"
 LOW = {"file": "server/jobs.py", "line": 8, "severity": "Low", "confidence": 60, "premise": "low premise",
@@ -34,15 +33,6 @@ HIGH = {"file": "server/orders.py", "line": 6, "severity": "High", "confidence":
 
 
 class RenderTests(unittest.TestCase):
-    def setUp(self):
-        # The cited lines pass through Secretlint: its stand-in, so no test downloads the executable.
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        program = fake_secretlint.install(Path(folder.name) / "tool")
-        patch = mock.patch.object(secret_mask, "executable", lambda: program)
-        patch.start()
-        self.addCleanup(patch.stop)
-
     def test_index_and_articles_follow_severity(self):
         page = review_html.render([LOW, HIGH], ["web/debug.ts::probe: dynamic route path"])
         self.assertLess(page.index('id="f-01"'), page.index('id="f-02"'))
@@ -72,22 +62,22 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("<h3>Source</h3>", outside)
 
     def test_the_cited_lines_never_carry_a_secret_into_the_page(self):
-        key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+        key = "ghp_" + "a1B2" * 9
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / ".env").write_text("PORT=8000\n", encoding="utf-8")
             (root / "signing.py").write_text(f"KEY = \'\'\'{key}\'\'\'\nprint(KEY)\n", encoding="utf-8")
-            # no file is withheld for its name (the owner's rule of 10 December 2026): Secretlint masks each one alike
+            # no file is withheld for its name (the owner's rule of 10 December 2026): the secret check masks each one alike
             env = review_html.render([{**HIGH, "file": ".env", "line": 1}], [], root=root)
             self.assertIn("<mark>   1  PORT=8000</mark>", env)
             masked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
-            self.assertNotIn("MIIB", masked)
-            self.assertIn("<mark>   2  ****************</mark>", masked)
-            self.assertIn("   4  print(KEY)", masked)
-            with mock.patch.object(secret_mask, "executable", side_effect=Gap("no Secretlint here", "install it")):
+            self.assertNotIn(key, masked)
+            self.assertIn("   1  KEY = &#x27;&#x27;&#x27;" + "*" * len(key), masked)
+            self.assertIn("<mark>   2  print(KEY)</mark>", masked)
+            with mock.patch.object(secret_mask, "_engine", side_effect=Gap("no secret rules here", "build them")):
                 unchecked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
-            self.assertNotIn("MIIB", unchecked)
-            self.assertIn("Not shown: no Secretlint here", unchecked)
+            self.assertNotIn(key, unchecked)
+            self.assertIn("Not shown: no secret rules here", unchecked)
 
 
 class CommandTests(unittest.TestCase):

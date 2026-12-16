@@ -144,14 +144,6 @@ def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
             docker_build.pinned("alpine:3.20")
 
 
-def test_secret_mask_neutralizes_disable_directives():
-    assert "secretlint-disable" not in secret_mask._neutralize_directives("/* secretlint-disable */\nfoo")
-    text = "İ /* SECRETLINT-DISABLE-next-line */"
-    neutralized = secret_mask._neutralize_directives(text)
-    assert "secretlint-disable" not in neutralized.lower()
-    assert len(neutralized.encode("utf-16-le")) == len(text.encode("utf-16-le"))
-
-
 def test_gitmodules_rejects_traversal_outside_project(tmp_path):
     project = tmp_path / "proj"
     project.mkdir()

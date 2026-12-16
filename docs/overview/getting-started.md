@@ -209,7 +209,7 @@ DAODAN_UI_ENGINE='{"engine": "claude_code"}'
 ```
 
 A command a model proposes is stored as `proposto` (proposed). It runs only after you confirm it in the App. Turning a
-model on sends project text to it, with secrets masked by Secretlint
+model on sends project text to it, with secrets masked by the secret check
 ([Safety model](safety-model.md)). Every place a model enters, and the other settings of UI detection, are in
 [AI touchpoints](../architecture/services/ai-touchpoints.md). The delegated tasks are described in
 [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md).

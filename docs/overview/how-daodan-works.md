@@ -468,7 +468,7 @@ runs the project's code reaches the network only through the egress proxy. Priva
 with placeholders. For an approved command, Kiri can supply selected keys in the file, the process or both.
 An app's private start values arrive after its build and tests. The original files stay unchanged.
 See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) and the
-[safety model](safety-model.md#secrets) for what Secretlint checks and what can still appear in outputs.
+[safety model](safety-model.md#secrets) for what the secret check reads and what can still appear in outputs.
 
 ---
 

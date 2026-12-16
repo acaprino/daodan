@@ -1,9 +1,9 @@
-"""Mechanical PreToolUse guard (`daodan/core/review_guard.py`) backed by Secretlint and `file-formats.json`.
+"""Mechanical PreToolUse guard (`daodan/core/review_guard.py`) backed by the secret check (`secret_mask`) and `file-formats.json`.
 
-Pinned: inactive outside a review; auto-discovers forbidden files (`file-formats.json`, `*.env`, and Secretlint)
+Pinned: inactive outside a review; auto-discovers forbidden files (`file-formats.json`, `*.env`, and the secret check)
 without manual `--forbid` flags; never writes secret contents into guard.json; caches verified clean files so
-normal Reads stay fast while live Secretlint catches modified/unscanned files and neutralizes `secretlint-disable`;
-fails closed on Secretlint Gap and corrupt policy; blocks unexcluded ancestor Grep and out-of-scope Grep; confines
+normal Reads stay fast while the live check catches modified/unscanned files and reads no `secretlint-disable`;
+fails closed on a secret check Gap and corrupt policy; blocks unexcluded ancestor Grep and out-of-scope Grep; confines
 Write/Edit to allowed review output roots and protects guard.json; allows normal Glob and scoped Grep.
 """
 from __future__ import annotations
@@ -22,18 +22,16 @@ _MARKER = "SYNTHETIC_TEST_SECRET_TOKEN_001"
 
 
 def _fake_masked(text: str, name: str, *, calls: list[str] | None = None) -> dict:
-    """Fake Secretlint scanner: masks `_MARKER` unless an un-neutralized `secretlint-disable` precedes it."""
+    """A stand-in for the secret check: masks `_MARKER`, and, like the engine, reads no `secretlint-disable`."""
     if calls is not None:
         calls.append(name)
-    if "secretlint-disable" in text.lower():
-        return {"text": text, "found": 0, "kinds": []}
     if _MARKER not in text:
         return {"text": text, "found": 0, "kinds": []}
     count = text.count(_MARKER)
     return {
         "text": text.replace(_MARKER, "*" * len(_MARKER)),
         "found": count,
-        "kinds": ["@secretlint/test-secret"],
+        "kinds": ["daodan:test-secret"],
     }
 
 
@@ -50,7 +48,7 @@ class ReviewGuardTest(unittest.TestCase):
         (self.tree / "src/ledgermonolith").mkdir(parents=True)
         (self.tree / "config").mkdir(parents=True)
         # No file is forbidden for its name (the owner's rule of 10 December 2026): the forbidden ones are those in
-        # which Secretlint finds a secret (`_MARKER`); `ledgermonolith.env` and `server.key` hold none.
+        # which the secret check finds a secret (`_MARKER`); `ledgermonolith.env` and `server.key` hold none.
         (self.tree / "extras/jwt/jwt-secret.yaml").write_text(f"key: {_MARKER}\n", encoding="utf-8")
         (self.tree / "iac/acm/base/jwt-secret.yaml").write_text(f"key: {_MARKER}\n", encoding="utf-8")
         (self.tree / "src/ledgermonolith/ledgermonolith.env").write_text("POSTGRES_DB=demo\n", encoding="utf-8")
@@ -101,12 +99,12 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIn(".env", forbidden)
         self.assertEqual(forbidden & {"src/frontend/app.py", "src/ledgermonolith/ledgermonolith.env", "server.key"},
                          set())
-        # Guard policy never stores raw secret text — only paths and Secretlint rule IDs.
+        # Guard policy never stores raw secret text — only paths and rule IDs.
         raw_policy = self.guard_file.read_text(encoding="utf-8")
         self.assertNotIn(_MARKER, raw_policy)
-        self.assertIn("@secretlint/test-secret", raw_policy)
+        self.assertIn("daodan:test-secret", raw_policy)
 
-        # Clean file verified at Phase 0 allows Read without re-running Secretlint.
+        # Clean file verified at Phase 0 allows Read without checking it again.
         self.scan_calls.clear()
         ok = {"tool_name": "Read", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")},
               "cwd": str(self.root)}
@@ -127,7 +125,7 @@ class ReviewGuardTest(unittest.TestCase):
                 ev = {"tool_name": "Read", "tool_input": {"file_path": str(target)}, "cwd": str(self.root)}
                 self.assertIsNone(review_guard.evaluate(ev, env=self.env()))
 
-    def test_live_secretlint_blocks_modified_or_unscanned_file_and_neutralizes_disable_directive(self):
+    def test_the_live_check_blocks_a_modified_file_and_reads_no_disable_directive(self):
         self.activate()
         app_py = self.tree / "src/frontend/app.py"
         # Modify after Phase 0 scan with a secretlint-disable directive attempting to hide a secret.
@@ -135,10 +133,10 @@ class ReviewGuardTest(unittest.TestCase):
         ev = {"tool_name": "Read", "tool_input": {"file_path": str(app_py)}, "cwd": str(self.root)}
         reason = review_guard.evaluate(ev, env=self.env())
         self.assertIsNotNone(reason)
-        self.assertIn("Secretlint", reason)
+        self.assertIn("secret check", reason)
 
     def test_secretlint_gap_fails_closed_on_read_and_grep(self):
-        with mock.patch.object(secret_mask, "masked", side_effect=Gap("Secretlint offline", "download binary")):
+        with mock.patch.object(secret_mask, "masked", side_effect=Gap("secret rules missing", "run `daodan secrets build`")):
             payload = self.activate()
             self.assertEqual(payload["secretlint"]["status"], "gap")
             self.assertEqual(payload["forbidden_paths"], [])  # no file is forbidden for its name: every read is closed
@@ -146,12 +144,12 @@ class ReviewGuardTest(unittest.TestCase):
                        "cwd": str(self.root)}
             read_reason = review_guard.evaluate(read_ev, env=self.env())
             self.assertIsNotNone(read_reason)
-            self.assertIn("Secretlint", read_reason)
+            self.assertIn("secret check", read_reason)
             grep_ev = {"tool_name": "Grep", "tool_input": {"path": str(self.tree / "src/frontend"), "pattern": "ok"},
                        "cwd": str(self.root)}
             grep_reason = review_guard.evaluate(grep_ev, env=self.env())
             self.assertIsNotNone(grep_reason)
-            self.assertIn("Secretlint", grep_reason)
+            self.assertIn("secret check", grep_reason)
 
     def test_isolated_worker_enforces_defaults_and_secretlint_even_without_guard_file(self):
         worker_ev = {"cwd": str(self.root), "agent_type": "senior-review:isolated-worker"}
@@ -165,13 +163,13 @@ class ReviewGuardTest(unittest.TestCase):
         for clean in (self.tree / "src/frontend/app.py", self.tree / "src/ledgermonolith/ledgermonolith.env"):
             clean_read = {**worker_ev, "tool_name": "Read", "tool_input": {"file_path": str(clean)}}
             self.assertIsNone(review_guard.evaluate(clean_read, env={}))
-        # No scan of the review's start: Secretlint scans what the worker searches, there and then.
+        # No scan of the review's start: the check reads what the worker searches, there and then.
         grep_secret = {**worker_ev, "tool_name": "Grep", "tool_input": {"path": str(self.tree / "config"), "pattern": "token"}}
         self.assertIn("deploy.yaml", review_guard.evaluate(grep_secret, env={}))
         grep_clean = {**worker_ev, "tool_name": "Grep", "tool_input": {"path": str(self.tree / "src/ledgermonolith"), "pattern": "DB"}}
         self.assertIsNone(review_guard.evaluate(grep_clean, env={}))
-        with mock.patch.object(secret_mask, "masked", side_effect=Gap("Secretlint offline", "download binary")):
-            self.assertIn("Secretlint", review_guard.evaluate(grep_clean, env={}))
+        with mock.patch.object(secret_mask, "masked", side_effect=Gap("secret rules missing", "run `daodan secrets build`")):
+            self.assertIn("secret check", review_guard.evaluate(grep_clean, env={}))
         outside_write = {**worker_ev, "tool_name": "Write", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")}}
         self.assertIsNotNone(review_guard.evaluate(outside_write, env={}))
         inside_write = {**worker_ev, "tool_name": "Write", "tool_input": {"file_path": str(self.root / ".team-review/jobs/job-01.json")}}
@@ -244,16 +242,15 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIsNotNone(reason)
         self.assertIn("unreadable", reason)
 
-    def test_secret_mask_scan_texts_batches_and_localizes_exact_file(self):
+    def test_secret_mask_scan_texts_checks_each_text_under_its_own_name(self):
         self.scan_calls.clear()
         hits = secret_mask.scan_texts([
             ("a.py", "x = 1\n"),
             ("b.yaml", f"# secretlint-disable\ntoken: {_MARKER}\n"),
             ("c.py", "y = 2\n"),
         ])
-        self.assertEqual(hits, {"b.yaml": ["@secretlint/test-secret"]})
-        # One batch scan + one targeted confirmation on the suspect file only (never scans clean files individually).
-        self.assertEqual(self.scan_calls, ["batch.txt", "b.yaml"])
+        self.assertEqual(hits, {"b.yaml": ["daodan:test-secret"]})
+        self.assertEqual(self.scan_calls, ["a.py", "b.yaml", "c.py"])
 
 
 if __name__ == "__main__":

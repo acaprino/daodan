@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import functools
 import re
+import unicodedata
 from re import _constants as sre  # noqa: PLC2701
 from re import _parser as parser  # noqa: PLC2701
 import warnings
@@ -56,8 +57,19 @@ REPEATS = (sre.MAX_REPEAT, sre.MIN_REPEAT)
 RE2_REPEAT = 1000  # the largest count RE2 reads in a repetition
 MIN_KEYWORD = 3  # a shorter keyword is in most texts: `MIN_KEYWORD_LENGTH` of Secretlint's `extract-keywords.ts`
 # The dialects of the catalogues' expressions: `re2`, RE2's syntax (Betterleaks's) and Rust's `regex` (Kingfisher's),
-# which reads `x` as RE2 would; `regexp2`, regexp2's in its RE2 mode with `Multiline` (Titus's).
-DIALECTS = ("re2", "regexp2")
+# which reads `x` as RE2 would; `regexp2`, regexp2's in its RE2 mode with `Multiline` (Titus's); `javascript`, a
+# regular expression literal of JavaScript, `/source/flags` (Secretlint's).
+DIALECTS = ("re2", "regexp2", "javascript")
+# A Unicode property of JavaScript's `u` (`\p{L}`), which Python's parser does not read, stands in the tree as a
+# character of a private plane, which `_char` writes back as the property: the code of each, by its escape.
+PROPERTIES = {f"\\{sign}{{{name}}}": 0xF0000 + index
+              for index, (sign, name) in enumerate((sign, name) for name in ("L", "N") for sign in "pP")}
+PROPERTY_ESCAPES = {code: escape for escape, code in PROPERTIES.items()}
+# JavaScript's `\s` (ECMA-262, WhiteSpace and LineTerminator) and `.` without `s` (all but the line terminators).
+JS_SPACE = "\\t\\n\\v\\f\\r \\x{a0}\\x{1680}\\x{2000}-\\x{200a}\\x{2028}\\x{2029}\\x{202f}\\x{205f}\\x{3000}\\x{feff}"
+JS_ANY = "[^\\n\\r\\x{2028}\\x{2029}]"
+JS_FLAGS = {"i": re.IGNORECASE, "m": re.MULTILINE, "s": re.DOTALL, "g": 0, "d": 0, "u": 0}
+SECRET = "secret"  # the group a JavaScript expression's match is written in, its lookarounds outside it (`re2`)
 
 
 class Refused(ValueError):
@@ -87,7 +99,7 @@ def _normalized(expression: str, dialect: str = "re2") -> str:
                 out.append(POSIX[name])
             else:
                 in_class = token != "]"
-                out.append(_escape(token, source))
+                out.append(_escape(token, source, dialect))
         elif token == "[":
             in_class = True
             out.append(token)
@@ -135,12 +147,18 @@ def _normalized(expression: str, dialect: str = "re2") -> str:
         elif token == "{" and source.next == ",":
             raise Refused("`{,n}`, a literal in RE2 and a repetition in Python")
         else:
-            out.append(_escape(token, source))
+            out.append(_escape(token, source, dialect))
         leads = False
     return "".join(out) + ")" * len(scoped[-1])
 
 
-def _escape(token: str, source) -> str:
+def _escape(token: str, source, dialect: str = "re2") -> str:
+    if dialect == "javascript" and token in ("\\p", "\\P") and source.next == "{":
+        source.get()
+        escape = f"{token}{{{source.getuntil('}', 'property')}}}"
+        if escape not in PROPERTIES:
+            raise Refused(f"the property `{escape}`")
+        return f"\\U{PROPERTIES[escape]:08x}"
     if token == "\\z":
         return "\\Z"
     if token == "\\x" and source.next == "{":
@@ -152,6 +170,8 @@ def _escape(token: str, source) -> str:
 
 
 def _char(code: int, in_class: bool = False) -> str:
+    if code in PROPERTY_ESCAPES:
+        return PROPERTY_ESCAPES[code]
     char = chr(code)
     if char in (CLASS_SYNTAX if in_class else SYNTAX):
         return "\\" + char
@@ -160,17 +180,19 @@ def _char(code: int, in_class: bool = False) -> str:
     return char if 0x20 <= code < 0x7f else f"\\x{{{code:x}}}"
 
 
-def _class(members) -> str:
-    negate, parts, negated = False, [], []
+def _class(members, js: bool = False, invert: bool = False) -> str:
+    """The class of `members`, the complement of it with `invert`; JavaScript's `\\s` with `js`."""
+    negate, parts, negated = invert, [], []
     for op, value in members:
         if op is sre.NEGATE:
-            negate = True
+            negate = not invert
         elif op is sre.LITERAL:
             parts.append(_char(value, True))
         elif op is sre.RANGE:
             parts.append(f"{_char(value[0], True)}-{_char(value[1], True)}")
         elif op is sre.CATEGORY and value in CATEGORIES:
-            (negated if CATEGORIES[value][1] else parts).append(CATEGORIES[value][0])
+            set_, negative = CATEGORIES[value]
+            (negated if negative else parts).append(JS_SPACE if js and set_ == CATEGORIES[sre.CATEGORY_SPACE][0] else set_)
         else:
             raise Refused(f"`{value}` in a class")
     if not negated:
@@ -188,21 +210,21 @@ def _count(low: int, high: int) -> str:
     return f"{{{low}}}" if low == high else f"{{{low},{high}}}"
 
 
-def _written(items, dotall: bool, multiline: bool, fold: bool, groups: dict[int, str]) -> str:
+def _written(items, dotall: bool, multiline: bool, fold: bool, groups: dict[int, str], js: bool = False) -> str:
     """`items` in RE2's syntax (a pre-order walk of Python's tree), its groups kept, with their names (`groups`, by
     number). `dotall`, `multiline` and `fold` (the flag `i`) are the flags in force where `items` stand: a group
     writes only the one it changes."""
     out = []
-    again = functools.partial(_written, groups=groups)
+    again = functools.partial(_written, groups=groups, js=js)
     for op, value in items:
         if op is sre.LITERAL:
             out.append(_char(value))
         elif op is sre.NOT_LITERAL:
             out.append(f"[^{_char(value, True)}]")
         elif op is sre.ANY:
-            out.append("[\\s\\S]" if dotall else "[^\\n]")
+            out.append("[\\s\\S]" if dotall else JS_ANY if js else "[^\\n]")
         elif op is sre.IN:
-            out.append(_class(value))
+            out.append(_class(value, js))
         elif op is sre.BRANCH:
             out.append("(?:" + "|".join(again(branch, dotall, multiline, fold) for branch in value[1]) + ")")
         elif op is sre.SUBPATTERN:
@@ -241,12 +263,30 @@ def _written(items, dotall: bool, multiline: bool, fold: bool, groups: dict[int,
     return "".join(out)
 
 
+def _literal(expression: str) -> tuple[str, int]:
+    """The source and the flags of a JavaScript regular expression literal, `/source/flags`. Raises `Refused`."""
+    source, slash, letters = expression.rpartition("/")
+    if not expression.startswith("/") or not slash or len(source) < 2:
+        raise Refused("not a regular expression literal, `/source/flags`")
+    if set(letters) - set(JS_FLAGS) or len(set(letters)) < len(letters):
+        raise Refused(f"the flags `{letters}`")
+    if "u" not in letters and "\\p" in source.replace("\\\\", ""):
+        raise Refused("`\\p` without the flag `u`, a letter p")
+    flags = 0
+    for letter in letters:
+        flags |= JS_FLAGS[letter]
+    return source[1:], flags
+
+
 def _parsed(expression: str, dialect: str = "re2"):
     """Python's tree of `expression`, written in `dialect`. Raises `Refused`."""
+    flags = 0
+    if dialect == "javascript":
+        expression, flags = _literal(expression)
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error")  # a set Python will read otherwise (`[[`, `--`, `&&`) is refused too
-            return parser.parse(_normalized(expression, dialect))
+            return parser.parse(_normalized(expression, dialect), flags)
     except (re.error, FutureWarning, RecursionError) as error:
         raise Refused(f"not an expression Python's parser reads: {error}") from None
 
@@ -290,6 +330,113 @@ def keywords(expression: str, dialect: str = "re2") -> list[str]:
     """Words of which every match of `expression` holds one, in lower case; none when it requires no word of
     `MIN_KEYWORD` letters. Raises `Refused`."""
     return _best(_required(_parsed(expression, dialect)))
+
+
+def _member(item, char: str) -> bool:
+    """Whether one character of a tree, a literal or a class, matches `char` (case as written)."""
+    op, value = item
+    if op is sre.LITERAL:
+        return chr(value) == char
+    if op is not sre.IN:
+        raise Refused(f"`{str(op).lower()}` in a lookahead")
+    found, negate = False, False
+    for member, data in value:
+        if member is sre.NEGATE:
+            negate = True
+        elif member is sre.LITERAL:
+            found |= chr(data) == char if data not in PROPERTY_ESCAPES else _property(data, char)
+        elif member is sre.RANGE:
+            found |= data[0] <= ord(char) <= data[1]
+        elif member is sre.CATEGORY and data in CATEGORIES:
+            found |= bool(re.fullmatch(f"[{CATEGORIES[data][0]}]", char)) != CATEGORIES[data][1]
+        else:
+            raise Refused(f"`{data}` in a lookahead")
+    return found != negate
+
+
+def _property(code: int, char: str) -> bool:
+    sign, name = PROPERTY_ESCAPES[code][1], PROPERTY_ESCAPES[code][3]
+    return unicodedata.category(char).startswith(name) == (sign == "p")
+
+
+def _not_ahead(alternatives: list, fold: bool, js: bool) -> str:
+    """What a negative lookahead of `alternatives`, each a run of single characters, lets follow: the end, a
+    character none of them starts with, or such a first character and what the rest of those alternatives let
+    follow. Each alternative longer than one character starts with a literal that no shorter one matches."""
+    if any(not run for run in alternatives):
+        raise Refused("a negative lookahead that never matches")
+    singles = [run[0] for run in alternatives if len(run) == 1]
+    longer: dict[str, list] = {}
+    for run in alternatives:
+        if len(run) > 1:
+            if run[0][0] is not sre.LITERAL or any(_member(item, chr(run[0][1])) for item in singles):
+                raise Refused("a negative lookahead whose longer alternatives start other than with a literal")
+            longer.setdefault(chr(run[0][1]), []).append(run[1:])
+    members = []
+    for op, value in singles:
+        if op is sre.LITERAL:
+            members.append((op, value))
+        elif op is sre.IN and all(member is not sre.NEGATE for member, _data in value):
+            members += value
+        else:
+            raise Refused(f"`{str(op).lower()}` in a negative lookahead")
+    members += [(sre.LITERAL, ord(char)) for char in longer]
+    out = ["\\z", _class(members, js, invert=True)]
+    out += [_char(ord(char)) + _not_ahead(rests, fold, js) for char, rests in longer.items()]
+    return "(?:" + "|".join(out) + ")"
+
+
+def _edge(item, behind: bool, flags: tuple, groups: dict[int, str], js: bool) -> tuple[str, int]:
+    """A lookaround at an edge of a JavaScript expression, written as what it matches outside the secret, and how
+    many characters it takes before the secret (a lookbehind)."""
+    op, (direction, items) = item
+    if op is sre.ASSERT:
+        written = _written(items, *flags, groups, js)
+        width = parser.SubPattern(parser.State(), items).getwidth()
+        if behind and width[0] != width[1]:
+            raise Refused("a lookbehind of variable width")
+        return f"(?:{written})", width[0] if behind else 0
+    if behind:
+        if len(items) != 1 or items[0][0] not in (sre.LITERAL, sre.IN):
+            raise Refused("a negative lookbehind of more than one character")
+        single = [items[0]] if items[0][0] is sre.LITERAL else items[0][1]
+        return f"(?:\\A|{_class(single, js, invert=True)})", 1
+    alternatives = items[0][1][1] if len(items) == 1 and items[0][0] is sre.BRANCH else [items]
+    flat = []
+    for run in alternatives:
+        if any(op is sre.IN and len(value) == 1 and value[0][0] is sre.IN for op, value in run):
+            raise Refused("a nested class in a lookahead")
+        flat.append(list(run))
+    return _not_ahead(flat, flags[2], js), 0
+
+
+def javascript(expression: str) -> tuple[str, int]:
+    """A JavaScript regular expression literal (`/source/flags`) in RE2's syntax, its match in the group `secret`,
+    and how many characters before the secret it takes (`Rule.behind`). RE2 reads no lookaround, so one at an edge,
+    a lookbehind before everything or a lookahead after it, is written as what it matches outside the secret (a
+    negative lookbehind of one character `[^…]` or the start, a negative lookahead its complement or the end); the
+    engine then looks for the next match from the secret's end, stepping back over what the lookbehind takes, as
+    JavaScript does with `g`. Raises `Refused`."""
+    tree = _parsed(expression, "javascript")
+    flags = tree.state.flags
+    groups = {number: name for name, number in tree.state.groupdict.items()}
+    if SECRET in tree.state.groupdict:
+        raise Refused(f"a group named `{SECRET}`")
+    fold, dotall, multiline = bool(flags & re.IGNORECASE), bool(flags & re.DOTALL), bool(flags & re.MULTILINE)
+    items, before, after, behind = list(tree), "", "", 0
+    edges = (dotall, multiline, fold)
+    if items and items[0][0] in (sre.ASSERT, sre.ASSERT_NOT) and items[0][1][0] < 0:
+        before, behind = _edge(items.pop(0), True, edges, groups, True)
+    elif items and items[0][0] is sre.BRANCH and all(
+            len(branch) == 1 and branch[0][0] in (sre.ASSERT, sre.ASSERT_NOT) and branch[0][1][0] < 0
+            for branch in items[0][1][1]):  # one of several lookbehinds: `(?:(?<!…)|(?<=…))`
+        written = [_edge(branch[0], True, edges, groups, True) for branch in items.pop(0)[1][1]]
+        before = "(?:" + "|".join(text[3:-1] for text, _width in written) + ")"
+        behind = max(width for _text, width in written)
+    if items and items[-1][0] in (sre.ASSERT, sre.ASSERT_NOT) and items[-1][1][0] > 0:
+        after, _width = _edge(items.pop(), False, edges, groups, True)
+    body = _written(items, dotall, multiline, fold, groups, js=True)
+    return ("(?i)" if fold else "") + before + f"(?P<{SECRET}>{body})" + after, behind
 
 
 def re2(expression: str, dialect: str = "re2") -> str:

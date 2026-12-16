@@ -507,3 +507,89 @@ read again; the rules `convert` had refused ran in the bare tools now. 33 findin
 
 The three sections above measured Secretlint's pattern rule, which no longer runs these rules: their results stay as
 they were measured, with the commands of commit `c29f5a1f`.
+
+## Secretlint's rules in Daodan's engine
+
+**Question.** The owner's decision of 16 December 2026 («Sì, porta anche Secretlint»): Secretlint's own rules run in
+Daodan's engine too, and Secretlint's executable leaves Daodan. Does the engine find what the executable finds, with
+the same rules, in no more time?
+
+**Port.** `daodan/secrets/secretlint.py` reads each rule's patterns from `@secretlint/core` 14.1.0 (its npm tarball,
+by sha256) with tree-sitter's TypeScript grammar; `translate.javascript` writes them for RE2, a lookaround at an edge
+as a consumed group around the secret; `checks.py` holds what each rule's `report` checks. A pattern behind an option
+Daodan does not set (`when`) is not taken, nor `filter-comments`, which reads Secretlint's own directives.
+
+**Measure.** `compare_secretlint.py`, with the rules the register names in `secretlint` alone: Secretlint's own
+snapshot inputs (`packages/@secretlint/core/test/builtin/rules/*/snapshots/*/input.*` at tag `v14.1.0`, commit
+`1ef7689b`), each in the engine and in the release's executable, by rule and UTF-16 range; and the 80 corpus projects,
+by file, rule and value, against the `canary` findings `measure.py` kept, with the engine's time.
+
+```sh
+python -I benchmarks/secret-detection/compare_secretlint.py <work> --snapshots <secretlint checkout at v14.1.0> --out benchmarks/secret-detection/results/compare-secretlint-14.1.0.json
+```
+
+**Decision rule**, written on 16 December 2026 in the plan the owner approved, before this measure:
+
+21. The port replaces the executable only if, on every snapshot input and every corpus project, the engine finds the
+    same rules at the same ranges as Secretlint 14.1.0, and takes no more time on the corpus than Secretlint's own
+    rules took in the executable (40.3 s, rule 12). A difference is fixed in the port, never labelled away.
+
+**Result**, measured on 16 December 2026 in a cloud container
+([`results/compare-secretlint-14.1.0.json`](results/compare-secretlint-14.1.0.json)): 193 of 193 snapshot inputs
+the same, 0 different; on the 80 projects the same 138 findings, 0 projects different; 27.3 s in the engine against
+40.3 s. A case neither set holds, two secrets glued together at the text's start, came out of the tests
+(`tests/test_secrets_secretlint.py`): the second search read `\A` where JavaScript reads the character before
+`lastIndex`. Fixed in the engine (`engine._compiled`, `resume`) and measured again with these numbers. The executable
+left Daodan the same day.
+
+With the placeholders below, 5 snapshot inputs differ from the executable: a sample key that holds the alphabet
+(`figd_aBcDeFgHiJ…`, `glsa_abcdefghij…`), which Betterleaks's catalogue filter calls a placeholder. The corpus is
+to be measured again with them.
+
+## False positives: the catalogues' negative examples
+
+**Question.** The owner, on 16 December 2026: many tests of false positives. What does Daodan's engine mask in a
+text a catalogue gives as no secret?
+
+**Measure.** `false_positives.py`: every negative example of the pinned catalogues (Kingfisher's and Titus's
+`negative_examples`, Betterleaks's `fps`, written in Go beside each rule in its module, `cmd/generate/config/rules`,
+read with tree-sitter's Go grammar; 348 that the Go code builds are not read), each alone in the engine with all its
+rules. Its result names each masked example, the rules, the sha256 of what they mask and the cause: `own`, a rule of
+the same catalogue, which drops the value with a filter of its own the engine does not run; `other`, only rules of
+the other catalogues.
+
+```sh
+python -I benchmarks/secret-detection/false_positives.py [--catalogue FILE ...]
+```
+
+**Decision rule**, written on 16 December 2026 after a first count (325 of 1,635 masked) and before any change:
+
+22. What the engine masks in a negative example is listed in `results/false-positives.json`, and
+    `tests/test_secrets_false_positives.py` fails on any change of the list (on Modal: it downloads the catalogues).
+    A masked value that is no secret and that a model reads (rule 9's `not_secret`) goes to the owner with the rules
+    that mask it and what leaving them out loses; a placeholder, a sample key or a secret of another shape is no harm
+    (rule 10). A rule of Daodan's own is held to the same: its negatives are written in its test.
+
+**The owner's choice** («Solo i segnaposto», 16 December 2026): of the catalogues' filters, the engine runs only the
+placeholders of Betterleaks's catalogue filter (`patterns._placeholders`, `engine.Placeholders`), on every rule's
+secret: a variable (`$DB_PASSWORD`, `${X}`, `%X%`), a template (`{{ x }}`), a run of one letter, `true`, `false` or
+`null` (as Betterleaks writes it, any secret that holds `false`), a path, the alphabet. A rule's own filter (an
+entropy, what a value must hold) is not run, since it lets a secret through.
+
+**Result**, measured on 16 December 2026 in a cloud container
+([`results/false-positives.json`](results/false-positives.json)): of 1,635 examples (Betterleaks 721, Titus 554,
+Kingfisher 360), 288 are masked (325 without the placeholders): 212 by a rule of the same catalogue, 76 only by others.
+They are placeholders a rule's own filter drops (`ghp_xxxx…`, `sk_aaaa…`), sample keys of a real shape (Google's
+`AIzaSy…`, `AKIAIOSFODNN7EXAMPLE`, keys with a wrong checksum) and chosen passwords. Code a model reads, in three
+rules: Betterleaks's `vault-service-token` and Titus's `np.hashicorp.1` mask `s.makeKubeConfigController` after the
+word `vault`; Titus's `kingfisher.uri.1` masks the port of a URL with a password, the group its `SecretCapture` takes.
+They stay: without them Vault's legacy tokens (`s.` and 24 characters) and the passwords of
+`postgresql://user:secret@host` go unmasked (checked on Titus's and Betterleaks's own examples). Titus's
+`np.postgres.1` masked `$DB_PASSWORD`, which the placeholders now leave.
+
+**LaunchDarkly**, the owner's decision of 16 December 2026, in the place of rule 11 (no corpus project holds a key):
+the rule `daodan:launchdarkly-sdk-key` reads `sdk-` and a UUID. LaunchDarkly's documentation says only that SDK keys
+start with `sdk-` and mobile keys with `mob-` ("do not need to be kept secret"), and gives API tokens no format; the
+UUID is the 40 characters the catalogues' rules read after the word `launchdarkly`, so a key of another shape is not
+masked by it. Titus's `kingfisher.launchdarkly.2` is under `except`: it masks the client-side ID, which "does not need
+to be kept secret". Both in `tests/test_secrets_own_rules.py`.

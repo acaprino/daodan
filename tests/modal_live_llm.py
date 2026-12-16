@@ -27,16 +27,6 @@ PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY"
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
 MUKADE_COMMIT = "24d26653725decbd12fb1388b17b84eb5ed5e816"
-SECRETLINT = (
-    "https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
-    "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3",
-    "/opt/secretlint",
-)
-FETCH_SECRETLINT = (
-    "python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-    "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT
-)
-
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -57,8 +47,9 @@ image = (
         "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
         "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
     )
-    .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0")
-    .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
+    # the secret check is Daodan's engine, in the process: its two libraries, as `pyproject.toml` pins them
+    .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0", "google-re2==1.1.20261208",
+                 "pyahocorasick==2.3.1")
 )
 if LOCAL:
     image = image.pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))
@@ -124,7 +115,6 @@ def run_live(arguments: list[str]) -> int:
         "PYTHONUTF8": "1",
         "DAODAN_LIVE_LLM": "1",
         "DAODAN_MUKADE": "/opt/mukade/mukade",
-        "DAODAN_SECRETLINT": SECRETLINT[2],
         "MUKADE_DATA_DIR": str(external_mukade),
     }
     return subprocess.run(command, cwd=REMOTE, env=environment).returncode

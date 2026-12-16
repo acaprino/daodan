@@ -170,7 +170,7 @@ def _run_pipeline(project: Path, run_commands: str) -> dict[str, Any]:
 
     secretlint_ready = False
     try:
-        secret_mask.executable()
+        secret_mask._engine()
         secretlint_ready = True
     except (OSError, ValueError, container.Gap) as err:
         print("SECRETLINT_WARN", repr(err), flush=True)

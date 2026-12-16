@@ -265,8 +265,9 @@ def tree(decl: dict) -> dict:
 
     # dopo la pipeline
     row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
-    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint",
-        "Daodan maschera solo i segreti che Secretlint rileva con le regole consigliate.", all=True)
+    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py, ../secrets/engine.py", "regola", "host",
+        "Motore nostro (RE2) con le regole di Secretlint, Betterleaks, Kingfisher e Titus",
+        "Maschera i segreti che le regole dei quattro cataloghi trovano, prima che un testo esca verso un modello.", all=True)
     row("after", "pafter", "flussi", "flows.py", "regola", "host", "Codice nostro", "Collega chi scrive, chi legge e le azioni dell'utente lungo il grafo.", all=True)
     row("after", "pafter", "file di progetto .daodan", "project_file.py, project_schema.sql", "dato", "host", "SQLite (schema versionato project_schema.sql)", "Salva grafo, flussi, storia delle revisioni, edit manuali, risposte di rete e comandi del progetto.", all=True)
     row("after", "pafter", "embedding", "embedding_worker.py", "strumento", "host", "onnxruntime e tokenizers, facoltativi e offline", "Ricerca per significato sulla mappa.", all=True, status="facoltativo")

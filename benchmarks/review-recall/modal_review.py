@@ -260,9 +260,9 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
               "gaps": [one["gap"] for one in data if one.get("gap")][:200],
               "network": [answer for one in data for answer in one.get("answers") or ()]}
     try:
-        secret_mask.executable()  # the map's answers and the review's reads go through it: fetched before paying
+        secret_mask._engine()  # the map's answers and the review's reads go through it: its rules load before paying
     except Gap as gap:
-        return {"state": "blocked", "cause": f"Secretlint: {gap}", "static": static}
+        return {"state": "blocked", "cause": f"secret check: {gap}", "static": static}
     subprocess.run(["chown", "-R", "runner:runner", str(project), "/cache/daodan"], check=True)
     started = time.time()
     sessions = []

@@ -5,7 +5,7 @@ The page is a view of records that already exist: it reads `retained_findings`
 finding, field or judgement. Each finding opens with its `example`, the plain
 explanation through one realistic case. A missing field is shown as `unknown`; a field the
 page has no place for is listed under "Other fields". With `--root` each finding
-also shows the cited source lines, never those of a credential file, with the secrets Secretlint finds masked
+also shows the cited source lines, never those of a credential file, with the secrets the secret check finds masked
 (`secret_mask`). Reviewer results precede verification, and the page says so. The page needs no server and no Daodan UI:
 the reader accepts or rejects each fix on it and pastes the reply block back.
 
@@ -125,7 +125,7 @@ def rank(finding):
 
 def source_lines(root, finding):
     """The cited line with its neighbours as escaped HTML, or None when the file is not under `root`. The page is
-    shared: a file `daodan.secrets` forbids and one Secretlint could not check give the
+    shared: a file `daodan.secrets` forbids and one the secret check could not check give the
     reason in place of their lines, and the secrets it finds in the others are masked."""
     file, line = finding.get("file"), finding.get("line")
     if root is None or not isinstance(file, str) or not isinstance(line, int):

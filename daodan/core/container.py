@@ -712,7 +712,7 @@ def secret(values: dict[str, dict[str, str]], public=(), protected=()) -> dict[s
     must not hold. Those of an `example` file are aside (D-291), and so is a value in `public`, which the project's
     other tracked files hold (`RESOLVE`): the project publishes it (`VERTEX_LOCATION=global` beside
     a tracked file whose name holds `global`, D-311). A value an example shares with a true file stays, by the true file's
-    variable. A file flagged by Secretlint keeps its masks even for a value repeated elsewhere."""
+    variable. A file flagged by the secret check keeps its masks even for a value repeated elsewhere."""
     kept = {path: {name: value for name, value in found.items() if path in protected or value not in public}
             for path, found in values.items() if not secrets.is_env_example(posixpath.basename(path))}
     return {path: found for path, found in kept.items() if found}

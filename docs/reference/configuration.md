@@ -30,7 +30,7 @@ For a file-only key, Daodan skips automatic process defaults from CI and example
 process value, select its source explicitly. A typed value uses `"env": {"DATABASE_URL": "user"}` in the choice.
 The value itself goes in `env_values` and stays on this computer. Keep literal credentials out of the choice.
 
-Each service receives its own declared inputs. Neither network approval nor a successful Secretlint scan
+Each service receives its own declared inputs. Neither network approval nor a successful secret check
 grants access to a private key. If a key is missing or Kiri cannot isolate it, Daodan stops the affected
 operation and explains why. See [delivery and limits](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start).
 
@@ -221,13 +221,11 @@ None of these is read by the product. Each is read under `tests/` or `.github/`.
 | `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `DAODAN_API_KEY` and a real `mukade`, runs the tests that call a model |
 | `DAODAN_LIVE_LLAMA_TEST` | `tests/test_ui_pipeline_and_runner.py` | `1` runs the download of the pinned `llama-server` |
 | `DAODAN_WHEEL` | `tests/test_daodan_package.py`, set in `.github/release.json` | The wheel the package test installs |
-| `DAODAN_SECRETLINT` | `tests/test_codebase_map_host_programs.py` | A real Secretlint executable to test against |
 | `DAODAN_STACK_ANALYSER` | `tests/test_codebase_map_host_programs.py` | A real stack-analyser release to test against |
 | `DAODAN_ASM_JAR` | `tests/test_codebase_map_dynamic_jvm.py` | The ASM jar of the JVM recorder's test |
 | `DAODAN_TEST_BABEL` | `tests/test_codebase_map_dynamic_javascript.py` | The folder of a `@babel/core` for the recorder's test |
 | `DAODAN_FOLDER`, `DAODAN_SCRIPTS` | `tests/fixtures/benchmarks/project-model/` | A local folder to add as a case, and the scripts a benchmark round uploads |
 | `DAODAN_BUN_PROBE_TARGET` | `tests/fixtures/dynamic/bun-inspector/` | The branch a fixture test takes |
-| `FAKE_SECRETLINT` | `tests/fake_secretlint.py` | `fail`, `garbage` or `sleep`: how the stand-in for Secretlint misbehaves |
 | `FAKE_STACK_ANALYSER` | `tests/fake_stack_analyser.py` | `fail`, `garbage` or `sleep`: how the stand-in for stack-analyser misbehaves |
 | `GH_TOKEN`, `GITHUB_TOKEN` | `tests/llm_gateway.py` | A token to download a Mukade release |
 | `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | `viewer/test/browser.mjs` | The Chromium the viewer's browser test starts |

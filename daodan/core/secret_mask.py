@@ -1,97 +1,37 @@
-"""The secrets in a text that leaves this machine or goes to a model, found by Secretlint and Daodan's engine, and masked.
+"""The secrets in a text that leaves this machine or goes to a model, found by Daodan's engine and masked.
 
-A project's configuration is the project's code. Each of these loads it when the pinned executable (measured with 14.0.1) is
-started the naive way, in the project or with the variable set (measured on Linux x64, 20 November 2026,
-`test_the_real_secretlint_loads_nothing_of_the_project`):
-- the project's `.secretlintrc.js`, found from the working directory up to the root, is run;
-- the project's `.secretlintrc.json` that names a rule imports that rule's module from the project's `node_modules`;
-- the project's `bunfig.toml`, read by Bun from the working directory, runs the scripts it preloads;
-- `BUN_OPTIONS=--preload <script>` runs that script;
-- `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
-So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
-`daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset
-and the canary rules), without the `BUN_`, `NODE_` and `DEBUG`
-variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
-file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
+Daodan's engine (`daodan.secrets.engine`, in this process) runs the rules of `daodan/data/secret-patterns.json`:
+Secretlint's built-in rules, the recommended preset and the canary rules, read from Secretlint's source with their
+checks ported (`daodan.secrets.secretlint`), and the rules of Betterleaks, Kingfisher and Titus but those a harm
+measured in `benchmarks/secret-detection` keeps out. Nothing of the project is read but the text, and no program
+starts: Secretlint's executable masked until 16 December 2026 (the owner's decision), when its rules moved into the
+engine. A project's comments cannot turn a rule off: the engine reads no `secretlint-disable`.
 
-The rules of Betterleaks, Kingfisher and Titus run in Daodan's own engine (`daodan.secrets.engine`, in this process:
-`daodan/data/secret-patterns.json`, written from the same register but those a harm measured in
-`benchmarks/secret-detection` keeps out), on the same text, and one mask covers what both find.
+A rule can read only some files (its `path`: Terraform's, `nuget.config`, a `.json` key of Google Cloud), and the
+engine tells by the name a text comes under. So a text of several files (a tool result, a batch) is not enough for
+those: the source of such a file is checked under its own name as well (`read_by_name`).
 
-A rule can read only some files (its `path`: Terraform's, `nuget.config`), and the engine tells by the name a text
-comes under. So a text of several files (a tool result, a batch) is not enough for those: the source of such a file
-is checked under its own name as well (`read_by_name`).
-
-One process per text with `--format=json`, and the ranges it reports masked here: `--format=mask-result`, its own
-masking, gives the text without the rules that matched, so it would cost a second process, and it masks line
-breaks too, which would move the lines of everything after a private key. The ranges are UTF-16 code units, as
-JavaScript counts them.
+The mask counts UTF-16 code units, as the JSON a text goes out in and Secretlint did.
 """
 from __future__ import annotations
 
 import functools
 import hashlib
-import http.client
 import json
-import os
-import subprocess
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from daodan.core.container import Gap
 from daodan.secrets import engine, patterns
 
-VERSION = "14.1.0"
-# The release's own `secretlint-14.1.0-sha256sum.txt`, per platform key of `engine_tools._platform()`.
-ASSETS = {
-    "win-x64": ("windows-x64.exe", "2013fc776f5965d11e5ee7f03e2a2297bd7f287aa75ad1ed37d09ba0a7c3636a"),
-    "linux-x64": ("linux-x64", "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3"),
-    "linux-arm64": ("linux-arm64", "1f1badd2bae06277dd5350b0d5a61e24d02a69c428fcd59517201baf7ecd356e"),
-    "osx-x64": ("darwin-x64", "6f222855ac949ae692d519d50ebcab5c61d3591ae548f0518dc7ca9f60942722"),
-    "osx-arm64": ("darwin-arm64", "9cec68dff44486948e74691008167cbc08586b3862509d015c5dd76719f43293"),
-}
-CONFIG = patterns.CONFIG  # written by `daodan secrets build` from the register of `daodan.secrets.patterns`
-RULES = patterns.RULES  # the engine's rules, written by the same
-TIMEOUT = 120  # seconds for one text, start included; the real start and scan times are not measured yet
-UNSET = ("BUN_", "NODE_")  # what the executable would read as its own options or module paths
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-@functools.cache
-def executable() -> Path:
-    """The pinned Secretlint of this platform, downloaded on the first call into Daodan's shared tool folder and
-    checked by its release's sha256 before its first start in this process."""
-    from daodan.core import engine_tools
-    platform = engine_tools._platform()
-    if platform not in ASSETS:
-        raise Gap(f"Secretlint {VERSION} publishes no executable for {platform}", "check the text elsewhere")
-    asset, digest = ASSETS[platform]
-    binary = engine_tools.shared_engine_dir("secretlint") / VERSION / engine_tools.executable_name("secretlint")
-    try:
-        if not binary.is_file():
-            engine_tools.download("https://github.com/secretlint/secretlint/releases/download/"
-                                  f"v{VERSION}/secretlint-{VERSION}-{asset}", binary, sha256=digest)
-        elif _sha256(binary) != digest:
-            raise ValueError(f"{binary} is not the release's file (sha256 differs)")
-        if os.name != "nt":
-            binary.chmod(0o755)
-    except (OSError, ValueError, http.client.HTTPException) as error:
-        raise Gap(f"Secretlint {VERSION} could not be downloaded and verified: {error}",
-                  "check the connection to github.com, or remove the file and retry") from error
-    return binary
+RULES = patterns.RULES  # the engine's rules, written by `daodan secrets build` from the register of `daodan.secrets`
+VERSION = f"Secretlint {patterns.SOURCES['secretlint']['version']}"  # whose rules lead the engine's
 
 
 @functools.cache
 def _engine() -> engine.Engine:
-    """Daodan's engine with the catalogues' rules (`RULES`), compiled once in this process (0.3 s for 761 rules)."""
+    """Daodan's engine with its rules (`RULES`), compiled once in this process (0.3 s for 818 rules)."""
     try:
-        return engine.Engine(patterns.rules(RULES))
+        return patterns.scanner(RULES)
     except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
         raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
 
@@ -103,17 +43,6 @@ def _units(text: str, offsets: set[int]) -> dict[int, int]:
         units += len(text[last:offset].encode("utf-16-le", "surrogatepass")) // 2
         found[offset], last = units, offset
     return found
-
-
-def command(program: Path, name: str) -> list[str]:
-    """The command line that checks a text named `name` on standard input."""
-    bare = PurePosixPath(name.replace("\\", "/")).name or "text"
-    return [str(program), f"--secretlintrc={CONFIG}", "--format=json", f"--stdinFileName={bare}"]
-
-
-def _environment() -> dict:
-    return {key: value for key, value in os.environ.items()
-            if not key.upper().startswith(UNSET) and key.upper() != "DEBUG"}
 
 
 def _mask(text: str, ranges: list) -> str:
@@ -132,43 +61,20 @@ def _mask(text: str, ranges: list) -> str:
 
 
 def masked(text: str, name: str) -> dict:
-    """`{text, found, kinds}`: the text with each secret Secretlint and the engine find masked, how many they found,
-    the rules that found them. Without the executable or the engine's rules, on a timeout, a failure or an answer
-    Secretlint gives that cannot be read: `Gap`, and no text."""
+    """`{text, found, kinds}`: the text with each secret the engine finds masked, how many ranges it masked, the
+    rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text."""
     if not text.strip():
         return {"text": text, "found": 0, "kinds": []}
-    program = executable()
-    bom = "﻿" if text.startswith("﻿") else ""  # the executable decodes its input without it
-    findings = _engine().findings(text[len(bom):], name.replace("\\", "/"))
-    units = _units(text[len(bom):], {offset for finding in findings for offset in (finding.start, finding.end)})
-    ranges = [(units[finding.start], units[finding.end]) for finding in findings]
+    bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
+    body = text[len(bom):]
     try:
-        run = subprocess.run(command(program, name), input=text[len(bom):].encode("utf-8"),
-                             capture_output=True, cwd=program.parent, env=_environment(), timeout=TIMEOUT)
-    except subprocess.TimeoutExpired as error:
-        raise Gap(f"Secretlint did not answer within {TIMEOUT} s on {name}", "check a smaller text") from error
-    except UnicodeError as error:
-        raise Gap("The text contains invalid Unicode", "check the source encoding") from error
-    except OSError as error:
-        raise Gap(f"Secretlint could not start: {error}", "check the executable in Daodan's tool folder") \
-            from error
-    said = run.stderr.decode("utf-8", "replace").strip()[-400:]
-    try:
-        if run.returncode not in (0, 1):
-            raise ValueError(f"exit status {run.returncode}")
-        results = json.loads(run.stdout)
-        if not isinstance(results, list) or len(results) != 1 or not isinstance(results[0]["messages"], list):
-            raise ValueError("expected one scan result for standard input")
-        messages = results[0]["messages"]
-        if run.returncode == 1 and not messages:
-            raise ValueError("scanner reported a finding without a range")
-        body = text[len(bom):]
-        text = bom + _mask(body, [tuple(message["range"]) for message in messages] + ranges)
-    except (ValueError, KeyError, TypeError) as error:
-        raise Gap(f"Secretlint failed on {name}: {error}; {said or 'no message'}",
-                        "check the executable in Daodan's tool folder") from error
-    kinds = {str(message.get("ruleId")) for message in messages} | {finding.rule for finding in findings}
-    return {"text": text, "found": len(messages) + len(findings), "kinds": sorted(kinds)}
+        findings = _engine().findings(body, name.replace("\\", "/"))
+        units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
+        text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
+    except (UnicodeError, ValueError) as error:
+        raise Gap(f"The secret check failed on {name}: {error}", "check the source encoding") from error
+    found = len({(finding.start, finding.end) for finding in findings})  # two rules on one secret: one secret
+    return {"text": text, "found": found, "kinds": sorted({finding.rule for finding in findings})}
 
 
 def read_by_name(name: str) -> bool:
@@ -178,20 +84,7 @@ def read_by_name(name: str) -> bool:
     return _engine().by_name(name.replace("\\", "/"))
 
 
-def _merged(raw: str, scanned: str, checked: str) -> str:
-    """`raw` with the units masked in `checked`, the masked copy of `scanned`, which is `raw` with its directives
-    neutralized, unit for unit."""
-    raw_u16, scanned_u16, masked_u16 = (text.encode("utf-16-le") for text in (raw, scanned, checked))
-    if scanned_u16 == raw_u16:
-        return checked
-    merged = bytearray(raw_u16)
-    for pos in range(0, len(raw_u16), 2):
-        if masked_u16[pos:pos + 2] != scanned_u16[pos:pos + 2]:
-            merged[pos:pos + 2] = masked_u16[pos:pos + 2]
-    return merged.decode("utf-16-le")
-
-
-UNAVAILABLE = "Project content withheld: Secretlint could not verify the response."
+UNAVAILABLE = "Project content withheld: the secret check could not verify the response."
 
 
 def _source_field(block):
@@ -261,35 +154,13 @@ def _tool_parts(item):
         yield literal, literal
 
 
-_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
-
-
-def _neutralize_directives(text: str) -> str:
-    """Replace inline `secretlint-disable` directives with equal-length inert text so untrusted project content
-    cannot disable Secretlint across concatenated tool response fields, preserving exact UTF-16 code-unit offsets
-    (ASCII-only folding avoids Unicode length expansions such as U+0130)."""
-    needle = "secretlint-disable"
-    lower = text.translate(_ASCII_LOWER)
-    if needle not in lower:
-        return text
-    out, start = [], 0
-    while True:
-        pos = lower.find(needle, start)
-        if pos < 0:
-            out.append(text[start:])
-            return "".join(out)
-        out.append(text[start:pos])
-        out.append(text[pos:pos + 10] + "_" + text[pos + 11:pos + len(needle)])
-        start = pos + len(needle)
-
-
 def scan_env(data: bytes, name: str) -> bool:
     """Scan one complete environment file before any selection, parsing or display."""
     try:
-        return bool(masked(_neutralize_directives(data.decode("utf-8")), name)["found"])
+        return bool(masked(data.decode("utf-8"), name)["found"])
     except (Gap, UnicodeError, OSError):
         # A scanner diagnostic may quote its input.
-        raise Gap(f"Secretlint could not check {name}", "Check UTF-8 encoding and Secretlint availability.") from None
+        raise Gap(f"The secret check could not read {name}", "Check its UTF-8 encoding.") from None
 
 
 def read_env(root: Path, rel: str) -> tuple[bytes, bool]:
@@ -299,11 +170,11 @@ def read_env(root: Path, rel: str) -> tuple[bytes, bool]:
 
     read = confinement.read_source(root.absolute(), root / rel, source_files.MAX_PARSE_BYTES)
     if read is None:
-        raise Gap(f"Secretlint could not check all of {rel}", "The environment file exceeds the source size limit.")
+        raise Gap(f"The secret check could not read all of {rel}", "The environment file exceeds the source size limit.")
     data = read[1]
     flagged = scan_env(data, rel)
     if flagged and secrets.is_env_example(rel):
-        raise Gap(f"Secretlint found a secret in {rel}", "Remove the secret before using this example.")
+        raise Gap(f"The secret check found a secret in {rel}", "Remove the secret before using this example.")
     return data, flagged
 
 
@@ -336,11 +207,10 @@ def _sources_by_name(item, found: list):
     for block in blocks:
         if isinstance(block, dict) and isinstance(block.get("source"), str) and "start" in block and "end" in block:
             raw, serialize = _source_field(block)
-            scanned = _neutralize_directives(raw)
-            checked = masked(scanned, path)
+            checked = masked(raw, path)
             if checked["found"]:
                 found.append(checked["found"])
-                block = {**block, "source": json.loads(serialize(_merged(raw, scanned, checked["text"])))}
+                block = {**block, "source": json.loads(serialize(checked["text"]))}
         checked_blocks.append(block)
     return {**item, "blocks": checked_blocks}
 
@@ -354,8 +224,7 @@ def tool_result(value: dict) -> dict:
         if by_name:
             value = named
         parts = list(_tool_parts(value))
-        scan_parts = [(_neutralize_directives(raw), raw, output) for raw, output in parts]
-        source = "".join(scanned for scanned, _raw, _output in scan_parts)
+        source = "".join(raw for raw, _output in parts)
         checked = masked(source, "tool-output.txt")
         if not checked["found"]:
             if checked["text"] != source or (by_name and "masked_secrets" in value):
@@ -363,19 +232,19 @@ def tool_result(value: dict) -> dict:
             return {**value, "masked_secrets": sum(by_name)} if by_name else value
         encoded = checked["text"].encode("utf-16-le")
         offset, redactions = 0, {}
-        for scanned, raw, output in scan_parts:
-            scanned_u16 = scanned.encode("utf-16-le")
-            end = offset + len(scanned_u16)
+        for raw, output in parts:
+            raw_u16 = raw.encode("utf-16-le")
+            end = offset + len(raw_u16)
             masked_u16 = encoded[offset:end]
-            if masked_u16 != scanned_u16:
-                replacement = _merged(raw, scanned, masked_u16.decode("utf-16-le"))
+            if masked_u16 != raw_u16:
+                replacement = masked_u16.decode("utf-16-le")
                 if not callable(output) or replacement != redactions.setdefault(raw, replacement):
                     raise ValueError("ambiguous redaction")
             offset = end
         if offset != len(encoded) or "masked_secrets" in value:
             raise ValueError("invalid masked response")
         wire = []
-        for _scanned, raw, output in scan_parts:
+        for raw, output in parts:
             if callable(output):
                 wire.append(output(redactions.get(raw, raw)))
             elif raw in redactions:
@@ -384,77 +253,17 @@ def tool_result(value: dict) -> dict:
                 wire.append(output)
         return {**json.loads("".join(wire)), "masked_secrets": checked["found"] + sum(by_name)}
     except Exception:
-        # A diagnostic from the scanner can quote its input.
+        # A diagnostic can quote its input.
         return {"status": "withheld", "error": UNAVAILABLE}
 
 
-def scan_texts(items: list[tuple[str, str]], *, chunk_chars: int = 256_000) -> dict[str, list[str]]:
-    """Scan many named texts with Secretlint in batched calls, returning `{label: kinds}` for texts holding secrets.
-
-    Each text has inline `secretlint-disable` directives neutralized before scanning so untrusted content cannot
-    silence Secretlint across files. Propagates `Gap` if Secretlint is unavailable or fails.
-    """
+def scan_texts(items: list[tuple[str, str]]) -> dict[str, list[str]]:
+    """`{label: kinds}` for the named texts that hold secrets, each checked alone under its own name (the engine runs
+    in this process, so a batch saves nothing). Propagates `Gap` if the engine's rules cannot be loaded."""
     hits: dict[str, list[str]] = {}
-    batch: list[tuple[str, str]] = []  # (label, neutralized_body)
-    batch_size = 0
-
-    def flush() -> None:
-        if not batch:
-            return
-        if len(batch) == 1:
-            label, neutralized = batch[0]
-            checked = masked(neutralized, label)
-            if checked["found"]:
-                hits[label] = checked["kinds"]
-            return
-        sep = "\n\n"
-        sep_u16 = len(sep.encode("utf-16-le"))
-        spans: list[tuple[str, str, int, int]] = []
-        parts: list[str] = []
-        offset = 0
-        for idx, (label, neutralized) in enumerate(batch):
-            if idx:
-                parts.append(sep)
-                offset += sep_u16
-            body_u16 = len(neutralized.encode("utf-16-le"))
-            parts.append(neutralized)
-            spans.append((label, neutralized, offset, offset + body_u16))
-            offset += body_u16
-        joined = "".join(parts)
-        checked = masked(joined, "batch.txt")
-        if not checked["found"]:
-            return
-        orig_u16 = joined.encode("utf-16-le")
-        masked_u16 = checked["text"].encode("utf-16-le")
-        if len(masked_u16) != len(orig_u16):
-            suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
-        else:
-            suspects = [
-                (label, neutralized)
-                for label, neutralized, start, end in spans
-                if masked_u16[start:end] != orig_u16[start:end]
-            ]
-            if not suspects:
-                suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
-        for label, neutralized in suspects:
-            single = masked(neutralized, label)
-            if single["found"]:
-                hits[label] = single["kinds"]
-
     for label, raw in items:
-        if not raw.strip():
-            continue
-        body = raw[1:] if raw.startswith("\ufeff") else raw
-        neutralized = _neutralize_directives(body)
-        if read_by_name(label):  # a rule reads this file for its name, which a batch does not carry
-            checked = masked(neutralized, label)
+        if raw.strip():
+            checked = masked(raw, label)
             if checked["found"]:
                 hits[label] = checked["kinds"]
-            continue
-        if batch and batch_size + len(neutralized) > chunk_chars:
-            flush()
-            batch, batch_size = [], 0
-        batch.append((label, neutralized))
-        batch_size += len(neutralized)
-    flush()
     return hits

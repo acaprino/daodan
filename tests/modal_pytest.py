@@ -86,12 +86,6 @@ COMPONENTS_VUE2 = ("vue@3.5.22", "typescript@5.6.3", "@vue/language-core@2.2.12"
 OBSERVER = REPO / "daodan/core/dynamic/javascript.py"
 BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), re.M)[1] if LOCAL else "",
          "/opt/babel/node_modules/@babel/core")
-# Secretlint's own executable (`secret_mask.ASSETS`, checked by its sha256): the test that starts the real tool on a
-# trap project (test_codebase_map_host_programs.py) finds it through DAODAN_SECRETLINT.
-SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
-              "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3", "/opt/secretlint")
-FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-                    "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT)
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);
 # its package wants the manual folder the slim image leaves out.
 image = (modal.Image.debian_slim(python_version="3.13")
@@ -119,8 +113,7 @@ image = (modal.Image.debian_slim(python_version="3.13")
                       "google-re2==1.1.20261208", "pyahocorasick==2.3.1",
                       # the Qt window of the GUI start test, in the image's Python 3.13: Debian's python3-pyqt5
                       # is for its own python3, before the 3.12 the call recorder needs
-                      "PyQt5==5.15.11")
-         .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}"))
+                      "PyQt5==5.15.11"))
 if LOCAL:
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
@@ -158,7 +151,7 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     # Use the product's archive, digest and installer once for all workers in this container.
     cli = subprocess.check_output([sys.executable, "-B", "-c", "from daodan.core.stack_analyser import cli; print(cli())"],
                                   cwd=REMOTE, text=True, timeout=120).strip()
-    environment = {**os.environ, "PYTHONUTF8": "1", "DAODAN_TEST_BABEL": BABEL[1], "DAODAN_SECRETLINT": SECRETLINT[2],
+    environment = {**os.environ, "PYTHONUTF8": "1", "DAODAN_TEST_BABEL": BABEL[1],
                    "DAODAN_STACK_ANALYSER": cli}
     started = time.monotonic()
     done = subprocess.run(command, cwd=REMOTE, env=environment, **(CAPTURE if capture else {}))

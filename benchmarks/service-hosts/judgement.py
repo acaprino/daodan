@@ -29,15 +29,8 @@ ITEM = commands._object(site={"type": "integer"}, hosts={"type": "array", "items
 OUTPUT = commands._object(judgements={"type": "array", "items": ITEM})
 
 
-@pytest.fixture
-def pinned_secretlint(monkeypatch):
-    program = Path(os.environ["DAODAN_SECRETLINT"])
-    assert secret_mask._sha256(program) == secret_mask.ASSETS["linux-x64"][1]
-    monkeypatch.setattr(secret_mask, "executable", lambda: program)
-
-
 def excerpt(site, case, source):
-    # Mask before slicing so a secret spanning a window boundary is still visible to Secretlint.
+    # Mask before slicing so a secret spanning a window boundary is still visible to the secret check.
     checked = secret_mask.tool_result({"text": source})
     if "text" not in checked:
         raise ValueError(f"source withheld at site {site}")
@@ -115,7 +108,7 @@ def check(data, output, project):
 TASK = delegated_tasks.Task("site_judgement", 1, OUTPUT, asked, check, private=True)
 
 
-def test_context_masks_secrets_and_includes_each_proof_once(monkeypatch, pinned_secretlint):
+def test_context_masks_secrets_and_includes_each_proof_once(monkeypatch):
     token = "ghp_" + hashlib.sha256(b"synthetic map fixture").hexdigest()[:36]
     source = "\n".join([token, "outside", "3", "4", "5", "site", "7", "8", "9", "outside", "proof"])
     row = excerpt(2, {"line": 6, "proof": [1, 6, 11], "host": "hidden", "truth": "no"}, source)
@@ -146,7 +139,7 @@ def test_grades_count_invented_partial_duplicate_and_absent_answers():
     assert grade([])["unanswered"] == list(range(1, 21))
 
 
-def test_malformed_duplicate_cannot_leave_a_correct_answer(monkeypatch, pinned_secretlint):
+def test_malformed_duplicate_cannot_leave_a_correct_answer(monkeypatch):
     from daodan.core import engines
 
     def reply(argv, **kwargs):
@@ -194,7 +187,7 @@ def test_rates_only_for_the_selected_model(monkeypatch):
 
 
 @pytest.mark.live_llm
-def test_live_judgement(tmp_path, monkeypatch, pinned_secretlint):
+def test_live_judgement(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).resolve().parents[2] / "tests")
     import llm_gateway
 

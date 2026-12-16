@@ -446,7 +446,7 @@ def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]
 
 
 def _result(facts: list[dict], gaps: list[dict]) -> dict[str, Any]:
-    """Compare the original overlays first, then scan all published ConfigMaps in one Secretlint call."""
+    """Compare the original overlays first, then check all published ConfigMaps for secrets at once."""
     configs = [fact["config"] for fact in facts if fact["config"].get("configmaps")]
     if configs:
         from daodan.core import secret_mask  # its container runner imports this source

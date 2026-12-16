@@ -124,7 +124,7 @@ Fifteen tools are marked read-only and thirteen as writing. The server also publ
 - `codebase_map_ui` starts the explorer, the same map page as the App's, on `127.0.0.1` with a token, bound to this
   project. The person can start a run there and leave requests for the agent (`codebase_map_ui_requests`). The page
   answers no network request.
-- Secretlint masks recognised secrets in tool results and error messages. Source reads withhold private
+- The secret check masks recognised secrets in tool results and error messages. Source reads withhold private
   environment assignments even when a command can use them in Kiri. See [MCP masking](../reference/mcp-tools.md).
 
 ## Claude Code plugins
@@ -141,7 +141,7 @@ The plugins hold skills, roles and hooks, and no Daodan code: they call the inst
 - **`senior-review`** ([README](../../plugins/senior-review/README.md)) requires `codebase-map` and a
   finished map of the whole project. Its PreToolUse hook, `daodan review_guard --hook`, runs before Read, Write, Edit,
   Glob, Grep and NotebookEdit and acts only while a review's guard file is active or the caller is the review's
-  isolated worker: it blocks reading or searching a file in which Secretlint finds a secret, and writing outside the
+  isolated worker: it blocks reading or searching a file in which the secret check finds a secret, and writing outside the
   review's folders. The reasons for the review's shape are in
   [anchor findings to file and line](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md)
   and
