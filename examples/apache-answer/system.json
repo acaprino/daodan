@@ -1773,10 +1773,13 @@
         "Question",
         "User",
         "File record",
-        "Uploads directory"
+        "Uploads directory",
+        "Cache store"
       ],
       "arrows": [
-        {"from": "Question", "to": "Sitemap generation job", "data": "published questions for hourly sitemap refresh", "kind": "legge", "cite": "internal/service/question_common/question.go:601", "has": "func (qs *QuestionCommon) SitemapCron(ctx context.Context)"},
+        {"from": "Cache store", "to": "Sitemap generation job", "kind": "legge", "data": "cached question list for the requested sitemap page", "cite": "internal/repo/question/question_repo.go:352", "has": "Cache.GetString"},
+        {"from": "Question", "to": "Sitemap generation job", "data": "published questions for a sitemap page on a cache miss", "kind": "legge", "cite": "internal/repo/question/question_repo.go:366", "has": "session.Find(&rows)"},
+        {"from": "Sitemap generation job", "to": "Cache store", "kind": "scrive", "data": "serialized sitemap page on a cache miss", "cite": "internal/repo/question/question_repo.go:388", "has": "Cache.SetString"},
         {"from": "Question", "to": "Hottest questions refresh job", "data": "question activity metrics", "kind": "legge", "cite": "internal/service/content/question_hottest_service.go:39", "has": "q.questionRepo.GetQuestionPage("},
         {"from": "Hottest questions refresh job", "to": "Question", "data": "recomputed hot scores", "kind": "scrive", "cite": "internal/base/cron/cron.go:79", "has": "s.questionService.RefreshHottestCron(ctx)"},
         {"from": "Expired user unsuspension job", "to": "User", "data": "restored normal user status for expired suspensions", "kind": "scrive", "cite": "internal/service/user_admin/user_backyard.go:657", "has": "func (us *UserAdminService) CheckAndUnsuspendExpiredUsers(ctx context.Context) error"},
@@ -1791,7 +1794,7 @@
         {"node": "Orphan upload cleanup and purge jobs", "kind": "orario", "what": "Periodic upload cleanup (48h) and purge (30d) cron"}
       ],
       "effects": [
-        {"node": "Sitemap generation job", "kind": "state change", "what": "Sitemap cache refreshed"},
+        {"node": "Cache store", "kind": "state change", "what": "Sitemap pages cached when absent"},
         {"node": "Question", "kind": "state change", "what": "Question hot scores updated"},
         {"node": "User", "kind": "state change", "what": "Expired suspended users unsuspended"},
         {"node": "File record", "kind": "state change", "what": "Orphan file records deleted"},

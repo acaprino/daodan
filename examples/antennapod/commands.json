@@ -43,9 +43,9 @@
         "-alias",
         "alias",
         "-storepass",
-        "password",
+        "[redacted]",
         "-keypass",
-        "password",
+        "[redacted]",
         "-keyalg",
         "RSA",
         "-validity",
@@ -66,7 +66,8 @@
         ]
       },
       "what": "Generates a temporary signing keystore for release variant builds.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Signing passwords are redacted. CI passes literals to keytool, independent of the Gradle properties."
     },
     {
       "kind": "prepares",
@@ -122,9 +123,9 @@
             "-alias",
             "alias",
             "-storepass",
-            "password",
+            "[redacted]",
             "-keypass",
-            "password",
+            "[redacted]",
             "-keyalg",
             "RSA",
             "-validity",
@@ -202,9 +203,9 @@
             "-alias",
             "alias",
             "-storepass",
-            "password",
+            "[redacted]",
             "-keypass",
-            "password",
+            "[redacted]",
             "-keyalg",
             "RSA",
             "-validity",
@@ -337,9 +338,9 @@
             "-keystore",
             "app/keystore",
             "-storepass",
-            "password",
+            "[redacted]",
             "-keypass",
-            "password",
+            "[redacted]",
             "-keyalg",
             "RSA",
             "-keysize",
@@ -1485,6 +1486,47 @@
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "keytool",
+        "-genkeypair",
+        "-dname",
+        "cn=AntennaPod CI, o=AntennaPod, c=DE",
+        "-alias",
+        "alias",
+        "-keystore",
+        "app/keystore",
+        "-storepass",
+        "[redacted]",
+        "-keypass",
+        "[redacted]",
+        "-keyalg",
+        "RSA",
+        "-keysize",
+        "2048",
+        "-validity",
+        "10000"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:152",
+      "has": "keytool -genkeypair",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 21 keytool",
+            "at": ".github/workflows/checks.yml:140"
+          }
+        ]
+      },
+      "what": "Creates the temporary signing store for the release instrumentation tests.",
+      "in_daodan": "not measured",
+      "note": "Signing passwords are redacted. CI passes literals to keytool, independent of the Gradle properties."
     }
   ],
   "environment": [
@@ -1502,7 +1544,8 @@
       ],
       "read_in": [
         "scripts/createScreenshots.sh:5",
-        "scripts/createScreenshots.sh:16"
+        "scripts/createScreenshots.sh:16",
+        "scripts/createScreenshots.sh:125"
       ],
       "required": true,
       "default_in": null,
@@ -1520,10 +1563,14 @@
         "tests"
       ],
       "read_in": [
-        "gradlew:121"
+        "gradlew:121",
+        "gradlew.bat:42"
       ],
       "required": false,
-      "default_in": "scripts/createScreenshots.sh:25",
+      "default_in": [
+        "gradlew:135",
+        "gradlew.bat:44"
+      ],
       "set_in": [
         {
           "where": "script",
@@ -1534,63 +1581,29 @@
           "where": "script",
           "at": "scripts/createScreenshots.sh:25",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:27",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:77",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:137",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/copilot-setup-steps.yml:24",
+          "how": "reference"
         }
       ],
       "what": "JDK installation directory (project requires JDK 21 in common.gradle and CI)."
-    },
-    {
-      "name": "RELEASE_STORE_PASSWORD",
-      "secret": true,
-      "units": [
-        ":app",
-        ":app-wearos"
-      ],
-      "used_for": [
-        "builds",
-        "release"
-      ],
-      "read_in": [
-        "app/build.gradle:24",
-        "app-wearos/build.gradle:26"
-      ],
-      "required": false,
-      "feature": "signed release APK keystore password (Gradle property releaseStorePassword)",
-      "default_in": "app/build.gradle:24",
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/checks.yml:92",
-          "how": "literal"
-        }
-      ],
-      "what": "Env placeholder for the release signing keystore password passed to keytool in CI (.github/workflows/checks.yml:92); app/build.gradle:24 and app-wearos/build.gradle:26 read the Gradle property releaseStorePassword with a dummy literal fallback."
-    },
-    {
-      "name": "RELEASE_KEY_PASSWORD",
-      "secret": true,
-      "units": [
-        ":app",
-        ":app-wearos"
-      ],
-      "used_for": [
-        "builds",
-        "release"
-      ],
-      "read_in": [
-        "app/build.gradle:26",
-        "app-wearos/build.gradle:28"
-      ],
-      "required": false,
-      "feature": "signed release APK key password (Gradle property releaseKeyPassword)",
-      "default_in": "app/build.gradle:26",
-      "set_in": [
-        {
-          "where": "ci",
-          "at": ".github/workflows/checks.yml:92",
-          "how": "literal"
-        }
-      ],
-      "what": "Env placeholder for the release signing private key password passed to keytool in CI (.github/workflows/checks.yml:92); app/build.gradle:26 and app-wearos/build.gradle:28 read the Gradle property releaseKeyPassword with a dummy literal fallback."
     },
     {
       "name": "GITHUB_API_TOKEN",
@@ -1721,7 +1734,16 @@
       ],
       "read_in": [
         ".github/workflows/assign-milestone.yml:39",
+        ".github/workflows/assign-milestone.yml:62",
+        ".github/workflows/assign-milestone.yml:74",
+        ".github/workflows/close-if-no-reply.yml:17",
+        ".github/workflows/issue-closed.yml:16",
+        ".github/workflows/issue-closed.yml:58",
+        ".github/workflows/issue-comment.yml:14",
+        ".github/workflows/issue-opened.yml:14",
         ".github/workflows/pr-conventions.yml:17",
+        ".github/workflows/pr-conventions.yml:61",
+        ".github/workflows/pr-conventions.yml:97",
         ".github/workflows/review-link-label.yml:18"
       ],
       "required": true,
@@ -1731,9 +1753,202 @@
           "where": "ci",
           "at": ".github/workflows/assign-milestone.yml:39",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/assign-milestone.yml:62",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/assign-milestone.yml:74",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/close-if-no-reply.yml:17",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-closed.yml:16",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-closed.yml:58",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-comment.yml:14",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issue-opened.yml:14",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-conventions.yml:17",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-conventions.yml:61",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pr-conventions.yml:97",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/review-link-label.yml:18",
+          "how": "secret"
         }
       ],
       "what": "Personal access token used by GitHub Actions triage, milestone, and PR-convention workflows."
+    },
+    {
+      "name": "JAVA_OPTS",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "gradlew:245",
+        "gradlew.bat:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Additional JVM arguments for the Gradle wrapper."
+    },
+    {
+      "name": "GRADLE_OPTS",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "gradlew:245",
+        "gradlew.bat:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Gradle options added by the wrapper."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "gradlew.bat:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Controls command echo in the Windows wrapper."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "gradlew.bat:27",
+        "gradlew.bat:92"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Enables local environment scope on Windows NT."
+    },
+    {
+      "name": "GRADLE_EXIT_CONSOLE",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "gradlew.bat:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Determines how the Windows wrapper returns after a failure."
+    },
+    {
+      "name": "GRADLE_USER_HOME",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "gradle/wrapper/gradle-wrapper.properties:1",
+        "gradle/wrapper/gradle-wrapper.properties:6"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Wrapper distribution and ZIP cache location."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "scripts/createScreenshots.sh:15",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home directory containing the screenshot emulator configuration."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        ":"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/getChangelog.py:436",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output file for the changelog workflow step."
     }
   ],
   "logins": [

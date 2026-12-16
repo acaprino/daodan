@@ -323,7 +323,10 @@
       "declared_in": ".github/workflows/release.yml:52",
       "has": "run: cargo build --release",
       "what": "Builds the release binary target/release/alacritty(.exe) in the Windows release job.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "INSTALL.md:242"
+      ]
     },
     {
       "kind": "builds",
@@ -443,7 +446,10 @@
       "has": "app: $(APP_NAME)-native",
       "what": "Builds target/release/osx/Alacritty.app with man pages, terminfo and completions, ad-hoc signed.",
       "note": "Recipe Makefile:48-63: mkdir, scdoc | gzip for five man pages, tic -xe alacritty,alacritty-direct, cp of the template, binary and completions, codesign.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "INSTALL.md:261"
+      ]
     },
     {
       "kind": "builds",
@@ -459,7 +465,10 @@
       "has": "app-universal: $(APP_NAME)-universal",
       "what": "Builds the Alacritty.app bundle around the universal binary.",
       "note": "INSTALL.md:271-272 documents adding both macOS targets with rustup first.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "INSTALL.md:272"
+      ]
     },
     {
       "kind": "builds",
@@ -872,6 +881,184 @@
       "what": "Runs the Alacritty terminal window from source.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target=x86_64-apple-darwin"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.12"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:41",
+      "has": "MACOSX_DEPLOYMENT_TARGET=\"10.12\" cargo build --release --target=x86_64-apple-darwin",
+      "inside": "Makefile:40",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "Makefile:41"
+          }
+        ]
+      },
+      "what": "Builds the x86_64 binary for the universal macOS application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target=aarch64-apple-darwin"
+      ],
+      "env": {
+        "MACOSX_DEPLOYMENT_TARGET": "10.12"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:42",
+      "has": "MACOSX_DEPLOYMENT_TARGET=\"10.12\" cargo build --release --target=aarch64-apple-darwin",
+      "inside": "Makefile:40",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": "Makefile:42"
+          }
+        ]
+      },
+      "what": "Builds the aarch64 binary for the universal macOS application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty-msg.1.scd",
+        "|",
+        "gzip",
+        "-c",
+        ">",
+        "./alacritty-msg.1.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:85",
+      "has": "scdoc < extra/man/alacritty-msg.1.scd | gzip -c",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Builds the compressed alacritty-msg.1 manual for the Linux release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty.5.scd",
+        "|",
+        "gzip",
+        "-c",
+        ">",
+        "./alacritty.5.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:86",
+      "has": "scdoc < extra/man/alacritty.5.scd | gzip -c",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Builds the compressed alacritty.5 manual for the Linux release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty-bindings.5.scd",
+        "|",
+        "gzip",
+        "-c",
+        ">",
+        "./alacritty-bindings.5.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:87",
+      "has": "scdoc < extra/man/alacritty-bindings.5.scd | gzip -c",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Builds the compressed alacritty-bindings.5 manual for the Linux release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "scdoc",
+        "<",
+        "extra/man/alacritty-escapes.7.scd",
+        "|",
+        "gzip",
+        "-c",
+        ">",
+        "./alacritty-escapes.7.gz"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:88",
+      "has": "scdoc < extra/man/alacritty-escapes.7.scd | gzip -c",
+      "needs": {
+        "tools": [
+          {
+            "name": "scdoc",
+            "at": ".github/workflows/release.yml:79"
+          }
+        ]
+      },
+      "what": "Builds the compressed alacritty-escapes.7 manual for the Linux release.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -884,6 +1071,19 @@
       ],
       "read_in": [
         ".github/workflows/release.yml:30",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:68",
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:93",
+        ".github/workflows/release.yml:94",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:97",
+        ".github/workflows/release.yml:98",
+        ".github/workflows/release.yml:99",
+        ".github/workflows/release.yml:100",
+        ".github/workflows/release.yml:101",
+        ".github/workflows/release.yml:102",
         ".github/workflows/upload_asset.sh:11"
       ],
       "required": true,
@@ -953,6 +1153,16 @@
           "where": "ci",
           "at": ".builds/freebsd.yml:37",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".builds/linux.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".builds/freebsd.yml:40",
+          "how": "literal"
         }
       ],
       "feature": "warnings as errors in the single-backend feature tests",
@@ -978,6 +1188,16 @@
         {
           "where": "script",
           "at": "Makefile:39",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:41",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Makefile:42",
           "how": "literal"
         }
       ],
@@ -1229,6 +1449,53 @@
       "set_in": [],
       "feature": "finding the alacritty terminfo entry under an installation prefix",
       "what": "Installation prefix whose etc, lib and share terminfo folders are searched."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:29",
+        ".github/workflows/release.yml:30",
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:68"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tag reference used to name release artifacts and the Windows installer."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "alacritty/src/cli.rs:22",
+        "alacritty/src/main.rs:145"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "alacritty/build.rs:13",
+          "how": "reference"
+        }
+      ],
+      "what": "Version embedded in the binary by the build script, including the commit when available."
     }
   ],
   "logins": [],

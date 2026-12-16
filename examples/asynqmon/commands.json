@@ -854,6 +854,355 @@
       "what": "Runs the standalone server under the Delve debugger.",
       "note": "The console served is the ui/build already in the tree.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "asynqmon",
+        "-p",
+        "8080:8080",
+        "hibiken/asynqmon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:79",
+      "has": "docker run --rm",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "README.md:81",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:79"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          }
+        ]
+      },
+      "what": "Starts the console with the published Docker image with the default Redis address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--redis-url=[redacted]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:122",
+      "has": "./asynqmon --redis-url",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "cmd/asynqmon/main.go:62",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:122"
+          }
+        ]
+      },
+      "what": "Starts the console with a Redis URL.",
+      "in_daodan": "not measured",
+      "note": "The option carrying a password is redacted."
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--redis-addr=localhost:6380",
+        "--redis-db=2",
+        "--redis-password=[redacted]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:124",
+      "has": "./asynqmon --redis-addr",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "cmd/asynqmon/main.go:62",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:124"
+          }
+        ]
+      },
+      "what": "Starts the console with separate Redis address, database and password flags.",
+      "in_daodan": "not measured",
+      "note": "The option carrying a password is redacted."
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--redis-url=[redacted]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:132",
+      "has": "./asynqmon --redis-url",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "cmd/asynqmon/main.go:62",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:132"
+          }
+        ]
+      },
+      "what": "Starts the console with a Redis Sentinel URL.",
+      "in_daodan": "not measured",
+      "note": "The option carrying a password is redacted."
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--redis-cluster-nodes=localhost:7000,localhost:7001,localhost:7002,localhost:7003,localhost:7004,localhost:7006"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:140",
+      "has": "./asynqmon --redis-cluster-nodes",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "cmd/asynqmon/main.go:62",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:140"
+          }
+        ]
+      },
+      "what": "Starts the console with a Redis cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--port=3000",
+        "--redis-addr=localhost:6380"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:159",
+      "has": "./asynqmon --port",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 3000,
+      "port_in": "README.md:159",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:159"
+          }
+        ]
+      },
+      "what": "Starts the console with a local Redis server on a non-default port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "./asynqmon",
+        "--enable-metrics-exporter",
+        "--prometheus-addr=http://localhost:9090"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:162",
+      "has": "./asynqmon --enable-metrics-exporter",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "cmd/asynqmon/main.go:62",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "make build",
+            "at": "Makefile:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "cmd/asynqmon/main.go:63"
+          },
+          {
+            "name": "prometheus",
+            "at": "README.md:162"
+          }
+        ]
+      },
+      "what": "Starts the console with the metrics exporter and Prometheus proxy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "asynqmon",
+        "-p",
+        "3000:3000",
+        "hibiken/asynqmon",
+        "--port=3000",
+        "--redis-addr=host.docker.internal:6380"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:165",
+      "has": "docker run --rm",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 3000,
+      "port_in": "README.md:167",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:165"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:168"
+          }
+        ]
+      },
+      "what": "Starts the console with the published Docker image with a Redis server on the host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/hibiken/asynqmon",
+      "interface": "Web console",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "asynqmon",
+        "--network",
+        "dev-network",
+        "-p",
+        "8080:8080",
+        "hibiken/asynqmon",
+        "--redis-addr=dev-redis:6379"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:171",
+      "has": "docker run --rm",
+      "from_docs": true,
+      "configured_in": "cmd/asynqmon/main.go:62",
+      "port": 8080,
+      "port_in": "README.md:174",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:171"
+          }
+        ],
+        "services": [
+          {
+            "name": "redis",
+            "at": "README.md:175"
+          }
+        ]
+      },
+      "what": "Starts the console with Redis on the same Docker network.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1092,11 +1441,15 @@
         "starts",
         "builds"
       ],
-      "read_in": "ui/src/api.ts:8",
+      "read_in": [
+        "ui/src/api.ts:8",
+        "ui/src/serviceWorker.ts:29"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Set by react-scripts; in production the API base URL is ROOT_PATH/api, otherwise http://localhost:8080 plus ROOT_PATH/api."
+      "what": "Set by react-scripts; in production the API base URL is ROOT_PATH/api, otherwise http://localhost:8080 plus ROOT_PATH/api.",
+      "note": "The service worker registration helper also reads this variable, but ui/src/index.tsx:39 calls unregister."
     },
     {
       "name": "PUBLIC_URL",
@@ -1108,7 +1461,16 @@
         "starts",
         "builds"
       ],
-      "read_in": "ui/public/index.html:53",
+      "read_in": [
+        "ui/public/index.html:9",
+        "ui/public/index.html:14",
+        "ui/public/index.html:20",
+        "ui/public/index.html:28",
+        "ui/public/index.html:34",
+        "ui/public/index.html:53",
+        "ui/src/serviceWorker.ts:32",
+        "ui/src/serviceWorker.ts:43"
+      ],
       "required": false,
       "default_in": "ui/package.json:62",
       "set_in": [
@@ -1118,7 +1480,8 @@
           "how": "literal"
         }
       ],
-      "what": "Root URL of the console written into index.html; the build takes it from the homepage field, the dev server from the start script."
+      "what": "Root URL of the console written into index.html; the build takes it from the homepage field, the dev server from the start script.",
+      "note": "The service worker registration helper also reads this variable, but ui/src/index.tsx:39 calls unregister."
     },
     {
       "name": "NODE_PATH",

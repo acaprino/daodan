@@ -61,6 +61,7 @@
     {"from": "Reader", "to": "Page layout", "data": "click on Tags in the menu", "kind": "attiva", "cite": "src/components/Header.astro:87", "has": "href={getRelativeLocaleUrl(locale, \"tags\")}"},
     {"from": "Page layout", "to": "Tags", "data": "address of the list of tags", "kind": "chiama", "cite": "src/components/Header.astro:87", "has": "getRelativeLocaleUrl(locale, \"tags\")"},
     {"from": "Post", "to": "Tags", "data": "tags of the published posts, without duplicates", "kind": "legge", "cite": "src/pages/tags/index.astro:13", "has": "await getCollection(\"posts\", ({ data }) => !data.draft)"},
+    {"from": "Tags", "to": "Reader", "kind": "trasferisce", "data": "links for the unique tags of published posts", "cite": "src/pages/tags/index.astro:27", "has": "tags.map("},
     {"from": "Reader", "to": "Tags", "data": "click on a tag", "kind": "attiva", "cite": "src/pages/tags/index.astro:27", "has": "<Tag {tag} {tagName} />"},
     {"from": "Tags", "to": "Tag", "data": "slug of the tag", "kind": "chiama", "cite": "src/components/Tag.astro:19", "has": "tags/${tag}/"},
     {"from": "Reader", "to": "Post page", "data": "click on a tag below the post", "kind": "attiva", "cite": "src/pages/posts/[...slug]/index.astro:164", "has": "<Tag tag={slugifyStr(tag)} tagName={tag} size=\"sm\" />"},
@@ -115,6 +116,7 @@
   {"name": "Table of contents of a post", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Reader", "Post page", "Post"], "entries": [{"node": "Reader", "kind": "controllo dell'interfaccia", "what": "click on an entry of the table of contents beside the post, or on the button that opens it on narrow screens"}], "effects": [{"node": "Post page", "what": "the page scrolls to the chosen heading and the table of contents marks the section being read"}],
    "arrows": [
     {"from": "Post", "to": "Post page", "data": "h2 and h3 headings of the post", "kind": "legge", "cite": "src/pages/posts/[...slug]/index.astro:80", "has": "config.features.toc && !hideToc ? headings : []"},
+    {"from": "Post page", "to": "Reader", "kind": "trasferisce", "data": "table of contents built from the visible headings", "cite": "src/pages/posts/[...slug]/index.astro:142", "has": "<PostToc headings={tocHeadings}"},
     {"from": "Reader", "to": "Post page", "data": "click on an entry of the table of contents or on its button", "kind": "attiva", "cite": "src/pages/posts/[...slug]/_components/TocList.astro:13", "has": "<a href={`#${item.slug}`}>{item.text}</a>"}
    ]},
   {"name": "Subscription to the RSS feed", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Reader", "Home", "Page layout", "RSS feed", "Post"], "entries": [{"node": "Reader", "kind": "controllo dell'interfaccia", "what": "click on the RSS icon of Home"}, {"node": "RSS feed", "kind": "rotta", "what": "GET /rss.xml"}], "effects": [{"node": "RSS feed", "what": "the feed with one item for every published post"}],
@@ -127,6 +129,7 @@
   {"name": "Preview image of a post in shares", "area": "funzioni principali", "types": ["funzionale", "tecnico"], "nodes": ["Post page", "Page layout", "Open Graph images", "Post"], "entries": [{"node": "Open Graph images", "kind": "rotta", "what": "GET /posts/[...slug]/index.png and GET /og.png"}], "effects": [{"node": "Open Graph images", "what": "a 1200×630 PNG per post (title, author, site name) and for the site (title, description, hostname)"}, {"node": "Page layout", "what": "the og:image and twitter:image meta tags of the page"}],
    "arrows": [
     {"from": "Post page", "to": "Open Graph images", "data": "address of the image of the post", "kind": "usa", "cite": "src/pages/posts/[...slug]/index.astro:95", "has": "ogImageUrl = `${postUrl}/index.png`;"},
+    {"from": "Post page", "to": "Page layout", "kind": "trasferisce", "data": "post image URL passed to the layout for sharing", "cite": "src/pages/posts/[...slug]/index.astro:106", "has": "ogImage={ogImage}"},
     {"from": "Page layout", "to": "Open Graph images", "data": "address of the image of the site, where the static one is missing", "kind": "usa", "cite": "src/layouts/Layout.astro:23", "has": "ogImage = resolveDefaultOgImagePath(config),"},
     {"from": "Post", "to": "Open Graph images", "data": "title and author of the posts without an image of their own", "kind": "legge", "cite": "src/pages/posts/[...slug]/index.png.ts:17", "has": "p.filter(post => postFilter(post) && !post.data.ogImage)"}
    ]},
@@ -177,14 +180,14 @@
     {"from": "Dependabot", "to": "Blog site", "data": "pull request with the new versions of the npm packages", "kind": "trasferisce", "cite": ".github/dependabot.yml:3", "has": "package-ecosystem: npm"},
     {"from": "Dependabot", "to": "Blog site", "data": "pull request with the new versions of the GitHub Actions", "kind": "trasferisce", "cite": ".github/dependabot.yml:19", "has": "package-ecosystem: github-actions"}
    ]},
-  {"name": "Production Docker image", "area": "esercizio", "types": ["devops"], "nodes": ["Author", "Nginx container", "Blog site", "Generated site", "Browser"], "entries": [{"node": "Author", "kind": "comando", "what": "the build of the image from the Dockerfile"}], "effects": [{"node": "Nginx container", "what": "an image that serves the static site on port 80"}],
+  {"name": "Production Docker image", "area": "esercizio", "types": ["devops"], "nodes": ["Author", "Nginx container", "Blog site", "Generated site", "Browser"], "entries": [{"node": "Author", "kind": "comando", "what": "the build of the image from the Dockerfile"}, {"node": "Browser", "kind": "rotta", "what": "HTTP request to the site served by Nginx on port 80"}], "effects": [{"node": "Nginx container", "what": "an image that serves the static site on port 80"}],
    "arrows": [
     {"from": "Author", "to": "Nginx container", "data": "build of the image", "kind": "attiva", "cite": "Dockerfile:2", "has": "FROM node:lts AS base"},
     {"from": "Nginx container", "to": "Blog site", "data": "build of the site in the Node stage", "kind": "attiva", "cite": "Dockerfile:12", "has": "RUN pnpm run build"},
     {"from": "Generated site", "to": "Nginx container", "data": "files of dist copied into Nginx's root", "kind": "legge", "cite": "Dockerfile:16", "has": "COPY --from=base /app/dist /usr/share/nginx/html"},
     {"from": "Browser", "to": "Nginx container", "data": "HTTP requests on port 80", "kind": "chiama", "cite": "Dockerfile:17", "has": "EXPOSE 80"}
    ]},
-  {"name": "Start of the development environment", "area": "esercizio", "types": ["devops"], "nodes": ["Author", "Blog site", "Browser"], "entries": [{"node": "Author", "kind": "comando", "what": "pnpm run dev, the service app of compose.yaml or the VS Code configuration"}], "effects": [{"node": "Blog site", "what": "Astro's development server listening on port 4321"}],
+  {"name": "Start of the development environment", "area": "esercizio", "types": ["devops"], "nodes": ["Author", "Blog site", "Browser"], "entries": [{"node": "Author", "kind": "comando", "what": "pnpm run dev, the service app of compose.yaml or the VS Code configuration"}, {"node": "Browser", "kind": "rotta", "what": "HTTP request to the development site on port 4321"}], "effects": [{"node": "Blog site", "what": "Astro's development server listening on port 4321"}],
    "arrows": [
     {"from": "Author", "to": "Blog site", "data": "command astro dev", "kind": "attiva", "cite": "package.json:9", "has": "\"dev\": \"astro dev\""},
     {"from": "Author", "to": "Blog site", "data": "service app of Docker Compose, which installs the dependencies and runs pnpm run dev", "kind": "attiva", "cite": "compose.yaml:12", "has": "pnpm run dev --host 0.0.0.0"},

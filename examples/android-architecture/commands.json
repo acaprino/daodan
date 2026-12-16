@@ -454,8 +454,17 @@
         "gradlew.bat:40"
       ],
       "required": false,
-      "default_in": null,
-      "set_in": [],
+      "default_in": [
+        "gradlew:135",
+        "gradlew.bat:42"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build_test.yaml:34",
+          "how": "reference"
+        }
+      ],
       "what": "JDK directory used by gradlew and gradlew.bat; falls back to java on PATH when unset."
     },
     {
@@ -503,6 +512,69 @@
       "default_in": null,
       "set_in": [],
       "what": "Optional Gradle-specific JVM flags passed to the Gradle wrapper launcher process by gradlew and gradlew.bat."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": "gradlew.bat:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Controls command echo in the Windows wrapper."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "gradlew.bat:25",
+        "gradlew.bat:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The Windows wrapper scopes environment changes with setlocal on Windows NT."
+    },
+    {
+      "name": "GRADLE_EXIT_CONSOLE",
+      "secret": false,
+      "units": [
+        ":",
+        ":app",
+        ":shared-test"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts",
+        "debug"
+      ],
+      "read_in": "gradlew.bat:86",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On failure the wrapper can exit the command interpreter instead of returning to the calling script."
     }
   ],
   "logins": [],

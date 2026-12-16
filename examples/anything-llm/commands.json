@@ -2111,7 +2111,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:917",
       "required": false,
@@ -2126,6 +2127,21 @@
         {
           "where": "template",
           "at": "docker/.env.example:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/AiProviders/reasoningEffort/requestBody.test.js:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:145",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:190",
           "how": "literal"
         }
       ],
@@ -2342,6 +2358,11 @@
           "where": "template",
           "at": "docker/.env.example:358",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "server/utils/vectorDbProviders/astra/ASTRA_SETUP.md:21",
+          "how": "literal"
         }
       ],
       "what": "Credential of the Astra DB vector database."
@@ -5216,8 +5237,23 @@
         },
         {
           "where": "deployment",
-          "at": "cloud-deployments/k8/manifest.yaml:157",
+          "at": "cloud-deployments/k8/manifest.yaml:158",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:107",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "cloud-deployments/openshift/README.md:76",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "cloud-deployments/openshift/README.md:104",
+          "how": "secret"
         }
       ],
       "what": "Secret that signs the session tokens; the server cannot issue a login token without it."
@@ -5435,6 +5471,16 @@
         {
           "where": "template",
           "at": "docker/.env.example:96",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:252",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:251",
           "how": "literal"
         }
       ],
@@ -6023,6 +6069,11 @@
           "where": "template",
           "at": "docker/.env.example:349",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "server/utils/vectorDbProviders/milvus/MILVUS_SETUP.md:39",
+          "how": "literal"
         }
       ],
       "what": "Credential of the Milvus vector database."
@@ -6115,7 +6166,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:973",
       "required": false,
@@ -6130,6 +6182,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:58",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/helpers/resolveTemperature.test.js:120",
           "how": "literal"
         }
       ],
@@ -6715,7 +6772,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:967",
       "required": false,
@@ -6730,6 +6788,21 @@
         {
           "where": "template",
           "at": "docker/.env.example:66",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/AiProviders/openRouter/index.test.js:16",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/AiProviders/reasoningEffort/openRouterRequestBody.test.js:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:231",
           "how": "literal"
         }
       ],
@@ -6812,7 +6885,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:903",
       "required": false,
@@ -6828,6 +6902,56 @@
           "where": "template",
           "at": "docker/.env.example:14",
           "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:217",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:369",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:216",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:368",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:128",
+          "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/AiProviders/reasoningEffort/openaiReasoningStream.test.js:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/AiProviders/reasoningEffort/requestBody.test.js:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:144",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/__tests__/utils/agents/aibitat/index.test.js:189",
+          "how": "literal"
         }
       ],
       "what": "Credential of the OpenAI LLM provider."
@@ -7179,6 +7303,11 @@
           "where": "template",
           "at": "docker/.env.example:329",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "server/utils/vectorDbProviders/pinecone/PINECONE_SETUP.md:22",
+          "how": "literal"
         }
       ],
       "what": "Credential of the Pinecone vector database."
@@ -7468,6 +7597,11 @@
           "where": "template",
           "at": "docker/.env.example:343",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "server/utils/vectorDbProviders/qdrant/QDRANT_SETUP.md:16",
+          "how": "literal"
         }
       ],
       "what": "Credential of the Qdrant vector database."
@@ -8942,6 +9076,11 @@
           "where": "template",
           "at": "docker/.env.example:335",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "server/utils/vectorDbProviders/weaviate/WEAVIATE_SETUP.md:20",
+          "how": "literal"
         }
       ],
       "what": "Credential of the Weaviate vector database."
@@ -9365,6 +9504,46 @@
         }
       ],
       "what": "Endpoint of the Zilliz vector database."
+    },
+    {
+      "name": "NODE_PATH",
+      "secret": false,
+      "units": [
+        "anything-llm-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/utils/MCP/hypervisor/index.js:386",
+      "required": false,
+      "default_in": "server/utils/MCP/hypervisor/index.js:387",
+      "set_in": [],
+      "what": "Module lookup path for MCP servers when the shell environment does not supply one."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "anything-llm-frontend"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "frontend/src/main.jsx:15",
+        "frontend/src/i18n.js:12",
+        "frontend/src/hooks/useTheme.js:80",
+        "frontend/src/utils/paths.js:213",
+        "frontend/src/components/ErrorBoundaryFallback/index.jsx:49",
+        "frontend/src/pages/GeneralSettings/ChatEmbedWidgets/EmbedConfigs/EmbedRow/CodeSnippetModal/index.jsx:49",
+        "frontend/src/pages/GeneralSettings/ChatEmbedWidgets/EmbedConfigs/EmbedRow/CodeSnippetModal/index.jsx:52",
+        "frontend/src/pages/OnboardingFlow/Steps/Survey/index.jsx:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Development flag supplied by Vite through import.meta.env."
     }
   ],
   "logins": [
