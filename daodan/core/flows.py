@@ -1488,6 +1488,8 @@ def _links_reader_digest() -> str:
     digest = hashlib.sha256()
     for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
+                 SCRIPT_DIR / "entry_points" / "desktop.py", SCRIPT_DIR / "script_discovery" / "launchers.py",
+                 SCRIPT_DIR / "stack_recognition.py", SCRIPT_DIR.parent / "data" / "service-registry.json",
                  SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py",
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
@@ -1505,6 +1507,10 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
+    if edges.is_file():
+        from daodan.core import stack_recognition
+        stack = stack_recognition.path(manifest)
+        files += (stack, stack_recognition._receipt(stack.absolute()))
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
         from daodan.core import entry_points
         from daodan.core import observed_entries

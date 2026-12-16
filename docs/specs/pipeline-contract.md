@@ -43,7 +43,7 @@ order, not the identity. The plan is not a step ([The plan](#the-plan)).
 | 3 | `recognize_stack` | The stack | `inventory` | `stack.json`: build tools, frameworks, libraries and services, each with the file that shows it | No |
 | 4 | `find_modules` | The build model | `inventory`, `stack` | `modules.json` (its structure: the `imports` and `calls` edges are added by the first reader of the whole graph, `modules.ensure_graph`), `premap.json` (units, toolchains, packages, test, start and build commands, services), `technologies.json`, `hosts-box.json` (optional review or stub), `ui.json` | Container |
 | 5 | `link_calls` | Where each call lands | `snapshot`, `premap` | `engine-edges.sqlite`: the proven edges, the uncertain candidates and the holes | Container |
-| 6 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot` | `entry-points.json`: routes and pages, each bound to its function where one target is certain | Container |
+| 6 | `find_entry_points` | Where a user or a request enters | `inventory`, `stack`, `premap`, `snapshot`, optional `edges` | `entry-points.json` for bound routes and pages, `entry-candidates.json` for desktop handlers | Container |
 | 7 | `run_and_observe` | What is really called | `snapshot`, `premap`, `technologies`, `modules`, `entry_points`, `edges` | `commands-box.json`, the offered commands, the observed edges, the controls pressed with the functions they started | Container |
 | 8 | `assemble_graph` | The union, and what is missing | `snapshot`, `modules`, `entry_points`, `edges`, `observed` | The static links, the gaps, and the event `graph.ready` or `graph.failed` | No |
 | 9 | `check_dependencies` | Dependency security | `snapshot`, `premap`, `technologies`, current `edges` when available, local catalog | `security.json` and the security summary in the journal | No |
@@ -88,8 +88,8 @@ is generated from the code's declarations (`daodan/core/pipeline_tree.py`).
   range. Step 9 uses any existing current index. It can run alone with `start="check_dependencies"`.
 - Every input of a step other than the snapshot is the output of a step before it.
 - `link_calls` is the first step that needs the files read: a store that holds only its inventory stops it.
-- `find_entry_points` reads no output of `link_calls`: when `link_calls` fails, `find_entry_points` still runs if it
-  is in the slice, and the run then stops.
+- `find_entry_points` uses current edges for desktop handlers. Routes need no edges. When `link_calls` fails,
+  `find_entry_points` still runs if it is in the slice, and the run then stops.
 
 ### Failure
 

@@ -666,10 +666,10 @@ def test_the_pipeline_declares_its_steps_in_one_place():
     assert {step.NAME: bool(step.WITHOUT) for step in pipeline.STEPS} == {
         "find_modules": False, "recognize_stack": True, "find_entry_points": True, "link_calls": False,
         "run_and_observe": True, "assemble_graph": False, "check_dependencies": True}
-    # the entry points are a step of their own, after `link_calls`, whose edges they do not read
+    # Routes still work without edges. Desktop entries use them when available.
     assert "entry_points" not in pipeline.FindModules.OUTPUTS + pipeline.LinkCalls.INPUTS
     assert (pipeline.FindEntryPoints.INPUTS, pipeline.FindEntryPoints.OUTPUTS) == (
-        ("inventory", "stack", "premap", "snapshot"), ("entry_points",))
+        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points",))
     # the reading is `read_project`'s alone (the owner's decision of 24 November 2026): the pipeline is given the snapshot
     assert pipeline.INPUTS == ("inventory", "snapshot")
 
