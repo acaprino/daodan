@@ -771,57 +771,82 @@ def merged(record: dict, box_record: dict | None) -> dict:
     """The pre-map `record` with the task's starts, tests and installations after its own, in its form and `proposto` (`by`
     `assistant`, never preselected); one the record already holds in its folder, or a folder whose command of that
     kind the user set, is left out. The record itself is not changed."""
-    from daodan.core import commands as kept
     if not isinstance(box_record, dict) or box_record.get("state") != "ran":
         return record
     out = dict(record)
     installs = {system_packages.key(item["root"], item["argv"], item.get("cwd"))
                 for item in record.get("prepares") or ()}
-    grade = {"by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
     for index, one in enumerate((box_record.get("output") or {}).get("commands") or ()):
         kind = one.get("kind")
         if kind not in ASKED or not one.get("argv"):
             continue
         if kind == "prepares":
-            if one.get("status") == "confirmed":
-                continue  # the declaration already has its original cwd and suite binding
-            step = system_packages.proposal(one)
-            if step is None:
-                continue
-            key = system_packages.key(step["cwd"], one["argv"])
-            if key in installs:
-                continue
-            installs.add(key)
-            if one.get("why"):
-                step["name"] += f" · {one['why'][:TEXT_CHARS]}"
-            command = {"root": step["cwd"], "argv": list(one["argv"]), "declared_in": system_packages.citation(step),
-                       "why": one.get("why"), **grade}
-            out[kind] = [*(out.get(kind) or ()), command]
-            out["ci_steps"] = [*(out.get("ci_steps") or ()), {**step, **grade}]
-            continue
-        there = list(out.get(kind) or ())
-        same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
-        if any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in same_root):
-            continue
-        same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
-        # An alternative can supply a README port or surface that the native reader could not establish.
-        # Keep its build prerequisites, and leave the original plan intact until the person selects it.
-        details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
-        if same_command and (kind != "starts" or not details or any(
-                all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
-            continue
-        # a surface `script_discovery.launchers` found (`reaches`) stays found, unless the proposal states its own
-        original = {key: value for key, value in (same_command[0] if same_command else {}).items()
-                    if key != "reaches" or "surface" not in details}
-        entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
-                 **grade}
-        if kind == "tests":
-            entry["runner"] = one.get("runner") or one["argv"][0]
-        else:
-            entry.setdefault("mode", "start")
-            entry.setdefault("runner", one["argv"][0])
-            entry.setdefault("needs_build", False)
-            entry.setdefault("port", None)
-            entry.update(details)
-        out[kind] = [*there, entry]
+            if one.get("status") != "confirmed":  # a confirmed one's declaration has its original cwd and suite binding
+                _installation(out, installs, one)
+        elif entry := _proposed(out.get(kind) or (), kind, one, f"{FILE}#commands.{index}"):
+            out[kind] = [*(out.get(kind) or ()), entry]
     return out
+
+
+def _graded() -> dict:
+    """What an entry a model proposes carries (`merged`, `module_commands.merged`): the assistant's, `proposto`, which
+    nothing preselects."""
+    from daodan.core import commands as kept
+    return {"by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
+
+
+def _installation(out: dict, installs: set, one: dict) -> None:
+    """`out` with the installation `one` proposes (`system_packages.proposal`: its `root`, `argv`, `declared_in` or
+    `rests_on`, and `why`), `proposto`: a `prepares` entry that cites its place and an optional CI step bound to its
+    content (`system_packages.option`), unless `installs` holds its `system_packages.key`; then `installs` does."""
+    step = system_packages.proposal(one)
+    if step is None:
+        return
+    key = system_packages.key(step["cwd"], one["argv"])
+    if key in installs:
+        return
+    installs.add(key)
+    if one.get("why"):
+        step["name"] += f" · {one['why'][:TEXT_CHARS]}"
+    command = {"root": step["cwd"], "argv": list(one["argv"]), "declared_in": system_packages.citation(step),
+               "why": one.get("why"), **_graded()}
+    out["prepares"] = [*(out.get("prepares") or ()), command]
+    out["ci_steps"] = [*(out.get("ci_steps") or ()), {**step, **_graded()}]
+
+
+def _proposed(there, kind: str, one: dict, declared_in: str) -> dict | None:
+    """The entry of `kind` (`starts`, `tests` or `builds`) that `one` (its folder `root`, `argv`, a test's `runner`, a
+    start's `port` and `surface`) adds after the record's `there`, in their form, `proposto` and at `declared_in`; None
+    where the user set the command of that kind of its folder, or `there` holds one of its folder with its words (a
+    start: with each port or surface it states)."""
+    same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
+    if _set_by_person(same_root):
+        return None
+    same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
+    # An alternative can supply a README port or surface that the native reader could not establish.
+    # Keep its build prerequisites, and leave the original plan intact until the person selects it.
+    details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
+    if same_command and (kind != "starts" or not details or any(
+            all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
+        return None
+    # a surface `script_discovery.launchers` found (`reaches`) stays found, unless the proposal states its own
+    original = {key: value for key, value in (same_command[0] if same_command else {}).items()
+                if key != "reaches" or "surface" not in details}
+    entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": declared_in, **_graded()}
+    if kind == "tests":
+        entry["runner"] = one.get("runner") or one["argv"][0]
+        return entry
+    entry.setdefault("mode", "start" if kind == "starts" else "build")
+    entry.setdefault("runner", one["argv"][0])
+    if kind == "starts":
+        entry.setdefault("needs_build", False)
+        entry.setdefault("port", None)
+        entry.update(details)
+    return entry
+
+
+def _set_by_person(entries) -> bool:
+    """Whether the person set one of `entries`, the commands of one kind and folder: by `user`, and no proposal
+    (`proposto`, as a file received from someone is until they approve it)."""
+    from daodan.core import commands as kept
+    return any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in entries)

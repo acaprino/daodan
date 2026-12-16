@@ -1014,5 +1014,67 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     return {"modules": modules, "revision": identity(modules), "base": (given.get("base") or {}).get("revision")}, gaps
 
 
+def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
+    """`record` with what the plans of the `ran` `task_record` (`check`'s output as Daodan wrote it, its shape trusted)
+    add after its own entries, each `proposto` (`commands._graded`: nothing preselects it, nothing runs it until the
+    person chooses it) and named by its content, never by its place in the answer (C05.5, C06.1): at `declared_in`
+    `commands.FILE#<its id>`, the place packages are proposed at too (`system_packages.option` names their CI step by
+    it), and a start after a command at the identity of both, so that a start paired with another build is another
+    start to choose. Only plans made on `base`, the base plan `dynamic.base_of` gives, are read: plans whose `base` is
+    another revision, or none, were made on another base, offer nothing, and `record` itself comes back. The record is
+    never changed.
+
+    An item of the base plan adds nothing, in any unit (a child's plan may keep its parent's test), nor one the record
+    holds in its folder with its words, nor a command, a test or a start of a folder whose command of that kind the
+    person set (`commands._proposed`). A command is a `builds` entry, a test a `tests` one, a start a `starts` one,
+    packages an installation as the v8 task proposes one (`commands._installation`). A start after a command of its
+    folder in its unit's plan needs the build of the nearest one (`needs_build`) and names it (`built_by`): the
+    `declared_in` of the record's build of the same words, else of the one added; none where the person set the
+    folder's build or that `declared_in` names another build of the folder too (the project file's), and
+    `app.builds_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
+    none and needs what the record's start of its words in its folder needs (`commands._proposed`), else no build. A
+    toolchain, a restore, a CI step, a service and an env have no entry: Kiri reads them from the plan (F4 of
+    `docs/plans/avvio-guidato-dal-modello.md`)."""
+    output = task_record.get("output") if isinstance(task_record, dict) and task_record.get("state") == "ran" else None
+    revision = output.get("base") if isinstance(output, dict) else None
+    if revision is None or not isinstance(base, dict) or base.get("revision") != revision:
+        return record
+    based = {one.get("id") for one in base.get("plan") or () if isinstance(one, dict)}
+    out = dict(record)
+    installs = {system_packages.key(one["root"], one["argv"], one.get("cwd")) for one in record.get("prepares") or ()}
+    for _name, planned in sorted((output.get("modules") or {}).items()):
+        built: dict[str, tuple[str, str | None]] = {}  # by folder, the unit's nearest command and the build it names
+        for one in planned.get("plan") or ():
+            kind, root, named = TYPES[one["type"]][1], one["root"], f"{commands.FILE}#{one['id']}"
+            if kind == "prepares":
+                if one["id"] not in based:
+                    commands._installation(out, installs, {**one, "argv": ["apt-get", "install", *one["names"]],
+                                                           "declared_in": named})
+                continue
+            if kind is None or not one["argv"]:  # a test or a start with no words is a base line's
+                continue
+            if kind == "starts" and root in built:
+                named = f"{commands.FILE}#{identity([one['id'], built[root][0]])}"
+            entry = None if one["id"] in based else commands._proposed(out.get(kind) or (), kind, one, named)
+            if entry and kind == "starts":
+                # a start that varies another unit's (`commands._proposed`) takes neither its build nor its needs
+                entry.pop("built_by", None)
+                if root in built:
+                    entry.update(needs_build=True, **({"built_by": built[root][1]} if built[root][1] else {}))
+                elif not any(posixpath.normpath(start.get("root") or ".") == root
+                             and list(start.get("argv") or ()) == one["argv"] for start in record.get("starts") or ()):
+                    entry["needs_build"] = False
+            if entry:
+                out[kind] = [*(out.get(kind) or ()), entry]
+            if kind == "builds":  # the record's build of its words, else the one just added
+                held = [build for build in out.get("builds") or ()
+                        if posixpath.normpath(build.get("root") or ".") == root]
+                same = next((build.get("declared_in") for build in held
+                             if list(build.get("argv") or ()) == one["argv"]), None)
+                alone = sum(build.get("declared_in") == same for build in held) == 1
+                built[root] = (one["id"], same if alone and not commands._set_by_person(held) else None)
+    return out
+
+
 TASK = delegated_tasks.Task(commands.NAME, VERSION, OUTPUT, asked, check)
 BOX = TASK  # former Python API

@@ -695,3 +695,210 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
     assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
+
+
+# F2, step 5: the plans offered to the dynamic step (`module_commands.merged`)
+
+WEB_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
+             "declared_in": "web/package.json#scripts.start", "port": None, "needs_build": True}
+WEB_BUILD = {"root": "web", "runner": "npm", "argv": ["npm", "run", "build"],
+             "declared_in": "web/package.json#scripts.build"}
+
+
+def _ran(base="r1", **plans) -> dict:
+    """A `ran` record of the v9 task whose units' plans are `plans`, made on the base plan `base`."""
+    modules = {name: {"root": ".", "plan": list(plan), "set_aside": []} for name, plan in plans.items()}
+    return {"state": "ran", "output": {"modules": modules, "revision": "x", "base": base}}
+
+
+def _proposto(entries) -> list[dict]:
+    return [one for one in entries or () if one.get("grade") == "proposto"]
+
+
+def test_a_plan_made_on_another_base_or_on_none_offers_nothing_and_the_record_is_never_changed():
+    record = {"starts": [dict(WEB_START)], "builds": [dict(WEB_BUILD)]}
+    kept = json.loads(json.dumps(record))
+    start = module_commands.item("start", "web", argv=["npm", "run", "preview"], declared_in="web/README.md:3")
+    base = {"revision": "r1", "plan": []}
+    for task, on in ((None, base), ({"state": "stub", "output": None}, base), ({"state": "ran", "output": None}, base),
+                     (_ran(None, web=[start]), base), (_ran(web=[start]), None), (_ran(web=[start]), {"plan": []}),
+                     (_ran("r0", web=[start]), base)):
+        assert module_commands.merged(record, task, on) is record
+    merged = module_commands.merged(record, _ran(web=[start]), base)
+    assert [one["argv"] for one in _proposto(merged["starts"])] == [["npm", "run", "preview"]] and record == kept
+
+
+def test_a_base_item_one_the_record_holds_and_one_of_a_folder_the_person_set_add_nothing():
+    """A base item adds nothing in any unit, a child's too; nor a test or a start the record holds in its folder with
+    its words, unless a start states a port the record's lacks, which keeps that one's needs; nor one of a folder whose
+    command of that kind the person set."""
+    item = module_commands.item
+    suite = item("test", ".", argv=["make", "test"], runner="make", declared_in="Makefile:4")
+    person = {"root": "api", "runner": "pytest", "argv": ["pytest"], "declared_in": "project.daodan", "by": "user",
+              "grade": "confermato"}
+    record = {"starts": [dict(WEB_START)], "builds": [dict(WEB_BUILD)], "tests": [person]}
+    plans = {"shop": [suite], "web": [suite, item("start", "web", argv=WEB_START["argv"])],
+             "api": [item("test", "api", argv=["pytest", "-x"], runner="pytest", rests_on=["api/tests"], why="so")]}
+    assert module_commands.merged(record, _ran(**plans), {"revision": "r1", "plan": [suite]}) == record
+    ported = item("start", "web", argv=WEB_START["argv"], port=3000, rests_on=["web/README.md"], why="its port")
+    [entry] = _proposto(module_commands.merged(record, _ran(web=[ported]), {"revision": "r1"})["starts"])
+    assert (entry["port"], entry["needs_build"], entry["mode"]) == (3000, True, "start") and "built_by" not in entry
+
+
+def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by_their_content():
+    """Each in the record's form, `proposto` and at `commands-box.json#<id>`; packages as the v8 task's installation
+    proposed there (`system_packages.option`), one the record installs not again. A toolchain, a restore, a CI step, a
+    service and an env add nothing: Kiri reads them from the plan (F4)."""
+    from daodan.core.preparation import system_packages
+    item, grade = module_commands.item, {"by": "assistant", "grade": "proposto", "proposed_by": commands.PROPOSED_BY}
+    cited = {"declared_in": "README.md:7", "has": "see it"}
+    start = item("start", "web", argv=["npm", "run", "preview"], surface="web", port=4173, **cited)
+    test = item("test", "web", argv=["npx", "vitest", "run"], runner=None, **cited)
+    build = item("command", "web", argv=["npm", "run", "build:prod"], **cited)
+    graphviz = item("packages", ".", names=["graphviz"], why="the docs draw graphs", **cited)
+    plan = [item("toolchain", ".", names=["node@20"], **cited), item("restore", "web", names=["npm"]),
+            item("ci_step", ".", declared_in=".github/workflows/ci.yml#jobs.test.steps.0", has="make"),
+            item("service", ".", names=["db"]), item("env", "web", names=["API_URL"]),
+            item("packages", ".", names=["jq"], **cited), graphviz, start, test, build]
+    installed = {"root": ".", "argv": ["apt-get", "install", "-y", "jq"], "declared_in": "Makefile:2"}
+    merged = module_commands.merged({"prepares": [installed]}, _ran(web=plan), {"revision": "r1"})
+    assert sorted(merged) == ["builds", "ci_steps", "prepares", "starts", "tests"]
+    assert merged["starts"] == [{"root": "web", "argv": ["npm", "run", "preview"], **grade, "mode": "start",
+                                 "runner": "npm", "needs_build": False, "port": 4173, "surface": "web",
+                                 "declared_in": f"{commands.FILE}#{start['id']}"}]
+    assert merged["tests"] == [{"root": "web", "argv": ["npx", "vitest", "run"], "runner": "npx", **grade,
+                                "declared_in": f"{commands.FILE}#{test['id']}"}]
+    assert merged["builds"] == [{"root": "web", "argv": ["npm", "run", "build:prod"], "mode": "build", "runner": "npm",
+                                 **grade, "declared_in": f"{commands.FILE}#{build['id']}"}]
+    words, named = ["apt-get", "install", "graphviz"], f"{commands.FILE}#{graphviz['id']}"
+    step = system_packages.option(".", words, named, assistant=True)
+    assert merged["prepares"] == [installed, {"root": ".", "argv": words, "declared_in": named,
+                                              "why": "the docs draw graphs", **grade}]
+    assert merged["ci_steps"] == [{**step, "name": f"{step['name']} · the docs draw graphs", **grade}]
+
+
+def test_a_start_after_a_command_of_its_folder_runs_that_build_and_nothing_proposed_is_preselected():
+    """The nearest command of the start's folder before it in its unit's plan is its build (`built_by`): the record's
+    of the same words in that folder, else the one added; a command another unit plans is not. The start is named by
+    both. `app.plan` runs that build with the start the person picks, while the base start keeps `app.builds_of`'s;
+    nothing added is preselected (`dynamic.preselected`)."""
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app, python
+    item, identity = module_commands.item, module_commands.identity
+    elsewhere = {**WEB_BUILD, "root": "api", "argv": ["npm", "run", "build:prod"],
+                 "declared_in": "api/package.json#scripts.build:prod"}
+    record = {"starts": [dict(WEB_START)], "builds": [elsewhere, dict(WEB_BUILD)],
+              "tests": [{"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}]}
+    base = dynamic.base(record, {dynamic.APP: dynamic.offered(None, record)})
+    kept_build, kept_start = base["plan"]
+    cited = {"rests_on": ["web/README.md"], "why": "as written"}
+    prod = item("command", "web", argv=["npm", "run", "build:prod"], **cited)
+    first, after_kept, after_prod, alone = (item("start", root, argv=argv, port=port, **cited) for root, argv, port in (
+        ("web", ["npm", "run", "first"], 1), ("web", ["npm", "run", "serve"], 8080),
+        ("web", ["npm", "run", "preview"], 4173), ("api", ["node", "x"], 9)))
+    merged = module_commands.merged(record, _ran(
+        base["revision"], api=[prod, alone, item("test", ".", argv=["pytest", "-x"], runner="pytest", **cited)],
+        web=[first, kept_build, kept_start, after_kept, prod, after_prod]), base)
+    node, alone_in_web, serve, preview = _proposto(merged["starts"])  # by unit, in each unit's order
+    [built] = _proposto(merged["builds"])
+    assert built["declared_in"] == f"{commands.FILE}#{prod['id']}" and built["root"] == "web"
+    assert (serve["needs_build"], serve["built_by"]) == (True, WEB_BUILD["declared_in"])
+    assert (preview["needs_build"], preview["built_by"]) == (True, built["declared_in"])
+    assert [one["declared_in"] for one in (node, alone_in_web, serve, preview)] == [
+        f"{commands.FILE}#{one}" for one in (alone["id"], first["id"], identity([after_kept["id"], kept_build["id"]]),
+                                             identity([after_prod["id"], prod["id"]]))]
+    for one in (node, alone_in_web):  # api's plan builds web, not api, and before web's plan
+        assert not one["needs_build"] and "built_by" not in one
+    offered = dynamic.offered(None, merged)
+    assert dynamic.preselected(offered) == [one for one in offered if one["declared_in"] == WEB_START["declared_in"]]
+    tests = dynamic.offered(python, merged, ["pyproject.toml"], lambda rel: "")
+    assert len(tests) == 2 and dynamic.preselected(tests) == [one for one in tests if one["source"] == "project"]
+    [base_start] = app.plan(merged)["apps"]
+    assert base_start["declared_in"] == WEB_START["declared_in"] and base_start["build"] == WEB_BUILD
+    for chosen, build in ((preview, built), (serve, WEB_BUILD)):
+        picked = [one for one in offered if one["declared_in"] == chosen["declared_in"]]
+        [planned] = app.plan(merged, picked=picked)["apps"]
+        assert planned["argv"] == chosen["argv"] and planned["build"] == build
+
+
+def test_a_start_chosen_with_one_build_or_none_is_not_chosen_with_another():
+    """A start after a command is named by both: the person's choice of it, or of the same start with no command
+    before it, names no start of a plan that pairs it with another build, which runs nothing until they choose again
+    (`dynamic.run`'s `chosen_command_gone`); another unit's items do not move it."""
+    from daodan.core import dynamic
+    item, cited = module_commands.item, {"rests_on": ["web/README.md"], "why": "as written"}
+    record, base = {"starts": [dict(WEB_START)], "builds": [dict(WEB_BUILD)]}, {"revision": "r1", "plan": []}
+    prod, nuke = (item("command", "web", argv=["npm", "run", script], **cited) for script in ("build:prod", "nuke"))
+    preview = item("start", "web", argv=["npm", "run", "preview"], port=4173, **cited)
+
+    def offered(**plans) -> list[dict]:
+        return dynamic.offered(None, module_commands.merged(record, _ran(**plans), base))
+
+    def choice(**plans) -> dict:
+        [one] = _proposto(offered(**plans))
+        return {key: one.get(key) for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
+
+    paired, alone = choice(web=[prod, preview]), choice(web=[preview])
+    moved = offered(api=[item("start", "api", argv=["node", "x"], **cited)], web=[prod, preview])
+    assert [one["argv"] for one in dynamic.picked(moved, [paired])] == [preview["argv"]]
+    assert dynamic.picked(offered(web=[nuke, preview]), [paired, alone]) == []
+    assert dynamic.picked(offered(web=[prod, preview]), [alone]) == []
+
+
+def test_a_start_names_no_build_the_person_set_nor_one_its_place_does_not_tell_apart():
+    """Where the person set the folder's build, or the record's build of the command's words is at a `declared_in`
+    another build of the folder has too (the project file's), the start after it names none: picked, it runs the one
+    `app.builds_of` gives, the person's or the project's, never a proposal it does not name. A project file's build
+    alone in its folder is named, and runs with it."""
+    from daodan.core import commands as kept
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app
+    item, cited = module_commands.item, {"rests_on": ["web/README.md"], "why": "as written"}
+    preview = item("start", "web", argv=["npm", "run", "preview"], port=4173, **cited)
+
+    def row(*words, by="assistant") -> dict:
+        return {"root": "web", "runner": words[0], "argv": list(words), "mode": "build", "declared_in": kept.FILE,
+                "by": by, "grade": kept.GRADES[by], "needs_build": False, "port": None}
+
+    person, wipe, prod = row("make", "web", by="user"), row("make", "wipe"), row("npm", "run", "build:prod")
+    for builds, words, named, runs in (([person, WEB_BUILD], WEB_BUILD["argv"], None, person),
+                                       ([wipe, prod, WEB_BUILD], prod["argv"], None, WEB_BUILD),
+                                       ([prod], prod["argv"], kept.FILE, prod)):
+        record = {"starts": [], "builds": [dict(one) for one in builds]}
+        merged = module_commands.merged(record, _ran(web=[item("command", "web", argv=words, **cited), preview]),
+                                        {"revision": "r1", "plan": []})
+        [start] = merged["starts"]
+        assert merged["builds"] == record["builds"] and (start["needs_build"], start.get("built_by")) == (True, named)
+        picked = [one for one in dynamic.offered(None, merged) if one["declared_in"] == start["declared_in"]]
+        [planned] = app.plan(merged, picked=picked)["apps"]
+        assert planned["build"] == runs
+
+
+def test_a_base_packages_item_adds_no_step_and_what_two_units_plan_is_offered_once():
+    """The CI's step that installs libpq-dev before the tests is the base plan's packages item: kept, it adds no
+    optional step beside the CI's own. `jq` and a start two units plan are offered once; a start of one unit that
+    varies the other's (a port) names no build of the other unit's plan."""
+    from daodan.core import dynamic
+    from daodan.core.dynamic import python
+    from daodan.core.preparation import system_packages
+    job = ".github/workflows/ci.yml#jobs.test.steps"
+    record = {"units": [{"kind": "python-project", "root": "."}],
+              "tests": [{"root": ".", "runner": "pytest", "argv": ["pytest"], "source": "ci", "declared_in": f"{job}.1"}],
+              "ci_steps": [{"declared_in": f"{job}.0", "cwd": ".", "run": ":", "tests": f"{job}.1",
+                            "packages": ["libpq-dev"]}]}
+    base = dynamic.base(record, {python.NAME: dynamic.offered(python, record, ["pyproject.toml"], lambda rel: ""),
+                                 dynamic.APP: [], dynamic.STAGES: []})
+    libpq, suite = base["plan"]
+    item, cited = module_commands.item, {"rests_on": ["web/README.md"], "why": "as written"}
+    jq = item("packages", ".", names=["jq"], **cited)
+    prod = item("command", "web", argv=["npm", "run", "build:prod"], **cited)
+    preview, ported = (item("start", "web", argv=["npm", "run", "preview"], port=port, **cited) for port in (None, 5000))
+    merged = module_commands.merged(record, _ran(base["revision"], **{
+        "": [libpq, suite], "a": [jq, prod, preview], "b": [jq, preview, ported]}), base)
+    words = ["apt-get", "install", "jq"]
+    step = system_packages.option(".", words, f"{commands.FILE}#{jq['id']}", assistant=True)
+    assert libpq["type"] == "packages" and [one["declared_in"] for one in merged["ci_steps"]] == [
+        f"{job}.0", step["declared_in"]]
+    assert [one["argv"] for one in merged["prepares"]] == [words]
+    first, second = merged["starts"]
+    assert first["built_by"] and (second["port"], second["needs_build"], "built_by" in second) == (5000, False, False)
