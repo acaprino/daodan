@@ -27,12 +27,20 @@ def review_sites(manifest: Path, sites: list[dict]) -> list:
                     calls.setdefault(entries._at(call), []).append(call)
                 previous = file
             matches = []
-            for call in calls.get((int(line), site["column"]), ()):
+            candidates = calls.get((int(line), site["column"]), ())
+            for call in candidates:
+                function = call.child_by_field_name("function")
+                if len(candidates) > 1:
+                    # A chain can start two calls at one position. Require the exact indexed callee.
+                    symbol = code_graph.split_symbol(site["callee"])
+                    names = code_graph.descriptors(symbol[4]) if symbol else []
+                    leaf = function.child_by_field_name("attribute") or function
+                    if not names or entries._text(tree.source, leaf) != names[-1][0]:
+                        continue
                 literal = None
                 for index, (keyword, node) in enumerate(entries._arguments(call, tree.source)):
                     if (keyword or index) == site["argument"]:
-                        matches.append([entries._text(tree.source, call.child_by_field_name("function")),
-                                        entries._text(tree.source, node), literal])
+                        matches.append([entries._text(tree.source, function), entries._text(tree.source, node), literal])
                     if keyword is None and node.type == "string":
                         literal = entries._literal(node, tree.source, "python")
             if len(matches) != 1:

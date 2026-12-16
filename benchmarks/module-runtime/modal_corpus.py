@@ -377,7 +377,7 @@ else:
                 row = recorded[name]
                 if any(source[key] != row[key] for key in ("repo", "commit")):
                     raise ValueError(f"{name}: the recorded sites belong to a different checkout")
-                audits[name] = {"sites": [{k: site[k] for k in ("site", "column", "argument")}
+                audits[name] = {"sites": [{k: site[k] for k in ("site", "column", "argument", "callee")}
                                           for site in row["link_calls"]["handlers"]["sites"]]}
         target = Path(out)
         target.parent.mkdir(parents=True, exist_ok=True)

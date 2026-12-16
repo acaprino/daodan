@@ -81,6 +81,17 @@ def test_review_reads_the_exact_call_without_running_the_project(tmp_path):
     assert not (tmp_path / "ran").exists()
 
 
+def test_review_disambiguates_nested_calls_with_the_recorded_symbol(tmp_path):
+    root = tmp_path / "source"
+    root.mkdir()
+    (root / "form.py").write_text("form.widget(index).clicked.connect(save)\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    site = {"site": "form.py:1", "column": 0, "argument": 0,
+            "callee": "scip-python python PyQt6 6.12.1 `PyQt6.QtCore`/pyqtBoundSignal#connect()."}
+    assert window_handlers.review_sites(manifest, [site]) == [["form.widget(index).clicked.connect", "save", None]]
+
+
 def test_step_six_uses_the_measured_rule_without_assigning_a_control_name(tmp_path):
     manifest = linked(tmp_path)
     graph = window_handlers.measure(manifest)
