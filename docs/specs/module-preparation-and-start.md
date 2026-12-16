@@ -151,8 +151,8 @@ for the file. The graphical selector offers only process variables. A test that 
 separately. If shared pre-start verification requires that test, Kiri stops the affected module and reports
 why. BuildKit test stages reject those inputs.
 
-Daodan now [checks environment files with Secretlint](../architecture/services/secrets-and-masking.md#environment-files-by-name)
-before using their contents for prompts, defaults or the Kiri copy. If Secretlint finds a secret in an
+Daodan now [checks environment files with the secret check](../architecture/services/secrets-and-masking.md#environment-files-by-name)
+before using their contents for prompts, defaults or the Kiri copy. If the secret check finds a secret in an
 example or cannot check the entire example, Daodan withholds all its assignments, including any previously
 cached defaults. A clean scan does not grant access to private values. Source requests retain the path and line numbers
 of a private environment file with the assignments withheld. The project files stay unchanged.
@@ -182,7 +182,7 @@ When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
    affected operation and cause without the value. Do not run that operation with a substitute. Remove private
    copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
 5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
-   the remaining text with Secretlint before publishing a log, diagnostic or file. Withhold unchecked
+   the remaining text with the secret check before publishing a log, diagnostic or file. Withhold unchecked
    content and report `output_withheld`. If an approval would reveal a destination containing a private
    value, keep the connection closed and omit the prompt. A hidden port must not turn a successful start
    into a failure. Model input, App and MCP results, the graph, `.daodan` and exports

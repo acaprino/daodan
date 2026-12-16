@@ -27,8 +27,8 @@ It also owns the engine adapters: the one code path through which Daodan itself 
   `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`.
 - **Masked input.** A private environment file can supply a path and key names to a model. Its assignments
   stay hidden even when a command can read them in Kiri. Only checked examples can supply text. If
-  Secretlint cannot check a guarded prompt or MCP result, Daodan withholds it. See
-  [Secretlint boundary](secrets-and-masking.md#secretlint-boundary) for the exceptions.
+  the secret check cannot read a guarded prompt or MCP result, Daodan withholds it. See
+  [the secret check boundary](secrets-and-masking.md#secret-check-boundary) for the exceptions.
 - **Checked output.** A model's answer is validated before it is stored: a JSON Schema, then a check against the
   project. What fails is dropped with a gap.
 - **Proposals only.** A command from a model is `proposto` (proposed): `dynamic.preselected` never picks it, and it
@@ -235,14 +235,14 @@ ranks with BM25 by reciprocal rank fusion, weights 0.75 and 0.25, `k = 60` (`exa
 when a caller passes an embedding result (`codebase_map_context(embedding_result=…)`,
 `daodan snapshot search --embedding-result`); the default is lexical
 ([decision](../../adr/2026-10-27-search-lexically-by-default-and-keep-embeddings-and-the-static-packet-optional.md)).
-No text leaves the machine and no Secretlint pass runs.
+No text leaves the machine and no secret check runs.
 
 ## Gaps
 
 | Kind | Cause |
 |---|---|
 | `box_engine_unavailable`, `box_setting_invalid` | no engine is set for a delegated task (the record is a stub); its setting cannot be read |
-| `box_prompt_withheld` | Secretlint could not check the text; the call is not sent |
+| `box_prompt_withheld` | The secret check could not read the text; the call is not sent |
 | `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task is sent) |
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |

@@ -112,21 +112,11 @@ def real_stack():
 
 
 @pytest.fixture
-def secretlint_token(tmp_path, monkeypatch):
-    """A synthetic token detected by Modal's pinned Secretlint or by the offline stand-in."""
+def secretlint_token():
+    """A synthetic GitHub token that the secret check masks (Secretlint's `github` rule and the catalogues')."""
     import hashlib
-    from daodan.core import secret_mask
 
-    if release := os.environ.get("DAODAN_SECRETLINT"):
-        program = Path(release).resolve()
-        assert secret_mask._sha256(program) in {digest for _, digest in secret_mask.ASSETS.values()}
-        token = "ghp_" + hashlib.sha256(b"synthetic map fixture").hexdigest()[:36]
-    else:
-        import fake_secretlint
-        program = fake_secretlint.install(tmp_path / "tool")
-        token = f"{fake_secretlint.BEGIN}fixture{fake_secretlint.END}"
-    monkeypatch.setattr(secret_mask, "executable", lambda: program)
-    return token
+    return "ghp_" + hashlib.sha256(b"synthetic map fixture").hexdigest()[:36]
 
 
 @pytest.fixture

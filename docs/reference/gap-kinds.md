@@ -147,7 +147,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | --- | --- | --- | --- |
 | `ui_model_unavailable` | `daodan/ui/__init__.py` | no UI model is configured: detection is a stub | set start commands in the project's commands list |
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
-| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
+| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: run `daodan secrets check` and `daodan secrets build` for the masking, or check Mukade and the model's server |
 | `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
 | `ui_command_rejected` | `daodan/ui/__init__.py` | a start command the model proposed fails the checks | verify or enter the start command in the App |
 

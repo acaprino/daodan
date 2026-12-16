@@ -428,7 +428,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     its CI and its prose; None selects all units. Nothing of the project runs. The evidence is computed here, from
     what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text and of the
     files it may ask for (`_digest`), is what a record made from it is keyed by. The text is the project's data:
-    Secretlint masks it before any call, and a call whose text cannot be masked is not sent (`delegated_tasks.run`).
+    The secret check masks it before any call, and a call whose text cannot be masked is not sent (`delegated_tasks.run`).
     The root's README files and the CI come first, the same for every unit and within the call's `CALL_CHARS`."""
     from daodan.core import technologies
     from daodan.core.delegated_tasks import runnable

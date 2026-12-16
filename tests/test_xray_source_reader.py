@@ -28,7 +28,6 @@ if str(TESTS_DIR) not in sys.path:
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
 
-import fake_secretlint  # noqa: E402
 from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import source_reader  # noqa: E402
@@ -955,16 +954,13 @@ class SourceGraphTests(unittest.TestCase):
         self.assertEqual(invalid.returncode, 2)
         self.assertIn("--hops", invalid.stderr)
 
-    @unittest.skipUnless(os.environ.get("DAODAN_SECRETLINT"), "requires the pinned Secretlint release on Modal")
-    def test_cli_withholds_private_dotenv_assignments_even_when_secretlint_only_flags_one(self):
-        program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
-        self.assertIn(secret_mask._sha256(program), {digest for _, digest in secret_mask.ASSETS.values()})
+    def test_cli_withholds_private_dotenv_assignments_even_when_the_secret_check_flags_only_one(self):
         token = "ghp_" + hashlib.sha256(b"synthetic source reader fixture").hexdigest()[:36]
         write(self.root, ".env", f"APP_MODE=development\nGITHUB_TOKEN={token}\n")
         manifest = write(self.root, "manifest.json", json.dumps(read_manifest(self.root)))
 
         out = io.StringIO()
-        with mock.patch.object(secret_mask, "executable", lambda: program), redirect_stdout(out):
+        with redirect_stdout(out):
             code = source_reader.main(["read", str(manifest), "--path", ".env", "--full"])
         self.assertEqual(code, 0)
         self.assertNotIn(token, out.getvalue())
@@ -972,25 +968,21 @@ class SourceGraphTests(unittest.TestCase):
         self.assertEqual(numbered_lines(packet), {1: "", 2: "", 3: ""})
         self.assertIn("Environment values withheld.", packet["files"][0]["notes"])
 
-    def test_cli_masks_secrets_and_withholds_fail_closed_when_secretlint_fails(self):
-        fake_key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
+    def test_cli_masks_secrets_and_withholds_fail_closed_when_the_secret_check_fails(self):
+        fake_key = "ghp_" + "a1B2" * 9
         write(self.root, "leak.py", f'KEY = """{fake_key}"""\ndef read_it():\n    return KEY\n')
         manifest_path = self.root / "manifest-secret.json"
         manifest_path.write_text(json.dumps(read_manifest(self.root)), encoding="utf-8")
-        program = fake_secretlint.install(self.root / ".fake-secretlint")
-
-        with mock.patch.object(secret_mask, "executable", lambda: program):
-            out = io.StringIO()
-            with redirect_stdout(out):
-                code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])
         self.assertEqual(code, 0)
-        self.assertNotIn("MIIB0gIBAAJBAKj3", out.getvalue())
+        self.assertNotIn(fake_key, out.getvalue())
         packet = json.loads(out.getvalue())
         self.assertEqual(packet["masked_secrets"], 1)
         self.assertIn("*****", packet["files"][0]["blocks"][0]["source"])
 
-        with mock.patch.object(secret_mask, "executable", lambda: program), \
-                mock.patch.dict(os.environ, {"FAKE_SECRETLINT": "fail"}):
+        with mock.patch.object(secret_mask, "_engine", side_effect=secret_mask.Gap("no rules here", "build them")):
             failed_out = io.StringIO()
             with redirect_stdout(failed_out):
                 failed_code = source_reader.main(["read", str(manifest_path), "--path", "leak.py", "--full"])

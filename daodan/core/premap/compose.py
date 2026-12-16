@@ -130,7 +130,7 @@ def _env_files(yaml, node) -> list[str]:
 def env_examples(context) -> list[dict]:
     """For each environment file a Compose file of the project requires (`env_file`) that the project does not hold,
     so that the copy in the container lacks it and `config` fails, the one example the project publishes beside it
-    and Secretlint clears, as the command that copies it there before Compose reads
+    and the secret check clears, as the command that copies it there before Compose reads
     the files: what the project's README asks of a person who starts it. The project's environment files are those
     the snapshot lists, by their names (`secrets.is_env_file`): no program starts on the host. Measured on
     four projects before this rule (`benchmarks/box-context/compose_env.py`): with the copy Compose reads three. None

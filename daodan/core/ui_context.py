@@ -347,7 +347,7 @@ def state(
 
 
 class _EngineUIModel:
-    """`daodan.ui.Model` adapter backed by `daodan.core.engines` (Mukade CLI) and Secretlint fail-closed masking."""
+    """`daodan.ui.Model` adapter backed by `daodan.core.engines` (Mukade CLI) and fail-closed secret masking."""
 
     def __init__(self, engine: object) -> None:
         self.engine = engine
@@ -370,7 +370,7 @@ class _EngineUIModel:
             return (), (ui.Gap(
                 kind=ui.MODEL_ERROR_GAP_KIND,
                 detail=str(error),
-                remedy="ensure Secretlint is available before sending project context to the UI model",
+                remedy="run `daodan secrets check` before sending project context to the UI model",
             ),)
         decodes = bool(getattr(self.engine, "DECODES", False))
         system = ui_remote_model.SYSTEM_PROMPT

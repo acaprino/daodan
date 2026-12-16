@@ -112,7 +112,7 @@ def well_formed(answer, schema: dict) -> tuple[dict | None, list[dict]]:
 
 
 def _masked(text: str) -> str | None:
-    """`text` with the secrets Secretlint finds masked, None where masking cannot run (nothing is sent then)."""
+    """`text` with the secrets the secret check finds masked, None where masking cannot run (nothing is sent then)."""
     from daodan.core import secret_mask
     checked = secret_mask.tool_result({"input": {"text": text}}).get("input")
     return checked.get("text") if isinstance(checked, dict) and isinstance(checked.get("text"), str) else None

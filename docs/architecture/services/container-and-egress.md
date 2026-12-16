@@ -97,7 +97,7 @@ Symbols are in `container.py` unless another module is named.
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
    `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
    answer is a `Gap`.
-5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). Secretlint checks each environment
+5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). The secret check reads each environment
    file in the copy, including examples. A flagged or unchecked example becomes an empty file with a gap.
    A failed scan of a private file stops the copy. A reader with no network resolves the values and checks
    selected assignments. Preparation gets placeholders in private files.

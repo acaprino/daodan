@@ -1,0 +1,2941 @@
+{
+ "cases": {
+  "actual": {
+   "files": 4580,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 9,
+     "kingfisher.openweather.1": 1,
+     "kingfisher.uri.1": 9,
+     "np.generic.2": 2
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 5,
+     "kingfisher.openweather.1": 1,
+     "kingfisher.uri.1": 8,
+     "np.generic.2": 2
+    }
+   },
+   "seconds": {
+    "engine": 2.37
+   },
+   "slowest": {}
+  },
+  "antennapod": {
+   "files": 1275,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.generic.1": 1,
+     "np.generic.4": 1
+    },
+    "titus_bare": {
+     "np.generic.1": 1,
+     "np.generic.4": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.72
+   },
+   "slowest": {}
+  },
+  "ardalis-cleanarchitecture": {
+   "files": 574,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.dotnet.connstring.1": 4
+    },
+    "titus_bare": {
+     "kingfisher.dotnet.connstring.1": 3
+    }
+   },
+   "seconds": {
+    "engine": 1.08
+   },
+   "slowest": {}
+  },
+  "atuin": {
+   "files": 1153,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 1,
+     "kingfisher.curl.1": 3,
+     "kingfisher.dotnet.connstring.1": 1,
+     "kingfisher.mysql.1": 7,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.pulumi.1": 1,
+     "kingfisher.uri.1": 1,
+     "np.aws.2": 2,
+     "np.generic.1": 2,
+     "np.generic.2": 2,
+     "np.generic.4": 2,
+     "np.github.1": 10,
+     "np.github.2": 1,
+     "np.github.3": 1,
+     "np.github.4": 1,
+     "np.github.7": 1,
+     "np.gitlab.2": 1,
+     "np.hashicorp.1": 1,
+     "np.http.1": 1,
+     "np.http.2": 1,
+     "np.npm.1": 2,
+     "np.postgres.1": 22,
+     "np.slack.2": 1,
+     "np.slack.3": 1
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 1,
+     "kingfisher.curl.1": 3,
+     "kingfisher.dotnet.connstring.1": 1,
+     "kingfisher.mysql.1": 6,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.pulumi.1": 1,
+     "kingfisher.uri.1": 1,
+     "np.aws.2": 1,
+     "np.generic.1": 2,
+     "np.generic.2": 2,
+     "np.generic.4": 2,
+     "np.github.1": 2,
+     "np.github.2": 1,
+     "np.github.3": 1,
+     "np.github.4": 1,
+     "np.github.7": 1,
+     "np.gitlab.2": 1,
+     "np.hashicorp.1": 1,
+     "np.http.1": 1,
+     "np.http.2": 1,
+     "np.npm.1": 1,
+     "np.postgres.1": 18,
+     "np.slack.2": 1,
+     "np.slack.3": 1
+    }
+   },
+   "seconds": {
+    "engine": 1.69
+   },
+   "slowest": {}
+  },
+  "axum": {
+   "files": 510,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.mongodb.3": 1,
+     "kingfisher.privkey.2": 6,
+     "np.http.2": 2,
+     "np.jwt.1": 1,
+     "np.mongodb.1": 1,
+     "np.pem.1": 6,
+     "np.postgres.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.mongodb.3": 1,
+     "kingfisher.privkey.2": 6,
+     "np.http.2": 2,
+     "np.jwt.1": 1,
+     "np.mongodb.1": 1,
+     "np.pem.1": 6,
+     "np.postgres.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.2
+   },
+   "slowest": {}
+  },
+  "bank-of-anthos": {
+   "files": 449,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.curl.1": 1,
+     "np.pem.2": 3,
+     "np.postgres.1": 5
+    },
+    "titus_bare": {
+     "kingfisher.curl.1": 1,
+     "np.pem.2": 3,
+     "np.postgres.1": 5
+    }
+   },
+   "seconds": {
+    "engine": 0.22
+   },
+   "slowest": {}
+  },
+  "betterdiscord-installer": {
+   "files": 132,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.04
+   },
+   "slowest": {}
+  },
+  "bluesky-social-app": {
+   "files": 5370,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.github.6": 2
+    },
+    "titus_bare": {
+     "np.github.6": 2
+    }
+   },
+   "seconds": {
+    "engine": 6.58
+   },
+   "slowest": {}
+  },
+  "bottom": {
+   "files": 392,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.23
+   },
+   "slowest": {}
+  },
+  "bubbletea-lib": {
+   "files": 245,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.08
+   },
+   "slowest": {}
+  },
+  "chalk": {
+   "files": 35,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.01
+   },
+   "slowest": {}
+  },
+  "clap": {
+   "files": 633,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.33
+   },
+   "slowest": {}
+  },
+  "codex-monitor": {
+   "files": 860,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.sentry.4": 1
+    },
+    "titus_bare": {
+     "kingfisher.sentry.4": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.53
+   },
+   "slowest": {}
+  },
+  "ctk-theme-builder": {
+   "files": 215,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.6
+   },
+   "slowest": {}
+  },
+  "devtoys": {
+   "files": 2013,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.94
+   },
+   "slowest": {}
+  },
+  "documenso": {
+   "files": 3111,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.azurestorage.2": 1,
+     "kingfisher.credentials.1": 2,
+     "kingfisher.uri.1": 2,
+     "np.azure.1": 1,
+     "np.generic.1": 3,
+     "np.generic.2": 4,
+     "np.generic.4": 3,
+     "np.google.3": 1,
+     "np.http.2": 5,
+     "np.postgres.1": 44
+    },
+    "titus_bare": {
+     "kingfisher.azurestorage.2": 1,
+     "kingfisher.credentials.1": 2,
+     "kingfisher.uri.1": 1,
+     "np.azure.1": 1,
+     "np.generic.1": 3,
+     "np.generic.2": 4,
+     "np.generic.4": 3,
+     "np.google.3": 1,
+     "np.http.2": 4,
+     "np.postgres.1": 30
+    }
+   },
+   "seconds": {
+    "engine": 2.58
+   },
+   "slowest": {}
+  },
+  "eartrumpet": {
+   "files": 482,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.powershell.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.powershell.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.2
+   },
+   "slowest": {}
+  },
+  "electron-fiddle": {
+   "files": 1142,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.algolia.1": 1,
+     "kingfisher.credentials.1": 3,
+     "kingfisher.sentry.4": 1,
+     "kingfisher.uri.1": 3,
+     "np.generic.1": 1,
+     "np.generic.2": 3,
+     "np.http.2": 1,
+     "np.postgres.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.algolia.1": 1,
+     "kingfisher.credentials.1": 3,
+     "kingfisher.sentry.4": 1,
+     "kingfisher.uri.1": 3,
+     "np.generic.1": 1,
+     "np.generic.2": 3,
+     "np.http.2": 1,
+     "np.postgres.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 1.59
+   },
+   "slowest": {}
+  },
+  "epic-stack": {
+   "files": 377,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.24
+   },
+   "slowest": {}
+  },
+  "express": {
+   "files": 216,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.07
+   },
+   "slowest": {}
+  },
+  "fd": {
+   "files": 61,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.05
+   },
+   "slowest": {}
+  },
+  "flameshot": {
+   "files": 507,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.83
+   },
+   "slowest": {}
+  },
+  "fluent-m3u8": {
+   "files": 145,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.31
+   },
+   "slowest": {}
+  },
+  "full-stack-fastapi": {
+   "files": 248,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.generic.4": 2
+    },
+    "titus_bare": {
+     "np.generic.4": 2
+    }
+   },
+   "seconds": {
+    "engine": 0.11
+   },
+   "slowest": {}
+  },
+  "gh-dash": {
+   "files": 351,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.56
+   },
+   "slowest": {}
+  },
+  "git-tui": {
+   "files": 32,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.01
+   },
+   "slowest": {}
+  },
+  "glow": {
+   "files": 56,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.02
+   },
+   "slowest": {}
+  },
+  "gotify": {
+   "files": 284,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.privkey.2": 1,
+     "np.generic.3": 1,
+     "np.pem.1": 1
+    },
+    "titus_bare": {
+     "np.generic.3": 1,
+     "np.pem.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.13
+   },
+   "slowest": {}
+  },
+  "gui-for-singbox": {
+   "files": 256,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.13
+   },
+   "slowest": {}
+  },
+  "harlequin": {
+   "files": 451,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.generic.3": 3,
+     "np.postgres.1": 6
+    },
+    "titus_bare": {
+     "np.generic.3": 3,
+     "np.postgres.1": 6
+    }
+   },
+   "seconds": {
+    "engine": 1.21
+   },
+   "slowest": {}
+  },
+  "hexapod-simulator": {
+   "files": 67,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.02
+   },
+   "slowest": {}
+  },
+  "hoppscotch": {
+   "files": 2523,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 5,
+     "kingfisher.curl.1": 11,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.uri.1": 5,
+     "np.generic.1": 13,
+     "np.generic.19": 1,
+     "np.generic.2": 1,
+     "np.google.2": 1,
+     "np.google.3": 1,
+     "np.http.1": 3,
+     "np.http.2": 5,
+     "np.jwt.1": 5,
+     "np.postgres.1": 9
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 4,
+     "kingfisher.curl.1": 11,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.uri.1": 5,
+     "np.generic.1": 6,
+     "np.generic.19": 1,
+     "np.generic.2": 1,
+     "np.google.2": 1,
+     "np.google.3": 1,
+     "np.http.1": 3,
+     "np.http.2": 4,
+     "np.jwt.1": 2,
+     "np.postgres.1": 7
+    }
+   },
+   "seconds": {
+    "engine": 1.85
+   },
+   "slowest": {}
+  },
+  "ice-macos": {
+   "files": 173,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.08
+   },
+   "slowest": {}
+  },
+  "ilspy": {
+   "files": 2434,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 1.72
+   },
+   "slowest": {}
+  },
+  "ionic-conference": {
+   "files": 260,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.09
+   },
+   "slowest": {}
+  },
+  "javapoet": {
+   "files": 50,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.maven.1": 2
+    },
+    "titus_bare": {
+     "np.maven.1": 2
+    }
+   },
+   "seconds": {
+    "engine": 0.04
+   },
+   "slowest": {}
+  },
+  "jhipster-sample": {
+   "files": 618,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 1,
+     "kingfisher.uri.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 1,
+     "kingfisher.uri.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.21
+   },
+   "slowest": {}
+  },
+  "karakeep": {
+   "files": 2472,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.sentry.4": 1,
+     "np.generic.1": 3,
+     "np.generic.2": 17
+    },
+    "titus_bare": {
+     "kingfisher.sentry.4": 1,
+     "np.generic.1": 3,
+     "np.generic.2": 16
+    }
+   },
+   "seconds": {
+    "engine": 2.65
+   },
+   "slowest": {}
+  },
+  "koa": {
+   "files": 126,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.06
+   },
+   "slowest": {}
+  },
+  "kotlinconf": {
+   "files": 772,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.google.5": 2,
+     "np.http.2": 6,
+     "np.youtube.1": 2
+    },
+    "titus_bare": {
+     "np.google.5": 2,
+     "np.http.2": 3,
+     "np.youtube.1": 2
+    }
+   },
+   "seconds": {
+    "engine": 0.32
+   },
+   "slowest": {}
+  },
+  "lapce": {
+   "files": 383,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.26
+   },
+   "slowest": {}
+  },
+  "leptos-start-axum": {
+   "files": 17,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.0
+   },
+   "slowest": {}
+  },
+  "lipgloss-lib": {
+   "files": 309,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.05
+   },
+   "slowest": {}
+  },
+  "lively": {
+   "files": 794,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.89
+   },
+   "slowest": {}
+  },
+  "localsend": {
+   "files": 1033,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.85
+   },
+   "slowest": {}
+  },
+  "mantine": {
+   "files": 7220,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 1.75
+   },
+   "slowest": {}
+  },
+  "mediamtx": {
+   "files": 697,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 37,
+     "kingfisher.privkey.2": 4,
+     "kingfisher.uri.1": 37,
+     "np.generic.15": 1,
+     "np.generic.4": 1,
+     "np.http.1": 1,
+     "np.http.2": 6,
+     "np.jwt.1": 2,
+     "np.pem.1": 4
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 19,
+     "kingfisher.privkey.2": 4,
+     "kingfisher.uri.1": 14,
+     "np.generic.15": 1,
+     "np.generic.4": 1,
+     "np.http.1": 1,
+     "np.http.2": 6,
+     "np.jwt.1": 2,
+     "np.pem.1": 4
+    }
+   },
+   "seconds": {
+    "engine": 0.4
+   },
+   "slowest": {}
+  },
+  "microblog": {
+   "files": 73,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.02
+   },
+   "slowest": {}
+  },
+  "mremoteng": {
+   "files": 1465,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.generic.1": 12,
+     "np.generic.4": 4,
+     "np.odbc.1": 1
+    },
+    "titus_bare": {
+     "np.generic.1": 5,
+     "np.generic.4": 4,
+     "np.odbc.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 2.25
+   },
+   "slowest": {}
+  },
+  "nestjs-boilerplate": {
+   "files": 489,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.mongodb.3": 1,
+     "np.generic.4": 3,
+     "np.http.2": 1
+    },
+    "titus_bare": {
+     "kingfisher.mongodb.3": 1,
+     "np.generic.4": 3,
+     "np.http.2": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.15
+   },
+   "slowest": {}
+  },
+  "next-subscriptions": {
+   "files": 90,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.jwt.1": 1
+    },
+    "titus_bare": {
+     "np.jwt.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.04
+   },
+   "slowest": {}
+  },
+  "notepad-next": {
+   "files": 1931,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 1.48
+   },
+   "slowest": {}
+  },
+  "openbudgeteer": {
+   "files": 403,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.sqlddl.1": 1,
+     "np.generic.4": 3
+    },
+    "titus_bare": {
+     "kingfisher.sqlddl.1": 1,
+     "np.generic.4": 2
+    }
+   },
+   "seconds": {
+    "engine": 0.16
+   },
+   "slowest": {}
+  },
+  "opengym": {
+   "files": 22793,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 8,
+     "kingfisher.uri.1": 8,
+     "np.http.2": 1
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 7,
+     "kingfisher.uri.1": 8,
+     "np.http.2": 1
+    }
+   },
+   "seconds": {
+    "engine": 8.53
+   },
+   "slowest": {}
+  },
+  "owncast": {
+   "files": 2234,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.curl.1": 3,
+     "np.cypress.1": 1,
+     "np.http.1": 9
+    },
+    "titus_bare": {
+     "kingfisher.curl.1": 3,
+     "np.cypress.1": 1,
+     "np.http.1": 3
+    }
+   },
+   "seconds": {
+    "engine": 5.91
+   },
+   "slowest": {}
+  },
+  "pdfsam": {
+   "files": 959,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.52
+   },
+   "slowest": {}
+  },
+  "plausible": {
+   "files": 2153,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 3,
+     "kingfisher.uri.1": 3,
+     "np.generic.2": 2,
+     "np.generic.4": 1,
+     "np.google.2": 3,
+     "np.google.6": 3,
+     "np.helpscout.1": 4,
+     "np.postgres.1": 26
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 2,
+     "kingfisher.uri.1": 3,
+     "np.generic.2": 1,
+     "np.generic.4": 1,
+     "np.google.2": 3,
+     "np.google.6": 3,
+     "np.helpscout.1": 4,
+     "np.postgres.1": 26
+    }
+   },
+   "seconds": {
+    "engine": 2.08
+   },
+   "slowest": {}
+  },
+  "postal": {
+   "files": 602,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.privkey.2": 3,
+     "np.pem.1": 3
+    },
+    "titus_bare": {
+     "kingfisher.privkey.2": 1,
+     "np.pem.1": 3
+    }
+   },
+   "seconds": {
+    "engine": 0.17
+   },
+   "slowest": {}
+  },
+  "pot-desktop": {
+   "files": 350,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.82
+   },
+   "slowest": {}
+  },
+  "python-semver": {
+   "files": 115,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.06
+   },
+   "slowest": {}
+  },
+  "quarkus-super-heroes": {
+   "files": 1287,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.curl.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.curl.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 1.03
+   },
+   "slowest": {}
+  },
+  "radix-themes": {
+   "files": 668,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.13
+   },
+   "slowest": {}
+  },
+  "reflex-chat": {
+   "files": 14,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.0
+   },
+   "slowest": {}
+  },
+  "responsively-app": {
+   "files": 452,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.35
+   },
+   "slowest": {}
+  },
+  "rn-template-obytes": {
+   "files": 218,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.14
+   },
+   "slowest": {}
+  },
+  "screentogif": {
+   "files": 810,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 1.16
+   },
+   "slowest": {}
+  },
+  "seeded": {
+   "files": 852,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.mongodb.3": 12,
+     "kingfisher.mysql.1": 12,
+     "kingfisher.notion.2": 12,
+     "kingfisher.sentry.3": 12,
+     "kingfisher.supabase.1": 12,
+     "np.anthropic.1": 12,
+     "np.digitalocean.1": 12,
+     "np.digitalocean.2": 12,
+     "np.digitalocean.3": 12,
+     "np.dockerhub.1": 12,
+     "np.doppler.1": 12,
+     "np.doppler.2": 12,
+     "np.doppler.3": 12,
+     "np.doppler.4": 12,
+     "np.doppler.5": 12,
+     "np.doppler.6": 12,
+     "np.generic.2": 94,
+     "np.github.1": 12,
+     "np.gitlab.2": 12,
+     "np.grafana.2": 12,
+     "np.grafana.3": 12,
+     "np.groq.1": 12,
+     "np.hashicorp.5": 12,
+     "np.http.2": 66,
+     "np.huggingface.1": 12,
+     "np.mongodb.1": 12,
+     "np.openai.1": 12,
+     "np.postgres.1": 12,
+     "np.postman.1": 12,
+     "np.pypi.1": 12,
+     "np.rubygems.1": 12,
+     "np.sendgrid.1": 12,
+     "np.stripe.1": 24,
+     "np.stripe.2": 24
+    },
+    "titus_bare": {
+     "kingfisher.mongodb.3": 12,
+     "kingfisher.mysql.1": 12,
+     "kingfisher.notion.2": 12,
+     "kingfisher.sentry.3": 12,
+     "kingfisher.supabase.1": 12,
+     "np.anthropic.1": 12,
+     "np.digitalocean.1": 12,
+     "np.digitalocean.2": 12,
+     "np.digitalocean.3": 12,
+     "np.dockerhub.1": 12,
+     "np.doppler.1": 12,
+     "np.doppler.2": 12,
+     "np.doppler.3": 12,
+     "np.doppler.4": 12,
+     "np.doppler.5": 12,
+     "np.doppler.6": 12,
+     "np.generic.2": 94,
+     "np.github.1": 12,
+     "np.gitlab.2": 12,
+     "np.grafana.2": 12,
+     "np.grafana.3": 12,
+     "np.groq.1": 12,
+     "np.hashicorp.5": 12,
+     "np.http.2": 66,
+     "np.huggingface.1": 12,
+     "np.mongodb.1": 12,
+     "np.openai.1": 12,
+     "np.postgres.1": 12,
+     "np.postman.1": 12,
+     "np.pypi.1": 12,
+     "np.rubygems.1": 12,
+     "np.sendgrid.1": 12,
+     "np.stripe.1": 24,
+     "np.stripe.2": 24
+    }
+   },
+   "seconds": {
+    "engine": 0.08
+   },
+   "slowest": {}
+  },
+  "sharex": {
+   "files": 3115,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "np.generic.1": 1,
+     "np.generic.2": 4,
+     "np.generic.4": 3
+    },
+    "titus_bare": {
+     "np.generic.1": 1,
+     "np.generic.2": 4,
+     "np.generic.4": 3
+    }
+   },
+   "seconds": {
+    "engine": 3.79
+   },
+   "slowest": {}
+  },
+  "spotify-player": {
+   "files": 80,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.09
+   },
+   "slowest": {}
+  },
+  "sqlmodel": {
+   "files": 531,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.mysql.1": 3
+    },
+    "titus_bare": {
+     "kingfisher.mysql.1": 2
+    }
+   },
+   "seconds": {
+    "engine": 1.23
+   },
+   "slowest": {}
+  },
+  "subtitleedit": {
+   "files": 5531,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 2,
+     "kingfisher.uri.1": 2,
+     "np.generic.2": 89,
+     "np.google.5": 1,
+     "np.youtube.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 2,
+     "kingfisher.uri.1": 2,
+     "np.generic.2": 88,
+     "np.google.5": 1,
+     "np.youtube.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 6.12
+   },
+   "slowest": {}
+  },
+  "sveltekit-realworld": {
+   "files": 62,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.01
+   },
+   "slowest": {}
+  },
+  "teslamate": {
+   "files": 992,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.credentials.1": 4,
+     "kingfisher.uri.1": 4,
+     "np.generic.3": 1,
+     "np.generic.4": 4
+    },
+    "titus_bare": {
+     "kingfisher.credentials.1": 3,
+     "kingfisher.uri.1": 4,
+     "np.generic.3": 1,
+     "np.generic.4": 3
+    }
+   },
+   "seconds": {
+    "engine": 0.86
+   },
+   "slowest": {}
+  },
+  "tinyxml2": {
+   "files": 273,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.22
+   },
+   "slowest": {}
+  },
+  "titus-examples": {
+   "files": 1505,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.1password.1": 1,
+     "kingfisher.ai21studio.1": 3,
+     "kingfisher.airbrake.1": 2,
+     "kingfisher.airtable.1": 1,
+     "kingfisher.airtable.2": 1,
+     "kingfisher.aiven.1": 1,
+     "kingfisher.alchemy.1": 3,
+     "kingfisher.algolia.1": 1,
+     "kingfisher.alibabacloud.2": 2,
+     "kingfisher.anypoint.1": 1,
+     "kingfisher.apify.1": 2,
+     "kingfisher.apollo.1": 3,
+     "kingfisher.asana.1": 3,
+     "kingfisher.asana.2": 4,
+     "kingfisher.asana.3": 2,
+     "kingfisher.assemblyai.1": 2,
+     "kingfisher.authress.1": 1,
+     "kingfisher.azure.devops.2": 5,
+     "kingfisher.azureopenai.1": 2,
+     "kingfisher.azureopenai.2": 2,
+     "kingfisher.azuresearch.key.1": 1,
+     "kingfisher.azuresearch.url.1": 1,
+     "kingfisher.azurestorage.2": 4,
+     "kingfisher.baremetrics.1": 2,
+     "kingfisher.baseten.1": 4,
+     "kingfisher.beamer.1": 2,
+     "kingfisher.bitly.1": 1,
+     "kingfisher.buildkite.1": 1,
+     "kingfisher.cerebras.1": 4,
+     "kingfisher.circleci.1": 2,
+     "kingfisher.circleci.2": 2,
+     "kingfisher.cisco.1": 4,
+     "kingfisher.cisco.2": 2,
+     "kingfisher.cisco.3": 2,
+     "kingfisher.cisco.4": 1,
+     "kingfisher.ciscomeraki.1": 2,
+     "kingfisher.clarifai.1": 4,
+     "kingfisher.clay.1": 5,
+     "kingfisher.clearbit.1": 1,
+     "kingfisher.clickhouse.1": 1,
+     "kingfisher.clojars.2": 1,
+     "kingfisher.cloudflare.1": 3,
+     "kingfisher.cloudflare.2": 2,
+     "kingfisher.cloudinary.1": 3,
+     "kingfisher.cloudsight.1": 2,
+     "kingfisher.codacy.1": 2,
+     "kingfisher.codecov.1": 1,
+     "kingfisher.coderabbit.1": 1,
+     "kingfisher.cohere.1": 3,
+     "kingfisher.coinbase.1": 1,
+     "kingfisher.coinbase.2": 1,
+     "kingfisher.coinbase.3": 1,
+     "kingfisher.confluent.2": 3,
+     "kingfisher.confluent.3": 1,
+     "kingfisher.contentful.1": 2,
+     "kingfisher.contentful.2": 4,
+     "kingfisher.coveralls.2": 3,
+     "kingfisher.coze.1": 3,
+     "kingfisher.credentials.1": 4,
+     "kingfisher.curl.1": 6,
+     "kingfisher.curl.2": 13,
+     "kingfisher.cursor.1": 3,
+     "kingfisher.customerio.1": 3,
+     "kingfisher.customerio.2": 3,
+     "kingfisher.datadog.2": 1,
+     "kingfisher.datadog.3": 1,
+     "kingfisher.datadog.4": 3,
+     "kingfisher.datagov.1": 2,
+     "kingfisher.dbconn.csharp.1": 3,
+     "kingfisher.dbconn.perl.1": 3,
+     "kingfisher.dbconn.php.1": 2,
+     "kingfisher.dbconn.php.2": 2,
+     "kingfisher.dbconn.python.1": 3,
+     "kingfisher.dbconn.python.2": 2,
+     "kingfisher.dbconn.ruby.1": 3,
+     "kingfisher.deepgram.1": 4,
+     "kingfisher.definednetworking.1": 1,
+     "kingfisher.deviantart.1": 4,
+     "kingfisher.diffbot.1": 1,
+     "kingfisher.discord.1": 1,
+     "kingfisher.discord.2": 2,
+     "kingfisher.disqus.1": 2,
+     "kingfisher.docker.1": 2,
+     "kingfisher.dotnet.connstring.1": 14,
+     "kingfisher.dotnet.connstring.2": 4,
+     "kingfisher.duffel.1": 2,
+     "kingfisher.easypost.1": 2,
+     "kingfisher.elevenlabs.1": 3,
+     "kingfisher.endorlabs.2": 1,
+     "kingfisher.eraser.1": 1,
+     "kingfisher.eventbrite.1": 4,
+     "kingfisher.exa.1": 3,
+     "kingfisher.fastly.1": 1,
+     "kingfisher.fileio.1": 3,
+     "kingfisher.filezilla.1": 2,
+     "kingfisher.filezilla.2": 2,
+     "kingfisher.finicity.1": 1,
+     "kingfisher.finicity.2": 1,
+     "kingfisher.finnhub.1": 2,
+     "kingfisher.firefox.1": 2,
+     "kingfisher.firefox.2": 1,
+     "kingfisher.fireworks.1": 3,
+     "kingfisher.fleetbase.1": 3,
+     "kingfisher.flickr.1": 2,
+     "kingfisher.flickr.2": 2,
+     "kingfisher.flyio.1": 1,
+     "kingfisher.foursquare.2": 2,
+     "kingfisher.frame.io.1": 3,
+     "kingfisher.frameio.1": 3,
+     "kingfisher.freshbooks.1": 2,
+     "kingfisher.freshdesk.2": 2,
+     "kingfisher.friendli.1": 3,
+     "kingfisher.gcp.3": 2,
+     "kingfisher.gitter.1": 2,
+     "kingfisher.gocardless.1": 2,
+     "kingfisher.google.oauth2.1": 4,
+     "kingfisher.gpp.1": 4,
+     "kingfisher.guardian.1": 2,
+     "kingfisher.gumroad.1": 3,
+     "kingfisher.harness.pat.1": 1,
+     "kingfisher.hereapi.1": 2,
+     "kingfisher.honeycomb.1": 2,
+     "kingfisher.hubspot.1": 1,
+     "kingfisher.ibm.1": 2,
+     "kingfisher.imagekit.1": 2,
+     "kingfisher.infracost.1": 2,
+     "kingfisher.infura.1": 3,
+     "kingfisher.instantly.1": 1,
+     "kingfisher.intercom.1": 2,
+     "kingfisher.intra42.2": 1,
+     "kingfisher.ionic.1": 1,
+     "kingfisher.ipstack.1": 2,
+     "kingfisher.jdbc.1": 3,
+     "kingfisher.jdbc.2": 4,
+     "kingfisher.jdbc.3": 4,
+     "kingfisher.jdbc.4": 5,
+     "kingfisher.jira.2": 2,
+     "kingfisher.jotform.1": 1,
+     "kingfisher.jumpcloud.1": 2,
+     "kingfisher.kickbox.1": 2,
+     "kingfisher.klaviyo.1": 1,
+     "kingfisher.klingai.1": 1,
+     "kingfisher.langchain.1": 1,
+     "kingfisher.langchain.2": 1,
+     "kingfisher.lark.1": 1,
+     "kingfisher.lark.2": 1,
+     "kingfisher.lark.3": 1,
+     "kingfisher.launchdarkly.1": 2,
+     "kingfisher.launchdarkly.2": 3,
+     "kingfisher.line.1": 2,
+     "kingfisher.linear.1": 2,
+     "kingfisher.lob.1": 2,
+     "kingfisher.lob.2": 2,
+     "kingfisher.looker.2": 2,
+     "kingfisher.looker.3": 2,
+     "kingfisher.mailjet.1": 2,
+     "kingfisher.mailjet.2": 1,
+     "kingfisher.mandrill.1": 1,
+     "kingfisher.mattermost.2": 10,
+     "kingfisher.mattermost.3": 4,
+     "kingfisher.maxmind.1": 2,
+     "kingfisher.mergify.1": 2,
+     "kingfisher.messagebird.1": 2,
+     "kingfisher.microsoftteamswebhook.1": 1,
+     "kingfisher.mistral.1": 3,
+     "kingfisher.monday.1": 1,
+     "kingfisher.mongodb.1": 1,
+     "kingfisher.mongodb.3": 18,
+     "kingfisher.mongodb.4": 1,
+     "kingfisher.mysql.1": 4,
+     "kingfisher.netlify.1": 2,
+     "kingfisher.netlify.2": 2,
+     "kingfisher.ngrok.1": 1,
+     "kingfisher.notion.1": 1,
+     "kingfisher.notion.2": 1,
+     "kingfisher.notion.3": 1,
+     "kingfisher.nvidia.nim.1": 3,
+     "kingfisher.nylas.1": 2,
+     "kingfisher.nytimes.1": 2,
+     "kingfisher.ollama.1": 5,
+     "kingfisher.openrouter.1": 2,
+     "kingfisher.openweather.1": 5,
+     "kingfisher.opsgenie.1": 1,
+     "kingfisher.optimizely.1": 2,
+     "kingfisher.orcarouter.1": 1,
+     "kingfisher.owlbot.1": 2,
+     "kingfisher.packagecloud.1": 4,
+     "kingfisher.pagerduty.1": 3,
+     "kingfisher.pastebin.1": 2,
+     "kingfisher.paypal.2": 1,
+     "kingfisher.paystack.1": 2,
+     "kingfisher.pdflayer.1": 3,
+     "kingfisher.perplexity.1": 4,
+     "kingfisher.plaid.2": 2,
+     "kingfisher.plaid.3": 2,
+     "kingfisher.plaid.4": 1,
+     "kingfisher.plaid.5": 1,
+     "kingfisher.planetscale.1": 1,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.posthog.2": 1,
+     "kingfisher.powershell.1": 4,
+     "kingfisher.powershell.2": 3,
+     "kingfisher.prefect.1": 2,
+     "kingfisher.privkey.1": 1,
+     "kingfisher.privkey.2": 8,
+     "kingfisher.pubnub.1": 1,
+     "kingfisher.pubnub.2": 1,
+     "kingfisher.pulumi.1": 1,
+     "kingfisher.rabbitmq.1": 6,
+     "kingfisher.rapidapi.1": 2,
+     "kingfisher.rdp.1": 2,
+     "kingfisher.readme.1": 2,
+     "kingfisher.recaptcha.1": 3,
+     "kingfisher.replicate.1": 4,
+     "kingfisher.resend.api_key.1": 2,
+     "kingfisher.retellai.api_key.1": 3,
+     "kingfisher.riot.2": 1,
+     "kingfisher.runway.1": 4,
+     "kingfisher.scale.1": 3,
+     "kingfisher.scale.2": 1,
+     "kingfisher.scalingo.1": 2,
+     "kingfisher.scraperapi.1": 2,
+     "kingfisher.sendbird.2": 1,
+     "kingfisher.sendinblue.1": 2,
+     "kingfisher.sentry.1": 2,
+     "kingfisher.sentry.2": 2,
+     "kingfisher.sentry.3": 2,
+     "kingfisher.sentry.4": 3,
+     "kingfisher.shippo.1": 2,
+     "kingfisher.shodan.1": 1,
+     "kingfisher.snyk.1": 2,
+     "kingfisher.sonarcloud.1": 1,
+     "kingfisher.sqlddl.1": 3,
+     "kingfisher.sslmate.1": 2,
+     "kingfisher.stabilityai.1": 4,
+     "kingfisher.statuspage.1": 2,
+     "kingfisher.supabase.1": 2,
+     "kingfisher.supabase.2": 2,
+     "kingfisher.tailscale.1": 2,
+     "kingfisher.together.1": 4,
+     "kingfisher.travisci.1": 1,
+     "kingfisher.travisci.2": 1,
+     "kingfisher.typeform.1": 2,
+     "kingfisher.unattend.1": 2,
+     "kingfisher.unattend.2": 1,
+     "kingfisher.uri.1": 4,
+     "kingfisher.vastai.1": 2,
+     "kingfisher.vercel.1": 4,
+     "kingfisher.viewstate.1": 2,
+     "kingfisher.viewstate.2": 2,
+     "kingfisher.voyageai.api_key": 1,
+     "kingfisher.wandb.1": 3,
+     "kingfisher.yandex.1": 2,
+     "kingfisher.yelp.1": 1,
+     "kingfisher.zhipu.1": 3,
+     "kingfisher.zohocrm.1": 2,
+     "kingfisher.zuplo.1": 2,
+     "np.adafruit.1": 3,
+     "np.adobe.1": 1,
+     "np.age.2": 2,
+     "np.amplitude.1": 4,
+     "np.ansible.1": 3,
+     "np.anthropic.1": 2,
+     "np.appcenter.1": 4,
+     "np.appsync.1": 1,
+     "np.artifactory.1": 2,
+     "np.atlassian.1": 3,
+     "np.auth0.1": 4,
+     "np.aws.2": 12,
+     "np.aws.4": 1,
+     "np.aws.5": 1,
+     "np.azure.1": 4,
+     "np.azure.2": 4,
+     "np.azure.3": 3,
+     "np.azure.4": 4,
+     "np.azure.5": 7,
+     "np.azure.6": 5,
+     "np.azure.7": 6,
+     "np.azure.8": 10,
+     "np.bitbucket.1": 1,
+     "np.blynk.1": 4,
+     "np.blynk.2": 2,
+     "np.blynk.3": 2,
+     "np.blynk.8": 3,
+     "np.blynk.9": 2,
+     "np.branchio.1": 2,
+     "np.branchio.2": 2,
+     "np.browserstack.1": 3,
+     "np.calendly.1": 2,
+     "np.codeclimate.1": 2,
+     "np.cratesio.1": 1,
+     "np.cypress.1": 6,
+     "np.databricks.1": 2,
+     "np.delighted.1": 3,
+     "np.deviantart.1": 2,
+     "np.digitalocean.1": 1,
+     "np.digitalocean.2": 1,
+     "np.digitalocean.3": 1,
+     "np.django.1": 2,
+     "np.dockerhub.1": 3,
+     "np.doppler.1": 1,
+     "np.doppler.2": 1,
+     "np.doppler.3": 1,
+     "np.doppler.4": 1,
+     "np.doppler.5": 1,
+     "np.doppler.6": 1,
+     "np.dropbox.1": 2,
+     "np.dtrack.1": 3,
+     "np.dynatrace.1": 2,
+     "np.facebook.1": 3,
+     "np.facebook.2": 1,
+     "np.facebook.3": 3,
+     "np.figma.1": 1,
+     "np.firebase.1": 3,
+     "np.firecrawl.1": 1,
+     "np.generic.1": 71,
+     "np.generic.10": 2,
+     "np.generic.11": 2,
+     "np.generic.12": 1,
+     "np.generic.13": 1,
+     "np.generic.14": 1,
+     "np.generic.15": 3,
+     "np.generic.16": 2,
+     "np.generic.19": 11,
+     "np.generic.2": 126,
+     "np.generic.3": 8,
+     "np.generic.4": 13,
+     "np.generic.7": 2,
+     "np.generic.8": 2,
+     "np.generic.9": 2,
+     "np.gitalk.1": 1,
+     "np.github.1": 3,
+     "np.github.2": 2,
+     "np.github.3": 3,
+     "np.github.4": 1,
+     "np.github.6": 1,
+     "np.github.7": 1,
+     "np.github.8": 2,
+     "np.gitlab.1": 1,
+     "np.gitlab.2": 1,
+     "np.gitlab.3": 1,
+     "np.gitlab.4": 2,
+     "np.google.2": 2,
+     "np.google.3": 6,
+     "np.google.4": 5,
+     "np.google.5": 10,
+     "np.google.6": 2,
+     "np.google.7": 3,
+     "np.google.8": 5,
+     "np.gradle.1": 4,
+     "np.grafana.1": 5,
+     "np.grafana.2": 4,
+     "np.grafana.3": 4,
+     "np.groq.1": 2,
+     "np.hashicorp.1": 3,
+     "np.hashicorp.2": 2,
+     "np.hashicorp.3": 2,
+     "np.hashicorp.4": 2,
+     "np.hashicorp.5": 3,
+     "np.hashicorp.6": 2,
+     "np.hashicorp.7": 2,
+     "np.helpscout.1": 4,
+     "np.heroku.1": 1,
+     "np.http.1": 2,
+     "np.http.2": 29,
+     "np.huggingface.1": 1,
+     "np.instagram.1": 2,
+     "np.iterable.1": 5,
+     "np.jenkins.1": 6,
+     "np.jenkins.2": 1,
+     "np.jina.1": 1,
+     "np.jwt.1": 6,
+     "np.jwt.2": 3,
+     "np.jwt.3": 3,
+     "np.kagi.1": 2,
+     "np.keenio.1": 5,
+     "np.kubernetes.1": 2,
+     "np.kubernetes.2": 1,
+     "np.linkedin.2": 1,
+     "np.linkedin.3": 3,
+     "np.lokalise.1": 4,
+     "np.mailchimp.1": 1,
+     "np.mailgun.1": 1,
+     "np.mapbox.2": 2,
+     "np.mapbox.3": 2,
+     "np.mattermost.1": 9,
+     "np.maven.1": 1,
+     "np.mongodb.1": 17,
+     "np.msteams.1": 4,
+     "np.nasa.1": 1,
+     "np.netrc.1": 3,
+     "np.newrelic.1": 4,
+     "np.newrelic.2": 1,
+     "np.newrelic.3": 3,
+     "np.newrelic.4": 1,
+     "np.newrelic.5": 2,
+     "np.newrelic.6": 1,
+     "np.newrelic.7": 1,
+     "np.newrelic.8": 2,
+     "np.newrelic.9": 2,
+     "np.npm.1": 1,
+     "np.nuget.1": 2,
+     "np.odbc.1": 16,
+     "np.okta.1": 5,
+     "np.openai.1": 7,
+     "np.particleio.1": 6,
+     "np.particleio.2": 4,
+     "np.pem.1": 8,
+     "np.pem.2": 2,
+     "np.pendo.1": 4,
+     "np.postgres.1": 10,
+     "np.postman.1": 1,
+     "np.postmark.1": 3,
+     "np.psexec.1": 6,
+     "np.pypi.1": 3,
+     "np.razorpay.1": 3,
+     "np.razorpay.2": 2,
+     "np.reactapp.1": 6,
+     "np.reactapp.2": 6,
+     "np.redis.1": 5,
+     "np.redis.2": 2,
+     "np.retool.1": 6,
+     "np.rubygems.1": 1,
+     "np.salesforce.1": 2,
+     "np.sauce.1": 2,
+     "np.sendgrid.1": 3,
+     "np.shopify.2": 2,
+     "np.shopify.3": 1,
+     "np.shopify.4": 1,
+     "np.shopify.5": 1,
+     "np.slack.2": 6,
+     "np.slack.3": 2,
+     "np.slack.4": 7,
+     "np.slack.5": 1,
+     "np.slack.6": 6,
+     "np.sonarqube.1": 3,
+     "np.sourcegraph.1": 4,
+     "np.spotify.1": 3,
+     "np.square.1": 2,
+     "np.square.2": 3,
+     "np.stackhawk.1": 1,
+     "np.stripe.1": 3,
+     "np.stripe.2": 1,
+     "np.stripe.3": 3,
+     "np.tavily.1": 3,
+     "np.teamcity.1": 3,
+     "np.telegram.1": 2,
+     "np.thingsboard.1": 3,
+     "np.thingsboard.2": 2,
+     "np.thingsboard.3": 2,
+     "np.truenas.1": 4,
+     "np.truenas.2": 1,
+     "np.truenas.3": 5,
+     "np.twilio.1": 2,
+     "np.twitch.1": 4,
+     "np.twitter.2": 4,
+     "np.twitter.3": 3,
+     "np.twitter.4": 2,
+     "np.vmware.1": 4,
+     "np.wakatime.1": 4,
+     "np.wakatime.2": 3,
+     "np.wireguard.1": 1,
+     "np.wireguard.2": 1,
+     "np.wpengine.1": 3,
+     "np.youtube.1": 8,
+     "np.zapier.1": 3,
+     "np.zendesk.1": 4
+    },
+    "titus_bare": {
+     "kingfisher.1password.1": 1,
+     "kingfisher.ai21studio.1": 3,
+     "kingfisher.airbrake.1": 2,
+     "kingfisher.airtable.1": 1,
+     "kingfisher.airtable.2": 1,
+     "kingfisher.aiven.1": 1,
+     "kingfisher.alchemy.1": 3,
+     "kingfisher.algolia.1": 1,
+     "kingfisher.alibabacloud.2": 2,
+     "kingfisher.anypoint.1": 1,
+     "kingfisher.apify.1": 2,
+     "kingfisher.apollo.1": 3,
+     "kingfisher.asana.1": 3,
+     "kingfisher.asana.2": 4,
+     "kingfisher.asana.3": 2,
+     "kingfisher.assemblyai.1": 2,
+     "kingfisher.authress.1": 1,
+     "kingfisher.azure.devops.2": 5,
+     "kingfisher.azureopenai.1": 2,
+     "kingfisher.azureopenai.2": 2,
+     "kingfisher.azuresearch.key.1": 1,
+     "kingfisher.azuresearch.url.1": 1,
+     "kingfisher.azurestorage.2": 4,
+     "kingfisher.baremetrics.1": 2,
+     "kingfisher.baseten.1": 4,
+     "kingfisher.beamer.1": 2,
+     "kingfisher.bitly.1": 1,
+     "kingfisher.buildkite.1": 1,
+     "kingfisher.cerebras.1": 4,
+     "kingfisher.circleci.1": 2,
+     "kingfisher.circleci.2": 2,
+     "kingfisher.cisco.1": 4,
+     "kingfisher.cisco.2": 2,
+     "kingfisher.cisco.3": 2,
+     "kingfisher.cisco.4": 1,
+     "kingfisher.ciscomeraki.1": 2,
+     "kingfisher.clarifai.1": 4,
+     "kingfisher.clay.1": 5,
+     "kingfisher.clearbit.1": 1,
+     "kingfisher.clickhouse.1": 1,
+     "kingfisher.clojars.2": 1,
+     "kingfisher.cloudflare.1": 3,
+     "kingfisher.cloudflare.2": 2,
+     "kingfisher.cloudinary.1": 3,
+     "kingfisher.cloudsight.1": 2,
+     "kingfisher.codacy.1": 2,
+     "kingfisher.codecov.1": 1,
+     "kingfisher.coderabbit.1": 1,
+     "kingfisher.cohere.1": 3,
+     "kingfisher.coinbase.1": 1,
+     "kingfisher.coinbase.2": 1,
+     "kingfisher.coinbase.3": 1,
+     "kingfisher.confluent.2": 3,
+     "kingfisher.confluent.3": 1,
+     "kingfisher.contentful.1": 2,
+     "kingfisher.contentful.2": 4,
+     "kingfisher.coveralls.2": 3,
+     "kingfisher.coze.1": 3,
+     "kingfisher.credentials.1": 4,
+     "kingfisher.curl.1": 6,
+     "kingfisher.curl.2": 13,
+     "kingfisher.cursor.1": 3,
+     "kingfisher.customerio.1": 3,
+     "kingfisher.customerio.2": 3,
+     "kingfisher.datadog.2": 1,
+     "kingfisher.datadog.3": 1,
+     "kingfisher.datadog.4": 3,
+     "kingfisher.datagov.1": 2,
+     "kingfisher.dbconn.csharp.1": 3,
+     "kingfisher.dbconn.perl.1": 3,
+     "kingfisher.dbconn.php.1": 2,
+     "kingfisher.dbconn.php.2": 2,
+     "kingfisher.dbconn.python.1": 3,
+     "kingfisher.dbconn.python.2": 2,
+     "kingfisher.dbconn.ruby.1": 3,
+     "kingfisher.deepgram.1": 4,
+     "kingfisher.definednetworking.1": 1,
+     "kingfisher.deviantart.1": 4,
+     "kingfisher.diffbot.1": 1,
+     "kingfisher.discord.1": 1,
+     "kingfisher.discord.2": 2,
+     "kingfisher.disqus.1": 2,
+     "kingfisher.docker.1": 2,
+     "kingfisher.dotnet.connstring.1": 14,
+     "kingfisher.dotnet.connstring.2": 4,
+     "kingfisher.duffel.1": 2,
+     "kingfisher.easypost.1": 2,
+     "kingfisher.elevenlabs.1": 3,
+     "kingfisher.endorlabs.2": 1,
+     "kingfisher.eraser.1": 1,
+     "kingfisher.eventbrite.1": 4,
+     "kingfisher.exa.1": 3,
+     "kingfisher.fastly.1": 1,
+     "kingfisher.fileio.1": 3,
+     "kingfisher.filezilla.1": 2,
+     "kingfisher.filezilla.2": 2,
+     "kingfisher.finicity.1": 1,
+     "kingfisher.finicity.2": 1,
+     "kingfisher.finnhub.1": 2,
+     "kingfisher.firefox.1": 2,
+     "kingfisher.firefox.2": 1,
+     "kingfisher.fireworks.1": 3,
+     "kingfisher.fleetbase.1": 3,
+     "kingfisher.flickr.1": 2,
+     "kingfisher.flickr.2": 2,
+     "kingfisher.flyio.1": 1,
+     "kingfisher.foursquare.2": 2,
+     "kingfisher.frame.io.1": 3,
+     "kingfisher.frameio.1": 3,
+     "kingfisher.freshbooks.1": 2,
+     "kingfisher.freshdesk.2": 2,
+     "kingfisher.friendli.1": 3,
+     "kingfisher.gcp.3": 2,
+     "kingfisher.gitter.1": 2,
+     "kingfisher.gocardless.1": 2,
+     "kingfisher.google.oauth2.1": 4,
+     "kingfisher.gpp.1": 4,
+     "kingfisher.guardian.1": 2,
+     "kingfisher.gumroad.1": 3,
+     "kingfisher.harness.pat.1": 1,
+     "kingfisher.hereapi.1": 2,
+     "kingfisher.honeycomb.1": 2,
+     "kingfisher.hubspot.1": 1,
+     "kingfisher.ibm.1": 2,
+     "kingfisher.imagekit.1": 2,
+     "kingfisher.infracost.1": 2,
+     "kingfisher.infura.1": 3,
+     "kingfisher.instantly.1": 1,
+     "kingfisher.intercom.1": 2,
+     "kingfisher.intra42.2": 1,
+     "kingfisher.ionic.1": 1,
+     "kingfisher.ipstack.1": 2,
+     "kingfisher.jdbc.1": 3,
+     "kingfisher.jdbc.2": 4,
+     "kingfisher.jdbc.3": 4,
+     "kingfisher.jdbc.4": 5,
+     "kingfisher.jira.2": 2,
+     "kingfisher.jotform.1": 1,
+     "kingfisher.jumpcloud.1": 2,
+     "kingfisher.kickbox.1": 2,
+     "kingfisher.klaviyo.1": 1,
+     "kingfisher.klingai.1": 1,
+     "kingfisher.langchain.1": 1,
+     "kingfisher.langchain.2": 1,
+     "kingfisher.lark.1": 1,
+     "kingfisher.lark.2": 1,
+     "kingfisher.lark.3": 1,
+     "kingfisher.launchdarkly.1": 2,
+     "kingfisher.launchdarkly.2": 3,
+     "kingfisher.line.1": 2,
+     "kingfisher.linear.1": 2,
+     "kingfisher.lob.1": 2,
+     "kingfisher.lob.2": 2,
+     "kingfisher.looker.2": 2,
+     "kingfisher.looker.3": 2,
+     "kingfisher.mailjet.1": 2,
+     "kingfisher.mailjet.2": 1,
+     "kingfisher.mandrill.1": 1,
+     "kingfisher.mattermost.2": 10,
+     "kingfisher.mattermost.3": 4,
+     "kingfisher.maxmind.1": 2,
+     "kingfisher.mergify.1": 2,
+     "kingfisher.messagebird.1": 2,
+     "kingfisher.microsoftteamswebhook.1": 1,
+     "kingfisher.mistral.1": 3,
+     "kingfisher.monday.1": 1,
+     "kingfisher.mongodb.1": 1,
+     "kingfisher.mongodb.3": 18,
+     "kingfisher.mongodb.4": 1,
+     "kingfisher.mysql.1": 4,
+     "kingfisher.netlify.1": 2,
+     "kingfisher.netlify.2": 2,
+     "kingfisher.ngrok.1": 1,
+     "kingfisher.notion.1": 1,
+     "kingfisher.notion.2": 1,
+     "kingfisher.notion.3": 1,
+     "kingfisher.nvidia.nim.1": 3,
+     "kingfisher.nylas.1": 2,
+     "kingfisher.nytimes.1": 2,
+     "kingfisher.ollama.1": 5,
+     "kingfisher.openrouter.1": 2,
+     "kingfisher.openweather.1": 5,
+     "kingfisher.opsgenie.1": 1,
+     "kingfisher.optimizely.1": 2,
+     "kingfisher.orcarouter.1": 1,
+     "kingfisher.owlbot.1": 2,
+     "kingfisher.packagecloud.1": 4,
+     "kingfisher.pagerduty.1": 3,
+     "kingfisher.pastebin.1": 2,
+     "kingfisher.paypal.2": 1,
+     "kingfisher.paystack.1": 2,
+     "kingfisher.pdflayer.1": 3,
+     "kingfisher.perplexity.1": 4,
+     "kingfisher.plaid.2": 2,
+     "kingfisher.plaid.3": 2,
+     "kingfisher.plaid.4": 1,
+     "kingfisher.plaid.5": 1,
+     "kingfisher.planetscale.1": 1,
+     "kingfisher.posthog.1": 1,
+     "kingfisher.posthog.2": 1,
+     "kingfisher.powershell.1": 4,
+     "kingfisher.powershell.2": 3,
+     "kingfisher.prefect.1": 2,
+     "kingfisher.privkey.1": 1,
+     "kingfisher.privkey.2": 8,
+     "kingfisher.pubnub.1": 1,
+     "kingfisher.pubnub.2": 1,
+     "kingfisher.pulumi.1": 1,
+     "kingfisher.rabbitmq.1": 6,
+     "kingfisher.rapidapi.1": 2,
+     "kingfisher.rdp.1": 2,
+     "kingfisher.readme.1": 2,
+     "kingfisher.recaptcha.1": 3,
+     "kingfisher.replicate.1": 4,
+     "kingfisher.resend.api_key.1": 2,
+     "kingfisher.retellai.api_key.1": 3,
+     "kingfisher.riot.2": 1,
+     "kingfisher.runway.1": 4,
+     "kingfisher.scale.1": 3,
+     "kingfisher.scale.2": 1,
+     "kingfisher.scalingo.1": 2,
+     "kingfisher.scraperapi.1": 2,
+     "kingfisher.sendbird.2": 1,
+     "kingfisher.sendinblue.1": 2,
+     "kingfisher.sentry.1": 2,
+     "kingfisher.sentry.2": 2,
+     "kingfisher.sentry.3": 2,
+     "kingfisher.sentry.4": 3,
+     "kingfisher.shippo.1": 2,
+     "kingfisher.shodan.1": 1,
+     "kingfisher.snyk.1": 2,
+     "kingfisher.sonarcloud.1": 1,
+     "kingfisher.sqlddl.1": 3,
+     "kingfisher.sslmate.1": 2,
+     "kingfisher.stabilityai.1": 4,
+     "kingfisher.statuspage.1": 2,
+     "kingfisher.supabase.1": 2,
+     "kingfisher.supabase.2": 2,
+     "kingfisher.tailscale.1": 2,
+     "kingfisher.together.1": 4,
+     "kingfisher.travisci.1": 1,
+     "kingfisher.travisci.2": 1,
+     "kingfisher.typeform.1": 2,
+     "kingfisher.unattend.1": 2,
+     "kingfisher.unattend.2": 1,
+     "kingfisher.uri.1": 4,
+     "kingfisher.vastai.1": 2,
+     "kingfisher.vercel.1": 4,
+     "kingfisher.viewstate.1": 2,
+     "kingfisher.viewstate.2": 2,
+     "kingfisher.voyageai.api_key": 1,
+     "kingfisher.wandb.1": 3,
+     "kingfisher.yandex.1": 2,
+     "kingfisher.yelp.1": 1,
+     "kingfisher.zhipu.1": 3,
+     "kingfisher.zohocrm.1": 2,
+     "kingfisher.zuplo.1": 2,
+     "np.adafruit.1": 3,
+     "np.adobe.1": 1,
+     "np.age.2": 2,
+     "np.amplitude.1": 4,
+     "np.ansible.1": 3,
+     "np.anthropic.1": 2,
+     "np.appcenter.1": 4,
+     "np.appsync.1": 1,
+     "np.artifactory.1": 2,
+     "np.atlassian.1": 3,
+     "np.auth0.1": 4,
+     "np.aws.2": 12,
+     "np.aws.4": 1,
+     "np.aws.5": 1,
+     "np.azure.1": 4,
+     "np.azure.2": 4,
+     "np.azure.3": 3,
+     "np.azure.4": 4,
+     "np.azure.5": 7,
+     "np.azure.6": 5,
+     "np.azure.7": 6,
+     "np.azure.8": 10,
+     "np.bitbucket.1": 1,
+     "np.blynk.1": 4,
+     "np.blynk.2": 2,
+     "np.blynk.3": 2,
+     "np.blynk.8": 3,
+     "np.blynk.9": 2,
+     "np.branchio.1": 2,
+     "np.branchio.2": 2,
+     "np.browserstack.1": 3,
+     "np.calendly.1": 2,
+     "np.codeclimate.1": 2,
+     "np.cratesio.1": 1,
+     "np.cypress.1": 6,
+     "np.databricks.1": 2,
+     "np.delighted.1": 3,
+     "np.deviantart.1": 2,
+     "np.digitalocean.1": 1,
+     "np.digitalocean.2": 1,
+     "np.digitalocean.3": 1,
+     "np.django.1": 2,
+     "np.dockerhub.1": 3,
+     "np.doppler.1": 1,
+     "np.doppler.2": 1,
+     "np.doppler.3": 1,
+     "np.doppler.4": 1,
+     "np.doppler.5": 1,
+     "np.doppler.6": 1,
+     "np.dropbox.1": 2,
+     "np.dtrack.1": 3,
+     "np.dynatrace.1": 2,
+     "np.facebook.1": 3,
+     "np.facebook.2": 1,
+     "np.facebook.3": 3,
+     "np.figma.1": 1,
+     "np.firebase.1": 3,
+     "np.firecrawl.1": 1,
+     "np.generic.1": 71,
+     "np.generic.10": 2,
+     "np.generic.11": 2,
+     "np.generic.12": 1,
+     "np.generic.13": 1,
+     "np.generic.14": 1,
+     "np.generic.15": 3,
+     "np.generic.16": 2,
+     "np.generic.19": 11,
+     "np.generic.2": 126,
+     "np.generic.3": 8,
+     "np.generic.4": 13,
+     "np.generic.7": 2,
+     "np.generic.8": 2,
+     "np.generic.9": 2,
+     "np.gitalk.1": 1,
+     "np.github.1": 3,
+     "np.github.2": 2,
+     "np.github.3": 3,
+     "np.github.4": 1,
+     "np.github.6": 1,
+     "np.github.7": 1,
+     "np.github.8": 2,
+     "np.gitlab.1": 1,
+     "np.gitlab.2": 1,
+     "np.gitlab.3": 1,
+     "np.gitlab.4": 2,
+     "np.google.2": 2,
+     "np.google.3": 6,
+     "np.google.4": 5,
+     "np.google.5": 10,
+     "np.google.6": 2,
+     "np.google.7": 3,
+     "np.google.8": 5,
+     "np.gradle.1": 4,
+     "np.grafana.1": 5,
+     "np.grafana.2": 4,
+     "np.grafana.3": 4,
+     "np.groq.1": 2,
+     "np.hashicorp.1": 3,
+     "np.hashicorp.2": 2,
+     "np.hashicorp.3": 2,
+     "np.hashicorp.4": 2,
+     "np.hashicorp.5": 3,
+     "np.hashicorp.6": 2,
+     "np.hashicorp.7": 2,
+     "np.helpscout.1": 4,
+     "np.heroku.1": 1,
+     "np.http.1": 2,
+     "np.http.2": 29,
+     "np.huggingface.1": 1,
+     "np.instagram.1": 2,
+     "np.iterable.1": 5,
+     "np.jenkins.1": 6,
+     "np.jenkins.2": 1,
+     "np.jina.1": 1,
+     "np.jwt.1": 6,
+     "np.jwt.2": 3,
+     "np.jwt.3": 3,
+     "np.kagi.1": 2,
+     "np.keenio.1": 5,
+     "np.kubernetes.1": 2,
+     "np.kubernetes.2": 1,
+     "np.linkedin.2": 1,
+     "np.linkedin.3": 3,
+     "np.lokalise.1": 4,
+     "np.mailchimp.1": 1,
+     "np.mailgun.1": 1,
+     "np.mapbox.2": 2,
+     "np.mapbox.3": 2,
+     "np.mattermost.1": 9,
+     "np.maven.1": 1,
+     "np.mongodb.1": 17,
+     "np.msteams.1": 4,
+     "np.nasa.1": 1,
+     "np.netrc.1": 3,
+     "np.newrelic.1": 4,
+     "np.newrelic.2": 1,
+     "np.newrelic.3": 3,
+     "np.newrelic.4": 1,
+     "np.newrelic.5": 2,
+     "np.newrelic.6": 1,
+     "np.newrelic.7": 1,
+     "np.newrelic.8": 2,
+     "np.newrelic.9": 2,
+     "np.npm.1": 1,
+     "np.nuget.1": 2,
+     "np.odbc.1": 16,
+     "np.okta.1": 5,
+     "np.openai.1": 7,
+     "np.particleio.1": 6,
+     "np.particleio.2": 4,
+     "np.pem.1": 8,
+     "np.pem.2": 2,
+     "np.pendo.1": 4,
+     "np.postgres.1": 10,
+     "np.postman.1": 1,
+     "np.postmark.1": 3,
+     "np.psexec.1": 6,
+     "np.pypi.1": 3,
+     "np.razorpay.1": 3,
+     "np.razorpay.2": 2,
+     "np.reactapp.1": 6,
+     "np.reactapp.2": 6,
+     "np.redis.1": 5,
+     "np.redis.2": 2,
+     "np.retool.1": 6,
+     "np.rubygems.1": 1,
+     "np.salesforce.1": 2,
+     "np.sauce.1": 2,
+     "np.sendgrid.1": 3,
+     "np.shopify.2": 2,
+     "np.shopify.3": 1,
+     "np.shopify.4": 1,
+     "np.shopify.5": 1,
+     "np.slack.2": 6,
+     "np.slack.3": 2,
+     "np.slack.4": 7,
+     "np.slack.5": 1,
+     "np.slack.6": 6,
+     "np.sonarqube.1": 3,
+     "np.sourcegraph.1": 4,
+     "np.spotify.1": 3,
+     "np.square.1": 2,
+     "np.square.2": 3,
+     "np.stackhawk.1": 1,
+     "np.stripe.1": 3,
+     "np.stripe.2": 1,
+     "np.stripe.3": 3,
+     "np.tavily.1": 3,
+     "np.teamcity.1": 3,
+     "np.telegram.1": 2,
+     "np.thingsboard.1": 3,
+     "np.thingsboard.2": 2,
+     "np.thingsboard.3": 2,
+     "np.truenas.1": 4,
+     "np.truenas.2": 1,
+     "np.truenas.3": 5,
+     "np.twilio.1": 2,
+     "np.twitch.1": 4,
+     "np.twitter.2": 4,
+     "np.twitter.3": 3,
+     "np.twitter.4": 2,
+     "np.vmware.1": 4,
+     "np.wakatime.1": 4,
+     "np.wakatime.2": 3,
+     "np.wireguard.1": 1,
+     "np.wireguard.2": 1,
+     "np.wpengine.1": 3,
+     "np.youtube.1": 8,
+     "np.zapier.1": 3,
+     "np.zendesk.1": 4
+    }
+   },
+   "seconds": {
+    "engine": 0.47
+   },
+   "slowest": {}
+  },
+  "tududi": {
+   "files": 2028,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.mysql.1": 1,
+     "np.generic.1": 1,
+     "np.generic.16": 4,
+     "np.generic.2": 3,
+     "np.generic.4": 1,
+     "np.google.3": 1,
+     "np.http.2": 8,
+     "np.postgres.1": 24
+    },
+    "titus_bare": {
+     "kingfisher.mysql.1": 1,
+     "np.generic.1": 1,
+     "np.generic.16": 4,
+     "np.generic.2": 3,
+     "np.generic.4": 1,
+     "np.google.3": 1,
+     "np.http.2": 5,
+     "np.postgres.1": 24
+    }
+   },
+   "seconds": {
+    "engine": 2.01
+   },
+   "slowest": {}
+  },
+  "uptime-kuma": {
+   "files": 958,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.dotnet.connstring.1": 2,
+     "kingfisher.mongodb.3": 1,
+     "kingfisher.mysql.1": 2,
+     "kingfisher.privkey.2": 2,
+     "np.generic.1": 1,
+     "np.generic.15": 1,
+     "np.google.3": 1,
+     "np.mongodb.1": 1,
+     "np.odbc.1": 1,
+     "np.pem.1": 2,
+     "np.postgres.1": 1,
+     "np.redis.1": 1
+    },
+    "titus_bare": {
+     "kingfisher.dotnet.connstring.1": 2,
+     "kingfisher.mongodb.3": 1,
+     "kingfisher.mysql.1": 2,
+     "kingfisher.privkey.2": 2,
+     "np.generic.1": 1,
+     "np.generic.15": 1,
+     "np.mongodb.1": 1,
+     "np.odbc.1": 1,
+     "np.pem.1": 2,
+     "np.postgres.1": 1,
+     "np.redis.1": 1
+    }
+   },
+   "seconds": {
+    "engine": 1.11
+   },
+   "slowest": {}
+  },
+  "voting-app": {
+   "files": 51,
+   "filtered": 0,
+   "findings": {
+    "rules": {
+     "kingfisher.dotnet.connstring.1": 2,
+     "np.generic.4": 2
+    },
+    "titus_bare": {
+     "kingfisher.dotnet.connstring.1": 1,
+     "np.generic.4": 1
+    }
+   },
+   "seconds": {
+    "engine": 0.04
+   },
+   "slowest": {}
+  },
+  "whisper-webui": {
+   "files": 111,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.03
+   },
+   "slowest": {}
+  },
+  "workbench-gtk": {
+   "files": 990,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 8.93
+   },
+   "slowest": {}
+  },
+  "youtube-downloader": {
+   "files": 102,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.02
+   },
+   "slowest": {}
+  },
+  "zustand": {
+   "files": 144,
+   "filtered": 0,
+   "findings": {
+    "rules": {},
+    "titus_bare": {}
+   },
+   "seconds": {
+    "engine": 0.11
+   },
+   "slowest": {}
+  }
+ },
+ "compiled_seconds": 0.13,
+ "new": [
+  "kingfisher.privkey.1",
+  "kingfisher.privkey.2",
+  "kingfisher.uri.1"
+ ],
+ "refused": {
+  "kingfisher.gcp.1": "not an expression Python's parser reads: redefinition of group name 'token' as group 2; was group 1 at position 89 (line 9, column 5)",
+  "np.aws.6": "a lookaround, which RE2 does not read",
+  "np.generic.5": "a lookaround, which RE2 does not read",
+  "np.generic.6": "a lookaround, which RE2 does not read",
+  "np.html.1": "not an expression Python's parser reads: redefinition of group name 'secret' as group 2; was group 1 at position 154 (line 6, column 33)",
+  "np.phpmailer.1": "a negated class inside a class with another negation",
+  "titus.http-json.1": "a lookaround, which RE2 does not read"
+ },
+ "taken": [
+  "kingfisher.1password.1",
+  "kingfisher.ai21studio.1",
+  "kingfisher.airbrake.1",
+  "kingfisher.airtable.1",
+  "kingfisher.airtable.2",
+  "kingfisher.aiven.1",
+  "kingfisher.alchemy.1",
+  "kingfisher.algolia.1",
+  "kingfisher.alibabacloud.2",
+  "kingfisher.anypoint.1",
+  "kingfisher.apify.1",
+  "kingfisher.apollo.1",
+  "kingfisher.asana.1",
+  "kingfisher.asana.2",
+  "kingfisher.asana.3",
+  "kingfisher.assemblyai.1",
+  "kingfisher.authress.1",
+  "kingfisher.azure.devops.2",
+  "kingfisher.azureopenai.1",
+  "kingfisher.azureopenai.2",
+  "kingfisher.azuresearch.key.1",
+  "kingfisher.azuresearch.url.1",
+  "kingfisher.azurestorage.2",
+  "kingfisher.baremetrics.1",
+  "kingfisher.baseten.1",
+  "kingfisher.beamer.1",
+  "kingfisher.bitly.1",
+  "kingfisher.buildkite.1",
+  "kingfisher.cerebras.1",
+  "kingfisher.circleci.1",
+  "kingfisher.circleci.2",
+  "kingfisher.cisco.1",
+  "kingfisher.cisco.2",
+  "kingfisher.cisco.3",
+  "kingfisher.cisco.4",
+  "kingfisher.ciscomeraki.1",
+  "kingfisher.clarifai.1",
+  "kingfisher.clay.1",
+  "kingfisher.clearbit.1",
+  "kingfisher.clickhouse.1",
+  "kingfisher.clojars.2",
+  "kingfisher.cloudflare.1",
+  "kingfisher.cloudflare.2",
+  "kingfisher.cloudinary.1",
+  "kingfisher.cloudsight.1",
+  "kingfisher.codacy.1",
+  "kingfisher.codecov.1",
+  "kingfisher.coderabbit.1",
+  "kingfisher.cohere.1",
+  "kingfisher.coinbase.1",
+  "kingfisher.coinbase.2",
+  "kingfisher.coinbase.3",
+  "kingfisher.confluent.2",
+  "kingfisher.confluent.3",
+  "kingfisher.contentful.1",
+  "kingfisher.contentful.2",
+  "kingfisher.coveralls.2",
+  "kingfisher.coze.1",
+  "kingfisher.credentials.1",
+  "kingfisher.curl.1",
+  "kingfisher.curl.2",
+  "kingfisher.cursor.1",
+  "kingfisher.customerio.1",
+  "kingfisher.customerio.2",
+  "kingfisher.datadog.2",
+  "kingfisher.datadog.3",
+  "kingfisher.datadog.4",
+  "kingfisher.datagov.1",
+  "kingfisher.dbconn.csharp.1",
+  "kingfisher.dbconn.perl.1",
+  "kingfisher.dbconn.php.1",
+  "kingfisher.dbconn.php.2",
+  "kingfisher.dbconn.python.1",
+  "kingfisher.dbconn.python.2",
+  "kingfisher.dbconn.ruby.1",
+  "kingfisher.deepgram.1",
+  "kingfisher.definednetworking.1",
+  "kingfisher.deviantart.1",
+  "kingfisher.diffbot.1",
+  "kingfisher.discord.1",
+  "kingfisher.discord.2",
+  "kingfisher.disqus.1",
+  "kingfisher.docker.1",
+  "kingfisher.dotnet.connstring.1",
+  "kingfisher.dotnet.connstring.2",
+  "kingfisher.duffel.1",
+  "kingfisher.easypost.1",
+  "kingfisher.elevenlabs.1",
+  "kingfisher.endorlabs.2",
+  "kingfisher.eraser.1",
+  "kingfisher.eventbrite.1",
+  "kingfisher.exa.1",
+  "kingfisher.fastly.1",
+  "kingfisher.fileio.1",
+  "kingfisher.filezilla.1",
+  "kingfisher.filezilla.2",
+  "kingfisher.finicity.1",
+  "kingfisher.finicity.2",
+  "kingfisher.finnhub.1",
+  "kingfisher.firefox.1",
+  "kingfisher.firefox.2",
+  "kingfisher.fireworks.1",
+  "kingfisher.fleetbase.1",
+  "kingfisher.flickr.1",
+  "kingfisher.flickr.2",
+  "kingfisher.flyio.1",
+  "kingfisher.foursquare.2",
+  "kingfisher.frame.io.1",
+  "kingfisher.frameio.1",
+  "kingfisher.freshbooks.1",
+  "kingfisher.freshdesk.2",
+  "kingfisher.friendli.1",
+  "kingfisher.gcp.3",
+  "kingfisher.gitter.1",
+  "kingfisher.gocardless.1",
+  "kingfisher.google.oauth2.1",
+  "kingfisher.gpp.1",
+  "kingfisher.guardian.1",
+  "kingfisher.gumroad.1",
+  "kingfisher.harness.pat.1",
+  "kingfisher.hereapi.1",
+  "kingfisher.honeycomb.1",
+  "kingfisher.hubspot.1",
+  "kingfisher.ibm.1",
+  "kingfisher.imagekit.1",
+  "kingfisher.infracost.1",
+  "kingfisher.infura.1",
+  "kingfisher.instantly.1",
+  "kingfisher.intercom.1",
+  "kingfisher.intra42.2",
+  "kingfisher.ionic.1",
+  "kingfisher.ipstack.1",
+  "kingfisher.jdbc.1",
+  "kingfisher.jdbc.2",
+  "kingfisher.jdbc.3",
+  "kingfisher.jdbc.4",
+  "kingfisher.jira.2",
+  "kingfisher.jotform.1",
+  "kingfisher.jumpcloud.1",
+  "kingfisher.kickbox.1",
+  "kingfisher.klaviyo.1",
+  "kingfisher.klingai.1",
+  "kingfisher.langchain.1",
+  "kingfisher.langchain.2",
+  "kingfisher.lark.1",
+  "kingfisher.lark.2",
+  "kingfisher.lark.3",
+  "kingfisher.launchdarkly.1",
+  "kingfisher.launchdarkly.2",
+  "kingfisher.line.1",
+  "kingfisher.linear.1",
+  "kingfisher.lob.1",
+  "kingfisher.lob.2",
+  "kingfisher.looker.2",
+  "kingfisher.looker.3",
+  "kingfisher.mailjet.1",
+  "kingfisher.mailjet.2",
+  "kingfisher.mandrill.1",
+  "kingfisher.mattermost.2",
+  "kingfisher.mattermost.3",
+  "kingfisher.maxmind.1",
+  "kingfisher.mergify.1",
+  "kingfisher.messagebird.1",
+  "kingfisher.microsoftteamswebhook.1",
+  "kingfisher.mistral.1",
+  "kingfisher.monday.1",
+  "kingfisher.mongodb.1",
+  "kingfisher.mongodb.3",
+  "kingfisher.mongodb.4",
+  "kingfisher.mysql.1",
+  "kingfisher.netlify.1",
+  "kingfisher.netlify.2",
+  "kingfisher.ngrok.1",
+  "kingfisher.notion.1",
+  "kingfisher.notion.2",
+  "kingfisher.notion.3",
+  "kingfisher.nvidia.nim.1",
+  "kingfisher.nylas.1",
+  "kingfisher.nytimes.1",
+  "kingfisher.ollama.1",
+  "kingfisher.openrouter.1",
+  "kingfisher.openweather.1",
+  "kingfisher.opsgenie.1",
+  "kingfisher.optimizely.1",
+  "kingfisher.orcarouter.1",
+  "kingfisher.owlbot.1",
+  "kingfisher.packagecloud.1",
+  "kingfisher.pagerduty.1",
+  "kingfisher.pastebin.1",
+  "kingfisher.paypal.2",
+  "kingfisher.paystack.1",
+  "kingfisher.pdflayer.1",
+  "kingfisher.perplexity.1",
+  "kingfisher.plaid.2",
+  "kingfisher.plaid.3",
+  "kingfisher.plaid.4",
+  "kingfisher.plaid.5",
+  "kingfisher.planetscale.1",
+  "kingfisher.posthog.1",
+  "kingfisher.posthog.2",
+  "kingfisher.powershell.1",
+  "kingfisher.powershell.2",
+  "kingfisher.prefect.1",
+  "kingfisher.privkey.1",
+  "kingfisher.privkey.2",
+  "kingfisher.pubnub.1",
+  "kingfisher.pubnub.2",
+  "kingfisher.pulumi.1",
+  "kingfisher.rabbitmq.1",
+  "kingfisher.rapidapi.1",
+  "kingfisher.rdp.1",
+  "kingfisher.readme.1",
+  "kingfisher.recaptcha.1",
+  "kingfisher.replicate.1",
+  "kingfisher.resend.api_key.1",
+  "kingfisher.retellai.api_key.1",
+  "kingfisher.riot.2",
+  "kingfisher.runway.1",
+  "kingfisher.scale.1",
+  "kingfisher.scale.2",
+  "kingfisher.scalingo.1",
+  "kingfisher.scraperapi.1",
+  "kingfisher.sendbird.2",
+  "kingfisher.sendinblue.1",
+  "kingfisher.sentry.1",
+  "kingfisher.sentry.2",
+  "kingfisher.sentry.3",
+  "kingfisher.sentry.4",
+  "kingfisher.shippo.1",
+  "kingfisher.shodan.1",
+  "kingfisher.snyk.1",
+  "kingfisher.sonarcloud.1",
+  "kingfisher.sqlddl.1",
+  "kingfisher.sslmate.1",
+  "kingfisher.stabilityai.1",
+  "kingfisher.statuspage.1",
+  "kingfisher.supabase.1",
+  "kingfisher.supabase.2",
+  "kingfisher.tailscale.1",
+  "kingfisher.together.1",
+  "kingfisher.travisci.1",
+  "kingfisher.travisci.2",
+  "kingfisher.typeform.1",
+  "kingfisher.unattend.1",
+  "kingfisher.unattend.2",
+  "kingfisher.uri.1",
+  "kingfisher.vastai.1",
+  "kingfisher.vercel.1",
+  "kingfisher.viewstate.1",
+  "kingfisher.viewstate.2",
+  "kingfisher.voyageai.api_key",
+  "kingfisher.wandb.1",
+  "kingfisher.yandex.1",
+  "kingfisher.yelp.1",
+  "kingfisher.zhipu.1",
+  "kingfisher.zohocrm.1",
+  "kingfisher.zuplo.1",
+  "np.adafruit.1",
+  "np.adobe.1",
+  "np.age.2",
+  "np.amplitude.1",
+  "np.ansible.1",
+  "np.anthropic.1",
+  "np.appcenter.1",
+  "np.appsync.1",
+  "np.artifactory.1",
+  "np.atlassian.1",
+  "np.auth0.1",
+  "np.aws.2",
+  "np.aws.4",
+  "np.aws.5",
+  "np.azure.1",
+  "np.azure.2",
+  "np.azure.3",
+  "np.azure.4",
+  "np.azure.5",
+  "np.azure.6",
+  "np.azure.7",
+  "np.azure.8",
+  "np.bitbucket.1",
+  "np.blynk.1",
+  "np.blynk.2",
+  "np.blynk.3",
+  "np.blynk.8",
+  "np.blynk.9",
+  "np.branchio.1",
+  "np.branchio.2",
+  "np.browserstack.1",
+  "np.calendly.1",
+  "np.codeclimate.1",
+  "np.cratesio.1",
+  "np.cypress.1",
+  "np.databricks.1",
+  "np.delighted.1",
+  "np.deviantart.1",
+  "np.digitalocean.1",
+  "np.digitalocean.2",
+  "np.digitalocean.3",
+  "np.django.1",
+  "np.dockerhub.1",
+  "np.doppler.1",
+  "np.doppler.2",
+  "np.doppler.3",
+  "np.doppler.4",
+  "np.doppler.5",
+  "np.doppler.6",
+  "np.dropbox.1",
+  "np.dtrack.1",
+  "np.dynatrace.1",
+  "np.facebook.1",
+  "np.facebook.2",
+  "np.facebook.3",
+  "np.figma.1",
+  "np.firebase.1",
+  "np.firecrawl.1",
+  "np.generic.1",
+  "np.generic.10",
+  "np.generic.11",
+  "np.generic.12",
+  "np.generic.13",
+  "np.generic.14",
+  "np.generic.15",
+  "np.generic.16",
+  "np.generic.19",
+  "np.generic.2",
+  "np.generic.3",
+  "np.generic.4",
+  "np.generic.7",
+  "np.generic.8",
+  "np.generic.9",
+  "np.gitalk.1",
+  "np.github.1",
+  "np.github.2",
+  "np.github.3",
+  "np.github.4",
+  "np.github.6",
+  "np.github.7",
+  "np.github.8",
+  "np.gitlab.1",
+  "np.gitlab.2",
+  "np.gitlab.3",
+  "np.gitlab.4",
+  "np.google.2",
+  "np.google.3",
+  "np.google.4",
+  "np.google.5",
+  "np.google.6",
+  "np.google.7",
+  "np.google.8",
+  "np.gradle.1",
+  "np.grafana.1",
+  "np.grafana.2",
+  "np.grafana.3",
+  "np.groq.1",
+  "np.hashicorp.1",
+  "np.hashicorp.2",
+  "np.hashicorp.3",
+  "np.hashicorp.4",
+  "np.hashicorp.5",
+  "np.hashicorp.6",
+  "np.hashicorp.7",
+  "np.helpscout.1",
+  "np.heroku.1",
+  "np.http.1",
+  "np.http.2",
+  "np.huggingface.1",
+  "np.instagram.1",
+  "np.iterable.1",
+  "np.jenkins.1",
+  "np.jenkins.2",
+  "np.jina.1",
+  "np.jwt.1",
+  "np.jwt.2",
+  "np.jwt.3",
+  "np.kagi.1",
+  "np.keenio.1",
+  "np.kubernetes.1",
+  "np.kubernetes.2",
+  "np.linkedin.2",
+  "np.linkedin.3",
+  "np.lokalise.1",
+  "np.mailchimp.1",
+  "np.mailgun.1",
+  "np.mapbox.2",
+  "np.mapbox.3",
+  "np.mattermost.1",
+  "np.maven.1",
+  "np.mongodb.1",
+  "np.msteams.1",
+  "np.nasa.1",
+  "np.netrc.1",
+  "np.newrelic.1",
+  "np.newrelic.2",
+  "np.newrelic.3",
+  "np.newrelic.4",
+  "np.newrelic.5",
+  "np.newrelic.6",
+  "np.newrelic.7",
+  "np.newrelic.8",
+  "np.newrelic.9",
+  "np.npm.1",
+  "np.nuget.1",
+  "np.odbc.1",
+  "np.okta.1",
+  "np.openai.1",
+  "np.particleio.1",
+  "np.particleio.2",
+  "np.pem.1",
+  "np.pem.2",
+  "np.pendo.1",
+  "np.postgres.1",
+  "np.postman.1",
+  "np.postmark.1",
+  "np.psexec.1",
+  "np.pypi.1",
+  "np.razorpay.1",
+  "np.razorpay.2",
+  "np.reactapp.1",
+  "np.reactapp.2",
+  "np.redis.1",
+  "np.redis.2",
+  "np.retool.1",
+  "np.rubygems.1",
+  "np.salesforce.1",
+  "np.sauce.1",
+  "np.sendgrid.1",
+  "np.shopify.2",
+  "np.shopify.3",
+  "np.shopify.4",
+  "np.shopify.5",
+  "np.slack.2",
+  "np.slack.3",
+  "np.slack.4",
+  "np.slack.5",
+  "np.slack.6",
+  "np.sonarqube.1",
+  "np.sourcegraph.1",
+  "np.spotify.1",
+  "np.square.1",
+  "np.square.2",
+  "np.stackhawk.1",
+  "np.stripe.1",
+  "np.stripe.2",
+  "np.stripe.3",
+  "np.tavily.1",
+  "np.teamcity.1",
+  "np.telegram.1",
+  "np.thingsboard.1",
+  "np.thingsboard.2",
+  "np.thingsboard.3",
+  "np.truenas.1",
+  "np.truenas.2",
+  "np.truenas.3",
+  "np.twilio.1",
+  "np.twitch.1",
+  "np.twitter.2",
+  "np.twitter.3",
+  "np.twitter.4",
+  "np.vmware.1",
+  "np.wakatime.1",
+  "np.wakatime.2",
+  "np.wireguard.1",
+  "np.wireguard.2",
+  "np.wpengine.1",
+  "np.youtube.1",
+  "np.zapier.1",
+  "np.zendesk.1"
+ ],
+ "titus": "1.3.1",
+ "unreported": [
+  "np.age.1",
+  "kingfisher.algolia.2",
+  "kingfisher.alibabacloud.1",
+  "np.aws.1",
+  "np.aws.3",
+  "np.s3.1",
+  "np.s3.2",
+  "np.arn.1",
+  "np.azure.9",
+  "kingfisher.azure.devops.1",
+  "kingfisher.azureopenai.host.1",
+  "kingfisher.azurestorage.1a",
+  "kingfisher.azurestorage.1b",
+  "kingfisher.azurestorage.1c",
+  "np.ccn.1",
+  "np.ccn.2",
+  "np.ccn.3",
+  "np.ccn.4",
+  "kingfisher.clickhouse.2",
+  "kingfisher.clojars.1",
+  "kingfisher.confluent.1",
+  "kingfisher.coveralls.1",
+  "kingfisher.datadog.1",
+  "kingfisher.deepseek.1",
+  "kingfisher.discord.3",
+  "kingfisher.drone.1",
+  "kingfisher.endorlabs.1",
+  "np.firebase.2",
+  "kingfisher.foursquare.1",
+  "kingfisher.freshdesk.1",
+  "np.generic.17",
+  "np.generic.18",
+  "np.github.5",
+  "np.google.1",
+  "np.gcs.1",
+  "np.gcs.2",
+  "np.pwhash.1",
+  "np.pwhash.2",
+  "np.pwhash.3",
+  "np.pwhash.4",
+  "np.pwhash.5",
+  "np.krb5.asrep.23.1",
+  "kingfisher.intra42.1",
+  "np.jamf.1",
+  "kingfisher.jira.1",
+  "np.linkedin.1",
+  "kingfisher.looker.1",
+  "np.mapbox.1",
+  "kingfisher.mattermost.1",
+  "kingfisher.maxmind.2",
+  "kingfisher.mongodb.2",
+  "kingfisher.nylas.api_uri.1",
+  "kingfisher.1password.2",
+  "kingfisher.paypal.1",
+  "kingfisher.plaid.1",
+  "kingfisher.planetscale.2",
+  "kingfisher.riot.1",
+  "kingfisher.s3uri.1",
+  "np.segment.1",
+  "kingfisher.sendbird.1",
+  "np.shopify.1",
+  "np.slack.7",
+  "np.slack.8",
+  "kingfisher.supabase.3",
+  "np.twitter.1",
+  "titus.wandb.1",
+  "kingfisher.wincmd.1",
+  "kingfisher.wincmd.2",
+  "kingfisher.wincmd.3",
+  "kingfisher.xai.1"
+ ]
+}

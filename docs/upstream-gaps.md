@@ -31,7 +31,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | Secretlint 14.1.0 | The private key rule does not read a PEM key encoded in base64, as a Kubernetes `Secret` holds it (`bank-of-anthos`, two places) | Declared gap ([known secret holes](architecture/services/secrets-and-masking.md#known-secret-holes)); measured in [`benchmarks/secret-detection`](../benchmarks/secret-detection/README.md) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release reads the base64 block: Daodan moves to it |
 | Secretlint 14.1.0 | The GitLab rule misses a token right after an escaped line break (`"…\nglpat-…"`, `atuin`): its lookbehind `(?<!\p{L})` reads the `n` as a letter | Declared gap (the same holes) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release finds the token there: Daodan moves to it |
 | Betterleaks 1.10.1 | `gcp-api-key` misses a key followed by `<`, as in a property list (`kotlinconf`'s `GoogleService-Info.plist`): its token must be followed by a quote, a space, `;`, an escaped line break or the end (`)` too on `main`). gitleaks 8.30.1's rule is the same | Declared gap (the same holes); Daodan runs the rule as Betterleaks writes it ([Following Betterleaks upstream](#following-betterleaks-upstream)) | An issue to open; the `google-api-key` rule proposed to Secretlint finds the key | 15 December 2026: v1.10.1 is the latest release; `main` (`v2.0.0-rc.23`) still misses it | A release of either tool finds the key: Daodan takes that rule |
-| Secretlint 14.1.0 | The pattern rule finds no keyword in an expression with a scoped flag (`(?i:…)`, `(?-i:…)`): `extractKeywords` (`packages/@secretlint/core/src/helper/extract-keywords.ts`) gives up at «a group with modifiers», though its keywords are matched in any case. Such an entry runs on every file: 27 of Kingfisher's rules, which keep the secret's case under `i` that way, and the 76 taken took five times the time of Secretlint's own rules on `actual` | `translate.keywords` (`daodan/secrets/translate.py`) writes each entry's `keywords` with the same algorithm, on Python's tree of the expression ([measure](../benchmarks/secret-detection/README.md#kingfishers-rules-in-secretlints-engine)) | A pull request to open: read a group with modifiers as a group | 15 December 2026: v14.1.0 is the latest release | A release finds the keywords in those expressions: `translate.keywords` and `_required` are deleted, and `convert` writes only a rule's own keywords |
+| Secretlint 14.1.0 | The pattern rule finds no keyword in an expression with a scoped flag (`(?i:…)`, `(?-i:…)`): `extractKeywords` (`packages/@secretlint/core/src/helper/extract-keywords.ts`) gives up at «a group with modifiers», though its keywords are matched in any case. Such an entry runs on every file: 27 of Kingfisher's rules keep the secret's case under `i` that way | The catalogues' rules no longer run in the pattern rule: Daodan's engine finds each rule's keywords with the same algorithm (`translate.keywords` in `daodan/secrets/translate.py`, [ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)) | A pull request to open: read a group with modifiers as a group | 16 December 2026: v14.1.0 is the latest release | Secretlint leaves Daodan with the port of its own rules, and the row with it |
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
@@ -109,45 +109,49 @@ the recognizer on first use. For a fresh installation, use a Daodan build that i
 
 ## Following Secretlint upstream
 
-Daodan runs the official Secretlint executable at a pinned release (`VERSION` and the per-platform sha256 in
-`ASSETS`, [`secret_mask.py`](../daodan/core/secret_mask.py)) with the recommended preset and, by id, the rules of the canary preset that
-[the measure](../benchmarks/secret-detection/README.md) let in: [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names
-them, and `daodan secrets build` writes [`secretlintrc.json`](../daodan/data/secretlintrc.json). It has no fork and no copy of the source. Since v14 the
-rules are built into `@secretlint/core` (`packages/@secretlint/core/src/builtin/`): a new rule enters the canary
-preset first and the recommended preset at a major release, and the executable carries both.
+Daodan reads Secretlint's rules from its npm package `@secretlint/core` at a pinned release (`SOURCES["secretlint"]` in
+[`patterns.py`](../daodan/secrets/patterns.py): the version and the tarball's address with its sha256), the
+recommended preset and, by id, the rules of the canary preset that [the measure](../benchmarks/secret-detection/README.md)
+let in ([`secret-rules.json`](../daodan/secrets/data/secret-rules.json) names them). `daodan.secrets.secretlint` reads
+each rule's expressions from `src/builtin/rules/*/index.ts` with tree-sitter, and `checks.py` holds what its `report`
+checks, ported; Daodan's engine runs them with the catalogues' rules
+([ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). No executable runs: it masked until
+16 December 2026. Each ported rule's `index.ts` is pinned by its sha256 (`PORTS` in
+[`secretlint.py`](../daodan/secrets/secretlint.py)), so a rule that changes upstream stops `build` until it is ported
+again. Since v14 the rules are built into `@secretlint/core`: a new rule enters the canary preset first and the
+recommended preset at a major release.
 
 **Last upstream review, 15 December 2026.** Daodan pinned v14.0.1 and moves to v14.1.0. The latest release is
 [v14.1.0](https://github.com/secretlint/secretlint/releases/tag/v14.1.0) (commit `1ef7689b`), and `main` points at
 the same commit. Between the two releases the recommended preset is unchanged: ten rules entered the canary preset
 (DigitalOcean, Doppler, Nuntiq, Postman, PyPI, Replicate, RubyGems, Sentry, Supabase, Telegram), with tooling and
-dependency updates. Taken: the ten rules enter `secretlintrc.json` by id, after the measure found no `not_secret` among
+dependency updates. Taken: the ten rules enter `secret-rules.json` by id, after the measure found no `not_secret` among
 their findings on 80 projects.
 
 1. **Compare Secretlint releases and `main`** on each [new release](https://github.com/secretlint/secretlint/releases)
-   and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD` after
-   `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in the
-   canary preset, in the CLI options `secret_mask.py` passes (`--secretlintrc`, `--format=json`, `--stdinFileName`),
-   in the options of `@secretlint/secretlint-rule-pattern` that carries Betterleaks's and Kingfisher's rules (whether
-   it still reads an entry's `keywords` per file, and not per match, as the documentation of v14.1.0 says; whether
-   `extractKeywords` reads a group with modifiers, a row of the register above), and in
-   what the executable loads from its folder and its environment. Record the date, tag, commit and what was
-   taken or skipped here.
-2. **Move to a release** by setting `VERSION` and every sha256 of `ASSETS` from the release's
-   `secretlint-<version>-sha256sum.txt`, on a short branch from `develop`. A rule moves from canary into
-   `secret-rules.json` only by its id and only with a measurement on the benchmark projects behind it; then
-   `daodan secrets build`.
-3. **Verify** on Modal with `tests/test_codebase_map_secret_mask.py` and the test that the executable loads nothing of
-   the project (`test_the_real_secretlint_loads_nothing_of_the_project` in `tests/test_codebase_map_host_programs.py`), then update the date above.
+   and at least monthly, from the last reviewed commit (`git log --oneline <commit>..FETCH_HEAD -- packages/@secretlint/core/src/builtin`
+   after `git fetch https://github.com/secretlint/secretlint main`). Read what changes in the recommended preset, in
+   the canary preset and in each rule's `index.ts`: its expressions and what its `report` checks. Record the date,
+   tag, commit and what was taken or skipped here.
+2. **Move to a release** by setting `VERSION`, `URL` and `SHA256` in `secretlint.py` from the npm registry
+   (`npm view @secretlint/core@<version> dist.tarball dist.integrity`), on a short branch from `develop`. For each
+   rule whose `index.ts` changed, port the change (an expression the reader reads, a check in `checks.py`) and set its
+   sha256 in `PORTS`. A rule moves from canary into `secret-rules.json` only by its id and only with a measurement on
+   the benchmark projects behind it; then `daodan secrets build`.
+3. **Verify** the port against the release's own executable on its snapshot inputs and on the corpus
+   (`benchmarks/secret-detection/compare_secretlint.py`: the same ranges with the same rules, and no more time), and
+   with `tests/test_secrets_secretlint.py`, then update the date above.
 
 ## Following Betterleaks upstream
 
 Daodan takes the rules of [Betterleaks](https://github.com/betterleaks/betterleaks) as data: `daodan secrets build`
 reads its `config/betterleaks.toml` at a pinned version (`SOURCES["betterleaks"]` in
-[`patterns.py`](../daodan/secrets/patterns.py): the version and the file's address with its sha256) and writes every rule `convert` can write, but those
+[`patterns.py`](../daodan/secrets/patterns.py): the version and the file's address with its sha256) and writes every rule RE2 compiles, but those
 [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their harm, into
-[`secretlintrc.json`](../daodan/data/secretlintrc.json), where Secretlint's pattern rule runs them. It runs no
+[`secret-patterns.json`](../daodan/data/secret-patterns.json), where Daodan's engine runs them
+([ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). It runs no
 Betterleaks executable and has no fork. A harm that keeps a rule out is measured by
-[the measure](../benchmarks/secret-detection/README.md#betterleakss-rules-in-secretlints-engine). Betterleaks
+[the measure](../benchmarks/secret-detection/README.md#the-catalogues-rules-in-daodans-engine). Betterleaks
 continues gitleaks (the first source, v8.30.1, which receives security fixes only).
 
 **Last upstream review, 15 December 2026.** The latest release is
@@ -158,31 +162,35 @@ released.
 
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
    and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
-   one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`. Also read
-   `detect/detect.go`, whose choice of the secret among the groups `translate.py` follows (`secretGroup`, else the
-   first group that is not empty). Record the date, tag, commit and what was taken or skipped
+   one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`, and the catalogue's own
+   `filter`, whose placeholders the engine runs on every rule (`patterns._placeholders` refuses a filter of another
+   form: read it and adapt the reader). Also read
+   `detect/detect.go`, whose choice of the secret among the groups the engine follows (`secretGroup`, else the
+   first group that is not empty, `take: "first"` in `daodan/secrets/engine.py`). Record the date, tag, commit and what was taken or skipped
    here.
 2. **Move to a release** by setting the version, the address and the sha256 of `SOURCES["betterleaks"]` (the sha256
    of the raw `config/betterleaks.toml` at the tag) and running `daodan secrets build`, on a short branch from `develop`. Every new rule, and every rule whose
    expression or keywords changed, enters with the build; the measure runs again with
    `benchmarks/secret-detection/run.sh` on Modal, and a rule with a harm goes under `except`. A rule under `except`
    that the release no longer has makes `build` fail: remove it from `except`.
-3. **Verify** with `daodan secrets check` (all of `secretlintrc.json` but which Betterleaks rules it holds and their
-   expressions and keywords, which only the catalogue gives) and `tests/test_secrets_module.py`, and on Modal with
-   `test_the_real_secretlint_compiles_every_rule_convert_writes` (every rule `convert` writes loads in the pinned
-   Secretlint, which compiles with the flag `u`, and `secretlintrc.json` is what `build` writes) and the Secretlint
-   tests of [Following Secretlint upstream](#following-secretlint-upstream). Then update the date above.
+3. **Verify** with `daodan secrets check` (all of `secret-patterns.json` but which Betterleaks rules it holds and
+   their expressions and keywords, which only the catalogue gives), `tests/test_secrets_module.py` and
+   `tests/test_secrets_engine.py`, and on Modal with
+   `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (the file is what `build` writes from the
+   pinned catalogues). Move `BETTERLEAKS_MODULE` in `benchmarks/secret-detection/false_positives.py` to the same tag
+   (its rules' negative examples) and run it: a change of `results/false-positives.json` is read by the README's rule
+   22, and on Modal `tests/test_secrets_false_positives.py` holds it. Then update the date above.
 
 ## Following Kingfisher upstream
 
 Daodan takes the rules [Kingfisher](https://github.com/mongodb/kingfisher) carries built in as data, as it takes
 Betterleaks's: `daodan secrets build` reads `crates/kingfisher-rules/generated/rules/kingfisher.yml` (Kingfisher's
 own rules) and `veles.yml` (those it adapted from OSV-SCALIBR) at a pinned version (`SOURCES["kingfisher"]` in
-[`patterns.py`](../daodan/secrets/patterns.py)) and writes every rule `convert` can write, but those
+[`patterns.py`](../daodan/secrets/patterns.py)) and writes every rule RE2 compiles, but those
 [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their harm. It runs no Kingfisher
 executable in the product and has no fork; the third file there, `betterleaks.yml`, is Kingfisher's copy of
 Betterleaks's catalogue and is not read. A harm that keeps a rule out is measured by
-[the measure](../benchmarks/secret-detection/README.md#kingfishers-rules-in-secretlints-engine), where Kingfisher's
+[the measure](../benchmarks/secret-detection/README.md#the-catalogues-rules-in-daodans-engine), where Kingfisher's
 own executable is the reference.
 
 **Last upstream review, 15 December 2026.** The latest release is
@@ -194,7 +202,7 @@ own executable is the reference.
    `crates/kingfisher-scanner/src/primitives.rs` (`find_secret_capture`, `find_secret_capture_with_group`), whose
    choice of the secret among the groups `_kingfisher` in `patterns.py` follows, and
    `crates/kingfisher-rules/src/rule.rs` (`build_regex`): the expressions are read as Rust's `regex` without
-   Unicode, and a release that compiles them otherwise changes what `translate` must write. Read
+   Unicode, and a release that compiles them otherwise changes what `translate.re2` must write. Read
    `src/matcher/filter.rs` too: the measure turns the entropy filter off with `min_entropy: -1` and counts the
    lines `Skipping match: safe-list match` of `--verbose`, the one filter no option turns off. A rule that moves from
    these files into Betterleaks's catalogue is taken from Betterleaks. Record the date, tag, commit and what was
@@ -204,8 +212,9 @@ own executable is the reference.
    `daodan secrets build`, on a short branch from `develop`. The measure runs again on Modal
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
 3. **Verify** as for [Betterleaks](#following-betterleaks-upstream): `daodan secrets check`,
-   `tests/test_secrets_module.py`, and on Modal `test_the_real_secretlint_compiles_every_rule_convert_writes`. Then
-   update the date above.
+   the engine's tests, and on Modal `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues`; run
+   `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
+   above.
 
 ## Following Titus upstream
 
@@ -216,7 +225,7 @@ Kingfisher's: `daodan secrets build` reads Titus's Go module as the module proxy
 `rulesets/default.yml` lists and that are neither `noisy` nor hidden, but those
 [`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their harm. It runs no Titus executable
 in the product and has no fork. Nosey Parker, which Titus replaces, is retired. A harm that keeps a rule out is
-measured by [the measure](../benchmarks/secret-detection/README.md#tituss-rules-in-secretlints-engine), where
+measured by [the measure](../benchmarks/secret-detection/README.md#the-catalogues-rules-in-daodans-engine), where
 Titus's own release executable is the reference.
 
 **Last upstream review, 15 December 2026.** The latest release is v1.3.1 (commit `98fe664e`, 3 December 2026), the
@@ -225,15 +234,17 @@ pinned one; the rules at `main` (`73b41d8b`) are the same.
 1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
    monthly. Fetch the module of the new tag and compare its rule files and `rulesets/default.yml` with the pinned
    ones: new rules, removed rules, and changed `pattern`, `secret_group`, `noisy` or `visible`. Read
-   `pkg/matcher/postfilter.go` (`SecretCapture`, the choice of the secret `_titus_group` in `patterns.py` follows),
+   `pkg/matcher/postfilter.go` (`SecretCapture`, the choice of the secret `_titus_secret` in `engine.py` follows),
    `pkg/matcher/regexp_portable.go` (how an expression is compiled: regexp2 with `RE2` and `Multiline`, the dialect
-   `regexp2` of `translate`) and `pkg/matcher/crossrule.go` (the deduplication rule 15 of the measure works around).
+   `regexp2` of `translate.re2`) and `pkg/matcher/crossrule.go` (the deduplication rule 15 of the measure works around).
    Record the date, tag, commit and what was taken or skipped here.
 2. **Move to a release** by setting the version, the module's address and its sha256 in `SOURCES["titus"]`, and the
    release and sha256 of the executable in `TOOLS` of `benchmarks/secret-detection/measure.py`, then
-   `daodan secrets build`, on a short branch from `develop`. The measure and `time_rules.js` run again on Modal
+   `daodan secrets build`, on a short branch from `develop`. The measure and its timing (`measure_rules.py --times`) run again on Modal
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
-3. **Verify** as for [Betterleaks](#following-betterleaks-upstream). Then update the date above.
+3. **Verify** as for [Betterleaks](#following-betterleaks-upstream), with
+   `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
+   above.
 
 ## Manifest coverage
 

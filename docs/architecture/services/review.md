@@ -44,7 +44,7 @@ freshness gate, the map run's code-review documents and its current flow links (
 - A prepared review names role files by path and SHA-256 and never copies role text (`composition.bind`).
 - A coverage cell is `covered` only by a result bound to its job that lists the file as read
   (`composition.account`).
-- While a guard file is active, or for the isolated worker, a read of a file Secretlint flags and a write outside
+- While a guard file is active, or for the isolated worker, a read of a file the secret check flags and a write outside
   the allowed roots are refused before the tool runs (`review_guard.evaluate`).
 - A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
 
@@ -142,7 +142,7 @@ arguments and exit codes of each command are in the [CLI reference](../../refere
 
 ### Guard (`review_guard.py`)
 
-`review_guard write` walks the target under Daodan's perimeter, scans its text files with Secretlint
+`review_guard write` walks the target under Daodan's perimeter, scans its text files with the secret check
 (`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
 `forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of every scanned
 file. `close` sets `active` to false.
@@ -156,7 +156,7 @@ standard error to refuse, 0 to allow. It acts when a guard file is found and act
 |---|---|
 | Read, Write, Edit, NotebookEdit | the path is a forbidden path or matches a forbidden glob |
 | Write, Edit, NotebookEdit | the target is the guard file; or it lies outside the writable roots (unless the policy says `allow_writes`) |
-| Read | the file is not known clean and a live Secretlint scan finds a secret, cannot run, or the file exceeds the scan limit |
+| Read | the file is not known clean and a live secret check finds a secret, cannot run, or the file exceeds the scan limit |
 | Grep, Glob | the search path is forbidden |
 | Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; or the folder holds a forbidden file the `glob` or `type` does not exclude |
 
@@ -186,7 +186,7 @@ linked worktree shares the ledger of its main checkout (`checkout_home`).
 writes one standalone HTML page: an index by finding and by file, each finding ordered by severity, file and line,
 the coverage gaps, and a block the reader pastes back with the fixes accepted or rejected. It adds no finding and
 no judgement; an absent field is shown as `unknown`. With `--root` it shows the cited line and two lines around it,
-masked by Secretlint. A page built from reviewer results says that it precedes verification.
+masked by the secret check. A page built from reviewer results says that it precedes verification.
 
 ### `doc_review.py`
 
@@ -254,7 +254,7 @@ The review emits no gap kind of the pipeline. It reports its own, as text:
 | Passive alerts withheld: links not current while a passive record exists, or a handler changed since the run | no job carries those alerts | prepared review `gaps` |
 | A passive scan not complete, or alerts without a single handler | those alerts reach no reviewer | prepared review `gaps` |
 | A cell left `open` | the reason `account` gives | coverage |
-| Secretlint did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
+| The secret check did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
 | No project home, no ledger, unreadable ledger lines | no facts offered | facts `gaps` |
 
 Limits of the guard: it does not match Bash, and a Grep reads the list of flagged files made at the review's start,

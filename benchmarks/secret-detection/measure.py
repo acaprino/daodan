@@ -1,8 +1,9 @@
-"""Secretlint, Secretlint's canary preset, gitleaks and TruffleHog on the tracked files of corpus projects.
+"""Daodan's engine, Secretlint's canary preset, gitleaks and TruffleHog on the tracked files of corpus projects.
 
     python -I benchmarks/secret-detection/measure.py <work> [--out results.json] [case ...]
 
-Nothing of a project runs: each scanner reads its files. The scanners are pinned releases, downloaded once into
+Nothing of a project runs: each scanner reads its files. Daodan's is its engine with `daodan/data/secret-patterns.json`
+(Secretlint 14.1.0 with `daodan/data/secretlintrc.json` until 16 December 2026). The others are pinned releases, downloaded once into
 `<work>/tools` and checked by sha256. Raw findings, with the line they sit on, stay in `<work>/<case>/secrets.json`
 for labelling; the results written with `--out` hold no value, only its sha256, its length, the file, the line and
 the rule. Without names, the cases are `CASES`.
@@ -43,7 +44,7 @@ TOOLS = {
                    "trufflehog_3.100.1_linux_amd64.tar.gz",
                    "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69"),
 }
-CONFIGS = {"daodan": ROOT / "daodan" / "data" / "secretlintrc.json", "canary": HERE / "canary.secretlintrc.json"}
+CONFIGS = {"canary": HERE / "canary.secretlintrc.json"}
 CHUNK = 400  # paths per Secretlint process: the command line stays far below the kernel's limit
 TIMEOUT = 1800
 
@@ -94,6 +95,21 @@ def tracked(project: Path) -> list[str]:
 def _finding(project: Path, file: str, line: int, rule: str, value: str) -> dict:
     return {"file": file, "line": line, "rule": rule, "sha256": hashlib.sha256(value.encode()).hexdigest()[:16],
             "length": len(value), "value": value}
+
+
+def daodan(project: Path, files: list[str]) -> list[dict]:
+    """Daodan's engine on `files`, each read as `secret_mask` reads a text: UTF-8 without its BOM, under its path."""
+    from daodan.core import secret_mask
+    out: list[dict] = []
+    for name in files:
+        data = (project / name).read_bytes()
+        if b"\0" in data[:8192]:  # binary, not read: as `measure_rules.engine_scan`
+            continue
+        text = data.decode("utf-8", "replace").removeprefix("\ufeff")
+        for finding in secret_mask._engine().findings(text, name):
+            out.append(_finding(project, name, text.count("\n", 0, finding.start) + 1, finding.rule,
+                                text[finding.start:finding.end]))
+    return out
 
 
 def secretlint(binary: Path, config: Path, project: Path, files: list[str], options: tuple[str, ...] = ()) -> list[dict]:
@@ -158,7 +174,7 @@ def measured(case: str, work: Path) -> dict:
     project = _cases_module().fetched(case, work)
     files = tracked(project)
     raw = {
-        "daodan": secretlint(tool("secretlint-14.1.0", work), CONFIGS["daodan"], project, files),
+        "daodan": daodan(project, files),
         "canary": secretlint(tool("secretlint-14.1.0", work), CONFIGS["canary"], project, files),
         "gitleaks": leaks(tool("gitleaks", work), project, work / case),
         "trufflehog": trufflehog(tool("trufflehog", work), project),

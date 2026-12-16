@@ -10,7 +10,7 @@ def test_the_tree_and_the_code_agree_and_the_page_has_the_data_the_script_writes
     assert pipeline_tree.check() == []
 
 
-def test_formats_owns_the_static_catalogue_and_secretlint_only_appears_at_egress():
+def test_formats_owns_the_static_catalogue_and_the_secret_check_only_appears_at_egress():
     from daodan.core import secret_mask
     from daodan.formats import catalog
 
@@ -19,8 +19,9 @@ def test_formats_owns_the_static_catalogue_and_secretlint_only_appears_at_egress
     assert (formats["today"], formats["plan"], formats["name"], formats["ver"]) == ("s1", "p1", "Daodan Formats", "")
     assert f"GitHub Linguist {catalog.VERSION}" in formats["does"]
     assert not any("Linguist" in row["name"] or row["name"] == "segreti" for row in rows)
-    mask, = [row for row in rows if row["tool"] == "Secretlint"]
+    mask, = [row for row in rows if row["name"] == "mascheratura dei segreti"]
     assert (mask["today"], mask["plan"], mask["ver"]) == ("after", "pafter", secret_mask.VERSION)
+    assert "Secretlint, Betterleaks, Kingfisher e Titus" in mask["tool"]
 
 
 def test_a_source_the_tree_has_no_row_for_and_a_row_whose_source_is_gone_are_named():

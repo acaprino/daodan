@@ -16,7 +16,7 @@ what a reader can see.
 - A name rule identifies environment files (`.env` and its relatives) and published examples.
 - A container step substitutes placeholders for private values, restores selected inputs for the authorised
   operation and masks values in what a run keeps.
-- Secretlint checks every guarded text that leaves for a model, an MCP client or a persisted context artifact.
+- The secret check reads every guarded text that leaves for a model, an MCP client or a persisted context artifact.
 
 ## Contract
 
@@ -28,8 +28,7 @@ what a reader can see.
 ### Guarantees
 
 - `daodan.secrets` classifies names without opening project files. It imports nothing from `daodan.core`.
-- If Secretlint is missing, times out, fails or returns unreadable output, `secret_mask.masked` raises
-  `Gap`. The caller withholds the affected text.
+- If the engine's rules cannot be loaded or a text cannot be read, `secret_mask.masked` raises `Gap`. The caller withholds the affected text.
 - A masked tool result keeps its JSON shape and gains `masked_secrets: <n>`. If masking would break the
   shape, `secret_mask.tool_result` returns `{status: withheld}`.
 - A run whose environment reader does not answer does not start (`container.dotenv_answer` raises `RuntimeError`).
@@ -37,7 +36,7 @@ what a reader can see.
 ### Contract departures
 
 The [pipeline contract](../../specs/pipeline-contract.md#common-services) calls for masking all outgoing text.
-The [boundary table](#secretlint-boundary) lists the exceptions. The environment file check covers a specific
+The [boundary table](#secret-check-boundary) lists the exceptions. The environment file check covers a specific
 set of files. A general scan before text enters the graph is still pending.
 
 ## Mechanics
@@ -94,7 +93,7 @@ Search rebuilds older indexes on refresh. A file that fails verification leaves 
    `run_commands(values=True)` gives the Dockerfile helper a private file of values at
    `/daodan/state/dotenv-values.json` outside the checkout. The run discards its temporary archive on exit.
 5. **Outputs.** A run with private inputs protects the private file values and any values the person
-   entered. Otherwise `secret()` can omit a value repeated in another tracked file, except when Secretlint
+   entered. Otherwise `secret()` can omit a value repeated in another tracked file, except when the secret check
    flagged the private file. See [how Daodan checks a run's output](#how-daodan-checks-a-runs-output).
 6. **Queries the browser sent.** `masker` knows environment values only and runs on the host after the copy. Inside
    the container `explore.cjs` keeps the queries its browser context asked for, popups included, and writes each,
@@ -157,19 +156,20 @@ An App error derived from these outputs therefore reaches the model, graph, MCP 
 the same references. Other data entering those destinations has its own checks. Export copies the current
 project file without rescanning earlier analyses.
 
-### Secretlint boundary
+### Secret check boundary
 
-`secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
-against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration
-(`daodan/data/secretlintrc.json`, written by `daodan secrets build` from the [secret rules](../../../daodan/secrets/README.md#secret-rules)
-of `daodan.secrets`: the recommended preset, by id the canary rules, and every rule of Betterleaks's, Kingfisher's and
-Titus's catalogues that Secretlint's pattern rule can run but those a [measured](../../../benchmarks/secret-detection/README.md) harm keeps out), the text on standard input under a bare file name, the tool's own
-folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `masked` neutralises
-`secretlint-disable` directives on standard input. `_mask` applies the reported UTF-16 ranges to the original
-text and keeps line breaks. A failed scan withholds scanner diagnostics that may quote the input. Some rules read only certain files
-(Terraform's, `nuget.config`, PHP), and Secretlint tells by the name a text comes under. A tool result and a batch go
-under one name for several files, so `tool_result` first checks the source blocks of such a file under its own name,
-and `scan_texts` checks such a file alone (`read_by_name`).
+`secret_mask.py` runs Daodan's engine (`daodan/secrets/engine.py`) in its own process, with the rules of
+`daodan/data/secret-patterns.json`, written by `daodan secrets build` from the
+[secret rules](../../../daodan/secrets/README.md#secret-rules) of `daodan.secrets`: Secretlint's built-in rules, the
+recommended preset and the canary rules by id, read from its source with their checks ported, and every rule of
+Betterleaks's, Kingfisher's and Titus's catalogues but those a [measured](../../../benchmarks/secret-detection/README.md)
+harm keeps out ([ADR](../../adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). No program starts and
+nothing of the project is read but the text; the engine reads no `secretlint-disable`, so project text cannot switch
+a rule off. `_mask` replaces each found range with `*`, in UTF-16 units, and keeps line breaks. Some rules read only
+certain files (Terraform's, `nuget.config`, a Google Cloud key's `.json`), and the engine tells by the name a text
+comes under. A tool result goes under one name for several files, so `tool_result` first checks the source blocks of
+such a file under its own name (`read_by_name`), including nested files. `scan_texts` checks each text under its own
+name. A failed scan withholds diagnostics that may quote the input.
 
 | Boundary | Guard | Where |
 |---|---|---|
@@ -186,7 +186,7 @@ and `scan_texts` checks such a file alone (`read_by_name`).
 | Standalone `daodan ui detect` and other text served by explorer HTTP routes | no response-wide scan | `daodan/ui/remote_model.py`, `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
-| Kiri output in phase records, the graph, `.daodan` and exports | private runs replace known values before Secretlint checks the text | `container.phase`, `scrubbed`, `mask_row` |
+| Kiri output in phase records, the graph, `.daodan` and exports | private runs replace known values before the secret check reads the text | `container.phase`, `scrubbed`, `mask_row` |
 | Other event and project data | no general scan on storage or export | `pipeline-events.jsonl`, `project_file.copy` |
 | The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 
@@ -194,10 +194,10 @@ and `scan_texts` checks such a file alone (`read_by_name`).
 
 | Kind | Cause |
 |---|---|
-| `output_withheld` | Secretlint could not verify the output, a path was unsafe or the file could not be safely redacted |
+| `output_withheld` | The secret check could not verify the output, a path was unsafe or the file could not be safely redacted |
 | `link_outside` | a tracked link or a path through a link leaves the project and stays out of the copy (`container.carried`) |
 
-`box_prompt_withheld` and `ui_model_error`, raised when Secretlint cannot check a prompt, belong to
+`box_prompt_withheld` and `ui_model_error`, raised when the secret check cannot read a prompt, belong to
 [AI touchpoints](ai-touchpoints.md). Kinds are defined in the [gap-kind reference](../../reference/gap-kinds.md).
 
 ### Known secret holes
@@ -222,7 +222,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |
 | An application can encode a value or print its parts in separate fields. Literal matching can miss both forms | medium | `container.masker` | use disposable test credentials and avoid printing credentials |
-| `.daodan` stores node names and descriptions and a command's `argv` with no Secretlint pass, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
+| `.daodan` stores node names and descriptions and a command's `argv` with no secret check, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
 | Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
 | The review guard does not match Bash and an uncaught error ends the hook without blocking. `review_html` prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.article` | catch every exception and exit `2`. Scan reviewer fields before display |
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |

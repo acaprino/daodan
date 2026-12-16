@@ -172,8 +172,8 @@ no host is allowed. The proxy is described in
 |---|---|---|---|
 | `daodan formats check` | none | Checks the file-format register, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
 | `daodan formats build` | `--gem FILE` (downloads the pinned github-linguist gem): a local `.gem`, verified by SHA-256 | Rebuilds `linguist-catalog.json`, then runs `check` | as `check` |
-| `daodan secrets check` | none | Validates `secret-files.json`, the classification invariants and that `daodan/data/secretlintrc.json` is what `build` writes, all but which rules of a catalogue it holds and their expressions and keywords (which need the catalogue). Prints `daodan.secrets: ok (<n> env patterns, <m> secret patterns)` | 0; 1 with problems |
-| `daodan secrets build` | `--catalogue FILE`, repeatable (a catalogue file already fetched) | Writes `daodan/data/secretlintrc.json` from `secret-rules.json` and the catalogues at their pinned versions (Betterleaks's `config/betterleaks.toml`, Kingfisher's `kingfisher.yml` and `veles.yml`, Titus's Go module), each file checked by sha256, then runs `check`. A development tool: [secret rules](../../daodan/secrets/README.md#secret-rules) | 0; 1 with problems |
+| `daodan secrets check` | none | Validates `secret-files.json`, the classification invariants and that `daodan/data/secret-patterns.json` is what `build` writes, all but which rules of a source it holds and their expressions and keywords (which need the source). Prints `daodan.secrets: ok (<n> env patterns, <m> secret patterns)` | 0; 1 with problems |
+| `daodan secrets build` | `--catalogue FILE`, repeatable (a catalogue file already fetched) | Writes `daodan/data/secret-patterns.json` (the engine's rules) from `secret-rules.json` and the sources at their pinned versions (Secretlint's npm package `@secretlint/core`, Betterleaks's `config/betterleaks.toml`, Kingfisher's `kingfisher.yml` and `veles.yml`, Titus's Go module), each file checked by sha256, then runs `check`. A development tool: [secret rules](../../daodan/secrets/README.md#secret-rules) | 0; 1 with problems |
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
 | `daodan secrets` | no subcommand | Prints the help on standard error | 2 |
 | `daodan ui check` | none | Checks the module's contract invariants. Prints `ok (stub: small UI model not wired)` | 0; 1 with problems |
@@ -203,7 +203,7 @@ text.
 | Command | Subcommands and options (default) | Effect | Exit codes |
 |---|---|---|---|
 | `daodan review_guard --hook` | reads a PreToolUse event on standard input | Evaluates the event against the active review guard. A refusal prints its reason on standard error | 0 allowed; 2 blocked |
-| `daodan review_guard write` | `--out FILE`, `--root DIR`, `--writable DIR` (repeatable), all required. `--forbid PATH` and `--forbid-glob PATTERN` (repeatable) | Scans the target with Secretlint and writes an active guard file. Prints `out`, `forbidden`, `secretlint`, `secretlint_flagged` | 0 |
+| `daodan review_guard write` | `--out FILE`, `--root DIR`, `--writable DIR` (repeatable), all required. `--forbid PATH` and `--forbid-glob PATTERN` (repeatable) | Scans the target with the secret check and writes an active guard file. Prints `out`, `forbidden`, `secretlint`, `secretlint_flagged` | 0 |
 | `daodan review_guard close` | `--guard FILE` (required) | Deactivates a guard file | 0 |
 | `daodan review_guard` | no subcommand | Prints the help on standard error | 2 |
 | `daodan modules build MANIFEST` | `--check`: report only. `--force`: rebuild even when fresh | Derives `modules.json` and `modules.md` beside the manifest | 0 when the graph ends `fresh`, else 1; 2 on error |

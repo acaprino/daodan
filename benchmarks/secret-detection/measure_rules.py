@@ -1,34 +1,36 @@
-"""A catalogue's rules in Secretlint's engine: each taken rule on the corpus and the seeded values, beside its own tool.
+"""A catalogue's rules in Daodan's engine: each taken rule on the corpus and the seeded values, beside its own tool.
 
     python -I benchmarks/secret-detection/measure_rules.py <work> [--source NAME] [--seeded FOLDER] [--out results.json] [case ...]
     python -I benchmarks/secret-detection/measure_rules.py <work> [--source NAME] --report [--queue queue.jsonl] [--out summary.json]
+    python -I benchmarks/secret-detection/measure_rules.py <work> --times [--out engine-times.json] [case ...]
 
 `--source`: a catalogue of `daodan.secrets.patterns.SOURCES` (`betterleaks`, the default, `kingfisher` or `titus`).
-`--times` (rule 16): `time_rules.js`, run by the pinned Secretlint executable as Bun, times each taken entry alone on
-every file of the corpus, and writes `--out`.
 
-Measure: on each case of `measure.CASES`, fetched as `measure.py` does, Secretlint 14.1.0 with Secretlint's own rules
-of the register (`own`, timed), with those plus every rule `daodan.secrets.patterns.entries` takes from the
-catalogue with nothing left out (`rules`, timed) and with Daodan's configuration as built (`daodan`, timed: the rules
-of every catalogue without those left out), and the catalogue's own tool with the same expressions, secret groups and
+Measure (rules 18 and 19): on each case of `measure.CASES`, fetched as `measure.py` does, Daodan's engine
+(`daodan.secrets.engine`) with every rule `patterns.engine_rule` writes from the catalogue, with nothing left out
+(`rules`, each rule timed on each file), and the catalogue's own tool with the same expressions, secret groups and
 paths and nothing else of its rules (`<source>_bare`): Betterleaks 1.10.1 with the keywords too, without the rules'
 filters, the catalogue's prefilter and filter, a project's `.betterleaksignore` or `betterleaks:allow`, decoding,
 archives and validation; Kingfisher 2.22.0 without the rules' entropy and requirements, inline ignores, decoding,
 archives, validation and deduplication; Titus 1.3.1 without the rules' entropy and requirements, its ignore list,
 size limit, git history, extraction and validation (its deduplication, which no option turns off, as rule 15 says).
-Nothing of a project runs; it needs `measure.py`'s fetch and its
-`<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/<stem>.json` (the seeded ones in
-`<work>/seeded-rules`, the examples' in `<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the
-catalogue's name); the results hold how many each rule has, and no value. `--seeded` adds the folder `seeded.py`
-writes as the case `seeded`. A catalogue that gives its rules examples (Kingfisher: `examples` and
-`negative_examples`) adds them as the case `<source>-examples`, each example a file of
-`<work>/<source>-examples/<rule id>/`.
+The bare tool's findings of the measure before (`<work>/<case>/<stem>.json`, of Secretlint's pattern rule, at commit
+`c29f5a1f`) are read again for the rules they hold; the others run in the bare tool now. Nothing of a project runs;
+it needs `measure.py`'s fetch and its `<work>/<case>/secrets.json`. The raw findings stay in
+`<work>/<case>/<stem>-engine.json` (the seeded ones in `<work>/seeded-rules`, the examples' in
+`<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the catalogue's name); the results hold how
+many each rule has, and no value. `--seeded` adds the folder `seeded.py` writes as the case `seeded`. A catalogue
+that gives its rules examples (Kingfisher and Titus: `examples` and `negative_examples`) adds them as the case
+`<source>-examples`, each example a file of `<work>/<source>-examples/<rule id>/`.
 
 Report: the findings of each taken rule, grouped with the canary preset's findings of `measure.py`
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
 that shares a place or a value with it, else of `labels.json` under its own key; of the examples, only what a rule
 finds in one the catalogue gives as no secret of that rule is labelled. `--queue` writes the unlabelled ones, with
-their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10 and 12 to 17 of the README (16 from `results/titus-times.json`).
+their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17 and 19
+of the README.
+
+`--times` (rule 20): the engine with Daodan's configuration, timed on the corpus.
 """
 from __future__ import annotations
 
@@ -47,7 +49,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from daodan.secrets import patterns  # noqa: E402
+from daodan.secrets import engine, patterns  # noqa: E402
 
 ENGINES = ("canary", "rules")
 STEMS = {"betterleaks": "rules"}  # the name of a catalogue's files, when it is not the catalogue's
@@ -69,8 +71,8 @@ def _named(source: str) -> str:
 
 
 def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[str]]:
-    """The rules `entries` takes with nothing left out, the reason of each refused one, and those the catalogue never
-    reports alone that the register does not name as secrets (`components`)."""
+    """The rules `entries` takes with nothing left out, the reason of each refused one, and those the catalogue
+    never reports alone that the register does not name as secrets (`components`)."""
     components = patterns.load()[source].get("components", [])
     taken = patterns.entries({source: {"except": {}, "components": components}}, source, rules)
     names = {entry["name"] for entry in taken}
@@ -81,7 +83,7 @@ def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[s
         if rule.get("skipReport"):
             unreported.append(rule["id"])
         else:
-            refused[rule["id"]] = patterns.convert(rule, source)
+            refused[rule["id"]] = patterns.engine_rule(rule, source)
     return taken, refused, unreported
 
 
@@ -104,7 +106,7 @@ def _betterleaks_bare(work: Path, taken: set[str]) -> Path:
 
 def _kingfisher_rules() -> list[dict]:
     import yaml
-    return [rule for text in patterns.texts("kingfisher") for rule in yaml.safe_load(text)["rules"]]
+    return [rule for text in patterns.files("kingfisher") for rule in yaml.safe_load(text)["rules"]]
 
 
 def _kingfisher_bare(work: Path, taken: set[str]) -> Path:
@@ -121,20 +123,29 @@ def _kingfisher_bare(work: Path, taken: set[str]) -> Path:
     return rules
 
 
-def _kingfisher_examples(work: Path, taken: set[str]) -> Path:
-    """The examples Kingfisher gives its `taken` rules, each a file of `<rule id>/`: `pos-<n>.txt` holds a secret
-    of the rule, `neg-<n>.txt` none."""
-    folder = work / "kingfisher-examples"
+def _examples(work: Path, source: str, rules: list[dict], taken: set[str]) -> Path:
+    """The examples the catalogue gives its `taken` rules, each a file of `<rule id>/`: `pos-<n>.txt` holds a secret
+    of the rule, `neg-<n>.txt` none. A rule whose folder is there keeps it."""
+    folder = work / f"{source}-examples"
+    written = False
+    for rule in rules:
+        if rule["id"] not in taken or (folder / rule["id"]).is_dir():
+            continue
+        for kind, key in (("pos", "examples"), ("neg", "negative_examples")):
+            for number, text in enumerate(rule.get(key) or []):
+                target = folder / rule["id"] / f"{kind}-{number}.txt"
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+                written = True
     if not (folder / ".git").is_dir():
-        for rule in _kingfisher_rules():
-            for kind, key in (("pos", "examples"), ("neg", "negative_examples")) if rule["id"] in taken else ():
-                for number, text in enumerate(rule.get(key) or []):
-                    target = folder / rule["id"] / f"{kind}-{number}.txt"
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_text(text, encoding="utf-8")
         subprocess.run(["git", "init", "-q", str(folder)], check=True)
+    if written:
         subprocess.run(["git", "-C", str(folder), "add", "-A", "-f"], check=True)
     return folder
+
+
+def _kingfisher_examples(work: Path, taken: set[str]) -> Path:
+    return _examples(work, "kingfisher", _kingfisher_rules(), taken)
 
 
 def _betterleaks(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
@@ -189,18 +200,7 @@ def _titus_bare(work: Path, taken: set[str]) -> Path:
 
 
 def _titus_examples(work: Path, taken: set[str]) -> Path:
-    """The examples Titus gives its `taken` rules, as `_kingfisher_examples` writes Kingfisher's."""
-    folder = work / "titus-examples"
-    if not (folder / ".git").is_dir():
-        for rule in _titus_rules():
-            for kind, key in (("pos", "examples"), ("neg", "negative_examples")) if rule["id"] in taken else ():
-                for number, text in enumerate(rule.get(key) or []):
-                    target = folder / rule["id"] / f"{kind}-{number}.txt"
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_text(text, encoding="utf-8")
-        subprocess.run(["git", "init", "-q", str(folder)], check=True)
-        subprocess.run(["git", "-C", str(folder), "add", "-A", "-f"], check=True)
-    return folder
+    return _examples(work, "titus", _titus_rules(), taken)
 
 
 def _titus_secret(item: dict, groups: dict) -> str:
@@ -278,41 +278,120 @@ BARE = {"betterleaks": (_betterleaks_bare, _betterleaks), "kingfisher": (_kingfi
 EXAMPLES = {"kingfisher": _kingfisher_examples, "titus": _titus_examples}
 
 
-def configurations(work: Path, source: str, taken: list[dict]) -> tuple[Path, Path, Path]:
-    """Secretlint's configuration with its own rules, the same with every taken rule of `source`, and the
-    configuration of `source`'s own tool with the same rules bare."""
-    register = dict(patterns.load(), patterns=[])
-    own = work / "own.secretlintrc.json"
-    own.write_text(json.dumps({"rules": [{"id": rule_id} for rule_id in register["secretlint"]]}, indent=1),
-                   encoding="utf-8")
-    secretlintrc = work / f"{STEMS.get(source, source)}.secretlintrc.json"
-    alone = {name: taken if name == source else [] for name in patterns.SOURCES}
-    secretlintrc.write_text(json.dumps(patterns.configuration(register, alone), indent=1), encoding="utf-8")
-    return own, secretlintrc, BARE[source][0](work, {entry["name"].split(":", 1)[1] for entry in taken})
+SLOW = 0.05  # seconds of one rule on one file below which the engine measure keeps no time
 
 
-def measured(source: str, project: Path, folder: Path, work: Path, own: Path, secretlintrc: Path, bare: Path) -> dict:
+def _engine(rules: list[dict]) -> engine.Engine:
+    return engine.Engine(patterns.rules_of(rules))
+
+
+def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source: str) -> tuple[list[dict], dict]:
+    """The findings of `scanner` on `files` of `project`, as `Engine.findings` makes them, each rule timed on each file
+    (rule 19): `{rule id: [seconds, file]}` where a rule took more than `SLOW`. A file with a NUL in its first 8 kB is
+    binary and not read, as Betterleaks does; a text is read as UTF-8 without its BOM, as Secretlint does."""
+    found, slowest = [], {}
+    for name in files:
+        data = (project / name).read_bytes()
+        if b"\0" in data[:8192]:
+            continue
+        text = data.decode("utf-8", "replace").removeprefix("\ufeff")
+        encoded = text.encode("utf-8", "surrogatepass")
+        lowered = encoded.lower()
+        for compiled in scanner._candidates(text, name):
+            start = time.perf_counter()
+            spans = engine.spans_of(compiled, encoded, lowered, name)
+            took = time.perf_counter() - start
+            rule = compiled.rule.name.split(":", 1)[1]
+            if took > max(SLOW, slowest.get(rule, [0])[0]):
+                slowest[rule] = [round(took, 3), name]
+            for begin, end in spans:
+                if end > begin:
+                    found.append(measure._finding(project, name, encoded.count(b"\n", 0, begin) + 1,
+                                                  _named(source) + rule,
+                                                  encoded[begin:end].decode("utf-8", "surrogatepass")))
+    return found, slowest
+
+
+def _configured(source: str) -> engine.Engine:
+    """The engine with the rules Daodan's register takes from every catalogue but `source` (rule 17)."""
+    register = patterns.load()
+    return _engine([rule for other in patterns.SOURCES if other != source
+                    for rule in patterns.entries(register, other, patterns.catalogue(other))])
+
+
+def measured_engine(source: str, project: Path, folder: Path, work: Path, scanner: engine.Engine, ids: set[str],
+                    new_bare: Path | None, bare: Path, before: dict) -> dict:
+    """`measured` with the engine in the place of Secretlint (`rules`), beside the bare tool's findings of the measure
+    before; the rules of `new_bare`, which were not in it, run in the bare tool now."""
+    stem, named = STEMS.get(source, source), f"{source}_bare"
     files = measure.tracked(project)
     tracked_files = set(files)
-    binary = measure.tool("secretlint-14.1.0", work)
-    raw, seconds = {}, collections.defaultdict(list)
-    # the faster of two, in turn; `daodan` is the configuration as built, without the rules left out
-    for engine, config in (("own", own), ("rules", secretlintrc), ("daodan", patterns.CONFIG)) * 2:
-        start = time.monotonic()
-        raw[engine] = measure.secretlint(binary, config, project, files, ("--no-maskSecrets",))
-        seconds[engine].append(time.monotonic() - start)
-    seconds = {engine: round(min(times), 2) for engine, times in seconds.items()}
-    del raw["own"]
-    if not folder.name.endswith("-examples-rules"):  # rule 17 reads what the configuration finds in the examples
-        del raw["daodan"]
-    raw["rules"] = [item for item in raw["rules"] if _named(source) in item["rule"]]
-    found, filtered = BARE[source][1](work, project, folder, bare)
-    raw[f"{source}_bare"] = [item for item in found if item["file"] in tracked_files]
+    first = folder / f"{stem}.json"  # the bare tool's findings of the measure before, when there is one
+    raw = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {named: []}
+    raw[named] = [item for item in raw[named] if item["rule"] in ids]
+    # without the measure before, every rule runs in the bare tool; so do they on the examples, where the new rules
+    # bring files the measure before did not read
+    again = not first.is_file() or (new_bare is not None and folder.name.endswith("-examples-rules"))
+    if again:
+        raw[named] = []
+    filtered = 0 if again else before.get("filtered", 0)
+    run = bare if again else new_bare
+    if run is not None:
+        found, more = BARE[source][1](work, project, folder, run)
+        raw[named] += [item for item in found if item["file"] in tracked_files]
+        filtered += more
+    start = time.monotonic()
+    raw["rules"], slowest = engine_scan(scanner, project, files, source)
+    seconds = round(time.monotonic() - start, 2)
     if source == "titus":
         raw["titus_bare"] = _titus_alone(work, project, bare, raw)
-    (folder / f"{STEMS.get(source, source)}.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
-    return {"files": len(files), "seconds": seconds, "filtered": filtered,
-            "findings": {engine: by_rule(raw[engine], source) for engine in ("rules", f"{source}_bare")}}
+    if folder.name.endswith("-examples-rules"):  # rule 17: the engine with the other catalogues, Secretlint's included
+        raw["daodan"] = engine_scan(_configured(source), project, files, source)[0]
+    (folder / f"{stem}-engine.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
+    return {"files": len(files), "seconds": {"engine": seconds}, "filtered": filtered, "slowest": slowest,
+            "findings": {engine_name: by_rule(raw[engine_name], source) for engine_name in ("rules", named)}}
+
+
+def measure_all(arguments) -> int:
+    """Rules 18 and 19: the engine with every rule `engine_rule` writes, beside the bare tool."""
+    work, source = arguments.work.resolve(), arguments.source
+    stem = STEMS.get(source, source)
+    (work / "no-betterleaksignore").mkdir(parents=True, exist_ok=True)
+    rules = patterns.catalogue(source)
+    taken, refused, unreported = candidates(source, rules)
+    ids = {entry["name"].split(":", 1)[1] for entry in taken}
+    first = HERE / "results" / f"{stem}.json"
+    before = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {"taken": [], "cases": {}}
+    new = ids - set(before["taken"])
+    bare = BARE[source][0](work, ids)
+    new_bare = None
+    if new:
+        (work / "engine-new").mkdir(exist_ok=True)
+        new_bare = BARE[source][0](work / "engine-new", new)
+    start = time.monotonic()
+    scanner = _engine(taken)
+    results: dict = {source: patterns.SOURCES[source]["version"], "taken": sorted(ids), "new": sorted(new),
+                     "refused": refused, "unreported": unreported, "compiled_seconds": round(time.monotonic() - start, 2),
+                     "cases": {}}
+    places = [(case, measure._cases_module().fetched(case, work), work / case)
+              for case in arguments.cases or measure.CASES]
+    if arguments.seeded:
+        places.append(("seeded", arguments.seeded.resolve(), _folder(work, "seeded")))
+    if source in EXAMPLES:
+        places.append((f"{source}-examples", EXAMPLES[source](work, ids), _folder(work, f"{source}-examples")))
+    for case, project, folder in places:
+        row = before["cases"].get(case, {})
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            results["cases"][case] = measured_engine(source, project, folder, work, scanner, ids, new_bare, bare, row)
+        except Exception as error:  # one project that cannot be read is a row with its cause, not the end of the run
+            results["cases"][case] = {"error": f"{type(error).__name__}: {error}"[:400]}
+        row = results["cases"][case]
+        print(case, row.get("seconds"), {k: sum(v.values()) for k, v in row.get("findings", {}).items()}
+              or row.get("error"), flush=True)
+    if arguments.out:
+        arguments.out.write_text(json.dumps(results, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return 0
 
 
 def _folder(work: Path, case: str) -> Path:
@@ -336,44 +415,35 @@ def by_rule(items: list[dict], source: str) -> dict:
     return dict(sorted(collections.Counter(_rule(item, source) for item in items).items()))
 
 
-def measure_all(arguments) -> int:
-    work, source = arguments.work.resolve(), arguments.source
-    (work / "no-betterleaksignore").mkdir(parents=True, exist_ok=True)
-    taken, refused, unreported = candidates(source, patterns.catalogue(source))
-    own, secretlintrc, bare = configurations(work, source, taken)
-    ids = [entry["name"].split(":", 1)[1] for entry in taken]
-    results: dict = {source: patterns.SOURCES[source]["version"], "taken": ids, "refused": refused,
-                     "unreported": unreported, "cases": {}}
-    places = [(case, measure._cases_module().fetched(case, work), work / case)
-              for case in arguments.cases or measure.CASES]
-    if arguments.seeded:
-        places.append(("seeded", arguments.seeded.resolve(), _folder(work, "seeded")))
-    if source in EXAMPLES:
-        places.append((f"{source}-examples", EXAMPLES[source](work, set(ids)), _folder(work, f"{source}-examples")))
-    for case, project, folder in places:
-        folder.mkdir(parents=True, exist_ok=True)
-        try:
-            results["cases"][case] = measured(source, project, folder, work, own, secretlintrc, bare)
-        except Exception as error:  # one project that cannot be read is a row with its cause, not the end of the run
-            results["cases"][case] = {"error": f"{type(error).__name__}: {error}"[:400]}
-        row = results["cases"][case]
-        print(case, row.get("seconds"), {k: sum(v.values()) for k, v in row.get("findings", {}).items()}
-              or row.get("error"), flush=True)
+def engine_times(arguments) -> int:
+    """Rule 20: the engine with Daodan's configuration (the rules the register takes from every catalogue), compiled
+    once and timed on every case of the corpus, one text at a time as `secret_mask` masks: in all, and on the file of
+    each case where it is slowest."""
+    work = arguments.work.resolve()
+    register = patterns.load()
+    rules = [rule for source in patterns.SOURCES
+             for rule in patterns.entries(register, source, patterns.catalogue(source))]
+    start = time.monotonic()
+    scanner = _engine(rules)
+    results: dict = {"rules": len(rules), "compiled_seconds": round(time.monotonic() - start, 2), "cases": {}}
+    for case in arguments.cases or measure.CASES:
+        project = measure._cases_module().fetched(case, work)
+        took, slowest = 0.0, [0.0, ""]
+        for name in measure.tracked(project):
+            data = (project / name).read_bytes()
+            if b"\0" in data[:8192]:
+                continue
+            start = time.perf_counter()
+            scanner.findings(data.decode("utf-8", "replace").removeprefix("\ufeff"), name)
+            one = time.perf_counter() - start
+            took += one
+            if one > slowest[0]:
+                slowest = [round(one, 3), name]
+        results["cases"][case] = {"seconds": round(took, 2), "slowest": slowest}
+        print(case, results["cases"][case], flush=True)
+    results["seconds"] = round(sum(row["seconds"] for row in results["cases"].values()), 1)
     if arguments.out:
         arguments.out.write_text(json.dumps(results, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    return 0
-
-
-def times_all(arguments) -> int:
-    """Rule 16: `time_rules.js`, run by the pinned Secretlint executable as Bun, on every taken entry of the source and
-    every case of the corpus."""
-    work, source = arguments.work.resolve(), arguments.source
-    taken, _refused, _unreported = candidates(source, patterns.catalogue(source))
-    entries = work / f"{STEMS.get(source, source)}-entries.json"
-    entries.write_text(json.dumps(taken), encoding="utf-8")
-    projects = [str(measure._cases_module().fetched(case, work)) for case in arguments.cases or measure.CASES]
-    subprocess.run([str(measure.tool("secretlint-14.1.0", work)), "run", str(HERE / "time_rules.js"), str(entries),
-                    str(arguments.out), *projects], env={**measure._environment(), "BUN_BE_BUN": "1"}, check=True)
     return 0
 
 
@@ -409,6 +479,7 @@ def _first_measure_labels(case: str, first: dict, labels: dict) -> dict:
 def report_all(arguments) -> int:
     work, source = arguments.work.resolve(), arguments.source
     stem, named, bare, examples = STEMS.get(source, source), _named(source), f"{source}_bare", f"{source}-examples"
+    stem += "-engine"
     labels = json.loads((HERE / "labels.json").read_text(encoding="utf-8"))
     results = json.loads((HERE / "results" / f"{stem}.json").read_text(encoding="utf-8"))
     per_rule: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
@@ -460,14 +531,14 @@ def report_all(arguments) -> int:
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
                 queue.append({"key": key, "rules": sorted(rules), "line": line, "value": group["value"][:120]})
     slow, needless = {}, set()
+    for case, row in results["cases"].items():  # rule 19: the engine's time of each rule alone on one file
+        for rule, (took, file) in row.get("slowest", {}).items() if case not in ("seeded", examples) else ():
+            if took > 1 and took > slow.get(rule, [0])[0]:
+                slow[rule] = [took, f"{case}/{file}"]
     if source == "titus":
-        for entry in json.loads((HERE / "results" / f"{stem}-times.json").read_text(encoding="utf-8")):
-            if entry["slowest"] > 1000:  # rule 16
-                slow[entry["name"].split(":", 1)[1]] = [entry["slowest"], entry["slowestFile"]]
         needless = _needless(raws.get(examples), source)
     decided = differs.keys() | harms.keys() | slow.keys() | needless  # rules 8, 9, 16 and 17 need no label
     queue = [item for item in queue if not decided.issuperset(item["rules"])]
-    ratio = round(seconds["daodan"] / seconds["own"], 2) if seconds["own"] and "daodan" in seconds else None
     decisions = {}
     for rule in results["taken"]:
         counts = per_rule.get(rule, collections.Counter())
@@ -481,10 +552,8 @@ def report_all(arguments) -> int:
             decision = "out: the configuration masks its examples (17)"
         elif any(label.startswith("unlabelled") for label in counts):
             decision = "pending: unlabelled findings"
-        elif ratio is None or ratio > 1.5:
-            decision = "the owner chooses: time (12)"
-        else:
-            decision = "taken (7, 10)"
+        else:  # rule 20 reads the time of the whole configuration
+            decision = "taken (7, 10, 18)"
         decisions[rule] = {"decision": decision, "findings": dict(sorted(counts.items())),
                            "token_projects": sorted(projects[rule]), "not_secret": harms.get(rule, [])[:10],
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
@@ -492,7 +561,6 @@ def report_all(arguments) -> int:
             decisions[rule]["slowest"] = slow[rule]
     summary = {source: results[source], "refused": len(results["refused"]),
                "unreported": len(results["unreported"]), "taken": len(results["taken"]), "seconds": dict(seconds),
-               "time_ratio": ratio,
                "decisions": collections.Counter(d["decision"] for d in decisions.values()),
                "unlabelled": len(queue), "rules": decisions}
     print(json.dumps({k: v for k, v in summary.items() if k != "rules"}, indent=1))
@@ -514,7 +582,11 @@ def main() -> int:
     parser.add_argument("--queue", type=Path)
     parser.add_argument("--out", type=Path)
     arguments = parser.parse_args()
-    return report_all(arguments) if arguments.report else times_all(arguments) if arguments.times else measure_all(arguments)
+    if arguments.report:
+        return report_all(arguments)
+    if arguments.times:
+        return engine_times(arguments)
+    return measure_all(arguments)
 
 
 if __name__ == "__main__":

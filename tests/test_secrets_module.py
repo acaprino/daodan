@@ -267,96 +267,73 @@ def test_filter_env_paths_and_find_env_shell():
 
 
 # ---------------------------------------------------------------------------
-# 4. The secret rules Secretlint runs: Secretlint's, Betterleaks's and Kingfisher's converted, Daodan's own (`patterns`)
+# 4. The secret rules: Secretlint's own and Daodan's in Secretlint, the catalogues' in Daodan's engine (`patterns`)
 # ---------------------------------------------------------------------------
 
 TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffix`
-AHEAD = r"""(?=\\?['"`]|[\t\n\f\r ;]|\\[nr]|$)"""  # the same, written for JavaScript after the secret
 
-# RE2 expression, `secretGroup`, the JavaScript pattern, and a text with its secret where Python's `re` reads the
-# pattern as JavaScript does (not a lookbehind of free length, which the pinned Secretlint reads on Modal).
+# An expression as its catalogue writes it, as `translate.re2` writes it for the engine, and a text with its secret
+# (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
-    # a token rule of `GenerateUniqueTokenRegex`: the closing alternatives become a lookahead
-    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, None, r"/\bAIza[0-9A-Za-z_\-]{35}" + AHEAD + "/",
+    # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
      '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
-    (r"(?i)\b(pul-[a-f0-9]{40})" + TOKEN_TAIL, None, r"/\bpul-[a-f0-9]{40}" + AHEAD + "/i",
-     "token: PUL-" + "a" * 40 + "\n", "PUL-" + "a" * 40),
-    # no group: the match is the secret
-    (r"ghp_[0-9a-zA-Z]{36}", None, r"/ghp_[0-9a-zA-Z]{36}/", "x=ghp_" + "c" * 36 + ";", "ghp_" + "c" * 36),
-    # a rule of `GenerateSemiGenericRegex`: the key and its operator become a lookbehind
-    (r"""(?i)(?:key)(?:[ \t\w.-]{0,20})[\s'"]{0,3}(?:=|>|:{1,3}=)[\x60'"\s=]{0,5}([a-f0-9]{32})""" + TOKEN_TAIL, None,
-     r"""/(?<=key[ \t0-9A-Za-z_.\-]{0,20}[\t\n\f\r '"]{0,3}(?:=|>|:{1,3}=)[`'"\t\n\f\r =]{0,5})[a-f0-9]{32}"""
-     + AHEAD + "/i", None, None),
     # a flag group that does not lead holds to the end of its group, over each alternative
-    (r"dp\.pt\.(?i)[a-z0-9]{43}", None, r"/dp\.pt\.(?i:[a-z0-9]{43})/", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
-    (r"x(?i)a|b(c)", None, r"/(?:x(?i:a)|(?<=(?i:b))(?i:c))/", "BC", "C"),
-    # the context of a secret inside a flag group stays one lookbehind and one lookahead, each part under its flags
-    (r"a(?i:b(c)d)e", None, r"/(?<=a(?i:b))(?i:c)(?=(?i:d)e)/", "aBCDe", "C"),
-    (r"(?i)[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}", None,
-     r"/[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}/i", "A" * 14 + ".atlasv1." + "B" * 60, "A" * 14 + ".atlasv1." + "B" * 60),
+    (r"dp\.pt\.(?i)[a-z0-9]{43}", r"dp\.pt\.(?i:[a-z0-9]{43})", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
+    (r"x(?i)a|b(c)", r"(?:x(?i:a)|(?i:b(c)))", "BC", "C"),
+    (r"(?i)[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}", r"(?i)[a-z0-9]{14}\.(?-i:atlasv1)\.[a-z0-9\-_=]{60,70}",
+     "A" * 14 + ".atlasv1." + "B" * 60, "A" * 14 + ".atlasv1." + "B" * 60),
     # `\z`, a POSIX class, `\x{…}`, and the ASCII sets of RE2's `\w`, `\d`, `\s` and their negations
-    (r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)", None, r"/\bsha256~[0-9A-Za-z_\-]{43}(?=[^0-9A-Za-z_\-]|$)/",
+    (r"\b(sha256~[\w-]{43})(?:[^\w-]|\z)", r"\b(sha256~[0-9A-Za-z_\-]{43})(?:[^0-9A-Za-z_\-]|\z)",
      "sha256~" + "q" * 43, "sha256~" + "q" * 43),
-    (r"\b(pat[[:alnum:]]{14})\b", None, r"/\bpat[0-9A-Za-z]{14}\b/", "(pat" + "7" * 14 + ")", "pat" + "7" * 14),
-    (r"tok_\x{41}\D[^\d\s]", None, r"/tok_A[^0-9][^0-9\t\n\f\r ]/", "tok_Axy", "tok_Axy"),
+    (r"\b(pat[[:alnum:]]{14})\b", r"\b(pat[0-9A-Za-z]{14})\b", "(pat" + "7" * 14 + ")", "pat" + "7" * 14),
+    (r"tok_\x{41}\D[^\d\s]", r"tok_A[^0-9][^0-9\t\n\f\r ]", "tok_Axy", "tok_Axy"),
+    ("café=(\\w{4})\x01", r"caf\x{e9}=([0-9A-Za-z_]{4})\x{1}", "café=abcd\x01", "abcd"),
     # `.` without and with `s`, `^` and `$` with `m`
-    (r"a.(?s:.)b(?m)^c$", None, r"/a[^\n](?:[\s\S])b(?:(?<![^\n])c(?![^\n]))/", None, None),
-    # a context that ends in any characters, up to a count: a lookahead for the secret stands before the lookbehind,
-    # so the engine tries the lookbehind only where a secret can start; not for a secret without an end
-    (r"(?i)\bkey\b(?:.{0,24}?)([a-z0-9]{86}==)", None, r"/(?=[a-z0-9]{86}==)(?<=\bkey\b[^\n]{0,24}?)[a-z0-9]{86}==/i",
+    (r"a.(?s:.)b(?m)^c$", r"a[^\n](?:[\s\S])b(?:(?m:^)c(?m:$))", None, None),
+    # the named groups stay, `(?<name>` as RE2 writes it
+    (r"""(?i)Endpoint=(?P<endpoint>https://[a-z0-9-]+\.azconfig\.io);Id=(?<id>[^;\s'"]{4,80});Secret=(\w{4})""",
+     r"""(?i)Endpoint=(?P<endpoint>https://[a-z0-9\-]+\.azconfig\.io);Id=(?P<id>[^;\t\n\f\r '"]{4,80});"""
+     r"Secret=([0-9A-Za-z_]{4})",
      None, None),
-    (r"\bkey\b.{0,24}?([a-z0-9]{86,})", None, r"/(?<=\bkey\b[^\n]{0,24}?)[a-z0-9]{86,}/", None, None),
-    # so does a context that ends in an alternation with such an alternative, and not one of fixed words
-    (r"(?:id=\w{4}|key.{0,8})([a-z]{8})", None, r"/(?=[a-z]{8})(?<=id=[0-9A-Za-z_]{4}|key[^\n]{0,8})[a-z]{8}/",
-     None, None),
-    (r"(?:key|token)([a-z]{8})", None, r"/(?<=key|token)[a-z]{8}/", None, None),
-    # the group the rule names, after two named ones
-    (r"""(?i)Endpoint=(?P<endpoint>https://[a-z0-9-]+\.azconfig\.io);Id=(?<id>[^;\s'"]{4,80});Secret=([A-Za-z0-9+/]{43}=)""",
-     3, r"""/(?<=Endpoint=(?:https:\/\/[a-z0-9\-]+\.azconfig\.io);Id=(?:[^;\t\n\f\r '"]{4,80});Secret=)"""
-     r"""[A-Za-z0-9+\/]{43}=/i""", None, None),
     # an inline comment, `(?#…)`, is no part of the expression, whatever it holds
-    (r"a(?# a ( and a | )(b)", None, r"/(?<=a)b/", "ab", "b"),
+    (r"a(?# a ( and a | )(b)", r"a(b)", "ab", "b"),
     # Rust's `x` (Kingfisher's rules): spaces and comments are no part of the expression, in a class either, where
     # Python keeps a space
-    ("(?xi)\n[^A-Z a-z]  # a ( that opens nothing\n(sg_[a-z]{3}\\#) (?:[^a-z]|\\z)\n", None,
-     r"/(?<=[^A-Za-z])sg_[a-z]{3}#(?=[^a-z]|$)/i", "-SG_abc#", "SG_abc#"),
-    # an alternation with a group in each alternative: each is narrowed to its own
-    (r"""pw=(?:"((?:\\.|[^"\\\r\n]){5,250})"|'([^'\r\n]{5,250})')""", None,
-     r"""/(?:(?<=pw=")(?:\\[^\n]|[^"\\\r\n]){5,250}(?=")|(?<=pw=')[^'\r\n]{5,250}(?='))/""",
-     "pw='hunter22' # x", "hunter22"),
+    ("(?xi)\n[^A-Z a-z]  # a ( that opens nothing\n(sg_[a-z]{3}\\#) (?:[^a-z]|\\z)\n",
+     r"(?i)[^A-Za-z](sg_[a-z]{3}#)(?:[^a-z]|\z)", "-SG_abc#", "SG_abc#"),
 ]
 
 
-@pytest.mark.parametrize("regex, group, pattern, text, secret", WRITTEN)
-def test_a_betterleaks_rule_is_written_so_the_match_is_the_secret(regex, group, pattern, text, secret):
+@pytest.mark.parametrize("regex, written, text, secret", WRITTEN)
+def test_a_catalogue_rule_is_written_as_the_engine_reads_it(regex, written, text, secret):
     from daodan.secrets import patterns
+    from daodan.secrets.engine import Engine, Rule
 
-    rule = {"id": "sample", "regex": regex, **({"secretGroup": group} if group else {})}
-    entry = patterns.convert(rule)
-    assert {**entry, "keywords": None} == {"name": "betterleaks:sample", "patterns": [pattern], "keywords": None}
-    assert patterns.convert(dict(rule, keywords=["k_"]))["keywords"] == ["k_"]
+    rule = patterns.engine_rule({"id": "sample", "regex": regex})
+    assert {**rule, "keywords": None} == {"name": "betterleaks:sample", "expression": written, "take": "first",
+                                          "keywords": None}
+    assert patterns.engine_rule({"id": "sample", "regex": regex, "keywords": ["k_"]})["keywords"] == ["k_"]
     if text is not None:
-        body, flags = pattern[1:].rsplit("/", 1)
-        match = re.search(body, text, re.IGNORECASE if flags == "i" else 0)
-        assert match and match.group(0) == secret
+        [found] = Engine([Rule("betterleaks:sample", written)]).findings(text)
+        assert text[found.start:found.end] == secret
 
 
 @pytest.mark.parametrize("regex, keywords", [
     (r"ghp_[0-9a-zA-Z]{36}", ["ghp_"]),
-    # what stands before the secret is required too, in lower case; a scoped flag hides nothing (Secretlint 14.1.0
-    # finds no keyword in an expression that has one)
+    # what stands before the secret is required too, in lower case; a scoped flag hides nothing
     (r"(?i)\bVenice(?:.|[\n\r]){0,48}?(?:secret|key)[^A-Za-z0-9]((?-i:[A-Za-z0-9_-]{42}))", ["venice"]),
     # an alternation: one keyword of each alternative, after the letters Python's parser takes out of both
     (r"\bt(?:inybird|b[._-]?token)\s*=\s*(\w{9})", ["inybird", "token"]),
-    (r"(?:token|k)=(\w+)", None),  # an alternative with no word of three letters: no keyword holds for every match
-    (r"(?:foo)?barbaz|a+bcd\u00e9fgh", ["barbaz", "bcd"]),  # optional parts and other than ASCII end a word
-    (r"[a-f0-9]{32}", None),
+    (r"(?:token|k)=(\w+)", []),  # an alternative with no word of three letters: no keyword holds for every match
+    (r"(?:foo)?barbaz|a+bcdéfgh", ["barbaz", "bcd"]),  # optional parts and other than ASCII end a word
+    (r"[a-f0-9]{32}", []),  # no keyword: the rule runs on every text
 ])
 def test_a_rule_without_keywords_gets_the_words_its_expression_requires(regex, keywords):
     """A wrong keyword makes a rule miss a secret: only what every match holds is one."""
     from daodan.secrets import patterns
 
-    assert patterns.convert({"id": "sample", "regex": regex}).get("keywords") == keywords
+    assert patterns.engine_rule({"id": "sample", "regex": regex})["keywords"] == keywords
 
 
 def test_kingfishers_rules_are_read_in_betterleaks_keys_with_the_secret_kingfisher_chooses():
@@ -375,39 +352,36 @@ def test_kingfishers_rules_are_read_in_betterleaks_keys_with_the_secret_kingfish
         ("k.group", 2, False, None), ("k.zero", 0, False, None), ("k.part", None, True, None),
         ("v.file", None, False, r"(?:^|[/\\])\.netrc$")]
     register = {"kingfisher": {"except": {"k.other": "a harm"}}}
-    assert patterns.entries(register, "kingfisher", rules) == [
-        {"name": "kingfisher:k.first", "patterns": [r"/(?<=key=)[0-9A-Za-z_]{9}(?=;(?:[0-9A-Za-z_]+))/"],
-         "keywords": ["key="]},
-        {"name": "kingfisher:k.named", "patterns": [r"/(?<=id=(?:[0-9A-Za-z_]+);(?:[0-9A-Za-z_]{9});)[0-9A-Za-z_]{8}/"],
-         "keywords": ["id="]},
-        {"name": "kingfisher:k.group", "patterns": [r"/(?<=id=(?:[0-9A-Za-z_]+);)[0-9A-Za-z_]{9}/"],
-         "keywords": ["id="]},
-        {"name": "kingfisher:k.zero", "patterns": [r"/(?<=id=)[0-9A-Za-z_]+(?=;(?:[0-9A-Za-z_]{9}))/"],
-         "keywords": ["id="]},
-    ]  # `v.file`: its path says more than how a path ends
-    assert "file-name endings" in patterns.convert(rules[-1], "kingfisher")
+    taken = patterns.entries(register, "kingfisher", rules)
+    assert [(rule["name"], rule["take"], rule["keywords"], rule.get("path")) for rule in taken] == [
+        ("kingfisher:k.first", "first", ["key="], None), ("kingfisher:k.named", 3, ["id="], None),
+        ("kingfisher:k.group", 2, ["id="], None), ("kingfisher:k.zero", "first", ["id="], None),
+        ("kingfisher:v.file", "first", ["pw="], r"(?:\A|[/\\])\.netrc\z")]
+    from daodan.secrets.engine import Engine
+    engine = Engine(patterns.rules_of(taken))
+    text = "id=me;abcdefghi;ABCDEFGH pw=s3cret123"
+    assert [(found.rule, text[found.start:found.end]) for found in engine.findings(text, "home/.netrc")] == [
+        ("kingfisher:k.named", "ABCDEFGH"), ("kingfisher:k.group", "abcdefghi"), ("kingfisher:k.zero", "me"),
+        ("kingfisher:v.file", "s3cret123")]
 
 
 def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
     """Titus's module holds its rules in many files and its default ruleset beside them; a rule outside that ruleset,
-    `noisy` or not shown is not reported; the secret is the group Titus's `SecretCapture` takes, and a rule where that
-    is not the same group in every match is refused."""
+    `noisy` or not shown is not reported; the secret is the group `secret_group` names, else the one Titus's
+    `SecretCapture` takes in each match."""
     import io
     import zipfile
     from daodan.secrets import patterns
+    from daodan.secrets.engine import Engine
 
     folder = "github.com/praetorian-inc/titus@v1.3.1/pkg/rule"
     module = io.BytesIO()
     with zipfile.ZipFile(module, "w") as archive:
         archive.writestr(f"{folder}/embed.go", "package rule\n")
         archive.writestr(f"{folder}/rulesets/default.yml", "rulesets:\n- id: default\n  include_rule_ids: "
-                         "[t.group, t.token, t.one, t.second, t.alternatives, t.depends, t.noisy, t.part, t.spaced]\n")
+                         "[t.group, t.depends, t.noisy, t.part, t.spaced]\n")
         archive.writestr(f"{folder}/rules/a.yml", """rules:
 - {id: t.group, pattern: 'id=(?P<user>\\w+);(?P<pw>\\w{9})', secret_group: pw}
-- {id: t.token, pattern: 'id=(?P<user>\\w+);(?P<Token>\\w{9})'}
-- {id: t.one, pattern: '(\\w+)=(?P<pw>\\w{9})'}
-- {id: t.second, pattern: '(user)=(\\w+):(\\w{9})'}
-- {id: t.alternatives, pattern: '(?:a=(\\w{9})|b=(\\w{9}))'}
 - {id: t.depends, pattern: '(u=\\w+;)?p=(\\w{9})'}
 - {id: t.noisy, pattern: 'n=(\\w{9})', noisy: true}
 - {id: t.part, pattern: 'host=([a-z]+)', visible: false}
@@ -415,44 +389,27 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
 """)
         archive.writestr(f"{folder}/rules/b.yml", "rules:\n- {id: t.spaced, pattern: '(?x) ^ k [ =] (\\w{9}) $'}\n")
     rules = patterns.READERS["titus"]([module.getvalue()])
-    assert [(rule["id"], rule["secretGroup"], rule["skipReport"], bool(rule["refused"])) for rule in rules] == [
-        ("t.group", 2, False, False), ("t.token", 2, False, False), ("t.one", 2, False, False),
-        ("t.second", 2, False, False), ("t.alternatives", None, False, False), ("t.depends", None, False, True),
-        ("t.noisy", None, True, False), ("t.part", None, True, False), ("t.hashes", None, True, False),
-        ("t.spaced", None, False, False)]
-    entries = {entry["name"]: entry["patterns"][0] for entry in patterns.entries({"titus": {"except": {}}}, "titus", rules)}
-    assert entries == {
-        "titus:t.group": r"/(?<=id=(?:[0-9A-Za-z_]+);)[0-9A-Za-z_]{9}/",
-        "titus:t.token": r"/(?<=id=(?:[0-9A-Za-z_]+);)[0-9A-Za-z_]{9}/",
-        "titus:t.one": r"/(?<=(?:[0-9A-Za-z_]+)=)[0-9A-Za-z_]{9}/",
-        "titus:t.second": r"/(?<=(?:user)=)[0-9A-Za-z_]+(?=:(?:[0-9A-Za-z_]{9}))/",
-        "titus:t.alternatives": r"/(?:(?<=a=)[0-9A-Za-z_]{9}|(?<=b=)[0-9A-Za-z_]{9})/",
-        # Multiline, as Titus compiles every rule; under `x` a space inside a class is a member
-        "titus:t.spaced": r"/(?<=(?<![^\n])k[ =])[0-9A-Za-z_]{9}(?![^\n])/"}
-    assert "not the same in every match" in patterns.convert(rules[5], "titus")
-
-
-@pytest.mark.parametrize("path, globs", [
-    (r"(?i)\.(?:tf|hcl)$", ["**/*.[tT][fF]", "**/*.[hH][cC][lL]"]),
-    (r"\.ya?ml$", ["**/*.yml", "**/*.yaml"]),
-    (r"(?i)nuget\.config$", ["**/*[nN][uU][gG][eE][tT].[cC][oO][nN][fF][iI][gG]"]),
-    (r"(?i)\.ks$", ["**/*.[kK\u212a][sS\u017f]"]),  # RE2 folds U+212A to `k` and U+017F to `s`
-])
-def test_the_path_of_a_betterleaks_rule_is_written_as_the_globs_of_how_a_path_ends(path, globs):
-    """Which files each glob selects is Secretlint's (picomatch): the pinned one says so in
-    `test_the_real_secretlint_loads_nothing_of_the_project`."""
-    from daodan.secrets import patterns
-
-    entry = patterns.convert({"id": "sample", "regex": "x{9}", "path": path, "keywords": ["x"]})
-    assert entry == {"name": "betterleaks:sample", "patterns": ["/x{9}/"], "filePathGlobs": globs, "keywords": ["x"]}
+    assert [(rule["id"], rule["take"], rule["skipReport"]) for rule in rules] == [
+        ("t.group", "pw", False), ("t.depends", "titus", False), ("t.noisy", "titus", True),
+        ("t.part", "titus", True), ("t.hashes", "titus", True), ("t.spaced", "titus", False)]
+    taken = patterns.entries({"titus": {"except": {}}}, "titus", rules)
+    # Multiline, as Titus compiles every rule; under `x` a space inside a class is a member
+    assert [(rule["name"], rule["expression"]) for rule in taken] == [
+        ("titus:t.group", r"id=(?P<user>[0-9A-Za-z_]+);(?P<pw>[0-9A-Za-z_]{9})"),
+        ("titus:t.depends", r"(u=[0-9A-Za-z_]+;)?p=([0-9A-Za-z_]{9})"),
+        ("titus:t.spaced", r"(?m:^)k[ =]([0-9A-Za-z_]{9})(?m:$)")]
+    engine = Engine(patterns.rules_of(taken))
+    text = "id=me;abcdefghi\np=abcdefghi\nu=me;p=ABCDEFGHI\nk 123456789"
+    assert [(found.rule, text[found.start:found.end]) for found in engine.findings(text)] == [
+        ("titus:t.group", "abcdefghi"), ("titus:t.depends", "abcdefghi"), ("titus:t.depends", "ABCDEFGHI"),
+        ("titus:t.spaced", "123456789")]
 
 
 @pytest.mark.parametrize("rule, reason", [
     ({"id": "p", "path": r"\.p12$"}, "no expression"),
-    ({"id": "r", "regex": r"(?:x(a))+"}, "a group inside a repetition or an assertion"),
-    ({"id": "a", "regex": r"(?=(a))b"}, "a group inside a repetition or an assertion"),
-    ({"id": "e", "regex": r"key=(\w*);"}, "a secret that can be empty"),
-    ({"id": "g", "regex": r"key=(\w+);", "secretGroup": 2}, "no such group"),
+    ({"id": "a", "regex": r"(?=(a))b"}, "a lookaround, which RE2 does not read"),
+    ({"id": "j", "regex": r"(?:a(?:b{0,200}){0,16})x"}, "RE2 does not read it"),  # nested counts past 1000
+    ({"id": "g", "regex": r"key=(\w+);", "secretGroup": 2}, "no group 2"),
     ({"id": "u", "regex": r"\p{L}{20}"}, r"`\p`"),
     ({"id": "f", "regex": r"(?U)a+b"}, "the flag `U`"),
     ({"id": "x", "regex": r"a(?x) b"}, "the flag `x` anywhere but in the flags that lead"),
@@ -462,22 +419,18 @@ def test_the_path_of_a_betterleaks_rule_is_written_as_the_globs_of_how_a_path_en
     ({"id": "c", "regex": r"abc)"}, "a `)` that closes nothing"),
     ({"id": "o", "regex": r"(abc"}, "not an expression Python's parser reads"),
     ({"id": "b", "regex": r"(a)\1"}, "`groupref`"),
-    # a path that says more than how a path ends: the entry would read files the rule does not
-    ({"id": "d", "regex": "x{9}", "path": r"(?:^|/)[^/]+\.p12$"}, "not a finite set of file-name endings"),
-    ({"id": "s", "regex": "x{9}", "path": r"^secrets/"}, "does not say how a path ends"),
-    ({"id": "m", "regex": "x{9}", "path": r"\.[a-z]{1,40}$"}, "not a finite set of file-name endings"),
 ])
-def test_a_betterleaks_rule_the_translator_cannot_write_is_refused_with_its_reason(rule, reason):
+def test_a_catalogue_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     from daodan.secrets import patterns
 
-    assert reason in patterns.convert(rule)
+    assert reason in patterns.engine_rule(rule)
 
 
-def test_the_configuration_joins_the_sources_and_check_says_when_it_is_not_what_build_writes(tmp_path, monkeypatch):
+def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_writes(tmp_path, monkeypatch):
     from daodan.secrets import patterns
 
     assert patterns.check() == []
-    own = {"name": "daodan:sample", "patterns": ["/smp_[a-z]{20}/"]}
+    own = {"id": "sample", "regex": "smp_[a-z]{20}", "keywords": ["smp_"], "source": "https://example.com/format"}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
                 "kingfisher": {"except": {}}, "titus": {"except": {}}, "patterns": [own]}
@@ -486,15 +439,20 @@ def test_the_configuration_joins_the_sources_and_check_says_when_it_is_not_what_
              {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},
              {"id": "bad", "path": "x"}]
     taken = patterns.entries(register, "betterleaks", rules)
-    seen = {"name": "kingfisher:k.seen", "patterns": ["/sgamp_[a-z]{20}/"], "keywords": ["sgamp_"]}
-    titus = {"name": "titus:t.seen", "patterns": ["/glpat-[a-z]{20}/"], "keywords": ["glpat-"]}
-    built = patterns.configuration(register, {"betterleaks": taken, "kingfisher": [seen], "titus": [titus]})
-    github = {"name": "betterleaks:github-pat", "patterns": ["/ghp_[0-9a-zA-Z]{36}/"], "filePathGlobs": ["**/*.env"],
-              "keywords": ["ghp_"]}
-    assert built == {**{source: {**pinned, "rules": 1, "entries": built[source]["entries"]}
+    github = {"name": "betterleaks:github-pat", "expression": "ghp_[0-9a-zA-Z]{36}", "take": "first",
+              "keywords": ["ghp_"], "path": r"\.env\z"}
+    assert taken == [github]
+    seen = {"name": "kingfisher:k.seen", "expression": "sgamp_[a-z]{20}", "take": "first", "keywords": ["sgamp_"]}
+    titus = {"name": "titus:t.seen", "expression": "glpat-[a-z]{20}", "take": "titus", "keywords": []}
+    sample = {"name": "daodan:sample", "expression": "smp_[a-z]{20}", "take": "first", "keywords": ["smp_"]}
+    assert patterns.entries(register, "daodan", [own]) == [sample]  # Daodan's own: written as a catalogue's
+    placeholders = {"matches": ["^x+$"], "contains": ["abcdefghijklmnopqrstuvwxyz"]}
+    built = patterns.engine_rules({"secretlint": [], "betterleaks": taken, "kingfisher": [seen], "titus": [titus],
+                                   "daodan": [sample]}, placeholders)
+    assert built == {**{source: {**pinned, "rules": int(source != "secretlint"), "entries": built[source]["entries"]}
                         for source, pinned in patterns.SOURCES.items()},
-                     "rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"},
-                               {"id": patterns.PATTERN_RULE, "options": {"patterns": [github, seen, titus, own]}}]}
+                     "placeholders": {**placeholders, "entries": built["placeholders"]["entries"]},
+                     "rules": [github, seen, titus, sample]}
     assert set(patterns.SOURCES["kingfisher"]) == {"version", "files"} and built["betterleaks"] != built["kingfisher"]
     with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
@@ -509,33 +467,28 @@ def test_the_configuration_joins_the_sources_and_check_says_when_it_is_not_what_
     listed.write_text("[]", encoding="utf-8")
     with pytest.raises(ValueError, match="schema"):
         patterns.load(listed)
-    written = tmp_path / "secretlintrc.json"
-    monkeypatch.setattr(patterns, "CONFIG", written)
+    written = tmp_path / "secret-patterns.json"
+    monkeypatch.setattr(patterns, "RULES", written)
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
     written.write_text(json.dumps(built), encoding="utf-8")
     assert patterns.check() == []
-    stale = "secretlintrc.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
-    turned_off = json.loads(json.dumps(built))
-    turned_off["rules"][1]["disabled"] = True  # a key Secretlint honours, which the register never writes
+    assert [rule.name for rule in patterns.rules(written)] == ["betterleaks:github-pat", "kingfisher:k.seen",
+                                                               "titus:t.seen", "daodan:sample"]
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
     older = dict(built, betterleaks=dict(built["betterleaks"], version="1.0.0"))
     fewer = dict(built, betterleaks=dict(built["betterleaks"], rules=0))
     moved = dict(built, betterleaks=dict(built["betterleaks"], rules=2), kingfisher=dict(built["kingfisher"], rules=0))
-    for changed in ({"rules": [{"id": "@secretlint/secretlint-rule-preset-recommend"}]}, turned_off, older, fewer, moved,
-                    {"rules": ["@secretlint/secretlint-rule-preset-recommend"]}, [built]):
+    widened = dict(built, placeholders=dict(built["placeholders"], matches=["^.+$"]))  # by hand, after `build`
+    for changed in (older, fewer, moved, dict(built, rules=built["rules"][:2]), [built], widened,
+                    {key: value for key, value in built.items() if key != "placeholders"}):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
-    # a catalogue's entry renamed, left out, widened, one Secretlint refuses to load, or one changed after `build`
-    for keys in ({"name": "gitleaks:github-pat"}, {"name": "betterleaks:slack-legacy-token"}, {"allows": ["/ghp_/"]},
-                 {"patterns": []}, {"keywords": "ghp_"}, {"keywords": [""]}, {"keywords": ["ghp\u00e9"]},
-                 {"filePathGlobs": "**/*.env"}, {"filePathGlobs": [""]}, {"patterns": ["/never/"]},
-                 {"filePathGlobs": ["**/*"]}, {"keywords": ["gh"]}):
+    # a catalogue's rule renamed, left out, widened, one the engine cannot load, or one changed after `build`
+    for keys in ({"name": "gitleaks:github-pat"}, {"name": "betterleaks:slack-legacy-token"}, {"allows": ["ghp_"]},
+                 {"expression": ""}, {"keywords": "ghp_"}, {"keywords": [""]}, {"take": None}, {"path": ""},
+                 {"expression": "never"}, {"path": r"\z"}, {"keywords": ["gh"]}):
         changed = json.loads(json.dumps(built))
-        changed["rules"][1]["options"]["patterns"][0].update(keys)
-        written.write_text(json.dumps(changed), encoding="utf-8")
-        assert patterns.check()[0].startswith(stale), keys
-    for keys in ({"name": "betterleaks:k.seen"}, {"patterns": ["/never/"]}, {"keywords": []}):
-        changed = json.loads(json.dumps(built))
-        changed["rules"][1]["options"]["patterns"][1].update(keys)
+        changed["rules"][0].update(keys)
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), keys
     for broken in ({"except": {"slack-legacy-token": ""}}, {"except": ["slack-legacy-token"]}, ["slack-legacy-token"]):
@@ -545,6 +498,9 @@ def test_the_configuration_joins_the_sources_and_check_says_when_it_is_not_what_
     monkeypatch.setattr(patterns, "load", lambda path=None: {key: value for key, value in register.items()
                                                              if key != "kingfisher"} | {"schema": patterns.SCHEMA})
     assert "`kingfisher` must hold `except`" in patterns.check()[0]
+    monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA,
+                                                                 patterns=[{"id": "sample", "regex": "smp_"}]))
+    assert "each of `patterns` must hold `id`, `regex`, `keywords` and `source`" in patterns.check()[0]
     other = tmp_path / "betterleaks.toml"
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):

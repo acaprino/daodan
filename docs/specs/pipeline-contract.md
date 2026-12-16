@@ -259,7 +259,7 @@ Registries are data files the steps consult.
 | `daodan/data/system-libraries.tsv` | System libraries for the container preparation | `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
-| `daodan/data/secretlintrc.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json` and Betterleaks's pinned catalogue | Secretlint's configuration: its rules by id, and the entries of its pattern rule (Betterleaks's rules and Daodan's own) | `secret_mask` |
+| `daodan/data/secret-patterns.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json`, Secretlint's pinned source and the pinned catalogues of Betterleaks, Kingfisher and Titus | The rules Daodan's engine runs (`daodan/secrets/engine.py`): name, RE2 expression, secret group, keywords, path, and for Secretlint's rules their scope and ported check | `secret_mask` |
 
 ## Common services
 
@@ -267,7 +267,7 @@ Registries are data files the steps consult.
   the preparation, the proxy and the approval of hosts.
 - [Secrets and masking](../architecture/services/secrets-and-masking.md) covers environment file checks,
   private input delivery in Kiri and masking for model and MCP traffic. The
-  [boundary table](../architecture/services/secrets-and-masking.md#secretlint-boundary) lists current exceptions.
+  [boundary table](../architecture/services/secrets-and-masking.md#secret-check-boundary) lists current exceptions.
 - [Pipeline orchestration](../architecture/services/pipeline-orchestration.md): the runner, the plan, the journal
   and the routers that gate sources.
 - [AI touchpoints](../architecture/services/ai-touchpoints.md): every place a model enters.

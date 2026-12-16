@@ -5,7 +5,7 @@ The page is a view of records that already exist: it reads `retained_findings`
 finding, field or judgement. Each finding opens with its `example`, the plain
 explanation through one realistic case. A missing field is shown as `unknown`; a field the
 page has no place for is listed under "Other fields". With `--root` each finding
-also shows the cited source lines, never those of a credential file, with the secrets Secretlint finds masked
+also shows the cited source lines, never those of a credential file, with the secrets the secret check finds masked
 (`secret_mask`). Reviewer results precede verification, and the page says so. The page needs no server and no Daodan UI:
 the reader accepts or rejects each fix on it and pastes the reply block back.
 
@@ -183,7 +183,7 @@ def article(ref, anchor, finding, root, read_lines):
 
 def render(findings, gaps, title="Review findings", root=None, verified=True):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
-    # Adjacent findings share one scan (including a timeout) for this page alone.
+    # Adjacent findings share one scan (including a failure) for this page alone.
     @functools.lru_cache(maxsize=1)
     def read_lines(path: Path) -> list[str] | str:
         source = path.read_text(encoding="utf-8", errors="replace")
