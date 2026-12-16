@@ -538,7 +538,11 @@ Gtimelog and Syncplay supplied no candidates. Repeating the original intersectio
 functions finds **19** in **11 of the 20** intervals with calls. The other **341** did not appear in those
 intervals. Nine of the eleven intervals contain several supported functions. Only two contain exactly one
 (NormCap's “Ok” and an unnamed Suncal control). Even a single overlap cannot establish causation.
-For example, all six theme choices in ctk-theme-builder share the same two supported functions.
+
+Of the **235 functions bound to actions**, **6** appear across the same 11 intervals, exactly one per
+interval. In ctk-theme-builder, all six theme choices coincide with the same `reload_preview` function,
+registered via `self.file_menu.add_command`. A unique match in the recording does not tell us which
+binding ran.
 
 #### Evidence
 

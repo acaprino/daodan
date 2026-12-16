@@ -155,6 +155,7 @@ def test_every_original_handler_site_is_reviewed_once_before_counting_functions(
     projects = review["projects"]
     assert set(projects) == {name for name, row in original.items() if row["link_calls"]["handlers"]["sites"]}
     counts = {}
+    observed_actions = set()
     for name, project in projects.items():
         row = original[name]
         assert row["commit"] == project["commit"]
@@ -173,8 +174,14 @@ def test_every_original_handler_site_is_reviewed_once_before_counting_functions(
         other = {s["id"] for s in sites} - ui - unknown
         intervals = [set(p.get("joined", [])) for p in row["presses"] if p["state"] == "pressed" and p["recorded"]]
         hits = [len(ui & interval) for interval in intervals]
+        for interval in intervals:
+            action_hits = actions & interval
+            if ui & interval:
+                assert len(action_hits) == 1
+            observed_actions.update((name, declaration) for declaration in action_hits)
         counts[name] = (len(actions), len(ui - actions), len(unknown), len(other),
                         len(ui.intersection(set().union(*intervals))), hits.count(1), sum(n > 1 for n in hits))
+    assert len(observed_actions) == 6
     assert counts == {
         "ctk-theme-builder": (42, 6, 1, 5, 2, 0, 6), "normcap": (7, 2, 15, 13, 1, 1, 0),
         "porcupine": (61, 29, 46, 20, 15, 0, 3), "suncal": (116, 88, 67, 15, 1, 1, 0),
