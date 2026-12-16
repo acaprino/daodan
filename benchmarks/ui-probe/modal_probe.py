@@ -63,8 +63,33 @@ def rounds(schema: bool):
         return stats
 
 
+@app.function(image=image, cpu=2, memory=4096, timeout=3300, secrets=[modal.Secret.from_name("daodan-llm")])
+def drive(box_id, source, live):
+    sys.path.insert(0, REMOTE)
+    import pilot
+    box = modal.Sandbox.from_id(box_id)
+    process = box.exec("env", "PYTHONPATH=/repo", "python", "-u", REMOTE + "/vm.py",
+                       json.dumps(source), workdir="/repo", timeout=3200)
+    pilot.run(process, ask, live)
+
+
+def convertx(live):
+    sys.path.insert(0, str(REPO / "benchmarks/module-runtime"))
+    import modal_corpus
+    source = json.loads((REPO / "examples/convertx/source.json").read_text())
+    project_image = modal_corpus.image.add_local_dir(HERE, REMOTE, copy=True, ignore=["**/__pycache__/**"])
+    boxes = modal.App.lookup("daodan-ui-probe-boxes", create_if_missing=True)
+    box = modal.Sandbox.create(app=boxes, image=project_image, runtime="vm", cpu=4, memory=16384, timeout=3450)
+    try:
+        drive.remote(box.object_id, source, live)
+    finally:
+        box.terminate()
+
+
 @app.local_entrypoint()
 def main(only: str = "rounds"):
+    if only in ("convertx", "control"):
+        return convertx(only == "convertx")
     if only != "rounds":
         raise ValueError(only)
     result = rounds.remote(True)

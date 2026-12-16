@@ -2,6 +2,8 @@
 import json
 import secrets
 import sys
+import socket
+from typing import Literal
 from pathlib import Path
 
 sys.path.insert(0, "/repo")
@@ -27,5 +29,19 @@ def counter(server, journal):
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     server = create_server(folder, allow_tools=set())
-    counter(server, folder / "count")
+    if (folder / "ui").exists():
+        from daodan.core import secret_mask
+
+        @server.tool()
+        def ui(op: Literal["email", "password", "click", "home", "back", "read"], ref: str = "") -> dict:
+            """Use a current ref for click or to fill email/password. Home goes to /. Read refreshes controls."""
+            if len(ref) > 24 or not ref.isascii():
+                return {"error": "invalid ref"}
+            with socket.socket(socket.AF_UNIX) as link:
+                link.settimeout(25)
+                link.connect(str(folder / "ui"))
+                link.sendall(json.dumps({"op": op, "ref": ref}).encode() + b"\n")
+                return secret_mask.tool_result(json.loads(link.makefile("rb").readline(65536)))
+    else:
+        counter(server, folder / "count")
     server.run(transport="stdio")
