@@ -155,6 +155,32 @@ The 65 rules of Kingfisher taken later the same day find one value on the corpus
 `canary` finds too ([below](#kingfishers-rules-in-secretlints-engine)): the table holds with them. `measure.py` was
 not run again with them; the run on Modal counts the seeded values again.
 
+### With Daodan's engine
+
+Run on Modal on 16 December 2026 ([run 49771212023](https://github.com/acaprino/daodan/actions/runs/49771212023)),
+after the move to Daodan's own engine: the 818 rules of `daodan/data/secret-patterns.json` with Betterleaks's
+placeholder filter. The same 80 projects and 98,177 files. `daodan` reports 598 values, `canary` 138. 448 secrets to
+label; the 25 new ones were labelled from a local run that gave the same findings (17 `placeholder`, 7
+`chosen_secret`, 1 `provider_token`).
+
+| Label | `daodan` | `canary` | gitleaks | TruffleHog | missed by `daodan` |
+| --- | --- | --- | --- | --- | --- |
+| `provider_token` | 35 | 14 | 24 | 19 | 5 |
+| `chosen_secret` | 41 | 25 | 76 | 28 | 72 |
+| `placeholder` | 74 | 31 | 66 | 43 | 62 |
+| `not_secret` | 0 | 0 | 120 | 40 | 159 |
+
+A column counts secrets, and a secret is a group of findings on the same line or with the same value: what `daodan`
+now finds joins groups that were apart (one `password` found on many lines makes them one secret). So `canary` and
+TruffleHog have fewer `chosen_secret` and `placeholder` here with the same findings; the counts compare within a
+run, not across runs. `daodan` still masks no `not_secret`. The 5 `provider_token` it misses: the three PKCS#12 key
+stores (binary files), the base64 key block of `bank-of-anthos` at its second place (the first is now found, by
+Titus's `np.pem.2`) and the Google API key of `GoogleService-Info.plist`. The Google OAuth client secret of
+`plausible` is now found (Titus's `np.google.2` and `np.google.6`). On a bare line it finds 64 of the 71 seeded
+values, 2 fewer than before: the sample Figma and Grafana keys, written with the alphabet, which the placeholder
+filter drops ([below](#secretlints-rules-in-daodans-engine)). The Titus rules waiting on these labels are taken, as
+before: 268.
+
 ## Limits
 
 - The corpus is public code: a live credential is rare there, and most `provider_token` findings are fixtures or

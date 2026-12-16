@@ -8,7 +8,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.9
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -20,7 +20,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.35
    },
    "slowest": {}
   },
@@ -36,7 +36,7 @@
     }
    },
    "seconds": {
-    "engine": 0.34
+    "engine": 0.37
    },
    "slowest": {}
   },
@@ -54,7 +54,7 @@
     }
    },
    "seconds": {
-    "engine": 0.48
+    "engine": 0.52
    },
    "slowest": {}
   },
@@ -66,7 +66,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -78,7 +78,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -102,7 +102,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.22
+    "engine": 2.24
    },
    "slowest": {}
   },
@@ -114,7 +114,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -126,7 +126,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -150,7 +150,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.14
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -162,7 +162,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.23
    },
    "slowest": {}
   },
@@ -174,7 +174,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -186,7 +186,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.55
+    "engine": 0.53
    },
    "slowest": {}
   },
@@ -198,7 +198,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.97
+    "engine": 1.01
    },
    "slowest": {}
   },
@@ -210,7 +210,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -222,7 +222,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.45
+    "engine": 0.44
    },
    "slowest": {}
   },
@@ -234,7 +234,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -246,7 +246,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -270,7 +270,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.32
+    "engine": 0.34
    },
    "slowest": {}
   },
@@ -282,7 +282,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -294,7 +294,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -306,7 +306,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.18
+    "engine": 0.19
    },
    "slowest": {}
   },
@@ -318,7 +318,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.0
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -342,7 +342,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -366,7 +366,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.43
+    "engine": 0.4
    },
    "slowest": {}
   },
@@ -390,7 +390,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.68
+    "engine": 0.74
    },
    "slowest": {}
   },
@@ -414,7 +414,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.65
+    "engine": 0.61
    },
    "slowest": {}
   },
@@ -426,7 +426,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -450,7 +450,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -462,12 +462,12 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.92
+    "engine": 0.84
    },
    "slowest": {}
   },
   "kingfisher-examples": {
-   "files": 549,
+   "files": 539,
    "filtered": 1,
    "findings": {
     "kingfisher_bare": {
@@ -598,7 +598,7 @@
     }
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -610,7 +610,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -622,7 +622,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -658,7 +658,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -670,7 +670,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.37
+    "engine": 0.32
    },
    "slowest": {}
   },
@@ -682,7 +682,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.37
+    "engine": 0.34
    },
    "slowest": {}
   },
@@ -694,7 +694,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.75
+    "engine": 1.04
    },
    "slowest": {}
   },
@@ -706,7 +706,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -730,7 +730,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.89
+    "engine": 0.8
    },
    "slowest": {}
   },
@@ -742,7 +742,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -754,7 +754,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -766,7 +766,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.52
+    "engine": 0.59
    },
    "slowest": {}
   },
@@ -790,7 +790,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 3.67
+    "engine": 4.33
    },
    "slowest": {}
   },
@@ -802,7 +802,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.46
+    "engine": 2.08
    },
    "slowest": {}
   },
@@ -814,7 +814,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.24
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -826,7 +826,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.68
+    "engine": 0.74
    },
    "slowest": {}
   },
@@ -838,7 +838,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -850,7 +850,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.3
+    "engine": 0.22
    },
    "slowest": {}
   },
@@ -874,7 +874,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -886,7 +886,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -910,7 +910,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -922,7 +922,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -934,7 +934,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.36
+    "engine": 0.39
    },
    "slowest": {}
   },
@@ -950,7 +950,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -962,7 +962,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 1.42
+    "engine": 1.48
    },
    "slowest": {}
   },
@@ -986,7 +986,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.42
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -998,7 +998,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 2.15
+    "engine": 2.37
    },
    "slowest": {}
   },
@@ -1010,7 +1010,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.0
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1022,7 +1022,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.34
    },
    "slowest": {}
   },
@@ -1046,7 +1046,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.67
+    "engine": 0.78
    },
    "slowest": {}
   },
@@ -1062,7 +1062,7 @@
     }
    },
    "seconds": {
-    "engine": 0.38
+    "engine": 0.42
    },
    "slowest": {}
   },
@@ -1102,7 +1102,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 3.97
+    "engine": 2.92
    },
    "slowest": {}
   },
@@ -1114,7 +1114,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -1126,7 +1126,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   }

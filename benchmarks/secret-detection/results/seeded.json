@@ -28,7 +28,7 @@
   },
   "found_bare": {
    "canary": 65,
-   "daodan": 66,
+   "daodan": 64,
    "gitleaks": 14,
    "trufflehog": 15
   },
@@ -1520,52 +1520,40 @@
   "@secretlint/secretlint-rule-figma/FIGMA_PERSONAL_ACCESS_TOKEN": {
    "contexts": {
     "bare": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "bearer": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "commas": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "comment": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "env": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "env_quoted": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "inside": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "javascript": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "json": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "python": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "url_query": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "yaml": [
-     "canary",
-     "daodan"
+     "canary"
     ]
    },
    "length": 61,
@@ -1786,52 +1774,40 @@
   "@secretlint/secretlint-rule-grafana/GRAFANA_SERVICE_ACCOUNT_TOKEN": {
    "contexts": {
     "bare": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "bearer": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "commas": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "comment": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "env": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "env_quoted": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "inside": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "javascript": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "json": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "python": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "url_query": [
-     "canary",
-     "daodan"
+     "canary"
     ],
     "yaml": [
-     "canary",
-     "daodan"
+     "canary"
     ]
    },
    "length": 46,
