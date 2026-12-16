@@ -16,12 +16,14 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import tarfile
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))  # `daodan`, for `daodan()`, also when another script loads this one
 EXAMPLES = ROOT / "examples"
 # Every third project of examples/ in alphabetical order (238 on 15 December 2026), chosen before any measure.
 CASES = tuple(sorted(p.parent.name for p in EXAMPLES.glob("*/source.json"))[::3])

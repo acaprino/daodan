@@ -220,7 +220,7 @@ jobs:
         run: |
           r=benchmarks/secret-detection/results
           modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" \
-            --fetch "$r/corpus.json,$r/seeded.json,$r/summary.json,$r/rules.json,$r/rules-summary.json,$r/kingfisher.json,$r/kingfisher-summary.json,$r/titus-times.json,$r/titus.json,$r/titus-summary.json"
+            --fetch "$r/corpus.json,$r/seeded.json,$r/summary.json,$r/rules-engine.json,$r/rules-engine-summary.json,$r/kingfisher-engine.json,$r/kingfisher-engine-summary.json,$r/titus-engine.json,$r/titus-engine-summary.json,$r/engine-times.json,$r/false-positives.json"
 
       - name: The secret-detection measure's results
         if: inputs.run == 'secrets'
