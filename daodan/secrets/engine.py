@@ -140,6 +140,10 @@ class Engine:
         return [self.rules[index] for index in sorted(indexes)
                 if self.rules[index].path is None or (name and self.rules[index].path.search(name))]
 
+    def by_name(self, name: str) -> bool:
+        """Whether a rule that reads only some files reads one called `name`."""
+        return any(compiled.path is not None and compiled.path.search(name) for compiled in self.rules)
+
     def findings(self, text: str, name: str = "") -> list[Finding]:
         """The secrets of `text`, which comes under the file name `name`, in the order of the rules and of the text."""
         data = text.encode("utf-8", "surrogatepass")

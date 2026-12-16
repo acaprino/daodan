@@ -162,12 +162,14 @@ project file without rescanning earlier analyses.
 `secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
 against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration
 (`daodan/data/secretlintrc.json`, written by `daodan secrets build` from the [secret rules](../../../daodan/secrets/README.md#secret-rules)
-of `daodan.secrets`: the recommended preset, by id the canary rules, and every rule of Betterleaks's, Kingfisher's and
-Titus's catalogues that Secretlint's pattern rule can run but those a [measured](../../../benchmarks/secret-detection/README.md) harm keeps out), the text on standard input under a bare file name, the tool's own
+of `daodan.secrets`: the recommended preset, by id the canary rules, and Daodan's own patterns), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
-range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
+range with `*` and keeps line breaks. On the same text Daodan's engine (`daodan/secrets/engine.py`) runs every rule of
+Betterleaks's, Kingfisher's and Titus's catalogues but those a [measured](../../../benchmarks/secret-detection/README.md)
+harm keeps out (`daodan/data/secret-patterns.json`), and one mask covers what both find
+([ADR](../../adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
 (`_neutralize_directives`), so project text cannot switch the scanner off. Some rules read only certain files
-(Terraform's, `nuget.config`, PHP), and Secretlint tells by the name a text comes under. A tool result and a batch go
+(Terraform's, `nuget.config`, PHP), and Secretlint and the engine tell by the name a text comes under. A tool result and a batch go
 under one name for several files, so `tool_result` first checks the source blocks of such a file under its own name,
 and `scan_texts` checks such a file alone (`read_by_name`).
 

@@ -2,6 +2,9 @@
  "actual:.github/workflows/vrt-update-apply.yml:137:f66c74f62d21e2cb": {
   "label": "not_secret"
  },
+ "actual:.yarn/releases/yarn-4.17.1.cjs:322:258657463490b397": {
+  "label": "not_secret"
+ },
  "actual:.yarn/releases/yarn-4.17.1.cjs:711:9c5fc45e36dc8a07": {
   "label": "not_secret"
  },
@@ -97,6 +100,9 @@
  },
  "antennapod:net/discovery/build.gradle:16:f6ebe610b4b945ec": {
   "label": "chosen_secret"
+ },
+ "antennapod:ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:124:88561e211e862344": {
+  "label": "not_secret"
  },
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:a204943256ea6967": {
   "label": "placeholder"
@@ -221,6 +227,9 @@
  "atuin:crates/atuin-common/src/secrets/structural.rs:142:9aec501c13aaa2eb": {
   "label": "placeholder"
  },
+ "atuin:crates/atuin-common/src/secrets/structural.rs:162:20d2fe5e369db54e": {
+  "label": "chosen_secret"
+ },
  "atuin:crates/atuin-common/src/secrets/structural.rs:166:607265682fb0f3a9": {
   "label": "chosen_secret"
  },
@@ -332,6 +341,9 @@
  "atuin:docs/docs/self-hosting/docker.md:38:0fcdd310cd09a1f3": {
   "label": "not_secret"
  },
+ "atuin:docs/docs/self-hosting/docker.md:64:7681064a358f08ee": {
+  "label": "chosen_secret"
+ },
  "atuin:docs/docs/self-hosting/kubernetes.md:26:cf860adae154f66c": {
   "label": "chosen_secret"
  },
@@ -362,6 +374,9 @@
  "axum:examples/low-level-native-tls/self_signed_certs/key.pem:1:d8cd8da0586ef9de": {
   "label": "provider_token"
  },
+ "axum:examples/low-level-native-tls/self_signed_certs/key.pem:2:79c1bab0ceed98e6": {
+  "label": "provider_token"
+ },
  "axum:examples/mongodb/src/main.rs:26:4709b705f92869d5": {
   "label": "placeholder"
  },
@@ -382,6 +397,9 @@
  },
  "bank-of-anthos:extras/cloudsql/kubernetes-manifests/balance-reader.yaml:110:ae4f63727245cda4": {
   "label": "not_secret"
+ },
+ "bank-of-anthos:extras/cloudsql/kubernetes-manifests/config.yaml:52:8c6976e5b5410415": {
+  "label": "chosen_secret"
  },
  "bank-of-anthos:extras/cloudsql/kubernetes-manifests/config.yaml:65:a7a44dfe6954d1a1": {
   "label": "not_secret"
@@ -414,6 +432,12 @@
   "label": "not_secret"
  },
  "bank-of-anthos:src/ledgermonolith/init/ledgermonolith.env:9:e15b2a418cce2ded": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:.github/actions/setup-denis/action.yml:25:dc12ac550991daa3": {
+  "label": "not_secret"
+ },
+ "bluesky-social-app:.github/workflows/sync-internal.yaml:32:7cb5058045ae31bc": {
   "label": "not_secret"
  },
  "bluesky-social-app:.github/workflows/sync-internal.yaml:49:6e8b996c0fa5c8d9": {
@@ -548,6 +572,9 @@
  "documenso:apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:136:6074fc2f4d51f0c4": {
   "label": "placeholder"
  },
+ "documenso:apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:143:46898e565e94be5b": {
+  "label": "placeholder"
+ },
  "documenso:apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:446:035062151410acb5": {
   "label": "placeholder"
  },
@@ -585,6 +612,9 @@
   "label": "not_secret"
  },
  "documenso:packages/trpc/server/enterprise-router/update-organisation-authentication-portal.ts:69:78ef1cfa83d6a81d": {
+  "label": "not_secret"
+ },
+ "eartrumpet:.github/workflows/main.yml:462:f6cb706b28111be0": {
   "label": "not_secret"
  },
  "eartrumpet:EarTrumpet.Package/EarTrumpet.Package_StoreKey.pfx:0:e3b0c44298fc1c14": {
@@ -647,6 +677,12 @@
  "full-stack-fastapi:.env:18:b3aeb218035898e0": {
   "label": "not_secret"
  },
+ "full-stack-fastapi:.env:8:62f196fe59c6f78d": {
+  "label": "placeholder"
+ },
+ "full-stack-fastapi:backend/tests/api/routes/test_users.py:151:a1cded527ede1b6c": {
+  "label": "not_secret"
+ },
  "full-stack-fastapi:uv.lock:1288:b8d79996516ffa3a": {
   "label": "not_secret"
  },
@@ -654,6 +690,9 @@
   "label": "chosen_secret"
  },
  "gotify:test/oidc/authelia/config/configuration.yml:46:11ded48463e2c6f0": {
+  "label": "provider_token"
+ },
+ "gotify:test/oidc/authelia/config/configuration.yml:47:05220c3fb347c2bd": {
   "label": "provider_token"
  },
  "gotify:ui/src/tests/authentication.ts:8:8c6976e5b5410415": {
@@ -1334,6 +1373,9 @@
  "mantine:yarn.lock:8062:35ebdfb99bdf4f4c": {
   "label": "not_secret"
  },
+ "mediamtx:docs/2-features/04-configuration.md:57:5e884898da280471": {
+  "label": "placeholder"
+ },
  "mediamtx:docs/2-features/05-authentication.md:140:325ac9123af48add": {
   "label": "not_secret"
  },
@@ -1362,6 +1404,9 @@
   "label": "chosen_secret"
  },
  "mediamtx:internal/auth/manager_test.go:48:d1977d75fcfcd12b": {
+  "label": "provider_token"
+ },
+ "mediamtx:internal/auth/manager_test.go:49:485fccd8dc4cefd2": {
   "label": "provider_token"
  },
  "mediamtx:internal/core/api_conf_redact_test.go:176:9ad6cb0cee3702cf": {
@@ -1394,6 +1439,9 @@
  "mediamtx:internal/test/tls_cert.go:80:07e1bf8a2db456a9": {
   "label": "provider_token"
  },
+ "mediamtx:internal/test/tls_cert.go:81:448b3992af6e5a13": {
+  "label": "provider_token"
+ },
  "mediamtx:mediamtx.yml:478:df5d0c0b6699181d": {
   "label": "placeholder"
  },
@@ -1419,6 +1467,9 @@
   "label": "not_secret"
  },
  "mremoteng:mRemoteNG.Plugins.AWS/AwsConnectionPlugin.cs:13:9d8f4753cb482d9f": {
+  "label": "not_secret"
+ },
+ "mremoteng:mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:20:dcfaf1145c91fb96": {
   "label": "not_secret"
  },
  "mremoteng:mRemoteNG/UI/Forms/OptionsPages/AppearancePage.Designer.cs:42:94728cb05340421c": {
@@ -1591,6 +1642,12 @@
  },
  "openbudgeteer:OpenBudgeteer.Core.Data/Initialization/MariaDbDatabaseInitializer.cs:26:8bc3cd217a6bf0e3": {
   "label": "not_secret"
+ },
+ "openbudgeteer:examples/example.env:18:057ba03d6c441048": {
+  "label": "placeholder"
+ },
+ "openbudgeteer:examples/example.env:6:c5e7e35aa6f5066f": {
+  "label": "chosen_secret"
  },
  "opengym:api/server.js:1211:5e884898da280471": {
   "label": "not_secret"
@@ -1793,6 +1850,9 @@
  "plausible:config/.env.dev:7:ef29a224ebd382a8": {
   "label": "chosen_secret"
  },
+ "plausible:config/.env.test:23:3eb930a20ccf5a51": {
+  "label": "placeholder"
+ },
  "plausible:config/.env.test:4:6e9c1930d14235dd": {
   "label": "chosen_secret"
  },
@@ -1856,10 +1916,19 @@
  "postal:docker/ci-config/signing.key:1:f76c10575428b7db": {
   "label": "provider_token"
  },
+ "postal:docker/ci-config/signing.key:2:e17bde169b9e41f6": {
+  "label": "provider_token"
+ },
  "postal:spec/examples/dkim_signing/email1.msg:5:c67e8b5ae007e92e": {
   "label": "provider_token"
  },
+ "postal:spec/examples/dkim_signing/email1.msg:6:8e7b697b54c67955": {
+  "label": "provider_token"
+ },
  "postal:spec/examples/dkim_signing/email2.msg:5:fa673b0ccc4e745e": {
+  "label": "provider_token"
+ },
+ "postal:spec/examples/dkim_signing/email2.msg:6:dbfa40bde30f6708": {
   "label": "provider_token"
  },
  "quarkus-super-heroes:deploy/docker-compose/java25.yml:131:3c507fbeca1cf3f1": {
@@ -1932,6 +2001,9 @@
   "label": "not_secret"
  },
  "sharex:Scripts/TranslationEnglishAllowlist.txt:607:480d53d1c89d60cb": {
+  "label": "not_secret"
+ },
+ "sharex:ShareX.UploadersLib/FileUploaders/FileSonic.cs:44:dcfaf1145c91fb96": {
   "label": "not_secret"
  },
  "sqlmodel:.github/workflows/test.yml:47:e4d73197b6894b7a": {
@@ -2012,6 +2084,12 @@
  "teslamate:nix/module.nix:370:5e884898da280471": {
   "label": "not_secret"
  },
+ "teslamate:website/docs/advanced_guides/apache.md:105:9e077d76d1ae1092": {
+  "label": "not_secret"
+ },
+ "teslamate:website/docs/upgrading.mdx:99:ac36e8d26bd00b06": {
+  "label": "placeholder"
+ },
  "titus-examples:kingfisher.dbconn.perl.1/neg-2.txt:1:11fe522b60ba561e": {
   "label": "placeholder"
  },
@@ -2050,6 +2128,9 @@
  },
  "titus-examples:kingfisher.orcarouter.1/neg-0.txt:1:1db7b6550570a2d4": {
   "label": "placeholder"
+ },
+ "titus-examples:kingfisher.powershell.1/neg-2.txt:1:2837af9e33b4cb35": {
+  "label": "not_secret"
  },
  "titus-examples:kingfisher.powershell.2/neg-2.txt:1:121ed098bae9537c": {
   "label": "placeholder"
@@ -2105,11 +2186,17 @@
  "titus-examples:np.browserstack.1/neg-2.txt:1:d4fc1db665446507": {
   "label": "placeholder"
  },
+ "titus-examples:np.calendly.1/neg-2.txt:1:db3983eb7f57d6b5": {
+  "label": "chosen_secret"
+ },
  "titus-examples:np.cypress.1/neg-2.txt:1:12b9377cbe7e5c94": {
   "label": "placeholder"
  },
  "titus-examples:np.generic.10/neg-0.txt:2:3afe777ac3a780e8": {
   "label": "chosen_secret"
+ },
+ "titus-examples:np.generic.3/neg-1.txt:1:b0537bb5cb76893d": {
+  "label": "placeholder"
  },
  "titus-examples:np.generic.4/neg-0.txt:2:e85135e0bbd21cb7": {
   "label": "chosen_secret"
@@ -2141,6 +2228,9 @@
  "titus-examples:np.keenio.1/neg-2.txt:1:60e05bd1b195af2f": {
   "label": "placeholder"
  },
+ "titus-examples:np.mattermost.1/neg-2.txt:1:71c480df93d6ae2f": {
+  "label": "placeholder"
+ },
  "titus-examples:np.msteams.1/neg-0.txt:1:12c33b86397921a4": {
   "label": "chosen_secret"
  },
@@ -2169,6 +2259,9 @@
   "label": "placeholder"
  },
  "tududi:README.md:291:358b5f6606b3fb8e": {
+  "label": "placeholder"
+ },
+ "tududi:backend/.env.example:36:9a7dbf8feaaf2abf": {
   "label": "placeholder"
  },
  "tududi:backend/config/database-settings.js:53:60790780a3bbf796": {
@@ -2372,10 +2465,16 @@
  "uptime-kuma:test/backend-test/test-monitor-beat.ts:34:3e6c6dc15a650c7a": {
   "label": "provider_token"
  },
+ "uptime-kuma:test/backend-test/test-monitor-beat.ts:35:8c8b12126c99a46f": {
+  "label": "provider_token"
+ },
  "uptime-kuma:test/e2e/specs/disable-auth.spec.js:5:791b0b910a5f6019": {
   "label": "chosen_secret"
  },
  "uptime-kuma:test/manual-test-radius-tls/certs/redis.key:1:0ed7a5d7406f3e39": {
+  "label": "provider_token"
+ },
+ "uptime-kuma:test/manual-test-radius-tls/certs/redis.key:2:1baa634ca137d1ee": {
   "label": "provider_token"
  },
  "uptime-kuma:test/test-dashboard-performance.mts:13:91289b62dab6cc70": {
