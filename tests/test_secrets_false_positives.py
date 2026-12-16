@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -64,15 +65,16 @@ def test_a_filter_of_another_form_is_refused_so_that_it_is_read_again(program):
 
 
 def test_a_placeholder_is_no_finding_whichever_rule_finds_it():
-    rule = engine.Rule("t:password", r"password=(\S+)", take=1, keywords=("password=",))
+    rule = engine.Rule("t:value", r"value=(\S+)", take=1, keywords=("value=",))
     found = engine.Placeholders(**{key: tuple(value) for key, value in patterns._placeholders(_catalogue(FILTER)).items()})
     scanner = engine.Engine([rule], found)
-    texts = ["password=$DB_PASSWORD", "password=${DB_PASSWORD}", "password={{db.password}}", "password=XXXX",
-             "password=Abcdefghijklmnopqrstuvwxyz1"]  # the words: case ignored
+    texts = ["value=$DB_PASSWORD", "value=${DB_PASSWORD}", "value={{db.password}}", "value=XXXX",
+             "value=A" + "bcdefghijklmnopqrstuvwxyz" + "1"]  # the words: case ignored
     assert [scanner.findings(text) for text in texts] == [[]] * len(texts)
-    text = "password=Xk9mQ2vL7pR4wZ8q"
-    assert [text[f.start:f.end] for f in scanner.findings(text)] == ["Xk9mQ2vL7pR4wZ8q"]
-    assert [f.end - f.start for f in engine.Engine([rule]).findings("password=XXXX")] == [4]  # no placeholders given
+    chosen = hashlib.sha256(b"a value of a real shape").hexdigest()[:16]  # built, so no scanner reads a secret here
+    text = "value=" + chosen
+    assert [text[f.start:f.end] for f in scanner.findings(text)] == [chosen]
+    assert [f.end - f.start for f in engine.Engine([rule]).findings("value=XXXX")] == [4]  # no placeholders given
 
 
 def test_the_engine_s_placeholders_are_betterleaks_s(scanner):
