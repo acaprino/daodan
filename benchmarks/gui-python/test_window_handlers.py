@@ -1,7 +1,9 @@
 """Two sides of the comparison, using a local snapshot with stand-in SCIP rows. The app must never run."""
+import json
 from pathlib import Path
 
 from daodan.core import edge_store, snapshot, stack_recognition
+from daodan.core.semantic_store import _unpack
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 import window_handlers
@@ -11,7 +13,7 @@ def linked(tmp_path: Path) -> Path:
     project = tmp_path / "app"
     project.mkdir()
     (project / "ui.py").write_text(f"""open({str(tmp_path / 'ran')!r}, "w")
-def save(): pass
+def save(): close()
 def close(): pass
 class Form:
     def update(self): pass
@@ -42,7 +44,6 @@ def decorated(): pass
         edges = []
         for ref, caller, kind, line, col, blob in store.connection.execute(
                 "SELECT id,caller,kind,l0,c0,payload FROM sem_references"):
-            from daodan.core.semantic_store import _unpack
             name = _unpack(blob)["parts"][-1]
             target = ids.get(name)
             if name == "close" and line == 15:
@@ -61,4 +62,19 @@ def test_direct_arguments_and_uncertain_shapes(tmp_path):
     assert {row["symbol"] for row in found["sites"]} == {"ui.py::save", "ui.py::Form.update"}
     assert len(found["sites"]) == 3
     assert found["doubt"] == {"lambda": 1, "partial": 1, "decorator": 1, "string": 1}
+    assert not (tmp_path / "ran").exists()
+
+
+def test_press_matches_the_caller_by_id_and_rejects_an_injected_join(tmp_path):
+    manifest = linked(tmp_path)
+    graph = window_handlers.measure(manifest)
+    save = next(row["id"] for row in graph["sites"] if row["symbol"] == "ui.py::save")
+    site = {"file": "ui.py", "line": 1, "column": 12, "role": "call", "name": "close", "callees": [
+        {"kind": "project", "type": "function", "file": "ui.py", "line": 2, "column": 0, "name": "close"}]}
+    control = {"role": "button", "name": "OK", "state": "pressed", "server_sites": [site]}
+    for number, item in enumerate([control, {**control, "joined": [{"caller": save}]}]):
+        data = {"pages": [{"url": "window:/", "controls": [item]}]}
+        (tmp_path / f"explore-{number}.json").write_text(json.dumps(data), encoding="utf-8")
+    [pressed] = window_handlers.presses(tmp_path, manifest)
+    assert pressed["recorded"] and save in pressed["joined"]
     assert not (tmp_path / "ran").exists()

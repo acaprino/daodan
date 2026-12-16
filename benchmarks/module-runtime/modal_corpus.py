@@ -110,31 +110,6 @@ def _logs(folder: Path) -> dict:
     return found
 
 
-def _presses(folder: Path, manifest: Path | None = None) -> list[dict]:
-    """Each press of a desktop window that was tried (`explore-<n>.json`, the page `window:/` of `pressWindow`): its
-    role, name, state, the action or the reason, and whether its interval held calls. The app's totals count the
-    presses, not by which action nor why one failed. With the Python graph, keep the IDs of both ends of
-    each joined call for the comparison with the static desktop handlers."""
-    from daodan.core.dynamic import app
-    found = []
-    for path in sorted(folder.rglob("explore-*.json")):
-        number = path.stem.removeprefix("explore-")
-        if not number.isdecimal():
-            continue
-        pages = (app._exploration(path.parent, int(number)) or {}).get("pages", ())
-        windows = [page for page in pages if page.get("url") == "window:/"]
-        if manifest and windows:
-            app._join_control_calls(manifest, windows, "", "python")
-        for page in windows:
-            for one in page.get("controls") or ():
-                if one.get("state") in ("pressed", "failed"):
-                    ids = {edge[end] for edge in one.get("joined", ()) for end in ("caller", "callee")}
-                    found.append({**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
-                                  "recorded": bool(one.get("server_sites")),
-                                  **({"joined": sorted(ids)} if ids else {})})
-    return found
-
-
 def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     """Use the ordinary app selector. The pinned references stand in for a person's selection only
     when a missing start's folder and complete argv exactly match a command the model identified, or
@@ -185,6 +160,7 @@ def _toolkit_rows(manifest) -> dict:
 def measure(source: dict, mode: str = "native", review: dict | None = None) -> dict:
     """Use Daodan's pre-map, app verification, and test observers in the same project sandbox."""
     from real_build_tools import checkout_source
+    import window_handlers
     from daodan.core import commands as kept
     from daodan.core import container_runner, egress, node_preparation, premap, resolve_edges, snapshot, stack_recognition
     from daodan.core.dynamic import app, runner
@@ -235,7 +211,6 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 if linked is not None:
                     linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
                     if explore():
-                        import window_handlers
                         linked["handlers"] = window_handlers.measure(manifest)
                 if mode == "discovery":
                     from daodan.core import modules
@@ -271,7 +246,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
-            **({"presses": tried} if (tried := _presses(output / "apps", manifest if linked else None)) else {}),
+            **({"presses": tried} if (tried := window_handlers.presses(output / "apps", manifest if linked else None)) else {}),
         }
     except Exception as error:  # a failed checkout or planner still owns a row
         cause = f"{type(error).__name__}: {error}"

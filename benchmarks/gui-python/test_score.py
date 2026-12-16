@@ -57,7 +57,7 @@ def test_local_and_model_starts_the_window_and_false_desktop_are_counted_apart(r
     assert result["totali"] | {"non_misurati": None} == {
         "casi_gui": 1, "avvio_locale": 1, "superficie_locale": 0, "avvio_modello": 1, "superficie_modello": 1,
         "finestra_sua": 1, "finestra_altra": 0, "falsi_desktop": 2, "toolkit_con_chiamate": [], "non_misurati": None,
-        "modello_non_misurati": []}
+        "modello_non_misurati": [], "toolkit_con_controlli": [], "toolkit_con_pressioni": []}
 
 
 def test_a_model_that_did_not_answer_measured_nothing_and_says_why(root):
@@ -106,6 +106,27 @@ def test_a_project_in_two_shards_is_refused(root):
     _write(run / "kiri-corpus-1.json", {"projects": {"viewer": {"state": "ran"}}})
     with pytest.raises(ValueError, match="two shards"):
         score.rows(run)
+
+
+def test_handler_ids_are_distinct_and_a_press_counts_once_even_if_it_reaches_two(root):
+    sites = [{"id": name, "tech": tech} for name, tech in (
+        ("a", "tkinter"), ("a", "tkinter"), ("b", "tkinter"), ("c", "customtkinter"))]
+    row = {"state": "ran", "link_calls": {"handlers": {"sites": sites, "doubt": {"partial": 2}}},
+           "apps": [{"state": "ready", "window": {"title": "Viewer"}, "explored": {"recorded": 3}}],
+           "presses": [{"state": "pressed", "recorded": True, "joined": ids}
+                       for ids in (["a", "b"], ["other"], [])] + [{"state": "failed", "joined": ["c"]}]}
+    run = _run(root / "run", {"viewer": row, "later": {**row, "apps": []}})
+    result = score.score(run, root=root)
+    assert result["casi"]["viewer"]["gestori"] == {
+        "distinti": 3, "per_toolkit": {"tkinter": 2, "customtkinter": 1}, "raggiunti": 2,
+        "non_raggiunti": 1, "pressioni_con_gestore": 1, "senza_join": 1, "dubbi": {"partial": 2}}
+    assert result["totali"]["casi_con_gestori_non_raggiunti"] == ["viewer"]
+
+
+def test_missing_graph_or_missing_presses_cannot_qualify_as_unreached():
+    assert score.handlers({"link_calls": {"handlers": {"gap": ["no graph"]}}}, 0) == {}
+    with pytest.raises(ValueError, match="recorded intervals"):
+        score.handlers({"link_calls": {"handlers": {"sites": [], "doubt": {}}}}, 1)
 
 
 def test_every_case_of_the_corpus_is_in_the_catalogue_with_the_starts_its_role_needs():

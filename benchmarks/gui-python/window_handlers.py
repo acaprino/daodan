@@ -1,4 +1,4 @@
-"""Join the two SCIP references through the argument node. Run in the corpus VM, before any presses."""
+"""In the corpus VM, measure the static graph before the presses and join their calls afterwards."""
 from collections import Counter
 from pathlib import Path
 
@@ -6,6 +6,25 @@ from daodan.core import code_graph, edge_view, entries, flows, semantic_store, s
 from daodan.core.languages import _treesitter
 from daodan.core.script_discovery import launchers
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
+
+
+def presses(folder: Path, manifest: Path | None = None) -> list[dict]:
+    """Every tried press on window:/, with the two ends of each call joined by the product, never by the driver."""
+    from daodan.core.dynamic import app, runner
+    found = []
+    for path in sorted(folder.rglob("explore-*.json")):
+        pages = (runner.checked_json(path, app.EXPLORATION) or {}).get("pages", ())
+        windows = [page for page in pages if page.get("url") == "window:/"]
+        if manifest and windows:
+            app._join_control_calls(manifest, windows, "", "python")
+        for page in windows:
+            for one in page.get("controls") or ():
+                if one.get("state") in ("pressed", "failed"):
+                    ids = {edge[end] for edge in one.get("joined", ()) for end in ("caller", "callee")}
+                    found.append({**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
+                                  "recorded": bool(one.get("server_sites")),
+                                  **({"joined": sorted(ids)} if ids else {})})
+    return found
 
 
 def toolkit(ref: dict, signs: list[dict]) -> str | None:
