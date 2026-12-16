@@ -9,10 +9,18 @@ for app in json.loads(subprocess.check_output(["modal", "app", "list", "--json"]
     app = {k.lower().replace(" ", "_"): v for k,v in app.items()}
     if app["description"] != "daodan-ui-probe" or str(app["created_at"])[:10] < since[:10]:
         continue
+    if app.get("state") != "ephemeral":
+        continue
     counts = Counter()
-    result = subprocess.run(["modal", "app", "logs", app["app_id"], "--since", since, "--search", "UI {"],
+    result = subprocess.run(["modal", "app", "logs", app["app_id"], "--since", since],
                             timeout=40, capture_output=True, text=True)
-    for line in result.stdout.splitlines():
+    lines = result.stdout.splitlines()
+    errors = [line[:220] for line in lines if any(s in line for s in ("ModuleNotFoundError", "ImportError",
+              "FileNotFoundError", "ValueError:", "RuntimeError:", "TypeError:", "AttributeError:", "InvalidError:"))]
+    for key in ["Traceback", "worker", "Timeout", "failed", "error", "UI ", "Starting", "Unhealthy"]:
+        counts[key] = sum(key in line for line in lines)
+    print("::notice title=UI diagnostics::", len(lines), str(errors[-1:]).replace("%", "%25"))
+    for line in lines:
         if "UI {" not in line:
             continue
         try:
