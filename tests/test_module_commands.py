@@ -549,6 +549,32 @@ def test_found_skips_image_plans_without_argv_and_keeps_premap_indices():
     assert found["tests:0"]["argv"] == ["vitest", "run"]
 
 
+def test_an_item_is_one_form_whose_id_is_its_content_and_the_place_of_one_with_no_words(tmp_path):
+    """`item` is the form of a kept item, the model's and the base plan's (`dynamic.base`): the base's item for a
+    pre-map test is the model's that names its FOUND fact, though the observer runs it with no words of its own; one
+    with words is the same wherever it is cited, but a test or a start with no words (a tool's convention, an image)
+    is its place, so two image starts of a folder are two."""
+    from daodan.core import dynamic
+    from daodan.core.dynamic import javascript
+    given, project = _given(tmp_path, "web")
+    [kept], gaps = _plan(given, project, _item(type="test", node="tests:0"))
+    record = {"tests": [{"root": "apps/web", "runner": "vitest", "args": ["run"],  # `_given`'s test
+                         "declared_in": "apps/web/package.json"}]}
+    found = {javascript.NAME: dynamic.offered(javascript, record, ["apps/web/package.json"], lambda rel: ""),
+             dynamic.APP: [], dynamic.STAGES: []}
+    assert [one["argv"] for one in found[javascript.NAME]] == [None]
+    assert not gaps and dynamic.base(record, found)["plan"] == [kept]
+    assert kept["id"] == module_commands.identity(["test", "apps/web", ["vitest", "run"], "vitest"])  # as before
+    image = {"argv": None, "surface": None, "port": 80, "mode": "image"}
+    dockerfile, compose = (module_commands.item("start", "web", declared_in=place, **image)
+                           for place in ("web/Dockerfile", "compose.yaml#services.web"))
+    assert dockerfile["id"] != compose["id"] and dockerfile["mode"] == compose["mode"] == "image"
+    assert module_commands.item("start", "web", declared_in="web/Dockerfile", **image) == dockerfile
+    convention, declared = (module_commands.item("test", ".", runner="pytest", declared_in=place)
+                            for place in (None, "tox.ini"))
+    assert convention["id"] != declared["id"] and "needs_build" not in convention
+
+
 def test_a_build_file_no_reader_turns_into_nodes_is_listed_and_read_only_where_an_answer_asks(tmp_path):
     """A manifest of the unit's files with no shown node: a module's manifest of the graph, or a build file by its
     name (`deps.edn`, `build.zig`); a source file, and a command file whose nodes are shown, are not. Asked, it is

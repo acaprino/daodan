@@ -809,6 +809,7 @@ def test_an_observe_action_lists_the_runs_the_step_offered_with_source_preselect
         ("tools", "assistant", ["pytest"], None, False, False)]
     assert _observed(planned)[2]["grade"] == "proposto"
     assert all("alternatives" not in action for action in planned["actions"] if action["kind"] != "observe")
+    assert dynamic.base_of(manifest) is None  # a step that wrote no base plan: the alternatives are all the same
 
 
 def test_a_stored_choice_marks_the_alternative_the_person_chose(tmp_path, shared):
@@ -885,6 +886,10 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)
     assert [(one["argv"], one["preselected"]) for one in found["explore"][0]["alternatives"]] == [
         (["npm", "run", "start"], True)]
+    assert dynamic.base_of(manifest) is None
+    for held in ("{", "[]"):  # one that cannot be read, or that holds no plan: the same
+        (tmp_path / dynamic.RUNS / dynamic.BASE).write_text(held, encoding="utf-8")
+        assert dynamic.base_of(manifest) is None
 
 
 def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a_mobile_only_folder(tmp_path, monkeypatch):

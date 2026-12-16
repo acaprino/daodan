@@ -91,7 +91,7 @@ Blue runs on the host and executes nothing of the project. Green runs in the con
 | 4 | `find_modules` | Which modules, packages, toolchains and commands exist? | Manifest readers, the merge, the module graph, UI detection | The build tools' own commands | `premap.json`, `modules.json`, `technologies.json`, `ui.json` | [04 · Module discovery](../architecture/steps/04-find-modules.md) |
 | 5 | `link_calls` | Which definition does each call reach? | Stage order, reading each index, the coverage check | Package restores and the SCIP indexers | `engine-edges.sqlite`, `engine-report.json` | [05 · Call resolution](../architecture/steps/05-link-calls.md) |
 | 6 | `find_entry_points` | Where do requests and UI actions enter, and into which function? | Binding each route to its function | OWASP Noir and each framework's own tool | `entry-points.json` | [06 · Entry points](../architecture/steps/06-find-entry-points.md) |
-| 7 | `run_and_observe` | What runs when the tests run or the app's controls are pressed? | The `commands` task, the list of runnable offers | Tests under call recorders, the app and its exploration, only when asked | `commands-box.json`, `dynamic-runs/offered.json`; when asked, observed edges and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
+| 7 | `run_and_observe` | What runs when the tests run or the app's controls are pressed? | The `commands` task, the list of runnable offers | Tests under call recorders, the app and its exploration, only when asked | `commands-box.json`, `dynamic-runs/offered.json`, `dynamic-runs/base.json`; when asked, observed edges and `observed-controls.json` | [07 · Dynamic observation](../architecture/steps/07-run-and-observe.md) |
 | 8 | `assemble_graph` | How do modules and routes connect, and what is still missing? | The whole step | — | Module edges in `modules.json`, the gaps, the event `graph.ready` | [08 · Graph assembly](../architecture/steps/08-assemble-graph.md) |
 | 9 | `check_dependencies` | Which recorded versions match advisories, and which remain uncertain? | The whole step | — | `security.json` | [09 · Dependency security](../architecture/steps/09-check-dependencies.md) |
 
@@ -395,15 +395,16 @@ Running the declared tests and pressing the app's controls in the container reco
 - **Where:** the `commands` task and the planning on the host; every test, app and browser in the container.
 - **Code:** `RunAndObserve` (`dynamic.run`; `daodan/core/dynamic/`,
   [`daodan/core/delegated_tasks/`](../../daodan/core/delegated_tasks/README.md), `commands.py`).
-- **Output:** always `commands-box.json` and `dynamic-runs/offered.json`. When it runs: observed edges in
-  `engine-edges.sqlite`, `dynamic-runs/stages/stages.json` and `observed-controls.json`.
+- **Output:** always `commands-box.json`, `dynamic-runs/offered.json` and `dynamic-runs/base.json` (the base plan).
+  When it runs: observed edges in `engine-edges.sqlite`, `dynamic-runs/stages/stages.json` and
+  `observed-controls.json`.
 - **On failure, or when off:** the step ends as `step.skipped` or records the gap, and the static graph stays as it
   is.
 
 | Substep | Where | What it does |
 |---|---|---|
 | **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). |
-| **7.2 · List the offers** | Host | Writes every test and start option to `offered.json` without starting a container. Stops here (`step.skipped`) with `run_commands="none"`. |
+| **7.2 · List the offers** | Host | Writes every test and start option to `offered.json`, and what the project's declarations preselect as a plan to `base.json`, without starting a container. Stops here (`step.skipped`) with `run_commands="none"`. |
 | **7.3 · Preflight and services** | Host and container | Checks the execution cache and the network approvals, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs the CI steps that come before the tests. |
 | **7.4 · Run the tests** | Container | Runs the picked test commands under each language's call recorder and stores the observed calls in `engine-edges.sqlite`. |
 | **7.5 · Build CI test stages** | Container | Builds the Dockerfile stages a CI step names as tests (`--target`) with BuildKit and saves the results to `stages.json`. |

@@ -163,6 +163,20 @@ def chosen(record: dict) -> dict[str, dict]:
     return found
 
 
+def builds_of(record: dict) -> dict[str, dict]:
+    """The build a start that needs one (`needs_build`) runs first, by the folder of `record['builds']`: the first by
+    `dynamic.rank`, never `proposto`."""
+    from daodan.core.commands import GRADES
+    from daodan.core.dynamic import rank
+    builds: dict[str, dict] = {}
+    for entry in sorted(
+        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
+        key=rank,
+    ):
+        builds.setdefault(entry["root"], entry)
+    return builds
+
+
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
@@ -383,15 +397,9 @@ def plan(
     with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`.
     """
     from daodan.core import premap
-    from daodan.core.commands import GRADES
-    from daodan.core.dynamic import passive_requested, rank
+    from daodan.core.dynamic import passive_requested
 
-    builds: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
-        key=rank,
-    ):
-        builds.setdefault(entry["root"], entry)
+    builds = builds_of(record)
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]

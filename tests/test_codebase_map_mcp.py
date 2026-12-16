@@ -1310,9 +1310,12 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
     from daodan.core import dynamic
     offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
     assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran
+    base = offered.with_name(dynamic.BASE)  # and the base plan beside them, which the proposal does not move
+    assert dynamic.base_of(offered.parent.parent / "manifest.sqlite")["plan"] == []
     offered.unlink()
+    base.unlink()
     assert service.offer("r1", check=True) == {"run_id": "r1", "offered": {}, "planned": False}
-    assert service.offer("r1")["planned"] and offered.is_file()
+    assert service.offer("r1")["planned"] and offered.is_file() and base.is_file()
     with pytest.raises(ValueError, match="outside the project"):
         service.set_command("r1", "tests", "../other", ["pytest"])
     commands.set(key, {"kind": "tests", "root": "src", "argv": ["pytest"]}, "user")

@@ -469,9 +469,13 @@ def test_with_nothing_said_the_step_runs_the_preselection_until_the_person_choos
             result, _seen, _asked = step(manifest, run_commands=said)
             assert "skipped" not in result and result["app"]["state"] == "ran"
         offered = dynamic.offered_of(manifest)[dynamic.APP]
+        based = dynamic.base_of(manifest)  # beside the alternatives, the preselection as a plan
+        assert [(one["type"], one["root"], one["argv"]) for one in based["plan"]] == [
+            ("start", "api", ["npm", "run", "dev"]), ("start", "web", ["npm", "run", "dev"])]
         commands.choose(str(project.resolve()), [offered[1]])
         step(manifest, run_commands=None)
     assert [call.kwargs["picked"] for call in explored.call_args_list] == [offered, offered, offered, [offered[1]]]
+    assert dynamic.base_of(manifest) == based  # what the person chose to run is no declaration
 
 
 def test_turned_off_the_step_runs_nothing_and_says_why(tmp_path):
@@ -694,6 +698,123 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
         step(manifest, run_commands="chosen")
     [call] = explored.call_args_list
     assert call.kwargs["picked"] == [offered[1]]
+
+
+def test_the_base_plan_is_what_the_declarations_preselect_as_kept_items_and_only_a_declaration_moves_it(tmp_path):
+    """`BASE`, written with the alternatives at every run of the step, `none` too: each slot's preselection of the
+    project's declarations as the items of a plan of the model (`module_commands.item`), a declared test with the words
+    of its FOUND fact. A test comes after the CI steps its job runs first (one with APT packages a packages item), a
+    start that needs a build after the build `app.plan` runs; an image start and a CI stage are there too. Its
+    revision stays when the person states a command, a build too, or chooses, and moves when a declaration does."""
+    from daodan.core import commands, premap
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.dynamic import app
+    from daodan.core.dynamic.runner import STAGE_RUNNER
+    project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
+    static_store(manifest)
+    job = ".github/workflows/ci.yml#jobs.test.steps"
+    web = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "start"], "surface": "web", "port": None,
+           "declared_in": "web/package.json#scripts.start", "needs_build": True}
+    record = {
+        "tests": [{"root": ".", "runner": "pytest", "argv": ["pytest", "tests"], "source": "ci",
+                   "declared_in": f"{job}.2"},
+                  {"root": ".", "runner": STAGE_RUNNER, "source": "ci", "declared_in": f"{job}.3",
+                   "image": {"dockerfile": "Dockerfile", "target": "test"}}],
+        "ci_steps": [{"declared_in": f"{job}.0", "cwd": ".", "run": ":", "packages": ["libpq-dev"],
+                      "tests": f"{job}.2"},
+                     {"declared_in": f"{job}.1", "cwd": ".", "run": "make setup", "tests": f"{job}.2"}],
+        "starts": [web, {"root": "api", "mode": "image", "runner": "docker", "argv": None, "port": 8000,
+                         "declared_in": "api/Dockerfile", "needs_build": False}],
+        "builds": [{"root": "web", "mode": "build", "runner": "npm", "argv": ["npm", "run", "build"],
+                    "declared_in": "web/package.json#scripts.build"}]}
+
+    def based(given: dict) -> dict:
+        with mock.patch.object(premap, "ensure", return_value=given):
+            step(manifest, run_commands="none")  # nothing runs: a container would raise
+        return dynamic.base_of(manifest)
+
+    first = based(record)
+    plan = first["plan"]
+    assert all(module_commands.item(**one) == one for one in plan)  # the form and the id `check` gives a kept item
+    assert [(one["type"], one["root"]) for one in plan] == [
+        ("packages", "."), ("ci_step", "."), ("test", "."), ("test", "."), ("start", "api"), ("command", "web"),
+        ("start", "web")]
+    packages, setup, stage, tests, image, build, start = plan  # the tests by their content
+    assert (packages["names"], packages["declared_in"]) == (["libpq-dev"], f"{job}.0")
+    assert (setup["has"], setup["declared_in"]) == ("make setup", f"{job}.1")
+    # a declared test has its FOUND fact's words, not the observer's: the item of a model's plan that names the fact
+    facts = module_commands._found(record)
+    assert [stage, tests] == [module_commands.item("test", ".", **{field: facts[key][field] for field in (
+        "argv", "runner", "declared_in")}) for key in ("tests:1", "tests:0")]
+    assert (tests["argv"], stage["runner"], stage["declared_in"]) == (["pytest", "tests"], STAGE_RUNNER, f"{job}.3")
+    assert (image["argv"], image["mode"], image["port"], image["declared_in"]) == (
+        None, "image", 8000, "api/Dockerfile")
+    [planned] = [one for one in app.plan(record, picked=dynamic.offered_of(manifest)[dynamic.APP])["apps"]
+                 if one["root"] == "web"]
+    assert (build["argv"], build["declared_in"]) == (planned["build"]["argv"], planned["build"]["declared_in"])
+    assert (start["argv"], start["needs_build"], "needs_build" in image) == (["npm", "start"], True, False)
+    assert first["revision"] == module_commands.identity(plan) == based(record)["revision"]
+    # what the person states or chooses is no declaration: their commands are offered, and the base stays
+    key = str(project.resolve())
+    commands.set(key, {"kind": "tests", "root": ".", "argv": ["pytest", "-x"]}, "user")
+    commands.set(key, {"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"]}, "user")
+    commands.set(key, {"kind": "builds", "root": "web", "argv": ["npm", "run", "make"]}, "user")
+    assert based(record) == first
+    offered = dynamic.offered_of(manifest)
+    assert {one["source"] for group in offered.values() for one in group} >= {"user"}
+    commands.choose(key, [offered[dynamic.APP][0]])
+    assert based(record) == first
+    changed = based({**record, "starts": [{**web, "argv": ["npm", "run", "serve"]}, *record["starts"][1:]]})
+    assert changed["revision"] != first["revision"]
+
+
+def test_the_base_plan_reads_the_tests_by_their_content_whatever_order_a_stated_command_or_a_proposal_gives(tmp_path):
+    """`offered` plans the person's and the model's group first, and their observer's plan gives the tool's other
+    conventions of the folder too: the same runs in another order, which the base reads by content, so its revision
+    stays. A convention says so in `why` and rests on nothing."""
+    from daodan.core import commands
+    from daodan.core.delegated_tasks import commands as box
+    from daodan.core.dynamic import jvm
+    files = ["build.gradle", "pom.xml", "gradlew", "src/test/java/FooTest.java"]
+    read = {"src/test/java/FooTest.java": "import org.junit.Test;\nclass FooTest {}\n"}.get
+    record = {"units": [{"kind": "gradle-project", "root": "."}, {"kind": "maven-module", "root": "."}]}
+
+    def based(given: dict) -> dict:
+        found = {jvm.NAME: dynamic.offered(jvm, given, files, read), dynamic.APP: [], dynamic.STAGES: []}
+        return dynamic.base(given, found)
+
+    first = based(record)
+    assert [(one["runner"], one["why"], one["rests_on"]) for one in first["plan"]] == [
+        ("gradlew", "the gradlew convention", None), ("mvn", "the mvn convention", None)]
+    commands.set(str(tmp_path), {"kind": "tests", "root": ".", "argv": ["./gradlew", "test"], "runner": "gradlew"},
+                 "user")
+    stated = commands.merged(record, str(tmp_path))
+    proposed = box.merged(record, {"state": "ran", "output": {"commands": [
+        {"kind": "tests", "root": ".", "argv": ["./gradlew", "check"], "runner": "gradlew"}]}})
+    for given in (stated, proposed):
+        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradlew"]
+        assert based(given) == first
+
+
+def test_a_ci_step_is_in_the_base_plan_once_and_as_what_runs_of_it():
+    """The pre-map links a job's step to each test it comes before: the step is one item. A step with APT packages
+    is a packages item, and a ci_step too where its text runs more than the `:` left in place of the installation,
+    as Kiri runs it."""
+    from daodan.core.dynamic import python
+    job = ".github/workflows/ci.yml#jobs.test.steps"
+    record = {"units": [{"kind": "python-project", "root": "."}],
+              "tests": [{"root": ".", "runner": "pytest", "argv": ["pytest", suite], "source": "ci",
+                         "declared_in": f"{job}.{at}"} for at, suite in ((2, "unit"), (3, "integration"))],
+              "ci_steps": [{"declared_in": f"{job}.{at}", "cwd": ".", "run": run, "tests": f"{job}.{test}", **more}
+                           for at, run, more in ((0, ":\nmake db\n", {"packages": ["libpq-dev"]}),
+                                                 (1, "make setup", {})) for test in (2, 3)]}
+    found = {python.NAME: dynamic.offered(python, record, ["pyproject.toml"], lambda rel: ""), dynamic.APP: [],
+             dynamic.STAGES: []}
+    assert [(one["type"], one["names"] or one["has"] or one["argv"], one["declared_in"])
+            for one in dynamic.base(record, found)["plan"]] == [
+        ("packages", ["libpq-dev"], f"{job}.0"), ("ci_step", ":\nmake db\n", f"{job}.0"),
+        ("ci_step", "make setup", f"{job}.1"), ("test", ["pytest", "unit"], f"{job}.2"),
+        ("test", ["pytest", "integration"], f"{job}.3")]
 
 
 def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of_the_interface(tmp_path):

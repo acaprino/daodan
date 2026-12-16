@@ -41,11 +41,11 @@ a run where no test ran (`not-run`) and one that placed no row of a language (`n
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
 analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
 the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
-The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`); then
-it always runs (`RUN_COMMANDS`, `picked`): what the person chose (`commands.chosen`, the `DEFAULT`), a choice the
-project no longer offers being a `chosen_command_gone` gap, and each slot's preselection where they chose nothing
-yet. Only `none`, which the person says before the analysis starts, turns it off: it runs nothing and says why
-(`skipped`).
+The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`) and
+the base plan, what the project's declarations preselect (`BASE`, `base`, `base_of`); then it always runs
+(`RUN_COMMANDS`, `picked`): what the person chose (`commands.chosen`, the `DEFAULT`), a choice the project no longer
+offers being a `chosen_command_gone` gap, and each slot's preselection where they chose nothing yet. Only `none`,
+which the person says before the analysis starts, turns it off: it runs nothing and says why (`skipped`).
 
 Every plan also gets `declared` (`preparation.declared`): the hosts the project declares for its dependencies,
 which the observer's preparation reaches beside the registries, as a CI does; a failed restore whose words name one
@@ -105,6 +105,7 @@ APP = "app"  # the exploration of the started app, apart from the observers: its
 STAGES = "stages"  # the stages the CI builds by name (`runner.stage_tests`): its record is `RUNS/STAGES/STAGES.json`
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
 OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
+BASE = "base.json"  # in RUNS: the base plan, what the project's declarations preselect (`base`), beside OFFERED
 EXAMPLES = 20
 TESTS = ("ran", "timeout", "killed", "not_started", "no_tests")  # how a run's tests ended; the first three ran
 RUN_COMMANDS = ("none", "preselected", "chosen")  # what `run` runs: nothing, each slot's preselection, the person's
@@ -424,6 +425,15 @@ def offered_of(manifest: Path) -> dict[str, list[dict]]:
     return held if isinstance(held, dict) else {}
 
 
+def base_of(manifest: Path) -> dict | None:
+    """The base plan the last step wrote (`BASE`, `base`): None where it wrote none or the file cannot be read."""
+    try:
+        held = json.loads((Path(manifest).parent / RUNS / BASE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return held if isinstance(held, dict) else None
+
+
 def stage_alternatives(record: dict) -> list[dict]:
     """The Dockerfile test stages that can be chosen even without a language observer."""
     from .runner import stage_entries
@@ -438,6 +448,61 @@ def stage_alternatives(record: dict) -> list[dict]:
         alternatives.append({"kind": "tests", "root": slot(test)[0], "runner": test["runner"], "source": source(test),
                              "declared_in": test.get("declared_in"), "argv": argv})
     return alternatives
+
+
+def base(record: dict, found: dict[str, list[dict]]) -> dict:
+    """The base plan, `{revision, plan}`: what each slot of `found` (`OFFERED`) preselects (`preselected`) from the
+    project's declarations alone, as the items of a plan of the model (`module_commands.item`), which is compared with
+    it. The person's commands (`commands.merged`: `declared_in` the project file) are left out, so that stating one,
+    choosing or a model's answer never moves it: `merged` puts them before the project's entries and removes none, and
+    `offered` plans each source apart, so the other alternatives stay as they are, if not always in the same order:
+    the tests are taken by their content. A test the project declares has the words of its FOUND fact
+    (`module_commands._found`), as a model's item that names the fact has, never the observer's; a tool's convention
+    has the observer's, and says so in `why`. A test comes after the CI steps its job runs before it (`ci_steps`), in
+    its folder: a step with APT packages is a packages item, and a ci_step too where its text runs more than the `:`
+    that stands for the installation (`system_packages.extract`), as Kiri runs it; any other step a ci_step. A start
+    that needs a build comes after the build `app.plan` runs first (`app.builds_of`). By folder, then in
+    `module_commands.TYPES`' order; the same item once. `revision` is the identity of the whole plan
+    (`module_commands.identity`, as `check`'s): a place that moves moves it."""
+    from daodan.core import commands
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.premap import shell
+    from . import app
+    item = module_commands.item
+
+    def declared(entries) -> list[dict]:
+        return [one for one in entries or () if one.get("declared_in") != commands.FILE]
+
+    facts = [fact for fact in module_commands._found(record).values() if fact["kind"] == "tests"]
+    plan = []
+    tests = [one for name, alternatives in found.items() if name != APP for one in preselected(declared(alternatives))]
+    for one in sorted(tests, key=lambda one: json.dumps([one["root"], one["runner"], one["declared_in"], one["argv"]])):
+        for step in ci_steps(record, [one])["steps"]:
+            if step.get("packages"):
+                plan.append(item("packages", one["root"], names=step["packages"], declared_in=step["declared_in"]))
+            said = shell.commands(step.get("run") or "")
+            if not step.get("packages") or said is None or any(words != [":"] for _, words in said):
+                plan.append(item("ci_step", one["root"], declared_in=step["declared_in"], has=step.get("run")))
+        fact = next((fact for fact in facts if one["declared_in"] and fact.get("declared_in") == one["declared_in"]
+                     and slot(fact) == slot(one)), None)
+        plan.append(item("test", one["root"], argv=one["argv"] if fact is None else fact["argv"], runner=one["runner"],
+                         declared_in=one["declared_in"],
+                         why=None if one["declared_in"] else f"the {one['runner']} convention"))
+    own = {**record, "starts": declared(record.get("starts")), "builds": declared(record.get("builds"))}
+    builds = app.builds_of(own)
+    for root, entry in app._picked(own, preselected(declared(found.get(APP)))).items():
+        folder = slot(entry)[0]
+        if entry.get("needs_build") and (build := builds.get(root)):
+            plan.append(item("command", folder, argv=build.get("argv"), declared_in=build.get("declared_in"),
+                             mode=build.get("mode")))
+        plan.append(item("start", folder, argv=entry.get("argv"), surface=entry.get("surface"), port=entry.get("port"),
+                         declared_in=entry.get("declared_in"), mode=entry.get("mode"),
+                         needs_build=entry.get("needs_build") or None))
+    once, order = {}, list(module_commands.TYPES)
+    for one in plan:
+        once.setdefault(one["id"], one)
+    plan = sorted(once.values(), key=lambda one: (one["root"], order.index(one["type"])))
+    return {"revision": module_commands.identity(plan), "plan": plan}
 
 
 def arguments(argv: list[str], runner: str) -> list[str]:
@@ -1597,6 +1662,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         found[STAGES] = stage_alternatives(record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
+        _write_json_atomic(manifest.parent / RUNS / BASE, base(record, found))
         if skipped:
             return {"languages": {}, "requested": False, "skipped": skipped}
         every = [one for alternatives in found.values() for one in alternatives]

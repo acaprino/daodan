@@ -154,9 +154,9 @@ def job_of(site: str) -> str:
 
 def content_identity(site: str, value) -> tuple[str, str]:
     """The identity of what a CI site holds, not of where it stands (C06.1): its file and job (`job_of`) and a digest
-    of `value`, its words. A step that moves keeps it; one whose words change does not. What names an optional CI
-    offer (`option`)."""
-    return job_of(site), hashlib.sha256(json.dumps(value).encode()).hexdigest()[:20]
+    of `value`, its words, whatever the order of an object's keys (a JSON file written sorted keeps it). A step that
+    moves keeps it; one whose words change does not. What names an optional CI offer (`option`)."""
+    return job_of(site), hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:20]
 
 
 def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict | None:

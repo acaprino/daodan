@@ -756,9 +756,22 @@ def repeated(given: dict) -> int:
 
 def identity(value) -> str:
     """The one string form of a content identity (C06.1, `system_packages.content_identity`): the 20 characters of
-    the digest of `value`. An item's id is that of its type, folder and own fields (`TYPES`), never of its place,
-    which an edit moves; a revision's, that of its units' plans."""
+    the digest of `value`. An item's id is that of its content (`item`); a revision's, that of its plans."""
     return system_packages.content_identity("", value)[1]
+
+
+def item(type: str, root: str, **fields) -> dict:  # noqa: A002 - the item's own field
+    """A kept plan item, the model's (`_kept`) or the base plan's (`dynamic.base`): its id, the fields of `ITEM`
+    (None where `fields` has none), then those of `COMMAND_FIELDS` no item has that `fields` gives (`mode`,
+    `needs_build`). The id is the identity of its type, folder and own fields (`TYPES`), never of its place, which an
+    edit moves; but a command, a test or a start with no words (a tool's convention, an image's start) is its place,
+    so that two of one folder are two."""
+    whole, own = {**fields, "type": type, "root": root}, TYPES[type][0]
+    content = [type, root, *(whole.get(field) for field in own)]
+    if "argv" in own and whole.get("argv") is None:
+        content.append(whole.get("declared_in"))
+    return {"id": identity(content), **{field: whole.get(field) for field in ITEM},
+            **{field: whole[field] for field in COMMAND_FIELDS if field not in ITEM and whole.get(field) is not None}}
 
 
 def _installs(script: str) -> bool | None:
@@ -813,36 +826,34 @@ def _grounded(grounds, item: dict) -> str | None:
     return None if unseen is None else f"it rests on {unseen!r}, no place of the project"
 
 
-def _kept(unit: dict, item: dict, context: dict) -> tuple[dict, str | None]:
-    """`item` as the plan keeps it, with its id, and why it does not hold: a field its type does not have, a node
-    that is no node of its type (`_resolved`), a citation or grounds that do not hold (`_grounded`), a folder that is
-    neither one the unit holds nor one above it (of the unit "", the root or one no module holds: `roots`), and its
-    type's rule (`TYPES`)."""
-    fields, _kind, rule = TYPES[item["type"]]
-    if stray := next((field for field in FIELDS if field not in fields and item[field] not in (None, [])), None):
-        return item, f"{item['type']} has no {stray}"
-    if item["node"] is not None:
-        item, why = _resolved(unit, item)
+def _kept(unit: dict, one: dict, context: dict) -> tuple[dict, str | None]:
+    """`one`, an item of the answer, as the plan keeps it (`item`), and why it does not hold: a field its type does
+    not have, a node that is no node of its type (`_resolved`), a citation or grounds that do not hold (`_grounded`), a
+    folder that is neither one the unit holds nor one above it (of the unit "", the root or one no module holds:
+    `roots`), and its type's rule (`TYPES`)."""
+    fields, _kind, rule = TYPES[one["type"]]
+    if stray := next((field for field in FIELDS if field not in fields and one[field] not in (None, [])), None):
+        return one, f"{one['type']} has no {stray}"
+    if one["node"] is not None:
+        one, why = _resolved(unit, one)
     else:
-        item, why = {**item, "has": item["has"] if item["declared_in"] else None}, (
-            "args are the words a node leaves open" if item["args"] else None)
+        one, why = {**one, "has": one["has"] if one["declared_in"] else None}, (
+            "args are the words a node leaves open" if one["args"] else None)
     if why:
-        return item, why
-    if missing := next((field for field in ("argv", "names") if field in fields and not item[field]), None):
-        return item, f"{item['type']} needs {missing}"
-    if item["node"] is None and (why := _grounded(context["grounds"], item)):
-        return item, why
-    root = commands._folder(item["root"])
+        return one, why
+    if missing := next((field for field in ("argv", "names") if field in fields and not one[field]), None):
+        return one, f"{one['type']} needs {missing}"
+    if one["node"] is None and (why := _grounded(context["grounds"], one)):
+        return one, why
+    root = commands._folder(one["root"])
     if not context["grounds"].folder(root):
-        return item, f"root {item['root']!r} is not a folder of the project"
+        return one, f"root {one['root']!r} is not a folder of the project"
     if root not in unit["roots"]:
-        return item, f"root {root!r} is none of the folders this unit runs in"
-    item = {**item, "root": root}
-    if why := rule(item, context):
-        return item, why
-    extra = {field: item[field] for field in COMMAND_FIELDS if field in item and field not in ITEM}
-    return {"id": identity([item["type"], root, *(item[field] for field in fields)]),
-            **{field: item[field] for field in ITEM}, **extra}, None
+        return one, f"root {root!r} is none of the folders this unit runs in"
+    one = {**one, "root": root}
+    if why := rule(one, context):
+        return one, why
+    return item(**one), None
 
 
 def check(given: dict, output: dict, project: commands.Project | None) -> tuple[dict, list[dict]]:
