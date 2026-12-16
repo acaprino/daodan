@@ -259,7 +259,7 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 - **Readiness** (written 16 December 2026, before the run with the change). Before: a verified web start
   (`DAODAN_VERIFY_HTTP`) was ready only on an HTTP status below 500. After: any HTTP answer but 502, 503 and 504 is
   ready (RFC 9110, 15.6.3 to 15.6.5), the review's reproduction R3-5 (`tests/test_findings_execution.py`). The
-  baseline is the full run `49805948747` at `1e80b121`; the other is the same run at the commit of the change. The
+  baseline is the full run with discovery `49810972683` at `1e80b121`; the other is the same run at the commit of the change. The
   change stays if no project loses a ready module. Otherwise it is removed.
 - **Command citations.** Sample: the fourteen projects with most discards in the four parts of the full run the
   gateway served without interruption (lldap, antennapod, atuin, navidrome, pdfsam, jellyfin, auto-dark-mode,
