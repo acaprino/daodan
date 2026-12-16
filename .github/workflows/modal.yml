@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, ui-probe, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -200,6 +200,12 @@ jobs:
       - name: Selected modules on Kiri
         if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
         run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
+
+      - name: UI exploration pilot
+        if: inputs.run == 'ui-probe'
+        env:
+          ONLY: ${{ inputs.only }}
+        run: modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'
