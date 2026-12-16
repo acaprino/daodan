@@ -27,7 +27,7 @@ its input; the seven others are its steps (`STEPS`):
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
 6. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
    the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
-   It reads no edge of `link_calls`, and the analysis goes on without it.
+   With a Python desktop graph, the tree readers also bind direct callback arguments. Routes need no graph.
 7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
    checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
@@ -184,7 +184,7 @@ class FindModules:
 
 
 class FindEntryPoints:
-    NAME, INPUTS, OUTPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot"), ("entry_points",)
+    NAME, INPUTS, OUTPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points",)
     EXECUTES = "container"  # Noir and the frameworks' own tools
     WITHOUT = "the analysis goes on without routes; analyze again"  # the steps after it go on without them
 
@@ -211,13 +211,21 @@ class FindEntryPoints:
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = entry_points.read_record(context.manifest)
-        if context.runner is not None:
+        summary = FindEntryPoints.summary(context.manifest, record, cached_only=True)
+        if summary is not None and context.runner is not None:
             premap.ask_again(record)
-        return FindEntryPoints.summary(context.manifest, record)
+        return summary
 
     @staticmethod
-    def summary(manifest: Path, found: dict) -> dict:
-        from daodan.core import entry_points
+    def summary(manifest: Path, found: dict, *, cached_only: bool = False) -> dict | None:
+        """Only desktop projects with edges need the syntax cache before observation. Routes need neither."""
+        from daodan.core import edge_store, entries, entry_points, flows
+        from daodan.core.entry_points import desktop
+        if (edge_store.default_edge_store(manifest).is_file()
+                and desktop.signs(manifest, found["binding"]["inventory_digest"])
+                and "python" in flows._links_languages(manifest)):
+            if entries._stored_rows(manifest, cached_only=cached_only) is None:
+                return None
         return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}
 
 

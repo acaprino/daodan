@@ -2,9 +2,9 @@
 from collections import Counter
 from pathlib import Path
 
-from daodan.core import code_graph, edge_view, entries, flows, semantic_store, stack_recognition
+from daodan.core import code_graph, edge_view, entries, flows, semantic_store
+from daodan.core.entry_points import desktop
 from daodan.core.languages import _treesitter
-from daodan.core.script_discovery import launchers
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 
@@ -27,29 +27,6 @@ def presses(folder: Path, manifest: Path | None = None) -> list[dict]:
     return found
 
 
-def toolkit(ref: dict, signs: list[dict]) -> str | None:
-    symbols = ref.get("external_symbols") or ()
-    if len(symbols) != 1 or not ref["resolver"].startswith("scip-python@") or edge_view.uncertainty(ref):
-        return None
-    module = launchers._module(symbols[0], imported=False)
-    hits = {sign["tech"] for sign in launchers._toolkit(signs, {module: None})} if module else set()
-    return next(iter(hits)) if len(hits) == 1 else None
-
-
-def target(facts: flows.Facts, file: str, node) -> str | None:
-    """Only SCIP's read of the entire argument, including a method's receiver."""
-    span = [*entries._at(node), node.end_point[0] + 1, node.end_point[1]]
-    for read in facts.reads.get((file, *span[:2]), ()):
-        if read["span"] != span or read.get("confidence") != "confirmed" or edge_view.uncertainty(read):
-            continue
-        if not any(origin.startswith("scip-python@") for origin in read["provenance"]):
-            continue
-        declaration = facts.declarations.get(read["target_id"])
-        if declaration and declaration["kind"] in ("function", "method") and declaration["name"] != "(lambda)":
-            return read["target_id"]
-    return None
-
-
 def partial(facts: flows.Facts, file: str, node) -> bool:
     for call in facts.calls_at.get((file, *entries._at(node)), ()):
         for symbol in call.get("external_symbols", ()):
@@ -65,12 +42,11 @@ def measure(manifest: Path) -> dict:
         if not view["profile"]["engine_available"]:
             return {"gap": view["gaps"] or ["missing graph"]}
         facts = flows.Facts(store, db, view)
-        signs = stack_recognition.imports(manifest, inventory_digest(store), "desktop")
-        known = list({(sign["tech"], sign["import"]): sign for group in signs.values() for sign in group}.values())
+        known = desktop.signs(manifest, inventory_digest(store))
         sites, doubt = [], Counter()
         calls = 0
         for file, refs in facts.uses.items():
-            selected = [(ref, tech) for ref in refs if (tech := toolkit(ref, known))]
+            selected = [(ref, tech) for ref in refs if (tech := desktop.toolkit(ref, known))]
             if not selected:
                 continue
             tree = facts.tree(file)
@@ -92,7 +68,7 @@ def measure(manifest: Path) -> dict:
                         doubt["lambda"] += 1
                     elif node.type == "call" and partial(facts, file, node):
                         doubt["partial"] += 1
-                    elif ident := target(facts, file, node):
+                    elif ident := desktop.target(facts, file, node):
                         sites.append({"tech": tech, "id": ident, "symbol": facts.node(ident),
                                       "site": f"{file}:{line}", "column": column,
                                       "argument": keyword or index, "callee": ref["external_symbols"][0]})

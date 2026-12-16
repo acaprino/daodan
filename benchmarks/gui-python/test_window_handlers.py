@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from daodan.core import edge_store, snapshot, stack_recognition
+from daodan.core import edge_store, entries, flows, observed_entries, pipeline, snapshot, stack_recognition
 from daodan.core.semantic_store import _unpack
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
@@ -62,6 +62,47 @@ def test_direct_arguments_and_uncertain_shapes(tmp_path):
     assert {row["symbol"] for row in found["sites"]} == {"ui.py::save", "ui.py::Form.update"}
     assert len(found["sites"]) == 3
     assert found["doubt"] == {"lambda": 1, "partial": 1, "decorator": 1, "string": 1}
+    assert not (tmp_path / "ran").exists()
+
+
+def test_step_six_uses_the_measured_rule_without_assigning_a_control_name(tmp_path):
+    manifest = linked(tmp_path)
+    graph = window_handlers.measure(manifest)
+    context = pipeline.Context(manifest, pipeline.events.Bus(), fast_scan=True)
+    pipeline.FindEntryPoints.run(context)
+    saved = manifest.with_name("entry-candidates.json")
+    rows = json.loads(saved.read_text(encoding="utf-8"))["candidates"]
+    desktop = [row for row in rows if row["shape"].startswith("desktop:")]
+    expected = {(site["site"], site["symbol"]) for site in graph["sites"]}
+    assert {(row["site"], row["symbol"]) for row in desktop} == expected
+    assert all(row["kind"] == observed_entries.KIND and "label" not in row for row in desktop)
+    assert pipeline.FindEntryPoints.fresh(context) is not None
+    assert not entries.shape_questions(desktop)
+    linked_rows = flows.link_facts(manifest, [])["entries"]
+    assert {(row["site"], row["symbol"]) for row in linked_rows} == expected
+    assert all(row["source"] == "registro" and row["handler_confidence"] == "inferred"
+               and "label" not in row for row in linked_rows)
+    control = {"state": "pressed", "name": "Save", "role": "button",
+               "joined": [{"caller": "ui.py::save", "callee": "ui.py::close"}]}
+    [pressed] = observed_entries.candidates([{"pages": [{"url": "window:/", "controls": [control]}]}], rows, {"ui.py"})
+    assert pressed["label"] == "Save" and "handler" not in pressed
+    saved.unlink()
+    assert pipeline.FindEntryPoints.fresh(context) is None
+    pipeline.FindEntryPoints.run(context)
+    assert saved.is_file()
+    stack_recognition.path(manifest).write_text("{}", encoding="utf-8")
+    assert not any(row["shape"].startswith("desktop:") for row in entries.cached_syntax(manifest))
+    assert not (tmp_path / "ran").exists()
+
+
+def test_routes_still_run_without_the_optional_graph(tmp_path):
+    manifest = linked(tmp_path)
+    edge_store.default_edge_store(manifest).unlink()
+    context = pipeline.Context(manifest, pipeline.events.Bus(), fast_scan=True)
+    result = pipeline.FindEntryPoints.run(context)
+    assert Path(result["entry_points"]).is_file()
+    assert pipeline.FindEntryPoints.fresh(context) == result
+    assert not any(row["shape"].startswith("desktop:") for row in entries.cached_syntax(manifest))
     assert not (tmp_path / "ran").exists()
 
 

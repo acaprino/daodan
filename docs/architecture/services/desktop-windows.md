@@ -15,6 +15,7 @@ things happen.
 
 ```text
 5 link_calls          the graph of what a start runs    scip-python
+6 find_entry_points   possible interface handlers       entry_points/desktop.py, entries._passed
 7 run_and_observe     which start opens a window        launchers.surfaces, on that graph
                       the system packages it needs      preparation.display, preparation.python
                       the start, on a private screen    app.cjs, window_probe.py
@@ -24,7 +25,10 @@ things happen.
 8 assemble_graph      observed edges, observed entries  edge store (run "app"), observed-controls.json
 ```
 
-Nothing here runs on the host: the app, the probe, the readers and the recorder all run in Daodan's container.
+The app, the probe, the window readers and the recorder all run in Daodan's container.
+Before launch, [Step 6](../steps/06-find-entry-points.md) reads the saved graph and syntax trees.
+A function passed to a toolkit can also be a timer or a logging hook. Only the dynamic record names the
+pressed control. Sharing its recording interval does not establish which function handled the press.
 
 ## The path of one app
 

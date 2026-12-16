@@ -11,15 +11,16 @@ Find where a flow of the project starts (HTTP routes, server pages, template eve
 function of the Step 2 snapshot that handles it. An entry point and its kinds are defined in
 [Flows and links](../../concepts/flows-and-links.md#entry-points).
 
-The step runs each framework's own tool and OWASP Noir in Daodan's container and binds their routes. The host
-tree-sitter entry readers run when the links are made (see [Contract departures](#contract-departures)).
+The step runs each framework's own tool and OWASP Noir in Daodan's container and binds their routes.
+With a Python desktop graph it also reads the syntax candidates before observation.
 
 ## Contract
 
 | Aspect | Value |
 |---|---|
 | **Step ID** | `find_entry_points` (`FindEntryPoints` in `daodan/core/pipeline/__init__.py`) |
-| **Reads** | `inventory`, `stack` (the registry ids Step 3 found), `premap` (toolchains, restored packages, refused restores), `snapshot` (for the binding) |
+| **Reads** | `inventory`, `stack` (the registry ids and imports Step 3 found), `premap` (toolchains, restored packages, refused restores), `snapshot` (for the binding), optional `edges` for desktop arguments |
+| **Desktop cache** | `entry-candidates.json` beside the manifest. The cache key includes the edge store, the stack record and its receipt. A cache miss repeats the reading independently of the route tools. |
 | **Writes** | `entry-points.json` (`daodan/entry-points/v1`) beside the manifest: `binding`, `inputs_digest`, `sources` (one status per source), `noir_entries` (present when Noir ran, even with no row), `framework_entries` (present only when a framework source stated rows), `gaps`, `egress`, and `bound` (`{reading, rows, route_named}`) once the snapshot is read |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`): Noir and the frameworks' tools. See [Run the analysed project's code only in Daodan's container](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md) |
 | **Failure** | Non-fatal (`WITHOUT = "the analysis goes on without routes; analyze again"`): `link_calls` does not read the record. One exception: a snapshot store that cannot be read raises `StepFailed` (`pipeline._inventory_only`) and the run stops here. A source that raises never fails the step: it becomes a gap of that source |
@@ -35,8 +36,8 @@ bound row carries either its `symbol` or a `gap` saying why no single function w
 or a request enters» and gives every fact one owner. The step's inputs, output, `EXECUTES`, `WITHOUT` and skipping
 match the contract; part of the entries is established outside the step:
 
-- **The host tree-sitter readers run with the links.** `FindEntryPoints.run` finds entries only through
-  `entry_points.ensure`. The readers of `entries.py` run through `entries._cached_rows`, called by
+- **The host tree-sitter readers also run with the links.** Without a desktop graph the first reading waits for
+  the links. The readers of `entries.py` run through `entries._cached_rows`, called by
   `flows.link_facts` (Step 8, `AssembleGraph.routes` → `flows.cached_links`), and through `entries.cached_syntax`,
   called outside the pipeline (`flow_questions`, `system_brief`, `mcp_service`, the command line of `flows`). Their
   rows are kept in `entry-candidates.json`, never in `entry-points.json`, and are read again only when that file's
@@ -51,6 +52,13 @@ match the contract; part of the entries is established outside the step:
   written it before.
 
 ## Mechanics
+
+For [Python windows](../services/desktop-windows.md), `entry_points/desktop.py` matches one external scip-python
+symbol to one desktop technology via the imports used by `launchers`. In `entries._passed`, a confirmed SCIP read
+of a project function or method must cover the whole argument value in the tree. Each such site gets a
+`desktop:` shape classified as an interface entry with `handler_confidence: inferred`. The graph proves
+the argument binding. The [benchmark](../../../benchmarks/gui-python/README.md) shows why the control name
+and evidence of execution remain with the press. No project code runs to read these candidates.
 
 The package is `daodan/core/entry_points/`. `__init__.py` orchestrates the sources with the pre-map's machinery
 (`premap.Context`, `premap._run`, `premap.join`) and writes the record; `daodan/core/binder.py` binds the rows.

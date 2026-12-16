@@ -129,6 +129,24 @@ def test_missing_graph_or_missing_presses_cannot_qualify_as_unreached():
         score.handlers({"link_calls": {"handlers": {"sites": [], "doubt": {}}}}, 1)
 
 
+def test_seven_window_run_reproduces_the_handler_intersections():
+    result = score.score(score.HERE / "results" / "49752491758")
+    assert result["totali"]["finestra_sua"] == 7
+    counts = {}
+    for name, row in result["casi"].items():
+        if "gestori" in row:
+            found = row["gestori"]
+            assert found["senza_join"] == 0
+            counts[name] = (found["distinti"], found["non_raggiunti"], row.get("con_chiamate", 0),
+                            found["pressioni_con_gestore"])
+    assert counts == {
+        "ctk-theme-builder": (54, 50, 6, 6), "gtimelog": (0, 0, 1, 0), "normcap": (37, 34, 2, 2),
+        "porcupine": (156, 121, 5, 5), "suncal": (286, 284, 2, 2), "syncplay": (0, 0, 4, 0),
+        "tap-adql-sandbox": (9, 9, 0, 0)}
+    assert result["casi"]["ctk-theme-builder"]["gestori"]["per_toolkit"] == {"tkinter": 54}
+    assert len(result["totali"]["casi_con_gestori_non_raggiunti"]) == 5
+
+
 def test_every_case_of_the_corpus_is_in_the_catalogue_with_the_starts_its_role_needs():
     folders = score.catalogue(score.ROOT, score.CATALOGUE)
     for name, one in json.loads((score.HERE / "corpus.json").read_text(encoding="utf-8"))["cases"].items():
