@@ -7,14 +7,15 @@ from pathlib import Path
 
 import modal
 
-HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "tests"))
-from modal_live_llm import image
-
-app = modal.App("daodan-ui-probe")
 REMOTE = "/repo/benchmarks/ui-probe"
-if (REPO / "AGENTS.md").exists():
+app = modal.App("daodan-ui-probe")
+image = None
+if modal.is_local():
+    HERE = Path(__file__).resolve().parent
+    REPO = HERE.parents[1]
+    sys.path.insert(0, str(REPO / "tests"))
+    from modal_live_llm import image
+
     image = image.add_local_dir(HERE, REMOTE, ignore=["**/__pycache__/**"])
 
 
@@ -57,6 +58,7 @@ def ask(folder, profile, prompt, schema=True):
 
 @app.function(image=image, cpu=2, memory=4096, timeout=960, secrets=[modal.Secret.from_name("daodan-llm")])
 def rounds(schema: bool):
+    print("UI", json.dumps({"kind":"counter","arm":"schema" if schema else "plain"}), flush=True)
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         stats = ask(folder, "janura-fast", "Execute the advance tool exactly 40 times, one call per turn. "
