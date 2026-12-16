@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from daodan.core import edge_store, entries, flows, observed_entries, pipeline, snapshot, stack_recognition
 from daodan.core.semantic_store import _unpack
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
@@ -63,6 +65,31 @@ def test_direct_arguments_and_uncertain_shapes(tmp_path):
     assert len(found["sites"]) == 3
     assert found["doubt"] == {"lambda": 1, "partial": 1, "decorator": 1, "string": 1}
     assert not (tmp_path / "ran").exists()
+
+
+def test_review_reads_the_exact_call_without_running_the_project(tmp_path):
+    manifest = linked(tmp_path)
+    sites = window_handlers.measure(manifest)["sites"]
+    reviewed = window_handlers.review_sites(manifest, sites)
+    assert dict(zip((site["site"] for site in sites), reviewed, strict=True)) == {
+        "ui.py:7": ["ui.Button", "self.update", None],
+        "ui.py:9": ["widget.bind", "save", "event"],
+        "ui.py:10": ["widget.connect", "self.update", None],
+    }
+    with pytest.raises(ValueError, match="argument"):
+        window_handlers.review_sites(manifest, [{**sites[0], "argument": "other"}])
+    assert not (tmp_path / "ran").exists()
+
+
+def test_review_disambiguates_nested_calls_with_the_recorded_symbol(tmp_path):
+    root = tmp_path / "source"
+    root.mkdir()
+    (root / "form.py").write_text("form.widget(index).clicked.connect(save)\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    site = {"site": "form.py:1", "column": 0, "argument": 0,
+            "callee": "scip-python python PyQt6 6.12.1 `PyQt6.QtCore`/pyqtBoundSignal#connect()."}
+    assert window_handlers.review_sites(manifest, [site]) == [["form.widget(index).clicked.connect", "save", None]]
 
 
 def test_step_six_uses_the_measured_rule_without_assigning_a_control_name(tmp_path):
