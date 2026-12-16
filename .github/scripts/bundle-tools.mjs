@@ -58,8 +58,7 @@ const TOOLS = [
     verify(exe, scratch) {
       const env = scratchEnv(scratch);
       const version = checkIdentity(exe, 'mukade', env);
-      // `mukade-chat --identity` names the suite's program, `mukade`.
-      checkIdentity(path.join(path.dirname(exe), 'mukade-chat.exe'), 'mukade', env);
+      checkIdentity(path.join(path.dirname(exe), 'mukade-chat.exe'), 'mukade-chat', env);
       const askHelp = execFileSync(exe, ['ask', '--help'], { encoding: 'utf8', env });
       if (!askHelp.includes('remote') || !askHelp.includes('--base-url') || !askHelp.includes('--mcp') || !askHelp.includes('--schema')) {
         throw new Error('bundled mukade does not support `mukade ask remote --base-url --mcp --schema` (requires >= v0.1.1)');

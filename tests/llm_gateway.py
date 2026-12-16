@@ -162,8 +162,8 @@ def _fetch_bytes(url: str, *, accept: str, timeout: int) -> bytes:
         return response.read()
 
 
-def _verify_mukade_binary(binary: Path) -> str:
-    """`--identity` of a `mukade` or of the `mukade-chat` beside it (both name the program `mukade`)."""
+def _verify_mukade_binary(binary: Path, name: str = "mukade") -> str:
+    """`--identity` of a `mukade`, or of the `mukade-chat` beside it, names the program `name`."""
     with tempfile.TemporaryDirectory(prefix="daodan-mukade-check-", ignore_cleanup_errors=True) as scratch:
         env = {
             **os.environ,
@@ -182,7 +182,7 @@ def _verify_mukade_binary(binary: Path) -> str:
             check=True,
         )
     identity = json.loads(completed.stdout)
-    if identity.get("name") != "mukade":
+    if identity.get("name") != name:
         raise RuntimeError(f"unexpected mukade --identity output: {identity!r}")
     return str(identity.get("version") or "")
 
@@ -241,7 +241,7 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
                     raise RuntimeError(f"{asset['name']}: archive does not contain {name}")
                 staged = dest_dir / f"{name}.tmp"
                 staged.write_bytes(archive.read(member))
-                _verify_mukade_binary(staged)
+                _verify_mukade_binary(staged, name.removesuffix(".exe"))
                 os.replace(staged, dest_dir / name)
             if lic_member is not None:
                 (dest_dir / "Mukade-LICENSE.txt").write_bytes(archive.read(lic_member))
