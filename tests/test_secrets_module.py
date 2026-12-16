@@ -430,7 +430,7 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     from daodan.secrets import patterns
 
     assert patterns.check() == []
-    own = {"name": "daodan:sample", "patterns": ["/smp_[a-z]{20}/"]}
+    own = {"id": "sample", "regex": "smp_[a-z]{20}", "keywords": ["smp_"], "source": "https://example.com/format"}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
                 "kingfisher": {"except": {}}, "titus": {"except": {}}, "patterns": [own]}
@@ -444,9 +444,15 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     assert taken == [github]
     seen = {"name": "kingfisher:k.seen", "expression": "sgamp_[a-z]{20}", "take": "first", "keywords": ["sgamp_"]}
     titus = {"name": "titus:t.seen", "expression": "glpat-[a-z]{20}", "take": "titus", "keywords": []}
-    built = patterns.engine_rules({"secretlint": [], "betterleaks": taken, "kingfisher": [seen], "titus": [titus]})
+    sample = {"name": "daodan:sample", "expression": "smp_[a-z]{20}", "take": "first", "keywords": ["smp_"]}
+    assert patterns.entries(register, "daodan", [own]) == [sample]  # Daodan's own: written as a catalogue's
+    placeholders = {"matches": ["^x+$"], "contains": ["abcdefghijklmnopqrstuvwxyz"]}
+    built = patterns.engine_rules({"secretlint": [], "betterleaks": taken, "kingfisher": [seen], "titus": [titus],
+                                   "daodan": [sample]}, placeholders)
     assert built == {**{source: {**pinned, "rules": int(source != "secretlint"), "entries": built[source]["entries"]}
-                        for source, pinned in patterns.SOURCES.items()}, "rules": [github, seen, titus]}
+                        for source, pinned in patterns.SOURCES.items()},
+                     "placeholders": {**placeholders, "entries": built["placeholders"]["entries"]},
+                     "rules": [github, seen, titus, sample]}
     assert set(patterns.SOURCES["kingfisher"]) == {"version", "files"} and built["betterleaks"] != built["kingfisher"]
     with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
@@ -467,12 +473,14 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     written.write_text(json.dumps(built), encoding="utf-8")
     assert patterns.check() == []
     assert [rule.name for rule in patterns.rules(written)] == ["betterleaks:github-pat", "kingfisher:k.seen",
-                                                               "titus:t.seen"]
+                                                               "titus:t.seen", "daodan:sample"]
     stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
     older = dict(built, betterleaks=dict(built["betterleaks"], version="1.0.0"))
     fewer = dict(built, betterleaks=dict(built["betterleaks"], rules=0))
     moved = dict(built, betterleaks=dict(built["betterleaks"], rules=2), kingfisher=dict(built["kingfisher"], rules=0))
-    for changed in (older, fewer, moved, dict(built, rules=built["rules"][:2]), [built]):
+    widened = dict(built, placeholders=dict(built["placeholders"], matches=["^.+$"]))  # by hand, after `build`
+    for changed in (older, fewer, moved, dict(built, rules=built["rules"][:2]), [built], widened,
+                    {key: value for key, value in built.items() if key != "placeholders"}):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
     # a catalogue's rule renamed, left out, widened, one the engine cannot load, or one changed after `build`
@@ -490,6 +498,9 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     monkeypatch.setattr(patterns, "load", lambda path=None: {key: value for key, value in register.items()
                                                              if key != "kingfisher"} | {"schema": patterns.SCHEMA})
     assert "`kingfisher` must hold `except`" in patterns.check()[0]
+    monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA,
+                                                                 patterns=[{"id": "sample", "regex": "smp_"}]))
+    assert "each of `patterns` must hold `id`, `regex`, `keywords` and `source`" in patterns.check()[0]
     other = tmp_path / "betterleaks.toml"
     other.write_text("[[rules]]\nid = 'x'\nregex = 'y'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="sha256 differs"):

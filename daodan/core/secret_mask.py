@@ -31,7 +31,7 @@ VERSION = f"Secretlint {patterns.SOURCES['secretlint']['version']}"  # whose rul
 def _engine() -> engine.Engine:
     """Daodan's engine with its rules (`RULES`), compiled once in this process (0.3 s for 818 rules)."""
     try:
-        return engine.Engine(patterns.rules(RULES))
+        return patterns.scanner(RULES)
     except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
         raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
 

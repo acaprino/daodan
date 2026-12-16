@@ -162,7 +162,9 @@ released.
 
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
    and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
-   one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`. Also read
+   one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`, and the catalogue's own
+   `filter`, whose placeholders the engine runs on every rule (`patterns._placeholders` refuses a filter of another
+   form: read it and adapt the reader). Also read
    `detect/detect.go`, whose choice of the secret among the groups the engine follows (`secretGroup`, else the
    first group that is not empty, `take: "first"` in `daodan/secrets/engine.py`). Record the date, tag, commit and what was taken or skipped
    here.
@@ -175,7 +177,9 @@ released.
    their expressions and keywords, which only the catalogue gives), `tests/test_secrets_module.py` and
    `tests/test_secrets_engine.py`, and on Modal with
    `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (the file is what `build` writes from the
-   pinned catalogues). Then update the date above.
+   pinned catalogues). Move `BETTERLEAKS_MODULE` in `benchmarks/secret-detection/false_positives.py` to the same tag
+   (its rules' negative examples) and run it: a change of `results/false-positives.json` is read by the README's rule
+   22, and on Modal `tests/test_secrets_false_positives.py` holds it. Then update the date above.
 
 ## Following Kingfisher upstream
 
@@ -208,8 +212,9 @@ own executable is the reference.
    `daodan secrets build`, on a short branch from `develop`. The measure runs again on Modal
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
 3. **Verify** as for [Betterleaks](#following-betterleaks-upstream): `daodan secrets check`,
-   the engine's tests, and on Modal `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues`. Then
-   update the date above.
+   the engine's tests, and on Modal `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues`; run
+   `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
+   above.
 
 ## Following Titus upstream
 
@@ -237,7 +242,9 @@ pinned one; the rules at `main` (`73b41d8b`) are the same.
    release and sha256 of the executable in `TOOLS` of `benchmarks/secret-detection/measure.py`, then
    `daodan secrets build`, on a short branch from `develop`. The measure and its timing (`measure_rules.py --times`) run again on Modal
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
-3. **Verify** as for [Betterleaks](#following-betterleaks-upstream). Then update the date above.
+3. **Verify** as for [Betterleaks](#following-betterleaks-upstream), with
+   `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
+   above.
 
 ## Manifest coverage
 

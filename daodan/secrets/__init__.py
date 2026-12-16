@@ -248,7 +248,7 @@ def main(
             return 1
         written = json.loads(patterns.RULES.read_text(encoding="utf-8"))
         print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
-              f"{len(written['rules']) + len(patterns.load()['patterns'])} secret patterns)", file=out)
+              f"{len(written['rules'])} secret patterns)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

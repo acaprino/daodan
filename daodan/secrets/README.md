@@ -43,8 +43,10 @@ rule. Which rules it runs is this module's (`patterns.py`), joined from five sou
   `not_secret` masked, or values Betterleaks itself does not find). The owner's decision of 15 December 2026: a
   project can be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data,
   checked by the sha256 of `patterns.SOURCES`: nothing of Betterleaks is installed or run. A rule's `filter`,
-  `components` and `validate` and the catalogue's `prefilter` and `filter` are not written: without a filter a rule
-  masks more, never less.
+  `components` and `validate` and the catalogue's `prefilter` are not written: without a filter a rule masks more,
+  never less. Of the catalogue's `filter`, the placeholders (a variable, a template, a run of one letter, the
+  alphabet) are read, with tree-sitter's JavaScript grammar, and the engine drops a secret they find whichever rule
+  found it (the owner's choice of 16 December 2026, «Solo i segnaposto»).
 - **Kingfisher**: the rules [Kingfisher](https://github.com/mongodb/kingfisher) carries built in, its own
   (`kingfisher.yml`) and those it adapted from OSV-SCALIBR (`veles.yml`), both Apache-2.0, at the version and
   sha256 of `patterns.SOURCES`, under the same decision, but those under `except` in `kingfisher`. Its expressions
@@ -58,8 +60,13 @@ rule. Which rules it runs is this module's (`patterns.py`), joined from five sou
   what Titus reports unless asked: the rules of its `default` ruleset that are neither `noisy` nor hidden. Its
   expressions are regexp2's in RE2 mode, always `Multiline` (`translate`'s dialect `regexp2`); the secret is the
   group `secret_group` names, else the one Titus's `SecretCapture` takes in each match.
-- **Daodan's own** (`patterns`): rules in Betterleaks's form (`id`, `regex` in RE2, `keywords`, `secretGroup`), for a
-  documented shape that none of the catalogues reads, each with its source and its negative cases.
+- **Daodan's own** (`patterns`, the source `daodan`): rules in Betterleaks's form (`id`, `regex` in RE2, `keywords`,
+  `secretGroup`) with `source`, the provider's page that gives the format, for a shape none of the catalogues reads,
+  each with its negative cases in `tests/test_secrets_own_rules.py`. The first: LaunchDarkly's SDK key, `sdk-` and a
+  UUID, wherever it stands (the catalogues read it only after the word `launchdarkly`).
+
+What the engine masks in the catalogues' own negative examples is a measured list, each with its cause, and a test
+([false positives](../../benchmarks/secret-detection/README.md#false-positives-the-catalogues-negative-examples)).
 
 **The engine** (`engine.py`, the owner's decision of 16 December 2026): a catalogue's rule runs as its catalogue
 writes it, in RE2 (`google-re2`, the engine Betterleaks compiles its rules with). `translate.re2` writes an

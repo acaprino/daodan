@@ -9,7 +9,9 @@ rules with: the match is the rule's own, and the secret is the group its tool ta
 
 How: the keywords of every rule go in one Aho-Corasick automaton, which finds in one pass over the lower-cased text
 which rules can match (`Engine.findings`); each of those runs over the UTF-8 bytes of the text, and the secret's
-offsets in bytes become offsets in characters for the mask. A rule without keywords runs on every text.
+offsets in bytes become offsets in characters for the mask. A rule without keywords runs on every text. A secret that
+is a placeholder (`Placeholders`: Betterleaks's catalogue filter, the owner's decision of 16 December 2026) is no
+finding, whichever rule found it.
 
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
 (`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking.
@@ -195,10 +197,34 @@ def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
     return found
 
 
+@dataclass(frozen=True)
+class Placeholders:
+    """What stands in the place of a secret and is none (`${DB_PASSWORD}`, `{{ token }}`, `xxxx`), as Betterleaks's
+    catalogue filter reads it (`internal/exprruntime/bindings_filter.go`): a value one of `matches` finds anywhere in
+    it, the expressions joined as `(?:a)|(?:b)`, or that holds one of `contains`, case ignored."""
+    matches: tuple[str, ...] = ()
+    contains: tuple[str, ...] = ()
+
+    def compiled(self):
+        """The test of a value, or None when there is nothing to test."""
+        options = re2.Options()
+        options.log_errors, options.max_mem = False, MEMORY
+        joined = re2.compile("|".join(f"(?:{expression})" for expression in self.matches), options) if self.matches else None
+        contains = tuple(term.lower() for term in self.contains)
+        if joined is None and not contains:
+            return None
+        return lambda value: (joined is not None and joined.search(value) is not None) or any(
+            term in value.lower() for term in contains)
+
+
 class Engine:
     """The rules, compiled once; `findings` runs those a text can match."""
 
-    def __init__(self, rules: Iterable[Rule]) -> None:
+    def __init__(self, rules: Iterable[Rule], placeholders: Placeholders = Placeholders()) -> None:
+        try:
+            self._placeholder = placeholders.compiled()
+        except re2.error as error:
+            raise Refused(f"placeholders: RE2 does not read them: {error}") from error
         self.rules = [_compiled(rule) for rule in rules]
         for compiled in self.rules:
             if compiled.rule.check is not None and compiled.rule.check not in checks.CHECKS:
@@ -232,5 +258,8 @@ class Engine:
         lowered = data.lower()  # ASCII only, so its offsets are the text's
         spans = [(compiled.rule.name, start, end) for compiled in self._candidates(text, name)
                  for start, end in spans_of(compiled, data, lowered, name)]
+        if self._placeholder is not None:
+            spans = [span for span in spans
+                     if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]
         characters = _characters(data, {offset for _rule, start, end in spans for offset in (start, end)})
         return [Finding(rule, characters[start], characters[end]) for rule, start, end in spans]

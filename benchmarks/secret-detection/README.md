@@ -541,3 +541,55 @@ the same, 0 different; on the 80 projects the same 138 findings, 0 projects diff
 (`tests/test_secrets_secretlint.py`): the second search read `\A` where JavaScript reads the character before
 `lastIndex`. Fixed in the engine (`engine._compiled`, `resume`) and measured again with these numbers. The executable
 left Daodan the same day.
+
+With the placeholders below, 5 snapshot inputs differ from the executable: a sample key that holds the alphabet
+(`figd_aBcDeFgHiJ…`, `glsa_abcdefghij…`), which Betterleaks's catalogue filter calls a placeholder. The corpus is
+to be measured again with them.
+
+## False positives: the catalogues' negative examples
+
+**Question.** The owner, on 16 December 2026: many tests of false positives. What does Daodan's engine mask in a
+text a catalogue gives as no secret?
+
+**Measure.** `false_positives.py`: every negative example of the pinned catalogues (Kingfisher's and Titus's
+`negative_examples`, Betterleaks's `fps`, written in Go beside each rule in its module, `cmd/generate/config/rules`,
+read with tree-sitter's Go grammar; 348 that the Go code builds are not read), each alone in the engine with all its
+rules. Its result names each masked example, the rules, the sha256 of what they mask and the cause: `own`, a rule of
+the same catalogue, which drops the value with a filter of its own the engine does not run; `other`, only rules of
+the other catalogues.
+
+```sh
+python -I benchmarks/secret-detection/false_positives.py [--catalogue FILE ...]
+```
+
+**Decision rule**, written on 16 December 2026 after a first count (325 of 1,635 masked) and before any change:
+
+22. What the engine masks in a negative example is listed in `results/false-positives.json`, and
+    `tests/test_secrets_false_positives.py` fails on any change of the list (on Modal: it downloads the catalogues).
+    A masked value that is no secret and that a model reads (rule 9's `not_secret`) goes to the owner with the rules
+    that mask it and what leaving them out loses; a placeholder, a sample key or a secret of another shape is no harm
+    (rule 10). A rule of Daodan's own is held to the same: its negatives are written in its test.
+
+**The owner's choice** («Solo i segnaposto», 16 December 2026): of the catalogues' filters, the engine runs only the
+placeholders of Betterleaks's catalogue filter (`patterns._placeholders`, `engine.Placeholders`), on every rule's
+secret: a variable (`$DB_PASSWORD`, `${X}`, `%X%`), a template (`{{ x }}`), a run of one letter, `true`, `false` or
+`null` (as Betterleaks writes it, any secret that holds `false`), a path, the alphabet. A rule's own filter (an
+entropy, what a value must hold) is not run, since it lets a secret through.
+
+**Result**, measured on 16 December 2026 in a cloud container
+([`results/false-positives.json`](results/false-positives.json)): of 1,635 examples (Betterleaks 721, Titus 554,
+Kingfisher 360), 288 are masked (325 without the placeholders): 212 by a rule of the same catalogue, 76 only by others.
+They are placeholders a rule's own filter drops (`ghp_xxxx…`, `sk_aaaa…`), sample keys of a real shape (Google's
+`AIzaSy…`, `AKIAIOSFODNN7EXAMPLE`, keys with a wrong checksum) and chosen passwords. Code a model reads, in three
+rules: Betterleaks's `vault-service-token` and Titus's `np.hashicorp.1` mask `s.makeKubeConfigController` after the
+word `vault`; Titus's `kingfisher.uri.1` masks the port of a URL with a password, the group its `SecretCapture` takes.
+They stay: without them Vault's legacy tokens (`s.` and 24 characters) and the passwords of
+`postgresql://user:secret@host` go unmasked (checked on Titus's and Betterleaks's own examples). Titus's
+`np.postgres.1` masked `$DB_PASSWORD`, which the placeholders now leave.
+
+**LaunchDarkly**, the owner's decision of 16 December 2026, in the place of rule 11 (no corpus project holds a key):
+the rule `daodan:launchdarkly-sdk-key` reads `sdk-` and a UUID. LaunchDarkly's documentation says only that SDK keys
+start with `sdk-` and mobile keys with `mob-` ("do not need to be kept secret"), and gives API tokens no format; the
+UUID is the 40 characters the catalogues' rules read after the word `launchdarkly`, so a key of another shape is not
+masked by it. Titus's `kingfisher.launchdarkly.2` is under `except`: it masks the client-side ID, which "does not need
+to be kept secret". Both in `tests/test_secrets_own_rules.py`.
