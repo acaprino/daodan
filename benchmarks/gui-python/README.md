@@ -2,6 +2,9 @@
 
 ## Status
 
+**16 December 2026.** The [desktop handler rule](#desktop-handlers-16-december-2026) holds in 5 of 7 windows.
+Step 6 keeps the candidates as inferred entries. A press supplies the name of the control and a trace.
+
 B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
 scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
 reaches every case the snapshot's imports reached, once step 5 is given the `setup.cfg` setuptools reads
@@ -126,7 +129,7 @@ Use the revision under test as `--ref`. Download **both** numbered shards to one
 `score.py` on that folder. Each VM measures the graph before the app starts. The comparison needs no model,
 new project instrumentation or change to the presses.
 
-- `window_handlers.py` uses the edge view of Step 5. The call must have a single external SCIP symbol whose
+- `window_handlers.py` shares `daodan/core/entry_points/desktop.py` with Step 6. The call must have a single external SCIP symbol whose
   module matches one desktop technology in the stack's imports, as in `launchers`. The entire value node of
   the argument must have a confirmed scip-python read of a project function or method. A lexical answer alone,
   a class or the result of a call does not count. The shard keeps the two ends (`link_calls.handlers.sites`).
@@ -440,6 +443,62 @@ F1 runs of 14 December 2026, scored against B (`score.py <run> --base B`), 12 `g
     menu's entry, a disabled button, a handler that opens a modal dialog and the press refused after it.
 - **F1 as a whole**: 7 of 12 starts are found locally, at least half, so F2 is measured only for the cases F1 does not
   reach, once the gateway answers.
+
+### Desktop handlers, 16 December 2026
+
+**Keep the rule.** [The threshold](https://github.com/acaprino/daodan/commit/4d348ccf7) was 2 cases with at
+least one unseen function. **5 of 7** qualify in [Modal 49752491758](https://github.com/acaprino/daodan/actions/runs/49752491758)
+(`7003d75a3`, seven own windows, no model). The 752 argument sites give **542 distinct candidates**.
+The recorder reached 44 in the intervals of 15 controls. **498** did not occur in any joined interval.
+
+The same project commits were pressed in [49592238244](https://github.com/acaprino/daodan/actions/runs/49592238244)
+(bus and Dear PyGui) and [49612571451](https://github.com/acaprino/daodan/actions/runs/49612571451) (Tk).
+The two press columns give **pressed / with project calls**. Only the replay has IDs. A match counts a
+recorded press once, even if several candidates ran. Every recorded press had at least one joined call.
+
+| Case | Toolkit | Earlier | Replay | Matching presses | Candidates | Reached | Unseen |
+|---|---|---:|---:|---:|---:|---:|---:|
+| ctk-theme-builder | Tkinter in CustomTkinter | 6 / 6 | 6 / 6 | 6 | 54 | 4 | 50 |
+| gtimelog | GTK 3 | 3 / 2 | 3 / 1 | 0 | 0 | 0 | 0 |
+| normcap | PySide6 | 2 / 2 | 2 / 2 | 2 | 37 | 3 | 34 |
+| porcupine | Tkinter | 5 / 5 | 5 / 5 | 5 | 156 | 35 | 121 |
+| suncal | PyQt6 | 4 / 2 | 4 / 2 | 2 | 286 | 2 | 284 |
+| syncplay | PySide6 via Qt.py | 26 / 4 | 26 / 4 | 0 | 0 | 0 | 0 |
+| tap-adql-sandbox | Dear PyGui | 0 / 0 | 0 / 0 | 0 | 9 | 0 | 9 |
+| **Total** | | **46 / 21** | **46 / 20** | **15** | **542** | **44** | **498** |
+
+Across both Tk apps, 210 candidates belong to Tkinter (39 reached, 171 unseen, 11 of 11 presses with calls
+matched), zero to CustomTkinter itself. PySide6 gives 37 candidates across two apps (3 reached, 34 unseen,
+2 of 6 presses with calls matched). The other toolkits each have one case.
+Only `Maximize` gave project calls in gtimelog this time. The reason for the difference is unknown.
+
+| Case | Lambda | functools.partial | Decorator | Possible string signal |
+|---|---:|---:|---:|---:|
+| ctk-theme-builder | 21 | 0 | 0 | 37 |
+| gtimelog | 0 | 0 | 0 | 0 |
+| normcap | 14 | 0 | 27 | 0 |
+| porcupine | 15 | 44 | 0 | 183 |
+| suncal | 92 | 0 | 1 | 0 |
+| syncplay | 0 | 0 | 0 | 0 |
+| tap-adql-sandbox | 15 | 0 | 0 | 0 |
+| **Occurrences** | **157** | **44** | **28** | **220** |
+
+- Dear PyGui exposed no controls to the reader. SCIP still identifies `executeQuery` at
+  `src/tap_adql_sandbox/__main__.py:479`, passed to `add_menu_item`. In NormCap, the interval for “Ok”
+  includes `IntroductionDialog._on_button_clicked`, passed to `connect` at `normcap/gui/introduction.py:60`.
+- **An interval can include unrelated work.** NormCap's log hook `_qt_log_wrapper` was the only match for
+  “Show on startup”. Porcupine's `_langserver_timer_callback` ran in all five intervals. The count includes
+  such callbacks and registrations in tests. Precision and path coverage remain unmeasured.
+  Modal dialogs still blocked 34 presses in each Tk case.
+- Three indexes were partial. Restore gaps included pyperclip in ctk-theme-builder, docopt in normcap and
+  PyGObject in gtimelog. For gtimelog, SCIP reports the `gi.repository` import as a dead end and resolves
+  no toolkit call. Syncplay has 11 resolved toolkit calls and no qualifying argument. Neither zero rules
+  out handlers in the application.
+
+The [two saved shards](results/49752491758/) retain the pinned commits, one-time network decisions, starts,
+window counts, all handler sites and attempted presses with their joined IDs. Run `score.py` on that directory
+to repeat the comparison offline. `test_score.py` checks the seven intersections. `test_window_handlers.py`
+checks Step 6 against the same rule with stand-in SCIP rows, including a project that would leave a mark if run.
 
 ## Limits
 
