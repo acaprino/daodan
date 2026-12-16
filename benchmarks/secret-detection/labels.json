@@ -44,6 +44,9 @@
  "actual:packages/loot-core/src/server/encryption/encryption.test.ts:9:89e01536ac207279": {
   "label": "chosen_secret"
  },
+ "actual:packages/sync-server/src/api-key-bank-sync.test.ts:45:d74ff0ee8da3b980": {
+  "label": "placeholder"
+ },
  "actual:packages/sync-server/src/api-key-bank-sync.test.ts:45:f830a228bb8cc53b": {
   "label": "placeholder"
  },
@@ -66,6 +69,9 @@
   "label": "placeholder"
  },
  "actual:packages/sync-server/src/app-simplefin/app-simplefin.test.js:306:0e9eb950ae7899fe": {
+  "label": "placeholder"
+ },
+ "actual:packages/sync-server/src/app-simplefin/app-simplefin.test.js:306:5e884898da280471": {
   "label": "placeholder"
  },
  "actual:packages/sync-server/src/app-simplefin/app-simplefin.test.js:307:ac214d81f6198804": {
@@ -107,6 +113,9 @@
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:a204943256ea6967": {
   "label": "placeholder"
  },
+ "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14:c1841204d0199d1f": {
+  "label": "placeholder"
+ },
  "ardalis-cleanarchitecture:MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:27:451a86c75ff6a655": {
   "label": "chosen_secret"
  },
@@ -117,6 +126,9 @@
   "label": "placeholder"
  },
  "ardalis-cleanarchitecture:docs/content/data-and-migrations.md:90:e24fd04271d9ff38": {
+  "label": "placeholder"
+ },
+ "atuin:.buildkite/pipeline.yml:107:d74ff0ee8da3b980": {
   "label": "placeholder"
  },
  "atuin:.fossier.db:9:d2e6a38770661733": {
@@ -230,6 +242,9 @@
  "atuin:crates/atuin-common/src/secrets/structural.rs:162:20d2fe5e369db54e": {
   "label": "chosen_secret"
  },
+ "atuin:crates/atuin-common/src/secrets/structural.rs:166:079605f506c09b01": {
+  "label": "chosen_secret"
+ },
  "atuin:crates/atuin-common/src/secrets/structural.rs:166:607265682fb0f3a9": {
   "label": "chosen_secret"
  },
@@ -323,6 +338,9 @@
  "atuin:crates/atuin-daemon/src/session_capture/tools.rs:736:97638c3b48719708": {
   "label": "placeholder"
  },
+ "atuin:crates/atuin-server/server.toml:11:5e884898da280471": {
+  "label": "placeholder"
+ },
  "atuin:crates/atuin-server/server.toml:13:59679213ccbcb1c6": {
   "label": "chosen_secret"
  },
@@ -383,6 +401,9 @@
  "axum:examples/sqlx-postgres/src/main.rs:39:087389c98f5b46d7": {
   "label": "placeholder"
  },
+ "axum:examples/sqlx-postgres/src/main.rs:39:5e884898da280471": {
+  "label": "placeholder"
+ },
  "bank-of-anthos:.github/workflows/ui-tests/cypress/integration/create_spec.js:39:254a82f42b25369e": {
   "label": "chosen_secret"
  },
@@ -405,6 +426,9 @@
   "label": "not_secret"
  },
  "bank-of-anthos:extras/cloudsql/kubernetes-manifests/jwt-secret.yaml:18:a7750c0afb0ede7b": {
+  "label": "provider_token"
+ },
+ "bank-of-anthos:extras/cloudsql/kubernetes-manifests/jwt-secret.yaml:23:3df157a0a205223a": {
   "label": "provider_token"
  },
  "bank-of-anthos:extras/cloudsql/kubernetes-manifests/jwt-secret.yaml:23:bbad0c4ea45c3b14": {
@@ -477,6 +501,9 @@
   "label": "provider_token"
  },
  "documenso:.agents/skills/agent-browser/references/proxy-support.md:163:51af07b5ec195029": {
+  "label": "placeholder"
+ },
+ "documenso:.agents/skills/agent-browser/references/proxy-support.md:43:5e884898da280471": {
   "label": "placeholder"
  },
  "documenso:.agents/skills/agent-browser/references/proxy-support.md:43:859c4b790fe3c97f": {
@@ -632,6 +659,9 @@
  "electron-fiddle:packages/app/src/fiddle/env.test.ts:184:4b8e5815c18e21b3": {
   "label": "placeholder"
  },
+ "electron-fiddle:packages/app/src/fiddle/env.test.ts:184:d74ff0ee8da3b980": {
+  "label": "placeholder"
+ },
  "electron-fiddle:packages/app/src/fiddle/gist-id.test.ts:60:f58dda8f9ff83d3e": {
   "label": "placeholder"
  },
@@ -770,6 +800,9 @@
  "hoppscotch:packages/hoppscotch-backend/src/auth/redirect-uri.validator.spec.ts:81:a4fa8c9828880f65": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-backend/src/auth/redirect-uri.validator.spec.ts:81:d74ff0ee8da3b980": {
+  "label": "placeholder"
+ },
  "hoppscotch:packages/hoppscotch-backend/src/auth/redirect-uri.validator.ts:19:b73e7ea539073d86": {
   "label": "placeholder"
  },
@@ -836,6 +869,9 @@
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:269:e1d47971da63b10a": {
   "label": "placeholder"
  },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:337:0e9d220616f08345": {
+  "label": "placeholder"
+ },
  "hoppscotch:packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts:368:47d3d9afc36075c3": {
   "label": "placeholder"
  },
@@ -885,6 +921,9 @@
   "label": "placeholder"
  },
  "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:48:82e353b4d8b914fe": {
+  "label": "chosen_secret"
+ },
+ "hoppscotch:packages/hoppscotch-common/src/helpers/curl/__tests__/curlparser.spec.js:48:cb8379ac2098aa16": {
   "label": "chosen_secret"
  },
  "hoppscotch:packages/hoppscotch-common/src/services/__tests__/ai-chat-availability.spec.ts:167:0815fe67c32a9fcd": {
@@ -1400,6 +1439,9 @@
  "mediamtx:internal/api/api_config_global_test.go:50:a54b226e8f235ee1": {
   "label": "chosen_secret"
  },
+ "mediamtx:internal/api/api_config_global_test.go:50:ea71c25a7a602246": {
+  "label": "placeholder"
+ },
  "mediamtx:internal/auth/manager_test.go:472:13d249f2cb4127b4": {
   "label": "chosen_secret"
  },
@@ -1441,6 +1483,9 @@
  },
  "mediamtx:internal/test/tls_cert.go:81:448b3992af6e5a13": {
   "label": "provider_token"
+ },
+ "mediamtx:mediamtx.yml:478:d74ff0ee8da3b980": {
+  "label": "placeholder"
  },
  "mediamtx:mediamtx.yml:478:df5d0c0b6699181d": {
   "label": "placeholder"
@@ -1838,6 +1883,9 @@
  "plausible:assets/js/dashboard/util/url.test.ts:78:fe30fb721f4e8b1d": {
   "label": "placeholder"
  },
+ "plausible:config/.env.ce_dev:3:a942b37ccfaf5a81": {
+  "label": "chosen_secret"
+ },
  "plausible:config/.env.dev:15:5eee3368db2c3ecd": {
   "label": "chosen_secret"
  },
@@ -1845,6 +1893,9 @@
   "label": "provider_token"
  },
  "plausible:config/.env.dev:37:c9518029b59a1285": {
+  "label": "chosen_secret"
+ },
+ "plausible:config/.env.dev:37:e6195ef7bc304919": {
   "label": "chosen_secret"
  },
  "plausible:config/.env.dev:7:ef29a224ebd382a8": {
@@ -1883,7 +1934,13 @@
  "plausible:test/plausible/config_test.exs:298:78314b11be2e5815": {
   "label": "placeholder"
  },
+ "plausible:test/plausible/config_test.exs:468:4da3376323046a3b": {
+  "label": "placeholder"
+ },
  "plausible:test/plausible/config_test.exs:468:c10192272954a2f0": {
+  "label": "placeholder"
+ },
+ "plausible:test/plausible/config_test.exs:499:5e884898da280471": {
   "label": "placeholder"
  },
  "plausible:test/plausible/config_test.exs:499:b5148871f2fb6d4a": {
@@ -2255,6 +2312,9 @@
  "tududi:.github/workflows/ci.yml:32:cf0991f2b7ef058d": {
   "label": "chosen_secret"
  },
+ "tududi:README.md:109:2bb80d537b1da3e3": {
+  "label": "placeholder"
+ },
  "tududi:README.md:109:b227f0971a715a07": {
   "label": "placeholder"
  },
@@ -2262,6 +2322,9 @@
   "label": "placeholder"
  },
  "tududi:backend/.env.example:36:9a7dbf8feaaf2abf": {
+  "label": "placeholder"
+ },
+ "tududi:backend/config/database-settings.js:53:5e884898da280471": {
   "label": "placeholder"
  },
  "tududi:backend/config/database-settings.js:53:60790780a3bbf796": {
@@ -2417,6 +2480,9 @@
  "tududi:docs/database.md:596:4b8e5815c18e21b3": {
   "label": "placeholder"
  },
+ "tududi:docs/database.md:596:d74ff0ee8da3b980": {
+  "label": "placeholder"
+ },
  "tududi:docs/examples/kubernetes/secret.example.yaml:15:058bd0d6a4bfc0ac": {
   "label": "placeholder"
  },
@@ -2438,6 +2504,9 @@
  "uptime-kuma:src/pages/EditMonitor.vue:3407:111ca2f3a450d9c5": {
   "label": "placeholder"
  },
+ "uptime-kuma:src/pages/EditMonitor.vue:3408:5e884898da280471": {
+  "label": "placeholder"
+ },
  "uptime-kuma:src/pages/EditMonitor.vue:3409:0a1c49d53ab7d115": {
   "label": "placeholder"
  },
@@ -2445,6 +2514,9 @@
   "label": "placeholder"
  },
  "uptime-kuma:test/backend-test/monitors/test-mssql.js:58:09230b3dbc35635f": {
+  "label": "chosen_secret"
+ },
+ "uptime-kuma:test/backend-test/monitors/test-mssql.js:58:497bd7d5c9554fc4": {
   "label": "chosen_secret"
  },
  "uptime-kuma:test/backend-test/monitors/test-mysql.js:55:5fc8e7b5807e5a81": {
@@ -2481,6 +2553,9 @@
   "label": "chosen_secret"
  },
  "voting-app:result/server.js:21:3049cba19598baef": {
+  "label": "chosen_secret"
+ },
+ "voting-app:worker/Program.cs:19:7e8874431352f218": {
   "label": "chosen_secret"
  },
  "voting-app:worker/Program.cs:19:a942b37ccfaf5a81": {

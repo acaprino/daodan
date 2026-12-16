@@ -19,7 +19,7 @@
     }
    },
    "seconds": {
-    "engine": 1.41
+    "engine": 1.23
    },
    "slowest": {}
   },
@@ -37,7 +37,7 @@
     }
    },
    "seconds": {
-    "engine": 0.38
+    "engine": 0.37
    },
    "slowest": {}
   },
@@ -55,7 +55,7 @@
     }
    },
    "seconds": {
-    "engine": 0.38
+    "engine": 0.37
    },
    "slowest": {}
   },
@@ -109,7 +109,7 @@
     }
    },
    "seconds": {
-    "engine": 0.65
+    "engine": 0.53
    },
    "slowest": {}
   },
@@ -137,7 +137,7 @@
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -161,7 +161,7 @@
     }
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -197,7 +197,7 @@
     }
    },
    "seconds": {
-    "engine": 2.64
+    "engine": 2.33
    },
    "slowest": {}
   },
@@ -213,7 +213,7 @@
     }
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -229,7 +229,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -261,7 +261,7 @@
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.13
    },
    "slowest": {}
   },
@@ -277,7 +277,7 @@
     }
    },
    "seconds": {
-    "engine": 0.24
+    "engine": 0.22
    },
    "slowest": {}
   },
@@ -293,7 +293,7 @@
     }
    },
    "seconds": {
-    "engine": 0.32
+    "engine": 0.27
    },
    "slowest": {}
   },
@@ -309,7 +309,7 @@
     }
    },
    "seconds": {
-    "engine": 0.42
+    "engine": 0.46
    },
    "slowest": {}
   },
@@ -337,7 +337,7 @@
     }
    },
    "seconds": {
-    "engine": 1.22
+    "engine": 1.09
    },
    "slowest": {}
   },
@@ -375,7 +375,7 @@
     }
    },
    "seconds": {
-    "engine": 0.73
+    "engine": 0.66
    },
    "slowest": {}
   },
@@ -393,7 +393,7 @@
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -411,7 +411,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -427,7 +427,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -445,7 +445,7 @@
     }
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.31
    },
    "slowest": {}
   },
@@ -497,7 +497,7 @@
     }
    },
    "seconds": {
-    "engine": 0.47
+    "engine": 0.4
    },
    "slowest": {}
   },
@@ -549,7 +549,7 @@
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -567,7 +567,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -587,7 +587,7 @@
     }
    },
    "seconds": {
-    "engine": 0.57
+    "engine": 0.56
    },
    "slowest": {}
   },
@@ -635,7 +635,7 @@
     }
    },
    "seconds": {
-    "engine": 1.02
+    "engine": 0.87
    },
    "slowest": {}
   },
@@ -669,7 +669,7 @@
     }
    },
    "seconds": {
-    "engine": 0.59
+    "engine": 0.71
    },
    "slowest": {}
   },
@@ -699,7 +699,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -719,7 +719,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -737,7 +737,7 @@
     }
    },
    "seconds": {
-    "engine": 1.22
+    "engine": 1.01
    },
    "slowest": {}
   },
@@ -753,7 +753,7 @@
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -773,7 +773,7 @@
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.16
    },
    "slowest": {}
   },
@@ -789,7 +789,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -817,7 +817,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -835,7 +835,7 @@
     }
    },
    "seconds": {
-    "engine": 0.32
+    "engine": 0.31
    },
    "slowest": {}
   },
@@ -855,7 +855,7 @@
     }
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.34
    },
    "slowest": {}
   },
@@ -873,7 +873,7 @@
     }
    },
    "seconds": {
-    "engine": 0.7
+    "engine": 1.12
    },
    "slowest": {}
   },
@@ -933,7 +933,7 @@
     }
    },
    "seconds": {
-    "engine": 1.08
+    "engine": 0.98
    },
    "slowest": {}
   },
@@ -953,7 +953,7 @@
     }
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -989,7 +989,7 @@
     }
    },
    "seconds": {
-    "engine": 0.66
+    "engine": 0.62
    },
    "slowest": {}
   },
@@ -1007,7 +1007,7 @@
     }
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -1027,7 +1027,7 @@
     }
    },
    "seconds": {
-    "engine": 4.46
+    "engine": 4.9
    },
    "slowest": {}
   },
@@ -1051,7 +1051,7 @@
     }
    },
    "seconds": {
-    "engine": 3.63
+    "engine": 3.21
    },
    "slowest": {}
   },
@@ -1069,7 +1069,7 @@
     }
    },
    "seconds": {
-    "engine": 0.22
+    "engine": 0.26
    },
    "slowest": {}
   },
@@ -1093,7 +1093,7 @@
     }
    },
    "seconds": {
-    "engine": 1.28
+    "engine": 0.97
    },
    "slowest": {}
   },
@@ -1131,7 +1131,7 @@
     }
    },
    "seconds": {
-    "engine": 0.6
+    "engine": 0.41
    },
    "slowest": {}
   },
@@ -1171,11 +1171,11 @@
     }
    },
    "seconds": {
-    "engine": 0.89
+    "engine": 0.63
    },
    "slowest": {
     "kubernetes-secret-yaml": [
-     0.095,
+     0.058,
      "deploy/k8s/java25-knative.yml"
     ]
    }
@@ -1192,7 +1192,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -1226,7 +1226,7 @@
     }
    },
    "seconds": {
-    "engine": 0.28
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -1246,7 +1246,7 @@
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1264,7 +1264,7 @@
     }
    },
    "seconds": {
-    "engine": 3.44
+    "engine": 3.46
    },
    "slowest": {}
   },
@@ -1340,7 +1340,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -1358,7 +1358,7 @@
     }
    },
    "seconds": {
-    "engine": 1.63
+    "engine": 1.57
    },
    "slowest": {}
   },
@@ -1392,7 +1392,7 @@
     }
    },
    "seconds": {
-    "engine": 0.84
+    "engine": 0.68
    },
    "slowest": {}
   },
@@ -1414,7 +1414,7 @@
     }
    },
    "seconds": {
-    "engine": 3.01
+    "engine": 3.0
    },
    "slowest": {}
   },
@@ -1446,7 +1446,7 @@
     }
    },
    "seconds": {
-    "engine": 0.48
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -1458,7 +1458,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -1482,7 +1482,7 @@
     }
    },
    "seconds": {
-    "engine": 0.93
+    "engine": 0.9
    },
    "slowest": {}
   },
@@ -1508,7 +1508,7 @@
     }
    },
    "seconds": {
-    "engine": 0.57
+    "engine": 0.55
    },
    "slowest": {}
   },
@@ -1564,7 +1564,7 @@
     }
    },
    "seconds": {
-    "engine": 3.71
+    "engine": 2.98
    },
    "slowest": {}
   },
@@ -1598,12 +1598,12 @@
     }
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   }
  },
- "compiled_seconds": 0.18,
+ "compiled_seconds": 0.11,
  "new": [
   "microsoft-teams-webhook"
  ],
