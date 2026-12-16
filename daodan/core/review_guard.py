@@ -3,7 +3,7 @@
 Active only during a review — when an active `.team-review/guard.json` (or `DAODAN_REVIEW_GUARD`) exists,
 or when invoked by `senior-review:isolated-worker`. Outside a review it exits 0 without touching anything.
 
-Secret detection is `secret_mask` (Secretlint 14.0.1) alone: no file is forbidden for its name (the owner's rule of
+Secret detection is `secret_mask` (Secretlint 14.1.0) alone: no file is forbidden for its name (the owner's rule of
 10 December 2026, `daodan.secrets`). At `write`, the target tree is walked under Daodan's `Perimeter` and scanned in
 batches with Secretlint so the files it flags are blocked before `Read` or `Grep` opens them; unscanned or modified files are checked live with Secretlint on `Read` (fail-closed).
 

@@ -1,0 +1,43 @@
+{
+ "by_label": {
+  "chosen_secret": {
+   "canary": 37,
+   "daodan": 41,
+   "gitleaks": 76,
+   "missed_by_canary": 83,
+   "missed_by_daodan": 83,
+   "trufflehog": 39
+  },
+  "not_secret": {
+   "canary": 0,
+   "daodan": 0,
+   "gitleaks": 120,
+   "missed_by_canary": 159,
+   "missed_by_daodan": 159,
+   "trufflehog": 40
+  },
+  "placeholder": {
+   "canary": 34,
+   "daodan": 57,
+   "gitleaks": 66,
+   "missed_by_canary": 85,
+   "missed_by_daodan": 85,
+   "trufflehog": 58
+  },
+  "provider_token": {
+   "canary": 14,
+   "daodan": 20,
+   "gitleaks": 24,
+   "missed_by_canary": 7,
+   "missed_by_daodan": 7,
+   "trufflehog": 19
+  }
+ },
+ "cases_by_label": {
+  "chosen_secret": 22,
+  "not_secret": 23,
+  "placeholder": 18,
+  "provider_token": 14
+ },
+ "unlabelled": 0
+}

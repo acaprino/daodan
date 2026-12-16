@@ -1,0 +1,2073 @@
+{
+ "betterleaks": "1.10.1",
+ "cases": {
+  "actual": {
+   "files": 4580,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 465,
+     "generic-credential-uri": 10,
+     "generic-password": 84,
+     "private-key": 1
+    },
+    "rules": {
+     "generic-api-key": 471,
+     "generic-credential-uri": 10,
+     "generic-password": 84,
+     "private-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 3.9,
+    "own": 1.93,
+    "rules": 5.0
+   }
+  },
+  "antennapod": {
+   "files": 1275,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 297,
+     "generic-password": 26
+    },
+    "rules": {
+     "generic-api-key": 297,
+     "generic-password": 26
+    }
+   },
+   "seconds": {
+    "daodan": 0.8,
+    "own": 0.5,
+    "rules": 1.21
+   }
+  },
+  "ardalis-cleanarchitecture": {
+   "files": 574,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 223,
+     "generic-password": 4
+    },
+    "rules": {
+     "generic-api-key": 242,
+     "generic-password": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.6,
+    "own": 0.2,
+    "rules": 1.0
+   }
+  },
+  "atuin": {
+   "files": 1153,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-access-token": 1,
+     "aws-secret-access-key": 2,
+     "curl-auth-user": 1,
+     "generic-api-key": 273,
+     "generic-credential-uri": 42,
+     "generic-password": 93,
+     "github-app-token": 2,
+     "github-fine-grained-pat": 1,
+     "github-oauth": 1,
+     "github-pat": 10,
+     "github-refresh-token": 1,
+     "gitlab-pat": 2,
+     "npm-access-token": 2,
+     "posthog-project-api-key": 1,
+     "private-key": 2,
+     "pulumi-api-token": 1,
+     "slack-bot-token": 1,
+     "slack-webhook-url": 1,
+     "stripe-access-token": 2,
+     "vault-service-token": 2
+    },
+    "rules": {
+     "aws-access-token": 1,
+     "aws-secret-access-key": 2,
+     "curl-auth-user": 1,
+     "generic-api-key": 274,
+     "generic-credential-uri": 42,
+     "generic-password": 93,
+     "github-app-token": 2,
+     "github-fine-grained-pat": 1,
+     "github-oauth": 1,
+     "github-pat": 10,
+     "github-refresh-token": 1,
+     "gitlab-pat": 2,
+     "npm-access-token": 2,
+     "posthog-project-api-key": 1,
+     "private-key": 2,
+     "pulumi-api-token": 1,
+     "slack-bot-token": 1,
+     "slack-webhook-url": 1,
+     "stripe-access-token": 2,
+     "vault-service-token": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.71,
+    "own": 0.36,
+    "rules": 2.88
+   }
+  },
+  "axum": {
+   "files": 510,
+   "findings": {
+    "betterleaks_bare": {
+     "curl-auth-header": 2,
+     "generic-api-key": 13,
+     "generic-credential-uri": 2,
+     "generic-password": 4,
+     "jwt": 1,
+     "mongodb-connection-string": 1,
+     "private-key": 6
+    },
+    "rules": {
+     "curl-auth-header": 2,
+     "generic-api-key": 13,
+     "generic-credential-uri": 2,
+     "generic-password": 4,
+     "jwt": 1,
+     "mongodb-connection-string": 1,
+     "private-key": 6
+    }
+   },
+   "seconds": {
+    "daodan": 0.29,
+    "own": 0.21,
+    "rules": 0.44
+   }
+  },
+  "bank-of-anthos": {
+   "files": 449,
+   "findings": {
+    "betterleaks_bare": {
+     "curl-auth-user": 1,
+     "generic-api-key": 121,
+     "generic-credential-uri": 7,
+     "generic-password": 47,
+     "kubernetes-secret-yaml": 4
+    },
+    "rules": {
+     "curl-auth-user": 1,
+     "generic-api-key": 121,
+     "generic-credential-uri": 7,
+     "generic-password": 47,
+     "kubernetes-secret-yaml": 6
+    }
+   },
+   "seconds": {
+    "daodan": 0.35,
+    "own": 0.23,
+    "rules": 0.68
+   }
+  },
+  "betterdiscord-installer": {
+   "files": 132,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 9
+    },
+    "rules": {
+     "generic-api-key": 9
+    }
+   },
+   "seconds": {
+    "daodan": 0.13,
+    "own": 0.07,
+    "rules": 0.15
+   }
+  },
+  "bluesky-social-app": {
+   "files": 5370,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 527,
+     "generic-credential-uri": 8,
+     "generic-password": 42
+    },
+    "rules": {
+     "generic-api-key": 528,
+     "generic-credential-uri": 8,
+     "generic-password": 42
+    }
+   },
+   "seconds": {
+    "daodan": 5.48,
+    "own": 1.74,
+    "rules": 7.76
+   }
+  },
+  "bottom": {
+   "files": 392,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 49
+    },
+    "rules": {
+     "generic-api-key": 49
+    }
+   },
+   "seconds": {
+    "daodan": 0.24,
+    "own": 0.17,
+    "rules": 0.45
+   }
+  },
+  "bubbletea-lib": {
+   "files": 245,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 80
+    },
+    "rules": {
+     "generic-api-key": 80
+    }
+   },
+   "seconds": {
+    "daodan": 0.21,
+    "own": 0.11,
+    "rules": 0.27
+   }
+  },
+  "chalk": {
+   "files": 35,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 2
+    },
+    "rules": {
+     "generic-api-key": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.11,
+    "own": 0.08,
+    "rules": 0.13
+   }
+  },
+  "clap": {
+   "files": 633,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.42,
+    "own": 0.2,
+    "rules": 0.6
+   }
+  },
+  "codex-monitor": {
+   "files": 860,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 284
+    },
+    "rules": {
+     "generic-api-key": 287
+    }
+   },
+   "seconds": {
+    "daodan": 0.78,
+    "own": 0.45,
+    "rules": 1.08
+   }
+  },
+  "ctk-theme-builder": {
+   "files": 215,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.5,
+    "own": 0.22,
+    "rules": 0.67
+   }
+  },
+  "devtoys": {
+   "files": 2013,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 70
+    },
+    "rules": {
+     "generic-api-key": 70
+    }
+   },
+   "seconds": {
+    "daodan": 2.72,
+    "own": 2.07,
+    "rules": 3.94
+   }
+  },
+  "documenso": {
+   "files": 3111,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-access-token": 1,
+     "aws-secret-access-key": 1,
+     "azure-storage-account-key": 1,
+     "curl-auth-header": 43,
+     "generic-api-key": 992,
+     "generic-credential-uri": 49,
+     "generic-password": 116
+    },
+    "rules": {
+     "aws-access-token": 1,
+     "aws-secret-access-key": 1,
+     "azure-storage-account-key": 1,
+     "curl-auth-header": 43,
+     "generic-api-key": 1002,
+     "generic-credential-uri": 49,
+     "generic-password": 116
+    }
+   },
+   "seconds": {
+    "daodan": 2.78,
+    "own": 1.63,
+    "rules": 6.2
+   }
+  },
+  "eartrumpet": {
+   "files": 482,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 342
+    },
+    "rules": {
+     "generic-api-key": 342
+    }
+   },
+   "seconds": {
+    "daodan": 0.39,
+    "own": 0.26,
+    "rules": 0.61
+   }
+  },
+  "electron-fiddle": {
+   "files": 1142,
+   "findings": {
+    "betterleaks_bare": {
+     "algolia-api-key": 1,
+     "generic-api-key": 459,
+     "generic-credential-uri": 4,
+     "generic-password": 8
+    },
+    "rules": {
+     "algolia-api-key": 1,
+     "generic-api-key": 463,
+     "generic-credential-uri": 4,
+     "generic-password": 8
+    }
+   },
+   "seconds": {
+    "daodan": 1.72,
+    "own": 0.3,
+    "rules": 2.01
+   }
+  },
+  "epic-stack": {
+   "files": 377,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 51,
+     "generic-password": 51
+    },
+    "rules": {
+     "generic-api-key": 51,
+     "generic-password": 51
+    }
+   },
+   "seconds": {
+    "daodan": 0.51,
+    "own": 0.26,
+    "rules": 0.6
+   }
+  },
+  "express": {
+   "files": 216,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 2,
+     "generic-password": 3
+    },
+    "rules": {
+     "generic-api-key": 2,
+     "generic-password": 3
+    }
+   },
+   "seconds": {
+    "daodan": 0.14,
+    "own": 0.09,
+    "rules": 0.16
+   }
+  },
+  "fd": {
+   "files": 61,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.15,
+    "own": 0.08,
+    "rules": 0.18
+   }
+  },
+  "flameshot": {
+   "files": 507,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 3,
+     "generic-credential-uri": 1
+    },
+    "rules": {
+     "generic-api-key": 3,
+     "generic-credential-uri": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.51,
+    "own": 0.4,
+    "rules": 1.21
+   }
+  },
+  "fluent-m3u8": {
+   "files": 145,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.17,
+    "own": 0.1,
+    "rules": 0.22
+   }
+  },
+  "full-stack-fastapi": {
+   "files": 248,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 22,
+     "generic-credential-uri": 1,
+     "generic-password": 152
+    },
+    "rules": {
+     "generic-api-key": 22,
+     "generic-credential-uri": 1,
+     "generic-password": 152
+    }
+   },
+   "seconds": {
+    "daodan": 0.18,
+    "own": 0.09,
+    "rules": 0.24
+   }
+  },
+  "gh-dash": {
+   "files": 351,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 201
+    },
+    "rules": {
+     "generic-api-key": 201
+    }
+   },
+   "seconds": {
+    "daodan": 1.11,
+    "own": 0.49,
+    "rules": 1.62
+   }
+  },
+  "git-tui": {
+   "files": 32,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.09,
+    "rules": 0.14
+   }
+  },
+  "glow": {
+   "files": 56,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 4
+    },
+    "rules": {
+     "generic-api-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.15,
+    "own": 0.09,
+    "rules": 0.17
+   }
+  },
+  "gotify": {
+   "files": 284,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 167,
+     "generic-password": 9,
+     "private-key": 1
+    },
+    "rules": {
+     "generic-api-key": 167,
+     "generic-password": 9,
+     "private-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.27,
+    "own": 0.12,
+    "rules": 0.3
+   }
+  },
+  "gui-for-singbox": {
+   "files": 256,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 58,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 60,
+     "generic-password": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.16,
+    "own": 0.11,
+    "rules": 0.28
+   }
+  },
+  "harlequin": {
+   "files": 451,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 175,
+     "generic-credential-uri": 33,
+     "generic-password": 28
+    },
+    "rules": {
+     "generic-api-key": 176,
+     "generic-credential-uri": 33,
+     "generic-password": 28
+    }
+   },
+   "seconds": {
+    "daodan": 0.73,
+    "own": 0.29,
+    "rules": 1.01
+   }
+  },
+  "hexapod-simulator": {
+   "files": 67,
+   "findings": {
+    "betterleaks_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.1
+   }
+  },
+  "hoppscotch": {
+   "files": 2523,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-access-token": 3,
+     "aws-secret-access-key": 1,
+     "curl-auth-header": 4,
+     "curl-auth-user": 2,
+     "generic-api-key": 1838,
+     "generic-credential-uri": 20,
+     "generic-password": 279,
+     "jwt": 5,
+     "posthog-project-api-key": 1,
+     "private-key": 3,
+     "stripe-access-token": 5
+    },
+    "rules": {
+     "aws-access-token": 3,
+     "aws-secret-access-key": 1,
+     "curl-auth-header": 4,
+     "curl-auth-user": 2,
+     "generic-api-key": 1878,
+     "generic-credential-uri": 20,
+     "generic-password": 279,
+     "jwt": 5,
+     "posthog-project-api-key": 1,
+     "private-key": 3,
+     "stripe-access-token": 5
+    }
+   },
+   "seconds": {
+    "daodan": 1.76,
+    "own": 0.87,
+    "rules": 4.41
+   }
+  },
+  "ice-macos": {
+   "files": 173,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 40
+    },
+    "rules": {
+     "generic-api-key": 40
+    }
+   },
+   "seconds": {
+    "daodan": 0.42,
+    "own": 0.37,
+    "rules": 0.47
+   }
+  },
+  "ilspy": {
+   "files": 2434,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-secret-access-key": 3,
+     "generic-api-key": 932
+    },
+    "rules": {
+     "aws-secret-access-key": 3,
+     "generic-api-key": 932
+    }
+   },
+   "seconds": {
+    "daodan": 1.04,
+    "own": 0.6,
+    "rules": 1.86
+   }
+  },
+  "ionic-conference": {
+   "files": 260,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 24,
+     "generic-password": 15
+    },
+    "rules": {
+     "generic-api-key": 24,
+     "generic-password": 15
+    }
+   },
+   "seconds": {
+    "daodan": 0.35,
+    "own": 0.24,
+    "rules": 0.42
+   }
+  },
+  "javapoet": {
+   "files": 50,
+   "findings": {
+    "betterleaks_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.12
+   }
+  },
+  "jhipster-sample": {
+   "files": 618,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 81,
+     "generic-credential-uri": 1,
+     "generic-password": 92
+    },
+    "rules": {
+     "generic-api-key": 87,
+     "generic-credential-uri": 1,
+     "generic-password": 92
+    }
+   },
+   "seconds": {
+    "daodan": 0.38,
+    "own": 0.16,
+    "rules": 0.36
+   }
+  },
+  "karakeep": {
+   "files": 2472,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 734,
+     "generic-password": 752
+    },
+    "rules": {
+     "generic-api-key": 734,
+     "generic-password": 752
+    }
+   },
+   "seconds": {
+    "daodan": 2.91,
+    "own": 2.08,
+    "rules": 4.64
+   }
+  },
+  "koa": {
+   "files": 126,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 5
+    },
+    "rules": {
+     "generic-api-key": 5
+    }
+   },
+   "seconds": {
+    "daodan": 0.13,
+    "own": 0.08,
+    "rules": 0.17
+   }
+  },
+  "kotlinconf": {
+   "files": 772,
+   "findings": {
+    "betterleaks_bare": {
+     "gcp-api-key": 1,
+     "generic-api-key": 42,
+     "generic-password": 2
+    },
+    "rules": {
+     "gcp-api-key": 1,
+     "generic-api-key": 42,
+     "generic-password": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.43,
+    "own": 0.24,
+    "rules": 0.56
+   }
+  },
+  "lapce": {
+   "files": 383,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 91
+    },
+    "rules": {
+     "generic-api-key": 91
+    }
+   },
+   "seconds": {
+    "daodan": 0.2,
+    "own": 0.14,
+    "rules": 0.31
+   }
+  },
+  "leptos-start-axum": {
+   "files": 17,
+   "findings": {
+    "betterleaks_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.1,
+    "own": 0.06,
+    "rules": 0.11
+   }
+  },
+  "lipgloss-lib": {
+   "files": 309,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 30
+    },
+    "rules": {
+     "generic-api-key": 30
+    }
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.15
+   }
+  },
+  "lively": {
+   "files": 794,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 139,
+     "generic-password": 3
+    },
+    "rules": {
+     "generic-api-key": 138,
+     "generic-password": 3
+    }
+   },
+   "seconds": {
+    "daodan": 1.94,
+    "own": 1.56,
+    "rules": 2.38
+   }
+  },
+  "localsend": {
+   "files": 1033,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 179,
+     "generic-password": 4,
+     "private-key": 1
+    },
+    "rules": {
+     "generic-api-key": 179,
+     "generic-password": 4,
+     "private-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.57,
+    "own": 0.38,
+    "rules": 1.27
+   }
+  },
+  "mantine": {
+   "files": 7220,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 399,
+     "generic-password": 11
+    },
+    "rules": {
+     "generic-api-key": 400,
+     "generic-password": 11
+    }
+   },
+   "seconds": {
+    "daodan": 3.51,
+    "own": 1.68,
+    "rules": 4.16
+   }
+  },
+  "mediamtx": {
+   "files": 697,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 131,
+     "generic-credential-uri": 43,
+     "generic-password": 20,
+     "jwt": 2,
+     "private-key": 4
+    },
+    "rules": {
+     "generic-api-key": 132,
+     "generic-credential-uri": 43,
+     "generic-password": 20,
+     "jwt": 2,
+     "private-key": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.37,
+    "own": 0.19,
+    "rules": 0.85
+   }
+  },
+  "microblog": {
+   "files": 73,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 8,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 8,
+     "generic-password": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.1,
+    "own": 0.07,
+    "rules": 0.14
+   }
+  },
+  "mremoteng": {
+   "files": 1465,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 610,
+     "generic-password": 146
+    },
+    "rules": {
+     "generic-api-key": 612,
+     "generic-password": 146
+    }
+   },
+   "seconds": {
+    "daodan": 1.29,
+    "own": 0.62,
+    "rules": 3.02
+   }
+  },
+  "nestjs-boilerplate": {
+   "files": 489,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 32,
+     "generic-password": 90,
+     "mongodb-connection-string": 1
+    },
+    "rules": {
+     "generic-api-key": 34,
+     "generic-password": 90,
+     "mongodb-connection-string": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.37,
+    "own": 0.15,
+    "rules": 0.42
+   }
+  },
+  "next-subscriptions": {
+   "files": 90,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 3,
+     "generic-password": 2,
+     "jwt": 1
+    },
+    "rules": {
+     "generic-api-key": 4,
+     "generic-password": 2,
+     "jwt": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.14,
+    "own": 0.09,
+    "rules": 0.17
+   }
+  },
+  "notepad-next": {
+   "files": 1931,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 190
+    },
+    "rules": {
+     "generic-api-key": 190
+    }
+   },
+   "seconds": {
+    "daodan": 1.11,
+    "own": 0.59,
+    "rules": 1.72
+   }
+  },
+  "openbudgeteer": {
+   "files": 403,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 17,
+     "generic-password": 31
+    },
+    "rules": {
+     "generic-api-key": 17,
+     "generic-password": 31
+    }
+   },
+   "seconds": {
+    "daodan": 0.22,
+    "own": 0.16,
+    "rules": 0.37
+   }
+  },
+  "opengym": {
+   "files": 22793,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 562,
+     "generic-credential-uri": 8,
+     "generic-password": 333
+    },
+    "rules": {
+     "generic-api-key": 573,
+     "generic-credential-uri": 8,
+     "generic-password": 333
+    }
+   },
+   "seconds": {
+    "daodan": 13.93,
+    "own": 7.3,
+    "rules": 18.83
+   }
+  },
+  "owncast": {
+   "files": 2234,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-secret-access-key": 1,
+     "curl-auth-header": 9,
+     "curl-auth-user": 5,
+     "generic-api-key": 1841,
+     "generic-password": 39
+    },
+    "rules": {
+     "aws-secret-access-key": 1,
+     "curl-auth-header": 9,
+     "curl-auth-user": 5,
+     "generic-api-key": 1893,
+     "generic-password": 39
+    }
+   },
+   "seconds": {
+    "daodan": 5.6,
+    "own": 1.22,
+    "rules": 9.11
+   }
+  },
+  "pdfsam": {
+   "files": 959,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 10,
+     "generic-password": 2
+    },
+    "rules": {
+     "generic-api-key": 10,
+     "generic-password": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.82,
+    "own": 0.5,
+    "rules": 1.04
+   }
+  },
+  "plausible": {
+   "files": 2153,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-access-token": 3,
+     "aws-secret-access-key": 2,
+     "generic-api-key": 419,
+     "generic-credential-uri": 29,
+     "generic-password": 180
+    },
+    "rules": {
+     "aws-access-token": 3,
+     "aws-secret-access-key": 2,
+     "generic-api-key": 423,
+     "generic-credential-uri": 29,
+     "generic-password": 180
+    }
+   },
+   "seconds": {
+    "daodan": 2.05,
+    "own": 0.6,
+    "rules": 3.56
+   }
+  },
+  "postal": {
+   "files": 602,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 67,
+     "generic-password": 24,
+     "private-key": 3
+    },
+    "rules": {
+     "generic-api-key": 67,
+     "generic-password": 24,
+     "private-key": 3
+    }
+   },
+   "seconds": {
+    "daodan": 0.34,
+    "own": 0.16,
+    "rules": 0.41
+   }
+  },
+  "pot-desktop": {
+   "files": 350,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 31,
+     "generic-password": 34
+    },
+    "rules": {
+     "generic-api-key": 31,
+     "generic-password": 34
+    }
+   },
+   "seconds": {
+    "daodan": 0.7,
+    "own": 0.2,
+    "rules": 0.98
+   }
+  },
+  "python-semver": {
+   "files": 115,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 4,
+     "generic-password": 2
+    },
+    "rules": {
+     "generic-api-key": 4,
+     "generic-password": 2
+    }
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.09,
+    "rules": 0.17
+   }
+  },
+  "quarkus-super-heroes": {
+   "files": 1287,
+   "findings": {
+    "betterleaks_bare": {
+     "curl-auth-user": 1,
+     "generic-api-key": 247,
+     "generic-password": 339,
+     "kubernetes-secret-yaml": 215
+    },
+    "rules": {
+     "curl-auth-user": 1,
+     "generic-api-key": 247,
+     "generic-password": 339,
+     "kubernetes-secret-yaml": 505
+    }
+   },
+   "seconds": {
+    "daodan": 1.99,
+    "own": 0.67,
+    "rules": 4.73
+   }
+  },
+  "radix-themes": {
+   "files": 668,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 6
+    },
+    "rules": {
+     "generic-api-key": 7
+    }
+   },
+   "seconds": {
+    "daodan": 0.6,
+    "own": 0.51,
+    "rules": 0.74
+   }
+  },
+  "reflex-chat": {
+   "files": 14,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 1
+    },
+    "rules": {
+     "generic-api-key": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.09,
+    "own": 0.06,
+    "rules": 0.09
+   }
+  },
+  "responsively-app": {
+   "files": 452,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 84,
+     "generic-password": 4
+    },
+    "rules": {
+     "generic-api-key": 84,
+     "generic-password": 4
+    }
+   },
+   "seconds": {
+    "daodan": 0.57,
+    "own": 0.17,
+    "rules": 0.71
+   }
+  },
+  "rn-template-obytes": {
+   "files": 218,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-secret-access-key": 1,
+     "generic-api-key": 9,
+     "generic-password": 5
+    },
+    "rules": {
+     "aws-secret-access-key": 1,
+     "generic-api-key": 9,
+     "generic-password": 5
+    }
+   },
+   "seconds": {
+    "daodan": 0.23,
+    "own": 0.1,
+    "rules": 0.43
+   }
+  },
+  "screentogif": {
+   "files": 810,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 47679,
+     "generic-password": 10
+    },
+    "rules": {
+     "generic-api-key": 47762,
+     "generic-password": 10
+    }
+   },
+   "seconds": {
+    "daodan": 1.06,
+    "own": 0.26,
+    "rules": 4.45
+   }
+  },
+  "seeded": {
+   "files": 852,
+   "findings": {
+    "betterleaks_bare": {
+     "1password-service-account-token": 12,
+     "anthropic-api-key": 10,
+     "aws-access-token": 12,
+     "aws-secret-access-key": 8,
+     "cloudflare-api-key.2": 20,
+     "digitalocean-access-token": 10,
+     "digitalocean-pat": 10,
+     "digitalocean-refresh-token": 10,
+     "dockerhub-personal-access-token": 10,
+     "generic-api-key": 494,
+     "generic-credential-uri": 47,
+     "github-pat": 12,
+     "gitlab-pat": 12,
+     "grafana-cloud-api-token": 10,
+     "grafana-service-account-token": 10,
+     "groq-api-key": 10,
+     "huggingface-access-token": 10,
+     "linear-api-key": 12,
+     "mongodb-connection-string": 12,
+     "notion-api-token": 10,
+     "openai-api-key": 10,
+     "postman-api-token": 10,
+     "pypi-upload-token": 12,
+     "rubygems-api-token": 10,
+     "sendgrid-api-token": 10,
+     "sentry-user-token": 10,
+     "slack-bot-token": 12,
+     "stripe-access-token": 40,
+     "vault-batch-token": 10,
+     "vault-service-token": 10,
+     "vercel-app-access-token": 10
+    },
+    "rules": {
+     "1password-service-account-token": 12,
+     "anthropic-api-key": 10,
+     "aws-access-token": 12,
+     "aws-secret-access-key": 8,
+     "cloudflare-api-key.2": 20,
+     "digitalocean-access-token": 10,
+     "digitalocean-pat": 10,
+     "digitalocean-refresh-token": 10,
+     "dockerhub-personal-access-token": 10,
+     "generic-api-key": 502,
+     "generic-credential-uri": 47,
+     "github-pat": 12,
+     "gitlab-pat": 12,
+     "grafana-cloud-api-token": 10,
+     "grafana-service-account-token": 10,
+     "groq-api-key": 10,
+     "huggingface-access-token": 10,
+     "linear-api-key": 12,
+     "mongodb-connection-string": 12,
+     "notion-api-token": 10,
+     "openai-api-key": 10,
+     "postman-api-token": 10,
+     "pypi-upload-token": 12,
+     "rubygems-api-token": 10,
+     "sendgrid-api-token": 10,
+     "sentry-user-token": 10,
+     "slack-bot-token": 12,
+     "stripe-access-token": 40,
+     "vault-batch-token": 10,
+     "vault-service-token": 10,
+     "vercel-app-access-token": 10
+    }
+   },
+   "seconds": {
+    "daodan": 0.61,
+    "own": 0.32,
+    "rules": 0.6
+   }
+  },
+  "sharex": {
+   "files": 3115,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 858,
+     "generic-password": 24
+    },
+    "rules": {
+     "generic-api-key": 864,
+     "generic-password": 24
+    }
+   },
+   "seconds": {
+    "daodan": 2.82,
+    "own": 1.43,
+    "rules": 4.77
+   }
+  },
+  "spotify-player": {
+   "files": 80,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 11
+    },
+    "rules": {
+     "generic-api-key": 11
+    }
+   },
+   "seconds": {
+    "daodan": 0.12,
+    "own": 0.08,
+    "rules": 0.2
+   }
+  },
+  "sqlmodel": {
+   "files": 531,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 12,
+     "generic-password": 18
+    },
+    "rules": {
+     "generic-api-key": 12,
+     "generic-password": 18
+    }
+   },
+   "seconds": {
+    "daodan": 0.92,
+    "own": 0.24,
+    "rules": 1.32
+   }
+  },
+  "subtitleedit": {
+   "files": 5531,
+   "findings": {
+    "betterleaks_bare": {
+     "gcp-api-key": 1,
+     "generic-api-key": 1119,
+     "generic-credential-uri": 2,
+     "generic-password": 50
+    },
+    "rules": {
+     "gcp-api-key": 1,
+     "generic-api-key": 1134,
+     "generic-credential-uri": 2,
+     "generic-password": 49
+    }
+   },
+   "seconds": {
+    "daodan": 9.0,
+    "own": 1.55,
+    "rules": 12.28
+   }
+  },
+  "sveltekit-realworld": {
+   "files": 62,
+   "findings": {
+    "betterleaks_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.09,
+    "own": 0.08,
+    "rules": 0.15
+   }
+  },
+  "teslamate": {
+   "files": 992,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 64,
+     "generic-credential-uri": 4,
+     "generic-password": 21
+    },
+    "rules": {
+     "generic-api-key": 67,
+     "generic-credential-uri": 4,
+     "generic-password": 21
+    }
+   },
+   "seconds": {
+    "daodan": 0.94,
+    "own": 0.57,
+    "rules": 1.47
+   }
+  },
+  "tinyxml2": {
+   "files": 273,
+   "findings": {
+    "betterleaks_bare": {},
+    "rules": {}
+   },
+   "seconds": {
+    "daodan": 0.2,
+    "own": 0.09,
+    "rules": 0.29
+   }
+  },
+  "tududi": {
+   "files": 2028,
+   "findings": {
+    "betterleaks_bare": {
+     "curl-auth-header": 5,
+     "generic-api-key": 833,
+     "generic-credential-uri": 36,
+     "generic-password": 1023,
+     "telegram-bot-api-token": 2
+    },
+    "rules": {
+     "curl-auth-header": 5,
+     "generic-api-key": 841,
+     "generic-credential-uri": 36,
+     "generic-password": 1023,
+     "telegram-bot-api-token": 2
+    }
+   },
+   "seconds": {
+    "daodan": 1.78,
+    "own": 0.85,
+    "rules": 3.62
+   }
+  },
+  "uptime-kuma": {
+   "files": 958,
+   "findings": {
+    "betterleaks_bare": {
+     "aws-secret-access-key": 1,
+     "generic-api-key": 854,
+     "generic-credential-uri": 4,
+     "generic-password": 755,
+     "mongodb-connection-string": 1,
+     "private-key": 2
+    },
+    "rules": {
+     "aws-secret-access-key": 1,
+     "generic-api-key": 856,
+     "generic-credential-uri": 4,
+     "generic-password": 755,
+     "mongodb-connection-string": 1,
+     "private-key": 2
+    }
+   },
+   "seconds": {
+    "daodan": 1.05,
+    "own": 0.32,
+    "rules": 9.61
+   }
+  },
+  "voting-app": {
+   "files": 51,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 41,
+     "generic-credential-uri": 1,
+     "generic-password": 7
+    },
+    "rules": {
+     "generic-api-key": 41,
+     "generic-credential-uri": 1,
+     "generic-password": 7
+    }
+   },
+   "seconds": {
+    "daodan": 0.09,
+    "own": 0.06,
+    "rules": 0.12
+   }
+  },
+  "whisper-webui": {
+   "files": 111,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.11,
+    "own": 0.06,
+    "rules": 0.14
+   }
+  },
+  "workbench-gtk": {
+   "files": 990,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 119,
+     "generic-password": 55
+    },
+    "rules": {
+     "generic-api-key": 119,
+     "generic-password": 55
+    }
+   },
+   "seconds": {
+    "daodan": 3.27,
+    "own": 0.66,
+    "rules": 6.47
+   }
+  },
+  "youtube-downloader": {
+   "files": 102,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 17
+    },
+    "rules": {
+     "generic-api-key": 17
+    }
+   },
+   "seconds": {
+    "daodan": 0.15,
+    "own": 0.09,
+    "rules": 0.18
+   }
+  },
+  "zustand": {
+   "files": 144,
+   "findings": {
+    "betterleaks_bare": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    },
+    "rules": {
+     "generic-api-key": 16,
+     "generic-password": 1
+    }
+   },
+   "seconds": {
+    "daodan": 0.2,
+    "own": 0.1,
+    "rules": 0.21
+   }
+  }
+ },
+ "refused": {
+  "microsoft-teams-webhook": "a group inside a repetition or an assertion",
+  "pkcs12-file": "no expression: a rule on file paths"
+ },
+ "taken": [
+  "1password-secret-key",
+  "1password-service-account-token",
+  "abuseipdb-api-key.1",
+  "adafruit-api-key",
+  "adobe-client-id",
+  "adobe-client-secret",
+  "age-secret-key",
+  "aikido-ci-token",
+  "aikido-client-secret",
+  "airtable-api-key",
+  "airtable-oauth-token",
+  "airtable-personnal-access-token",
+  "aiven-auth-token",
+  "algolia-api-key",
+  "alibaba-secret-key",
+  "alibaba-sts-access-key-secret",
+  "alibaba-sts-security-token",
+  "amplitude-secret-key",
+  "anthropic-admin-api-key",
+  "anthropic-api-key",
+  "apify-api-token",
+  "apollo-api-key.1",
+  "artifactory-api-key",
+  "artifactory-reference-token",
+  "asaas-api-token",
+  "asana-client-id",
+  "asana-client-secret",
+  "assemblyai-api-key",
+  "atlassian-api-token",
+  "auth0-client-secret.1",
+  "authress-service-client-access-key",
+  "aws-access-token",
+  "aws-amazon-bedrock-api-key-long-lived",
+  "aws-amazon-bedrock-api-key-short-lived",
+  "aws-secret-access-key",
+  "azure-ad-client-secret",
+  "azure-app-configuration-connection-string",
+  "azure-servicebus-connection-string",
+  "azure-storage-account-key",
+  "beamer-api-token",
+  "bitbucket-client-id",
+  "bitbucket-client-secret",
+  "bitbucket-data-center-token",
+  "bitly-access-token",
+  "bitrise-access-token",
+  "bittrex-access-key",
+  "bittrex-secret-key",
+  "box-api-access-token",
+  "brave-search-api-key",
+  "browserstack-access-key.1",
+  "buildkite-service-token",
+  "buildkite-user-access-token",
+  "canadian-digital-service-notify-api-key",
+  "canva-client-secret",
+  "cartesia-api-key.1",
+  "cerebras-api-key",
+  "checkout-secret-key",
+  "circleci-personal-token",
+  "circleci-project-token",
+  "cisco-meraki-api-key",
+  "civo-api-key",
+  "clerk-secret-key",
+  "clickhouse-cloud-api-secret-key",
+  "clickup-personal-api-token",
+  "clojars-api-token",
+  "cloudflare-api-key",
+  "cloudflare-api-key.2",
+  "cloudflare-global-api-key",
+  "cloudflare-origin-ca-key",
+  "cloudinary-api-secret",
+  "cloudsmith-api-key",
+  "cockroachlabs-cloud-api-key",
+  "codecov-access-token",
+  "cohere-api-token",
+  "coinbase-access-token",
+  "configcat-sdk-key",
+  "configcat-sdk-key-extended",
+  "confluent-access-token",
+  "confluent-secret-key",
+  "contentful-delivery-api-token",
+  "couchbase-capella-api-key",
+  "coveralls-personal-api-token",
+  "crates-io-api-key",
+  "curl-auth-header",
+  "curl-auth-user",
+  "cursor-api-key",
+  "databento-api-key",
+  "databricks-api-token",
+  "datadog-api-key",
+  "datadog-application-key",
+  "datagov-api-key",
+  "datastax-astra-application-token",
+  "deepgram-api-key",
+  "deepseek-api-key",
+  "defined-networking-api-token",
+  "deno-account-token",
+  "devcycle-client-sdk-key",
+  "devcycle-mobile-sdk-key",
+  "devcycle-server-sdk-key",
+  "devin-personal-api-key",
+  "devin-service-api-key",
+  "devin-service-user-token",
+  "digitalocean-access-token",
+  "digitalocean-pat",
+  "digitalocean-refresh-token",
+  "discord-api-token",
+  "discord-client-id",
+  "discord-client-secret",
+  "disqus-api-key",
+  "docker-swarm-join-token",
+  "docker-swarm-unlock-key",
+  "dockerhub-organization-access-token",
+  "dockerhub-personal-access-token",
+  "doppler-api-token",
+  "droneci-access-token",
+  "dropbox-api-token",
+  "dropbox-long-lived-api-token",
+  "dropbox-short-lived-api-token",
+  "duffel-api-token",
+  "dynatrace-api-token",
+  "easypost-api-token",
+  "easypost-test-api-token",
+  "ebay-client-secret",
+  "elastic-cloud-api-key",
+  "elevenlabs-api-key",
+  "endorlabs-api-key",
+  "endorlabs-api-secret",
+  "etsy-open-api-key",
+  "exoscale-api-key",
+  "exoscale-api-secret",
+  "facebook-access-token",
+  "facebook-page-access-token",
+  "facebook-secret",
+  "fal-api-key.1",
+  "fastly-api-token",
+  "figma-personal-access-header-token",
+  "figma-personal-access-token",
+  "finicity-api-token",
+  "finicity-client-secret",
+  "finnhub-access-token",
+  "flickr-access-token",
+  "flutterwave-encryption-key",
+  "flutterwave-public-key",
+  "flutterwave-secret-key",
+  "flyio-access-token",
+  "frameio-api-token",
+  "freemius-secret-key",
+  "freshbooks-access-token",
+  "fullstory-api-key",
+  "gcp-api-key",
+  "gcp-application-default-credentials",
+  "gcp-gemini-api",
+  "gcp-service-account",
+  "generic-api-key",
+  "generic-credential-uri",
+  "generic-password",
+  "gitea-access-token",
+  "github-app-token",
+  "github-fine-grained-pat",
+  "github-oauth",
+  "github-pat",
+  "github-refresh-token",
+  "gitlab-cicd-job-token",
+  "gitlab-deploy-token",
+  "gitlab-feature-flag-client-token",
+  "gitlab-feed-token",
+  "gitlab-incoming-mail-address-token",
+  "gitlab-incoming-mail-token",
+  "gitlab-kubernetes-agent-token",
+  "gitlab-oauth-app-secret",
+  "gitlab-pat",
+  "gitlab-pat-routable",
+  "gitlab-pat-routable-versioned",
+  "gitlab-ptt",
+  "gitlab-rrt",
+  "gitlab-runner-authentication-token",
+  "gitlab-runner-authentication-token-routable",
+  "gitlab-scim-token",
+  "gitlab-session-cookie",
+  "gitter-access-token",
+  "gocardless-api-token",
+  "grafana-api-key",
+  "grafana-cloud-api-token",
+  "grafana-service-account-token",
+  "greptile-api-key",
+  "groq-api-key",
+  "gumroad-access-token",
+  "harness-api-key",
+  "hashicorp-tf-api-token",
+  "hashicorp-tf-password",
+  "heroku-api-key",
+  "heroku-api-key-v2",
+  "highnote-secret-live-key",
+  "honeycomb-api-key",
+  "hubspot-api-key",
+  "huggingface-access-token",
+  "huggingface-organization-api-token",
+  "hunter-api-key.1",
+  "ibm-cloud-user-api-key",
+  "influxdb-api-token",
+  "infomaniak-api-token",
+  "infracost-api-token",
+  "instantly-api-key.1",
+  "intercom-api-key",
+  "intra42-client-secret",
+  "ionic-personal-access-token",
+  "jumpcloud-api-key",
+  "jwt",
+  "jwt-base64",
+  "kagi-api-key",
+  "kimi-api-key",
+  "klaviyo-api-key",
+  "kraken-access-token",
+  "kubernetes-secret-yaml",
+  "kucoin-access-token",
+  "kucoin-secret-key",
+  "langchain-langsmith-personal-access-token",
+  "langchain-langsmith-service-key",
+  "langfuse-secret-key.1",
+  "lark-app-secret",
+  "launchdarkly-access-token",
+  "lichess-personal-access-token",
+  "lighton-paradigm-api-key",
+  "linear-api-key",
+  "linear-client-secret",
+  "linkedin-client-id",
+  "linkedin-client-secret",
+  "llama-cloud-api-key.1",
+  "lob-api-key",
+  "lob-pub-api-key",
+  "looker-client-id",
+  "looker-client-secret",
+  "mailchimp-api-key",
+  "mailersend-api-token",
+  "mailgun-private-api-token",
+  "mailgun-pub-key",
+  "mailgun-signing-key",
+  "mapbox-api-token",
+  "mattermost-access-token",
+  "maxmind-license-key",
+  "mem0-api-key.1",
+  "mercury-production-api-token",
+  "mergify-application-key",
+  "messagebird-api-token",
+  "messagebird-client-id",
+  "midtrans-production-server-client-key",
+  "minimax-api-key",
+  "miro-access-token",
+  "miro-client-secret",
+  "mistral-api-key",
+  "monday-api-token.1",
+  "mongodb-atlas-service-account-secret",
+  "mongodb-connection-string",
+  "mux-access-token-secret.1",
+  "neon-api-key",
+  "netlify-access-token",
+  "new-relic-browser-api-token",
+  "new-relic-insert-key",
+  "new-relic-user-api-id",
+  "new-relic-user-api-key",
+  "ngrok-api-key.1",
+  "notion-api-token",
+  "npm-access-token",
+  "nuget-api-key",
+  "nuget-config-password",
+  "nvidia-api-key",
+  "nylas-api-key.1",
+  "nytimes-access-token",
+  "octopus-deploy-api-key",
+  "okta-access-token",
+  "ollama-api-key",
+  "onesignal-rich-authentication-token",
+  "onfido-live-api-token-ca",
+  "onfido-live-api-token-eu",
+  "onfido-live-api-token-us",
+  "openai-api-key",
+  "openrouter-api-key",
+  "openshift-user-token",
+  "openweather-api-key",
+  "opsgenie-api-key.1",
+  "ovh-application-secret",
+  "ovh-consumer-key",
+  "paddle-live-api-key",
+  "pagerduty-authorization-token.1",
+  "paypal-client-secret.1",
+  "perplexity-api-key",
+  "persona-production-api-key",
+  "pinecone-api-key.1",
+  "pinecone-api-key.2",
+  "pinterest-access-token",
+  "plaid-api-token",
+  "plaid-client-id",
+  "plaid-secret-key",
+  "planetscale-api-token",
+  "planetscale-oauth-token",
+  "planetscale-password",
+  "plivo-auth-token",
+  "polar-oauth-access-token",
+  "polar-organization-access-token",
+  "polar-personal-access-token",
+  "polymarket-api-key",
+  "polymarket-api-secret",
+  "polymarket-passphrase",
+  "polymarket-private-key",
+  "posthog-personal-api-key",
+  "posthog-project-api-key",
+  "postman-api-token",
+  "postmark-api-token.1",
+  "prefect-api-token",
+  "private-key",
+  "privateai-api-token",
+  "proof-full-access-api-key",
+  "pulumi-api-token",
+  "pypi-upload-token",
+  "rainforest-pay-production-api-key",
+  "ramp-client-secret",
+  "rapidapi-access-token",
+  "razorpay-key-secret.1",
+  "readme-api-token",
+  "redirect-pizza-api-token.1",
+  "render-api-key",
+  "replicate-api-token",
+  "resend-api-key.1",
+  "retell-api-key.1",
+  "rootly-api-key.1",
+  "rubygems-api-token",
+  "runpod-api-key.1",
+  "salesforce-access-token.1",
+  "samsara-api-token.1",
+  "scaleway-secret-key",
+  "scalingo-api-token",
+  "scalr-api-access-token.1",
+  "segment-public-api-token.1",
+  "sendbird-access-id",
+  "sendbird-access-token",
+  "sendgrid-api-token",
+  "sendinblue-api-token",
+  "sentry-access-token",
+  "sentry-org-token",
+  "sentry-user-token",
+  "settlemint-application-access-token",
+  "settlemint-personal-access-token",
+  "settlemint-service-access-token",
+  "shippo-api-token",
+  "shopify-access-token",
+  "shopify-custom-access-token",
+  "shopify-private-app-access-token",
+  "shopify-shared-secret",
+  "sidekiq-secret",
+  "sidekiq-sensitive-url",
+  "slack-app-token",
+  "slack-bot-token",
+  "slack-config-access-token",
+  "slack-config-refresh-token",
+  "slack-legacy-bot-token",
+  "slack-legacy-token",
+  "slack-legacy-workspace-token",
+  "slack-session-cookie",
+  "slack-session-token",
+  "slack-user-token",
+  "slack-webhook-url",
+  "snowflake-programmatic-access-token.1",
+  "snyk-api-token",
+  "sonar-api-token",
+  "sourcegraph-access-token",
+  "square-access-token",
+  "squarespace-access-token",
+  "sslmate-api-key.1",
+  "stability-ai-api-key",
+  "stripe-access-token",
+  "sumologic-access-id",
+  "sumologic-access-token",
+  "supabase-management-token",
+  "supabase-project-api-key",
+  "tableau-personal-access-token.1",
+  "tailscale-api-key.1",
+  "telegram-bot-api-token",
+  "telnyx-api-v2-key.1",
+  "temporal-cloud-api-key.1",
+  "thunderstore-api-token.1",
+  "togetherai-api-key",
+  "travisci-access-token",
+  "twilio-api-key",
+  "twitch-api-token",
+  "twitter-access-secret",
+  "twitter-access-token",
+  "twitter-api-key",
+  "twitter-api-secret",
+  "twitter-bearer-token",
+  "typeform-api-token",
+  "unkey-root-key.1",
+  "upcloud-api-token",
+  "upstage-api-key",
+  "upstash-redis-rest-token.1",
+  "val-town-api-token.1",
+  "vault-batch-token",
+  "vault-service-token",
+  "vercel-ai-gateway-key",
+  "vercel-api-token",
+  "vercel-app-access-token",
+  "vercel-app-refresh-token",
+  "vercel-integration-token",
+  "vercel-personal-access-token",
+  "virustotal-api-key.1",
+  "voyageai-api-key",
+  "vultr-api-key.1",
+  "wakatime-api-key.1",
+  "wakatime-api-key.2",
+  "weatherstack-api-key.1",
+  "weights-and-biases-api-key",
+  "weights-and-biases-api-key-v1",
+  "wiz-client-secret.1",
+  "woocommerce-consumer-secret.1",
+  "workato-developer-api-token.1",
+  "workos-production-api-key.1",
+  "xai-api-key",
+  "xendit-production-api-key.1",
+  "yandex-access-token",
+  "yandex-api-key",
+  "yandex-aws-access-token",
+  "zai-api-key",
+  "zendesk-secret-key",
+  "zoho-client-secret.1",
+  "zoho-oauth-token.1",
+  "zoho-zapi-key.1",
+  "zuplo-consumer-api-key.1"
+ ],
+ "unreported": [
+  "aikido-client-id",
+  "algolia-application-id",
+  "alibaba-access-key-id",
+  "alibaba-sts-access-key-id",
+  "artifactory-jfrog-url",
+  "auth0-client-id.1",
+  "auth0-domain.1",
+  "azure-client-id",
+  "azure-storage-account-name",
+  "azure-tenant-id",
+  "browserstack-username.1",
+  "canva-client-id",
+  "clickhouse-cloud-key-id",
+  "cloudflare-account-id.1",
+  "cloudinary-api-key",
+  "cloudinary-cloud-name",
+  "ebay-client-id",
+  "generic-username",
+  "langfuse-public-key.1",
+  "lark-app-id",
+  "miro-client-id",
+  "mongodb-atlas-service-account-id",
+  "mux-access-token-id.1",
+  "ovh-application-key",
+  "paypal-client-id.1",
+  "planetscale-id",
+  "plivo-auth-id",
+  "polymarket-address",
+  "ramp-client-id",
+  "razorpay-key-id.1",
+  "salesforce-instance-url.1",
+  "snowflake-account-host.1",
+  "supabase-project-url",
+  "tableau-personal-access-token-name.1",
+  "tableau-server-host.1",
+  "upstash-redis-rest-url.1",
+  "wiz-client-id.1",
+  "zoho-client-id.1"
+ ]
+}

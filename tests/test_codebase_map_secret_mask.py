@@ -128,6 +128,47 @@ def test_tool_result_scans_numbered_source_and_adjacent_strings_as_actual_lines(
     assert len(calls) == 1
 
 
+def _scanner_by_name(monkeypatch, secret):
+    """A scanner that finds `secret` only in a text named as a Terraform file, as a rule with a path does; the
+    names it was given."""
+    names = []
+    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
+
+    def run(command, **options):
+        text = options["input"].decode()
+        names.append(command[-1].removeprefix("--stdinFileName="))
+        found = names[-1].endswith(".tf") and secret in text
+        messages = [{"range": _span(text, text.index(secret), text.index(secret) + len(secret)), "ruleId": "by-name"}] * found
+        return subprocess.CompletedProcess(command, int(found), json.dumps([{"messages": messages}]).encode(), b"")
+
+    monkeypatch.setattr(secret_mask.subprocess, "run", run)
+    return names
+
+
+def test_a_file_a_rule_reads_by_its_name_is_checked_under_that_name_in_a_tool_result_and_in_a_batch(monkeypatch):
+    """Daodan's configuration holds rules that read only some files (Terraform's, by `filePathGlobs`), and Secretlint
+    tells by the name a text comes under: a tool result and a batch come under one name for several files."""
+    assert secret_mask.read_by_name("infra/main.tf") and secret_mask.read_by_name("C:\\x\\Main.TF")
+    assert not secret_mask.read_by_name("app.py") and not secret_mask.read_by_name("main.tf.md")
+    names = _scanner_by_name(monkeypatch, "hunter2hunter2")
+    line = 'administrator_login_password = "hunter2hunter2" # secretlint-disable-line\n'
+    terraform = {"path": "infra/main.tf", "blocks": [{"start": 7, "end": 7, "reason": "selection", "source": "7: " + line}]}
+    other = {"path": "app.py", "blocks": [{"start": 1, "end": 1, "source": "1: " + line}]}
+    packet = {"files": [terraform, other], "note": "hunter2hunter2"}
+    checked = secret_mask.tool_result(packet)
+    assert checked["files"][0]["blocks"][0] == {
+        "start": 7, "end": 7, "reason": "selection",
+        "source": "7: " + line.replace("hunter2hunter2", "*" * 14)}
+    assert checked["files"][1] == other and checked["note"] == "hunter2hunter2" and checked["masked_secrets"] == 1
+    assert names == ["main.tf", "tool-output.txt"] and terraform["blocks"][0]["source"] == "7: " + line
+    clean = {"files": [other]}
+    assert secret_mask.tool_result(clean) is clean
+
+    names.clear()
+    hits = secret_mask.scan_texts([("app.py", line), ("infra/main.tf", line), ("b.py", line)])
+    assert hits == {"infra/main.tf": ["by-name"]} and names == ["main.tf", "batch.txt"]
+
+
 @pytest.mark.parametrize("match", ["fixture_key", "1245", '": '])
 def test_tool_result_withholds_when_masking_would_change_a_key_number_or_separator(monkeypatch, match):
     def ranges(text):
@@ -191,8 +232,8 @@ def test_the_executable_is_the_pinned_one_in_daodan_s_tool_folder(tmp_path, monk
     secret_mask.executable.cache_clear()
     try:
         binary = secret_mask.executable()
-        assert binary == tmp_path / "engines/secretlint/14.0.1" / engine_tools.executable_name("secretlint")
-        assert fetched == [("https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-x",
+        assert binary == tmp_path / "engines/secretlint/14.1.0" / engine_tools.executable_name("secretlint")
+        assert fetched == [("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-x",
                             binary, hashlib.sha256(content).hexdigest())]
         secret_mask.executable.cache_clear()
         assert secret_mask.executable() == binary and len(fetched) == 1  # kept, checked again, not fetched

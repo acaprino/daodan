@@ -112,7 +112,7 @@ Everything Daodan downloads goes once into the shared folder, verified by checks
 | tree-sitter-language-pack (the grammars) | `1.13.5` | `pyproject.toml`; `PACK_VERSION` and the sha256 of each platform bundle in `daodan/core/languages/_treesitter.py` | — | host, in Daodan's process |
 | sqlglot | `>=30`; `uv.lock` records `30.35.0` | `pyproject.toml`, `uv.lock` | — | host, in Daodan's process |
 | uv | `0.11.28` | `UV_VERSION`, `UV_ASSETS` in `daodan/core/engine_tools.py` | — | host: provides the interpreter that parses newer Python syntax |
-| Secretlint | `14.0.1` | `VERSION`, `ASSETS` in `daodan/core/secret_mask.py` | — | host, in a folder of its own outside the project |
+| Secretlint | `14.1.0` | `VERSION`, `ASSETS` in `daodan/core/secret_mask.py` | — | host, in a folder of its own outside the project |
 
 Secretlint checks environment files, including examples, and masks recognised secrets in
 [guarded prompts and results](../architecture/services/secrets-and-masking.md#secretlint-boundary).

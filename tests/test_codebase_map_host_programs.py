@@ -644,6 +644,9 @@ TWO_KINDS = ("# café \U0001F600 — two secrets\n"
              f"TOKEN = \"\U0001F600 {GITHUB_TOKEN}\"\n"
              f"KEY = '''\n-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n"
              "-----END RSA PRIVATE KEY-----\n'''\nprint('è fine')\n")
+GOOGLE_KEY = "AIza" + "SyDaodan" + "x7" * 13 + "Q"  # joined here, so no scanner of this repository reads a key
+TAKEN_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\n'
+TERRAFORM = 'administrator_login_password = "' + "hunter2" * 2 + '"\n'
 
 
 def _masked_exactly(text: str, masked: str, secret: str) -> None:
@@ -661,7 +664,8 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     summary, says for each vector alone whether a naive start loads it: that is a fact about this executable, not
     the claim. The claim, which passes or fails the test: started by Daodan in the project holding every vector,
     with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
-    two secrets of different kinds after non-ASCII characters it masks each exactly where it stands."""
+    two secrets of different kinds after non-ASCII characters it masks each exactly where it stands. The rules taken
+    from Betterleaks mask the token alone: the quote after it stays; and one with a path reads only its files."""
     import warnings
     from daodan.core import secret_mask
     project, mark, checked = trapped
@@ -683,6 +687,48 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     _masked_exactly(TWO_KINDS, two["text"], KEY_BODY)
     assert two["text"].startswith("# café \U0001F600 — two secrets\nTOKEN = \"\U0001F600 *")
     assert two["text"].endswith("print('è fine')\n")
+    taken = secret_mask.masked(TAKEN_RULES, "settings.json")
+    assert taken["found"] == 1 and taken["kinds"] == ["@secretlint/secretlint-rule-pattern"], taken
+    _masked_exactly(TAKEN_RULES, taken["text"], GOOGLE_KEY)
+    after = TAKEN_RULES.index(GOOGLE_KEY) + len(GOOGLE_KEY)
+    assert taken["text"][after] == TAKEN_RULES[after], taken["text"]
+    # a rule with a path reads only its files: Terraform's, by their bare name, in whatever case
+    for name, found in (("main.tf", 1), ("Main.TF", 1), ("variables.hcl", 1), (".tf", 1), ("Main.java", 0),
+                        ("main.tf.md", 0), ("tf", 0)):
+        assert secret_mask.masked(TERRAFORM, name)["found"] == found, name
+        assert secret_mask.read_by_name(f"infra/{name}") is bool(found), name  # Daodan reads the globs as Secretlint
+    # so in a tool result and in a batch, which go under one name for several files, such a file is checked alone
+    block = {"start": 1, "end": 1, "source": "1: " + TERRAFORM}
+    packet = secret_mask.tool_result({"files": [{"path": "infra/main.tf", "blocks": [block]},
+                                                {"path": "src/Main.java", "blocks": [block]}]})
+    assert packet["masked_secrets"] == 1 and "hunter2" not in packet["files"][0]["blocks"][0]["source"], packet
+    assert packet["files"][1]["blocks"] == [block]
+    assert secret_mask.scan_texts([("src/Main.java", TERRAFORM), ("infra/main.tf", TERRAFORM), ("app.py", "x = 1\n")]) \
+        == {"infra/main.tf": ["@secretlint/secretlint-rule-pattern"]}
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_SECRETLINT"), reason="DAODAN_SECRETLINT names no real executable")
+def test_the_real_secretlint_compiles_every_rule_convert_writes(tmp_path, monkeypatch):
+    """Secretlint compiles each expression of its pattern rule with the flags `ug`, stricter than the Python reading
+    of `convert`: every rule `convert` writes from the pinned catalogues (downloaded, checked by sha256) loads in the
+    pinned executable, so a catalogue update cannot write a configuration that withholds every text. And
+    `secretlintrc.json` is what `daodan secrets build` writes from them: the expressions and keywords `check` cannot
+    read without the catalogues."""
+    from daodan.core import secret_mask
+    from daodan.secrets import patterns
+    rules = {source: patterns.catalogue(source) for source in patterns.SOURCES}
+    register = patterns.load()
+    assert json.loads(patterns.CONFIG.read_text(encoding="utf-8")) == patterns.configuration(
+        register, {source: patterns.entries(register, source, rules[source]) for source in rules})
+    written = [entry for source in rules for rule in rules[source]
+               if isinstance(entry := patterns.convert(rule, source), dict)]
+    every = tmp_path / "every.secretlintrc.json"
+    every.write_text(json.dumps({"rules": [{"id": patterns.PATTERN_RULE, "options": {"patterns": written}}]}),
+                     encoding="utf-8")
+    program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
+    monkeypatch.setattr(secret_mask, "executable", lambda: program)
+    monkeypatch.setattr(secret_mask, "CONFIG", every)
+    assert len(written) > 1 and secret_mask.masked("nothing to mask\n", "every.txt")["found"] == 0
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it

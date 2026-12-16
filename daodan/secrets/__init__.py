@@ -1,6 +1,7 @@
-"""Daodan's single module for identifying environment configuration files (`daodan.secrets`).
+"""Daodan's single module for environment configuration files and for the secret rules Secretlint runs (`daodan.secrets`).
 
-Zero dependencies on `daodan.core`: standard library plus the Linguist catalogue in `daodan.formats`. Used by
+Zero dependencies on `daodan.core`: standard library plus `daodan.formats` (the Linguist catalogue, and the pinned
+download `catalog._download` that fetches the rule catalogues for `patterns.build`). Used by
 `daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
 environment file everywhere. Callers pass already-discovered names or paths and receive a typed `Classification`.
 
@@ -8,10 +9,13 @@ The owner's rule of 10 December 2026: what is in the project is in the project. 
 the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
 in a text is masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), for what Secretlint
-knows: the shapes of tokens and keys of its recommended preset, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second rule stands beside Secretlint: each
+knows: the shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
+(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second scanner stands beside Secretlint: each
 one is code to maintain. The catalogue of secret file names, the entropy check on `*secret*` names, the content
-scanner and the `forbidden` mark that stood here are gone with that rule.
+scanner and the `forbidden` mark that stood here are gone with that rule. Which rules Secretlint runs is this module's
+too (`patterns`, the owner's decision of 15 December 2026): Secretlint's own, Betterleaks's and Kingfisher's taken as
+pinned data and Daodan's, joined in the one configuration Secretlint reads, as `daodan.formats` joins Linguist's catalogue with
+Daodan's register.
 
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
@@ -20,12 +24,13 @@ Measured on 46 fetched projects (`benchmarks/box-context/environment-files.md`, 
 Compose declares, whereas parsing arbitrary files as `KEY=VALUE` produced 10 false positives out of 13.
 
 Evaluated ready-made libraries/tools:
-- Secretlint 14.0.1 (MIT, already pinned in Daodan): masks the texts that leave for a model (`secret_mask`); does
+- Secretlint 14.1.0 (MIT, already pinned in Daodan): masks the texts that leave for a model (`secret_mask`); does
   not classify environment-file names or published examples.
 - python-dotenv (BSD-3-Clause): parses variables from a file rather than deciding which files are environment files.
 
 CLI:
     daodan secrets check
+    daodan secrets build [--catalogue FILE ...]
     daodan secrets classify <path> [<path> ...]
 """
 from __future__ import annotations
@@ -34,6 +39,7 @@ import argparse
 from collections.abc import Iterable
 from dataclasses import dataclass
 import fnmatch
+import http.client
 import json
 from pathlib import Path, PurePosixPath
 import shlex
@@ -217,20 +223,33 @@ def main(
 ) -> int:
     out = sys.stdout if stdout is None else stdout
     err = sys.stderr if stderr is None else stderr
-    parser = argparse.ArgumentParser(prog=prog, description="Daodan secret and environment file classifier.")
+    parser = argparse.ArgumentParser(prog=prog, description="Daodan's environment files and secret rules.")
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("check", help="validate secret-files.json and classification invariants")
+    sub.add_parser("check", help="validate secret-files.json, classification invariants and the secret rules")
+    build = sub.add_parser("build", help="write data/secretlintrc.json from secret-rules.json and its catalogues")
+    build.add_argument("--catalogue", type=Path, action="append", default=[], metavar="FILE",
+                       help="a catalogue file already fetched (verified by sha256); repeatable")
     cls = sub.add_parser("classify", help="classify one or more file paths as JSON")
     cls.add_argument("paths", nargs="+", help="file names or paths to classify")
     args = parser.parse_args(argv)
 
-    if args.command == "check":
-        problems = check()
+    from . import patterns
+    if args.command == "build":
+        try:
+            patterns.build(args.catalogue)
+        except (OSError, ValueError, http.client.HTTPException) as error:  # what the download raises after its retries
+            print(f"daodan secrets build: {error}", file=err)
+            return 1
+    if args.command in ("check", "build"):
+        problems = check() + patterns.check()
         if problems:
             for line in problems:
                 print(line, file=err)
             return 1
-        print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns)", file=out)
+        written = json.loads(patterns.CONFIG.read_text(encoding="utf-8"))
+        print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
+              f"{sum(written[source]['rules'] for source in patterns.SOURCES) + len(patterns.load()['patterns'])} "
+              f"secret patterns)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

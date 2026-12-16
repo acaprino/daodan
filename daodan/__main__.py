@@ -5,7 +5,7 @@
     daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
     daodan security update | serve | sync | status | verify | scan MANIFEST | ecosystems   dependency security
     daodan security backup --out FILE | restore --from FILE | public-key   catalog maintenance
-    daodan secrets check | classify PATH...   the standalone secret and environment file classifier
+    daodan secrets check | build [--catalogue FILE ...] | classify PATH...   environment files and the secret rules
     daodan ui check | detect <stack.json>     the standalone UI detection and start-command module
     daodan delegate commands MANIFEST|INPUT.json   run a delegated task with the configured tool
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`

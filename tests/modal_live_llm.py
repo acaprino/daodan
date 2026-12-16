@@ -28,8 +28,8 @@ PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY"
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
 MUKADE_COMMIT = "24d26653725decbd12fb1388b17b84eb5ed5e816"
 SECRETLINT = (
-    "https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-    "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98",
+    "https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
+    "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3",
     "/opt/secretlint",
 )
 FETCH_SECRETLINT = (

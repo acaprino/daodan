@@ -159,12 +159,17 @@ project file without rescanning earlier analyses.
 
 ### Secretlint boundary
 
-`secret_mask.py` runs Secretlint `14.0.1` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
-against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration with the recommended
-preset alone (`daodan/data/secretlintrc.json`), the text on standard input under a bare file name, the tool's own
+`secret_mask.py` runs Secretlint `14.1.0` (`VERSION`), downloaded once into Daodan's shared tool folder and checked
+against the release's SHA-256 (`executable`). Each text is one process: Daodan's configuration
+(`daodan/data/secretlintrc.json`, written by `daodan secrets build` from the [secret rules](../../../daodan/secrets/README.md#secret-rules)
+of `daodan.secrets`: the recommended preset, by id the canary rules, and every rule of Betterleaks's, Kingfisher's and
+Titus's catalogues that Secretlint's pattern rule can run but those a [measured](../../../benchmarks/secret-detection/README.md) harm keeps out), the text on standard input under a bare file name, the tool's own
 folder as working directory, no `BUN_*`, `NODE_*` or `DEBUG` variable, 120 s limit. `_mask` replaces each reported
 range with `*` and keeps line breaks. `tool_result`, `scan_texts` and `scan_env` neutralise `secretlint-disable` directives
-(`_neutralize_directives`), so project text cannot switch the scanner off.
+(`_neutralize_directives`), so project text cannot switch the scanner off. Some rules read only certain files
+(Terraform's, `nuget.config`, PHP), and Secretlint tells by the name a text comes under. A tool result and a batch go
+under one name for several files, so `tool_result` first checks the source blocks of such a file under its own name,
+and `scan_texts` checks such a file alone (`read_by_name`).
 
 | Boundary | Guard | Where |
 |---|---|---|
@@ -201,10 +206,18 @@ Accepted limits, kept under
 [this decision](../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md).
 Isolation limits of the container are in [Container and egress](container-and-egress.md).
 
+Not a hole (the owner's rule of 15 December 2026): a password a project chose, written in a file that is not an
+environment file. A project keeps its passwords in its environment files, where Daodan knows them by the file's name
+and never by their shape (a placeholder in the container's copy, a mask in what the run keeps). One written in any
+other file has no shape a program can tell from a word, and goes as the project wrote it. The measure agrees:
+Betterleaks's rule for `password = value`, with its own filters, reports 1,865 translation strings in ten projects
+([`benchmarks/secret-detection`](../../../benchmarks/secret-detection/README.md)).
+
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
-| Secretlint alone can miss an ordinary password unknown to the run | medium | `daodan/data/secretlintrc.json` | a rule for generic `key=value` passwords |
+| Measured misses of the rules Daodan runs: a Google API key followed by `<` (a property list), a GitLab token right after an escaped `\n`, a PEM key encoded in base64 | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
+| A measured provider token no rule Daodan runs reads, seen in one project: a Google OAuth client secret (`GOCSPX-`) | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#with-the-configuration-as-it-is-built-now) | the rules of a catalogue that reads it (Titus's `np.google.2`), once that catalogue is taken |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |

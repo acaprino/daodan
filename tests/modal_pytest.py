@@ -19,8 +19,9 @@ no test to run, is not one). `--store-durations` refreshes that file from the ru
 drops the tests that are gone): do it after the suite has changed much, and commit the file. One group again, alone:
 `-q -n 2 --splits 32 --group 14 --splitting-algorithm least_duration`.
 
-`--command` runs one command in the checkout instead of pytest, in the same image, and `--fetch` brings a file it wrote
-back to the same path here: a generated document whose test runs here, made with the same packages, e.g.
+`--command` runs one command in the checkout instead of pytest, in the same image, and `--fetch` brings the files it wrote
+(paths separated by commas) back to the same paths here: a generated document whose test runs here, made with the same
+packages, e.g.
 `modal run tests/modal_pytest.py --command "python daodan/core/registry_build.py build" --fetch daodan/data/service-registry.json`.
 
 # measured: the whole suite, 23 November 2026, seconds from the start to the end of the run (3919-3920 passed, 75 skipped,
@@ -87,8 +88,8 @@ BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), 
          "/opt/babel/node_modules/@babel/core")
 # Secretlint's own executable (`secret_mask.ASSETS`, checked by its sha256): the test that starts the real tool on a
 # trap project (test_codebase_map_host_programs.py) finds it through DAODAN_SECRETLINT.
-SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-              "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98", "/opt/secretlint")
+SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.1.0/secretlint-14.1.0-linux-x64",
+              "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3", "/opt/secretlint")
 FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                     "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT)
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);
@@ -167,13 +168,14 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     return done.returncode, done.stdout or "", durations
 
 
-@app.function(cpu=2, memory=4096, timeout=900)
-def run(arguments: list, fetch: str) -> tuple:
-    """One command in the checkout, its output streamed: (exit code, the text of `fetch` after it, or None)."""
+# measured: the secret-detection benchmark's measure.py and measure_rules.py took 822 s on 4 cores,
+# measure_rules.py for Kingfisher 463 s more and for Titus 4,180 s more (15 December 2026); the job allows 240 min
+@app.function(cpu=2, memory=4096, timeout=12600)
+def run(arguments: list, fetch: list) -> tuple:
+    """One command in the checkout, its output streamed: (exit code, the text of each path of `fetch` it left)."""
     print("$", shlex.join(arguments), flush=True)
     code = subprocess.run(arguments, cwd=REMOTE, env={**os.environ, "PYTHONUTF8": "1"}).returncode
-    path = Path(REMOTE, fetch)
-    return code, path.read_text(encoding="utf-8") if fetch and path.is_file() else None
+    return code, {name: Path(REMOTE, name).read_text(encoding="utf-8") for name in fetch if Path(REMOTE, name).is_file()}
 
 
 def shards_of(arguments: list) -> tuple:
@@ -209,11 +211,12 @@ def sharded(arguments: list, shards: int) -> list:
 @app.local_entrypoint()
 def main(args: str = "", command: str = "", fetch: str = ""):
     if command:
-        code, text = run.remote(shlex.split(command), fetch)
-        if text is not None:
-            (REPO / fetch).write_text(text, encoding="utf-8", newline="\n")
-            print(f"{fetch} written")
-        if code or (fetch and text is None):
+        wanted = [name for name in fetch.split(",") if name]
+        code, texts = run.remote(shlex.split(command), wanted)
+        for name, text in texts.items():
+            (REPO / name).write_text(text, encoding="utf-8", newline="\n")
+            print(f"{name} written")
+        if code or len(texts) < len(wanted):
             raise SystemExit(code or 1)
         return
     arguments, shards = shards_of(shlex.split(args))
