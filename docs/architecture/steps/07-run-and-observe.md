@@ -168,7 +168,7 @@ ones in `ACTIVE` and records a gap for the others.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
-  of the process group it started. It checks declared and printed ports as well as ports
+  of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,

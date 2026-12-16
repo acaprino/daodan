@@ -85,7 +85,9 @@ For each module, in this order; each later step runs only while the module's sta
 
 ### 4. Start and readiness
 
-`app.cjs` starts the command in its own process group and waits up to the limit of section 3.
+`app.cjs` starts the command in its own session (`setsid`) and waits up to the limit of section 3. The started
+processes are the members of that session: a process may make a process group of its own, as pnpm 12 does for a script
+when it has no terminal, and still belongs to the start; only its own `setsid` (a daemon) takes it out.
 
 | Case | Rule | Driver state | Gap |
 | --- | --- | --- | --- |
@@ -100,15 +102,15 @@ For each module, in this order; each later step runs only while the module's sta
 | No address is known | | `no_address` | `port_not_declared` |
 
 - The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
-  one TCP port in the listen state on loopback or on every interface that belongs to the started process group
+  one TCP port in the listen state on loopback or on every interface that belongs to the started processes
   (`port_source: process`). Two such ports select none.
 - For a verified web process, the driver checks ownership before each HTTP probe and after
   each successful response. A declared or printed port may select one of several listeners
-  owned by that group. A listener shared with another group or without proof of ownership
+  owned by those processes. A listener shared with another process or without proof of ownership
   cannot give readiness. The driver reports `not_ready` at the deadline. Kiri image starts
-  use `--pod` and have no local process group to verify.
-- The exploration, when the module has one, uses the started process. The driver then stops the process group
-  (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+  use `--pod` and have no local process to verify.
+- The exploration, when the module has one, uses the started process. The driver then stops every process group of
+  the session (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
 - Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
   in `explore-<n>.json` retain the origin and path only. Two visits can therefore have the
   same displayed address. Observed entries also omit queries from older HTTP records.

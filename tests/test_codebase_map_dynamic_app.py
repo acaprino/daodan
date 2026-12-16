@@ -2375,10 +2375,23 @@ def test_verified_web_module_cannot_select_another_service_by_printing_its_addre
             assert found["stopped"] == "term" and not found["left"]
             result, gaps = app._outcome(start(".", "start"), 0, None, "done", tmp_path / "out")
             assert result["state"] == "not_started" and "address" not in result
-            assert gaps[0]["kind"] == "not_ready" and "process group" in gaps[0]["detail"]
+            assert gaps[0]["kind"] == "not_ready" and "a process of the start" in gaps[0]["detail"]
         finally:
             sidecar.shutdown()
             thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own(tmp_path):
+    """pnpm 12 runs a script without a terminal in a process group of its own (`process_group(0)` in its executor's
+    `process_tracker.rs`): the listener stays in the session the start leads, is verified, and is stopped."""
+    port = free_port()
+    server = ("import http.server, os\nos.setpgid(0, 0)\n"
+              f"print('http://127.0.0.1:{port}/', flush=True)\n"
+              f"http.server.ThreadingHTTPServer(('127.0.0.1', {port}), http.server.SimpleHTTPRequestHandler).serve_forever()\n")
+    found = drive(tmp_path, {"server.py": server}, command="python3 server.py & wait", verify_http=True)
+    assert found["state"] == "ready" and found["port"] == port, found
+    assert found["stopped"] == "term" and found["left"] == [] and closed(port)
 
 
 @MODAL
