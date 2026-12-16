@@ -48,8 +48,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
   file-pick call runs only when a unit's files exceed `READ = 24_000` characters.
-- **Preselection over MCP.** An assistant may pass `run_commands='preselected'`; "ask the person first" is only in the
-  tool's description.
+- **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
+  `preselected` overrides the selection for the pass. Passing `none` limits the pass to static evidence.
 - **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
   (`_runtime_engine`).
 - **Silent empty answer.** A UI model answer with no valid target and no `ui_model_error` gap is stored as `ran` with

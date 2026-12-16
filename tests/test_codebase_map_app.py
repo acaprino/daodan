@@ -1436,6 +1436,53 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
     assert asked[2:] == [("index", "app-aaaaaaaaaaaa", ("run_commands", "chosen"), ("again", True))]
 
 
+def test_an_analysis_runs_the_project_s_commands_unless_the_person_turned_that_off_before_it_starts(tmp_path, monkeypatch):
+    """Selecting a branch or analysing again says nothing of the dynamic step, so it runs; `run_commands: "none"` in
+    the body, the person's switch, reaches the service for that start alone, and any other word is refused."""
+    asked, there = [], []
+
+    class Service:
+        def __init__(self, root):
+            pass
+
+        def runs(self):
+            return {"runs": [{"run_id": run_id} for run_id in there]}
+
+        def create_run(self, target, run_id, **how):
+            asked.append(("create", run_id, how))
+            there.append(run_id)
+
+        def index(self, run_id, **how):
+            asked.append(("index", run_id, how))
+            return {"engine": {"state": "running", "action": "started"}}
+
+        def status(self, run_id, *, delivery=True):
+            return {}
+
+    monkeypatch.setattr(launcher, "MapService", Service)
+    monkeypatch.setattr(repository, "checkout", lambda address, branch, work: {
+        "repository": {}, "branch": branch, "commit": "a" * 40, "path": str(tmp_path / "commit" / "source")})
+    monkeypatch.setattr(launcher.App, "_warm", lambda self: None)
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: None)  # the pass's end is another test's
+    app = launcher.App(tmp_path / "work", environment={})
+    assert (launcher._off({}), launcher._off({"run_commands": "none"})) == ({}, {"run_commands": "none"})
+    for wrong in ("preselected", "chosen", False):
+        with pytest.raises(ValueError, match="run_commands"):
+            app.select({"url": "https://github.com/o/n", "branch": "main", "run_commands": wrong})
+    assert app.job["state"] == "idle" and asked == []
+    off = launcher._off({"run_commands": "none"})
+    app._prepare("https://github.com/o/n", "main")
+    app._prepare("https://github.com/o/n", "main", off)
+    there.clear()
+    app._prepare("https://github.com/o/n", "main", off)
+    app.retry({})
+    app.retry({"run_commands": "none"})
+    run = "app-aaaaaaaaaaaa"
+    assert asked == [("create", run, {}), ("index", run, off), ("create", run, off),
+                     ("index", run, {"run_commands": "chosen", "again": True}),
+                     ("index", run, {"run_commands": "none", "again": True})]
+
+
 RULE = {"written": "fetch", "in": ["app/client"], "link": "rotta", "route": {"service": "api", "method": "GET", "path": "arg0"}}
 
 
@@ -1720,7 +1767,7 @@ class Passing(Flows):
     def runs(self):
         return {"runs": [{"run_id": "app-aaaaaaaaaaaa"}]}
 
-    def index(self, run_id, run_commands="none", again=False):
+    def index(self, run_id, run_commands=None, again=False):
         started = bool(self.passes)
         if started:
             self.states = list(self.passes.pop(0))
@@ -1826,7 +1873,7 @@ class Choosing(Passing):
         super().__init__(*passes)
         self.ran, self.planned, self.broken = [], 0, None
 
-    def index(self, run_id, run_commands="none", again=False):
+    def index(self, run_id, run_commands=None, again=False):
         self.ran.append(run_commands)
         return super().index(run_id)
 
@@ -1857,7 +1904,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     recorded = []
     monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
     app._prepare("https://github.com/o/n", "main")
-    assert recorded == ["done"] and service.ran == ["none"]
+    assert recorded == ["done"] and service.ran == [None]
     for wrong in ({}, {"preselected": True, "choices": []}, {"preselected": False}):
         with pytest.raises(ValueError, match="the body"):
             app.run(wrong)
@@ -1869,7 +1916,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     app.run({"enabled": True})
     kept = {key: CI[key] for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
     assert commands.chosen(app._project()) == [kept]  # the CI's before the convention: the plan shows it chosen
-    assert service.ran == ["none", "chosen"]
+    assert service.ran == [None, "chosen"]
     waited(lambda: app._followed is app.context and app._following is None)  # the chain of that pass has ended
     assert recorded == ["done", "done"] and engine.started == []
     app._follow()  # the end of that pass is followed once
@@ -1880,7 +1927,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
         app.run({"enabled": True, "choices": [{**CI, "source": None}]})
     with pytest.raises(ValueError, match="elenco dei comandi"):
         app.run({"enabled": True, "choices": []})
-    assert service.ran == ["none", "chosen"]
+    assert service.ran == [None, "chosen"]
     assert commands.chosen(app._project()) == [kept]
     monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "shared")
     with pytest.raises(ValueError, match="memory_gb"):
@@ -1888,7 +1935,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     app.run({"enabled": False, "memory_gb": 8})
     waited(lambda: app._followed is app.context and app._following is None)
     assert commands.chosen(app._project()) is None and commands.memory_gb(app._project()) == 8
-    assert service.ran == ["none", "chosen", "none"] and recorded == ["done"] * 3
+    assert service.ran == [None, "chosen", "none"] and recorded == ["done"] * 3
 
 
 def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
@@ -1915,7 +1962,7 @@ def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_whi
         setattr(app, work, before)
     app.retry({})
     waited(lambda: app._followed is app.context and app._following is None)
-    assert recorded == ["done", "done"] and engine.started == [] and service.ran == ["none", "chosen"]
+    assert recorded == ["done", "done"] and engine.started == [] and service.ran == [None, "chosen"]
 
 
 def test_a_command_the_person_sets_plans_the_alternatives_again_off_the_request(tmp_path, monkeypatch):

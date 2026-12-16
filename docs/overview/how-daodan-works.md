@@ -138,8 +138,8 @@ The architecture index lists [where the code departs from these rules](../archit
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)). A person configures an
   engine, a remote endpoint or a local harness, always reached through Mukade
   ([AI touchpoints](../architecture/services/ai-touchpoints.md)).
-- **Running the project is opt-in.** Step 7 runs tests and apps only when asked (`run_commands`); by default it lists
-  what it could run and stops ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+- **Step 7 runs in the container by default.** Disable it before starting or pass `run_commands="none"` for a static
+  map ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 ---
 
@@ -383,15 +383,15 @@ In `shop/`:
 
 ---
 
-## Step 7 of 9 · `run_and_observe`: observe real tests and live UI (opt-in)
+## Step 7 of 9 · `run_and_observe`: observe real tests and live UI
 
 The static call graph is complete, but calls through dynamic dispatch and handlers wired at runtime stay unproven.
 Running the declared tests and pressing the app's controls in the container records what executes
 ([ADR](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
 - **Input:** the snapshot, `premap.json`, `technologies.json`, `modules.json`, `entry-points.json`,
-  `engine-edges.sqlite`, and `run_commands`: `none` (the default), `preselected` (each slot's preselected command) or
-  `chosen` (what the person picked in the App).
+  `engine-edges.sqlite`, and `run_commands` set to `none` (static only), `preselected` (each slot's preselected command)
+  or `chosen` (the default, using the local choices or the preselection if none were saved).
 - **Where:** the `commands` task and the planning on the host; every test, app and browser in the container.
 - **Code:** `RunAndObserve` (`dynamic.run`; `daodan/core/dynamic/`,
   [`daodan/core/delegated_tasks/`](../../daodan/core/delegated_tasks/README.md), `commands.py`).
@@ -403,7 +403,7 @@ Running the declared tests and pressing the app's controls in the container reco
 | Substep | Where | What it does |
 |---|---|---|
 | **7.1 · Propose commands** | Host | Runs the `commands` task (`commands-box.json`), which checks, corrects or adds start and test commands; a stub record when no engine is set. A proposed command (`proposto`, proposed) is never preselected: it runs only when the person picks or confirms it in the App ([ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). |
-| **7.2 · List the offers** | Host | Writes every test and start option to `offered.json` without starting a container. Stops here (`step.skipped`) with `run_commands="none"`, or `"chosen"` with nothing chosen. |
+| **7.2 · List the offers** | Host | Writes every test and start option to `offered.json` without starting a container. Stops here (`step.skipped`) with `run_commands="none"`. |
 | **7.3 · Preflight and services** | Host and container | Checks the execution cache and the network approvals, starts the services the CI declares beside its tests (service containers, or the Compose services a CI step starts, such as `postgres:16`) in a shared pod, and runs the CI steps that come before the tests. |
 | **7.4 · Run the tests** | Container | Runs the picked test commands under each language's call recorder and stores the observed calls in `engine-edges.sqlite`. |
 | **7.5 · Build CI test stages** | Container | Builds the Dockerfile stages a CI step names as tests (`--target`) with BuildKit and saves the results to `stages.json`. |

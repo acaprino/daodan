@@ -181,10 +181,10 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
             mock.patch.object(subprocess, "run", side_effect=stage), \
             mock.patch.object(go, "index", side_effect=index), \
             mock.patch.object(engine_pass, "free_memory", return_value=64 * 2**30):
-        result = pipeline.run(manifest, listeners=[seen.append])
+        result = pipeline.run(manifest, listeners=[seen.append], run_commands="none")
     steps = [(e["kind"], e["step"]) for e in seen if e["kind"].startswith("step.")]
     assert steps == [(kind, step.NAME) for step in pipeline.STEPS for kind in (
-        "step.started", "step.skipped" if step is pipeline.RunAndObserve else "step.finished")]  # off by default
+        "step.started", "step.skipped" if step is pipeline.RunAndObserve else "step.finished")]  # turned off here
     analyzers = [(e["kind"], e["analyzer"]) for e in seen if e["kind"].startswith("analyzer.")
                  and e["step"] == "link_calls"]
     assert analyzers == [("analyzer.started", "scip-go"), ("analyzer.finished", "scip-go")]
@@ -293,9 +293,7 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
 
 
 def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_path):
-    """The choice changes at any time: a first analysis with nothing chosen skips the dynamic step with its cause; a
-    second on the same snapshot with `preselected` reuses the fresh static steps 3, 4 and 6 (`step.skipped`) and the
-    dynamic step runs, told what to run."""
+    """A static first analysis can reuse steps 3, 4 and 6 on a second pass that uses the dynamic default."""
     from daodan.core import dynamic
     project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"
     project.mkdir()
@@ -303,7 +301,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
     snapshot.read_project(project, manifest)
     asked, real = [], dynamic.run
 
-    def observe(manifest, bus, run_commands="none"):  # the real step when it runs nothing, else a run that ended
+    def observe(manifest, bus, run_commands):  # the real step when it runs nothing, else a run that ended
         asked.append(run_commands)
         return real(manifest, bus, run_commands) if run_commands == "none" else {"languages": {}}
 
@@ -314,11 +312,11 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
             pipeline.run(manifest, listeners=[seen.append], **given)
         return [(e["kind"], e["step"], e["data"]) for e in seen if e["kind"].startswith("step.")]
 
-    first = analysis()
+    first = analysis(run_commands="none")
     [(kind, data)] = [(kind, data) for kind, step, data in first if step == "run_and_observe" and kind != "step.started"]
     assert asked == ["none"] and kind == "step.skipped" and data["requested"] is False
-    second = analysis(run_commands="preselected")
-    assert asked == ["none", "preselected"]
+    second = analysis()
+    assert asked == ["none", dynamic.DEFAULT]
     fresh = ("recognize_stack", "find_modules", "find_entry_points")
     assert [(kind, step) for kind, step, _data in second] == [
         (kind, step.NAME) for step in pipeline.STEPS
@@ -411,7 +409,7 @@ def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remed
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
     with mock.patch("daodan.core.container.find_engine", side_effect=AssertionError("an engine was asked for")):
-        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
+        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="none")
     said = result["run_and_observe"]
     assert said["languages"] == {} and "run_commands=none" in said["skipped"]
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
@@ -734,19 +732,20 @@ def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):
     assert said and said[0]["message"].startswith("the snapshot cannot be read: broken")
 
 
-def test_the_command_line_runs_the_project_s_commands_only_when_asked(tmp_path):
-    """`snapshot.py write` starts the pass with `--run-commands`, `none` unless given; the person's choice, `chosen`,
-    is the app's and the command line refuses it."""
+def test_the_command_line_runs_the_project_s_commands_unless_told_none(tmp_path):
+    """`snapshot.py write` starts the pass with `--run-commands`: nothing said (None) leaves the pass its own default,
+    which runs; `none` turns it off; the person's choice by name, `chosen`, is the app's and the command line refuses
+    it."""
     project = tmp_path / "src"
     project.mkdir()
     (project / "a.py").write_text("x = 1\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     with mock.patch.object(resolve_edges, "ensure_edges", return_value={"state": "running", "edges_store": "e"}) as ensure:
-        for given in ([], ["--run-commands", "preselected"]):
+        for given in ([], ["--run-commands", "preselected"], ["--run-commands", "none"]):
             snapshot.main(["write", str(project), "--out", str(manifest), "--no-index", "--no-modules", *given])
         with pytest.raises(SystemExit):
             snapshot.main(["write", str(project), "--out", str(manifest), "--run-commands", "chosen"])
-    assert [call.kwargs["run_commands"] for call in ensure.call_args_list] == ["none", "preselected"]
+    assert [call.kwargs["run_commands"] for call in ensure.call_args_list] == [None, "preselected", "none"]
 
 
 def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarations():

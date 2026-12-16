@@ -25,7 +25,7 @@ from pathlib import Path
 from daodan import secrets
 from daodan.core import container
 from daodan.core import preparation
-from daodan.core.preparation import node_runtime
+from daodan.core.preparation import node_runtime, pkgconfig
 from daodan.core.preparation.base import OUT, folder
 from daodan.core.dynamic import module_runtime
 
@@ -332,7 +332,7 @@ def build_scripts(
                      for line in preparation.base.after_prepare_lines(technology, planned["apps"])]
 
     prepare = [
-        "set -u", f'mkdir -p {T}/bin "$HOME"', "echo 'DAODAN-PREPARE toolchains'",
+        "set -u", f'mkdir -p {T}/bin "$HOME"', pkgconfig.SETUP, "echo 'DAODAN-PREPARE toolchains'",
         *preparation.setup(["node"])["lines"], *own["setup"],
         *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
         *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
@@ -1033,41 +1033,58 @@ def run_processes(
             status.extend(line for line in log.splitlines() if module_runtime.module_mark(line)
                           or module_runtime.environment_mark(line) or marks(line))
 
-        with container.phase_reporting(progress, read_status=read_status), \
-                container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
-            result = container.run_in_container(
-                project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-                outputs=opts.get("outputs", [OUT]),
-                replay_execution=opts.get("replay_execution", True),
-                **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
-                **({"in_pod": True} if opts.get("in_pod") else {}),
-                **preparation.resources(*experts, shape=(cpus, limit),
-                                        env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
-                timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
-                         + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
-                prepare_timeout=3600,
-                engine=eng,
-                inputs=inputs,
-                keep_root=keep_root,
-                dotenv_env=dotenv_env,
-                **({"file_env": file_env} if file_env else {}),
-                **({"before_start": before_start} if before_start else {}),
-                **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
-                **({"keep_engine": True} if has_images else {}),
-                **({"secret_env": secret_env} if secret_env else {}),
-                **shared,
-                **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
-                registries=tuple(dict.fromkeys([
-                    *preparation.NODE_REGISTRIES,
-                    *extra_registries,
-                    *restored_node["hosts"],
-                    *tc["hosts"],
-                    *runtime.get("hosts", ()),
-                    *(container.REGISTRIES if others["lines"] else ()),
-                    *others["hosts"],
-                    *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
-                ])),
-            )
+        said = None
+
+        def start(packages: list[str]) -> dict:
+            nonlocal said
+            status.clear()
+            with container.phase_reporting(progress, read_status=read_status), \
+                    container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
+                return container.run_in_container(
+                    project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir,
+                    prepare=["sh", "-c", "\n".join([*pkgconfig.install(packages), prepare])],
+                    outputs=opts.get("outputs", [OUT]),
+                    replay_execution=opts.get("replay_execution", True),
+                    **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
+                    **({"in_pod": True} if opts.get("in_pod") else {}),
+                    **preparation.resources(*experts, shape=(cpus, limit),
+                                            env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
+                    timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
+                             + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
+                    prepare_timeout=3600,
+                    engine=eng,
+                    inputs=inputs,
+                    keep_root=keep_root or bool(packages),
+                    dotenv_env=dotenv_env,
+                    **({"file_env": file_env} if file_env else {}),
+                    **({"before_start": before_start} if before_start else {}),
+                    **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
+                    **({"keep_engine": True} if has_images else {}),
+                    **({"secret_env": secret_env} if secret_env else {}),
+                    **shared,
+                    **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
+                    registries=tuple(dict.fromkeys([
+                        *preparation.NODE_REGISTRIES,
+                        *extra_registries,
+                        *restored_node["hosts"],
+                        *tc["hosts"],
+                        *runtime.get("hosts", ()),
+                        *(container.REGISTRIES if others["lines"] else ()),
+                        *others["hosts"],
+                        *(pkgconfig.HOSTS if packages else ()),
+                        *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
+                    ])),
+                )
+
+        def stopped() -> bool:
+            if not opts.get("replay_execution", True):
+                return False
+            log = "\n".join(status) if status else read_text(out_dir / "execute.log")
+            return any(code != "0" for (_, step), code in marks(log).items() if step == "build") or any(
+                test["state"] == "failed" for idx, one in enumerate(runnable_apps)
+                for test in module_runtime.results(log, one.get("_index", idx), one.get("verify", [])))
+
+        result, package_gaps = pkgconfig.runs(start, out_dir / Path(OUT).name, stopped)
         if result["state"] == "gap":
             return {
                 "state": "gap", "cause": result["cause"], "remedy": result["remedy"],
@@ -1077,7 +1094,7 @@ def run_processes(
         gaps = [
             *unrun, *build_gaps, *tc["gaps"], *others["gaps"], *runtime.get("gaps", ()), *restored_node["gaps"],
             *preparation.missing(prepared_log), *preparation.restore_gaps(prepared_log),
-            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()),
+            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()), *package_gaps,
         ]
         if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
             from daodan.core import egress

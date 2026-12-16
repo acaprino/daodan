@@ -113,9 +113,9 @@ can follow a failed assembly. Cancellation and an explicit stop at step 8 always
   with `step.skipped` (`reason: "inputs unchanged"`) and its result is read from its records.
 - `link_calls` and `run_and_observe` skip per analyzer or observer. Steps 8 and 9 run whenever selected.
   A cached build model does not imply a current security catalog.
-- `run_and_observe` is opt-in: with `run_commands` `none`, the default, it plans, runs nothing and ends with
-  `step.skipped` and its cause
-  ([Run project commands for observation only when the person asks](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+- `run_and_observe` uses the saved selection by default, or the preselection where no selection exists.
+  With `run_commands` set to `none` it plans, runs nothing and records `step.skipped` with the cause
+  ([decision and amendment](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
   Yes runs every eligible command. The worker uses `preselected` for defaults or `chosen` for locally approved
   alternatives. Each named Dockerfile test stage is independent.
 
@@ -257,6 +257,7 @@ Registries are data files the steps consult.
 | `daodan/data/build-tools.json` | Build tool id → the pre-map sources it gates | `find_modules` (`premap.BUILD_TOOLS`) |
 | `daodan/data/package-managers.json` | The registry and toolchain hosts a run reaches without asking | The egress firewall (`egress.REGISTRIES`) |
 | `daodan/data/system-libraries.tsv` | System libraries for the container preparation | `preparation.libraries` |
+| `daodan/data/system-pkgconfig.tsv` | The Ubuntu package of each pkg-config module, for a build's system packages | `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
 | `daodan/data/secret-patterns.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json`, Secretlint's pinned source and the pinned catalogues of Betterleaks, Kingfisher and Titus | The rules Daodan's engine runs (`daodan/secrets/engine.py`): name, RE2 expression, secret group, keywords, path, and for Secretlint's rules their scope and ported check | `secret_mask` |

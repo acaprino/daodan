@@ -138,8 +138,8 @@ commands in that file apply only after you confirm them.
 
 Under MCP and the command line, no one answers network requests. A host outside the open list is refused, and the step
 records the gap `approval_required` with the host. The command line alone has
-[`--dangerously-allow-all-hosts`](../reference/cli.md#--dangerously-allow-all-hosts), for corpora and benchmarks. Tests and apps run only when the agent asks for them
-(`run_commands="preselected"`), and the tool tells the agent to ask you first.
+[`--dangerously-allow-all-hosts`](../reference/cli.md#--dangerously-allow-all-hosts), for corpora and benchmarks.
+Tests and apps run in the container by default. To skip them, ask the agent to pass `run_commands="none"`.
 
 ### From the command line
 
@@ -151,7 +151,7 @@ daodan snapshot plan OUT/manifest.sqlite
 
 - `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
 - `write` runs steps 1–4 and 6 and returns. Steps 5, 7 and 8 go on in a background process. `--no-engine` skips them.
-  `--run-commands preselected` also runs, in the container, the test and start command preselected for each folder.
+  Use `--run-commands none` for static analysis or `--run-commands preselected` to use the preselection instead of saved choices.
 - For dependency alerts, run `daodan security update --watch` under the account running Daodan. Step 9 uses
   the resulting local catalog even on a static analysis. See [Dependency security](../architecture/services/security.md)
   for rechecking an existing snapshot.

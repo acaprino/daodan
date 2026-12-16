@@ -108,18 +108,20 @@ class MapServiceTests(unittest.TestCase):
         self.assertIn("engine_unavailable", events)
         self.assertEqual(self.service.index("example", check=True)["engine"]["state"], "unavailable")
 
-    def test_run_commands_reach_the_engine_pass_and_none_runs_by_default(self):
-        """What the dynamic step runs is an argument of `create_run` and `index`, `none` unless asked; a value that
-        is not one of `dynamic.RUN_COMMANDS` is refused before any snapshot, and `check` never runs anything."""
+    def test_run_commands_reach_the_engine_pass_which_runs_them_unless_told_none(self):
+        """What the dynamic step runs is an argument of `create_run` and `index`: nothing said (None) leaves the pass
+        its own default, which runs, and `none` turns it off; a value that is not one of `dynamic.RUN_COMMANDS` is
+        refused before any snapshot, and `check` never runs anything."""
         from daodan.core import resolve_edges
         with mock.patch.object(resolve_edges, "ensure_edges",
                                return_value={"state": "running", "action": "started", "pid": 1}) as ensure:
             self.create(engine=True)
             self.service.index("example", run_commands="preselected")
             self.service.index("example")
+            self.service.index("example", run_commands="none")
             self.service.index("example", again=True)
         self.assertEqual([call.kwargs["run_commands"] for call in ensure.call_args_list],
-                         ["none", "preselected", "none", "none"])
+                         [None, "preselected", None, "none", None])
         self.assertEqual(ensure.call_args.kwargs["again"], True)
         self.assertEqual({Path(call.args[0]).resolve() for call in ensure.call_args_list},
                          {(self.run_dir / "snapshot/manifest.sqlite").resolve()})
@@ -128,6 +130,7 @@ class MapServiceTests(unittest.TestCase):
         for asked in ({"run_commands": "preselected"}, {"again": True}):
             with self.assertRaisesRegex(ValueError, "check starts nothing"):
                 self.service.index("example", check=True, **asked)
+        self.service.index("example", check=True, run_commands="none")  # nothing to run: a check all the same
         with self.assertRaisesRegex(ValueError, "run_commands"):
             self.service.create_run("src", "other", engine=False, run_commands="all")
         self.assertFalse((self.project / ".daodan/map/runs/other").exists())

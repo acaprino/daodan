@@ -1,5 +1,6 @@
 """Time and check the corpus reader's replies before its Modal worker has to return."""
 import json
+from copy import copy
 from dataclasses import replace
 from time import monotonic
 
@@ -7,7 +8,53 @@ from daodan.core import delegated_tasks
 from daodan.core.delegated_tasks import commands
 
 
-def read(given, project, engine, commit, *, deadline, clock=monotonic):
+def _compare(given, project, engine, commit, deadline, clock, number):
+    """Replay the chosen request after masking. Return counters only, even when the call was never reached."""
+    measurements = []
+    index = 0
+
+    class Compared(Exception):
+        pass
+
+    def run(task, say, cancelled):
+        nonlocal index
+        # A queued unit can start before pool.map propagates the previous unit's exception.
+        if index >= number:
+            raise Compared
+        index += 1
+        if index != number:
+            return engine.run(task, say, cancelled)
+        for effort in ("", "low"):
+            if cancelled():
+                break
+            candidate = copy(engine)
+            candidate.effort = effort
+            started = clock()
+            outcome = candidate.run(task, say, cancelled)
+            used = None
+            if outcome["state"] == "done":
+                try:
+                    used, _ = delegated_tasks.well_formed(delegated_tasks.answer_of(outcome["text"]), task["schema"])
+                except (ValueError, RecursionError):
+                    pass
+            cause = (outcome.get("cause") or "").lower()
+            label = ("usable" if used is not None else "output_limit" if "output limit" in cause
+                     else "http_error" if "http" in cause else "unusable")
+            measurements.append({"effort": effort or "default", "outcome": label, "seconds": round(clock() - started, 2)})
+        raise Compared
+
+    reader = copy(engine)
+    reader.run = run
+    try:
+        read(given, project, reader, commit, deadline=deadline, clock=clock)
+    except Compared:
+        pass
+    return {"call": number, "results": measurements}
+
+
+def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_call=0):
+    if compare_call:
+        return _compare(given, project, engine, commit, deadline, clock, compare_call)
     calls = []
     retry_causes = []
     expired = False

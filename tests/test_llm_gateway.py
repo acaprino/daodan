@@ -504,3 +504,27 @@ def test_mukade_is_pinned_to_one_release_everywhere():
     repo = Path(__file__).resolve().parents[1]
     assert llm_gateway.MUKADE_TAG == tag  # `.github/scripts/bundle-tools.mjs` checks its own against the binary
     assert f"tag `{tag}`" in (repo / "tests/modal_live_llm.py").read_text(encoding="utf-8")
+
+
+def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monkeypatch):
+    import corpus_reader
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import commands
+
+    probes = []
+
+    class Engine:
+        NAME, endpoint, seconds, effort = "remote", "test", 300, ""
+
+        def run(self, task, say, cancelled):
+            probes.append((task["prompt"], self.effort))
+            return {"state": "failed", "cause": "output limit"}
+
+    (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
+    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
+    result = corpus_reader.read(given, commands.project(tmp_path), Engine(), "revision",
+                                deadline=10, clock=lambda: 0, compare_call=2)
+    assert probes == [("masked", ""), ("masked", ""), ("masked", "low")]
+    assert result == {"call": 2, "results": [
+        {"effort": effort, "outcome": "output_limit", "seconds": 0} for effort in ("default", "low")]}
