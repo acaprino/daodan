@@ -231,6 +231,10 @@ class DesktopTests(unittest.TestCase):
             self.assertTrue(binary.is_file(), str(binary))
             self.assertTrue((tools / lic).is_file(), lic)
             self.assertEqual(hashlib.sha256(binary.read_bytes()).hexdigest(), entry["binary_sha256"])
+            for name, digest in (entry.get("companions") or {}).items():
+                self.assertEqual(hashlib.sha256((tools / name).read_bytes()).hexdigest(), digest, name)
+        # The bundled `mukade` hands `ask remote` and `models remote` to `mukade-chat` beside it.
+        self.assertIn("mukade-chat.exe", provenance["tools"]["mukade"]["companions"])
         self.assertEqual(Path(engines.vago_executable()).resolve(), (tools / provenance["tools"]["vago"]["binary"]).resolve())
         self.assertEqual(Path(engines.mukade_executable()).resolve(), (tools / provenance["tools"]["mukade"]["binary"]).resolve())
         self.assertFalse((tools / "intent-prompts").exists(), "mukade must not pollute tools/ with intent-prompts")

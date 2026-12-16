@@ -112,11 +112,11 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   models for the draft setting, `POST /api/app/engine` saves it, and `POST /api/app/probe` tries it without keeping it:
   `engines.probe` asks for a random word with `--no-tools` and reports `tools: false` for a harness other than
   `claude_code` and `codex`.
-- **Desktop packaging.** The release workflow runs `.github/scripts/bundle-tools.mjs`. It takes the latest release of
-  `acaprino/vago` and `acaprino/mukade` (a pre-release or a draft stops the build), downloads the `*-windows-x64.zip`
-  asset, compares its SHA-256 with the digest GitHub gives, copies `vago.exe`, `mukade.exe` and their licences into
-  `tools/`, refuses `vago-ui.exe` and `mukade-ui.exe`, runs each copy's `--identity`, and writes
-  `tools/PROVENANCE.json`. `tests/test_daodan_desktop.py` checks the folder against that file. The window
+- **Desktop packaging.** The release workflow runs `.github/scripts/bundle-tools.mjs`. It takes the release of
+  `acaprino/mukade` tagged `MUKADE_TAG` (a pre-release or a draft stops the build), downloads its `*-windows-x64.zip`
+  asset once, compares its SHA-256 with the digest GitHub gives, copies `mukade.exe`, `mukade-chat.exe` (which runs
+  `ask remote` and `models remote` for `mukade`), `vago.exe` and their licences into `tools/`, refuses `vago-ui.exe`
+  and `mukade-ui.exe`, runs each copy's `--identity` against the tag, and writes `tools/PROVENANCE.json`. `tests/test_daodan_desktop.py` checks the folder against that file. The window
   (`apps/desktop/src-tauri/src/life.rs`) starts the server with `DAODAN_TOOLS_DIR`, `MUKADE_DATA_DIR` and
   `MUKADE_INTENT_DIR` set.
 

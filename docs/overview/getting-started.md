@@ -182,9 +182,10 @@ stub `ui.json` with the gap `ui_model_unavailable`, and the `commands` task in s
 
 Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
 machine ([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). The Windows zip
-carries both in `tools/`. With the Python package, install them from their releases (`acaprino/mukade`,
-`acaprino/vago`) on an absolute `PATH` entry, or name each one with an absolute path in `DAODAN_MUKADE` and
-`DAODAN_VAGO`.
+carries both in `tools/`, with the `mukade-chat` that runs Mukade's remote calls beside `mukade`. With the Python
+package, install them from Mukade's release (`acaprino/mukade`, which carries `vago` since 0.1.7), keeping `mukade` and
+`mukade-chat` in the same folder, on an absolute `PATH` entry, or name each one with an absolute path in
+`DAODAN_MUKADE` and `DAODAN_VAGO`.
 
 An engine is one of these:
 
