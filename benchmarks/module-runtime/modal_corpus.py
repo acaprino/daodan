@@ -110,22 +110,28 @@ def _logs(folder: Path) -> dict:
     return found
 
 
-def _presses(folder: Path) -> list[dict]:
+def _presses(folder: Path, manifest: Path | None = None) -> list[dict]:
     """Each press of a desktop window that was tried (`explore-<n>.json`, the page `window:/` of `pressWindow`): its
     role, name, state, the action or the reason, and whether its interval held calls. The app's totals count the
-    presses, not by which action nor why one failed."""
+    presses, not by which action nor why one failed. With the Python graph, keep the IDs of both ends of
+    each joined call for the comparison with the static desktop handlers."""
+    from daodan.core.dynamic import app
     found = []
     for path in sorted(folder.rglob("explore-*.json")):
-        try:
-            pages = json.loads(path.read_text(encoding="utf-8"))["pages"]
-        except (OSError, ValueError, KeyError, TypeError):
+        number = path.stem.removeprefix("explore-")
+        if not number.isdecimal():
             continue
-        for page in pages if isinstance(pages, list) else ():
-            if isinstance(page, dict) and page.get("url") == "window:/":
-                found += [{**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
-                           "recorded": bool(one.get("server_sites"))}
-                          for one in page.get("controls") or () if isinstance(one, dict)
-                          and one.get("state") in ("pressed", "failed")]
+        pages = (app._exploration(path.parent, int(number)) or {}).get("pages", ())
+        windows = [page for page in pages if page.get("url") == "window:/"]
+        if manifest and windows:
+            app._join_control_calls(manifest, windows, "", "python")
+        for page in windows:
+            for one in page.get("controls") or ():
+                if one.get("state") in ("pressed", "failed"):
+                    ids = {edge[end] for edge in one.get("joined", ()) for end in ("caller", "callee")}
+                    found.append({**{key: one[key] for key in ("role", "name", "state", "action", "reason") if key in one},
+                                  "recorded": bool(one.get("server_sites")),
+                                  **({"joined": sorted(ids)} if ids else {})})
     return found
 
 
@@ -228,6 +234,9 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 record = launchers.surfaces(manifest, record)  # as the planner reads the starts (`proposed`)
                 if linked is not None:
                     linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
+                    if explore():
+                        import window_handlers
+                        linked["handlers"] = window_handlers.measure(manifest)
                 if mode == "discovery":
                     from daodan.core import modules
                     from daodan.core.delegated_tasks import commands
@@ -262,7 +271,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
             "test_only": suites, **({"stages": stages} if stages else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
-            **({"presses": tried} if (tried := _presses(output / "apps")) else {}),
+            **({"presses": tried} if (tried := _presses(output / "apps", manifest if linked else None)) else {}),
         }
     except Exception as error:  # a failed checkout or planner still owns a row
         cause = f"{type(error).__name__}: {error}"
@@ -300,6 +309,8 @@ else:
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True, ignore=["**/__pycache__/**"])
              .add_local_file(REPO / "tests" / "real_build_tools.py",
                              "/repo/benchmarks/module-runtime/real_build_tools.py", copy=True)
+             .add_local_file(REPO / "benchmarks/gui-python/window_handlers.py",
+                             "/repo/benchmarks/module-runtime/window_handlers.py", copy=True)
              .add_local_file(Path(__file__), DRIVER, copy=True))
     app = modal.App("daodan-module-corpus", image=image)
 
