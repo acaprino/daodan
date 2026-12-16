@@ -27,7 +27,7 @@ exports.default = async ({page}) => {
   });
 };
 
-exports.measure = async (origin, secrets) => {
+exports.measure = async (origin, secrets, recorder) => {
   const {Client, StdioClientTransport} = require(pw + '/lib/utilsBundle.js');
   const folder = fs.mkdtempSync('/tmp/ui-mcp-'), file = folder + '/seen';
   fs.writeFileSync(folder + '/test.env', 'EMAIL=' + secrets.email + '\nPASSWORD=' + secrets.password + '\n', {mode: 0o600});
@@ -42,11 +42,16 @@ exports.measure = async (origin, secrets) => {
   const client = new Client({name: 'ui-probe', version: '1'});
   const metrics = {calls: [], leaked: false};
   const call = async (name, args) => {
+    if (recorder) await recorder.mark();
     const start = Date.now();
     const result = await client.callTool({name, arguments: args});
     const text = JSON.stringify(result);
     metrics.leaked ||= Object.values(secrets).some(v => text.includes(v));
     metrics.calls.push([name, Date.now()-start, text.length, !!result.isError]);
+    if (recorder) {
+      const after = await recorder.mark();
+      (metrics.intervals ??= []).push({tool: name, ok: after.ok, sites: after.sites.length});
+    }
     if (result.isError) {
       if (!metrics.leaked) metrics.reason = result.content?.[0]?.text?.slice(0, 240);
       throw new Error(name);
@@ -69,6 +74,8 @@ exports.measure = async (origin, secrets) => {
     const ref = type => before.fields.find(f => f.type === type).ref;
     const types = ['email', 'password', 'submit'];
     metrics.refs = types.map(type => text.includes('ref=' + ref(type)));
+    const snapshot = await call('browser_snapshot', {});
+    metrics.explicitRefs = types.map(type => snapshot.includes('ref=' + ref(type)));
     if (metrics.locator) {
       for (const type of types) await call('browser_generate_locator', {target: ref(type)});
     }

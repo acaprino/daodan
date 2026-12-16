@@ -53,3 +53,8 @@ prefix. Its default full Chromium executable is absent from the pinned installat
 For the live pilot, retain three replays on the original dev launch and one additional replay on the
 standalone Bun start with the recorder. Compare HTTP sequences and database counts independently of the
 path test. Record any difference in the two launches separately. The model never gets the call-site log.
+
+After Bdev passes, repeat MCP with the same dev recorder. Ask for `browser_snapshot` explicitly
+after navigation. Check whether it returns all three hook refs and whether the same click activates
+the direct arm's number of call sites. Compare DB changes separately. Subsequent live runs use Bdev
+for the fourth replay.

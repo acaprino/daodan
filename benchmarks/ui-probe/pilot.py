@@ -61,7 +61,8 @@ def run(process, ask, live):
         prefix_presses = len(current["baseline"])
         emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"], idle=current.get("marks"),
              controls=[locator(c) for c in current["controls"]])
-        if not current["db"] or (name in ("M","R","D") and current["path"] != "/setup"):
+        if not current["db"] or current["empty"] != {"users": 0, "jobs": 0} or (
+                name not in ("P", "P+", "H") and current["path"] != "/setup"):
             raise RuntimeError("missing clean database or unexpected initial state")
 
         def act(action):
@@ -163,7 +164,7 @@ def run(process, ask, live):
                     arm("R", trace)
             arm("H")
             if trace:
-                arm("B", trace)
+                arm("Bdev", trace)
     finally:
         send({"stop": True})
     for row in stream:
