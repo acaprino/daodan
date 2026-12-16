@@ -128,7 +128,8 @@ def main(source):
             loader = Path("/work/loader.cjs")
             loader.write_bytes(app.javascript.BUN_RECORDER.read_bytes() +
                                b"\nmodule.exports = {watchProject, sharedRecorder};\n")
-            drivers = (*app.DRIVERS, relay, HERE / "mcp.cjs", HERE / "bun.cjs", loader, app.javascript.RECORDER)
+            drivers = (*app.DRIVERS, relay, HERE / "mcp.cjs", HERE / "shared.cjs", HERE / "bun.cjs",
+                       loader, app.javascript.RECORDER)
             prepare = app._browser_prepare
             with (patch.object(app, "DRIVERS", drivers), patch.object(app, "EXPLORER", relay),
                   patch.object(app, "_browser_prepare", lambda kinds: prepare(kinds | {"javascript"})),

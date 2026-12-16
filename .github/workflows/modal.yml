@@ -10,10 +10,10 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, ui-probe, ui-progress, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, ui-probe, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       only:
-        description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
+        description: "ui-probe: rounds, control, shared or convertx. measure/corpus: comma-separated projects. tests: use kiri to also run module tests in a VM"
         type: string
         default: ""
       discovery:
@@ -74,7 +74,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: modal-${{ inputs.run == 'ui-probe' && format('ui-{0}', inputs.only) || inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
+  group: modal-${{ inputs.run == 'compare-effort' && 'corpus-sample-public' || inputs.run || github.ref }}${{ inputs.run == 'corpus' && inputs.only != '' && '-sample' || '' }}${{ inputs.run == 'corpus' && inputs.approve_network && '-public' || '' }}
   cancel-in-progress: false
 
 defaults:
@@ -200,10 +200,6 @@ jobs:
       - name: Selected modules on Kiri
         if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
         run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
-
-      - name: Pilot progress
-        if: inputs.run == 'ui-progress'
-        run: python benchmarks/ui-probe/progress.py
 
       - name: UI exploration pilot
         if: inputs.run == 'ui-probe'

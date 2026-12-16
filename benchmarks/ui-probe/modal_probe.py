@@ -87,7 +87,7 @@ def drive(box_id, source, endpoint):
     pilot.run(process, ask, endpoint)
 
 
-def convertx(endpoint):
+def convertx(only, endpoint):
     sys.path.insert(0, str(REPO / "benchmarks/module-runtime"))
     import modal_corpus
     source = json.loads((REPO / "examples/convertx/source.json").read_text())
@@ -95,14 +95,14 @@ def convertx(endpoint):
     boxes = modal.App.lookup("daodan-ui-probe-boxes", create_if_missing=True)
     box = modal.Sandbox.create(app=boxes, image=project_image, runtime="vm", cpu=4, memory=16384, timeout=3450)
     try:
-        if endpoint:
+        if only == "convertx":
             drive.remote(box.object_id, source, endpoint)
         else:
             sys.path.insert(0, str(HERE))
             import pilot
             process = box.exec("env", "PYTHONPATH=/repo", "python", "-u", REMOTE + "/vm.py",
-                               json.dumps(source), "control", workdir="/repo", timeout=2000)
-            pilot.run(process, None, None)
+                               json.dumps(source), only, workdir="/repo", timeout=2000)
+            pilot.run(process, None, None, shared=only == "shared")
     finally:
         box.terminate()
 
@@ -111,8 +111,8 @@ def convertx(endpoint):
 def main(only: str = "rounds", endpoint: str = "janura-bench"):
     if endpoint not in ("janura-bench", "openrouter-sonnet"):
         raise ValueError(endpoint)
-    if only in ("convertx", "control"):
-        return convertx(endpoint if only == "convertx" else None)
+    if only in ("convertx", "control", "shared"):
+        return convertx(only, endpoint)
     if only != "rounds":
         raise ValueError(only)
     profile = "janura-fast" if endpoint == "janura-bench" else endpoint

@@ -26,7 +26,7 @@ def locator(c):
     return {k: c.get(k) for k in ("role", "name", "type", "occurrence")}
 
 
-def run(process, ask, endpoint):
+def run(process, ask, endpoint, *, shared=False):
     live = bool(endpoint)
     stream = messages(process)
     goals = []
@@ -54,10 +54,10 @@ def run(process, ask, endpoint):
     def arm(name, trace=None):
         start = time.monotonic()
         current = move({"arm": name})
-        if name == "MCP":
-            emit("mcp", **current)
+        if name in ("MCP", "Shared"):
+            emit("mcp", arm=name, **current)
             assert move({"end": True})["finished"]
-            return []
+            return current
         events, frames, steps = [], [], []
         prefix_presses = len(current["baseline"])
         emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"], idle=current.get("marks"),
@@ -148,18 +148,36 @@ def run(process, ask, endpoint):
              frames=len(set(map(tuple, frames))), stats=stats)
         return steps
 
+    passed = True
     try:
-        arm("P")
-        if not live:
+        if shared:
+            direct = arm("Bdev")
+            sample = arm("Shared")
+            metrics = sample["metrics"]
+            intervals = metrics.get("intervals", [])
+            passed = (
+                not metrics.get("error") and not metrics["leaked"] and metrics["contextsRequested"] == 1
+                and metrics["filled"] == [True, True] and metrics["loginBefore"] == "form"
+                and metrics["loginAfter"] is None and metrics["destination"] == "/"
+                and sample["empty"] == {"users": 0, "jobs": 0}
+                and len(direct) == 3 and all(step.get("answered") and not step["error"] for step in direct)
+                and sample["final"] == direct[-1]["counts"] == {"users": 1, "jobs": 1}
+                and len(intervals) == 5 and all(i["ok"] for i in intervals) and intervals[2]["sites"] == 0
+                and intervals[-1]["sites"] == direct[-1]["sites"] > 0
+            )
+            emit("shared", passed=passed)
+        elif not live:
+            arm("P")
             arm("P+")
-        control = arm("D")
-        if not live:
+            control = arm("D")
             arm("R", control)
             arm("MCP")
             arm("B0")
             arm("B")
             arm("Bdev")
         else:
+            arm("P")
+            arm("D")
             trace = arm("M")
             if trace:
                 for _ in range(3):
@@ -175,3 +193,5 @@ def run(process, ask, endpoint):
             break
     if process.wait():
         raise RuntimeError("VM failed at shutdown")
+    if not passed:
+        raise RuntimeError("The shared-context registration differed from the expected control")

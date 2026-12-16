@@ -62,7 +62,7 @@ async function session(peer) {
       process.env.DAODAN_APP_ENV = JSON.stringify({DYN_ROOT: '/work', PROBE_INTERVAL: interval,
         DYN_BABEL: process.env.DAODAN_PLAYWRIGHT + '/../@babel/core'});
     }
-    if (['Bdev','MCP'].includes(cmd.arm)) {
+    if (['Bdev','MCP','Shared'].includes(cmd.arm)) {
       process.env.DAODAN_APP_ENV = JSON.stringify({DYN_ROOT: '/work', PROBE_INTERVAL: interval,
         DYN_BABEL: process.env.DAODAN_PLAYWRIGHT + '/../@babel/core', BUN_OPTIONS: '--preload=' + __dirname + '/bun.cjs'});
     }
@@ -78,10 +78,11 @@ async function session(peer) {
         } finally { connection.close(); }
       };
       const empty = counts();
-      if (cmd.arm === 'MCP') {
+      if (cmd.arm === 'MCP' || cmd.arm === 'Shared') {
         const active = fs.readdirSync(interval).find(f => f.startsWith('ready-'));
         const recorder = active && app.makeRecorder(running, interval);
-        const metrics = await require('./mcp.cjs').measure(origin, secrets, recorder);
+        const driver = cmd.arm === 'MCP' ? require('./mcp.cjs') : require('./shared.cjs');
+        const metrics = await driver.measure(origin, secrets, recorder);
         send({metrics, empty, final: counts()});
         await next();
         finished = true;
