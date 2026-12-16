@@ -61,6 +61,14 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 - Le spec si mettono alla prova in `benchmarks/`: ogni benchmark dichiara nel suo README i parametri da provare e i risultati misurati.
 - Una prova che sostiene un risultato o una scheda del registro resta nel repository, come test o benchmark che si riesegue; quella che chiede gli strumenti veri gira solo su Modal. Un test temporaneo poi cancellato non è una verifica.
 
+## Corpus di riferimento (`examples/`)
+
+Un caso di `examples/` si aggiunge, si rivede e si adegua a uno schema cambiato solo con l'agente
+`.claude/agents/reference-intake.md`, secondo [`docs/reference/reference-corpus.md`](docs/reference/reference-corpus.md).
+Chi non può avviare un agente ne segue il testo alla lettera. Tre divieti senza eccezioni: un riferimento non si scrive
+mai leggendo ciò che Daodan ha prodotto, il codice del progetto non si esegue mai, il valore di un segreto non si scrive
+mai. I segreti di un caso stanno in `secrets.json`, mai nel file `.daodan`.
+
 ## Un solo aspetto per tutta la suite (la regola del proprietario, 2026-11-23)
 
 Ogni app della suite (Daodan, Xiox, Shinatama, Mukade, Muro e le altre su Sigrid) ha lo stesso aspetto e lo stesso
