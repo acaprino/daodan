@@ -636,7 +636,8 @@
         {"from": "Application state store", "to": "API client", "data": "list queue stats call", "kind": "chiama", "cite": "ui/src/actions/queueStatsActions.ts:33", "has": "await listQueueStats()"},
         {"from": "API client", "to": "Queue routes", "data": "GET /api/queue_stats", "kind": "chiama", "cite": "ui/src/api.ts:399", "has": "getBaseUrl()}/queue_stats`"},
         {"from": "Daily queue statistics", "to": "Queue routes", "data": "90 days of processed and failed counts per queue", "kind": "legge", "cite": "queue_handlers.go:126", "has": "inspector.History(qname, numdays)"},
-        {"from": "Queue routes", "to": "Application state store", "data": "daily statistics by queue as JSON", "kind": "trasferisce", "cite": "ui/src/actions/queueStatsActions.ts:35", "has": "LIST_QUEUE_STATS_SUCCESS"},
+        {"from": "Queue routes", "to": "API client", "data": "daily statistics by queue as JSON", "kind": "trasferisce", "cite": "ui/src/actions/queueStatsActions.ts:35", "has": "LIST_QUEUE_STATS_SUCCESS"},
+        {"from": "API client", "to": "Application state store", "kind": "scrive", "data": "Successful response dispatched to the reducer for stats", "cite": "ui/src/reducers/queueStatsReducer.ts:36", "has": "action.payload.stats"},
         {"from": "Application state store", "to": "Queues", "data": "daily statistics", "kind": "legge", "cite": "ui/src/views/DashboardView.tsx:75", "has": "state.queueStats.data"}
       ],
       "entries": [{"node": "Queues", "kind": "controllo dell'interfaccia", "what": "opening the Queues page"}],
@@ -753,7 +754,8 @@
         {"from": "API client", "to": "Group routes", "data": "GET /api/queues/{qname}/groups", "kind": "chiama", "cite": "ui/src/api.ts:407", "has": "/queues/${qname}/groups`"},
         {"from": "Aggregation group", "to": "Group routes", "data": "group names and sizes", "kind": "legge", "cite": "group_handlers.go:20", "has": "inspector.Groups(qname)"},
         {"from": "Queue", "to": "Group routes", "data": "queue info returned beside the groups", "kind": "legge", "cite": "group_handlers.go:25", "has": "inspector.GetQueueInfo(qname)"},
-        {"from": "Group routes", "to": "Application state store", "data": "groups and queue stats as JSON", "kind": "trasferisce", "cite": "ui/src/actions/groupsActions.ts:39", "has": "LIST_GROUPS_SUCCESS"},
+        {"from": "Group routes", "to": "API client", "data": "groups and queue stats as JSON", "kind": "trasferisce", "cite": "ui/src/actions/groupsActions.ts:39", "has": "LIST_GROUPS_SUCCESS"},
+        {"from": "API client", "to": "Application state store", "kind": "scrive", "data": "Successful response dispatched to the reducer for groups", "cite": "ui/src/reducers/groupsReducer.ts:41", "has": "action.payload.groups"},
         {"from": "Application state store", "to": "Queue tasks", "data": "groups of the queue", "kind": "legge", "cite": "ui/src/components/AggregatingTasksTableContainer.tsx:28", "has": "state.groups.data"}
       ],
       "entries": [{"node": "Queue tasks", "kind": "controllo dell'interfaccia", "what": "Aggregating tab of a queue"}],
@@ -877,7 +879,7 @@
         {"from": "Queue", "to": "Prometheus metrics exporter", "data": "queue sizes, latency, memory and task counts read by the Asynq queue metrics collector", "kind": "legge", "cite": "cmd/asynqmon/main.go:171", "has": "metrics.NewQueueMetricsCollector(inspector)"},
         {"from": "Prometheus metrics exporter", "to": "Prometheus", "data": "queue, process and Go metrics in the Prometheus format", "kind": "trasferisce", "cite": "cmd/asynqmon/main.go:176", "has": "promhttp.HandlerFor(reg, promhttp.HandlerOpts{})"}
       ],
-      "entries": [{"node": "Prometheus", "kind": "rotta", "what": "GET /metrics scrape"}],
+      "entries": [{"node": "Prometheus", "kind": "rotta", "what": "GET /metrics scrape"}, {"node": "Command-line configuration", "kind": "avvio di un processo", "what": "The server registers the metrics exporter on startup when the flag is enabled."}],
       "effects": [{"node": "Prometheus", "kind": "external message", "what": "asynq_* queue metrics scraped"}]
     },
     {
@@ -906,7 +908,7 @@
       "arrows": [
         {"from": "Browser", "to": "Web console asset handler", "data": "GET of a console path not under /api", "kind": "chiama", "cite": "handler.go:216", "has": "router.NotFoundHandler = &uiAssetsHandler{"},
         {"from": "Command-line configuration", "to": "Web console asset handler", "data": "Prometheus address and read-only option", "kind": "trasferisce", "cite": "cmd/asynqmon/main.go:154", "has": "PrometheusAddress: cfg.PrometheusServerAddr"},
-        {"from": "Web console asset handler", "to": "Server flags loader", "data": "index.html rendered with RootPath, PrometheusAddr and ReadOnly", "kind": "trasferisce", "cite": "static.go:72", "has": "tmpl.Execute(w, data)"},
+        {"from": "Web console asset handler", "to": "Server flags loader", "data": "Template writes the flags for RootPath, PrometheusAddr and ReadOnly into index.html", "kind": "scrive", "cite": "static.go:72", "has": "tmpl.Execute(w, data)"},
         {"from": "Server flags loader", "to": "API client", "data": "root path used in the API base URL", "kind": "legge", "cite": "ui/src/api.ts:9", "has": "`${window.ROOT_PATH}/api`"},
         {"from": "Web console", "to": "Google Fonts", "data": "Roboto and Material Icons stylesheet requests", "kind": "chiama", "cite": "ui/public/index.html:46", "has": "https://fonts.googleapis.com/css?family=Roboto"},
         {"from": "Google Fonts", "to": "Web console", "data": "font and icon stylesheets", "kind": "trasferisce", "cite": "ui/public/index.html:50", "has": "https://fonts.googleapis.com/icon?family=Material+Icons"},
@@ -929,7 +931,7 @@
         {"from": "API client", "to": "Read-only guard", "data": "POST or DELETE API request", "kind": "chiama", "cite": "handler.go:212", "has": "api.Use(restrictToReadOnly)"},
         {"from": "Read-only guard", "to": "API client", "data": "405 Method Not Allowed", "kind": "trasferisce", "cite": "handler.go:232", "has": "http.StatusMethodNotAllowed"},
         {"from": "Command-line configuration", "to": "Web console asset handler", "data": "read-only flag for the page template", "kind": "trasferisce", "cite": "static.go:70", "has": "ReadOnly:       h.readOnly"},
-        {"from": "Web console asset handler", "to": "Server flags loader", "data": "FLAG_READ_ONLY written into index.html", "kind": "trasferisce", "cite": "ui/public/index.html:55", "has": "window.FLAG_READ_ONLY = \"/[[.ReadOnly]]\""},
+        {"from": "Web console asset handler", "to": "Server flags loader", "data": "FLAG_READ_ONLY written into index.html", "kind": "scrive", "cite": "ui/public/index.html:55", "has": "window.FLAG_READ_ONLY = \"/[[.ReadOnly]]\""},
         {"from": "Server flags loader", "to": "Queue tasks", "data": "READ_ONLY flag that hides the action buttons", "kind": "legge", "cite": "ui/src/components/ActiveTasksTable.tsx:76", "has": "!window.READ_ONLY"}
       ],
       "entries": [{"node": "Command-line configuration", "kind": "avvio di un processo", "what": "server started with --read-only or READ_ONLY=true"}],

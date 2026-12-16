@@ -25,6 +25,69 @@
     },
     {
       "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "update",
+        "-p",
+        "crc32fast",
+        "--precise",
+        "1.1.1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:135",
+      "has": "cargo +nightly update -p crc32fast --precise 1.1.1",
+      "what": "Pin the dependency version for the minimum Rust version test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "update",
+        "-p",
+        "version_check@0.1.0",
+        "--precise",
+        "0.1.4"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:137",
+      "has": "cargo +nightly update -p version_check@0.1.0 --precise 0.1.4",
+      "what": "Pin the dependency version for the minimum Rust version test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "update",
+        "-p",
+        "lazy_static",
+        "--precise",
+        "1.1.0"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/CI.yml:139",
+      "has": "cargo +nightly update -p lazy_static --precise 1.1.0",
+      "what": "Pin the dependency version for the minimum Rust version test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
       "unit": "examples",
       "root": "examples/auto-reload",
       "argv": [
@@ -493,7 +556,8 @@
       "has": "cargo run -p example-compression",
       "from_docs": true,
       "what": "Start the example-compression demonstration HTTP server on 127.0.0.1:3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Example applications"
     },
     {
       "kind": "starts",
@@ -513,7 +577,11 @@
       "has": "cargo run -p example-customize-extractor-error",
       "from_docs": true,
       "what": "Start the example-customize-extractor-error demonstration HTTP server on 127.0.0.1:3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "also_in": [
+        "examples/customize-extractor-error/src/main.rs:4"
+      ]
     },
     {
       "kind": "starts",
@@ -550,7 +618,1267 @@
         ]
       },
       "what": "Start the auto-reload example server under systemfd and cargo-watch on port 3000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Example applications"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-anyhow-error-response"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/anyhow-error-response/src/main.rs:4",
+      "has": "cargo run -p example-anyhow-error-response",
+      "from_docs": true,
+      "what": "Run the anyhow-error-response example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/anyhow-error-response/src/main.rs:18"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "auto-reload"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/auto-reload/src/main.rs:4",
+      "has": "cargo run -p auto-reload",
+      "from_docs": true,
+      "what": "Run the auto-reload example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/auto-reload/src/main.rs:24"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-chat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/chat/src/main.rs:6",
+      "has": "cargo run -p example-chat",
+      "from_docs": true,
+      "what": "Run the chat example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/chat/src/main.rs:55"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-consume-body-in-extractor-or-middleware"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/consume-body-in-extractor-or-middleware/src/main.rs:4",
+      "has": "cargo run -p example-consume-body-in-extractor-or-middleware",
+      "from_docs": true,
+      "what": "Run the consume-body-in-extractor-or-middleware example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/consume-body-in-extractor-or-middleware/src/main.rs:33"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-cors"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cors/src/main.rs:4",
+      "has": "cargo run -p example-cors",
+      "from_docs": true,
+      "what": "HTTP examples on ports 3000 and 4000.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/cors/src/main.rs:20",
+      "evidence": [
+        "examples/cors/src/main.rs:35"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-customize-path-rejection"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/customize-path-rejection/src/main.rs:4",
+      "has": "cargo run -p example-customize-path-rejection",
+      "from_docs": true,
+      "what": "Run the customize-path-rejection example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/customize-path-rejection/src/main.rs:31"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-dependency-injection"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dependency-injection/src/main.rs:4",
+      "has": "cargo run -p example-dependency-injection",
+      "from_docs": true,
+      "what": "Run the dependency-injection example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/dependency-injection/src/main.rs:70"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-diesel-async-postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/diesel-async-postgres/src/main.rs:5",
+      "has": "cargo run -p example-diesel-async-postgres",
+      "from_docs": true,
+      "what": "Run the diesel-async-postgres example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/diesel-async-postgres/src/main.rs:83",
+      "needs": {
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "examples/diesel-async-postgres/src/main.rs:67"
+          }
+        ],
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "examples/diesel-async-postgres/src/main.rs:67"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-diesel-postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/diesel-postgres/src/main.rs:4",
+      "has": "cargo run -p example-diesel-postgres",
+      "from_docs": true,
+      "what": "Run the diesel-postgres example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/diesel-postgres/src/main.rs:86",
+      "needs": {
+        "env": [
+          {
+            "name": "DATABASE_URL",
+            "at": "examples/diesel-postgres/src/main.rs:62"
+          }
+        ],
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "examples/diesel-postgres/src/main.rs:62"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-error-handling"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/error-handling/src/main.rs:6",
+      "has": "cargo run -p example-error-handling",
+      "from_docs": true,
+      "what": "Run the error-handling example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/error-handling/src/main.rs:88"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-form"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/form/src/main.rs:4",
+      "has": "cargo run -p example-form",
+      "from_docs": true,
+      "what": "Run the form example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/form/src/main.rs:25"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-global-404-handler"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/global-404-handler/src/main.rs:4",
+      "has": "cargo run -p example-global-404-handler",
+      "from_docs": true,
+      "what": "Run the global-404-handler example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/global-404-handler/src/main.rs:32"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-graceful-shutdown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/graceful-shutdown/src/main.rs:4",
+      "has": "cargo run -p example-graceful-shutdown",
+      "from_docs": true,
+      "what": "Run the graceful-shutdown example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/graceful-shutdown/src/main.rs:46"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-handle-head-request"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/handle-head-request/src/main.rs:4",
+      "has": "cargo run -p example-handle-head-request",
+      "from_docs": true,
+      "what": "Run the handle-head-request example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/handle-head-request/src/main.rs:16"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-hello-world"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/hello-world/src/main.rs:4",
+      "has": "cargo run -p example-hello-world",
+      "from_docs": true,
+      "what": "Run the hello-world example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/hello-world/src/main.rs:15"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-http-proxy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/http-proxy/src/main.rs:4",
+      "has": "cargo run -p example-http-proxy",
+      "from_docs": true,
+      "what": "Run the http-proxy example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/http-proxy/src/main.rs:64"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-jwt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/jwt/src/main.rs:6",
+      "has": "cargo run -p example-jwt",
+      "from_docs": true,
+      "what": "Run the jwt example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/jwt/src/main.rs:72",
+      "needs": {
+        "env": [
+          {
+            "name": "JWT_SECRET",
+            "at": "examples/jwt/src/main.rs:54"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-key-value-store"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/key-value-store/src/main.rs:6",
+      "has": "cargo run -p example-key-value-store",
+      "from_docs": true,
+      "what": "Run the key-value-store example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/key-value-store/src/main.rs:77"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-low-level-native-tls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/low-level-native-tls/src/main.rs:4",
+      "has": "cargo run -p example-low-level-native-tls",
+      "from_docs": true,
+      "what": "HTTPS on IPv6 loopback.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/low-level-native-tls/src/main.rs:40"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-low-level-openssl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/low-level-openssl/src/main.rs:4",
+      "has": "cargo run -p example-low-level-openssl",
+      "from_docs": true,
+      "what": "HTTPS on IPv6 loopback.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/low-level-openssl/src/main.rs:52"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-low-level-rustls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/low-level-rustls/src/main.rs:4",
+      "has": "cargo run -p example-low-level-rustls",
+      "from_docs": true,
+      "what": "HTTPS on IPv6 loopback.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/low-level-rustls/src/main.rs:44"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-mongodb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mongodb/src/main.rs:4",
+      "has": "cargo run -p example-mongodb",
+      "from_docs": true,
+      "what": "Run the mongodb example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/mongodb/src/main.rs:49",
+      "needs": {
+        "services": [
+          {
+            "name": "MongoDB",
+            "at": "examples/mongodb/src/main.rs:25"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-multipart-form"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/multipart-form/src/main.rs:4",
+      "has": "cargo run -p example-multipart-form",
+      "from_docs": true,
+      "what": "Run the multipart-form example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/multipart-form/src/main.rs:37"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-oauth"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/oauth/src/main.rs:8",
+      "has": "cargo run -p example-oauth",
+      "from_docs": true,
+      "what": "Run the oauth example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/oauth/src/main.rs:67",
+      "needs": {
+        "env": [
+          {
+            "name": "CLIENT_ID",
+            "at": "examples/oauth/src/main.rs:109"
+          },
+          {
+            "name": "CLIENT_SECRET",
+            "at": "examples/oauth/src/main.rs:110"
+          }
+        ],
+        "services": [
+          {
+            "name": "Discord",
+            "at": "examples/oauth/src/main.rs:115"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-parse-body-based-on-content-type"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/parse-body-based-on-content-type/src/main.rs:6",
+      "has": "cargo run -p example-parse-body-based-on-content-type",
+      "from_docs": true,
+      "what": "Run the parse-body-based-on-content-type example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/parse-body-based-on-content-type/src/main.rs:32"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-print-request-response"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/print-request-response/src/main.rs:4",
+      "has": "cargo run -p example-print-request-response",
+      "from_docs": true,
+      "what": "Run the print-request-response example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/print-request-response/src/main.rs:34"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-prometheus-metrics"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/prometheus-metrics/src/main.rs:7",
+      "has": "cargo run -p example-prometheus-metrics",
+      "from_docs": true,
+      "what": "HTTP server on 3000 and metrics on 3001.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/prometheus-metrics/src/main.rs:44",
+      "evidence": [
+        "examples/prometheus-metrics/src/main.rs:55"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-readme"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/readme/src/main.rs:4",
+      "has": "cargo run -p example-readme",
+      "from_docs": true,
+      "what": "Run the readme example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/readme/src/main.rs:28"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-request-id"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/request-id/src/main.rs:4",
+      "has": "cargo run -p example-request-id",
+      "from_docs": true,
+      "what": "Run the request-id example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/request-id/src/main.rs:54"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-reqwest-response"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/reqwest-response/src/main.rs:4",
+      "has": "cargo run -p example-reqwest-response",
+      "from_docs": true,
+      "what": "Run the reqwest-response example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/reqwest-response/src/main.rs:46"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-reverse-proxy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/reverse-proxy/src/main.rs:7",
+      "has": "cargo run -p example-reverse-proxy",
+      "from_docs": true,
+      "what": "Proxy on port 4000 and upstream server on 3000.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 4000,
+      "port_in": "examples/reverse-proxy/src/main.rs:33",
+      "evidence": [
+        "examples/reverse-proxy/src/main.rs:62"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-routes-and-handlers-close-together"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/routes-and-handlers-close-together/src/main.rs:4",
+      "has": "cargo run -p example-routes-and-handlers-close-together",
+      "from_docs": true,
+      "what": "Run the routes-and-handlers-close-together example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/routes-and-handlers-close-together/src/main.rs:19"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-serve-with-hyper"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/serve-with-hyper/src/main.rs:4",
+      "has": "cargo run -p example-serve-with-hyper",
+      "from_docs": true,
+      "what": "Two HTTP services on ports 3000 and 3001.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/serve-with-hyper/src/main.rs:35",
+      "evidence": [
+        "examples/serve-with-hyper/src/main.rs:93"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-simple-router-wasm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/simple-router-wasm/src/main.rs:4",
+      "has": "cargo run -p example-simple-router-wasm",
+      "from_docs": true,
+      "what": "Dispatch one in-memory request without a listener.",
+      "in_daodan": "not measured",
+      "interface": "Example applications"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-sqlx-postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/sqlx-postgres/src/main.rs:6",
+      "has": "cargo run -p example-sqlx-postgres",
+      "from_docs": true,
+      "what": "Run the sqlx-postgres example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/sqlx-postgres/src/main.rs:58",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "examples/sqlx-postgres/src/main.rs:38"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-sse"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/sse/src/main.rs:4",
+      "has": "cargo run -p example-sse",
+      "from_docs": true,
+      "what": "Run the sse example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/sse/src/main.rs:38"
+    },
+    {
+      "kind": "tests",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "example-sse"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/sse/src/main.rs:8",
+      "has": "cargo test -p example-sse",
+      "from_docs": true,
+      "what": "Run the tests for the sse example.",
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-static-file-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/static-file-server/src/main.rs:4",
+      "has": "cargo run -p example-static-file-server",
+      "from_docs": true,
+      "what": "Seven file services on ports 3001 through 3006 and 3307.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3001,
+      "port_in": "examples/static-file-server/src/main.rs:31",
+      "evidence": [
+        "examples/static-file-server/src/main.rs:32",
+        "examples/static-file-server/src/main.rs:33",
+        "examples/static-file-server/src/main.rs:34",
+        "examples/static-file-server/src/main.rs:35",
+        "examples/static-file-server/src/main.rs:36",
+        "examples/static-file-server/src/main.rs:37"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-stream-to-file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/stream-to-file/src/main.rs:4",
+      "has": "cargo run -p example-stream-to-file",
+      "from_docs": true,
+      "what": "Run the stream-to-file example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/stream-to-file/src/main.rs:42"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-templates-minijinja"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/templates-minijinja/src/main.rs:4",
+      "has": "cargo run -p example-templates-minijinja",
+      "from_docs": true,
+      "what": "Run the templates-minijinja example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/templates-minijinja/src/main.rs:43"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-templates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/templates/src/main.rs:4",
+      "has": "cargo run -p example-templates",
+      "from_docs": true,
+      "what": "Run the templates example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/templates/src/main.rs:31"
+    },
+    {
+      "kind": "tests",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "example-testing-websockets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/testing-websockets/src/main.rs:4",
+      "has": "cargo test -p example-testing-websockets",
+      "from_docs": true,
+      "what": "Run the tests for the testing-websockets example.",
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "tests",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "example-testing"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/testing/src/main.rs:4",
+      "has": "cargo test -p example-testing",
+      "from_docs": true,
+      "what": "Run the tests for the testing example.",
+      "in_daodan": "not measured",
+      "runner": "cargo test"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-tls-graceful-shutdown"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/tls-graceful-shutdown/src/main.rs:4",
+      "has": "cargo run -p example-tls-graceful-shutdown",
+      "from_docs": true,
+      "what": "HTTPS on 3000 and HTTP redirection on 7878.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/tls-graceful-shutdown/src/main.rs:37",
+      "evidence": [
+        "examples/tls-graceful-shutdown/src/main.rs:36"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-tls-rustls"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/tls-rustls/src/main.rs:4",
+      "has": "cargo run -p example-tls-rustls",
+      "from_docs": true,
+      "what": "HTTPS on 3000 and HTTP redirection on 7878.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/tls-rustls/src/main.rs:39",
+      "evidence": [
+        "examples/tls-rustls/src/main.rs:38"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-todos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/todos/src/main.rs:13",
+      "has": "cargo run -p example-todos",
+      "from_docs": true,
+      "what": "Run the todos example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/todos/src/main.rs:71"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-tokio-postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/tokio-postgres/src/main.rs:4",
+      "has": "cargo run -p example-tokio-postgres",
+      "from_docs": true,
+      "what": "Run the tokio-postgres example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/tokio-postgres/src/main.rs:43",
+      "needs": {
+        "services": [
+          {
+            "name": "PostgreSQL",
+            "at": "examples/tokio-postgres/src/main.rs:30"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-tokio-redis"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/tokio-redis/src/main.rs:4",
+      "has": "cargo run -p example-tokio-redis",
+      "from_docs": true,
+      "what": "Run the tokio-redis example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/tokio-redis/src/main.rs:48",
+      "needs": {
+        "services": [
+          {
+            "name": "Redis",
+            "at": "examples/tokio-redis/src/main.rs:27"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-tracing-aka-logging"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/tracing-aka-logging/src/main.rs:4",
+      "has": "cargo run -p example-tracing-aka-logging",
+      "from_docs": true,
+      "what": "Run the tracing-aka-logging example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/tracing-aka-logging/src/main.rs:89"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-unix-domain-socket"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/unix-domain-socket/src/main.rs:4",
+      "has": "cargo run -p example-unix-domain-socket",
+      "from_docs": true,
+      "what": "Unix socket listener.",
+      "in_daodan": "not measured",
+      "interface": "Example applications"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-validator"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/validator/src/main.rs:4",
+      "has": "cargo run -p example-validator",
+      "from_docs": true,
+      "what": "Run the validator example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/validator/src/main.rs:40"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-versioning"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/versioning/src/main.rs:4",
+      "has": "cargo run -p example-versioning",
+      "from_docs": true,
+      "what": "Run the versioning example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/versioning/src/main.rs:31"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-websockets-http2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/websockets-http2/src/main.rs:4",
+      "has": "cargo run -p example-websockets-http2",
+      "from_docs": true,
+      "what": "Run the websockets-http2 example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/websockets-http2/src/main.rs:52"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-websockets",
+        "--bin",
+        "example-websockets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/websockets/src/main.rs:5",
+      "has": "cargo run -p example-websockets --bin example-websockets",
+      "from_docs": true,
+      "what": "Run the websockets example.",
+      "in_daodan": "not measured",
+      "interface": "Example applications",
+      "port": 3000,
+      "port_in": "examples/websockets/src/main.rs:68"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples",
+      "root": "examples",
+      "argv": [
+        "cargo",
+        "run",
+        "-p",
+        "example-websockets",
+        "--bin",
+        "example-client"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/websockets/src/main.rs:16",
+      "has": "cargo run -p example-websockets --bin example-client",
+      "from_docs": true,
+      "what": "Run the WebSocket client for the example server.",
+      "in_daodan": "not measured",
+      "interface": "Example applications"
     }
   ],
   "environment": [
@@ -729,9 +2057,432 @@
         }
       ],
       "what": "GitHub Actions token used by release-plz to create release PRs and publish releases."
+    },
+    {
+      "name": "DATABASE_URL",
+      "secret": true,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "examples/diesel-async-postgres/src/main.rs:67",
+        "examples/diesel-postgres/src/main.rs:62",
+        "examples/mongodb/src/main.rs:25",
+        "examples/sqlx-postgres/src/main.rs:38"
+      ],
+      "required": false,
+      "default_in": [
+        "examples/mongodb/src/main.rs:26",
+        "examples/sqlx-postgres/src/main.rs:39"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/diesel-async-postgres/src/main.rs:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Connection URL required by the two Diesel programs. MongoDB and SQLx use local defaults when it is absent.",
+      "feature": "Database examples"
+    },
+    {
+      "name": "JWT_SECRET",
+      "secret": true,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/jwt/src/main.rs:54",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/jwt/src/main.rs:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Secret used when the JWT example initializes the signing and verification keys.",
+      "feature": "JWT issuance and validation"
+    },
+    {
+      "name": "CLIENT_ID",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/oauth/src/main.rs:109",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:103",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Discord application identifier.",
+      "feature": "OAuth example"
+    },
+    {
+      "name": "CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/oauth/src/main.rs:110",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:104",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Discord client secret for exchanging the authorization code.",
+      "feature": "OAuth example"
+    },
+    {
+      "name": "REDIRECT_URL",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/oauth/src/main.rs:111",
+      "required": false,
+      "default_in": "examples/oauth/src/main.rs:112",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:105",
+          "how": "literal"
+        }
+      ],
+      "what": "Return address for the OAuth flow.",
+      "feature": "OAuth example"
+    },
+    {
+      "name": "AUTH_URL",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/oauth/src/main.rs:114",
+      "required": false,
+      "default_in": "examples/oauth/src/main.rs:115",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:106",
+          "how": "literal"
+        }
+      ],
+      "what": "OAuth authorization endpoint.",
+      "feature": "OAuth example"
+    },
+    {
+      "name": "TOKEN_URL",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/oauth/src/main.rs:118",
+      "required": false,
+      "default_in": "examples/oauth/src/main.rs:119",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/oauth/src/main.rs:107",
+          "how": "literal"
+        }
+      ],
+      "what": "OAuth token endpoint.",
+      "feature": "OAuth example"
+    },
+    {
+      "name": "CARGO_CRATE_NAME",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "examples/chat/src/main.rs:39",
+        "examples/compression/src/main.rs:15",
+        "examples/consume-body-in-extractor-or-middleware/src/main.rs:24",
+        "examples/customize-extractor-error/src/main.rs:19",
+        "examples/customize-path-rejection/src/main.rs:22",
+        "examples/dependency-injection/src/main.rs:28",
+        "examples/diesel-async-postgres/src/main.rs:62",
+        "examples/diesel-postgres/src/main.rs:57",
+        "examples/error-handling/src/main.rs:50",
+        "examples/form/src/main.rs:16",
+        "examples/global-404-handler/src/main.rs:20",
+        "examples/graceful-shutdown/src/main.rs:26",
+        "examples/http-proxy/src/main.rs:40",
+        "examples/jwt/src/main.rs:63",
+        "examples/key-value-store/src/main.rs:37",
+        "examples/low-level-openssl/src/main.rs:23",
+        "examples/low-level-rustls/src/main.rs:29",
+        "examples/mongodb/src/main.rs:42",
+        "examples/multipart-form/src/main.rs:21",
+        "examples/oauth/src/main.rs:46",
+        "examples/parse-body-based-on-content-type/src/main.rs:24",
+        "examples/print-request-response/src/main.rs:24",
+        "examples/prometheus-metrics/src/main.rs:67",
+        "examples/request-id/src/main.rs:26",
+        "examples/reqwest-response/src/main.rs:27",
+        "examples/sqlx-postgres/src/main.rs:33",
+        "examples/sse/src/main.rs:28",
+        "examples/static-file-server/src/main.rs:24",
+        "examples/stream-to-file/src/main.rs:28",
+        "examples/templates/src/main.rs:22",
+        "examples/testing/src/main.rs:22",
+        "examples/tls-graceful-shutdown/src/main.rs:30",
+        "examples/tls-rustls/src/main.rs:32",
+        "examples/todos/src/main.rs:40",
+        "examples/tokio-postgres/src/main.rs:23",
+        "examples/tokio-redis/src/main.rs:21",
+        "examples/tracing-aka-logging/src/main.rs:30",
+        "examples/validator/src/main.rs:31",
+        "examples/versioning/src/main.rs:22",
+        "examples/websockets-http2/src/main.rs:27",
+        "examples/websockets/src/main.rs:49"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo supplies this at compile time. Crate name used in the default logging filter."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "examples/low-level-native-tls/src/main.rs:31",
+        "examples/low-level-native-tls/src/main.rs:34",
+        "examples/low-level-openssl/src/main.rs:32",
+        "examples/low-level-openssl/src/main.rs:41",
+        "examples/low-level-rustls/src/main.rs:35",
+        "examples/low-level-rustls/src/main.rs:38",
+        "examples/sse/src/main.rs:46",
+        "examples/tls-graceful-shutdown/src/main.rs:50",
+        "examples/tls-graceful-shutdown/src/main.rs:53",
+        "examples/tls-rustls/src/main.rs:46",
+        "examples/tls-rustls/src/main.rs:49",
+        "examples/websockets-http2/src/main.rs:32",
+        "examples/websockets-http2/src/main.rs:36",
+        "examples/websockets-http2/src/main.rs:39",
+        "examples/websockets/src/main.rs:55"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo supplies this at compile time. Crate directory used to locate fixtures, static files and example certificates."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "units": [
+        "examples"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "examples/chat/src/main.rs:38",
+        "examples/compression/src/main.rs:14",
+        "examples/consume-body-in-extractor-or-middleware/src/main.rs:23",
+        "examples/customize-extractor-error/src/main.rs:18",
+        "examples/customize-path-rejection/src/main.rs:21",
+        "examples/dependency-injection/src/main.rs:27",
+        "examples/diesel-async-postgres/src/main.rs:61",
+        "examples/diesel-postgres/src/main.rs:56",
+        "examples/error-handling/src/main.rs:49",
+        "examples/form/src/main.rs:15",
+        "examples/global-404-handler/src/main.rs:19",
+        "examples/graceful-shutdown/src/main.rs:23",
+        "examples/http-proxy/src/main.rs:39",
+        "examples/jwt/src/main.rs:62",
+        "examples/key-value-store/src/main.rs:36",
+        "examples/low-level-native-tls/src/main.rs:24",
+        "examples/low-level-openssl/src/main.rs:22",
+        "examples/low-level-rustls/src/main.rs:28",
+        "examples/mongodb/src/main.rs:41",
+        "examples/multipart-form/src/main.rs:20",
+        "examples/oauth/src/main.rs:45",
+        "examples/parse-body-based-on-content-type/src/main.rs:23",
+        "examples/print-request-response/src/main.rs:23",
+        "examples/prometheus-metrics/src/main.rs:66",
+        "examples/request-id/src/main.rs:21",
+        "examples/reqwest-response/src/main.rs:26",
+        "examples/sqlx-postgres/src/main.rs:32",
+        "examples/sse/src/main.rs:27",
+        "examples/static-file-server/src/main.rs:23",
+        "examples/stream-to-file/src/main.rs:27",
+        "examples/templates/src/main.rs:21",
+        "examples/testing/src/main.rs:21",
+        "examples/tls-graceful-shutdown/src/main.rs:29",
+        "examples/tls-rustls/src/main.rs:31",
+        "examples/todos/src/main.rs:39",
+        "examples/tokio-postgres/src/main.rs:22",
+        "examples/tokio-redis/src/main.rs:20",
+        "examples/tracing-aka-logging/src/main.rs:25",
+        "examples/unix-domain-socket/src/main.rs:36",
+        "examples/validator/src/main.rs:30",
+        "examples/versioning/src/main.rs:21",
+        "examples/websockets-http2/src/main.rs:26",
+        "examples/websockets/src/main.rs:48"
+      ],
+      "required": false,
+      "default_in": [
+        "examples/chat/src/main.rs:39",
+        "examples/compression/src/main.rs:15",
+        "examples/consume-body-in-extractor-or-middleware/src/main.rs:24",
+        "examples/customize-extractor-error/src/main.rs:19",
+        "examples/customize-path-rejection/src/main.rs:22",
+        "examples/dependency-injection/src/main.rs:28",
+        "examples/diesel-async-postgres/src/main.rs:62",
+        "examples/diesel-postgres/src/main.rs:57",
+        "examples/error-handling/src/main.rs:49",
+        "examples/form/src/main.rs:16",
+        "examples/global-404-handler/src/main.rs:20",
+        "examples/graceful-shutdown/src/main.rs:23",
+        "examples/http-proxy/src/main.rs:39",
+        "examples/jwt/src/main.rs:63",
+        "examples/key-value-store/src/main.rs:36",
+        "examples/low-level-native-tls/src/main.rs:25",
+        "examples/low-level-openssl/src/main.rs:23",
+        "examples/low-level-rustls/src/main.rs:29",
+        "examples/mongodb/src/main.rs:41",
+        "examples/multipart-form/src/main.rs:20",
+        "examples/oauth/src/main.rs:46",
+        "examples/parse-body-based-on-content-type/src/main.rs:23",
+        "examples/print-request-response/src/main.rs:23",
+        "examples/prometheus-metrics/src/main.rs:66",
+        "examples/request-id/src/main.rs:21",
+        "examples/reqwest-response/src/main.rs:26",
+        "examples/sqlx-postgres/src/main.rs:33",
+        "examples/sse/src/main.rs:27",
+        "examples/static-file-server/src/main.rs:23",
+        "examples/stream-to-file/src/main.rs:28",
+        "examples/templates/src/main.rs:22",
+        "examples/testing/src/main.rs:21",
+        "examples/tls-graceful-shutdown/src/main.rs:30",
+        "examples/tls-rustls/src/main.rs:32",
+        "examples/todos/src/main.rs:39",
+        "examples/tokio-postgres/src/main.rs:23",
+        "examples/tokio-redis/src/main.rs:21",
+        "examples/tracing-aka-logging/src/main.rs:25",
+        "examples/unix-domain-socket/src/main.rs:37",
+        "examples/validator/src/main.rs:31",
+        "examples/versioning/src/main.rs:22",
+        "examples/websockets-http2/src/main.rs:27",
+        "examples/websockets/src/main.rs:48"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "axum/src/docs/extract.md:681",
+          "how": "literal"
+        }
+      ],
+      "what": "Logging filter read by the examples through the default tracing environment filter."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/CI.yml:112",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Actions output file used to pass the macros toolchain version to CI."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "unit": "examples",
+      "interface": "Example applications",
+      "method": "external provider",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "at": "examples/oauth/src/main.rs:61",
+      "has": "/auth/discord",
+      "what": "Discord login for the protected OAuth example."
+    },
+    {
+      "unit": "examples",
+      "interface": "Example applications",
+      "method": "token",
+      "account": {
+        "from": "fixture",
+        "env": []
+      },
+      "at": "examples/jwt/src/main.rs:70",
+      "has": "/authorize",
+      "what": "Issue a token with the sample client credentials and use it on the protected route."
+    },
+    {
+      "unit": "examples",
+      "interface": "Example applications",
+      "method": "token",
+      "account": {
+        "from": "fixture",
+        "env": []
+      },
+      "at": "examples/key-value-store/src/main.rs:132",
+      "has": "ValidateRequestHeaderLayer::bearer",
+      "what": "The administrative routes require a fixed bearer token."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",

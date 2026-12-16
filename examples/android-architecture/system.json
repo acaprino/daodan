@@ -796,9 +796,9 @@
      "from": "Local tasks database",
      "to": "Task repository",
      "data": "stream of LocalTask records",
-     "kind": "legge",
-     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
-     "has": "observeAll().map"
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:36",
+     "has": "fun observeAll(): Flow<List<LocalTask>>"
     },
     {
      "from": "Task repository",
@@ -1123,9 +1123,9 @@
      "from": "Local tasks database",
      "to": "Task repository",
      "data": "LocalTask stream emission",
-     "kind": "legge",
-     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:99",
-     "has": "observeById(taskId).map"
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:45",
+     "has": "fun observeById(taskId: String): Flow<LocalTask>"
     },
     {
      "from": "Task repository",
@@ -1210,6 +1210,14 @@
      "has": "taskRepository.getTask(taskId)"
     },
     {
+     "from": "Task repository",
+     "to": "Local tasks database",
+     "kind": "chiama",
+     "data": "look up the task selected for editing",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:112",
+     "has": "localDataSource.getById(taskId)"
+    },
+    {
      "from": "Task",
      "to": "Local tasks database",
      "data": "existing task row",
@@ -1221,9 +1229,9 @@
      "from": "Local tasks database",
      "to": "Task repository",
      "data": "LocalTask record",
-     "kind": "legge",
-     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:112",
-     "has": "localDataSource.getById(taskId)"
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:62",
+     "has": "suspend fun getById(taskId: String): LocalTask?"
     },
     {
      "from": "Task repository",
@@ -1732,9 +1740,9 @@
      "from": "Local tasks database",
      "to": "Task repository",
      "data": "stream of LocalTask records",
-     "kind": "legge",
-     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:87",
-     "has": "observeAll().map"
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:36",
+     "has": "fun observeAll(): Flow<List<LocalTask>>"
     },
     {
      "from": "Task repository",
@@ -1948,9 +1956,9 @@
      "from": "Local tasks database",
      "to": "Task repository",
      "data": "list of LocalTask records",
-     "kind": "legge",
-     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/DefaultTaskRepository.kt:176",
-     "has": "val localTasks = localDataSource.getAll()"
+     "kind": "trasferisce",
+     "cite": "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt:53",
+     "has": "suspend fun getAll(): List<LocalTask>"
     },
     {
      "from": "Task repository",

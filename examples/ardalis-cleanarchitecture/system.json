@@ -3437,6 +3437,11 @@
      "node": "Minimal template service defaults",
      "kind": "rotta",
      "what": "GET /health and GET /alive, in Development only"
+    },
+    {
+     "node": "ToDo sample Aspire host",
+     "kind": "avvio di un processo",
+     "what": "Aspire starts the sample Web project and checks /health"
     }
    ],
    "effects": [
@@ -3463,12 +3468,28 @@
      "has": "MapDefaultEndpoints"
     },
     {
+     "from": "Full template service defaults",
+     "to": "Full template API",
+     "kind": "attiva",
+     "data": "register health and liveness endpoints in development",
+     "cite": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:116",
+     "has": "app.MapHealthChecks(HealthEndpointPath)"
+    },
+    {
      "from": "Minimal template API",
      "to": "Minimal template service defaults",
      "data": "the mapping of /health and /alive",
      "kind": "chiama",
      "cite": "MinimalClean/src/MinimalClean.Architecture.Web/Program.cs:29",
      "has": "MapDefaultEndpoints"
+    },
+    {
+     "from": "Minimal template service defaults",
+     "to": "Minimal template API",
+     "kind": "attiva",
+     "data": "register health and liveness endpoints in development",
+     "cite": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:116",
+     "has": "app.MapHealthChecks(HealthEndpointPath)"
     },
     {
      "from": "ToDo sample API",
@@ -3479,12 +3500,28 @@
      "has": "MapDefaultEndpoints"
     },
     {
+     "from": "ToDo sample service defaults",
+     "to": "ToDo sample API",
+     "kind": "attiva",
+     "data": "register health and liveness endpoints in development",
+     "cite": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:116",
+     "has": "app.MapHealthChecks(HealthEndpointPath)"
+    },
+    {
      "from": "ToDo sample Aspire host",
      "to": "ToDo sample service defaults",
      "data": "the health request",
      "kind": "chiama",
      "cite": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:23",
      "has": "WithHttpHealthCheck(\"/health\")"
+    },
+    {
+     "from": "ToDo sample service defaults",
+     "to": "ToDo sample Aspire host",
+     "kind": "trasferisce",
+     "data": "health result for the sample Web project in development",
+     "cite": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:116",
+     "has": "MapHealthChecks(HealthEndpointPath)"
     }
    ]
   },
@@ -4000,7 +4037,8 @@
     "Dependabot",
     "Full template",
     "Minimal template",
-    "ToDo sample"
+    "ToDo sample",
+    "Maintainer"
    ],
    "entries": [
     {
@@ -4011,8 +4049,8 @@
    ],
    "effects": [
     {
-     "node": "Dependabot",
-     "what": "one pull request per group of updates, the same for the three solutions"
+     "node": "Maintainer",
+     "what": "a grouped dependency update is available for review"
     }
    ],
    "arrows": [
@@ -4039,6 +4077,14 @@
      "kind": "legge",
      "cite": ".github/dependabot.yml:10",
      "has": "- \"/sample\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "Maintainer",
+     "kind": "invia",
+     "data": "one pull request for a grouped NuGet update across solutions",
+     "cite": ".github/dependabot.yml:5",
+     "has": "single PR"
     }
    ]
   },

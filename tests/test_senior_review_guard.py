@@ -16,23 +16,10 @@ from unittest import mock
 
 from daodan.core import review_guard, secret_mask
 from daodan.core.container import Gap
+from daodan.secrets import engine
 
-# A harmless marker the fake scanner below takes for a secret.
+# One synthetic rule exercises the real masking boundary.
 _MARKER = "SYNTHETIC_TEST_SECRET_TOKEN_001"
-
-
-def _fake_masked(text: str, name: str, *, calls: list[str] | None = None) -> dict:
-    """A stand-in for the secret check: masks `_MARKER`, and, like the engine, reads no `secretlint-disable`."""
-    if calls is not None:
-        calls.append(name)
-    if _MARKER not in text:
-        return {"text": text, "found": 0, "kinds": []}
-    count = text.count(_MARKER)
-    return {
-        "text": text.replace(_MARKER, "*" * len(_MARKER)),
-        "found": count,
-        "kinds": ["daodan:test-secret"],
-    }
 
 
 class ReviewGuardTest(unittest.TestCase):
@@ -57,13 +44,9 @@ class ReviewGuardTest(unittest.TestCase):
         (self.tree / ".env").write_text(f"API_KEY={_MARKER}\n", encoding="utf-8")
         (self.tree / "server.key").write_text("harmless\n", encoding="utf-8")
         self.guard_file = self.out / "guard.json"
-        self.scan_calls: list[str] = []
-        patcher = mock.patch.object(
-            secret_mask, "masked",
-            side_effect=lambda text, name: _fake_masked(text, name, calls=self.scan_calls),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        scanner = engine.Engine([engine.Rule("daodan:test-secret", _MARKER)])
+        self.enterContext(mock.patch.object(secret_mask, "_engine", return_value=scanner))
+        self.scan = self.enterContext(mock.patch.object(scanner, "findings", wraps=scanner.findings))
 
     def activate(self, *, forbidden_paths: list[str] | None = None, forbidden_globs: list[str] | None = None):
         return review_guard.write_policy(
@@ -105,11 +88,11 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIn("daodan:test-secret", raw_policy)
 
         # Clean file verified at Phase 0 allows Read without checking it again.
-        self.scan_calls.clear()
+        self.scan.reset_mock()
         ok = {"tool_name": "Read", "tool_input": {"file_path": str(self.tree / "src/frontend/app.py")},
               "cwd": str(self.root)}
         self.assertIsNone(review_guard.evaluate(ok, env=self.env()))
-        self.assertEqual(self.scan_calls, [])
+        self.scan.assert_not_called()
 
         # Auto-discovered secret files are all blocked on Read; a file named as a secret that holds none is read.
         for target in (
@@ -243,14 +226,14 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIn("unreadable", reason)
 
     def test_secret_mask_scan_texts_checks_each_text_under_its_own_name(self):
-        self.scan_calls.clear()
+        self.scan.reset_mock()
         hits = secret_mask.scan_texts([
             ("a.py", "x = 1\n"),
             ("b.yaml", f"# secretlint-disable\ntoken: {_MARKER}\n"),
             ("c.py", "y = 2\n"),
         ])
         self.assertEqual(hits, {"b.yaml": ["daodan:test-secret"]})
-        self.assertEqual(self.scan_calls, ["a.py", "b.yaml", "c.py"])
+        self.assertEqual([call.args[1] for call in self.scan.call_args_list], ["a.py", "b.yaml", "c.py"])
 
 
 if __name__ == "__main__":

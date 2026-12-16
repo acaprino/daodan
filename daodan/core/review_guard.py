@@ -293,9 +293,8 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
     if b"\x00" in data[:8192]:
         return None
     text = data.decode("utf-8", errors="replace")
-    body = text[1:] if text.startswith("\ufeff") else text
     try:
-        checked = secret_mask.masked(body, resolved.name)
+        checked = secret_mask.masked(text, resolved.name)
     except Gap as error:
         return f"Blocked Read on {raw_path!r}: {secret_mask.UNAVAILABLE} ({error})"
     if checked["found"]:

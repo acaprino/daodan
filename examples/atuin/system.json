@@ -3065,12 +3065,28 @@
           "has": "Sync {"
         },
         {
+          "from": "Sync commands",
+          "to": "Sync API client",
+          "kind": "chiama",
+          "data": "Connect the session with the record store and client settings before starting the keyed sync",
+          "cite": "crates/atuin/src/command/client/sync.rs:105",
+          "has": ".connect()"
+        },
+        {
           "from": "Sync API client",
           "to": "Status routes",
-          "data": "request for the server's capabilities",
+          "data": "Background request for the capabilities of the sync server",
           "kind": "chiama",
-          "cite": "crates/atuin-client/src/api_client.rs:311",
-          "has": "append_path(\"api/v0/capabilities\")"
+          "cite": "crates/atuin-domain/src/caps/client.rs:192",
+          "has": "get(self.capabilities_url.clone())"
+        },
+        {
+          "from": "Sync commands",
+          "to": "Sync API client",
+          "data": "Start the record comparison and sync with the encryption key",
+          "kind": "chiama",
+          "cite": "crates/atuin/src/command/client/sync.rs:108",
+          "has": "session.keyed(&encryption_key).sync()"
         },
         {
           "from": "Record store",
@@ -3079,14 +3095,6 @@
           "kind": "legge",
           "cite": "crates/atuin-client/src/record/sync/mod.rs:241",
           "has": "self.store.status()"
-        },
-        {
-          "from": "Sync commands",
-          "to": "Sync API client",
-          "data": "the local store and the encryption key",
-          "kind": "chiama",
-          "cite": "crates/atuin/src/command/client/sync.rs:108",
-          "has": "session.keyed(&encryption_key).sync()"
         },
         {
           "from": "Sync API client",
@@ -3373,6 +3381,14 @@
           "kind": "legge",
           "cite": "crates/atuin-server/src/handlers/user.rs:53",
           "has": "db.get_user(username.as_ref())"
+        },
+        {
+          "from": "Account routes",
+          "to": "Sync API client",
+          "kind": "trasferisce",
+          "data": "Username lookup result, including a not-found response for an unused name",
+          "cite": "crates/atuin-server/src/handlers/user.rs:57",
+          "has": "StatusCode::NOT_FOUND"
         },
         {
           "from": "Sync API client",
@@ -5102,6 +5118,14 @@
       ],
       "arrows": [
         {
+          "from": "Daemon",
+          "to": "Settings",
+          "data": "subscription to the new settings",
+          "kind": "chiama",
+          "cite": "crates/atuin-daemon/src/lib.rs:195",
+          "has": "watcher.subscribe()"
+        },
+        {
           "from": "Config directory",
           "to": "Settings",
           "data": "changes of config.toml",
@@ -5110,12 +5134,12 @@
           "has": "RecommendedWatcher::new("
         },
         {
-          "from": "Daemon",
-          "to": "Settings",
-          "data": "subscription to the new settings",
-          "kind": "chiama",
-          "cite": "crates/atuin-daemon/src/lib.rs:194",
-          "has": "global_settings_watcher()"
+          "from": "Settings",
+          "to": "Daemon",
+          "kind": "trasferisce",
+          "data": "Changed settings received from the watcher",
+          "cite": "crates/atuin-daemon/src/lib.rs:203",
+          "has": "settings_rx.borrow()"
         },
         {
           "from": "Daemon",
@@ -6050,6 +6074,11 @@
           "node": "Metrics endpoint",
           "kind": "rotta",
           "what": "GET /metrics on the metrics listener"
+        },
+        {
+          "node": "Sync server",
+          "kind": "rotta",
+          "what": "The request middleware records the response status and elapsed time on every request."
         }
       ],
       "effects": [
@@ -6075,6 +6104,14 @@
           "kind": "chiama",
           "cite": "crates/atuin-server/src/lib.rs:97",
           "has": "\"/metrics\""
+        },
+        {
+          "from": "Metrics endpoint",
+          "to": "Prometheus",
+          "kind": "trasferisce",
+          "data": "Snapshot of the recorded counters and latency histograms",
+          "cite": "crates/atuin-server/src/lib.rs:98",
+          "has": "recorder_handle.render()"
         }
       ]
     },

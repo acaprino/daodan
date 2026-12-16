@@ -168,7 +168,8 @@ nothing of the project is read but the text; the engine reads no `secretlint-dis
 a rule off. `_mask` replaces each found range with `*`, in UTF-16 units, and keeps line breaks. Some rules read only
 certain files (Terraform's, `nuget.config`, a Google Cloud key's `.json`), and the engine tells by the name a text
 comes under. A tool result goes under one name for several files, so `tool_result` first checks the source blocks of
-such a file under its own name (`read_by_name`); `scan_texts` checks each text under its own.
+such a file under its own name (`read_by_name`), including nested files. `scan_texts` checks each text under its own
+name. A failed scan withholds diagnostics that may quote the input.
 
 | Boundary | Guard | Where |
 |---|---|---|
@@ -181,7 +182,7 @@ such a file under its own name (`read_by_name`); `scan_texts` checks each text u
 | Rendered and multi-directory Kubernetes ConfigMaps | compared before masking, then checked together per reader. A failed check withholds the maps and their line references and records a gap | `premap.profiles._result` |
 | Explorer entity addresses and observed screen paths | masked before display or use as screen references. A failed check withholds the affected addresses or observations | `visual.sanitize_address`, `visual._page_keys` |
 | Reads during a `senior-review` session | flagged files are blocked, not masked | `review_guard.evaluate`, `scan_target` |
-| Source lines cited in the review page | masked | `review_html.source_lines` |
+| Source lines cited in the review page | masked, with one scan per consecutive group of citations to the same file | `review_html.source_lines` |
 | Standalone `daodan ui detect` and other text served by explorer HTTP routes | no response-wide scan | `daodan/ui/remote_model.py`, `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
@@ -223,7 +224,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | An application can encode a value or print its parts in separate fields. Literal matching can miss both forms | medium | `container.masker` | use disposable test credentials and avoid printing credentials |
 | `.daodan` stores node names and descriptions and a command's `argv` with no secret check, and export copies the file as is | medium | `project_rows.from_envelope`, `commands.entry`, `project_file.copy` | scan free-text columns on export |
 | Standalone `daodan ui detect` sends its packet unmasked | medium | `daodan/ui/__init__.py` `main` | route it through `ui_context._EngineUIModel` |
-| The review guard does not match Bash and an uncaught error ends the hook without blocking; `review_html` skips directive neutralisation and prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.source_lines`, `article` | catch every exception and exit `2`; call `_neutralize_directives` first |
+| The review guard does not match Bash and an uncaught error ends the hook without blocking. `review_html` prints reviewer fields unmasked | medium | `review_guard.evaluate`, `plugins/senior-review/hooks/hooks.json`, `review_html.article` | catch every exception and exit `2`. Scan reviewer fields before display |
 | `codebase-map` has no read guard: its confinement is prompt-level ([decision](../../adr/2026-09-03-confine-map-writes-through-prompts-and-role-contracts-not-hooks.md)) | medium | `plugins/codebase-map/policies/write-confinement.toml` | none while the decision stands |
 | `daodan-dockerfile` holds every tracked value in a proxied container | low | `container.dotenv_copy`, `DOTENV_VALUES` | run the helper with `--network none` |
 | Private input references reveal paths and key names | low | `dynamic.variables_of` | intended for local selection |

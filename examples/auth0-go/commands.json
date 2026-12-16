@@ -277,6 +277,20 @@
         {
           "root": ".",
           "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
             "docker",
             "build",
             "-t",
@@ -439,6 +453,20 @@
             "${{ matrix.env_file }}"
           ],
           "declared_in": ".github/workflows/ci.yml:35"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
         }
       ],
       "needs": {
@@ -581,6 +609,28 @@
       },
       "in_daodan": "not measured",
       "what": "Writes the client secret of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "IMAGE_TAG=$(echo",
+        "\"${{",
+        "matrix.sample",
+        "}}\"",
+        "|",
+        "tr",
+        "'[:upper:]'",
+        "'[:lower:]')"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:41",
+      "has": "IMAGE_TAG=$(echo",
+      "in_daodan": "not measured",
+      "what": "Derives the image name from the sample name before the CI build and start."
     },
     {
       "kind": "debug",
@@ -995,6 +1045,20 @@
         {
           "root": ".",
           "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
+        },
+        {
+          "root": ".",
+          "argv": [
             "docker",
             "build",
             "-t",
@@ -1128,6 +1192,20 @@
             "${{ matrix.env_file }}"
           ],
           "declared_in": ".github/workflows/ci.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
         }
       ],
       "needs": {
@@ -1298,6 +1376,28 @@
       "what": "Generates a random session key in CI before writing it into the .env of the Login Quickstart."
     },
     {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "IMAGE_TAG=$(echo",
+        "\"${{",
+        "matrix.sample",
+        "}}\"",
+        "|",
+        "tr",
+        "'[:upper:]'",
+        "'[:lower:]')"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:41",
+      "has": "IMAGE_TAG=$(echo",
+      "in_daodan": "not measured",
+      "what": "Derives the image name from the sample name before the CI build and start."
+    },
+    {
       "kind": "debug",
       "unit": "myapp",
       "interface": "Login Quickstart",
@@ -1369,6 +1469,20 @@
       "port_in": "tests/playwright.config.js:8",
       "surface": "web",
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
+        },
         {
           "root": ".",
           "argv": [
@@ -1487,6 +1601,20 @@
       "port_in": "tests/playwright.config.js:8",
       "surface": "web",
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "IMAGE_TAG=$(echo",
+            "\"${{",
+            "matrix.sample",
+            "}}\"",
+            "|",
+            "tr",
+            "'[:upper:]'",
+            "'[:lower:]')"
+          ],
+          "declared_in": ".github/workflows/ci.yml:41"
+        },
         {
           "root": ".",
           "argv": [
@@ -1759,12 +1887,12 @@
         {
           "where": "template",
           "at": "01-Login/.env.example:2",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "template",
           "at": "01-Login-Quickstart/.env.example:1",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "ci",
@@ -1774,12 +1902,12 @@
         {
           "where": "docs",
           "at": "01-Login/README.md:17",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "01-Login-Quickstart/README.md:14",
-          "how": "empty"
+          "how": "literal"
         }
       ],
       "what": "The domain of the Auth0 tenant."
@@ -1807,12 +1935,12 @@
         {
           "where": "template",
           "at": "01-Login/.env.example:1",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "template",
           "at": "01-Login-Quickstart/.env.example:2",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "ci",
@@ -1822,12 +1950,12 @@
         {
           "where": "docs",
           "at": "01-Login/README.md:16",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "01-Login-Quickstart/README.md:15",
-          "how": "empty"
+          "how": "literal"
         }
       ],
       "what": "The client id of the application in the Auth0 tenant; the Login sample starts without it, but nobody can sign in and the test fails."
@@ -1854,12 +1982,12 @@
         {
           "where": "template",
           "at": "01-Login/.env.example:3",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "template",
           "at": "01-Login-Quickstart/.env.example:3",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "ci",
@@ -1869,12 +1997,12 @@
         {
           "where": "docs",
           "at": "01-Login/README.md:18",
-          "how": "empty"
+          "how": "literal"
         },
         {
           "where": "docs",
           "at": "01-Login-Quickstart/README.md:16",
-          "how": "empty"
+          "how": "literal"
         }
       ],
       "what": "The secret of the application in the Auth0 tenant; the Login sample starts without it, but nobody can sign in and the test fails."
@@ -2140,7 +2268,7 @@
       "class": "not_established",
       "unit": "myapp",
       "what": "The sed of .github/workflows/ci.yml:37, which puts the random session key in the place of the placeholder of the .env, is not an entry.",
-      "why": "Its line holds the placeholder of a secret, which was not read; in the job of 01-Login, whose template has no SESSION_SECRET, it changes nothing."
+      "why": "The substitution contains the session key placeholder as a search operand. Its replacement is the generated shell variable. The placeholder cannot be copied into argv."
     },
     {
       "class": "not_established",

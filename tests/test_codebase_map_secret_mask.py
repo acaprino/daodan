@@ -78,6 +78,18 @@ def test_a_text_that_cannot_be_read_is_a_gap_and_no_text():
         secret_mask.masked(f"{KEY} \ud800", "a.py")
 
 
+def test_scanner_errors_never_quote_input_in_the_gap(monkeypatch):
+    class Broken:
+        @staticmethod
+        def findings(text, name):
+            raise ValueError(text)
+
+    monkeypatch.setattr(secret_mask, "_engine", Broken)
+    with pytest.raises(container.Gap, match="secret check failed") as gap:
+        secret_mask.masked("private diagnostic", "a.py")
+    assert "private diagnostic" not in gap.value.cause
+
+
 def _scanner(monkeypatch, ranges):
     """An engine that finds the synthetic UTF-16 ranges `ranges(text)` gives; the texts it was given."""
     calls = []
@@ -194,6 +206,19 @@ def test_a_file_a_rule_reads_by_its_name_is_checked_under_that_name_in_a_tool_re
     names.clear()
     hits = secret_mask.scan_texts([("app.py", line), ("infra/main.tf", line), ("b.py", line)])
     assert hits == {"infra/main.tf": ["betterleaks:hashicorp-tf-password"]} and names == ["app.py", "infra/main.tf", "b.py"]
+
+
+def test_nested_named_sources_are_checked_even_when_the_parent_is_also_named(monkeypatch):
+    names = _scanner_by_name(monkeypatch)
+    block = {"start": 1, "end": 1, "source": '1: administrator_login_password = "hunter2hunter2"\n'}
+    nested = {"path": "nested.tf", "blocks": [block]}
+    packet = {"path": "outer.tf", "blocks": [block], "related": [nested]}
+    result = secret_mask.tool_result(packet)
+    assert result["masked_secrets"] == 2
+    assert result["blocks"][0]["source"] == result["related"][0]["blocks"][0]["source"]
+    assert "hunter2hunter2" not in result["blocks"][0]["source"]
+    assert names == ["outer.tf", "nested.tf", "tool-output.txt"]
+    assert "hunter2hunter2" in block["source"]
 
 
 @pytest.mark.parametrize("match", ["fixture_key", "1245", '": '])

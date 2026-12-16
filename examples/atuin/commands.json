@@ -2552,6 +2552,55 @@
       "what": "Server, account and daemon first, then the search interface.",
       "in_daodan": "not measured",
       "surface": "tui"
+    },
+    {
+      "kind": "starts",
+      "unit": "atuin-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-v",
+        "$CONFIG:/config",
+        "ghcr.io/atuinsh/atuin:<LATEST TAGGED RELEASE>",
+        "start"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/docs/self-hosting/docker.md:16",
+      "has": "docker run -d -v",
+      "from_docs": true,
+      "port": 8888,
+      "port_in": "crates/atuin-server/src/settings.rs:101",
+      "needs": {
+        "env": [
+          {
+            "name": "CONFIG",
+            "at": "docs/docs/self-hosting/docker.md:13"
+          }
+        ]
+      },
+      "what": "Starts the self-hosted server with the mounted configuration. The documented image tag is a placeholder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "atuin",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "atuin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "demos/render.sh:26",
+      "has": "cargo build -p atuin",
+      "what": "Builds the client named by the demo renderer when it cannot find the binary.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2598,6 +2647,51 @@
           "where": "docs",
           "at": "docs/docs/self-hosting/docker.md:38",
           "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "k8s/secrets.yaml:12",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/kubernetes.md:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/kubernetes.md:110",
+          "how": "secret"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/docker.md:83",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:84",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:114",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:98",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:138",
+          "how": "literal"
         }
       ],
       "what": "Address of the server's database, with its password; server.toml can give it instead, and the tests fall back to a local PostgreSQL written in the test code."
@@ -2619,6 +2713,16 @@
         {
           "where": "docs",
           "at": "docs/docs/self-hosting/docker.md:84",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/kubernetes.md:242",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/server-setup.md:139",
           "how": "literal"
         }
       ],
@@ -2967,6 +3071,11 @@
           "where": "docs",
           "at": "docs/docs/self-hosting/docker.md:62",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "k8s/secrets.yaml:7",
+          "how": "literal"
         }
       ],
       "what": "Database user of the compose file in the documentation."
@@ -2985,6 +3094,16 @@
         {
           "where": "docs",
           "at": "docs/docs/self-hosting/docker.md:64",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "k8s/secrets.yaml:8",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/kubernetes.md:22",
           "how": "literal"
         }
       ],
@@ -3036,6 +3155,21 @@
           "where": "ci",
           "at": ".buildkite/scripts/start-postgres.sh:8",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/kubernetes.md:59",
+          "how": "secret"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/docker.md:49",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/docker.md:159",
+          "how": "reference"
         }
       ],
       "what": "Password of the PostgreSQL container."
@@ -3444,7 +3578,13 @@
       "required": false,
       "feature": "program update past the anonymous limit of GitHub",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/guide/installation.md:331",
+          "how": "reference"
+        }
+      ],
       "what": "GitHub token of atuin update."
     },
     {
@@ -5305,6 +5445,56 @@
           "where": "ci",
           "at": ".github/workflows/publish-winget.yml:44",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/devcontainer.yaml:39",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yaml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:57",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:113",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:206",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:254",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:337",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-main.yml:25",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-release.yml:21",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-release.yml:38",
+          "how": "secret"
         }
       ],
       "what": "Token of the WinGet submission; the workflows also hand the job's own token to the registry login and to dist."
@@ -5331,6 +5521,31 @@
           "where": "ci",
           "at": ".github/workflows/release.yml:57",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:113",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:206",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:254",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:337",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/beta-release.yml:170",
+          "how": "secret"
         }
       ],
       "what": "Token of the gh command; the development container's entry point uses it to clone."
@@ -5344,13 +5559,21 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/beta-release.yml:154",
+      "read_in": [
+        ".github/workflows/beta-release.yml:154",
+        ".github/workflows/beta-release.yml:190"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/beta-release.yml:145",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/beta-release.yml:169",
           "how": "secret"
         }
       ],
@@ -5505,6 +5728,128 @@
       "default_in": null,
       "set_in": [],
       "what": "Sign-in of the agent of the development container, named only in a comment."
+    },
+    {
+      "name": "POSTGRES_PASSWORD_FILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/docs/self-hosting/docker.md:91",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/docker.md:91",
+          "how": "literal"
+        }
+      ],
+      "what": "Password file passed to the PostgreSQL container in the compose secret example."
+    },
+    {
+      "name": "CONFIG",
+      "secret": false,
+      "units": [
+        "atuin-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docs/docs/self-hosting/docker.md:14",
+        "docs/docs/self-hosting/docker.md:15",
+        "docs/docs/self-hosting/docker.md:16"
+      ],
+      "required": false,
+      "default_in": "docs/docs/self-hosting/docker.md:13",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/self-hosting/docker.md:13",
+          "how": "reference"
+        }
+      ],
+      "what": "Configuration directory mounted in the documented Docker start."
+    },
+    {
+      "name": "ATUIN_PTY_PROXY_SOCKET",
+      "secret": false,
+      "units": [
+        "atuin",
+        "atuin-pty-proxy"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin/tests/e2e_pty_proxy_stdin.rs:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:126",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of the socket provided to the child shell and probed by the stdin test."
+    },
+    {
+      "name": "ATUIN_PTY_PROXY_FAILED",
+      "secret": false,
+      "units": [
+        "atuin",
+        "atuin-pty-proxy"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:224",
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:278",
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:318"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:130",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "crates/atuin-pty-proxy/src/runtime.rs:481",
+          "how": "literal"
+        }
+      ],
+      "what": "Stops the shell starting another proxy after initialization fails."
+    },
+    {
+      "name": "ATUIN_BUILD_SHA",
+      "secret": false,
+      "units": [
+        "atuin-daemon"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "crates/atuin-daemon/src/grpc/versioning.rs:149",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "crates/atuin-daemon/build.rs:17",
+          "how": "reference"
+        }
+      ],
+      "what": "Build identifier supplied at compile time to the daemon version code."
     }
   ],
   "logins": [
@@ -5735,12 +6080,6 @@
       "why": "The pipeline file refers to settings of Buildkite and to a private repository."
     },
     {
-      "class": "outside_repository",
-      "unit": "atuin-server",
-      "what": "The values of the Kubernetes Secret atuin-secrets.",
-      "why": "The manifest names its keys (k8s/atuin.yaml:21-25, 70-81); k8s/secrets.yaml was not opened."
-    },
-    {
       "class": "secret_in_source",
       "unit": ".",
       "what": "The password of the CI's PostgreSQL, in .buildkite/scripts/start-postgres.sh:8 and in the address of .buildkite/pipeline.yml:107; the one of the devenv PostgreSQL, in devenv.nix:198 and devenv.nix:212.",
@@ -5749,7 +6088,7 @@
     {
       "class": "secret_in_source",
       "unit": "atuin-server",
-      "what": "The password in the default database address of the tests, crates/atuin-server/tests/common/mod.rs:21 and crates/atuin-server/tests/db_password_file.rs:11; example passwords in the commented addresses of crates/atuin-server/server.toml:13 and 15, and in the documentation (docs/docs/self-hosting/docker.md:64, kubernetes.md:22 and 26, server-setup.md:48).",
+      "what": "The password in the default database address of the tests, crates/atuin-server/tests/common/mod.rs:21 and crates/atuin-server/tests/db_password_file.rs:11; example passwords in the commented addresses of crates/atuin-server/server.toml:11 and 13, and in the documentation (docs/docs/self-hosting/docker.md:64, kubernetes.md:22 and 26, server-setup.md:48).",
       "why": "Test and example credentials written in the source."
     },
     {

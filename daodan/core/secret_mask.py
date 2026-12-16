@@ -71,8 +71,9 @@ def masked(text: str, name: str) -> dict:
         findings = _engine().findings(body, name.replace("\\", "/"))
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
-    except (UnicodeError, ValueError) as error:
-        raise Gap(f"The secret check failed on {name}: {error}", "check the source encoding") from error
+    except ValueError:
+        # A scanner diagnostic can quote the source in a shared review.
+        raise Gap(f"The secret check failed on {name}", "check the source encoding and match ranges") from None
     found = len({(finding.start, finding.end) for finding in findings})  # two rules on one secret: one secret
     return {"text": text, "found": found, "kinds": sorted({finding.rule for finding in findings})}
 
@@ -107,7 +108,7 @@ def _source_field(block):
     return "\n".join(raw) + "\n", serialize
 
 
-def _tool_parts(item):
+def _tool_parts(item, by_name: list[int], block_path: str | None = None):
     """Pairs of scanner text and its JSON output. Only string contents have an editable serializer.
 
     json.dumps alone escapes newlines and quotes inside source. Give the text scanner decoded values,
@@ -130,10 +131,17 @@ def _tool_parts(item):
             yield '": ', '": '
             if key == "source" and "start" in item and "end" in item and isinstance(child, str):
                 yield '"\n', ""
-                yield _source_field(item)
+                raw, serialize = _source_field(item)
+                if block_path is not None:
+                    checked = masked(raw, block_path)
+                    if checked["found"]:
+                        by_name.append(checked["found"])
+                        raw = checked["text"]
+                yield raw, serialize
                 yield '"', ""
             else:
-                yield from _tool_parts(child)
+                path = item.get("path") if key == "blocks" and isinstance(child, (list, tuple)) else None
+                yield from _tool_parts(child, by_name, path if isinstance(path, str) and read_by_name(path) else None)
         yield "}", "}"
     elif isinstance(item, (list, tuple)):
         yield "[\n", "["
@@ -143,7 +151,7 @@ def _tool_parts(item):
             if isinstance(child, str):
                 yield child, json.dumps
             else:
-                yield from _tool_parts(child)
+                yield from _tool_parts(child, by_name, block_path)
         yield "\n]", "]"
     elif isinstance(item, str):
         yield '"\n' if "\n" in item else '"', ""
@@ -193,43 +201,19 @@ def example_text(root: Path, rel: str, expected: str | None = None) -> str | Non
     return data.decode("utf-8-sig")
 
 
-def _sources_by_name(item, found: list):
-    """`item` with the numbered source blocks of each file a rule reads by its name (a `path` beside its `blocks`)
-    checked under that name, and how many secrets that found added to `found`."""
-    if isinstance(item, (list, tuple)):
-        return [_sources_by_name(child, found) for child in item]
-    if not isinstance(item, dict):
-        return item
-    path, blocks = item.get("path"), item.get("blocks")
-    if not (isinstance(path, str) and isinstance(blocks, list) and read_by_name(path)):
-        return {key: _sources_by_name(child, found) for key, child in item.items()}
-    checked_blocks = []
-    for block in blocks:
-        if isinstance(block, dict) and isinstance(block.get("source"), str) and "start" in block and "end" in block:
-            raw, serialize = _source_field(block)
-            checked = masked(raw, path)
-            if checked["found"]:
-                found.append(checked["found"])
-                block = {**block, "source": json.loads(serialize(checked["text"]))}
-        checked_blocks.append(block)
-    return {**item, "blocks": checked_blocks}
-
-
 def tool_result(value: dict) -> dict:
     """Check the whole local response once, and before that the source of each file a rule reads by its name under
     that name. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
         by_name: list[int] = []
-        named = _sources_by_name(value, by_name)
-        if by_name:
-            value = named
-        parts = list(_tool_parts(value))
+        parts = list(_tool_parts(value, by_name))
         source = "".join(raw for raw, _output in parts)
         checked = masked(source, "tool-output.txt")
         if not checked["found"]:
-            if checked["text"] != source or (by_name and "masked_secrets" in value):
+            if checked["text"] != source:
                 raise ValueError("unexpected clean scan")
-            return {**value, "masked_secrets": sum(by_name)} if by_name else value
+            if not by_name:
+                return value
         encoded = checked["text"].encode("utf-16-le")
         offset, redactions = 0, {}
         for raw, output in parts:
