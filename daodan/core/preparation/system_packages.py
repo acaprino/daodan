@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import shlex
 import string
 
@@ -128,6 +129,18 @@ def invocation(argv):
     """Canonical spelling for checking a quote and running a selected installation in Kiri."""
     packages = requested(argv)
     return ["apt-get", "install", *packages] if packages else installer(argv)
+
+
+def installs(words: list[str]) -> bool:
+    """Whether a simple command installs, in any form and not only those Daodan runs (`invocation`): APT's `install`,
+    whatever its options and names, or an installer of `installer`, as its program, by its file's name
+    (`/usr/bin/apt-get`), past the words that run it (`compose.programs`: `sudo -u root`, `env X=1`)."""
+    from daodan.core.premap import compose
+    for start in compose.programs(words):
+        command = [*map(posixpath.basename, words[start:start + 1]), *words[start + 1:]]
+        if command[:1] in (["apt"], ["apt-get"]) and "install" in command[1:] or installer(command) is not None:
+            return True
+    return False
 
 
 def job_of(site: str) -> str:

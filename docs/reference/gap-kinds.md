@@ -135,9 +135,8 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_item_malformed` | `__init__.py` | one item of the answer is dropped | |
 | `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give, with why, every name in one gap or more: a file past a call's characters, a CI file or job past the CI's, an unreadable CI file, a node, a FOUND fact or a listed file past its list's limit | |
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
-| `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer fail the checks and are dropped | |
+| `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer, or items of a unit's plan (`module_commands`), fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
-| `box_prerequisite_conflict` | `module_commands.py` | two answers give different prerequisite commands | |
 | `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints | |
 | `box_modules_unanswered` | `runnable.py` | units left without an answer | |

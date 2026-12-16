@@ -207,14 +207,16 @@ def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> l
 def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
          variables: Mapping[str, dict], declared: list[str], room: int) -> tuple[str, dict[str, dict], list[str]]:
     """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
-    of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
+    of the pool (with `open`, its params and the names it leaves open, where it has any) and each pre-map fact of
+    `found`, and the ids of the nodes shown with their lines. A fact with a
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
     and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
     UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
-    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node)}
+    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node),
+                            **({"open": [*node["params"], *node["open"]]} if node["params"] or node["open"] else {})}
                for node in nodes}
     twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
     places = {one["declared_in"] for one in citable.values()}

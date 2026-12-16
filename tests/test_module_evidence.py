@@ -108,7 +108,7 @@ def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_t
         found = [key for key in root["found"] if key.startswith("starts:")]
         cut = root["left"][f"past the {commands.HEAD_ITEMS} facts of FOUND"]
         assert len(found) > commands.HEAD_ITEMS and found[commands.HEAD_ITEMS] in cut
-        _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
+        _output, gaps = module_commands.check(given, {"modules": {}}, read)
         named = [gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial"]
         assert any(found[-1] in detail for detail in named)
     with module_commands.prepared(manifest, premap_record=record) as (again, _read):
@@ -153,7 +153,7 @@ def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_on
     """F2, step 1: the files and the pre-map commands whose folder no module holds are the system unit's, "", with
     its own unit line, which its gaps name too; None selects it where it holds something, a list of units where it is
     named, and with no module in the graph it holds every file, as the per-unit task asks it."""
-    from test_module_commands import _said
+    from test_module_commands import _item
     files = {"Makefile": "up:\n\tcd apps/web && npm run dev\n", "ops/justfile": "deploy:\n    echo deploy\n"}
     manifest = _snapshot(tmp_path, {WORKFLOW: CI, **files}, root=False)
     record = commands._premap(manifest)
@@ -178,11 +178,17 @@ def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_on
         assert set(units[""]["found"]) == {deploy, workspaces}
         assert f"\n {deploy} | ./deploy.sh | root ops | ops/justfile:2\n" in system
         assert all(deploy not in unit["found"] and workspaces in unit["found"] for name, unit in units.items() if name)
-        assert module_commands.check(given, {"commands": [], "gaps": []}, read)[0] == {"commands": [], "gaps": []}
-        nowhere = {"commands": [_said(node="nope")], "gaps": [], "read": [{"path": "nope", "from": None, "to": None}]}
+        assert module_commands.check(given, {"modules": {}}, read)[0] == {
+            "modules": {}, "revision": module_commands.identity({})}
+        # the system unit runs at the root or in a folder no module holds, never in a module's
+        assert {".", "ops"} <= set(units[""]["roots"]) and not {"apps/web", "apps/api"} & set(units[""]["roots"])
+        nowhere = {"plan": [_item(node="nope"), _item(type="command", root="apps/web", argv=["true"],
+                                                     rests_on=["Makefile"], why="so")],
+                   "set_aside": [], "read": [{"path": "nope", "from": None, "to": None}]}
         _output, gaps = module_commands.check(given, module_commands.asked(given, lambda *_: nowhere, read), read)
         details = [gap["detail"] for gap in gaps]
         assert {f"{commands.WHOLE}: 'nope' is no node of this module's text",
+                f"{commands.WHOLE}: root 'apps/web' is none of the folders this unit runs in",
                 f"{commands.WHOLE}: 'nope' is no file this module's text offers to read"} <= set(details)
         assert not any(detail.startswith(":") for detail in details)
     with module_commands.prepared(manifest, premap_record=record, units=["web"]) as (given, _read):
@@ -220,7 +226,7 @@ def test_a_desktop_toolkit_import_is_a_fact_of_the_unit_that_holds_the_importing
         assert web["left"][f"past the {commands.HEAD_ITEMS} desktop toolkit imports"] == [f"{window}:21"]
         assert all("gui_imports" not in unit["text"] for unit in given["modules"].values() if unit is not web)
         assert web["readable"][window] is False
-        _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
+        _output, gaps = module_commands.check(given, {"modules": {}}, read)
         assert any(f"{window}:21" in gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial")
 
 

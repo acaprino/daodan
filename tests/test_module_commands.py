@@ -1,4 +1,5 @@
-"""The experimental commands box consumes graph facts and keeps checked commands once."""
+"""The model's plan of each module (`module_commands`): the text of a unit, one call and a second only where it asks
+to read, and each item of the plan kept, with its id, or dropped with why."""
 from __future__ import annotations
 
 import json
@@ -15,8 +16,8 @@ from test_boxes import PACKAGE, Said, masked  # noqa: E402,F401
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
 
-def answer(*said, read=(), gaps=()) -> dict:
-    return {"commands": list(said), "gaps": list(gaps), "read": list(read)}
+def answer(*plan, read=(), set_aside=()) -> dict:
+    return {"plan": list(plan), "set_aside": list(set_aside), "read": list(read)}
 
 
 def test_module_graph_retains_rank_and_reaches_only_within_the_module():
@@ -81,7 +82,8 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
         " serve @9 *", "   10| cd apps/web && npm run dev", " also: lint up",
         "SKELETON:", "apps/web/main.ts"]
     assert shown == ["apps/web/package.json:dev", "apps/web/package.json:all", "Makefile:serve"]
-    assert citable["Makefile:up"] == {"root": ".", "call": ["make", "up"], "declared_in": "Makefile:6"}  # by name
+    assert citable["Makefile:up"] == {"root": ".", "call": ["make", "up"], "declared_in": "Makefile:6",
+                                      "open": ["RUN"]}  # by name, with the words it leaves open
     assert citable["apps/web/package.json:dev"]["premap"] == "starts:0" and citable["tests:0"]["call"] == ["pytest"]
     monkeypatch.setattr(module_graph, "NODE_CHARS", 6000)
     text, _, _ = module_graph.text("web", "{}", [], [], {}, pool, variables, [], 60_000)
@@ -128,15 +130,10 @@ def test_a_node_of_a_file_no_module_holds_is_the_system_unit_s_own():
     assert [node["id"] for node in api["nodes"]] == ["Makefile:up"] and not api["own"]
 
 
-def _said(**given) -> dict:
-    """A command of the v6 schema: every field, null or empty where `given` says nothing."""
-    return {"kind": "starts", **_part(), "surface": None, "port": None, "runner": None, "premap_id": None,
-            "build": None, "prepare": None, **given}
-
-
-def _part(**given) -> dict:
-    return {"node": None, "args": [], "root": None, "argv": [], "source": "project", "declared_in": None, "has": None,
-            "rests_on": [], "why": None, **given}
+def _item(**given) -> dict:
+    """An item of the v9 plan: every field, null where `given` says nothing; a start at the root by default."""
+    return {"type": "start", "node": None, "args": None, "root": ".", "argv": None, "names": None, "runner": None,
+            "surface": None, "port": None, "declared_in": None, "has": None, "rests_on": None, "why": None, **given}
 
 
 def _given(tmp_path, *units):
@@ -149,77 +146,195 @@ def _given(tmp_path, *units):
     (tmp_path / "apps/web/main.js").write_text("".join(f"// {number}\n" for number in range(1, 301)), encoding="utf-8")
     found = module_commands._found({
         "starts": [{"root": "apps/web", "argv": ["npm", "run", "dev"], "declared_in": "apps/web/package.json#scripts.dev",
-                    "needs_build": True}],
-        "tests": [{"root": "apps/web", "runner": "vitest", "args": ["run"], "declared_in": "apps/web/package.json"}]})
+                    "needs_build": True, "mode": "dev", "runner": "npm"}],
+        "tests": [{"root": "apps/web", "runner": "vitest", "args": ["run"], "declared_in": "apps/web/package.json"}],
+        "prepares": [{"root": ".", "argv": ["apt-get", "install", "-y", "graphviz"], "declared_in": "Makefile:2"},
+                     {"root": "apps/web", "argv": ["npm", "ci"], "declared_in": "Makefile:2"}]})
     nodes = {"Makefile:start": {"root": ".", "call": ["make", "start"], "declared_in": "Makefile:3"},
              "Makefile:build": {"root": ".", "call": ["make", "build"], "declared_in": "Makefile:1"},
-             "justfile:run": {"root": ".", "call": ["just", "run"], "declared_in": "justfile:42"},
+             "justfile:run": {"root": ".", "call": ["just", "run"], "declared_in": "justfile:42", "open": ["target"]},
              "apps/web/package.json:dev": {"root": "apps/web", "call": ["npm", "run", "dev"],
                                            "declared_in": "apps/web/package.json:4", "premap": "starts:0"},
              **{key: {"root": fact["root"], "call": fact["argv"], "declared_in": fact["declared_in"], "premap": key}
                 for key, fact in found.items()}}
-    unit = lambda name: {"module": {"root": "apps/web"}, "found": found, "text": f"UNIT: {name}", "nodes": nodes,  # noqa: E731
-                         "shown": [], "readable": {"GUIDE.md": True, "Makefile": True, "apps/web/main.js": False},
+    unit = lambda name: {"module": {"root": "apps/web"}, "roots": [".", "apps", "apps/web"],  # noqa: E731
+                         "found": found, "text": f"UNIT: {name}", "nodes": nodes, "shown": [],
+                         "readable": {"GUIDE.md": True, "Makefile": True, "apps/web/main.js": False},
                          "left": [], "prefix": 0}
     return {"modules": {name: unit(name) for name in units}, "evidence_partial": None}, commands.project(tmp_path)
 
 
-def test_a_node_gives_a_command_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
+def _plan(given, project, *items, unit="web"):
+    """`check` on one unit's plan: the items kept and the details of the gaps."""
+    output, gaps = module_commands.check(given, {"modules": {unit: answer(*items)}}, project)
+    return output["modules"][unit]["plan"], [gap["detail"] for gap in gaps]
+
+
+def test_the_instruction_and_schema_keep_within_the_budget_of_rule_m():
+    """`benchmarks/module-runtime/README.md`, «Decision rule»: B counts the instruction and schema a call sends at
+    6 814 characters. The schema is closed: every property required, no other, and no status or gaps the model would
+    write for no reader."""
+    assert len(delegated_tasks.instruction(module_commands.SYSTEM, module_commands.OUTPUT, None)) <= 6814
+    item = module_commands.OUTPUT["properties"]["plan"]["items"]
+    assert item["required"] == list(item["properties"]) and item["additionalProperties"] is False
+    assert item["properties"]["type"]["enum"] == list(module_commands.TYPES) == [
+        "toolchain", "packages", "restore", "ci_step", "service", "env", "command", "test", "start"]
+    assert "status" not in item["properties"] and list(module_commands.OUTPUT["properties"]) == [
+        "plan", "set_aside", "read"]
+
+
+def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
     given, project = _given(tmp_path, "web", "api")
-    start = _said(node="Makefile:start", premap_id="starts:0", root="apps/web", argv=["npm", "start"], surface="web",
-                  declared_in="apps/web/package.json:9", has="invented", rests_on=["nowhere:1"], why="so",
-                  build=_part(node="Makefile:build", root="nowhere", has="invented"))
-    engine = Said(json.dumps(answer(start, _said(node="justfile:run", args=["web"]),
-                                    _said(kind="tests", node="tests:0"), _said(node="Makefile:deploy", surface="tui"))))
+    start = _item(node="Makefile:start", root="apps/web", argv=["npm", "start"], surface="web",
+                  declared_in="apps/web/package.json:9", has="invented", rests_on=["nowhere:1"], why="so")
+    plan = (_item(type="packages", node="prepares:0"), _item(type="command", node="justfile:run", args=["web"]),
+            _item(type="test", node="tests:0"), start, _item(node="Makefile:deploy", surface="tui"))
+    engine = Said(json.dumps(answer(*plan, set_aside=[{"what": "Makefile:build", "why": "a release build"}])))
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    made, run, tests = record["output"]["commands"]
-    # what the answer wrote of root, argv, place and grounds is not read: the node says them
-    assert (made["root"], made["argv"], made["declared_in"], made["source"]) == (".", ["make", "start"], "Makefile:3",
-                                                                                "project")
-    assert (made["has"], made["rests_on"], made["why"]) == (None, [], None)
-    assert made["status"] == "corrected" and made["premap"] == {"starts:0": "corrected"}
-    assert made["modules"] == {"api": ["web"], "web": ["web"]} and "node" not in made and "args" not in made
-    assert made["build"] == {"root": ".", "argv": ["make", "build"], "source": "project", "declared_in": "Makefile:1",
-                             "has": None, "rests_on": [], "why": None}
-    assert (run["root"], run["argv"], run["status"], run["premap"]) == (".", ["just", "run", "web"], "added", {})
-    # a pre-map test has a runner and arguments and no argv: its words are theirs, and it is confirmed
-    assert (tests["argv"], tests["status"], tests["premap"]) == (["vitest", "run"], "confirmed", {"tests:0": "confirmed"})
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 9
+    web = record["output"]["modules"]["web"]
+    assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
+    packages, run, tests, made = web["plan"]
+    # the plan's order is the answer's; what the answer wrote of root, argv, place and grounds is not read
+    assert (made["root"], made["argv"], made["declared_in"], made["surface"]) == (".", ["make", "start"],
+                                                                                  "Makefile:3", "web")
+    assert (made["has"], made["rests_on"], made["why"]) == (None, None, None) and "node" not in made
+    assert (packages["names"], packages["argv"], packages["declared_in"]) == (["graphviz"], None, "Makefile:2")
+    assert (run["root"], run["argv"]) == (".", ["just", "run", "web"])  # args, for the words the node leaves open
+    # a pre-map test has a runner and arguments and no argv: its words are theirs, its runner the fact's
+    assert (tests["argv"], tests["runner"]) == (["vitest", "run"], "vitest")
+    assert len({one["id"] for one in web["plan"]}) == 4 and all(len(one["id"]) == 20 for one in web["plan"])
+    assert record["output"]["modules"]["api"]["plan"] == web["plan"]  # the same content, the same ids
+    assert record["output"]["revision"] == module_commands.identity(record["output"]["modules"])
     assert [(gap["kind"], gap["detail"]) for gap in record["gaps"]] == [
         ("box_commands_dropped", f"{unit}: 'Makefile:deploy' is no node of this module's text") for unit in ("api", "web")]
 
 
-def test_the_best_grounded_command_of_an_interface_stays_whatever_the_order(tmp_path):
+def test_a_node_s_facts_are_trusted_and_its_kind_and_open_words_are_checked(tmp_path):
     given, project = _given(tmp_path, "web")
-    proposal = _said(root=".", argv=["docker", "compose", "up"], source="proposal", rests_on=["Makefile:4"],
-                     why="the Makefile runs it", surface="web")
-    cited = _said(root="apps/web", argv=["npm", "run", "dev"], declared_in="apps/web/package.json:4",
-                  has='"dev": "vite --port 5173"', surface="web")
-    node = _said(node="apps/web/package.json:dev", surface="web")
-    for order in ((node, proposal, cited), (proposal, cited, node)):
-        output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in order], "gaps": []},
-                                             project)
-        [kept] = output["commands"]
-        # the node's own fact is the one it confirms, with no premap_id in the answer
-        assert (kept["argv"], kept["declared_in"], kept["premap"]) == (
-            ["npm", "run", "dev"], "apps/web/package.json:4", {"starts:0": "confirmed"}) and not gaps
-    other = {**cited, "premap_id": "tests:0"}  # a fact of another kind is none of a start
-    output, _ = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in (proposal, other)],
-                                              "gaps": []}, project)
-    assert [(one["source"], one["status"], one["premap"]) for one in output["commands"]] == [("project", "added", {})]
-    # with a node, a pre-map id of another kind, or of no fact, leaves the node's own fact, else none
-    answers = (_said(kind="tests", node="tests:0", premap_id="starts:0"),
-               _said(node="apps/web/package.json:dev", premap_id="starts:7", surface="web"),
-               _said(node="Makefile:start", premap_id="starts:7", surface="tui"),
-               # a build is a start's alone
-               _said(kind="tests", node="tests:0", runner="vitest", build=_part(node="Makefile:build")))
-    output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in answers], "gaps": []},
-                                         project)
-    assert [(one["argv"], one["status"], one["premap"]) for one in output["commands"]] == [
-        (["vitest", "run"], "confirmed", {"tests:0": "confirmed"}),
-        (["npm", "run", "dev"], "confirmed", {"starts:0": "confirmed"}), (["make", "start"], "added", {})]
-    assert [gap["detail"] for gap in gaps] == ["web: only a start can have a build"]
+    nodes = given["modules"]["web"]["nodes"]
+    nodes["apps/web/package.json:serve"] = {**nodes["apps/web/package.json:dev"], "open": ["HOST"]}
+    plan, gaps = _plan(given, project, _item(node="apps/web/package.json:dev", surface="web"),
+                       _item(node="apps/web/package.json:serve", args=["--host"]),  # no longer the fact's words
+                       _item(type="test", node="tests:0", args=["--watch"]),  # a FOUND fact leaves nothing open
+                       _item(type="command", node="Makefile:build", args=["-j4"]),  # nor a node with no open words
+                       _item(type="test", node="starts:0"),  # a start is no test
+                       _item(type="packages", node="prepares:1"),  # an npm restore is no APT installation
+                       _item(type="env", node="Makefile:build"),  # a command node is no env
+                       _item(type="command", node="Makefile:build"))
+    dev, serve, build = plan
+    # the fact the node is gives what Daodan read of it, but a field the type has not (a reader's runner of a start);
+    # the node, its place
+    assert (dev["argv"], dev["declared_in"], dev["needs_build"], dev["mode"], dev["runner"]) == (
+        ["npm", "run", "dev"], "apps/web/package.json:4", True, "dev", None)
+    assert serve["argv"] == ["npm", "run", "dev", "--host"] and "mode" not in serve and "needs_build" not in serve
+    assert (build["type"], build["argv"], build["root"]) == ("command", ["make", "build"], ".")
+    assert gaps == ["web: 'tests:0' leaves no words open for args",
+                    "web: 'Makefile:build' leaves no words open for args",
+                    "web: 'starts:0' is a FOUND starts fact, no test",
+                    "web: 'prepares:1' is a FOUND prepares fact, no packages",
+                    "web: 'Makefile:build' is a command node, no env"]
+
+
+INSTALLED = "an installation is a packages, restore or ci_step item, never a command, a test or a start"
+# Installations in forms Daodan does not run (an option or a version of APT's it refuses), past the programs, the
+# variables and the shells, however deep, that run them: none is a command, a test or a start
+INSTALLATIONS = (
+    ["apt-get", "install", "-y", "--fix-missing", "libpq-dev"], ["apt-get", "install", "-y", "libpq-dev=12.1"],
+    ["apt-get", "install", "-y", "--allow-unauthenticated", "foo"], ["sudo", "apt-get", "install", "foo=1.2"],
+    ["/usr/bin/apt-get", "install", "./foo.deb"], ["/usr/bin/python3", "-m", "pip", "install", "x"],
+    ["env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "foo"],
+    ["DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "foo"], ["sudo", "npm", "install"],
+    ["sudo", "pip", "install", "x"], ["sh", "-c", "apt-get install -y --fix-missing foo"],
+    ["bash", "-c", "apt-get install -y --allow-unauthenticated foo"], ["bash", "-c", "pip install x"],
+    ["bash", "-c", "bash -c 'bash -c \"pip install x\"'"])
+
+
+def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path):
+    """One kept item of each of the nine types and, for each, those dropped, with the why of each."""
+    given, project = _given(tmp_path, "web")
+    write(tmp_path, {".nvmrc": "20.11.1\n", "scripts/setup.sh": "#!/bin/sh\napt-get install -y libpq-dev\n",
+                     ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: make build\n",
+                     ".env.example": "# the port it serves on\nPORT=\n", "ops/deploy.sh": "true\n"})
+    project = commands.project(tmp_path)
+    step = ".github/workflows/ci.yml#jobs.test.steps.0"
+    given = {**given, "services": [{"name": "db"}], "ci_steps": [{"declared_in": step}]}
+    rests = {"rests_on": ["Makefile"], "why": "the Makefile needs it"}
+    kept = [
+        _item(type="toolchain", names=["node@20.11.1"], declared_in=".nvmrc:1", has="20.11.1"),
+        _item(type="packages", names=["libpq-dev"], declared_in="scripts/setup.sh:2",
+              has="apt-get install -y libpq-dev"),
+        _item(type="restore", root="apps/web", names=["npm"], **rests),
+        _item(type="ci_step", declared_in=step, has="make build"),
+        _item(type="service", names=["db"], **rests),
+        _item(type="env", names=["PORT"], declared_in=".env.example:2", has="PORT="),
+        _item(type="command", node="Makefile:build"),
+        _item(type="test", node="tests:0"),
+        _item(root=".", argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
+              surface="web")]
+    nvmrc = {"declared_in": ".nvmrc:1", "has": "20.11.1"}
+    dropped = [
+        (_item(type="toolchain", names=["nodejs@20"], **rests), "nodejs 20: no installer for this tool"),
+        # a cited version stands whole in its quote, and a range is one its tool reads
+        (_item(type="toolchain", names=["node@1"], **nvmrc), "'20.11.1' does not hold '1'"),
+        (_item(type="toolchain", names=["node@20.11"], **nvmrc), "'20.11.1' does not hold '20.11'"),
+        (_item(type="toolchain", names=["node@18; rm -rf /"], **rests), "node 18; rm -rf /: no range node reads"),
+        (_item(type="packages", names=["--index-url", "x"], **rests), "'--index-url' is no APT package name"),
+        (_item(type="packages", names=["libpq-dev", "evil"], declared_in="scripts/setup.sh:2",
+               has="apt-get install -y libpq-dev"), "the quoted command does not show this installation"),
+        (_item(type="restore", names=["npm"], **rests), "npm restores nothing at '.'"),
+        (_item(type="restore", root="apps/web", names=["npm", "pip"], **rests),
+         "'npm pip' is not one restore Daodan runs"),
+        (_item(type="ci_step", declared_in=".github/workflows/ci.yml#jobs.test.steps.1", has="make build"),
+         "'.github/workflows/ci.yml#jobs.test.steps.1' is no listed CI step"),
+        (_item(type="service", names=["redis"], **rests), "'redis' is no listed service"),
+        # a value is never repeated in a gap
+        (_item(type="env", names=["API_KEY=hunter2"], **rests), "a variable is named, never given a value"),
+        (_item(type="env", names=["1BAD"], **rests), "a name is no variable name"),
+        (_item(type="env", names=["STRIPE_SECRET"], declared_in="README.md:1", has="# Shop"),
+         "'README.md:1' does not hold 'STRIPE_SECRET'"),
+        (_item(type="command", argv=["make", "x\x01"], **rests), "a word of argv is empty or holds a control character"),
+        (_item(type="test", argv=["pytest"], surface="web", **rests), "test has no surface"),
+        (_item(root="ops", argv=["./deploy.sh"], **rests), "root 'ops' is none of the folders this unit runs in"),
+        (_item(root="nowhere", argv=["./deploy.sh"], **rests), "root 'nowhere' is not a folder of the project"),
+        (_item(argv=["./manage.py", "runserver"], port=70000, **rests), "port 70000 is not one"),
+        *((_item(type="command", argv=words, **rests), INSTALLED) for words in INSTALLATIONS)]
+    plan, gaps = _plan(given, project, *kept)
+    assert [one["type"] for one in plan] == list(module_commands.TYPES) and not gaps
+    assert plan[0]["names"] == ["node@20.11.1"] and plan[2]["root"] == "apps/web"
+    assert {item["type"] for item, _ in dropped} == set(module_commands.TYPES)
+    for item, why in dropped:
+        assert _plan(given, project, item) == ([], [f"web: {why}"]), item
+    # until the input lists them, no service and no CI step can be named
+    bare = {key: value for key, value in given.items() if key not in ("services", "ci_steps")}
+    assert _plan(bare, project, kept[3], kept[4])[1] == ["web: no CI step is listed for a ci_step to cite",
+                                                       "web: no service is listed for a service to name"]
+    # an item's id is its content, its folder among it; one that cites nothing keeps no quote
+    here, there = _plan(given, project, _item(type="command", argv=["make"], has="made up", **rests),
+                        _item(type="command", argv=["make"], root="apps/web", **rests))[0]
+    assert here["id"] != there["id"] and (here["has"], here["rests_on"]) == (None, ["Makefile"])
+
+
+def test_an_item_that_cites_holds_its_quote_near_its_line_and_one_that_rests_says_why(tmp_path):
+    given, project = _given(tmp_path, "web")
+    far = _item(argv=["./manage.py", "runserver"], declared_in="README.md:1", has="./manage.py runserver")
+    other = _item(argv=["./manage.py", "flush", "--noinput"], declared_in="README.md:5", has="./manage.py runserver")
+    silent = _item(type="env", names=["PORT"], rests_on=["Makefile"])
+    nowhere = _item(type="env", names=["PORT"], rests_on=["nowhere.md"], why="so")
+    version = _item(type="toolchain", names=["node@22"], declared_in="README.md:1", has="# Shop")
+    twice = _item(type="command", node="Makefile:build")
+    plan, gaps = _plan(given, project, far, other, silent, nowhere, version, twice, twice,
+                       _item(type="command", argv=["make"], args=["x"], rests_on=["Makefile"], why="so"),
+                       _item(type="command", rests_on=["Makefile"], why="so"))
+    assert [one["argv"] for one in plan] == [["make", "build"]]
+    assert gaps == ["web: 'README.md:1' does not hold './manage.py runserver'",
+                    "web: 'README.md:5' does not write './manage.py flush --noinput'",
+                    "web: an item that cites nothing rests on places of the project and says why",
+                    "web: it rests on 'nowhere.md', no place of the project", "web: '# Shop' does not hold '22'",
+                    "web: the same as an earlier item", "web: args are the words a node leaves open",
+                    "web: command needs argv"]
 
 
 class Asking:
@@ -236,8 +351,8 @@ class Asking:
 
 def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read(tmp_path):
     given, project = _given(tmp_path, "web", "api")
-    first = _said(node="Makefile:start", surface="web")
-    cited = _said(root=".", argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
+    first = _item(node="Makefile:start", surface="web")
+    cited = _item(argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
                   surface="web")
     asks = [{"path": "GUIDE.md", "from": 2, "to": 3}, {"path": "apps/web/main.js", "from": 10, "to": None},
             {"path": "apps/web/package.json", "from": None, "to": None}, {"path": "../etc/passwd", "from": 1, "to": 2},
@@ -247,7 +362,8 @@ def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read
     def say(prompt: str) -> dict:
         if "\nREAD:\n" in prompt:  # the second answer: it replaces the first, and what it asks is not followed
             return answer(cited, read=[{"path": "GUIDE.md", "from": None, "to": None}])
-        return answer(first, read=asks if prompt.startswith("UNIT: web") else ())
+        return answer(first, _item(type="env", names=["PORT"], rests_on=["Makefile"], why="so"),
+                      read=asks if prompt.startswith("UNIT: web") else ())
     engine = Asking(say)
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     web, api = (sorted(prompt for prompt in engine.prompts if prompt.startswith(f"UNIT: {unit}")) for unit in ("web", "api"))
@@ -256,12 +372,12 @@ def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read
     # the same text, the lines asked (each once), the first answer: no third call
     assert web == ["UNIT: web", "UNIT: web\nREAD:\n=== GUIDE.md ===\n2| line 2\n3| line 3\n=== apps/web/main.js ===\n"
                    + "".join(f"{number}| // {number}\n" for number in range(10, last + 1))
-                   + "=== GUIDE.md ===\n4| line 4\nSO FAR: starts Makefile:start"]
-    # a README line cited with no node is a command; the unit that asked has the second answer alone
-    kept = {tuple(one["argv"]): one for one in record["output"]["commands"]}
-    assert kept[("./manage.py", "runserver")]["modules"] == {"web": ["web"]}
-    assert kept[("./manage.py", "runserver")]["declared_in"] == "README.md:5"
-    assert kept[("make", "start")]["modules"] == {"api": ["web"]}
+                   + "=== GUIDE.md ===\n4| line 4\nSO FAR: start Makefile:start | env PORT"]
+    # a README line cited with no node is an item; the unit that asked has the second answer alone
+    modules = record["output"]["modules"]
+    assert [(one["argv"], one["declared_in"]) for one in modules["web"]["plan"]] == [
+        (["./manage.py", "runserver"], "README.md:5")]
+    assert [one["argv"] or one["names"] for one in modules["api"]["plan"]] == [["make", "start"], ["PORT"]]
     assert [(gap["kind"], gap["detail"]) for gap in record["gaps"]] == [
         ("box_read_dropped", f"web: apps/web/main.js: a source file is read {module_commands.SOURCE_LINES} lines a "
                              f"call, to line {last}"),
@@ -272,11 +388,6 @@ def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read
         ("box_read_dropped", f"web: apps/web/main.js: a source file is read {module_commands.SOURCE_LINES} lines a "
                              "call, not lines 250 to 260"),
         ("box_read_dropped", "web: GUIDE.md: no lines 2 to 4 but those given already")]
-    # a command cited from a README has the words its lines write: other words on a true line are dropped
-    invented = {**cited, "argv": ["./manage.py", "flush", "--noinput"], "unit": "web"}
-    output, gaps = module_commands.check(given, {"commands": [invented], "gaps": []}, project)
-    assert not output["commands"] and [gap["detail"] for gap in gaps] == [
-        "web: 'README.md:5' does not write './manage.py flush --noinput'"]
 
 
 def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_cuts_with_a_gap(tmp_path, monkeypatch):
@@ -285,10 +396,11 @@ def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_c
 
     def ask(system, schema, text):
         calls.append(text)
-        return answer(_said(node="Makefile:start"), read=[{"path": "nowhere.md", "from": None, "to": None}])
+        return answer(_item(node="Makefile:start"), read=[{"path": "nowhere.md", "from": None, "to": None}])
     output = module_commands.asked(given, ask, project)
     assert calls == ["UNIT: web"] and output["unread"] == ["web: 'nowhere.md' is no file this module's text offers to read"]
-    assert [one["node"] for one in output["commands"]] == ["Makefile:start"]  # the first answer stays
+    assert [one["node"] for one in output["modules"]["web"]["plan"]] == ["Makefile:start"]  # the first answer stays
+    assert module_commands.asked(given, ask, None) == {"modules": {}, "unread": []}  # no project, no file read
     monkeypatch.setattr(module_commands, "CALL_CHARS", len("UNIT: web") + commands.FOUND_CHARS + 40)
     more, notes = module_commands._requested(given["modules"]["web"], [{"path": "GUIDE.md", "from": None, "to": None},
                                                                        {"path": "Makefile", "from": None, "to": None}],
@@ -300,7 +412,7 @@ def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_c
     names = [f"starts:{index}" for index in range(60)]
     given["modules"]["web"]["left"] = {"past the 60000 characters of a call": ["README.md"],
                                        "past the 20 facts of FOUND": names}
-    _, gaps = module_commands.check(given, {"commands": [], "gaps": []}, project)
+    _, gaps = module_commands.check(given, {"modules": {}}, project)
     assert {gap["kind"] for gap in gaps} == {"box_evidence_partial"} and len(gaps) > 2
     assert gaps[0]["detail"] == "web: not in its text, past the 60000 characters of a call: README.md"
     said = [name for gap in gaps[1:] for name in gap["detail"].split(": ", 2)[2].split(", ")]
@@ -396,10 +508,28 @@ def test_the_root_readme_is_the_same_head_of_every_unit_s_text_of_a_project(tmp_
         name, web = next(item for item in units.items() if item[1]["module"]["root"] == "apps/web")
         assert web["text"].startswith(head + "=== apps/web/README.md ===\n1| # Web\nPROSE:\n CONTRIBUTING.md 9\nUNIT: ")
         assert web["whole"] == ["README.md", "apps/web/README.md"] and web["readable"]["CONTRIBUTING.md"] is True
-        cited = _said(root=".", argv=["npm", "run", "dev"], declared_in="README.md:3", has="npm run dev", surface="web")
-        output, gaps = module_commands.check(given, {"commands": [{**cited, "unit": name}], "gaps": []}, read)
-        assert [(one["declared_in"], one["status"]) for one in output["commands"]] == [("README.md:3", "added")]
+        cited = _item(root=".", argv=["npm", "run", "dev"], declared_in="README.md:3", has="npm run dev", surface="web")
+        output, gaps = module_commands.check(given, {"modules": {name: answer(cited)}}, read)
+        assert [one["declared_in"] for one in output["modules"][name]["plan"]] == ["README.md:3"]
         assert not [gap for gap in gaps if gap["kind"] == "box_commands_dropped"]
+
+
+def test_a_module_s_items_run_in_the_folders_it_holds_and_those_above_it(tmp_path):
+    """A command file in a folder below a module's root is the module's own, as its text shows it (`in UNIT`): an
+    item may run there, as in a folder above the module; not in another module's."""
+    from test_module_evidence import _snapshot
+    manifest = _snapshot(tmp_path, {"apps/web/scripts/Makefile": "e2e:\n\tnpx playwright test\n"})
+    with module_commands.prepared(manifest) as (given, read):
+        name, web = next(item for item in given["modules"].items() if item[1]["module"]["root"] == "apps/web")
+        assert "== apps/web/scripts/Makefile | make <name> | root apps/web/scripts | static | in UNIT" in web["text"]
+        assert {".", "apps", "apps/web", "apps/web/scripts"} <= set(web["roots"]) and "src" not in web["roots"]
+        output, gaps = module_commands.check(given, {"modules": {name: answer(
+            _item(type="test", node="apps/web/scripts/Makefile:e2e"),
+            _item(type="command", root="src", argv=["make"], rests_on=["README.md"], why="so"))}}, read)
+    assert [(one["root"], one["argv"]) for one in output["modules"][name]["plan"]] == [
+        ("apps/web/scripts", ["make", "e2e"])]
+    assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
+        f"{name}: root 'src' is none of the folders this unit runs in"]
 
 
 def test_found_skips_image_plans_without_argv_and_keeps_premap_indices():
@@ -461,19 +591,3 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
     assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
-
-
-def test_a_prepare_that_does_not_hold_is_dropped_alone_and_a_build_that_does_not_drops_its_start(tmp_path):
-    given, project = _given(tmp_path, "web")
-    wrong = _part(root=".", argv=["cp", ".env.example", ".env"], declared_in="README.md:5", has="cp .env.example .env")
-    answers = (_said(node="Makefile:start", surface="web", prepare=wrong),
-               _said(node="justfile:run", surface="tui", build=_part(node="Makefile:deploy")))
-    output, gaps = module_commands.check(given, {"commands": [{**one, "unit": "web"} for one in answers], "gaps": []},
-                                         project)
-    [kept] = output["commands"]
-    assert (kept["argv"], kept["prepare"]) == (["make", "start"], None)
-    unprepared, unbuilt = gaps
-    assert unprepared["kind"] == unbuilt["kind"] == "box_commands_dropped"
-    assert unprepared["detail"].startswith("web: prepare: ")
-    assert unprepared["detail"].endswith("; the starts command stays without it")
-    assert unbuilt["detail"] == "web: build: 'Makefile:deploy' is no node of this module's text"
