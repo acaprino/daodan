@@ -4,6 +4,7 @@
 
 **16 December 2026.** The [desktop handler rule](#desktop-handlers-16-december-2026) holds in 5 of 7 windows.
 Step 6 keeps the candidates as inferred entries. A press supplies the name of the control and a trace.
+The [site review](#verifying-the-542-candidates) found evidence of interface events for 360 of 542 candidates.
 
 B, B0 and F1 measured on 14 and 15 December 2026 (Result): F3 stays; F1's entry points stay, and its reach through
 scip-python's graph holds the rule: walking what the start runs, calls included, it gives no false desktop and
@@ -516,6 +517,74 @@ against the toolkit's documented argument role and the event visible in the pinn
 Record each site's evidence and count distinct IDs, giving confirmed sites precedence over uncertain sites.
 Missing evidence stays unknown. A press interval never promotes a function. These are static registrations,
 with no assumption that the project executed the site or that a user caused a call.
+
+#### Findings
+
+**360 of 542 (66.4%)** have a documented UI event at one or more sites. Of these, **235** have an action
+such as a menu command, button, shortcut or pointer event. The other **125** have only widget or window
+events among their UI evidence. **129** remain open. The **53** in the last column have no UI registration
+among their recorded sites. The review does not rule out bindings elsewhere.
+
+| Project | Candidates | Action | Widget only | Unclear | Other use only |
+|---|---:|---:|---:|---:|---:|
+| ctk-theme-builder | 54 | 42 | 6 | 1 | 5 |
+| normcap | 37 | 7 | 2 | 15 | 13 |
+| porcupine | 156 | 61 | 29 | 46 | 20 |
+| suncal | 286 | 116 | 88 | 67 | 15 |
+| tap-adql-sandbox | 9 | 9 | 0 | 0 | 0 |
+| **Total** | **542** | **235** | **125** | **129** | **53** |
+
+Gtimelog and Syncplay supplied no candidates. Repeating the original intersection on the 360 supported
+functions finds **19** in **11 of the 20** intervals with calls. The other **341** did not appear in those
+intervals. Nine of the eleven intervals contain several supported functions. Only two contain exactly one
+(NormCap's “Ok” and an unnamed Suncal control). Even a single overlap cannot establish causation.
+For example, all six theme choices in ctk-theme-builder share the same two supported functions.
+
+#### Evidence
+
+The [752 site annotations](results/49752491758/handler-audit.json) follow the original order in each project.
+The snapshot supplies the callee expression, argument expression and last preceding positional string literal.
+The last field is a review judgement for that site. The scorer uses the original project and declaration IDs.
+The review adds no toolkit-specific rules to the product or scorer.
+
+- **Action and widget.** Review the event as well as the receiving API. Examples include Tk
+  [menu commands](https://www.tcl-lang.org/man/tcl8.6/TkCmd/menu.htm), [bindings](https://www.tcl-lang.org/man/tcl8.6/TkCmd/bind.htm),
+  [virtual events](https://www.tcl-lang.org/man/tcl8.6/TkCmd/event.htm), [window protocols](https://www.tcl-lang.org/man/tcl8.6/TkCmd/wm.htm)
+  and Dear PyGui [item callbacks](https://dearpygui.readthedocs.io/en/latest/documentation/item-callbacks.html)
+  and [input handlers](https://dearpygui.readthedocs.io/en/latest/documentation/io-handlers-state.html).
+  For Qt, compare the receiver and [signal](https://doc.qt.io/qt-6/signalsandslots.html) with the documented
+  [button](https://doc.qt.io/qt-6/qabstractbutton.html#clicked), [action](https://doc.qt.io/qt-6/qaction.html#triggered),
+  [selection](https://doc.qt.io/qt-6/qcombobox.html#currentIndexChanged), [edit](https://doc.qt.io/qt-6/qlineedit.html#editingFinished)
+  or [table](https://doc.qt.io/qt-6/qtablewidget.html#cellChanged) event. A matching name on a custom
+  receiver can still mislead. The audit does not prove the runtime type of every emitter.
+- **Unclear.** `custom` covers project events such as `minusclicked` and `<<AfterSave>>`. `indirect` covers
+  computed events, variable traces, callback registration without a known event and ambiguous senders.
+  Their origin may require following a second binding or observing the application.
+- **Other use.** `schedule` covers [deferred work](https://www.tcl-lang.org/man/tcl8.6/TclCmd/after.htm)
+  and [timers](https://doc.qt.io/qt-6/qtimer.html). `data` includes the argument of a
+  [background setter](https://doc.qt.io/qt-6/qtablewidgetitem.html#setBackground).
+  The remaining uses are [logging](https://doc.qt.io/qt-6/qtlogging.html#qInstallMessageHandler),
+  [I/O](https://doc.qt.io/qt-6/qiodevice.html#readyRead) and [removing a connection](https://doc.qt.io/qt-6/qobject.html#disconnect)
+  (`logging`, `io`, `remove`).
+
+#### Repeat the review
+
+[49760639687](https://github.com/acaprino/daodan/actions/runs/49760639687) returned four projects and
+failed on two calls at the same column in Suncal. The [Suncal retry](https://github.com/acaprino/daodan/actions/runs/49761148694)
+used the SCIP callee to disambiguate them. The workflow checks the pinned revision and stops after the syntax
+snapshot. It does not prepare or start the application. To repeat from a branch containing this change, run
+
+```sh
+gh workflow run modal.yml --ref "$(git branch --show-current)" -f run=corpus -f handler_audit=49752491758 \
+  -f catalogue="examples benchmarks/gui-python/cases" -f verify=false -f wide=true \
+  -f only=ctk-theme-builder,normcap,porcupine,suncal,tap-adql-sandbox
+uv run --frozen --no-progress --with pytest pytest benchmarks/gui-python/test_score.py benchmarks/gui-python/test_window_handlers.py -q
+```
+
+In the numbered shard, each project's `sites` contains the three extracted fields in order. Compare them with
+columns 4–6 in the annotations. The tests check the join, completeness and totals offline. They cannot validate
+the judgement for a site. The 66.4% is a share of the reviewed population with static evidence. Runtime
+precision and recall remain unmeasured.
 
 ## Limits
 

@@ -147,6 +147,40 @@ def test_seven_window_run_reproduces_the_handler_intersections():
     assert len(result["totali"]["casi_con_gestori_non_raggiunti"]) == 5
 
 
+def test_every_original_handler_site_is_reviewed_once_before_counting_functions():
+    folder = score.HERE / "results" / "49752491758"
+    original = score.rows(folder)
+    review = json.loads((folder / "handler-audit.json").read_text(encoding="utf-8"))
+    assert review["original"] == folder.name
+    projects = review["projects"]
+    assert set(projects) == {name for name, row in original.items() if row["link_calls"]["handlers"]["sites"]}
+    counts = {}
+    for name, project in projects.items():
+        row = original[name]
+        assert row["commit"] == project["commit"]
+        grades = {grade: set() for grade in ("action", "widget", "custom", "indirect", "data",
+                                            "schedule", "remove", "logging", "io")}
+        sites = row["link_calls"]["handlers"]["sites"]
+        assert len({(s["site"], s["column"], s["argument"]) for s in sites}) == len(sites)
+        for source, inspected in zip(sites, project["sites"], strict=True):
+            site, column, arg, call, value, _, grade = inspected
+            assert (site, column, arg) == (source["site"], source["column"], source["argument"])
+            assert call and value
+            grades[grade].add(source["id"])
+        actions = grades["action"]
+        ui = actions | grades["widget"]
+        unknown = (grades["custom"] | grades["indirect"]) - ui
+        other = {s["id"] for s in sites} - ui - unknown
+        intervals = [set(p.get("joined", [])) for p in row["presses"] if p["state"] == "pressed" and p["recorded"]]
+        hits = [len(ui & interval) for interval in intervals]
+        counts[name] = (len(actions), len(ui - actions), len(unknown), len(other),
+                        len(ui.intersection(set().union(*intervals))), hits.count(1), sum(n > 1 for n in hits))
+    assert counts == {
+        "ctk-theme-builder": (42, 6, 1, 5, 2, 0, 6), "normcap": (7, 2, 15, 13, 1, 1, 0),
+        "porcupine": (61, 29, 46, 20, 15, 0, 3), "suncal": (116, 88, 67, 15, 1, 1, 0),
+        "tap-adql-sandbox": (9, 0, 0, 0, 0, 0, 0)}
+
+
 def test_every_case_of_the_corpus_is_in_the_catalogue_with_the_starts_its_role_needs():
     folders = score.catalogue(score.ROOT, score.CATALOGUE)
     for name, one in json.loads((score.HERE / "corpus.json").read_text(encoding="utf-8"))["cases"].items():
