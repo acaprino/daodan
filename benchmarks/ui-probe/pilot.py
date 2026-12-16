@@ -26,7 +26,8 @@ def locator(c):
     return {k: c.get(k) for k in ("role", "name", "type", "occurrence")}
 
 
-def run(process, ask, live):
+def run(process, ask, endpoint):
+    live = bool(endpoint)
     stream = messages(process)
     goals = []
     for row in stream:
@@ -114,6 +115,8 @@ def run(process, ask, live):
                 if target:
                     act({"op": op, "ref": target["ref"]})
         elif name in ("M", "H"):
+            from daodan.core import secret_mask
+
             with tempfile.TemporaryDirectory() as name_dir:
                 folder = Path(name_dir)
 
@@ -133,10 +136,9 @@ def run(process, ask, live):
                                   "Reach the signed-in home, history, account and converter list if available. "
                                   "Never edit or delete data after signup, upload or log out. "
                                   "Finish when goals reached or twice stuck. Return only {\"done\":true}. "
-                                  "Prior automatic presses: " + json.dumps(current["baseline"]) +
                                   " Static candidates: " + json.dumps(goals)[:5000] +
-                                  " Initial page: " + json.dumps(current))
-                        stats = ask(folder, "janura-bench", prompt)
+                                  " Initial page and prior presses: " + json.dumps(secret_mask.tool_result(current)))
+                        stats = ask(folder, endpoint, prompt)
                     finally:
                         server.shutdown()
                         thread.join()

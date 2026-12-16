@@ -34,7 +34,7 @@ def ask(folder, profile, prompt, schema=True, *, tools=True):
         result = original(*args, **kwargs)
         payload = result[2] or {}
         message = (payload.get("error") or {}).get("message", "")
-        if message.startswith("the provider " ) or message.startswith("the provider's "):
+        if message.startswith(("the provider ", "the provider's ")):
             # Mukade 0.1.6 provider.rs uses fixed diagnostics with no request/response bodies.
             stats["provider_error"] = message[:125]
         stats.update(rounds=payload.get("tool_rounds"), usage=payload.get("usage"),
@@ -58,36 +58,36 @@ def ask(folder, profile, prompt, schema=True, *, tools=True):
         why = (result.get("cause") or "").lower()
         stats["signals"] = [s for s in ("timeout", "timed out", "tool round", "schema", "endpoint", "provider",
                                          "failed to start", "mcp", "limit", "429", "500", "502", "503") if s in why]
-    return dict(stats, state=result["state"], done=done, schema=schema,
+    return dict(stats, endpoint=profile, state=result["state"], done=done, schema=schema,
                 seconds=round(time.monotonic() - before, 2))
 
 
 @app.function(image=image, cpu=2, memory=4096, timeout=960, secrets=[modal.Secret.from_name("daodan-llm")])
-def rounds(schema: bool):
-    print("UI", json.dumps({"kind":"counter","arm":"schema" if schema else "plain"}), flush=True)
+def rounds(schema: bool, profile: str):
+    print("UI", json.dumps({"kind": "counter", "arm": "schema" if schema else "plain", "endpoint": profile}), flush=True)
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
-        if schema:
-            print("PLAIN", json.dumps(ask(folder, "janura-fast", 'Return {"done":true} only.', False, tools=False)), flush=True)
-        stats = ask(folder, "janura-fast", "Execute the advance tool exactly 40 times, one call per turn. "
+        if schema and profile == "janura-fast":
+            print("PLAIN", json.dumps(ask(folder, profile, 'Return {"done":true} only.', False, tools=False)), flush=True)
+        stats = ask(folder, profile, "Execute the advance tool exactly 40 times, one call per turn. "
                     "Start with ticket 'start'. Copy each next_ticket into the following call. "
                     'Only after the tool returns done=true, finish with {"done":true}.', schema)
         stats["accepted"] = int((folder / "count").read_text()) if (folder / "count").exists() else 0
-        stats["pass"] = stats["accepted"] == stats["rounds"] == stats["calls"] == 40 and stats["done"]
+        stats["pass"] = stats["accepted"] == stats.get("rounds") == stats.get("calls") == 40 and stats["done"]
         return stats
 
 
 @app.function(image=image, cpu=2, memory=4096, timeout=3300, secrets=[modal.Secret.from_name("daodan-llm")])
-def drive(box_id, source, live):
-    sys.path.insert(0, REMOTE)
+def drive(box_id, source, endpoint):
+    sys.path[:0] = [REMOTE, "/repo"]
     import pilot
     box = modal.Sandbox.from_id(box_id)
     process = box.exec("env", "PYTHONPATH=/repo", "python", "-u", REMOTE + "/vm.py",
                        json.dumps(source), workdir="/repo", timeout=3200)
-    pilot.run(process, ask, live)
+    pilot.run(process, ask, endpoint)
 
 
-def convertx(live):
+def convertx(endpoint):
     sys.path.insert(0, str(REPO / "benchmarks/module-runtime"))
     import modal_corpus
     source = json.loads((REPO / "examples/convertx/source.json").read_text())
@@ -95,25 +95,30 @@ def convertx(live):
     boxes = modal.App.lookup("daodan-ui-probe-boxes", create_if_missing=True)
     box = modal.Sandbox.create(app=boxes, image=project_image, runtime="vm", cpu=4, memory=16384, timeout=3450)
     try:
-        if live:
-            drive.remote(box.object_id, source, live)
+        if endpoint:
+            drive.remote(box.object_id, source, endpoint)
         else:
             sys.path.insert(0, str(HERE))
             import pilot
             process = box.exec("env", "PYTHONPATH=/repo", "python", "-u", REMOTE + "/vm.py",
                                json.dumps(source), "control", workdir="/repo", timeout=2000)
-            pilot.run(process, None, False)
+            pilot.run(process, None, None)
     finally:
         box.terminate()
 
 
 @app.local_entrypoint()
-def main(only: str = "rounds"):
+def main(only: str = "rounds", endpoint: str = "janura-bench"):
+    if endpoint not in ("janura-bench", "openrouter-sonnet"):
+        raise ValueError(endpoint)
     if only in ("convertx", "control"):
-        return convertx(only == "convertx")
+        return convertx(endpoint if only == "convertx" else None)
     if only != "rounds":
         raise ValueError(only)
-    result = rounds.remote(True)
+    profile = "janura-fast" if endpoint == "janura-bench" else endpoint
+    result = rounds.remote(True, profile)
     print("PROBE", json.dumps(result), flush=True)
     if not result["pass"] and not result["accepted"]:
-        print("NO_SCHEMA", json.dumps(rounds.remote(False)), flush=True)
+        print("NO_SCHEMA", json.dumps(rounds.remote(False, profile)), flush=True)
+    if not result["pass"]:
+        raise RuntimeError("The 40-round schema probe did not pass")

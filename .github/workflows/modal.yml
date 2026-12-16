@@ -37,7 +37,7 @@ on:
         type: string
         default: ""
       endpoint:
-        description: "corpus: the .mukade/endpoints.json profile of the command reader (openrouter-sonnet needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
+        description: "corpus or ui-probe: Mukade profile (openrouter-sonnet needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
         type: choice
         options: [janura-bench, openrouter-sonnet]
         default: janura-bench
@@ -209,7 +209,8 @@ jobs:
         if: inputs.run == 'ui-probe'
         env:
           ONLY: ${{ inputs.only }}
-        run: modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY"
+          ENDPOINT: ${{ inputs.endpoint }}
+        run: modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY" --endpoint "$ENDPOINT"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'
