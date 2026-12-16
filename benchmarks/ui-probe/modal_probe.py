@@ -47,6 +47,10 @@ def ask(folder, profile, prompt, schema=True):
         done = json.loads(result["text"]) == {"done": True}
     except ValueError:
         done = False
+    if result["state"] != "done":
+        why = (result.get("cause") or "").lower()
+        stats["signals"] = [s for s in ("timeout", "timed out", "tool round", "schema", "endpoint", "provider",
+                                         "failed to start", "mcp", "limit", "429", "500", "502", "503") if s in why]
     return dict(stats, state=result["state"], done=done, schema=schema,
                 seconds=round(time.monotonic() - before, 2))
 

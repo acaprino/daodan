@@ -44,3 +44,8 @@ caller sites only, without attempting to resolve callees via the inspector. Use 
 `app.makeRecorder` signals, take a 400 ms idle interval and bracket each UI action. Require the same
 registration effects in B0 and B, answered marks and at least one registration call site absent from idle
 and both fills. Report skipped files and failures separately. This trial cannot qualify general Bun support.
+
+Bdev repeats the typed actions on the actual `scripts.dev` start with Bun's preload through
+`BUN_OPTIONS`. Check for a ready signal and answered intervals independently of B. A missing recorder
+does not count as zero calls. MCP receives the actual headless-shell executable under Daodan's browser
+prefix. Its default full Chromium executable is absent from the pinned installation.

@@ -102,7 +102,7 @@ def run(process, ask, live):
                     break
             stats["matched"] = len(steps) == len(trace) and all(
                 (a["path"], a["error"]) == (b["path"], b["error"]) for a, b in zip(steps, trace))
-        elif name in ("D","B0","B"):
+        elif name in ("D","B0","B","Bdev"):
             # A deterministic positive control. Never counted as model or product exploration.
             for op in ("email", "password", "click"):
                 target = next((c for c in current["controls"] if c["type"] ==
@@ -152,6 +152,7 @@ def run(process, ask, live):
             arm("MCP")
             arm("B0")
             arm("B")
+            arm("Bdev")
         else:
             trace = arm("M")
             if trace:

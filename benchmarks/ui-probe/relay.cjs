@@ -62,6 +62,10 @@ async function session(peer) {
       process.env.DAODAN_APP_ENV = JSON.stringify({DYN_ROOT: '/work', PROBE_INTERVAL: interval,
         DYN_BABEL: process.env.DAODAN_PLAYWRIGHT + '/../@babel/core'});
     }
+    if (cmd.arm === 'Bdev') {
+      process.env.DAODAN_APP_ENV = JSON.stringify({DYN_ROOT: '/work', PROBE_INTERVAL: interval,
+        DYN_BABEL: process.env.DAODAN_PLAYWRIGHT + '/../@babel/core', BUN_OPTIONS: '--preload=' + __dirname + '/bun.cjs'});
+    }
     await app.run(start, async (ready, dir, id, running) => {
       entered = true;
       const origin = new URL(ready.address).origin;

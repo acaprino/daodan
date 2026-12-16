@@ -31,11 +31,14 @@ exports.measure = async (origin, secrets) => {
   const {Client, StdioClientTransport} = require(pw + '/lib/utilsBundle.js');
   const folder = fs.mkdtempSync('/tmp/ui-mcp-'), file = folder + '/seen';
   fs.writeFileSync(folder + '/test.env', 'EMAIL=' + secrets.email + '\nPASSWORD=' + secrets.password + '\n', {mode: 0o600});
-  const transport = new StdioClientTransport({command: process.execPath, cwd: folder,
+  const [shell] = fs.globSync(process.env.PLAYWRIGHT_BROWSERS_PATH + '/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell');
+  if (!shell) throw new Error('headless shell unavailable');
+  fs.mkdirSync(folder + '/work');
+  const transport = new StdioClientTransport({command: process.execPath, cwd: folder + '/work',
     env: {...process.env, PROBE_FILE: file},
     args: [pw + '/cli.js', 'mcp', '--headless', '--no-sandbox', '--isolated', '--image-responses', 'omit',
       '--allowed-origins', origin, '--caps', 'testing', '--secrets', folder + '/test.env',
-      '--executable-path', require(pw).chromium.executablePath(), '--init-page', __filename]});
+      '--executable-path', shell, '--init-page', __filename]});
   const client = new Client({name: 'ui-probe', version: '1'});
   const metrics = {calls: [], leaked: false};
   const call = async (name, args) => {
@@ -44,7 +47,10 @@ exports.measure = async (origin, secrets) => {
     const text = JSON.stringify(result);
     metrics.leaked ||= Object.values(secrets).some(v => text.includes(v));
     metrics.calls.push([name, Date.now()-start, text.length, !!result.isError]);
-    if (result.isError) throw new Error(name);
+    if (result.isError) {
+      if (!metrics.leaked) metrics.reason = result.content?.[0]?.text?.slice(0, 240);
+      throw new Error(name);
+    }
     return text;
   };
   async function loaded() {
@@ -58,6 +64,7 @@ exports.measure = async (origin, secrets) => {
     const text = await call('browser_navigate', {url: origin + '/'});
     const before = await loaded();
     metrics.start = before.path;
+    metrics.hook = before.error || before.fields?.map(f => f.type);
     if (before.path !== '/setup') throw new Error('setup');
     const ref = type => before.fields.find(f => f.type === type).ref;
     const types = ['email', 'password', 'submit'];
