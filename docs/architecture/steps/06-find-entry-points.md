@@ -57,7 +57,10 @@ For [Python windows](../services/desktop-windows.md), `entry_points/desktop.py` 
 symbol to one desktop technology via the imports used by `launchers`. In `entries._passed`, a confirmed SCIP read
 of a project function or method must cover the whole argument value in the tree. Each such site gets a
 `desktop:` shape classified as an interface entry with `handler_confidence: inferred`. The graph proves
-the argument binding. The [benchmark](../../../benchmarks/gui-python/README.md) shows why the control name
+the argument binding. A lambda written as the argument is the handler itself (`handler_source: inline`): the entry
+is the lambda's own declaration, started from the function it is written in, and the calls in its body are its
+own edges. Outside a resolved toolkit call, a lambda at an event argument (`command=`, `connect`) is a candidate
+of the tree reader, with its label, like an arrow function. The [benchmark](../../../benchmarks/gui-python/README.md) shows why the control name
 and evidence of execution remain with the press. No project code runs to read these candidates.
 
 The package is `daodan/core/entry_points/`. `__init__.py` orchestrates the sources with the pre-map's machinery

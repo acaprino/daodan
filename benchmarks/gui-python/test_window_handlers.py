@@ -61,8 +61,8 @@ def decorated(): pass
 
 def test_direct_arguments_and_uncertain_shapes(tmp_path):
     found = window_handlers.measure(linked(tmp_path))
-    assert {row["symbol"] for row in found["sites"]} == {"ui.py::save", "ui.py::Form.update"}
-    assert len(found["sites"]) == 3
+    assert {row["symbol"] for row in found["sites"]} == {"ui.py::save", "ui.py::Form.update", "ui.py::function@11:26"}
+    assert len(found["sites"]) == 4  # the lambda is a site by its own declaration, and still a counted form
     assert found["doubt"] == {"lambda": 1, "partial": 1, "decorator": 1, "string": 1}
     assert not (tmp_path / "ran").exists()
 
@@ -75,6 +75,7 @@ def test_review_reads_the_exact_call_without_running_the_project(tmp_path):
         "ui.py:7": ["ui.Button", "self.update", None],
         "ui.py:9": ["widget.bind", "save", "event"],
         "ui.py:10": ["widget.connect", "self.update", None],
+        "ui.py:11": ["ui.Button", "lambda: save()", None],
     }
     with pytest.raises(ValueError, match="argument"):
         window_handlers.review_sites(manifest, [{**sites[0], "argument": "other"}])
@@ -105,7 +106,11 @@ def test_step_six_uses_the_measured_rule_without_assigning_a_control_name(tmp_pa
     assert all(row["kind"] == observed_entries.KIND and "label" not in row for row in desktop)
     assert pipeline.FindEntryPoints.fresh(context) is not None
     assert not entries.shape_questions(desktop)
-    linked_rows = flows.link_facts(manifest, [])["entries"]
+    links = flows.link_facts(manifest, [])
+    linked_rows = links["entries"]
+    written = "ui.py::function@11:26"  # the lambda: started where it is written, and what it calls is its own
+    assert {(edge["from"], edge["type"], edge["to"]) for edge in links["edges"] if written in (edge["from"], edge["to"])} == {
+        ("ui.py::Form.setup", "attiva", written), (written, "chiama", "ui.py::save")}
     assert {(row["site"], row["symbol"]) for row in linked_rows} == expected
     assert all(row["source"] == "registro" and row["handler_confidence"] == "inferred"
                and "label" not in row for row in linked_rows)

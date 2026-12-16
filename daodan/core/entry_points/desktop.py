@@ -26,8 +26,12 @@ def toolkit(ref: dict, signs: list[dict]) -> str | None:
 
 
 def target(facts: flows.Facts, file: str, node) -> str | None:
-    """Only SCIP's read of the entire argument, including a method's receiver."""
+    """SCIP's read of the entire argument, including a method's receiver; a lambda written there is the argument
+    itself, by its own declaration: the handler no name reaches, whose calls the graph already holds."""
     from daodan.core import entries
+    if node.type == "lambda":
+        written = facts.written_function(file, *entries._at(node))
+        return written["id"] if written else None
     span = [*entries._at(node), node.end_point[0] + 1, node.end_point[1]]
     for read in facts.reads.get((file, *span[:2]), ()):
         if read["span"] != span or read.get("confidence") != "confirmed" or edge_view.uncertainty(read):

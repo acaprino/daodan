@@ -111,6 +111,7 @@ def test_a_project_in_two_shards_is_refused(root):
 def test_handler_ids_are_distinct_and_a_press_counts_once_even_if_it_reaches_two(root):
     sites = [{"id": name, "tech": tech} for name, tech in (
         ("a", "tkinter"), ("a", "tkinter"), ("b", "tkinter"), ("c", "customtkinter"))]
+    sites[-1]["symbol"] = "c"  # a lambda: the site's symbol is its own declaration
     row = {"state": "ran", "link_calls": {"handlers": {"sites": sites, "doubt": {"partial": 2}}},
            "apps": [{"state": "ready", "window": {"title": "Viewer"}, "explored": {"recorded": 3}}],
            "presses": [{"state": "pressed", "recorded": True, "joined": ids}
@@ -119,7 +120,8 @@ def test_handler_ids_are_distinct_and_a_press_counts_once_even_if_it_reaches_two
     result = score.score(run, root=root)
     assert result["casi"]["viewer"]["gestori"] == {
         "distinti": 3, "per_toolkit": {"tkinter": 2, "customtkinter": 1}, "raggiunti": 2,
-        "non_raggiunti": 1, "pressioni_con_gestore": 1, "senza_join": 1, "dubbi": {"partial": 2}}
+        "non_raggiunti": 1, "pressioni_con_gestore": 1, "senza_join": 1, "dubbi": {"partial": 2},
+        "scritti": {"distinti": 1, "raggiunti": 0}}
     assert result["totali"]["casi_con_gestori_non_raggiunti"] == ["viewer"]
 
 
@@ -145,6 +147,23 @@ def test_seven_window_run_reproduces_the_handler_intersections():
         "tap-adql-sandbox": (9, 9, 0, 0)}
     assert result["casi"]["ctk-theme-builder"]["gestori"]["per_toolkit"] == {"tkinter": 54}
     assert len(result["totali"]["casi_con_gestori_non_raggiunti"]) == 5
+
+
+def test_the_run_with_the_lambdas_keeps_the_named_handlers_and_counts_the_written_ones_apart():
+    before, after = (score.rows(score.HERE / "results" / run) for run in ("49752491758", "49795830086"))
+    for name, row in after.items():
+        assert row["commit"] == before[name]["commit"]
+        named = [{s["id"] for s in one["link_calls"]["handlers"]["sites"] if s["symbol"] != s["id"]} for one in (before[name], row)]
+        assert named[0] == named[1]  # the 542 of the earlier run, by declaration
+    result = score.score(score.HERE / "results" / "49795830086")
+    written = {name: tuple(row["gestori"]["scritti"].values()) for name, row in result["casi"].items() if "gestori" in row}
+    assert written == {"ctk-theme-builder": (21, 1), "gtimelog": (0, 0), "normcap": (14, 0), "porcupine": (15, 0),
+                       "suncal": (92, 0), "syncplay": (0, 0), "tap-adql-sandbox": (15, 0)}  # 157, as `dubbi` counted them
+    assert all(row["gestori"]["scritti"]["distinti"] == row["gestori"]["dubbi"].get("lambda", 0)
+               for row in result["casi"].values() if "gestori" in row)
+    reached = sum(row["gestori"]["raggiunti"] - row["gestori"]["scritti"]["raggiunti"]
+                  for row in result["casi"].values() if "gestori" in row)
+    assert reached == 43  # 44 in the earlier run: `run_in_thread.check`, a thread's poll, is in no interval of this one
 
 
 def test_every_original_handler_site_is_reviewed_once_before_counting_functions():
