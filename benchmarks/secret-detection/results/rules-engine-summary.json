@@ -1423,12 +1423,12 @@
    "differs": 0,
    "differs_first": [],
    "findings": {
-    "chosen_secret": 5,
+    "chosen_secret": 3,
     "chosen_secret+canary": 18,
     "not_secret": 12,
-    "placeholder": 21,
+    "placeholder": 12,
     "placeholder+canary": 14,
-    "unlabelled": 8
+    "unlabelled": 19
    },
    "not_secret": [
     [
@@ -1560,12 +1560,12 @@
     ]
    ],
    "findings": {
-    "chosen_secret": 88,
+    "chosen_secret": 87,
     "chosen_secret+canary": 7,
     "not_secret": 48,
-    "placeholder": 21,
+    "placeholder": 15,
     "placeholder+canary": 5,
-    "unlabelled": 2554
+    "unlabelled": 2561
    },
    "not_secret": [
     [
@@ -3891,7 +3891,7 @@
   }
  },
  "seconds": {
-  "engine": 44.23000000000001
+  "engine": 41.50000000000001
  },
  "taken": 427,
  "unlabelled": 0,

@@ -18,7 +18,7 @@
     }
    },
    "seconds": {
-    "engine": 2.37
+    "engine": 2.3
    },
    "slowest": {}
   },
@@ -36,7 +36,7 @@
     }
    },
    "seconds": {
-    "engine": 0.72
+    "engine": 0.76
    },
    "slowest": {}
   },
@@ -52,7 +52,7 @@
     }
    },
    "seconds": {
-    "engine": 1.08
+    "engine": 0.83
    },
    "slowest": {}
   },
@@ -114,7 +114,7 @@
     }
    },
    "seconds": {
-    "engine": 1.69
+    "engine": 1.23
    },
    "slowest": {}
   },
@@ -142,7 +142,7 @@
     }
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.21
    },
    "slowest": {}
   },
@@ -162,7 +162,7 @@
     }
    },
    "seconds": {
-    "engine": 0.22
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -174,7 +174,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -190,7 +190,7 @@
     }
    },
    "seconds": {
-    "engine": 6.58
+    "engine": 5.69
    },
    "slowest": {}
   },
@@ -202,7 +202,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.23
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -214,7 +214,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -226,7 +226,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -238,7 +238,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -254,7 +254,7 @@
     }
    },
    "seconds": {
-    "engine": 0.53
+    "engine": 0.48
    },
    "slowest": {}
   },
@@ -266,7 +266,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.6
+    "engine": 0.47
    },
    "slowest": {}
   },
@@ -278,7 +278,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.94
+    "engine": 0.95
    },
    "slowest": {}
   },
@@ -312,7 +312,7 @@
     }
    },
    "seconds": {
-    "engine": 2.58
+    "engine": 2.39
    },
    "slowest": {}
   },
@@ -328,7 +328,7 @@
     }
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.21
    },
    "slowest": {}
   },
@@ -358,7 +358,7 @@
     }
    },
    "seconds": {
-    "engine": 1.59
+    "engine": 1.2
    },
    "slowest": {}
   },
@@ -370,7 +370,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.24
+    "engine": 0.21
    },
    "slowest": {}
   },
@@ -406,7 +406,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.83
+    "engine": 0.74
    },
    "slowest": {}
   },
@@ -418,7 +418,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.31
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -434,7 +434,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -446,7 +446,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.56
+    "engine": 0.48
    },
    "slowest": {}
   },
@@ -501,7 +501,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -519,7 +519,7 @@
     }
    },
    "seconds": {
-    "engine": 1.21
+    "engine": 1.0
    },
    "slowest": {}
   },
@@ -571,7 +571,7 @@
     }
    },
    "seconds": {
-    "engine": 1.85
+    "engine": 1.72
    },
    "slowest": {}
   },
@@ -583,7 +583,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -595,7 +595,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.72
+    "engine": 1.39
    },
    "slowest": {}
   },
@@ -623,7 +623,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -641,7 +641,7 @@
     }
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -661,7 +661,7 @@
     }
    },
    "seconds": {
-    "engine": 2.65
+    "engine": 2.12
    },
    "slowest": {}
   },
@@ -693,7 +693,7 @@
     }
    },
    "seconds": {
-    "engine": 0.32
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -705,7 +705,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -729,7 +729,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -741,7 +741,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.89
+    "engine": 0.74
    },
    "slowest": {}
   },
@@ -753,7 +753,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.85
+    "engine": 0.72
    },
    "slowest": {}
   },
@@ -765,7 +765,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.75
+    "engine": 1.9
    },
    "slowest": {}
   },
@@ -797,7 +797,7 @@
     }
    },
    "seconds": {
-    "engine": 0.4
+    "engine": 0.33
    },
    "slowest": {}
   },
@@ -829,7 +829,7 @@
     }
    },
    "seconds": {
-    "engine": 2.25
+    "engine": 2.13
    },
    "slowest": {}
   },
@@ -849,7 +849,7 @@
     }
    },
    "seconds": {
-    "engine": 0.15
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -877,7 +877,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.48
+    "engine": 1.42
    },
    "slowest": {}
   },
@@ -915,7 +915,7 @@
     }
    },
    "seconds": {
-    "engine": 8.53
+    "engine": 8.45
    },
    "slowest": {}
   },
@@ -935,7 +935,7 @@
     }
    },
    "seconds": {
-    "engine": 5.91
+    "engine": 5.31
    },
    "slowest": {}
   },
@@ -947,7 +947,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.52
+    "engine": 0.54
    },
    "slowest": {}
   },
@@ -977,7 +977,7 @@
     }
    },
    "seconds": {
-    "engine": 2.08
+    "engine": 1.94
    },
    "slowest": {}
   },
@@ -995,7 +995,7 @@
     }
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -1007,7 +1007,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.82
+    "engine": 0.71
    },
    "slowest": {}
   },
@@ -1019,7 +1019,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -1047,7 +1047,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -1083,7 +1083,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.14
+    "engine": 0.13
    },
    "slowest": {}
   },
@@ -1095,7 +1095,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.16
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -1177,7 +1177,7 @@
     }
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.16
    },
    "slowest": {}
   },
@@ -1192,12 +1192,12 @@
     },
     "titus_bare": {
      "np.generic.1": 1,
-     "np.generic.2": 4,
+     "np.generic.2": 2,
      "np.generic.4": 3
     }
    },
    "seconds": {
-    "engine": 3.79
+    "engine": 3.78
    },
    "slowest": {}
   },
@@ -1225,7 +1225,7 @@
     }
    },
    "seconds": {
-    "engine": 1.23
+    "engine": 1.07
    },
    "slowest": {}
   },
@@ -1243,13 +1243,13 @@
     "titus_bare": {
      "kingfisher.credentials.1": 2,
      "kingfisher.uri.1": 2,
-     "np.generic.2": 88,
+     "np.generic.2": 80,
      "np.google.5": 1,
      "np.youtube.1": 1
     }
    },
    "seconds": {
-    "engine": 6.12
+    "engine": 6.09
    },
    "slowest": {}
   },
@@ -1261,7 +1261,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -1295,12 +1295,12 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.22
+    "engine": 0.21
    },
    "slowest": {}
   },
   "titus-examples": {
-   "files": 1505,
+   "files": 1457,
    "filtered": 0,
    "findings": {
     "rules": {
@@ -1572,7 +1572,7 @@
      "np.artifactory.1": 2,
      "np.atlassian.1": 3,
      "np.auth0.1": 4,
-     "np.aws.2": 12,
+     "np.aws.2": 7,
      "np.aws.4": 1,
      "np.aws.5": 1,
      "np.azure.1": 4,
@@ -1619,7 +1619,7 @@
      "np.figma.1": 1,
      "np.firebase.1": 3,
      "np.firecrawl.1": 1,
-     "np.generic.1": 71,
+     "np.generic.1": 70,
      "np.generic.10": 2,
      "np.generic.11": 2,
      "np.generic.12": 1,
@@ -1628,7 +1628,7 @@
      "np.generic.15": 3,
      "np.generic.16": 2,
      "np.generic.19": 11,
-     "np.generic.2": 126,
+     "np.generic.2": 121,
      "np.generic.3": 8,
      "np.generic.4": 13,
      "np.generic.7": 2,
@@ -2041,7 +2041,7 @@
      "np.artifactory.1": 2,
      "np.atlassian.1": 3,
      "np.auth0.1": 4,
-     "np.aws.2": 12,
+     "np.aws.2": 7,
      "np.aws.4": 1,
      "np.aws.5": 1,
      "np.azure.1": 4,
@@ -2088,7 +2088,7 @@
      "np.figma.1": 1,
      "np.firebase.1": 3,
      "np.firecrawl.1": 1,
-     "np.generic.1": 71,
+     "np.generic.1": 70,
      "np.generic.10": 2,
      "np.generic.11": 2,
      "np.generic.12": 1,
@@ -2097,7 +2097,7 @@
      "np.generic.15": 3,
      "np.generic.16": 2,
      "np.generic.19": 11,
-     "np.generic.2": 126,
+     "np.generic.2": 121,
      "np.generic.3": 8,
      "np.generic.4": 13,
      "np.generic.7": 2,
@@ -2243,7 +2243,7 @@
     }
    },
    "seconds": {
-    "engine": 0.47
+    "engine": 0.52
    },
    "slowest": {}
   },
@@ -2273,7 +2273,7 @@
     }
    },
    "seconds": {
-    "engine": 2.01
+    "engine": 1.97
    },
    "slowest": {}
   },
@@ -2310,7 +2310,7 @@
     }
    },
    "seconds": {
-    "engine": 1.11
+    "engine": 1.12
    },
    "slowest": {}
   },
@@ -2328,7 +2328,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -2340,7 +2340,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -2352,7 +2352,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 8.93
+    "engine": 7.61
    },
    "slowest": {}
   },
@@ -2364,7 +2364,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -2376,12 +2376,12 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.09
    },
    "slowest": {}
   }
  },
- "compiled_seconds": 0.13,
+ "compiled_seconds": 0.12,
  "new": [
   "kingfisher.privkey.1",
   "kingfisher.privkey.2",

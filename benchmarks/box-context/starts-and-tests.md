@@ -17,9 +17,12 @@ with fewer stray starts and no more characters, with a large model and with a sm
   ([ADR](../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)).
 - The per-module task: `daodan/core/delegated_tasks/module_commands.py`. One call per unit on a text Daodan builds
   ([module-text.md](module-text.md)); the answer names a command node ([command-nodes.md](command-nodes.md)) and
-  `check` takes folder, words and place from the node. A `build` that does not hold drops its command; a `prepare`
-  that does not hold drops itself alone (`_settled`). It is not a registered task (`delegated_tasks.TASKS`): only
-  this benchmark and tests call it
+  `check` takes folder, words and place from the node. Before version 9 a `build` that did not hold dropped its
+  command and a `prepare` that did not hold dropped itself alone (`_settled`). From version 9 the answer is each
+  unit's ordered plan, and `check` keeps or drops each item alone: the record's output is
+  `{modules: {unit: {root, plan, set_aside}}, revision}`, and `score.py` reads the starts and tests of each plan, with
+  the unit's commands as the builds and preparations they bring (`planned`). It is not a registered task
+  (`delegated_tasks.TASKS`): only this benchmark and tests call it
   ([ADR](../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md)).
 - The selection: `daodan/core/delegated_tasks/runnable.py`, `units`: every module but the ones the model said do not
   run ([ADR](../../docs/adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md);

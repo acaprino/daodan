@@ -367,8 +367,11 @@ def _passed(facts, references, names, classes, anonymous, parsed, signs):
             shape = f"{_written(parts, names.get(file, set()))}#{keyword or f'arg{index}'}"
             if tech and (ident := desktop.target(facts, file, node)):
                 # Registry decisions apply to the whole shape. Keep unverified lookalikes and control labels separate.
+                # A lambda is its own declaration, so its own node (`flows.links`' callbacks), owned by where it is written.
+                written = {"symbol": ident, "handler_source": "inline",
+                           "owner": facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}"} if node.type == "lambda" else None
                 out.append({"reader": ARGUMENT, "shape": f"desktop:{tech}:{shape}", "site": f"{file}:{span[0]}",
-                            "column": span[1], "symbol": facts.node(ident), "handler_source": ref["resolver"],
+                            "column": span[1], **(written or {"symbol": facts.node(ident), "handler_source": ref["resolver"]}),
                             "kind": observed_entries.KIND, "handler_confidence": "inferred"})
                 continue
             event_arg = keyword == "command" or (form == "signal" and index == 0) or (form == "first_literal" and index == 1)
@@ -944,7 +947,7 @@ def _read_syntax(facts, db, view):
     signs = desktop.signs(facts.store.path, inventory_digest(facts.store)) if view["profile"]["engine_available"] else []
     classes, names = _classes(facts), _project_names(db)
     anonymous = {(d["file"], d["line"], d["column"]) for d in facts.declarations.values()
-                 if d["kind"] in ("function", "method") and d["name"] == "(anonymous)"}
+                 if d["kind"] in ("function", "method") and d["name"] in flows.NAMELESS}
     references = defaultdict(list)
     for ref in view["references"]:
         references[ref["file"]].append(ref)

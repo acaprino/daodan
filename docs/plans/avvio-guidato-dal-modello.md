@@ -167,6 +167,9 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       prompt (chiude C05.1, C05.3, C05.4).
 - [ ] Senza motore, `dynamic` produce il piano di base nello stesso schema (la preselezione di oggi). App e Kiri
       leggono una forma sola. Ogni revisione del modello nomina la revisione di base da cui parte.
+- [ ] Il testo di ogni unità dà il piano di base: un fatto di FOUND che il piano tiene porta il segno `base`, le
+      altre voci sono righe `base:<i>` di BASE, che una voce del piano nomina per intero; SERVICES dà i nomi dei
+      servizi. L'uscita di `check` nomina la revisione di base (`base`).
 - [ ] Il compito resta dietro la sua impostazione finché F5 non lo promuove.
 
 ### P · Prova pilota, subito dopo F2

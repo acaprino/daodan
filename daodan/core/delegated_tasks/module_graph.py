@@ -124,8 +124,9 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
 
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
-    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file), those that name it
-    (`_names`), those of a file directly in a folder above it. An explicit ownership file limits a node to its owners.
+    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
+    module holds), those that name it (`_names`), those of a file directly in a folder above it. An explicit ownership
+    file limits a node to its owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
     line. `own` and `named` are ids, `named` with what runs a node that names the unit within those two steps (a
@@ -138,7 +139,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     pool, own, named = {}, set(), set()
     for node in nodes:
         owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
-        if unit in owners:
+        if unit in (owners or {""}):
             own.add(node["id"])
         elif node.get("owner_file") and owners:
             continue
@@ -204,16 +205,20 @@ def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> l
 
 
 def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
-         variables: Mapping[str, dict], declared: list[str], room: int) -> tuple[str, dict[str, dict], list[str]]:
+         variables: Mapping[str, dict], declared: list[str], room: int,
+         planned: list[str] = ()) -> tuple[str, dict[str, dict], list[str]]:
     """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
-    of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
+    of the pool (with `open`, its params and the names it leaves open, where it has any) and each pre-map fact of
+    `found`, and the ids of the nodes shown with their lines. A fact with a
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
     and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
-    UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
+    UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
+    the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
-    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node)}
+    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node),
+                            **({"open": [*node["params"], *node["open"]]} if node["params"] or node["open"] else {})}
                for node in nodes}
     twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
     places = {one["declared_in"] for one in citable.values()}
@@ -222,7 +227,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     for key, fact in found.items():
         root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
         flags = (" needs_build" if fact.get("needs_build") else "") + (
-            f" port {fact['port']}" if fact.get("port") else "")
+            f" port {fact['port']}" if fact.get("port") else "") + (" base" if fact.get("base") else "")
         if twin := twins.get((root, *call)):
             citable[twin]["premap"] = key
             marks[twin] = f" [{key}{flags}]"
@@ -230,6 +235,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
             facts.append(f" {key} | {' '.join(call)} | root {root} | {fact.get('declared_in')}{flags}")
         citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
     lines += ["FOUND:", *facts] if facts else []
+    lines += ["BASE:", *planned] if planned else []
 
     heads = {}
     for node in nodes:

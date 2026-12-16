@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import shlex
 import string
 
@@ -130,6 +131,18 @@ def invocation(argv):
     return ["apt-get", "install", *packages] if packages else installer(argv)
 
 
+def installs(words: list[str]) -> bool:
+    """Whether a simple command installs, in any form and not only those Daodan runs (`invocation`): APT's `install`,
+    whatever its options and names, or an installer of `installer`, as its program, by its file's name
+    (`/usr/bin/apt-get`), past the words that run it (`compose.programs`: `sudo -u root`, `env X=1`)."""
+    from daodan.core.premap import compose
+    for start in compose.programs(words):
+        command = [*map(posixpath.basename, words[start:start + 1]), *words[start + 1:]]
+        if command[:1] in (["apt"], ["apt-get"]) and "install" in command[1:] or installer(command) is not None:
+            return True
+    return False
+
+
 def job_of(site: str) -> str:
     """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
     lives. Any other site is its own."""
@@ -141,9 +154,9 @@ def job_of(site: str) -> str:
 
 def content_identity(site: str, value) -> tuple[str, str]:
     """The identity of what a CI site holds, not of where it stands (C06.1): its file and job (`job_of`) and a digest
-    of `value`, its words. A step that moves keeps it; one whose words change does not. What names an optional CI
-    offer (`option`)."""
-    return job_of(site), hashlib.sha256(json.dumps(value).encode()).hexdigest()[:20]
+    of `value`, its words, whatever the order of an object's keys (a JSON file written sorted keeps it). A step that
+    moves keeps it; one whose words change does not. What names an optional CI offer (`option`)."""
+    return job_of(site), hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:20]
 
 
 def option(root: str, argv: list[str], place: str, *, assistant=False) -> dict | None:

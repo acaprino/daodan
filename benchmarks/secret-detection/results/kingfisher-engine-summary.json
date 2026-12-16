@@ -179,7 +179,8 @@
    "findings": {
     "chosen_secret": 5,
     "not_secret": 4,
-    "placeholder": 3
+    "placeholder": 2,
+    "unlabelled": 1
    },
    "not_secret": [
     [
@@ -876,7 +877,7 @@
   }
  },
  "seconds": {
-  "engine": 32.11999999999999
+  "engine": 32.67
  },
  "taken": 85,
  "unlabelled": 0,
