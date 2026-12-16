@@ -1445,6 +1445,313 @@
       "why": "No debugger configuration is in the repository; Delve is the attach convention of Go and runs the same package that make dev-agent starts with go run.",
       "what": "Runs the agent from source under the Delve debugger.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:89",
+      "has": "build-agent:",
+      "what": "Builds the agent, including platform prerequisites.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-hub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:92",
+      "has": "build-hub:",
+      "what": "Builds the hub and, unless skipped, the dashboard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-hub-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:95",
+      "has": "build-hub-dev:",
+      "what": "Builds the development hub with a placeholder distribution directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-web-ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:60",
+      "has": "build-web-ui:",
+      "what": "Installs and builds the dashboard with Bun or npm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beszel_lhm",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-dotnet"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:131",
+      "has": "build-dotnet:",
+      "what": "Builds the sensor helper when dotnet is available.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "generate-locales"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:101",
+      "has": "generate-locales:",
+      "what": "Generates missing translations before development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:57",
+      "has": "tidy:",
+      "what": "Tidies the Go module before builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:54",
+      "has": "test:",
+      "what": "Runs the Go test target.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "needs": {
+        "files": [
+          {
+            "name": "internal/site/dist",
+            "at": "internal/site/embed.go:9"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "bun",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "bun install",
+      "what": "Prepares dashboard dependencies or translations for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "npm install",
+      "what": "Prepares dashboard dependencies or translations for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beszel",
+      "root": "internal/site",
+      "argv": [
+        "npm",
+        "run",
+        "sync"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:104",
+      "has": "npm run sync",
+      "what": "Prepares dashboard dependencies or translations for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "/usr/bin/beszel-agent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/debian/beszel-agent.service:10",
+      "has": "ExecStart=/usr/bin/beszel-agent",
+      "what": "Starts the packaged agent under systemd.",
+      "in_daodan": "not measured",
+      "port": 45876,
+      "port_in": "supplemental/debian/beszel-agent.service:7"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/henrygd/beszel",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "start",
+        "--quiet",
+        "beszel-hub.service"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/scripts/install-hub.sh:473",
+      "has": "systemctl start --quiet beszel-hub.service",
+      "what": "Starts the installed hub service on the configured HTTP port.",
+      "in_daodan": "not measured",
+      "port": 8090,
+      "port_in": "supplemental/scripts/install-hub.sh:171",
+      "interface": "Web dashboard",
+      "surface": "web"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-hub",
+        "oci://ghcr.io/henrygd/beszel-charts/beszel-hub"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:20",
+      "has": "helm install beszel-hub oci://ghcr.io/henrygd/beszel-charts/beszel-hub",
+      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "in_daodan": "not measured",
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "surface": "web",
+      "interface": "Web dashboard"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-hub",
+        "oci://ghcr.io/henrygd/beszel-charts/beszel-hub",
+        "-f",
+        "custom-values.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:26",
+      "has": "helm install beszel-hub oci://ghcr.io/henrygd/beszel-charts/beszel-hub -f custom-values.yaml",
+      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "in_daodan": "not measured",
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "surface": "web",
+      "interface": "Web dashboard"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel-hub",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-hub",
+        "./beszel-hub",
+        "-f",
+        "custom-values.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-hub/README.md:79",
+      "has": "helm install beszel-hub ./beszel-hub -f custom-values.yaml",
+      "what": "Installs the beszel-hub chart with its default port unless overridden.",
+      "in_daodan": "not measured",
+      "port": 8090,
+      "port_in": "supplemental/helm/beszel-hub/values.yaml:36",
+      "surface": "web",
+      "interface": "Web dashboard"
+    },
+    {
+      "kind": "starts",
+      "unit": "beszel-agent",
+      "root": "supplemental/helm",
+      "argv": [
+        "helm",
+        "install",
+        "beszel-agent",
+        "oci://ghcr.io/henrygd/beszel-charts/beszel-agent",
+        "-f",
+        "custom-values.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "supplemental/helm/beszel-agent/README.md:56",
+      "has": "helm install beszel-agent oci://ghcr.io/henrygd/beszel-charts/beszel-agent -f custom-values.yaml",
+      "what": "Installs the beszel-agent chart with its default port unless overridden.",
+      "in_daodan": "not measured",
+      "port": 45876,
+      "port_in": "supplemental/helm/beszel-agent/values.yaml:158"
     }
   ],
   "environment": [
@@ -1479,14 +1786,31 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/agent_server.go:58"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/agent_server_test.go:104",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_server_test.go:109",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_server_test.go:117",
+          "how": "reference"
+        }
+      ],
       "what": "Address of an optional separate hub listener for agent WebSocket connections; none when empty."
     },
     {
@@ -1496,7 +1820,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/hub.go:140"
@@ -1507,6 +1832,11 @@
         {
           "where": "compose",
           "at": "supplemental/docker/same-system/docker-compose.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/hub_test.go:353",
           "how": "literal"
         }
       ],
@@ -1519,7 +1849,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/api.go:88",
@@ -1527,7 +1858,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1354",
+          "how": "literal"
+        }
+      ],
       "what": "Email of a user every request is authenticated as."
     },
     {
@@ -1537,7 +1874,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/api.go:194",
@@ -1545,7 +1883,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1709",
+          "how": "literal"
+        }
+      ],
       "what": "true registers /api/beszel/update and the new-version notice."
     },
     {
@@ -1589,14 +1933,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/collections.go:28"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:300",
+          "how": "literal"
+        }
+      ],
       "what": "true disables email and password sign-in for users."
     },
     {
@@ -1606,7 +1957,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/systems/system.go:77",
@@ -1616,7 +1968,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_test.go:239",
+          "how": "literal"
+        }
+      ],
       "what": "true disables the SSH transport: no SSH fallback in the hub and no SSH server in the agent."
     },
     {
@@ -1694,14 +2052,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/collections.go:40"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:320",
+          "how": "literal"
+        }
+      ],
       "what": "true enables one-time passwords on the users collection."
     },
     {
@@ -1711,14 +2076,31 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/users/users.go:31"
       ],
       "required": false,
       "default_in": "internal/users/users.go:39",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:50",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:95",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:108",
+          "how": "literal"
+        }
+      ],
       "what": "Role of users created by OAuth2 sign-in: user (default) or readonly."
     },
     {
@@ -1745,7 +2127,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/collections.go:56",
@@ -1756,7 +2139,83 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_proxmox_test.go:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_settings_ownership_test.go:20",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_systemd_test.go:74",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_systemd_test.go:87",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:463",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:466",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:172",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:474",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:478",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:594",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:600",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:616",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:622",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_realtime_test.go:18",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/systems_test.go:548",
+          "how": "literal"
+        }
+      ],
       "what": "true lets every authenticated user read all systems and their data."
     },
     {
@@ -1766,14 +2225,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/systems/system.go:330"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_sync_name_test.go:25",
+          "how": "reference"
+        }
+      ],
       "what": "true renames each system to the hostname the agent reports."
     },
     {
@@ -1783,7 +2249,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/api.go:94",
@@ -1791,7 +2258,23 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1407",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1508",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1609",
+          "how": "literal"
+        }
+      ],
       "what": "Name of a request header whose email value authenticates the user (proxy authentication)."
     },
     {
@@ -1801,14 +2284,36 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/api.go:114"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1509",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/trusted_proxy_test.go:66",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/trusted_proxy_test.go:78",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/trusted_proxy_test.go:86",
+          "how": "literal"
+        }
+      ],
       "what": "Peers allowed to send the trusted auth header; any peer when empty."
     },
     {
@@ -1818,14 +2323,26 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/hub/collections.go:32"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/collections_test.go:310",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:31",
+          "how": "literal"
+        }
+      ],
       "what": "true lets OAuth2 sign-in create new users."
     },
     {
@@ -1835,14 +2352,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/migrations/initial-settings.go:30"
       ],
       "required": false,
       "default_in": "internal/migrations/initial-settings.go:11",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:93",
+          "how": "literal"
+        }
+      ],
       "what": "Email of the superuser created at first start and, with USER_PASSWORD, of an admin user."
     },
     {
@@ -1852,14 +2376,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "internal/migrations/initial-settings.go:31"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/users/oauth_test.go:94",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the accounts created from USER_EMAIL at first start."
     },
     {
@@ -2039,14 +2570,26 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/smart.go:497"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:1356",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:1359",
+          "how": "empty"
+        }
+      ],
       "what": "Devices excluded from SMART collection."
     },
     {
@@ -2056,14 +2599,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/connection_manager.go:428"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:534",
+          "how": "reference"
+        }
+      ],
       "what": "true makes the agent exit on a DNS lookup error for the hub."
     },
     {
@@ -2141,14 +2691,31 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/sensors.go:334"
       ],
       "required": false,
       "default_in": "agent/sensors.go:337",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/cpu_linux_test.go:143",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:55",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/disk_io_linux_test.go:90",
+          "how": "reference"
+        }
+      ],
       "what": "Path returned in place of the default sys path for sensor reads."
     },
     {
@@ -2175,7 +2742,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/client.go:78"
@@ -2197,6 +2765,146 @@
           "where": "deployment",
           "at": "supplemental/helm/beszel-agent/values.yaml:160",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:49",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/cmd/agent/agent.go:139",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:50",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:93",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:108",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:129",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:146",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:169",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:225",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:293",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:315",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:333",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:344",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:356",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:384",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1071",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1089",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1149",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1174",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1182",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1187",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1239",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1246",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1356",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1394",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:357",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:392",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent-brew.sh:208",
+          "how": "reference"
         }
       ],
       "what": "Hub URL for the WebSocket connection; without it the agent only serves SSH."
@@ -2253,6 +2961,171 @@
           "where": "docs",
           "at": "Makefile:140",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:91",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:106",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:127",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:144",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:167",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:223",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:313",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:331",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:342",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:354",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:382",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:485",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:495",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/guides/systemd.md:116",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/daemonset.yaml:59",
+          "how": "secret"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/deployment.yaml:62",
+          "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1069",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1087",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1180",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1237",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1244",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1354",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1392",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent-brew.sh:206",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:355",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:390",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/debian/postinstall.sh:45",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:69",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/helm-charts.yml:72",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1149",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1174",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1187",
+          "how": "reference"
         }
       ],
       "what": "The hub's SSH public keys; the agent exits on Linux unless KEY or KEY_FILE provides them."
@@ -2315,6 +3188,21 @@
           "where": "compose",
           "at": "supplemental/docker/same-system/docker-compose.yml:32",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1236",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1243",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent-brew.sh:206",
+          "how": "reference"
         }
       ],
       "what": "SSH listen address, port or unix socket path; :45876 by default."
@@ -2735,14 +3623,31 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/package_updates.go:79"
       ],
       "required": false,
       "default_in": "agent/package_updates.go:23",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:82",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:85",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:94",
+          "how": "literal"
+        }
+      ],
       "what": "Interval of the package update check (one hour by default)."
     },
     {
@@ -2769,6 +3674,86 @@
           "where": "deployment",
           "at": "supplemental/debian/beszel-agent.service:7",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:105",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:126",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:166",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:222",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:330",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:353",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1068",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1086",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1149",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1174",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1179",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1187",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1353",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1391",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:358",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:393",
+          "how": "reference"
         }
       ],
       "what": "Legacy listen port, read when LISTEN is unset."
@@ -2814,14 +3799,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/proxmox.go:111"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:146",
+          "how": "literal"
+        }
+      ],
       "what": "Proxmox node whose guests are monitored."
     },
     {
@@ -2831,7 +3823,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/proxmox.go:97"
@@ -2839,7 +3832,28 @@
       "required": false,
       "feature": "Proxmox guest monitoring",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:132",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:136",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:140",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:393",
+          "how": "empty"
+        }
+      ],
       "what": "Proxmox VE API token; Proxmox monitoring is off when empty."
     },
     {
@@ -2849,14 +3863,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/proxmox.go:101"
       ],
       "required": false,
       "default_in": "agent/pve/client.go:84",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:141",
+          "how": "literal"
+        }
+      ],
       "what": "Proxmox VE API URL."
     },
     {
@@ -2866,14 +3887,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/sensors.go:51"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:486",
+          "how": "empty"
+        }
+      ],
       "what": "Temperature sensor filter."
     },
     {
@@ -2900,14 +3928,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/systemd.go:452"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:366",
+          "how": "reference"
+        }
+      ],
       "what": "Comma-separated systemd unit patterns to monitor."
     },
     {
@@ -2917,7 +3952,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/gpu.go:855",
@@ -2925,7 +3961,13 @@
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:828",
+          "how": "literal"
+        }
+      ],
       "what": "true skips GPU collectors, temperatures and fans."
     },
     {
@@ -2952,14 +3994,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/systemd.go:43"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:219",
+          "how": "literal"
+        }
+      ],
       "what": "true stops the agent from serving systemd service logs to the hub."
     },
     {
@@ -2986,14 +4035,36 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/smart.go:160"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:693",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:1028",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:1049",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:1060",
+          "how": "literal"
+        }
+      ],
       "what": "Devices to query with smartctl; set and empty disables SMART."
     },
     {
@@ -3003,14 +4074,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/smart.go:324"
       ],
       "required": false,
       "default_in": "agent/smart.go:326",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/smart_test.go:417",
+          "how": "literal"
+        }
+      ],
       "what": "Separator of SMART_DEVICES entries (comma by default)."
     },
     {
@@ -3077,7 +4155,8 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/client.go:115"
@@ -3100,6 +4179,171 @@
           "where": "deployment",
           "at": "supplemental/helm/beszel-agent/values.yaml:164",
           "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:630",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:733",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:743",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/cmd/agent/agent.go:142",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:49",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:92",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:107",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:128",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:145",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:168",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:224",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:314",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:332",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:343",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:355",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:383",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:486",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "supplemental/helm/beszel-agent/README.md:496",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/daemonset.yaml:65",
+          "how": "secret"
+        },
+        {
+          "where": "deployment",
+          "at": "supplemental/helm/beszel-agent/templates/deployment.yaml:68",
+          "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1070",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1088",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1181",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1238",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1245",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1355",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1393",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent-brew.sh:207",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:356",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.ps1:391",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1149",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1174",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "supplemental/scripts/install-agent.sh:1187",
+          "how": "reference"
         }
       ],
       "what": "Registration token sent as X-Token; TOKEN or TOKEN_FILE is needed with HUB_URL."
@@ -3111,14 +4355,61 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/client.go:120"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:659",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:671",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:682",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:694",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:734",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:745",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:755",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:771",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:789",
+          "how": "reference"
+        }
+      ],
       "what": "File holding the registration token, read when TOKEN is unset."
     },
     {
@@ -3128,14 +4419,21 @@
         "github.com/henrygd/beszel"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "agent/agent.go:90"
       ],
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/cpu_linux_test.go:45",
+          "how": "empty"
+        }
+      ],
       "what": "true forces the cgroup path for memory readings."
     },
     {
@@ -3154,6 +4452,1473 @@
       "default_in": "agent/storage_pool.go:81",
       "set_in": [],
       "what": "Interval of ZFS pool detail refresh, as a Go duration."
+    },
+    {
+      "name": "BESZEL_TEST_BTRFS_MOUNT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/btrfs/btrfs_linux_test.go:297",
+        "agent/btrfs/btrfs_linux_test.go:317",
+        "agent/btrfs/btrfs_linux_test.go:384"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mount point for the Btrfs test."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/data_dir.go:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows agent data directory candidate."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/data_dir.go:29"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows agent data directory candidate."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/network_monitor_ping_test.go:72",
+        "agent/network_monitor_ping_test.go:171",
+        "agent/package_updates_test.go:51",
+        "agent/package_updates_test.go:368",
+        "agent/package_updates_test.go:554",
+        "agent/systemd_test.go:154",
+        "agent/systemd_test.go:167",
+        "agent/systemd_test.go:215"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/gpu_nvml_unsupported_test.go:15",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1201",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1262",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1374",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1396",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1422",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1450",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1466",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1748",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1960",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1990",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:2011",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:2090",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:2123",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:2208",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:2230",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/network_monitor_ping_test.go:72",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/network_monitor_ping_test.go:171",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:51",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:368",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:554",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:154",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:167",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:215",
+          "how": "reference"
+        }
+      ],
+      "what": "Search path used to substitute test utilities."
+    },
+    {
+      "name": "BESZEL_ZFS_COMMAND_HELPER",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/zfs/zfs_test.go:153"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/zfs/zfs_test.go:139",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the ZFS test subprocess."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/zfs/zfs_test.go:165"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/network_monitor_ping_test.go:172",
+          "how": "literal"
+        }
+      ],
+      "what": "Locale seen by the ZFS command helper."
+    },
+    {
+      "name": "LANG",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "agent/zfs/zfs_test.go:165"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Language seen by the ZFS command helper."
+    },
+    {
+      "name": "BESZEL_EMAIL_PREVIEW_DIR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "internal/email/auth_email_test.go:27",
+        "internal/email/email_test.go:29"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output directory for email preview tests."
+    },
+    {
+      "name": "container",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/cpu_linux.go:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Identifies an LXC environment during CPU collection."
+    },
+    {
+      "name": "SystemDrive",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "agent/disk.go:870"
+      ],
+      "required": false,
+      "default_in": "agent/disk.go:873",
+      "set_in": [],
+      "what": "Windows system drive for disk collection."
+    },
+    {
+      "name": "BESZEL_AGENT_HUB_URL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/client.go:78"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:47",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:117",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:177",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:223",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:270",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:372",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:441",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:512",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:582",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:610",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:899",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:918",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:235",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:242",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:337",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:434",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:455",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/lifecycle_test.go:19",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/lifecycle_test.go:45",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/lifecycle_test.go:116",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:307",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:916",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1101",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1260",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of HUB_URL used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/client.go:115"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:120",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:178",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:224",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:271",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:373",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:442",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:513",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:583",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:611",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:640",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:742",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:900",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:919",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:236",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:243",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:338",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:435",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:456",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/lifecycle_test.go:46",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/lifecycle_test.go:117",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:308",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:917",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1102",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1261",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of TOKEN used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_CA_CERT_FILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/client.go:155"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:225",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:272",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:319",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:436",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of CA_CERT_FILE used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/client.go:120"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:713",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:744",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefixed override of TOKEN_FILE used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_HUB_HEADERS",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/client.go:183"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/client_test.go:865",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:888",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:901",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:920",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/client_test.go:902",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of HUB_HEADERS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_DISABLE_SSH",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "internal/hub/systems/system.go:77",
+        "agent/server.go:52",
+        "agent/connection_manager.go:177",
+        "agent/connection_manager.go:391"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:102",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:251",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/connection_manager_test.go:270",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:209",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:246",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:395",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/server_test.go:464",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of DISABLE_SSH used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_USE_CGROUP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/agent.go:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/cpu_linux_test.go:44",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/cpu_linux_test.go:430",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/cpu_linux_test.go:443",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of USE_CGROUP used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_DATA_DIR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/data_dir.go:21"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/data_dir_test.go:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of DATA_DIR used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_DOCKER_IMAGE_CHECK",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/docker.go:708"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/docker_image_updates_test.go:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of DOCKER_IMAGE_CHECK used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_DOCKER_HOST",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/docker.go:657"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/docker_image_updates_test.go:40",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of DOCKER_HOST used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_GPU_COLLECTOR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/gpu.go:870"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/gpu_nvml_unsupported_test.go:16",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1375",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1397",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1425",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1433",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1451",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1467",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of GPU_COLLECTOR used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_INTEL_GPU_DEVICE",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/gpu_intel.go:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/gpu_test.go:1970",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of INTEL_GPU_DEVICE used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_PACKAGE_UPDATES_INTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/package_updates.go:79"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:80",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "agent/package_updates_test.go:95",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:772",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1015",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/agent_connect_test.go:1213",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of PACKAGE_UPDATES_INTERVAL used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_PROXMOX_TOKEN",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/proxmox.go:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:145",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/proxmox_test.go:394",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefixed override of PROXMOX_TOKEN used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_PRIMARY_SENSOR",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/sensors.go:49"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:416",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of PRIMARY_SENSOR used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_SYS_SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/sensors.go:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:417",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of SYS_SENSORS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/sensors.go:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:418",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:487",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefixed override of SENSORS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_SENSORS_TIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/sensors.go:53"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:419",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of SENSORS_TIMEOUT used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_FAN_SENSORS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/sensors.go:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:489",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "agent/sensors_test.go:499",
+          "how": "empty"
+        }
+      ],
+      "what": "Prefixed override of FAN_SENSORS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_AGENT_SERVICE_PATTERNS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "agent/utils/utils.go:18",
+        "agent/systemd.go:452"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "agent/systemd_test.go:363",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of SERVICE_PATTERNS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_SHARE_ALL_SYSTEMS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/collections.go:56",
+        "internal/alerts/alerts_api.go:142",
+        "internal/hub/mcp/mcp.go:140",
+        "internal/hub/systems/system.go:675",
+        "internal/hub/systems/system_realtime.go:235"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:50",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:177",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:232",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:234",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:311",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/alerts/alerts_access_test.go:346",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_proxmox_test.go:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_systemd_test.go:75",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/api_systemd_test.go:88",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/mcp/mcp_test.go:161",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_realtime_test.go:19",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_realtime_test.go:60",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/system_realtime_test.go:148",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "internal/hub/systems/systems_test.go:553",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of SHARE_ALL_SYSTEMS used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_AGENT_LISTEN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/agent_server.go:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/agent_server_test.go:128",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of AGENT_LISTEN used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_USER_EMAIL",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/migrations/initial-settings.go:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1151",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of USER_EMAIL used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/migrations/initial-settings.go:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/api_test.go:1152",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of USER_PASSWORD used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_MCP",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/mcp/mcp.go:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/mcp/mcp_test.go:160",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of MCP used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_AUTO_LOGIN",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/api.go:88",
+        "internal/hub/server.go:70"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/server_test.go:75",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of AUTO_LOGIN used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_TRUSTED_AUTH_HEADER",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/api.go:94",
+        "internal/hub/server.go:71"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/server_test.go:76",
+          "how": "reference"
+        }
+      ],
+      "what": "Prefixed override of TRUSTED_AUTH_HEADER used by the test harness and checked before the unprefixed name."
+    },
+    {
+      "name": "BESZEL_HUB_TRUSTED_PROXY_IPS",
+      "secret": false,
+      "units": [
+        "github.com/henrygd/beszel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "internal/hub/utils/utils.go:12",
+        "internal/hub/api.go:114"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "internal/hub/trusted_proxy_test.go:87",
+          "how": "literal"
+        }
+      ],
+      "what": "Prefixed override of TRUSTED_PROXY_IPS used by the test harness and checked before the unprefixed name."
     }
   ],
   "logins": [
@@ -3319,13 +6084,13 @@
       "class": "other_kind",
       "unit": "beszel-hub",
       "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
-      "why": "Validation and publication of the chart. The argv is helm lint \"${{ matrix.chart.path }}\" --set env.KEY=... and helm template \"${{ matrix.chart.name }}\" \"${{ matrix.chart.path }}\" --set env.KEY=... > /dev/null; the KEY value is a literal SSH public key (not a credential) and is not copied."
+      "why": "The workflow runs validation and publication of the chart. The key passed during validation is a placeholder."
     },
     {
       "class": "other_kind",
       "unit": "beszel-agent",
       "what": "helm lint and helm template of each changed chart (.github/workflows/helm-charts.yml:69 and :72), and helm push (:109)",
-      "why": "The same matrix job validates and publishes the agent chart."
+      "why": "The workflow runs validation and publication of the chart. The key passed during validation is a placeholder."
     },
     {
       "class": "no_tests",
@@ -3366,8 +6131,14 @@
     {
       "class": "not_established",
       "unit": "github.com/henrygd/beszel",
-      "what": "Every hub variable can also be given with the BESZEL_HUB_ prefix and every agent variable with BESZEL_AGENT_; the prefixed names are not listed separately",
-      "why": "internal/hub/utils/utils.go:12 and agent/utils/utils.go:18 look up the prefixed name first, then the plain one."
+      "what": "Prefixed overrides not assigned by a tracked file.",
+      "why": "agent/utils/utils.go:18 and internal/hub/utils/utils.go:12 look up constructed names before bare ones. The overrides explicitly set by tests are listed separately."
+    },
+    {
+      "unit": "beszel-agent",
+      "what": "Endpoint checks in supplemental/helm/beszel-agent/templates/tests/test-connection.yaml:13 and beszel-hub/templates/tests/test-beszel-hub-endpoint.yaml:12.",
+      "why": "The test pods use a rendered Helm service name. Neither chart declares a concrete release test invocation.",
+      "class": "not_established"
     }
   ]
 }
