@@ -1046,7 +1046,8 @@ def test_a_tauri_app_gets_webkitgtk_its_crates_and_the_time_to_compile(tmp_path)
     assert "libwebkit2gtk-4.1-dev" in prepare and "xvfb" in prepare and "electron/install.js" not in prepare
     [desk, web] = [line for line in execute.splitlines() if "explore.cjs" in line]
     assert f" {app.T}/node/bin/node " in desk  # Daodan's Node, whatever the project states
-    assert f" {app.READY + app.BUILD} " in desk and desk.split(" > ")[0].endswith(" tauri") and f" {app.READY} " in web
+    assert f" {app.READY + app.BUILD} " in desk and desk.split(" > ")[0].endswith(" tauri") and f" {app.READY_LIMIT} " in web
+    assert "DAODAN_READY_QUIET" not in desk and f"DAODAN_READY_QUIET={app.READY} " in web  # a port's wait gives way when silent
     planned = app.plan({"starts": [TAURI]}, explore=True)
     assert app._restored(project, planned)["setup"] and not planned["toolchains"]  # Daodan's Rust
 

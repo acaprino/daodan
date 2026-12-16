@@ -2,6 +2,8 @@
 // Starts the app the project declares, waits for its port, stops it (plan task 11.2). Runs INSIDE the container,
 // under Daodan's Node, over the project's copy:
 //   node app.cjs <out dir> <name> <cwd> <port|-> <limit seconds> <command>
+// With DAODAN_READY_QUIET=<seconds> the wait for readiness ends that long after the app last printed, within the limit:
+// a start that keeps printing (a build before the server, a JVM booting) keeps its time, a silent one gives way as soon.
 // writes <out dir>/app-<name>.json and app-<name>.log; the command is the declared one, run by `sh -c`, never changed.
 // With DAODAN_READY_WINDOW=1 the app is ready when it shows a window (`waitWindow`), not when a port answers; under a
 // call recorder (`DYN_INTERVAL_DIR` in `DAODAN_APP_ENV`) it then writes the calls of the start in startup-<name>.json,
@@ -170,7 +172,9 @@ function httpReady(address) {
   return Promise.all(hosts.map(hostname => new Promise(resolve => {
     const request = client.get({ hostname, port: parsed.port, path: parsed.pathname, timeout: 500 }, response => {
       response.destroy();
-      resolve(response.statusCode < 500);
+      // Any answer is a process that serves HTTP, a 500 from a backend out of reach included; 502, 503 and 504 say the
+      // answering server has nothing behind it yet (RFC 9110, 15.6.3 to 15.6.5).
+      resolve(![502, 503, 504].includes(response.statusCode));
     });
     request.on('timeout', () => request.destroy());
     request.on('error', () => resolve(false));
@@ -216,13 +220,17 @@ function listenerPort(pid, selected = null) {
 }
 
 // Keep the address of the last probe so an unhealthy service remains distinguishable from an unknown port.
-async function waitReady(app, declared, limit, requireHttp = false) {
-  const deadline = Date.now() + limit * 1000;
+// `quiet` (seconds, 0 for none) ends the wait that long after the app's output last grew, within `limit`.
+async function waitReady(app, declared, limit, requireHttp = false, quiet = 0) {
+  const end = Date.now() + limit * 1000;
+  let heard = app.text.length, lastHeard = Date.now();
+  const deadline = () => quiet > 0 ? Math.min(end, lastHeard + quiet * 1000) : end;
   let printed = null;
   let lastProbe = null;
   let answered = null;
-  while (Date.now() < deadline) {
+  while (Date.now() < deadline()) {
     if (app.ended) return { state: 'exited' };
+    if (app.text.length !== heard) { heard = app.text.length; lastHeard = Date.now(); }
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
     const selected = declared || reportedPort;
@@ -459,7 +467,8 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
   const given = external && port !== '-' && process.env.DAODAN_READY_ADDRESS;
   const ready = given ? { state: 'ready', address: given, port: Number(port) }
     : process.env.DAODAN_READY_WINDOW === '1' ? await waitWindow(app, Number(limit))
-    : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp);
+    : await waitReady(app, port === '-' ? null : Number(port), Number(limit), requireHttp,
+      Number(process.env.DAODAN_READY_QUIET) || 0);
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {

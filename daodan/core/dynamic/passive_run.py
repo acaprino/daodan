@@ -295,7 +295,7 @@ class Visits:
         said, interrupted = None, False
         try:
             said = self.ready(container.phase_log(folder, f"served-{number}"), thread, run.get("paused"),
-                              runner.READY + 300 + (runner.BUILD if app.get("build") else 0), own,
+                              runner.READY_LIMIT + 300 + (runner.BUILD if app.get("build") else 0), own,
                               lambda marks: self.answers(run, number, work, marks))
             if said is None:
                 return {"gap": NOT_STARTED, "detail": "the app did not start again for its visit behind ZAP"}

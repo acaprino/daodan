@@ -216,7 +216,7 @@ def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True,
                                      "recorded": recorded}}, 30)
     visits.grace = grace
     with mock.patch.object(container, "phase", phase), mock.patch.object(container, "pin"), \
-            mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", wait - 300), \
+            mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY_LIMIT", wait - 300), \
             mock.patch.object(zap, "supported", return_value=True), mock.patch.object(zap, "route", route), \
             mock.patch.object(zap, "killed", return_value=0), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=fake_copy), \
