@@ -25,6 +25,11 @@ groups that matched, which is one group only when the same groups always match.
 The secret is the group the rule names (`secretGroup`), else, as Betterleaks takes it (`detect/detect.go`), the first
 group, and in an alternation the first group of each alternative; an alternative without a group is its own secret.
 
+`re2(expression, dialect)` writes the same tree back in RE2's own syntax, its groups and their names kept, for
+Daodan's own engine (`engine.py`), which runs a rule as its catalogue wrote it: Rust's `x` and regexp2's `Multiline`,
+which RE2 does not read, written out; a repetition over RE2's 1000 written open (it matches more, never less); a
+lookaround refused.
+
 `keywords(expression)` gives the words Secretlint's pattern rule looks for before it runs an entry (`keywords`,
 ASCII, any case): the required literals of the expression, strings every match holds. Secretlint finds them itself
 in an entry without keywords, but in 14.1.0 not in an expression with a scoped flag (`(?-i:…)`: its
@@ -52,6 +57,7 @@ dependency; the pinned Secretlint says what compiles). `re._parser` is a private
 """
 from __future__ import annotations
 
+import functools
 import re
 from re import _constants as sre  # noqa: PLC2701
 from re import _parser as parser  # noqa: PLC2701
@@ -74,6 +80,7 @@ CLASS_SYNTAX = frozenset("\\]^-[/")
 NAMED = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
 REPEATS = (sre.MAX_REPEAT, sre.MIN_REPEAT)
 FOLDED = {"s": "\u017f", "k": "\u212a"}  # the letters outside ASCII that RE2 folds to an ASCII one under `i`
+RE2_REPEAT = 1000  # the largest count RE2 reads in a repetition
 LOOKED = 1000  # the longest secret that gets a lookahead before its lookbehind
 MIN_KEYWORD = 3  # a shorter keyword is in most files: `MIN_KEYWORD_LENGTH` of Secretlint's `extract-keywords.ts`
 # The dialects of the catalogues' expressions: `re2`, RE2's syntax (Betterleaks's) and Rust's `regex` (Kingfisher's),
@@ -304,10 +311,12 @@ def _count(low: int, high: int) -> str:
     return f"{{{low}}}" if low == high else f"{{{low},{high}}}"
 
 
-def _written(items, dotall: bool, multiline: bool, fold: bool) -> str:
-    """`items` in JavaScript's syntax, with RE2's meaning (a pre-order walk of Python's tree). `dotall`, `multiline`
-    and `fold` (the flag `i`) are the flags in force where `items` stand: a group writes only the one it changes."""
+def _written(items, dotall: bool, multiline: bool, fold: bool, groups: dict[int, str] | None = None) -> str:
+    """`items` in JavaScript's syntax, with RE2's meaning (a pre-order walk of Python's tree); with `groups`, the names
+    of its groups by number, in RE2's own syntax, its groups kept. `dotall`, `multiline` and `fold` (the flag `i`)
+    are the flags in force where `items` stand: a group writes only the one it changes."""
     out = []
+    again = functools.partial(_written, groups=groups)
     for op, value in items:
         if op is sre.LITERAL:
             out.append(_char(value))
@@ -318,34 +327,44 @@ def _written(items, dotall: bool, multiline: bool, fold: bool) -> str:
         elif op is sre.IN:
             out.append(_class(value))
         elif op is sre.BRANCH:
-            out.append("(?:" + "|".join(_written(branch, dotall, multiline, fold) for branch in value[1]) + ")")
+            out.append("(?:" + "|".join(again(branch, dotall, multiline, fold) for branch in value[1]) + ")")
         elif op is sre.SUBPATTERN:
             _number, add, delete, inner = value
             inside = [(now or bool(add & flag)) and not delete & flag
                       for now, flag in ((dotall, re.DOTALL), (multiline, re.MULTILINE), (fold, re.IGNORECASE))]
-            body = _written(inner, *inside)
-            if inside[2] == fold and len(inner) == 1 and inner[0][0] is sre.SUBPATTERN:
+            body = again(inner, *inside)
+            flag = "" if inside[2] == fold else "i" if inside[2] else "-i"
+            if groups is not None and _number is not None:
+                opened = f"(?P<{groups[_number]}>" if _number in groups else "("
+                out.append(opened + (f"(?{flag}:{body})" if flag else body) + ")")
+            elif not flag and len(inner) == 1 and inner[0][0] is sre.SUBPATTERN:
                 out.append(body)  # a group around one group, and no flag of its own to write
             else:
-                out.append(f"(?{'' if inside[2] == fold else 'i' if inside[2] else '-i'}:{body})")
+                out.append(f"(?{flag}:{body})")
         elif op in REPEATS:
             low, high, inner = value
-            body = _written(inner, dotall, multiline, fold)
+            body = again(inner, dotall, multiline, fold)
             if len(inner) != 1 or inner[0][0] in (*REPEATS, sre.AT, sre.ASSERT, sre.ASSERT_NOT):
                 body = f"(?:{body})"
+            if groups is not None and high != sre.MAXREPEAT and high > RE2_REPEAT:
+                high = sre.MAXREPEAT  # RE2 counts to 1000: an open end matches more, never less
             out.append(body + _count(low, high) + ("?" if op is sre.MIN_REPEAT else ""))
         elif op is sre.AT and value in (sre.AT_BEGINNING, sre.AT_BEGINNING_STRING):
-            out.append("(?<![^\\n])" if multiline and value is sre.AT_BEGINNING else "^")
+            line = multiline and value is sre.AT_BEGINNING
+            out.append(("(?m:^)" if line else "\\A") if groups is not None else "(?<![^\\n])" if line else "^")
         elif op is sre.AT and value in (sre.AT_END, sre.AT_END_STRING):
-            out.append("(?![^\\n])" if multiline and value is sre.AT_END else "$")
+            line = multiline and value is sre.AT_END
+            out.append(("(?m:$)" if line else "\\z") if groups is not None else "(?![^\\n])" if line else "$")
         elif op is sre.AT and value in (sre.AT_BOUNDARY, sre.AT_NON_BOUNDARY):
             out.append("\\b" if value is sre.AT_BOUNDARY else "\\B")
+        elif op in (sre.ASSERT, sre.ASSERT_NOT) and groups is not None:
+            raise Refused("a lookaround, which RE2 does not read")
         elif op in (sre.ASSERT, sre.ASSERT_NOT):
             inner = value[1]
             if len(inner) == 1 and inner[0][0] is sre.BRANCH:  # its alternatives need no group of their own
-                body = "|".join(_written(branch, dotall, multiline, fold) for branch in inner[0][1][1])
+                body = "|".join(again(branch, dotall, multiline, fold) for branch in inner[0][1][1])
             else:
-                body = _written(inner, dotall, multiline, fold)
+                body = again(inner, dotall, multiline, fold)
             out.append(LOOKS[op, value[0]] + body + ")")
         else:
             raise Refused(f"`{str(op).lower()}`")
@@ -479,3 +498,13 @@ def javascript(expression: str, group: int | None = None, dialect: str = "re2") 
         items = _narrowed(items, [], [], group or None)
     fold = bool(flags & re.IGNORECASE)
     return _written(items, bool(flags & re.DOTALL), bool(flags & re.MULTILINE), fold), "i" if fold else ""
+
+
+def re2(expression: str, dialect: str = "re2") -> str:
+    """`expression`, written in `dialect`, in RE2's own syntax with its groups and their names kept: Rust's `x` and
+    regexp2's `Multiline` written out, which RE2 does not read. Raises `Refused`."""
+    tree = _parsed(expression, dialect)
+    flags = tree.state.flags | (re.MULTILINE if dialect == "regexp2" else 0)
+    groups = {number: name for name, number in tree.state.groupdict.items()}
+    fold, dotall = bool(flags & re.IGNORECASE), bool(flags & re.DOTALL)
+    return ("(?i)" if fold else "") + _written(list(tree), dotall, bool(flags & re.MULTILINE), fold, groups)
