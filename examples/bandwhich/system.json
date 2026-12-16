@@ -277,16 +277,16 @@
         "Terminal"
       ],
       "arrows": [
-        { "from": "User", "to": "CLI and orchestrator", "data": "CLI options and launch command", "kind": "attiva", "cite": "src/main.rs:42", "has": "let opts = Opt::parse()" },
-        { "from": "CLI and orchestrator", "to": "OS network and socket layer", "data": "selected interface and DNS options", "kind": "chiama", "cite": "src/main.rs:57", "has": "os::get_input(" },
-        { "from": "Host machine", "to": "OS network and socket layer", "data": "raw datalink packet frames", "kind": "legge", "cite": "src/os/shared.rs:69", "has": "datalink::channel(interface, config)" },
-        { "from": "OS network and socket layer", "to": "Packet sniffer and utilization tracker", "data": "per-interface frame receivers", "kind": "trasferisce", "cite": "src/main.rs:292", "has": "Sniffer::new(iface, frames, show_dns)" },
-        { "from": "Packet sniffer and utilization tracker", "to": "CLI and orchestrator", "data": "parsed TCP/UDP traffic segments", "kind": "scrive", "cite": "src/main.rs:296", "has": "network_utilization.lock().unwrap().ingest(segment)" },
-        { "from": "Host machine", "to": "OS network and socket layer", "data": "open sockets and owning process metadata", "kind": "legge", "cite": "src/os/linux.rs:15", "has": "procfs::process::all_processes()" },
-        { "from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "LocalSocket to ProcessInfo table", "kind": "legge", "cite": "src/main.rs:143", "has": "get_open_sockets()" },
-        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "1-second utilization snapshot, socket map, and hostnames", "kind": "chiama", "cite": "src/main.rs:160", "has": "ui.update_state(sockets_to_procs, utilization, ip_to_host)" },
-        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "render request with pause state and table offset", "kind": "chiama", "cite": "src/main.rs:171", "has": "ui.draw(paused, elapsed_time, table_cycle_offset)" },
-        { "from": "Utilization dashboard", "to": "Terminal", "data": "rendered ratatui frame with header, tables, and footer", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))" }
+        {"from": "User", "to": "CLI and orchestrator", "data": "CLI options and launch command", "kind": "attiva", "cite": "src/main.rs:42", "has": "let opts = Opt::parse()"},
+        {"from": "CLI and orchestrator", "to": "OS network and socket layer", "data": "selected interface and DNS options", "kind": "chiama", "cite": "src/main.rs:57", "has": "os::get_input("},
+        {"from": "Host machine", "to": "OS network and socket layer", "data": "raw datalink packet frames", "kind": "legge", "cite": "src/os/shared.rs:69", "has": "datalink::channel(interface, config)"},
+        {"from": "OS network and socket layer", "to": "Packet sniffer and utilization tracker", "data": "per-interface frame receivers", "kind": "trasferisce", "cite": "src/main.rs:292", "has": "Sniffer::new(iface, frames, show_dns)"},
+        {"from": "Packet sniffer and utilization tracker", "to": "CLI and orchestrator", "data": "parsed TCP/UDP traffic segments", "kind": "scrive", "cite": "src/main.rs:296", "has": "network_utilization.lock().unwrap().ingest(segment)"},
+        {"from": "Host machine", "to": "OS network and socket layer", "data": "open sockets and owning process metadata", "kind": "legge", "cite": "src/os/linux.rs:15", "has": "procfs::process::all_processes()"},
+        {"from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "LocalSocket to ProcessInfo table", "kind": "trasferisce", "cite": "src/main.rs:143", "has": "get_open_sockets()"},
+        {"from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "1-second utilization snapshot, socket map, and hostnames", "kind": "chiama", "cite": "src/main.rs:160", "has": "ui.update_state(sockets_to_procs, utilization, ip_to_host)"},
+        {"from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "render request with pause state and table offset", "kind": "chiama", "cite": "src/main.rs:171", "has": "ui.draw(paused, elapsed_time, table_cycle_offset)"},
+        {"from": "Utilization dashboard", "to": "Terminal", "data": "rendered ratatui frame with header, tables, and footer", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))"}
       ],
       "entries": [{ "node": "User", "kind": "comando", "what": "bandwhich started in a terminal without --raw" }],
       "effects": [{ "node": "Terminal", "kind": "shown value", "what": "live bandwidth tables refreshed every second" }]
@@ -312,11 +312,11 @@
       "types": ["funzionale"],
       "nodes": ["User", "Terminal", "OS network and socket layer", "CLI and orchestrator", "Utilization dashboard"],
       "arrows": [
-        { "from": "User", "to": "Terminal", "data": "Space, Tab, q keypress or window resize", "kind": "attiva", "cite": "src/os/shared.rs:54", "has": "Ok(true) => read().ok()" },
-        { "from": "Terminal", "to": "OS network and socket layer", "data": "polled crossterm Event", "kind": "legge", "cite": "src/os/shared.rs:53", "has": "match poll(POLL_TIMEOUT)" },
-        { "from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "next terminal event", "kind": "legge", "cite": "src/main.rs:196", "has": "terminal_events.next()" },
-        { "from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "redraw with paused state, cycled table offset, or new terminal size", "kind": "chiama", "cite": "src/main.rs:268", "has": "ui.draw(paused, elapsed_time, new)" },
-        { "from": "Utilization dashboard", "to": "Terminal", "data": "updated TUI frame", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))" }
+        {"from": "User", "to": "Terminal", "data": "Space, Tab, q keypress or window resize", "kind": "attiva", "cite": "src/os/shared.rs:54", "has": "Ok(true) => read().ok()"},
+        {"from": "Terminal", "to": "OS network and socket layer", "data": "polled crossterm Event", "kind": "legge", "cite": "src/os/shared.rs:53", "has": "match poll(POLL_TIMEOUT)"},
+        {"from": "OS network and socket layer", "to": "CLI and orchestrator", "data": "next terminal event", "kind": "trasferisce", "cite": "src/main.rs:196", "has": "terminal_events.next()"},
+        {"from": "CLI and orchestrator", "to": "Utilization dashboard", "data": "redraw with paused state, cycled table offset, or new terminal size", "kind": "chiama", "cite": "src/main.rs:268", "has": "ui.draw(paused, elapsed_time, new)"},
+        {"from": "Utilization dashboard", "to": "Terminal", "data": "updated TUI frame", "kind": "scrive", "cite": "src/display/ui.rs:144", "has": ".draw(|frame| layout.render(frame, frame.area(), table_cycle_offset))"}
       ],
       "entries": [{ "node": "User", "kind": "controllo dell'interfaccia", "what": "user presses Space to pause/resume, Tab to rotate tables, or resizes the terminal" }],
       "effects": [{ "node": "Terminal", "kind": "shown value", "what": "paused banner, rotated table layout, or responsive layout redrawn" }]

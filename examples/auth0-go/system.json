@@ -249,11 +249,12 @@
    "effects": [{"node": "Semgrep scan", "kind": "returned value", "what": "result of the scan"}]},
 
   {"name": "Update of the Go dependencies", "area": "esercizio", "types": ["devops", "operativo"],
-   "nodes": ["Dependabot", "Dependency update settings", "Login sample", "Login Quickstart"],
+   "nodes": ["Dependabot", "Dependency update settings", "Login sample", "Login Quickstart", "Developer"],
    "arrows": [
     {"from": "Dependency update settings", "to": "Dependabot", "data": "folders, interval and ignored versions", "kind": "legge", "cite": ".github/dependabot.yml:3", "has": "package-ecosystem"},
     {"from": "Login sample", "to": "Dependabot", "data": "required Go modules", "kind": "legge", "cite": ".github/dependabot.yml:4", "has": "/01-Login"},
-    {"from": "Login Quickstart", "to": "Dependabot", "data": "required Go modules", "kind": "legge", "cite": ".github/dependabot.yml:11", "has": "/01-Login-Quickstart"}
+    {"from": "Login Quickstart", "to": "Dependabot", "data": "required Go modules", "kind": "legge", "cite": ".github/dependabot.yml:11", "has": "/01-Login-Quickstart"},
+    {"from": "Dependabot", "to": "Developer", "kind": "trasferisce", "data": "Pull request for an eligible minor Go module update", "cite": ".github/dependabot.yml:9", "has": "update-types"}
    ],
    "entries": [{"node": "Dependabot", "kind": "orario", "what": "daily"}],
    "effects": [{"node": "Dependabot", "kind": "emitted event", "what": "pull request with a minor update"}]},

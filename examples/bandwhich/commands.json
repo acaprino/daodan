@@ -572,6 +572,160 @@
       "what": "Silently installs Npcap OEM on Windows CI runners.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--",
+        "-i",
+        "<network interface name>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cargo.toml:2",
+      "declared_in": "CONTRIBUTING.md:5",
+      "has": "cargo run -- -i <network interface name>",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust toolchain with Cargo (rust-version 1.88.0)",
+            "at": "Cargo.toml:20"
+          },
+          {
+            "name": "elevated packet-capture privileges (sudo/capabilities on Linux, sudo on macOS/FreeBSD, Administrator + Npcap on Windows)",
+            "at": "README.md:124"
+          }
+        ]
+      },
+      "what": "Run the terminal display on the specified network interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "env",
+        "PATH=$PATH",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:161",
+      "has": "sudo env \"PATH=$PATH\" bandwhich",
+      "needs": {
+        "commands": [
+          {
+            "name": "cargo build --release",
+            "at": "README.md:99"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sudo",
+            "at": "README.md:151"
+          }
+        ]
+      },
+      "what": "Start the installed program with the current search path.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "starts",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "port": null,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "$(command -v bandwhich)"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:162",
+      "has": "sudo $(command -v bandwhich)",
+      "needs": {
+        "commands": [
+          {
+            "name": "cargo build --release",
+            "at": "README.md:99"
+          }
+        ],
+        "tools": [
+          {
+            "name": "sudo",
+            "at": "README.md:151"
+          }
+        ]
+      },
+      "what": "Start the installed program with the resolved executable path.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cross",
+        "build",
+        "--release",
+        "--target",
+        "<TARGET_TRIPLE>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "Cross.toml:1",
+      "declared_in": "README.md:111",
+      "has": "cross build --release --target <TARGET_TRIPLE>",
+      "needs": {
+        "tools": [
+          {
+            "name": "cross",
+            "at": "README.md:111"
+          }
+        ]
+      },
+      "what": "Cross-compile for the selected target triple.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "ripgrep"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:16",
+      "has": "sudo apt-get install -y ripgrep",
+      "what": "Install ripgrep before extracting the minimum supported Rust version.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -588,7 +742,8 @@
       "read_in": [
         "build.rs:21",
         "Cross.toml:2",
-        ".github/workflows/release.yaml:127"
+        ".github/workflows/release.yaml:127",
+        ".github/workflows/release.yaml:137"
       ],
       "required": false,
       "default_in": "build.rs:22",
@@ -787,6 +942,129 @@
         }
       ],
       "what": "crates.io API token passed as registry-token to katyo/publish-crates@v2 when publishing a release."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "build.rs:22",
+        "build.rs:95"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo build directory used as the generated asset fallback and for the Windows SDK libraries."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": "build.rs:55",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo package directory used to locate the Windows SDK cache."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yaml:168",
+        ".github/workflows/ci.yaml:171"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows temporary directory for the CI installer."
+    },
+    {
+      "name": "BANDWHICH_BIN",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yaml:136",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:133",
+          "how": "reference"
+        }
+      ],
+      "what": "Platform-specific executable name used by the packaging job."
+    },
+    {
+      "name": "PKGDIR",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yaml:135",
+        ".github/workflows/release.yaml:136",
+        ".github/workflows/release.yaml:137",
+        ".github/workflows/release.yaml:141",
+        ".github/workflows/release.yaml:146",
+        ".github/workflows/release.yaml:156"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Staging directory of the platform archive."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yaml:23",
+        ".github/workflows/require-changelog-for-PRs.yml:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Runner file for passing the minimum Rust version and pull request metadata to later steps."
     }
   ],
   "logins": [],
@@ -814,12 +1092,6 @@
       "unit": null,
       "what": "no separate whole-system start beyond the bandwhich crate",
       "why": "The system is a single Rust binary; starting bandwhich (cargo run, sudo bandwhich, or bandwhich) starts the whole system."
-    },
-    {
-      "class": "not_established",
-      "unit": "bandwhich",
-      "what": "Cargo-supplied build variables and OS TEMP are omitted from environment",
-      "why": "OUT_DIR (build.rs:22, build.rs:95), CARGO_MANIFEST_DIR (build.rs:55), and Windows TEMP (.github/workflows/ci.yaml:168) are provided by Cargo or the OS rather than set by a user."
     }
   ]
 }
