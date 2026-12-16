@@ -10,8 +10,8 @@ started the naive way, in the project or with the variable set (measured on Linu
 - `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
 So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
 `daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset,
-the canary rules and Betterleaks's rules but those a harm measured in `benchmarks/secret-detection` keeps out, the
-last through Secretlint's built-in pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
+the canary rules and the catalogue rules selected in `daodan.secrets.patterns` through Secretlint's built-in
+pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
@@ -33,6 +33,7 @@ import http.client
 import json
 import os
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 
 from daodan.core.container import Gap
@@ -117,8 +118,10 @@ def masked(text: str, name: str) -> dict:
         return {"text": text, "found": 0, "kinds": []}
     program = executable()
     bom = "﻿" if text.startswith("﻿") else ""  # the executable decodes its input without it
+    body = text[len(bom):]
+    # Only the scanner sees inert directives. Its UTF-16 ranges still refer to the original input.
     try:
-        run = subprocess.run(command(program, name), input=text[len(bom):].encode("utf-8"),
+        run = subprocess.run(command(program, name), input=_neutralize_directives(body).encode("utf-8"),
                              capture_output=True, cwd=program.parent, env=_environment(), timeout=TIMEOUT)
     except subprocess.TimeoutExpired as error:
         raise Gap(f"Secretlint did not answer within {TIMEOUT} s on {name}", "check a smaller text") from error
@@ -127,21 +130,21 @@ def masked(text: str, name: str) -> dict:
     except OSError as error:
         raise Gap(f"Secretlint could not start: {error}", "check the executable in Daodan's tool folder") \
             from error
-    said = run.stderr.decode("utf-8", "replace").strip()[-400:]
+    remedy = "check the executable in Daodan's tool folder"
+    if run.returncode not in (0, 1):
+        raise Gap(f"Secretlint failed on {name}: exit status {run.returncode}", remedy)
     try:
-        if run.returncode not in (0, 1):
-            raise ValueError(f"exit status {run.returncode}")
         results = json.loads(run.stdout)
         if not isinstance(results, list) or len(results) != 1 or not isinstance(results[0]["messages"], list):
             raise ValueError("expected one scan result for standard input")
         messages = results[0]["messages"]
         if run.returncode == 1 and not messages:
             raise ValueError("scanner reported a finding without a range")
-        ranges = [tuple(message["range"]) for message in messages]
-        text = bom + _mask(text[len(bom):], ranges)
-    except (ValueError, KeyError, TypeError) as error:
-        raise Gap(f"Secretlint failed on {name}: {error}; {said or 'no message'}",
-                        "check the executable in Daodan's tool folder") from error
+        if messages:
+            text = bom + _mask(body, [message["range"] for message in messages])
+    except (ValueError, KeyError, TypeError, RecursionError):
+        # Both stderr and an invalid report can quote the source in a shared review.
+        raise Gap(f"Secretlint failed on {name}: invalid scan report", remedy) from None
     return {"text": text, "found": len(messages), "kinds": sorted({str(message.get("ruleId")) for message in messages})}
 
 
@@ -160,19 +163,6 @@ def read_by_name(name: str) -> bool:
     `fnmatch` reads as picomatch does on a bare name; before any other shape every name answers yes."""
     bare = PurePosixPath(name.replace("\\", "/")).name
     return any(not glob.startswith("**/*") or fnmatch.fnmatchcase(bare, glob[3:]) for glob in _name_globs(CONFIG))
-
-
-def _merged(raw: str, scanned: str, checked: str) -> str:
-    """`raw` with the units masked in `checked`, the masked copy of `scanned`, which is `raw` with its directives
-    neutralized, unit for unit."""
-    raw_u16, scanned_u16, masked_u16 = (text.encode("utf-16-le") for text in (raw, scanned, checked))
-    if scanned_u16 == raw_u16:
-        return checked
-    merged = bytearray(raw_u16)
-    for pos in range(0, len(raw_u16), 2):
-        if masked_u16[pos:pos + 2] != scanned_u16[pos:pos + 2]:
-            merged[pos:pos + 2] = masked_u16[pos:pos + 2]
-    return merged.decode("utf-16-le")
 
 
 UNAVAILABLE = "Project content withheld: Secretlint could not verify the response."
@@ -198,7 +188,7 @@ def _source_field(block):
     return "\n".join(raw) + "\n", serialize
 
 
-def _tool_parts(item):
+def _tool_parts(item, by_name: list[int], block_path: str | None = None):
     """Pairs of scanner text and its JSON output. Only string contents have an editable serializer.
 
     json.dumps alone escapes newlines and quotes inside source. Give the text scanner decoded values,
@@ -221,10 +211,17 @@ def _tool_parts(item):
             yield '": ', '": '
             if key == "source" and "start" in item and "end" in item and isinstance(child, str):
                 yield '"\n', ""
-                yield _source_field(item)
+                raw, serialize = _source_field(item)
+                if block_path is not None:
+                    checked = masked(raw, block_path)
+                    if checked["found"]:
+                        by_name.append(checked["found"])
+                        raw = checked["text"]
+                yield raw, serialize
                 yield '"', ""
             else:
-                yield from _tool_parts(child)
+                path = item.get("path") if key == "blocks" and isinstance(child, (list, tuple)) else None
+                yield from _tool_parts(child, by_name, path if isinstance(path, str) and read_by_name(path) else None)
         yield "}", "}"
     elif isinstance(item, (list, tuple)):
         yield "[\n", "["
@@ -234,7 +231,7 @@ def _tool_parts(item):
             if isinstance(child, str):
                 yield child, json.dumps
             else:
-                yield from _tool_parts(child)
+                yield from _tool_parts(child, by_name, block_path)
         yield "\n]", "]"
     elif isinstance(item, str):
         yield '"\n' if "\n" in item else '"', ""
@@ -270,7 +267,7 @@ def _neutralize_directives(text: str) -> str:
 def scan_env(data: bytes, name: str) -> bool:
     """Scan one complete environment file before any selection, parsing or display."""
     try:
-        return bool(masked(_neutralize_directives(data.decode("utf-8")), name)["found"])
+        return bool(masked(data.decode("utf-8"), name)["found"])
     except (Gap, UnicodeError, OSError):
         # A scanner diagnostic may quote its input.
         raise Gap(f"Secretlint could not check {name}", "Check UTF-8 encoding and Secretlint availability.") from None
@@ -306,27 +303,22 @@ def example_text(root: Path, rel: str, expected: str | None = None) -> str | Non
     return data.decode("utf-8-sig")
 
 
-def _sources_by_name(item, found: list):
-    """`item` with the numbered source blocks of each file a rule reads by its name (a `path` beside its `blocks`)
-    checked under that name, and how many secrets that found added to `found`."""
-    if isinstance(item, (list, tuple)):
-        return [_sources_by_name(child, found) for child in item]
-    if not isinstance(item, dict):
-        return item
-    path, blocks = item.get("path"), item.get("blocks")
-    if not (isinstance(path, str) and isinstance(blocks, list) and read_by_name(path)):
-        return {key: _sources_by_name(child, found) for key, child in item.items()}
-    checked_blocks = []
-    for block in blocks:
-        if isinstance(block, dict) and isinstance(block.get("source"), str) and "start" in block and "end" in block:
-            raw, serialize = _source_field(block)
-            scanned = _neutralize_directives(raw)
-            checked = masked(scanned, path)
-            if checked["found"]:
-                found.append(checked["found"])
-                block = {**block, "source": json.loads(serialize(_merged(raw, scanned, checked["text"])))}
-        checked_blocks.append(block)
-    return {**item, "blocks": checked_blocks}
+def _changed_parts(parts: Iterable[str], checked: str, separator: str = "") -> dict[int, str] | None:
+    """Masked parts by index, or None if the scanner changed the UTF-16 length of the joined text."""
+    encoded = checked.encode("utf-16-le")
+    sep_size = len(separator.encode("utf-16-le"))
+    changed = {}
+    offset = 0
+    for index, raw in enumerate(parts):
+        if index:
+            offset += sep_size
+        original = raw.encode("utf-16-le")
+        end = offset + len(original)
+        replacement = encoded[offset:end]
+        if replacement != original:
+            changed[index] = replacement.decode("utf-16-le")
+        offset = end
+    return changed if offset == len(encoded) else None
 
 
 def tool_result(value: dict) -> dict:
@@ -334,32 +326,27 @@ def tool_result(value: dict) -> dict:
     that name. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
         by_name: list[int] = []
-        named = _sources_by_name(value, by_name) if _name_globs(CONFIG) else value
-        if by_name:
-            value = named
-        parts = list(_tool_parts(value))
-        scan_parts = [(_neutralize_directives(raw), raw, output) for raw, output in parts]
-        source = "".join(scanned for scanned, _raw, _output in scan_parts)
+        parts = list(_tool_parts(value, by_name))
+        source = "".join(raw for raw, _output in parts)
         checked = masked(source, "tool-output.txt")
+        redactions = {}
         if not checked["found"]:
-            if checked["text"] != source or (by_name and "masked_secrets" in value):
+            if checked["text"] != source:
                 raise ValueError("unexpected clean scan")
-            return {**value, "masked_secrets": sum(by_name)} if by_name else value
-        encoded = checked["text"].encode("utf-16-le")
-        offset, redactions = 0, {}
-        for scanned, raw, output in scan_parts:
-            scanned_u16 = scanned.encode("utf-16-le")
-            end = offset + len(scanned_u16)
-            masked_u16 = encoded[offset:end]
-            if masked_u16 != scanned_u16:
-                replacement = _merged(raw, scanned, masked_u16.decode("utf-16-le"))
+            if not by_name:
+                return value
+        else:
+            changed = _changed_parts((raw for raw, _ in parts), checked["text"])
+            if changed is None:
+                raise ValueError("invalid masked length")
+            for index, replacement in changed.items():
+                raw, output = parts[index]
                 if not callable(output) or replacement != redactions.setdefault(raw, replacement):
                     raise ValueError("ambiguous redaction")
-            offset = end
-        if offset != len(encoded) or "masked_secrets" in value:
+        if "masked_secrets" in value:
             raise ValueError("invalid masked response")
         wire = []
-        for _scanned, raw, output in scan_parts:
+        for raw, output in parts:
             if callable(output):
                 wire.append(output(redactions.get(raw, raw)))
             elif raw in redactions:
@@ -379,49 +366,27 @@ def scan_texts(items: list[tuple[str, str]], *, chunk_chars: int = 256_000) -> d
     silence Secretlint across files. Propagates `Gap` if Secretlint is unavailable or fails.
     """
     hits: dict[str, list[str]] = {}
-    batch: list[tuple[str, str]] = []  # (label, neutralized_body)
+    batch: list[tuple[str, str]] = []
     batch_size = 0
 
     def flush() -> None:
         if not batch:
             return
         if len(batch) == 1:
-            label, neutralized = batch[0]
-            checked = masked(neutralized, label)
+            label, body = batch[0]
+            checked = masked(body, label)
             if checked["found"]:
                 hits[label] = checked["kinds"]
             return
         sep = "\n\n"
-        sep_u16 = len(sep.encode("utf-16-le"))
-        spans: list[tuple[str, str, int, int]] = []
-        parts: list[str] = []
-        offset = 0
-        for idx, (label, neutralized) in enumerate(batch):
-            if idx:
-                parts.append(sep)
-                offset += sep_u16
-            body_u16 = len(neutralized.encode("utf-16-le"))
-            parts.append(neutralized)
-            spans.append((label, neutralized, offset, offset + body_u16))
-            offset += body_u16
-        joined = "".join(parts)
+        joined = sep.join(body for _, body in batch)
         checked = masked(joined, "batch.txt")
         if not checked["found"]:
             return
-        orig_u16 = joined.encode("utf-16-le")
-        masked_u16 = checked["text"].encode("utf-16-le")
-        if len(masked_u16) != len(orig_u16):
-            suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
-        else:
-            suspects = [
-                (label, neutralized)
-                for label, neutralized, start, end in spans
-                if masked_u16[start:end] != orig_u16[start:end]
-            ]
-            if not suspects:
-                suspects = [(label, neutralized) for label, neutralized, _, _ in spans]
-        for label, neutralized in suspects:
-            single = masked(neutralized, label)
+        changed = _changed_parts((body for _, body in batch), checked["text"], sep)
+        suspects = [batch[index] for index in changed] if changed else batch
+        for label, body in suspects:
+            single = masked(body, label)
             if single["found"]:
                 hits[label] = single["kinds"]
 
@@ -429,16 +394,15 @@ def scan_texts(items: list[tuple[str, str]], *, chunk_chars: int = 256_000) -> d
         if not raw.strip():
             continue
         body = raw[1:] if raw.startswith("\ufeff") else raw
-        neutralized = _neutralize_directives(body)
         if read_by_name(label):  # a rule reads this file for its name, which a batch does not carry
-            checked = masked(neutralized, label)
+            checked = masked(body, label)
             if checked["found"]:
                 hits[label] = checked["kinds"]
             continue
-        if batch and batch_size + len(neutralized) > chunk_chars:
+        if batch and batch_size + len(body) > chunk_chars:
             flush()
             batch, batch_size = [], 0
-        batch.append((label, neutralized))
-        batch_size += len(neutralized)
+        batch.append((label, body))
+        batch_size += len(body)
     flush()
     return hits

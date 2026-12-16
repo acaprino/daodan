@@ -71,6 +71,26 @@ class RenderTests(unittest.TestCase):
         outside = review_html.render([{**HIGH, "file": "../expected.json", "line": 1}], [], root=FIXTURE)
         self.assertNotIn("<h3>Source</h3>", outside)
 
+    def test_adjacent_citations_share_one_scan_only_within_the_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "example.py"
+            path.write_text("before\nsecond\n", encoding="utf-8")
+            findings = [{**HIGH, "file": path.name, "line": line} for line in (1, 2)]
+            program = secret_mask.executable()
+            page = review_html.render(findings, [], root=root)
+            self.assertIn("<mark>   1  before</mark>", page)
+            self.assertIn("<mark>   2  second</mark>", page)
+            self.assertEqual(len(fake_secretlint.calls(program)), 1)
+            path.write_text("after\nsecond\n", encoding="utf-8")
+            self.assertIn("<mark>   1  after</mark>", review_html.render(findings, [], root=root))
+            self.assertEqual(len(fake_secretlint.calls(program)), 2)
+            with mock.patch.object(secret_mask, "executable", side_effect=Gap("offline", "retry")) as failed:
+                page = review_html.render(findings, [], root=root)
+            failed.assert_called_once()
+            self.assertEqual(page.count("Not shown: offline"), 2)
+            self.assertNotIn("<mark>", page)
+
     def test_the_cited_lines_never_carry_a_secret_into_the_page(self):
         key = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
         with tempfile.TemporaryDirectory() as folder:

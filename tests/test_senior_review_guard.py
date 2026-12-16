@@ -9,6 +9,8 @@ Write/Edit to allowed review output roots and protects guard.json; allows normal
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,22 +21,6 @@ from daodan.core.container import Gap
 
 # A harmless marker the fake scanner below takes for a secret.
 _MARKER = "SYNTHETIC_TEST_SECRET_TOKEN_001"
-
-
-def _fake_masked(text: str, name: str, *, calls: list[str] | None = None) -> dict:
-    """Fake Secretlint scanner: masks `_MARKER` unless an un-neutralized `secretlint-disable` precedes it."""
-    if calls is not None:
-        calls.append(name)
-    if "secretlint-disable" in text.lower():
-        return {"text": text, "found": 0, "kinds": []}
-    if _MARKER not in text:
-        return {"text": text, "found": 0, "kinds": []}
-    count = text.count(_MARKER)
-    return {
-        "text": text.replace(_MARKER, "*" * len(_MARKER)),
-        "found": count,
-        "kinds": ["@secretlint/test-secret"],
-    }
 
 
 class ReviewGuardTest(unittest.TestCase):
@@ -60,12 +46,21 @@ class ReviewGuardTest(unittest.TestCase):
         (self.tree / "server.key").write_text("harmless\n", encoding="utf-8")
         self.guard_file = self.out / "guard.json"
         self.scan_calls: list[str] = []
-        patcher = mock.patch.object(
-            secret_mask, "masked",
-            side_effect=lambda text, name: _fake_masked(text, name, calls=self.scan_calls),
-        )
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self.enterContext(mock.patch.object(secret_mask, "executable", return_value=Path(sys.executable)))
+        self.enterContext(mock.patch.object(secret_mask, "subprocess", run=self.scan))
+
+    def scan(self, command, **options):
+        """The fake CLI honours disable directives. Exercise the real masking boundary."""
+        self.scan_calls.append(command[-1].removeprefix("--stdinFileName="))
+        text = options["input"].decode()
+        messages = []
+        if "secretlint-disable" not in text.lower():
+            pos = text.find(_MARKER)
+            while pos >= 0:
+                start = len(text[:pos].encode("utf-16-le")) // 2
+                messages.append({"range": [start, start + len(_MARKER)], "ruleId": "@secretlint/test-secret"})
+                pos = text.find(_MARKER, pos + len(_MARKER))
+        return subprocess.CompletedProcess(command, int(bool(messages)), json.dumps([{"messages": messages}]).encode(), b"")
 
     def activate(self, *, forbidden_paths: list[str] | None = None, forbidden_globs: list[str] | None = None):
         return review_guard.write_policy(

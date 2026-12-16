@@ -50,14 +50,15 @@ def test_a_text_without_secrets_passes_as_it_is_and_a_blank_one_starts_nothing(f
     assert secret_mask.masked(" \n", "b.py")["found"] == 0 and len(fake_secretlint.calls(fake)) == 1
 
 
-@pytest.mark.parametrize("mode, cause", [("fail", "exit status 2; Error: the fake failed"),
+@pytest.mark.parametrize("mode, cause", [("fail", "exit status 2"),
                                          ("garbage", "Secretlint failed on a.py"),
                                          ("sleep", "did not answer within")])
 def test_a_failure_is_a_gap_and_no_text(fake, monkeypatch, mode, cause):
     monkeypatch.setenv("FAKE_SECRETLINT", mode)
     monkeypatch.setattr(secret_mask, "TIMEOUT", 0.5 if mode == "sleep" else secret_mask.TIMEOUT)
-    with pytest.raises(container.Gap, match=cause):
+    with pytest.raises(container.Gap, match=cause) as gap:
         secret_mask.masked(KEY, "a.py")
+    assert "the fake failed" not in gap.value.cause
 
 
 def test_without_the_executable_no_text_passes(monkeypatch):
@@ -86,6 +87,50 @@ def _scanner(monkeypatch, ranges):
 
 def _span(text, start, end):
     return [len(text[:edge].encode("utf-16-le")) // 2 for edge in (start, end)]
+
+
+def test_direct_scans_ignore_directives_but_preserve_the_original_text(monkeypatch):
+    prefix = "\ufeff\U0001f600 // Secretlint-Disable-Line\r\n"
+
+    def ranges(text):
+        assert "secretlint-disable" not in text.lower()
+        return [_span(text, text.index("demo"), len(text))]
+
+    calls = _scanner(monkeypatch, ranges)
+    assert secret_mask.masked(prefix + "demo", "a.py")["text"] == prefix + "****"
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("status", [0, 2])
+def test_scanner_errors_never_quote_input_in_the_gap(monkeypatch, status):
+    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
+    report = json.dumps([{"messages": [{"range": ["private diagnostic", 5]}]}]).encode()
+    monkeypatch.setattr(secret_mask.subprocess, "run", lambda *args, **options:
+                        subprocess.CompletedProcess(args, status, report, b"private diagnostic"))
+    with pytest.raises(container.Gap, match="Secretlint failed") as gap:
+        secret_mask.masked("private diagnostic", "a.py")
+    assert "private diagnostic" not in gap.value.cause
+
+
+def test_excessively_nested_scanner_report_is_a_gap(monkeypatch):
+    monkeypatch.setattr(secret_mask, "executable", lambda: Path(sys.executable))
+    depth = sys.getrecursionlimit() + 1
+    report = b"[" * depth + b"]" * depth
+    monkeypatch.setattr(secret_mask.subprocess, "run", lambda *args, **options:
+                        subprocess.CompletedProcess(args, 0, report, b""))
+    with pytest.raises(container.Gap, match="invalid scan report"):
+        secret_mask.masked("demo", "a.py")
+
+
+def test_batch_localizes_a_hit_after_non_bmp_text_and_keeps_directives_inert(monkeypatch):
+    def ranges(text):
+        assert "secretlint-disable" not in text.lower()
+        return [_span(text, text.index("demo"), len(text))] if "demo" in text else []
+
+    calls = _scanner(monkeypatch, ranges)
+    items = [("a.py", "\U0001f600" * 10 + " # secretlint-disable"), ("b.py", "demo")]
+    assert secret_mask.scan_texts(items) == {"b.py": ["fixture"]}
+    assert len(calls) == 2 and calls[-1] == "demo"
 
 
 def test_tool_result_uses_key_context_once_and_redacts_equal_values(monkeypatch):
@@ -167,6 +212,18 @@ def test_a_file_a_rule_reads_by_its_name_is_checked_under_that_name_in_a_tool_re
     names.clear()
     hits = secret_mask.scan_texts([("app.py", line), ("infra/main.tf", line), ("b.py", line)])
     assert hits == {"infra/main.tf": ["by-name"]} and names == ["main.tf", "batch.txt"]
+
+
+def test_nested_named_sources_are_checked_even_when_the_parent_is_also_named(monkeypatch):
+    names = _scanner_by_name(monkeypatch, "demo")
+    block = {"start": 1, "end": 1, "source": "1: demo\n"}
+    nested = {"path": "nested.tf", "blocks": [block]}
+    packet = {"path": "outer.tf", "blocks": [block], "related": [nested]}
+    result = secret_mask.tool_result(packet)
+    assert result["masked_secrets"] == 2
+    assert result["blocks"][0]["source"] == result["related"][0]["blocks"][0]["source"] == "1: ****\n"
+    assert names == ["outer.tf", "nested.tf", "tool-output.txt"]
+    assert block["source"] == "1: demo\n"
 
 
 @pytest.mark.parametrize("match", ["fixture_key", "1245", '": '])
