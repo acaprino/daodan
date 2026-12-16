@@ -1,32 +1,50 @@
-// Download and verify the CLI-only binaries of Vago's latest production release and of Mukade's pinned release
-// (`MUKADE_TAG`, checked against the bundled binary's `--identity`)
-// (`vago.exe`, `mukade.exe` + licenses, never `vago-ui.exe` or `mukade-ui.exe`) into `<dest>`
-// for Daodan's Windows desktop zip, recording tag, version and SHA-256 in `PROVENANCE.json`.
+// Download and verify the CLI-only binaries of Mukade's pinned release (`MUKADE_TAG`, checked against each bundled
+// binary's `--identity`): `mukade.exe` with `mukade-chat.exe` beside it (the release's `mukade` hands `ask remote`,
+// `models remote`, `chat` and `endpoints` to it) and `vago.exe`, which came into Mukade with 0.1.7, + licenses, never
+// `mukade-ui.exe` or `vago-ui.exe`, into `<dest>` for Daodan's Windows desktop zip, recording tag, version and SHA-256
+// in `PROVENANCE.json`.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const MUKADE_TAG = 'v0.1.6'; // `MUKADE_VERSION` of `daodan/core/engines.py`
+const MUKADE_TAG = 'v0.1.7'; // `MUKADE_VERSION` of `daodan/core/engines.py`
+
+function scratchEnv(scratch) {
+  return {
+    ...process.env,
+    MUKADE_DATA_DIR: path.join(scratch, 'mukade-data'),
+    MUKADE_INTENT_DIR: path.join(scratch, 'mukade-intents'),
+    VAGO_PORTABLES_FILE: path.join(scratch, 'vago-portables.json'),
+  };
+}
+
+function checkIdentity(exe, name, env) {
+  const identity = JSON.parse(execFileSync(exe, ['--identity'], { encoding: 'utf8', env }));
+  if (identity.name !== name || identity.version !== MUKADE_TAG.slice(1)) {
+    throw new Error(`unexpected ${path.basename(exe)} --identity (want ${name} ${MUKADE_TAG}): ${JSON.stringify(identity)}`);
+  }
+  return identity.version;
+}
 
 const TOOLS = [
   {
     id: 'vago',
-    repo: 'acaprino/vago',
+    repo: 'acaprino/mukade',
+    tag: MUKADE_TAG,
     binary: 'vago.exe',
+    companions: [],
     forbidden: ['vago-ui.exe'],
     licenseDest: 'Vago-LICENSE.txt',
-    verify(exe, _scratch) {
-      const identity = JSON.parse(execFileSync(exe, ['--identity'], { encoding: 'utf8' }));
-      if (identity.name !== 'vago') {
-        throw new Error(`unexpected vago --identity: ${JSON.stringify(identity)}`);
-      }
-      const listed = JSON.parse(execFileSync(exe, ['list', 'claude_code', '--json'], { encoding: 'utf8' }));
+    verify(exe, scratch) {
+      const env = scratchEnv(scratch);
+      const version = checkIdentity(exe, 'vago', env);
+      const listed = JSON.parse(execFileSync(exe, ['list', 'claude_code', '--json'], { encoding: 'utf8', env }));
       if (listed.schema !== 'vago.installations/1') {
         throw new Error(`unexpected vago list schema: ${listed.schema}`);
       }
-      return identity.version || null;
+      return version;
     },
   },
   {
@@ -34,18 +52,14 @@ const TOOLS = [
     repo: 'acaprino/mukade',
     tag: MUKADE_TAG,
     binary: 'mukade.exe',
+    companions: ['mukade-chat.exe'],
     forbidden: ['mukade-ui.exe', 'intent-prompts', 'mukade-data'],
     licenseDest: 'Mukade-LICENSE.txt',
     verify(exe, scratch) {
-      const env = {
-        ...process.env,
-        MUKADE_DATA_DIR: path.join(scratch, 'mukade-data'),
-        MUKADE_INTENT_DIR: path.join(scratch, 'mukade-intents'),
-      };
-      const identity = JSON.parse(execFileSync(exe, ['--identity'], { encoding: 'utf8', env }));
-      if (identity.name !== 'mukade' || identity.version !== MUKADE_TAG.slice(1)) {
-        throw new Error(`unexpected mukade --identity (want ${MUKADE_TAG}): ${JSON.stringify(identity)}`);
-      }
+      const env = scratchEnv(scratch);
+      const version = checkIdentity(exe, 'mukade', env);
+      // `mukade-chat --identity` names the suite's program, `mukade`.
+      checkIdentity(path.join(path.dirname(exe), 'mukade-chat.exe'), 'mukade', env);
       const askHelp = execFileSync(exe, ['ask', '--help'], { encoding: 'utf8', env });
       if (!askHelp.includes('remote') || !askHelp.includes('--base-url') || !askHelp.includes('--mcp') || !askHelp.includes('--schema')) {
         throw new Error('bundled mukade does not support `mukade ask remote --base-url --mcp --schema` (requires >= v0.1.1)');
@@ -54,11 +68,13 @@ const TOOLS = [
       if (!modelsHelp.includes('remote')) {
         throw new Error('bundled mukade does not support `mukade models remote`');
       }
+      // Handed to `mukade-chat` beside it: proves the hand-over works from this folder.
+      execFileSync(exe, ['endpoints', 'list'], { encoding: 'utf8', env });
       const harnesses = JSON.parse(execFileSync(exe, ['harnesses', 'claude_code', '--json'], { encoding: 'utf8', env }));
       if (harnesses.schema !== 'mukade.harnesses/1' || !harnesses.harnesses?.[0]?.no_tools) {
         throw new Error('bundled mukade does not say what `--no-tools` takes away (`mukade harnesses --json`, `no_tools`)');
       }
-      return identity.version || null;
+      return version;
     },
   },
 ];
@@ -131,6 +147,29 @@ function expandZip(zipPath, outDir) {
   );
 }
 
+async function fetchRelease(tool, scratch, index) {
+  const release = await fetchJson(`https://api.github.com/repos/${tool.repo}/releases/tags/${tool.tag}`);
+  if (release.prerelease || release.draft) {
+    throw new Error(`${tool.repo}: release ${release.tag_name} is prerelease/draft`);
+  }
+  const asset = (release.assets || []).find(a => a.name.toLowerCase().endsWith('-windows-x64.zip'));
+  if (!asset) {
+    throw new Error(`${tool.repo} ${release.tag_name}: missing *-windows-x64.zip asset`);
+  }
+  const zipPath = path.join(scratch, asset.name);
+  await downloadAsset(asset, zipPath);
+  const actualZipSha = sha256File(zipPath);
+  if (typeof asset.digest === 'string' && asset.digest.startsWith('sha256:')) {
+    const expected = asset.digest.slice('sha256:'.length).toLowerCase();
+    if (actualZipSha !== expected) {
+      throw new Error(`${asset.name}: SHA-256 mismatch (got ${actualZipSha}, expected ${expected})`);
+    }
+  }
+  const extractDir = path.join(scratch, `release-${index}`);
+  expandZip(zipPath, extractDir);
+  return { release, asset, actualZipSha, extractDir };
+}
+
 async function main() {
   const destDir = process.argv[2];
   if (!destDir) {
@@ -141,28 +180,11 @@ async function main() {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-bundle-tools-'));
   const provenance = { generated_at: new Date().toISOString(), tools: {} };
   try {
+    const fetched = new Map(); // one download of each release asset, shared by the tools it carries
     for (const tool of TOOLS) {
-      const release = await fetchJson(tool.tag
-        ? `https://api.github.com/repos/${tool.repo}/releases/tags/${tool.tag}`
-        : `https://api.github.com/repos/${tool.repo}/releases/latest`);
-      if (release.prerelease || release.draft) {
-        throw new Error(`${tool.repo}: release ${release.tag_name} is prerelease/draft`);
-      }
-      const asset = (release.assets || []).find(a => a.name.toLowerCase().endsWith('-windows-x64.zip'));
-      if (!asset) {
-        throw new Error(`${tool.repo} ${release.tag_name}: missing *-windows-x64.zip asset`);
-      }
-      const zipPath = path.join(scratch, asset.name);
-      await downloadAsset(asset, zipPath);
-      const actualZipSha = sha256File(zipPath);
-      if (typeof asset.digest === 'string' && asset.digest.startsWith('sha256:')) {
-        const expected = asset.digest.slice('sha256:'.length).toLowerCase();
-        if (actualZipSha !== expected) {
-          throw new Error(`${asset.name}: SHA-256 mismatch (got ${actualZipSha}, expected ${expected})`);
-        }
-      }
-      const extractDir = path.join(scratch, tool.id);
-      expandZip(zipPath, extractDir);
+      const key = `${tool.repo}@${tool.tag}`;
+      if (!fetched.has(key)) fetched.set(key, await fetchRelease(tool, scratch, fetched.size));
+      const { release, asset, actualZipSha, extractDir } = fetched.get(key);
       const binarySrc = findFileRecursive(extractDir, tool.binary);
       if (!binarySrc) {
         throw new Error(`${asset.name}: missing ${tool.binary}`);
@@ -175,6 +197,15 @@ async function main() {
       const licenseDest = path.join(destDir, tool.licenseDest);
       fs.copyFileSync(binarySrc, binaryDest);
       fs.copyFileSync(licenseSrc, licenseDest);
+      const companions = {};
+      for (const name of tool.companions) {
+        const src = findFileRecursive(extractDir, name);
+        if (!src) {
+          throw new Error(`${asset.name}: missing ${name}`);
+        }
+        fs.copyFileSync(src, path.join(destDir, name));
+        companions[name] = sha256File(path.join(destDir, name));
+      }
       const verifiedVersion = tool.verify(binaryDest, scratch);
       for (const forbidden of tool.forbidden) {
         const unwanted = path.join(destDir, forbidden);
@@ -191,6 +222,7 @@ async function main() {
         asset_sha256: actualZipSha,
         binary: tool.binary,
         binary_sha256: sha256File(binaryDest),
+        companions,
         license: tool.licenseDest,
       };
       console.log(`Bundled ${tool.id} ${release.tag_name} (${verifiedVersion}) -> ${binaryDest}`);

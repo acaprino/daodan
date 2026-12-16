@@ -22,11 +22,12 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pinned `acaprino/mukade` commit: tag `v0.1.6`, `MUKADE_VERSION` of `daodan/core/engines.py` (`--endpoint`, `--schema`,
-# `--mcp`, and `no_tools` in `mukade harnesses --json`).
+# Pinned `acaprino/mukade` release: tag `v0.1.7`, `MUKADE_VERSION` of `daodan/core/engines.py` (`--endpoint`, `--schema`,
+# `--mcp`, and `no_tools` in `mukade harnesses --json`). The suite's tags never move (Mukade's `AGENTS.md`), so the tag
+# pins the commit. The default build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_COMMIT = "24d26653725decbd12fb1388b17b84eb5ed5e816"
+MUKADE_REF = "v0.1.7"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -42,7 +43,7 @@ image = (
     .apt_install("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
     .run_commands(
         "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
-        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_COMMIT} && "
+        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
         "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
         "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
         "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
