@@ -3,6 +3,7 @@
 ## Status
 
 **16 December 2026.** The [desktop handler rule](#desktop-handlers-16-december-2026) holds in 5 of 7 windows.
+A lambda written as the argument is a handler since the same day, [not yet measured](#lambdas-as-handlers-16-december-2026-not-measured).
 Step 6 keeps the candidates as inferred entries. A press supplies the name of the control and a trace.
 The [site review](#verifying-the-542-candidates) found evidence of interface events for 360 of 542 candidates.
 
@@ -134,6 +135,8 @@ new project instrumentation or change to the presses.
   module matches one desktop technology in the stack's imports, as in `launchers`. The entire value node of
   the argument must have a confirmed scip-python read of a project function or method. A lexical answer alone,
   a class or the result of a call does not count. The shard keeps the two ends (`link_calls.handlers.sites`).
+  Since 16 December 2026, after the run in Result, a lambda written as the argument is a site too, by its own
+  declaration ([Lambdas as handlers](#lambdas-as-handlers-16-december-2026-not-measured)).
 - For each attempted press, `presses` keeps the recorder flag and the endpoints joined by
   `app._join_control_calls`. `score.py` counts handlers by declaration ID, once even if bound several times.
   `pressioni_con_gestore` counts recorded presses that contain at least one of those IDs. `senza_join` counts
@@ -141,7 +144,8 @@ new project instrumentation or change to the presses.
 - `dubbi` counts occurrences at resolved toolkit sites. The first two columns count direct lambda arguments
   and arguments constructed by a call resolved to `functools.partial`. The third counts toolkit decorators.
   The last counts calls with a positional string alongside a direct handler, lambda or partial. A string can
-  be a label or an event name. The counts can overlap. No handler is inferred from a string or wrapper.
+  be a label or an event name. The counts can overlap. No handler is inferred from a string or from a
+  `partial`. A lambda is still counted here, so the column compares with the earlier run.
 
 ## Decision rule
 
@@ -500,6 +504,31 @@ The [two saved shards](results/49752491758/) retain the pinned commits, one-time
 window counts, all handler sites and attempted presses with their joined IDs. Run `score.py` on that directory
 to repeat the comparison offline. `test_score.py` checks the seven intersections. `test_window_handlers.py`
 checks Step 6 against the same rule with stand-in SCIP rows, including a project that would leave a mark if run.
+
+### Lambdas as handlers, 16 December 2026, not measured
+
+**The need.** The run above counted 157 lambdas written as arguments of resolved toolkit calls, in 5 of the 7
+cases (21, 14, 15, 92 and 15). Step 6 gave them no entry: the snapshot declares each lambda and holds the calls
+of its body, but nothing said that a control starts it, so what the lambda calls had no way in from the
+interface (Alfio, 16 December 2026: the lambdas must be in the graph, and in what the model is given).
+
+**The change.** `desktop.target` takes a lambda written as the whole argument as its own declaration. Step 6
+writes the `desktop:` row with `handler_source: inline`. The links give the edge `attiva` from the function the
+lambda is written in to the lambda, and `chiama` from the lambda to what its body calls. The argument is the
+lambda in the syntax tree: nothing is inferred from its body, a string or a wrapper. `functools.partial` is
+unchanged. `window_handlers.measure` lists the lambda among the sites and still counts it in `dubbi`.
+
+**The rule, written before any run.** On the same seven cases and commits, with the same command:
+
+- The lambda sites stay if, in at least 2 cases, a recorded press interval holds a lambda site's ID or a
+  function the lambda calls directly, and the 542 earlier candidates and their 44 reached are unchanged.
+- If the recorder gives no call a lambda's ID (a lambda has no name to join by), the count is by the functions
+  it calls, and Result says so. A count of zero in every case removes the lambda sites from the measure, not
+  from the graph: a static registration needs no press to exist.
+
+Not measured: no run of the corpus has this revision. `test_window_handlers.py` checks the rule, the two edges
+and the row of Step 6 on stand-in SCIP rows; `tests/test_codebase_map_entries.py::DesktopTests` checks the tree
+reader's rows without an index.
 
 ### Verifying the 542 candidates
 

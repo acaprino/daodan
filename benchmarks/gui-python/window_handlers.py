@@ -105,12 +105,12 @@ def measure(manifest: Path) -> dict:
                 args = entries._arguments(entries._call(tree.root, ref["span"]), tree.source)
                 possible = False
                 for index, (keyword, node) in enumerate(args):
-                    if node.type == "lambda":
-                        doubt["lambda"] += 1
-                    elif node.type == "call" and partial(facts, file, node):
+                    written = node.type == "lambda"  # still counted: the column of the earlier runs
+                    doubt["lambda"] += written
+                    if node.type == "call" and partial(facts, file, node):
                         doubt["partial"] += 1
                     elif ident := desktop.target(facts, file, node):
-                        sites.append({"tech": tech, "id": ident, "symbol": facts.node(ident),
+                        sites.append({"tech": tech, "id": ident, "symbol": ident if written else facts.node(ident),
                                       "site": f"{file}:{line}", "column": column,
                                       "argument": keyword or index, "callee": ref["external_symbols"][0]})
                     else:
