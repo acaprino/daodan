@@ -124,7 +124,14 @@ def main(source):
                     thread.join(10)
 
             relay = HERE / "relay.cjs"
-            with (patch.object(app, "DRIVERS", (*app.DRIVERS, relay, HERE / "mcp.cjs")), patch.object(app, "EXPLORER", relay),
+            # Expose two internal helpers in a staged copy of our own recorder, leaving product code intact.
+            loader = Path("/work/loader.cjs")
+            loader.write_bytes(app.javascript.BUN_RECORDER.read_bytes() +
+                               b"\nmodule.exports = {watchProject, sharedRecorder};\n")
+            drivers = (*app.DRIVERS, relay, HERE / "mcp.cjs", HERE / "bun.cjs", loader, app.javascript.RECORDER)
+            prepare = app._browser_prepare
+            with (patch.object(app, "DRIVERS", drivers), patch.object(app, "EXPLORER", relay),
+                  patch.object(app, "_browser_prepare", lambda kinds: prepare(kinds | {"javascript"})),
                   patch.object(app, "EXPLORE", 1850), patch.object(container, "attached", intercept),
                   egress.asking("app")):
                 result = app.observe(project, plan, Path("/work/result/apps"))

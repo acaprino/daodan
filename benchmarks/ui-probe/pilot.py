@@ -58,7 +58,7 @@ def run(process, ask, live):
             assert move({"end": True})["finished"]
             return []
         events, frames, steps = [], []
-        emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"],
+        emit("start", arm=name, path=current["path"], db=current["db"], empty=current["empty"], counts=current["counts"], baseline=current["baseline"], idle=current.get("marks"),
              controls=[locator(c) for c in current["controls"]])
         if not current["db"] or (name in ("M","R","D") and current["path"] != "/setup"):
             raise RuntimeError("missing clean database or unexpected initial state")
@@ -76,6 +76,10 @@ def run(process, ask, live):
             step = {"from": current["path"], "op": op, "locator": locator(target) if target else None}
             current = move(action)
             step.update(path=current["path"], error=current["error"], http=current["events"], counts=current["counts"], frames=current["frames"])
+            if current.get("marks"):
+                marks = current["marks"]
+                step.update(answered=marks["ok"], missing=marks["missing"], sites=len(marks["sites"]),
+                            examples=[s for s in marks["sites"] if s.startswith("src/pages/user.tsx")][:12])
             steps.append(step)
             events.extend(current["events"])
             frames.extend(current["frames"])
@@ -98,7 +102,7 @@ def run(process, ask, live):
                     break
             stats["matched"] = len(steps) == len(trace) and all(
                 (a["path"], a["error"]) == (b["path"], b["error"]) for a, b in zip(steps, trace))
-        elif name == "D":
+        elif name in ("D","B0","B"):
             # A deterministic positive control. Never counted as model or product exploration.
             for op in ("email", "password", "click"):
                 target = next((c for c in current["controls"] if c["type"] ==
@@ -146,6 +150,8 @@ def run(process, ask, live):
         if not live:
             arm("R", control)
             arm("MCP")
+            arm("B0")
+            arm("B")
         else:
             trace = arm("M")
             if trace:

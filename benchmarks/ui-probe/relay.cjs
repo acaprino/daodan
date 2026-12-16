@@ -53,7 +53,16 @@ async function session(peer) {
     const db = '/tmp/probe-' + randomBytes(12).toString('hex') + '.sqlite';
     process.env.DB_PATH = db;
     let entered = false, finished = false;
-    await app.run(args.slice(0, 6), async (ready, dir, id, running) => {
+    const start = args.slice(0, 6);
+    const interval = fs.mkdtempSync('/tmp/probe-marks-');
+    if (cmd.arm === 'B' || cmd.arm === 'B0') {
+      // The pinned project's declared standalone start, paired with and without a preload.
+      start[5] = cmd.arm === 'B0' ? 'bun run src/index.tsx' :
+        'bun run --preload ' + __dirname + '/bun.cjs src/index.tsx';
+      process.env.DAODAN_APP_ENV = JSON.stringify({DYN_ROOT: '/work', PROBE_INTERVAL: interval,
+        DYN_BABEL: process.env.DAODAN_PLAYWRIGHT + '/../@babel/core'});
+    }
+    await app.run(start, async (ready, dir, id, running) => {
       entered = true;
       const origin = new URL(ready.address).origin;
       const baseline = [];
@@ -119,10 +128,24 @@ async function session(peer) {
         for (const eventName of ['click','submit','change','input'])
           await cdp.send('DOMDebugger.setEventListenerBreakpoint', {eventName});
         await page.goto(origin, {timeout: 15000});
-        let controls = [], error = null;
+        const active = fs.readdirSync(interval).find(f => f.startsWith('ready-'));
+        const recorder = active && app.makeRecorder(running, interval);
+        let controls = [], error = null, marks = null;
+        const mark = async () => {
+          const result = await recorder.mark();
+          const files = fs.readdirSync(interval).filter(f => f.startsWith('interval-' + result.interval + '-') && f.endsWith('.json'));
+          return {ok: result.ok, missing: files.map(f => JSON.parse(fs.readFileSync(interval + '/' + f)).missing.length),
+            sites: result.sites.map(s => s.file + ':' + (s.line + 1) + ':' + s.column + ':' + s.name).sort()};
+        };
+        if (recorder) {
+          await mark();
+          await sleep(400);
+          marks = await mark();
+        }
         for (;;) {
           await page.waitForLoadState('networkidle', {timeout: 1500}).catch(() => {});
           await sleep(400);
+          if (recorder && marks === null) marks = await mark();
           const url = new URL(page.url());
           if (url.origin !== origin) throw new Error('left app');
           controls = explorer.controlsOf(await page.ariaSnapshotJSON({mode: 'ai'})).filter(c => c.ref &&
@@ -133,10 +156,11 @@ async function session(peer) {
             c.name = c.name.slice(0, 100);
           }
           send(clean({path: url.pathname, controls, events: events.splice(0), frames: frames.splice(0),
-            baseline: baseline.splice(0), db: fs.existsSync(db), empty, counts: counts(), error}));
+            baseline: baseline.splice(0), db: fs.existsSync(db), empty, counts: counts(), marks, error}));
           const action = await next();
           if (action.end) break;
           error = null;
+          if (recorder) { await mark(); marks = null; }
           try {
             if (action.op === 'home') await page.goto(origin);
             else if (action.op === 'back') await page.goBack();
@@ -155,7 +179,7 @@ async function session(peer) {
       } finally { await browser.close(); }
     }, hide);
     const status = JSON.parse(fs.readFileSync(out + '/app-' + name + '.json'));
-    send({finished, entered, state: status.state, failure: status.between_error?.split('\n')[0].slice(0,120)});
+    send({finished, entered, state: status.state, reason: status.tail?.slice(0, 240), failure: status.between_error?.split('\n')[0].slice(0,120)});
     if (!finished) break;
   }
 }

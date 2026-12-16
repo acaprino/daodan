@@ -33,3 +33,14 @@ read-only SQLite user and job counts against P. D and MCP use the same three typ
 fresh setup. The latter uses the bundled MCP client and server with testing capability and an
 init-page hook. Record tool response lengths and elapsed ms, raw fixture echoes, reachability of
 the refs and generation of locators. A debugger pause alone does not identify a project handler.
+
+### Bun interval check
+
+B0 and B use the pinned standalone `bun run src/index.tsx` command, after the development server has
+prepared assets. Only B preloads the benchmark adapter. It exports two private helpers in a staged copy
+of Daodan's own Bun test recorder and reuses its loader, Babel plugin and call hooks. The Kiri launcher
+retains the same CPU and memory bounds. No new dependency or application changes. The adapter reports
+caller sites only, without attempting to resolve callees via the inspector. Use the existing
+`app.makeRecorder` signals, take a 400 ms idle interval and bracket each UI action. Require the same
+registration effects in B0 and B, answered marks and at least one registration call site absent from idle
+and both fills. Report skipped files and failures separately. This trial cannot qualify general Bun support.
