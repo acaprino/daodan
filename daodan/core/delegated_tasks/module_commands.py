@@ -43,10 +43,11 @@ _MADE = "gap: how the record was made (schema, digests, binding, sources, approv
 _GAPS = "gap: a record's gaps are not in the text; the command readers' give the task's box_evidence_partial"
 _NOT = "gap: not in the text: "
 _PART = "gap: in part: "  # a section holds some of it, and says what it leaves
-# Where each field of the records of steps 3 to 6 reaches a unit's text: the section that holds it (`SECTIONS`), or a
-# gap with why it does not. `record field`, and `record list[].field` for a field of each item of a list. A field a
-# record adds has no place until this table gives it one (`tests/test_module_evidence.py`).
-SECTIONS = ("README", "CI", "ENV", "PROSE", "UNIT", "ENTRY", "FOUND", "NODES", "VARS", "SKELETON", "MANIFESTS")
+# Where each field of the records of steps 3 to 6, and of step 7's base plan, reaches a unit's text: the section that
+# holds it (`SECTIONS`), or a gap with why it does not. `record field`, and `record list[].field` for a field of each
+# item of a list. A field a record adds has no place until this table gives it one (`tests/test_module_evidence.py`).
+SECTIONS = ("README", "CI", "SERVICES", "ENV", "PROSE", "UNIT", "ENTRY", "FOUND", "BASE", "NODES", "VARS", "SKELETON",
+            "MANIFESTS")
 EVIDENCE = {
     # step 3, `stack_recognition`
     "stack.json found": "UNIT",  # its technologies, through `technologies.json`, and its desktop toolkit imports
@@ -67,8 +68,9 @@ EVIDENCE = {
     "premap.json builds": "FOUND",
     "premap.json command_files": "NODES",
     "premap.json targets": _NOT + "the platform targets an app may wait for",
-    "premap.json services": _PART + "CI has the step that starts them, not what Compose resolves of them",
-    "premap.json configured_services": _NOT + "the services Compose declares; Compose's commands are NODES",
+    "premap.json services": _PART + "SERVICES names those the dynamic step starts (`dynamic.services`), 20 at most, "
+                                    "and CI has the step that starts them; not what Compose resolves of them",
+    "premap.json configured_services": _PART + "SERVICES names them, 20 at most; Compose's commands are NODES",
     "premap.json workflow_triggers": "CI",
     "premap.json compose": "CI",
     "premap.json ci_builds": "CI",
@@ -119,7 +121,7 @@ EVIDENCE = {
     "technologies.json modules[].frameworks": "UNIT",
     "technologies.json modules[].resolved_libraries": _NOT + "the resolved packages and their versions",
     "technologies.json modules[].services": _NOT + "the external services it uses",
-    "technologies.json modules[].configured_services": _NOT + "the services Compose and the CI declare for it",
+    "technologies.json modules[].configured_services": _PART + "SERVICES names the project's, not by module",
     "technologies.json modules[].tools": _NOT + "the tools the stack names; the graph's toolchains are UNIT",
     "technologies.json modules[].technology_evidence": _NOT + "the signs of each technology",
     **dict.fromkeys(("technologies.json modules[].id", "technologies.json modules[].name",
@@ -131,7 +133,7 @@ EVIDENCE = {
     "technologies.json modules": "UNIT",
     "technologies.json technologies": "UNIT",
     "technologies.json units": _NOT + "the technologies of each build unit; UNIT gives its module's",
-    "technologies.json configured_services": _NOT + "the services Compose and the CI declare",
+    "technologies.json configured_services": _PART + "SERVICES names those Compose declares and the CI starts",
     "technologies.json mentioned": _NOT + "the technologies only prose mentions; the README files are given whole",
     "technologies.json gaps": _GAPS,
     **dict.fromkeys(("technologies.json schema", "technologies.json checkers", "technologies.json inputs_digest",
@@ -149,6 +151,9 @@ EVIDENCE = {
     "engine-edges holes": _NOT + "the calls the analyzers did not resolve",
     "engine-edges externals": _NOT + "the calls into packages outside the project",
     "engine-edges meta": _MADE,
+    # step 7, `dynamic.base`
+    "base.json plan": "BASE",  # an item that is a FOUND fact of its unit is that fact's mark `base`
+    "base.json revision": _MADE,  # the plan's identity, which the output names (`base`)
 }
 
 
@@ -281,12 +286,15 @@ SYSTEM = (
     "each line after its number: the README files of the root; the project's CI files, then CI: each job "
     "(`file#jobs.<id>`, or `file#<id>` of GitLab) with Daodan's verdict on it (yes: it runs on Daodan's Ubuntu, no: on "
     "another system, ?: Daodan cannot tell, by a condition, a container, a runner or tags it does not resolve) and "
-    "after `steps` its steps' in order, and a CI file not shown with its size; the README files of the folders above "
-    "the module and of the module, then their example environment files (ENV names one not read). PROSE lists the "
-    "other documents there, path and size, not shown. Then UNIT, a JSON line of what is known of the module, manifest "
-    "lines (`path:line| text`), ENTRY (the processes that start it), FOUND (what the build tool readers found: "
-    "`id | words | root | place`), NODES, VARS, SKELETON (what its entry files declare, each after its line) and "
-    "MANIFESTS (its build files with no NODES, path and size, not shown).\n"
+    "after `steps` its steps' in order, and a CI file not shown with its size; SERVICES, the services the project "
+    "declares; the README files of the folders above the module and of the module, then their example environment "
+    "files (ENV names one not read). PROSE lists the other documents there, path and size, not shown. Then UNIT, a "
+    "JSON line of what is known of the module, manifest lines (`path:line| text`), ENTRY (the processes that start "
+    "it), FOUND (what the build tool readers found: `id | words | root | place`, `base` where Daodan's own plan holds "
+    "it), BASE (the rest of that plan, from the project's declarations: `base:<i> type | words | root | place`; keep "
+    "each by naming it, or set it aside with why, also when another item replaces it), NODES, VARS, SKELETON (what its "
+    "entry files declare, each after its line) and MANIFESTS (its build files with no NODES, path and size, not "
+    "shown).\n"
     "NODES are the commands the project's files declare. A `==` header gives a file, how its nodes run, their "
     "folder and provenance (a static node resolves nothing: VARS holds the definitions as written); `in UNIT` marks "
     "the module's own file. A node is `name(params) @line`, then `needs` (nodes it runs first), `[starts:N]` (the "
@@ -295,17 +303,18 @@ SYSTEM = (
     "not; `also:` lists more nodes by name.\n"
     "- plan: the module's items, in the order Daodan runs them: toolchain (names tool@version as mise takes it), "
     "packages (APT package names), restore (names one of " + ", ".join(sorted(preparation.RESTORES)) + "), ci_step "
-    "(a CI step it cites), service (names), env (variable names, never a value), command (a setup or build command), "
-    "test (runner its test tool) and start (one per interface the module serves: surface, null for an API, a worker or "
-    "a command line; port where the files say it). A field its type does not have is null. A node of a parent folder "
-    "that runs this module is its command; a parent's test of the whole project is the test of a module with none.\n"
-    "- Each item names a node, `<file>:<name>` as written or a FOUND id, whose root, argv and place it takes (args "
-    "only for words a NODES node leaves open); or cites a line: declared_in that path:line (a tool's own command: the "
-    "manifest line that makes it apply), has its text as written; or rests_on the project paths it is built from, "
-    "and why.\n"
+    "(a CI step it cites), service (names from SERVICES), env (variable names, never a value), command (a setup or "
+    "build command), test (runner its test tool) and start (one per interface the module serves: surface, null for an "
+    "API, a worker or a command line; port where the files say it). A field its type does not have is null. A node of "
+    "a parent folder that runs this module is its command; a parent's test of the whole project is the test of a "
+    "module with none.\n"
+    "- Each item names a node, `<file>:<name>` as written, a FOUND id or a `base:<i>` (all its fields), whose root, "
+    "argv and place it takes (args only for words a NODES node leaves open); or cites a line: declared_in that "
+    "path:line (a tool's own command: the manifest line that makes it apply), has its text as written; or rests_on "
+    "the project paths it is built from, and why.\n"
     "- An installation is a packages, restore or ci_step item, never a command, a test or a start, nor in `sh -c`.\n"
-    "- set_aside: what you leave out of the plan (a node, a FOUND id or words) and why; a module that does not start "
-    "or has no tests says so here.\n"
+    "- set_aside: what you leave out of the plan (a node, a FOUND or BASE id, or words) and why; a module that does "
+    "not start or has no tests says so here.\n"
     "- read: empty, unless the plan cannot be settled from this text. Then the lines to read, each a path with from "
     "and to (null for the whole file): a PROSE, CI or MANIFESTS file, a NODES file (a node cut or by name), or a "
     "SKELETON file from an entry's line (200 lines a file at most). You are asked once more with them under READ and "
@@ -533,19 +542,55 @@ def _evidence(one: dict, text) -> list[str]:
     return lines
 
 
+def _made(one) -> bool:
+    """Whether an entry of a base plan is an item as `item` makes it, its id that of its content."""
+    return (isinstance(one, dict) and one.get("type") in TYPES and isinstance(one.get("root"), str)
+            and one == item(**{field: value for field, value in one.items() if field != "id"}))
+
+
+def _placed(based: dict[str, dict], found: dict[str, dict]) -> tuple[dict[str, dict], dict[str, dict]]:
+    """A unit's FOUND facts, each the base plan holds marked `base` (one of `based`, the unit's base items by
+    `base:<i>`, has the id an item naming the fact gets: `_found_item`), and the base items no fact is, each a line of
+    BASE."""
+    if not based:
+        return found, {}
+    ids = {kept["id"]: key for key, fact in found.items() if (kept := _found_item(key, fact))}
+    marked = {ids[one["id"]] for one in based.values() if one["id"] in ids}
+    return ({key: {**fact, "base": True} if key in marked else fact for key, fact in found.items()},
+            {key: one for key, one in based.items() if one["id"] not in ids})
+
+
+def _planned(key: str, one: dict) -> str:
+    """A base item's line in BASE, as FOUND's: `base:<i> type | words | root | place` and a start's marks. The words
+    are its argv, its names or its quote as a JSON string, its line breaks as written (`commands.TEXT_CHARS` at most),
+    and, of a test or a start with none, how it runs (a tool's convention, an image)."""
+    said = (" ".join(one["argv"] or one["names"] or ())
+            or (one["has"] or "").strip() and json.dumps(one["has"].strip()[:commands.TEXT_CHARS], ensure_ascii=False)
+            or f"({one['why'] or one.get('mode')})")
+    place = f" | {one['declared_in']}" if one["declared_in"] else ""
+    flags = (" needs_build" if one.get("needs_build") else "") + (f" port {one['port']}" if one["port"] else "")
+    return f" {key} {one['type']} | {said} | root {one['root']}{place}{flags}"
+
+
 @contextlib.contextmanager
-def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
+def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""
-    (`SYSTEM_UNIT`) among them where it holds a file, an entry or a pre-map command whose folder no module holds.
-    Nothing of the project runs. The evidence is computed
-    here, from what steps 3 to 6 hold (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text
+    (`SYSTEM_UNIT`) among them where it holds a file, an entry, a pre-map command or a base item whose folder no
+    module holds. Nothing of the project runs. The evidence is computed here, from what steps 3 to 7 hold
+    (`EVIDENCE`), and has no record of its own: `digest`, the hash of a unit's text, of what `check` reads beside it
     and of the files it may ask for (`_digest`), is what a record made from it is keyed by. The text is the project's
     data: The secret check masks it before any call, and a call whose text cannot be masked is not sent
     (`delegated_tasks.run`). The root's README files and the CI come first, the same for every unit and within the
-    call's `CALL_CHARS`."""
-    from daodan.core import technologies
+    call's `CALL_CHARS`, then SERVICES, the names of the services the project declares (`HEAD_ITEMS` at most): those
+    the CI starts (`dynamic.services`) and Compose's. `base`, the base plan (`dynamic.base_of`), gives each of its
+    items to the unit that holds its folder, as `commands.entries` places a file (the first of `owners_of`, "" where
+    none does): one that is a FOUND fact of the unit marks it `base`, any other is a line of BASE (`_placed`), which an
+    item may name (`base:<i>`, `_based`); a gap names the items of a unit not asked, and a plan that is no list of
+    items (`_made`) is not read. `given` has what `check`'s vocabulary reads beside the units: the base's `revision`,
+    the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services."""
+    from daodan.core import dynamic, technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
     from daodan.core.modules import owners_of
@@ -561,8 +606,24 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     for one in commands._physical(graph):
         if names[one["id"]] in selected:
             modules.setdefault(names[one["id"]], one)
+    # the base plan's items by the unit that holds each one's folder, as `commands.entries` places a file; a plan of
+    # another form is not read
+    plan = (base or {}).get("plan")
+    plan = plan if isinstance(plan, list) and all(map(_made, plan)) else None
+    said = {"revision": base.get("revision")} if plan is not None else None
+    placed: dict[str, dict[str, dict]] = {}
+    for number, one in enumerate(plan or ()):
+        owners = owners_of(graph, one["root"])
+        placed.setdefault(names[owners[0]] if owners else "", {})[f"base:{number}"] = one
+
+    def unasked() -> list[str]:
+        """What of the base plan no unit's text gives: a plan not read, the items of the units not asked."""
+        held = [key for unit, items in placed.items() if unit not in modules for key in items]
+        return [*(["the base plan is no list of plan items, not given"] if base is not None and plan is None else []),
+                *([f"base items of units not asked: {', '.join(held)}"] if held else [])]
+
     if not modules and units is not None and "" not in selected:
-        yield {"modules": {}, "evidence_partial": None}, None
+        yield {"modules": {}, "evidence_partial": ". ".join(unasked()) or None, "base": said}, None
         return
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     entry_rows, _ = flow_entries.evidence(manifest)
@@ -571,10 +632,14 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
     # the system unit's FOUND: the facts whose folder no module holds, as `commands.entries` places a file
     loose = {key: fact for key, fact in found.items()
              if not owners_of(graph, posixpath.normpath(fact.get("root") or "."))}
+    tests = [{"declared_in": one["tests"]} for one in record.get("ci_steps") or () if one.get("tests")]
+    steps = [{"declared_in": one["declared_in"]} for one in dynamic.ci_steps(record, tests)["steps"]]
+    services = list(dict.fromkeys([*(one["name"] for one in dynamic.services(record)["services"]),
+                                   *(one["name"] for one in record.get("configured_services") or ())]))
     gui = commands._gui(manifest, record)
     with commands._read(manifest, graph, include_source=True) as (project, index, _marks, why), \
             open_snapshot(manifest) as store:
-        if "" in selected or units is None and (index.get("") or entries.get("") or loose):
+        if "" in selected or units is None and (index.get("") or entries.get("") or loose or placed.get("")):
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
@@ -586,8 +651,13 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
         # the root's README files and the CI, the same head of every unit, within the call: what they take is no room
         # of its own nodes
         head = _around(["."], documents, {}, sizes, project.text, 0)["prefix"]
-        ci_room = min(CI_CHARS, CALL_CHARS - head)
+        # then the services' names, `HEAD_ITEMS` at most: the CI has the room they leave
+        listed = services[:commands.HEAD_ITEMS]
+        line = (f"SERVICES: {' '.join(listed)}" + (f" +{len(services) - len(listed)}" if services[len(listed):] else "")
+                + "\n") if services else ""
+        ci_room = min(CI_CHARS, CALL_CHARS - head - len(line))
         ci = _ci(record, project.files, project.text, sizes, ci_room)
+        ci["text"] += line
         head += len(ci["text"])
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
@@ -615,12 +685,16 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             pool = module_graph.subgraph(nodes, linked, one, graph, names)
             declared = module_graph.skeleton(store, graphs[name])
             facts = list(candidates.items())
+            marked, lines = _placed(placed.get(name, {}), dict(facts[:commands.HEAD_ITEMS]))
+            planned = list(lines.items())
             signs = commands.gui_signs(gui, index.get(name, {}))
             text, citable, shown = module_graph.text(
                 name or commands.WHOLE,
                 _meta(rows[name], tools, stack.get(one["id"], {}), signs[:commands.HEAD_ITEMS]),
-                _evidence(one, project.text), entries.get(name, []), dict(facts[:commands.HEAD_ITEMS]), pool,
-                variables, declared, CALL_CHARS - head)
+                _evidence(one, project.text), entries.get(name, []), marked, pool, variables, declared,
+                CALL_CHARS - head, [*(_planned(*pair) for pair in planned[:commands.HEAD_ITEMS]),
+                                    *([f" +{len(planned) - commands.HEAD_ITEMS}"]
+                                      if len(planned) > commands.HEAD_ITEMS else [])])
             from_nodes = {path for node in pool["nodes"]
                           for path in (node["file"], entry_file(node), ownership_file(node))}
             files = _manifests(index.get(name, {}), known, from_nodes)
@@ -643,28 +717,34 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None):
             left = {f"past the {CALL_CHARS} characters of a call": [*around["left"], *cut],
                     f"past the {ci_room} characters the CI is given": ci["left"], "not readable": ci["unread"],
                     f"past the {commands.HEAD_ITEMS} facts of FOUND": [key for key, _ in facts[commands.HEAD_ITEMS:]],
+                    f"past the {commands.HEAD_ITEMS} items of BASE": [key for key, _ in planned[commands.HEAD_ITEMS:]],
+                    f"past the {commands.HEAD_ITEMS} names of SERVICES": services[commands.HEAD_ITEMS:],
                     f"past the {commands.HEAD_ITEMS} desktop toolkit imports": [
                         sign["path"] + (f":{sign['line']}" if sign["line"] else "")
                         for sign in signs[commands.HEAD_ITEMS:]],
                     f"past the {commands.FACT_ITEMS} files of a list": [*around["more"],
                                                                          *list(files)[commands.FACT_ITEMS:]]}
             inputs[name] = {"module": {**module, "tools": tools}, "roots": sorted(roots), "found": candidates,
+                            "base": dict(planned[:commands.HEAD_ITEMS]),
                             "text": whole, "nodes": citable, "shown": shown, "readable": readable,
                             "before": len(around["text"]) + len(ci["text"]), "prefix": shared,
                             "whole": [*around["whole"], *ci["whole"]],
                             "left": {why: names for why, names in left.items() if names},
-                            "digest": _digest(whole, readable, project.text)}
+                            "digest": _digest(whole, readable, project.text, [said, steps, services])}
         missing = [*(["the snapshot has no import graph or PageRank"] if not semantic else []),
                    *(["command files not read whole: " + "; ".join(unread)] if unread else []),
                    *([f"{', '.join(unnamed)} {UNREAD}, their variable names not known"] if unnamed else []),
-                   *([untracked] if untracked else [])]
-        yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None}, project
+                   *([untracked] if untracked else []), *unasked()]
+        yield {"modules": inputs, "evidence_partial": ". ".join(filter(None, [why, *missing])) or None,
+               "base": said, "ci_steps": steps, "services": [{"name": name} for name in services]}, project
 
 
-def _digest(whole: str, readable, text) -> str:
-    """The hash of a unit's text and of each file an answer may ask to read, which the text may give by path and
-    size alone: an edit that keeps a file's size changes it too."""
+def _digest(whole: str, readable, text, given=None) -> str:
+    """The hash of a unit's text, of what `check` reads of `given` beside it (the base plan's revision, the CI steps
+    and the services) and of each file an answer may ask to read, which the text may give by path and size alone: an
+    edit that keeps a file's size changes it too."""
     digest = hashlib.sha256(whole.encode())
+    digest.update(f"\0{json.dumps(given)}".encode())
     for rel in sorted(readable):
         digest.update(f"\0{rel}\0{text(rel)}".encode())
     return digest.hexdigest()
@@ -810,6 +890,29 @@ def _resolved(unit: dict, item: dict) -> tuple[dict, str | None]:
             "names": names or item["names"]}, None
 
 
+def _found_item(key: str, fact: dict) -> dict | None:
+    """The item a plan keeps of the FOUND fact `key`, as one naming it is kept (`_resolved`, on the fact as
+    `module_graph.text` gives it to cite): that of the base plan for the same command (`dynamic.base`); None where no
+    type takes it (an npm restore is no packages)."""
+    kind = next(name for name, (_fields, of, _rule) in TYPES.items() if of == fact["kind"])
+    node = {"root": posixpath.normpath(fact.get("root") or "."), "call": fact.get("argv") or [],
+            "declared_in": fact.get("declared_in"), "premap": key}
+    one, why = _resolved({"nodes": {key: node}, "found": {key: fact}},
+                         {**dict.fromkeys(ITEM), "type": kind, "node": key, "args": None})
+    return None if why else item(**one)
+
+
+def _based(unit: dict, one: dict) -> tuple[dict, str | None]:
+    """`one` with every field of the base line it names (`base:<i>`), whatever the answer wrote of them, and so its
+    id; of the line's type, and with no args."""
+    based = unit["base"][one["node"]]
+    if one["args"]:
+        return one, f"{one['node']!r} leaves no words open for args"
+    if one["type"] != based["type"]:
+        return one, f"{one['node']!r} is a base {based['type']}, no {one['type']}"
+    return {**one, **based}, None
+
+
 def _grounded(grounds, item: dict) -> str | None:
     """Why an item with no node does not hold: one that cites has its quote near its line (`_Grounds.cited`), and a
     prose file it cites writes its words; one that cites nothing rests on places of the project and says why."""
@@ -828,20 +931,26 @@ def _grounded(grounds, item: dict) -> str | None:
 
 def _kept(unit: dict, one: dict, context: dict) -> tuple[dict, str | None]:
     """`one`, an item of the answer, as the plan keeps it (`item`), and why it does not hold: a field its type does
-    not have, a node that is no node of its type (`_resolved`), a citation or grounds that do not hold (`_grounded`), a
-    folder that is neither one the unit holds nor one above it (of the unit "", the root or one no module holds:
-    `roots`), and its type's rule (`TYPES`)."""
+    not have, a node that is no node of its type (`_resolved`) or a base line of another type (`_based`), a citation or
+    grounds that do not hold (`_grounded`), a folder that is neither one the unit holds nor one above it (of the unit
+    "", the root or one no module holds: `roots`), and its type's rule (`TYPES`)."""
     fields, _kind, rule = TYPES[one["type"]]
     if stray := next((field for field in FIELDS if field not in fields and one[field] not in (None, [])), None):
         return one, f"{one['type']} has no {stray}"
-    if one["node"] is not None:
+    based = one["node"] in (unit.get("base") or {})
+    if based:
+        one, why = _based(unit, one)
+    elif one["node"] is not None:
         one, why = _resolved(unit, one)
     else:
         one, why = {**one, "has": one["has"] if one["declared_in"] else None}, (
             "args are the words a node leaves open" if one["args"] else None)
     if why:
         return one, why
-    if missing := next((field for field in ("argv", "names") if field in fields and not one[field]), None):
+    # only a base line may be a test or a start with no words: a tool's convention or an image, as Daodan runs it
+    bare = based and "argv" in fields and one["argv"] is None
+    if not bare and (missing := next((field for field in ("argv", "names") if field in fields and not one[field]),
+                                     None)):
         return one, f"{one['type']} needs {missing}"
     if one["node"] is None and (why := _grounded(context["grounds"], one)):
         return one, why
@@ -851,18 +960,29 @@ def _kept(unit: dict, one: dict, context: dict) -> tuple[dict, str | None]:
     if root not in unit["roots"]:
         return one, f"root {root!r} is none of the folders this unit runs in"
     one = {**one, "root": root}
-    if why := rule(one, context):
+    if not bare and (why := rule(one, context)):
         return one, why
     return item(**one), None
 
 
+def _aside(unit: dict, one: dict) -> dict:
+    """What the model set aside, and why: a base line (`base:<i>`), a FOUND id or the node a FOUND fact is, of the
+    unit's text, is the id of the item that names it (`_found_item`), what the answer wrote kept as `said`; other words
+    as written."""
+    what = one["what"]
+    fact = (unit["nodes"].get(what) or {}).get("premap")
+    kept = (unit.get("base") or {}).get(what) or (fact in unit["found"] and _found_item(fact, unit["found"][fact]))
+    return {"what": kept["id"], "said": what, "why": one["why"]} if kept else {"what": what, "why": one["why"]}
+
+
 def check(given: dict, output: dict, project: commands.Project | None) -> tuple[dict, list[dict]]:
     """Each unit's plan with each item kept as `_kept` says, in its order, or dropped with its gap; the same item
-    twice is kept once. What the model set aside stays, with why. `revision` is the content identity of the plans
-    (`identity`). What a unit's text left out (`left`: a README, a CI file or job, the lines of a node of its own
-    files, a FOUND fact, a prose or build file past its list), each name in a gap with why (`_named`), and what an
-    answer asked to read and was not given (`unread`) are gaps too. Services and CI steps are those `given` lists
-    (`services`, `ci_steps`), none until the input has them."""
+    twice is kept once. What the model set aside stays, with why (`_aside`). `revision` is the content identity of the
+    plans (`identity`), `base` the revision of the base plan the text gave (None without one). What a unit's text
+    left out (`left`: a README, a CI file or job, the lines of a node of its own files, a FOUND fact or a BASE line, a
+    prose or build file past its list), each name in a gap with why (`_named`), and what an answer asked to read and
+    was not given (`unread`) are gaps too. Services and CI steps are those `given` lists
+    (`services`, `ci_steps`)."""
     context = {"grounds": commands._Grounds({}, project, exact_manifests=True),
                "restores": preparation.restores(project.files) if project else {},
                "services": {one["name"] for one in given.get("services") or ()},
@@ -890,8 +1010,8 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
             else:
                 plan.append(kept)
         modules[name] = {"root": unit["module"]["root"], "plan": plan,
-                         "set_aside": [{"what": one["what"], "why": one["why"]} for one in answer["set_aside"]]}
-    return {"modules": modules, "revision": identity(modules)}, gaps
+                         "set_aside": [_aside(unit, one) for one in answer["set_aside"]]}
+    return {"modules": modules, "revision": identity(modules), "base": (given.get("base") or {}).get("revision")}, gaps
 
 
 TASK = delegated_tasks.Task(commands.NAME, VERSION, OUTPUT, asked, check)

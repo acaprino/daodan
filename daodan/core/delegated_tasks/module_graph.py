@@ -205,7 +205,8 @@ def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> l
 
 
 def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
-         variables: Mapping[str, dict], declared: list[str], room: int) -> tuple[str, dict[str, dict], list[str]]:
+         variables: Mapping[str, dict], declared: list[str], room: int,
+         planned: list[str] = ()) -> tuple[str, dict[str, dict], list[str]]:
     """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
     of the pool (with `open`, its params and the names it leaves open, where it has any) and each pre-map fact of
     `found`, and the ids of the nodes shown with their lines. A fact with a
@@ -213,7 +214,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
     and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
-    UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON (`declared`)."""
+    UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
+    the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
     citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node),
                             **({"open": [*node["params"], *node["open"]]} if node["params"] or node["open"] else {})}
@@ -225,7 +227,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     for key, fact in found.items():
         root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
         flags = (" needs_build" if fact.get("needs_build") else "") + (
-            f" port {fact['port']}" if fact.get("port") else "")
+            f" port {fact['port']}" if fact.get("port") else "") + (" base" if fact.get("base") else "")
         if twin := twins.get((root, *call)):
             citable[twin]["premap"] = key
             marks[twin] = f" [{key}{flags}]"
@@ -233,6 +235,7 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
             facts.append(f" {key} | {' '.join(call)} | root {root} | {fact.get('declared_in')}{flags}")
         citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
     lines += ["FOUND:", *facts] if facts else []
+    lines += ["BASE:", *planned] if planned else []
 
     heads = {}
     for node in nodes:

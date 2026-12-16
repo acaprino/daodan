@@ -109,6 +109,12 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     assert shown == ["Makefile:all"] and "apps/web/Makefile:all" in citable
     # the unit's own nodes are laid out first: a folder above has what they leave, NODE_CHARS at most
     assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own)[2] == ["apps/web/Makefile:all"]
+    # BASE's lines, before NODES, take their room first
+    planned = [" base:0 test | (the pytest convention) | root ."]
+    text, _, shown = module_graph.text("web", "{}", [], [], {}, pool, {}, [], rest + own, planned)
+    assert text.splitlines()[2:4] == ["BASE:", *planned] and shown == ["Makefile:all"]
+    room = rest + own + len("BASE:\n") + len(planned[0]) + 1
+    assert module_graph.text("web", "{}", [], [], {}, pool, {}, [], room, planned)[2] == ["apps/web/Makefile:all"]
 
 
 def test_a_node_of_a_file_no_module_holds_is_the_system_unit_s_own():
@@ -573,6 +579,78 @@ def test_an_item_is_one_form_whose_id_is_its_content_and_the_place_of_one_with_n
     convention, declared = (module_commands.item("test", ".", runner="pytest", declared_in=place)
                             for place in (None, "tox.ini"))
     assert convention["id"] != declared["id"] and "needs_build" not in convention
+
+
+def test_an_item_naming_a_base_line_takes_it_whole_and_set_aside_a_line_or_a_found_id_is_its_item_s_id(tmp_path):
+    """F2, step 4: an item naming a base line (`base:<i>`) takes all its fields, whatever the answer wrote, and so its
+    id: of its type, with no args; a line the text does not give is none. A test or a start with no words (a tool's
+    convention, an image) is kept from a base line alone. A FOUND id the base marks is the base's item. Set aside, a
+    base line or a FOUND id is the id of its item, what the answer wrote kept as `said`."""
+    given, project = _given(tmp_path, "web")
+    item, place = module_commands.item, ".github/workflows/ci.yml#jobs.test.steps.0"
+    convention = item("test", ".", runner="pytest", why="the pytest convention")
+    step = item("ci_step", ".", declared_in=place, has="make build")
+    image = item("start", "apps/web", declared_in="apps/web/Dockerfile", port=80, mode="image")
+    declared = item("test", "apps/web", argv=["vitest", "run"], runner="vitest", declared_in="apps/web/package.json")
+    given = {**given, "base": {"revision": "r1"}, "ci_steps": [{"declared_in": place}]}
+    given["modules"]["web"]["base"] = {"base:0": convention, "base:2": step, "base:3": image}
+    del given["modules"]["web"]["nodes"]["prepares:0"]  # a FOUND fact the text does not show: set aside as written
+    set_aside = [{"what": what, "why": "so"} for what in ("base:2", "tests:0", "prepares:1", "Makefile:build",
+                                                         "prepares:0")]
+    output, gaps = module_commands.check(given, {"modules": {"web": answer(
+        _item(type="test", node="base:0", runner="jest"), _item(type="ci_step", node="base:2"),
+        _item(node="base:3", surface="web"), _item(type="test", node="tests:0"),
+        _item(type="test", node="base:9"), _item(type="test", node="base:0", args=["-k", "x"]),
+        _item(node="base:0"), _item(type="test", declared_in="README.md:5", has="./manage.py runserver"),
+        set_aside=set_aside)}}, project)
+    web = output["modules"]["web"]
+    assert web["plan"][:3] == [convention, step, image] and web["plan"][3]["id"] == declared["id"]
+    assert [gap["detail"] for gap in gaps] == [
+        "web: 'base:9' is no node of this module's text", "web: 'base:0' leaves no words open for args",
+        "web: 'base:0' is a base test, no start", "web: test needs argv"]  # a cited test has its words
+    assert web["set_aside"] == [{"what": step["id"], "said": "base:2", "why": "so"},
+                                {"what": declared["id"], "said": "tests:0", "why": "so"},
+                                {"what": "prepares:1", "why": "so"},  # npm's restore is no packages: as written
+                                {"what": "Makefile:build", "why": "so"}, {"what": "prepares:0", "why": "so"}]
+    assert output["base"] == "r1" and output["revision"] == module_commands.identity(output["modules"])
+
+
+def test_the_ci_steps_kiri_runs_and_the_services_the_project_declares_are_given_and_said_once_after_the_ci(tmp_path):
+    """`prepared` gives `check` the CI steps an item may cite (`dynamic.ci_steps`: a step before a test, not the test
+    step, not an offer, none with a cause) and the services' names (those the CI starts, `dynamic.services`, then
+    Compose's), which a SERVICES line says after the CI, the same for every unit."""
+    from test_module_evidence import CI, WORKFLOW, _snapshot
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI})
+    tests = "package.json#scripts.test"
+    kinds = ({"cwd": ".", "run": "npm ci"}, {"cause": "it uses x/y@v1"}, {"test": True})
+    steps = [{"declared_in": f"{WORKFLOW}#jobs.test.steps.{number}", "tests": tests, **more}
+             for number, more in enumerate(kinds)]
+    offer = {"declared_in": f"{WORKFLOW}#install-1", "tests": tests, "optional": True, "cwd": ".", "run": "make"}
+    record = {**commands._premap(manifest), "ci_steps": [*steps, offer],
+              "services": [{"name": "db", "image": "postgres:16", "declared_in": f"{WORKFLOW}#jobs.test.services.db"}],
+              "configured_services": [{"name": "cache", "declared_in": "compose.yaml#services.cache"},
+                                      {"name": "db", "declared_in": "compose.yaml#services.db"}]}
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        units = given["modules"]
+        assert given["ci_steps"] == [{"declared_in": steps[0]["declared_in"]}]
+        assert given["services"] == [{"name": "db"}, {"name": "cache"}]
+        assert all(unit["text"][:unit["prefix"]].endswith("\nSERVICES: db cache\n")
+                   for unit in given["modules"].values())
+        name = next(name for name, unit in given["modules"].items() if unit["module"]["root"] == ".")
+        rests = {"rests_on": ["README.md"], "why": "the tests need it"}
+        output, gaps = module_commands.check(given, {"modules": {name: answer(
+            *(_item(type="ci_step", declared_in=one["declared_in"], has="npm test") for one in steps[:2]),
+            *(_item(type="service", names=[one], **rests) for one in ("cache", "redis")))}}, read)
+    assert [(one["type"], one["declared_in"] or one["names"]) for one in output["modules"][name]["plan"]] == [
+        ("ci_step", steps[0]["declared_in"]), ("service", ["cache"])]
+    assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
+        f"{name}: {steps[1]['declared_in']!r} is no listed CI step", f"{name}: 'redis' is no listed service"]
+    # the same text with other steps to cite (a cause is not in it) is another digest
+    caused = {**record, "ci_steps": [{**steps[0], "cause": "it uses x/y@v1"}, *steps[1:], offer]}
+    with module_commands.prepared(manifest, premap_record=caused) as (again, _read):
+        assert again["ci_steps"] == [] and all(
+            unit["text"] == units[name]["text"] and unit["digest"] != units[name]["digest"]
+            for name, unit in again["modules"].items())
 
 
 def test_a_build_file_no_reader_turns_into_nodes_is_listed_and_read_only_where_an_answer_asks(tmp_path):
