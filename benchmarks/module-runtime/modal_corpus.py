@@ -189,6 +189,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             checkout_source(project, source)
             phase = "snapshot"
             snapshot.read_project(project, manifest)
+            if mode == "handler_audit":
+                return {"state": "reviewed", "sites": window_handlers.review_sites(manifest, review["sites"])}
         # The flag's one entry for a caller that is no command line: every public host «allow once» for this analysis.
         with node_preparation.analysis(), egress.analysis(str(project), allow_all_hosts=automatic_approvals()):
             try:
@@ -272,7 +274,7 @@ if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
         raise SystemExit("use modal run benchmarks/module-runtime/modal_corpus.py")
     mode = sys.argv[2] if len(sys.argv) > 2 else "native"
-    review = json.load(sys.stdin) if mode == "resume" else None
+    review = json.load(sys.stdin) if mode in ("resume", "handler_audit") else None
     print("RESULT " + json.dumps(measure(json.loads(sys.argv[1]), mode, review), ensure_ascii=False), flush=True)
 else:
     import modal
@@ -312,7 +314,7 @@ else:
                 return json.loads(line.removeprefix("RESULT "))
         return {"state": "blocked", "phase": mode, "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
 
-    def _case(boxes, source: dict, name: str, model_slot: threading.Lock, peers: int) -> dict:
+    def _case(boxes, source: dict, name: str, model_slot: threading.Lock, peers: int, audit: dict | None) -> dict:
         box = None
         started = time.monotonic()
         progress = {}
@@ -328,8 +330,8 @@ else:
             # Include time queued behind other readers. The workflow itself expires after 350 minutes.
             limit = min(345 * 60, (2 + peers) * LIMIT + 120) if combined else LIMIT + 60
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
-            phase = entering("discovery" if combined else "native")
-            result = _invoke(box, source, phase)
+            phase = entering("handler_audit" if audit else "discovery" if combined else "native")
+            result = _invoke(box, source, phase, audit)
             if combined and result.get("state") == "prepared":
                 progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains", "network_decisions")}
                 phase = entering("waiting_for_model")
@@ -364,6 +366,19 @@ else:
     @app.local_entrypoint()
     def main(out: str, only: str = "", shard: int = 0, shards: int = 1, parallel: int = 3):
         selected = cases(REPO, only, shard, shards)
+        audits = {}
+        if run := os.environ.get("KIRI_HANDLER_AUDIT"):
+            if not run.isdecimal() or verify() or explore() or os.environ.get("KIRI_CORPUS_LLM") == "1":
+                raise ValueError("handler_audit needs a numeric run ID and verify, explore and discovery off")
+            sys.path.insert(0, str(REPO / "benchmarks/gui-python"))
+            import score
+            recorded = score.rows(score.HERE / "results" / run)
+            for name, source in selected:
+                row = recorded[name]
+                if any(source[key] != row[key] for key in ("repo", "commit")):
+                    raise ValueError(f"{name}: the recorded sites belong to a different checkout")
+                audits[name] = {"sites": [{k: site[k] for k in ("site", "column", "argument")}
+                                          for site in row["link_calls"]["handlers"]["sites"]]}
         target = Path(out)
         target.parent.mkdir(parents=True, exist_ok=True)
         rows = {}
@@ -385,7 +400,8 @@ else:
         model_slot = threading.Lock()
         peers = min(parallel, len(selected))
         with ThreadPoolExecutor(max_workers=peers) as pool:
-            waiting = {pool.submit(_case, boxes, source, name, model_slot, peers): (name, source) for name, source in selected}
+            waiting = {pool.submit(_case, boxes, source, name, model_slot, peers, audits.get(name)): (name, source)
+                       for name, source in selected}
             for done in as_completed(waiting):
                 name, source = waiting[done]
                 rows[name] = {**done.result(), "commit": source["commit"], "repo": source["repo"]}
@@ -393,3 +409,5 @@ else:
                 print("KIRI_CASE " + json.dumps({"project": name, **brief(rows[name])}, ensure_ascii=False), flush=True)
         if len(rows) != len(selected):
             raise SystemExit("the shard did not return every requested case")
+        if any(rows[name]["state"] != "reviewed" for name in audits):
+            raise SystemExit("could not review every recorded site")

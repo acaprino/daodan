@@ -8,6 +8,39 @@ from daodan.core.languages import _treesitter
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 
+def review_sites(manifest: Path, sites: list[dict]) -> list:
+    """Reopen recorded argument sites in order. A bound signal's SCIP connect symbol omits its receiver."""
+    out = []
+    with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
+        facts = flows.Facts(store, db)
+        previous = None
+        for site in sites:
+            file, _, line = site["site"].rpartition(":")
+            if file != previous:
+                if not store.has_file(file):
+                    raise ValueError(f"unlisted source: {file}")
+                tree = facts.tree(file)
+                if isinstance(tree, str):
+                    raise ValueError(f"{file}: {tree or 'source changed'}")
+                calls = {}
+                for call in _treesitter.nodes_of_types("python", tree.root, ("call",)):
+                    calls.setdefault(entries._at(call), []).append(call)
+                previous = file
+            matches = []
+            for call in calls.get((int(line), site["column"]), ()):
+                literal = None
+                for index, (keyword, node) in enumerate(entries._arguments(call, tree.source)):
+                    if (keyword or index) == site["argument"]:
+                        matches.append([entries._text(tree.source, call.child_by_field_name("function")),
+                                        entries._text(tree.source, node), literal])
+                    if keyword is None and node.type == "string":
+                        literal = entries._literal(node, tree.source, "python")
+            if len(matches) != 1:
+                raise ValueError(f"expected one argument at {site['site']}:{site['column']}, got {len(matches)}")
+            out.append(matches[0])
+    return out
+
+
 def presses(folder: Path, manifest: Path | None = None) -> list[dict]:
     """Every tried press on window:/, with the two ends of each call joined by the product, never by the driver."""
     from daodan.core.dynamic import app, runner

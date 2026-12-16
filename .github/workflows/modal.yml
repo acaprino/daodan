@@ -61,6 +61,10 @@ on:
         description: "corpus: also explore each started app (a page's controls in the browser, a desktop window's through AT-SPI)"
         type: boolean
         default: false
+      handler_audit:
+        description: "corpus: read only the syntax of saved GUI handler sites from this run ID"
+        type: string
+        default: ""
       tests:
         description: "tests: the test files, separated by spaces"
         type: string
@@ -223,6 +227,7 @@ jobs:
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
+          KIRI_HANDLER_AUDIT: ${{ inputs.handler_audit }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
           SHARD: ${{ matrix.shard }}

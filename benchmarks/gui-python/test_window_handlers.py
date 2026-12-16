@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from daodan.core import edge_store, entries, flows, observed_entries, pipeline, snapshot, stack_recognition
 from daodan.core.semantic_store import _unpack
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
@@ -62,6 +64,20 @@ def test_direct_arguments_and_uncertain_shapes(tmp_path):
     assert {row["symbol"] for row in found["sites"]} == {"ui.py::save", "ui.py::Form.update"}
     assert len(found["sites"]) == 3
     assert found["doubt"] == {"lambda": 1, "partial": 1, "decorator": 1, "string": 1}
+    assert not (tmp_path / "ran").exists()
+
+
+def test_review_reads_the_exact_call_without_running_the_project(tmp_path):
+    manifest = linked(tmp_path)
+    sites = window_handlers.measure(manifest)["sites"]
+    reviewed = window_handlers.review_sites(manifest, sites)
+    assert dict(zip((site["site"] for site in sites), reviewed, strict=True)) == {
+        "ui.py:7": ["ui.Button", "self.update", None],
+        "ui.py:9": ["widget.bind", "save", "event"],
+        "ui.py:10": ["widget.connect", "self.update", None],
+    }
+    with pytest.raises(ValueError, match="argument"):
+        window_handlers.review_sites(manifest, [{**sites[0], "argument": "other"}])
     assert not (tmp_path / "ran").exists()
 
 
