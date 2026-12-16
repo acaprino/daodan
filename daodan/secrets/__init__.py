@@ -1,22 +1,21 @@
-"""Daodan's single module for environment configuration files and for the secret rules Secretlint runs (`daodan.secrets`).
+"""Daodan's single module for environment configuration files and for the secret rules (`daodan.secrets`).
 
 Zero dependencies on `daodan.core`: standard library plus `daodan.formats` (the Linguist catalogue, and the pinned
-download `catalog._download` that fetches the rule catalogues for `patterns.build`); `engine` also needs `google-re2`
-and `pyahocorasick`. Used by
+download `catalog._download` that fetches the rule catalogues for `patterns.build`); `engine`, which runs the catalogues'
+rules, also needs `google-re2` and `pyahocorasick`. Used by
 `daodan.core` (the container's copy and its masking, the dynamic runners, the Compose pre-map) so one rule names an
 environment file everywhere. Callers pass already-discovered names or paths and receive a typed `Classification`.
 
 The owner's rule of 10 December 2026: what is in the project is in the project. No file is left out of the snapshot,
 the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
-in a text is masked by Secretlint where the text leaves for a model (`daodan.core.secret_mask`), for what Secretlint
-knows: the shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. No second scanner stands beside Secretlint: each
-one is code to maintain. The catalogue of secret file names, the entropy check on `*secret*` names, the content
-scanner and the `forbidden` mark that stood here are gone with that rule. Which rules Secretlint runs is this module's
-too (`patterns`, the owner's decision of 15 December 2026): Secretlint's own, Betterleaks's and Kingfisher's taken as
-pinned data and Daodan's, joined in the one configuration Secretlint reads, as `daodan.formats` joins Linguist's catalogue with
-Daodan's register.
+in a text is masked where the text leaves for a model (`daodan.core.secret_mask`), for what the rules know: the
+shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
+(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. The catalogue of secret file names, the entropy
+check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. Which
+rules run is this module's too (`patterns`, the owner's decisions of 15 and 16 December 2026): Secretlint's own, run by
+the pinned Secretlint, and Betterleaks's, Kingfisher's and Titus's, taken as pinned data and run by Daodan's own
+engine (`engine`), as `daodan.formats` reads Linguist's catalogue with Daodan's code.
 
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
@@ -227,7 +226,7 @@ def main(
     parser = argparse.ArgumentParser(prog=prog, description="Daodan's environment files and secret rules.")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("check", help="validate secret-files.json, classification invariants and the secret rules")
-    build = sub.add_parser("build", help="write data/secretlintrc.json from secret-rules.json and its catalogues")
+    build = sub.add_parser("build", help="write data/secretlintrc.json and data/secret-patterns.json from secret-rules.json and its catalogues")
     build.add_argument("--catalogue", type=Path, action="append", default=[], metavar="FILE",
                        help="a catalogue file already fetched (verified by sha256); repeatable")
     cls = sub.add_parser("classify", help="classify one or more file paths as JSON")
@@ -247,10 +246,9 @@ def main(
             for line in problems:
                 print(line, file=err)
             return 1
-        written = json.loads(patterns.CONFIG.read_text(encoding="utf-8"))
+        written = json.loads(patterns.RULES.read_text(encoding="utf-8"))
         print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
-              f"{sum(written[source]['rules'] for source in patterns.SOURCES) + len(patterns.load()['patterns'])} "
-              f"secret patterns)", file=out)
+              f"{len(written['rules']) + len(patterns.load()['patterns'])} secret patterns)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

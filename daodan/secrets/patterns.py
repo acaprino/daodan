@@ -1,55 +1,45 @@
-"""Daodan's secret rules: what the pinned Secretlint looks for, joined from Secretlint, Betterleaks, Kingfisher, Titus
-and Daodan's own.
+"""Daodan's secret rules: Secretlint's own, run by the pinned Secretlint, and those of Betterleaks, Kingfisher and Titus,
+run by Daodan's own engine (`engine`).
 
 The register `data/secret-rules.json` (schema `daodan/secret-rules/v2`, kept by hand) says which:
 - `secretlint`: the ids of Secretlint's built-in presets and rules, as its configuration names them;
-- `betterleaks`, `kingfisher` and `titus` (`SOURCES`): every rule of each catalogue that `convert` writes, but those under
-  `except`, each with the measured harm that keeps it out (the owner's decision of 15 December 2026: every rule
+- `betterleaks`, `kingfisher` and `titus` (`SOURCES`): every rule of each catalogue that `engine_rule` writes, but those
+  under `except`, each with the measured harm that keeps it out (the owner's decision of 15 December 2026: every rule
   enters, since a project can be any project; a rule stays out only for a harm measured in
   `benchmarks/secret-detection`, never because the corpus holds none of its secrets). A rule a catalogue never
-  reports alone (Betterleaks's `skipReport`, Kingfisher's and Titus's `visible: false`) is a part of another rule, reported or
-  used only beside it, which the pattern rule cannot say: most are no secret (a client id, a domain, a user name) and
-  are not taken; those that are one (the secret beside an Exoscale key id), named under `components` by what the
-  catalogue says of them, are taken as rules of their own, wherever they stand. Titus reports, unless asked, only the
-  rules of its `default` ruleset that are not `noisy`: the others are not taken either;
+  reports alone (Betterleaks's `skipReport`, Kingfisher's and Titus's `visible: false`) is a part of another rule,
+  reported or used only beside it: most are no secret (a client id, a domain, a user name) and are not taken; those
+  that are one (the secret beside an Exoscale key id), named under `components` by what the catalogue says of them,
+  are taken as rules of their own, wherever they stand. Titus reports, unless asked, only the rules of its `default`
+  ruleset that are not `noisy`: the others are not taken either;
 - `patterns`: Daodan's own, as entries of the options of Secretlint's `@secretlint/secretlint-rule-pattern`.
 `build` reads each catalogue at its version (`SOURCES`: Betterleaks's `config/betterleaks.toml`, MIT; Kingfisher's
 own `kingfisher.yml` and the `veles.yml` it adapted from OSV-SCALIBR, Apache-2.0; Titus's `pkg/rule/rules/*.yml`,
 in its Go module as the module proxy keeps it, Apache-2.0), each file checked by its sha256 and read as data (nothing
-of any of these tools is installed or run), writes each rule with `convert`, and writes
-`daodan/data/secretlintrc.json` (`CONFIG`), the configuration `daodan.core.secret_mask` hands to Secretlint, with
-what each catalogue's entries were written from under its name (Secretlint ignores a key it does not know): one
-engine runs them all, and one mask covers what they find.
+of any of these tools is installed or run), and writes two files: `daodan/data/secretlintrc.json` (`CONFIG`), the
+configuration `daodan.core.secret_mask` hands to Secretlint, and `daodan/data/secret-patterns.json` (`RULES`), the
+engine's rules, with what each catalogue's were written from under its name.
 
-`convert`: Secretlint's pattern rule reads a JavaScript expression and masks its whole match; the catalogues read
-RE2 (Kingfisher: Rust's `regex` without Unicode, the same classes; Titus: regexp2 in its RE2 mode, always
-`Multiline`, the dialect `regexp2` of `translate`, `DIALECTS`) and keep the secret in a group.
-`translate.javascript` writes each expression as the JavaScript one whose match is the secret, the context before and
-after it as a lookbehind and a lookahead, with RE2's meaning of `\\s`, `.`, `^` and `$`; a rule it refuses stays out
-with its reason. An entry goes with `keywords`: the pattern rule, like Betterleaks, runs an entry only where one of
-them is (Secretlint 14.1.0 reads them per file, Betterleaks per fragment of up to 125 kB, and Secretlint's
-documentation says per match). They are the rule's own (Betterleaks's), else those `translate.keywords` finds in its
-expression (Kingfisher's and Titus's rules bring none). Secretlint folds only ASCII letters, Betterleaks also the Unicode
-letters that fold to one (`internal/ahocorasick`): a keyword written with U+212A in a file is found by Betterleaks
-alone. Secretlint compiles every expression with the flags `ug` (`DEFAULT_FLAGS` of
-`@textlint/regexp-string-matcher`): whether each rule `convert` writes compiles there is told by the pinned
-Secretlint itself, in the measure and in `test_the_real_secretlint_compiles_every_rule_convert_writes`, and one it
-refuses is under `except`. A rule's `path` (the files it reads: `.tf`, `nuget.config`) goes with the entry as
-`filePathGlobs`, written by `translate.globs`; a path that names a folder (Kingfisher's `.git/config`) is refused,
-and the rule with it. Not written: a rule's filter (Betterleaks's `filter`, entropy, placeholders and paths as Expr
-programs the pattern rule cannot run; Kingfisher's `min_entropy` and `pattern_requirements`), Betterleaks's
-`prefilter` and `filter` of the catalogue, a rule's `components`, `depends_on_rule`, `validate` and `validation`
-(a request that carries the secret to its provider): a filter only takes findings away, so without it a rule masks
-more, never less; the measure counts what that costs, and a rule that masks code without its filter is under
-`except`.
+`engine_rule`: the catalogues read RE2 (Kingfisher: Rust's `regex` without Unicode, the same classes; Titus: regexp2
+in its RE2 mode, always `Multiline`, the dialect `regexp2` of `translate`, `DIALECTS`) and keep the secret in a group.
+The engine runs the expression as RE2 reads it (`translate.re2`), with the secret as the rule's tool takes it
+(`take`: Betterleaks's `secretGroup`, else its first group that matched; Kingfisher's group, as `_kingfisher` reads
+it; Titus's `secret_group`, else its `SecretCapture`), only where one of its `keywords` is (the rule's own, else those
+`translate.keywords` finds in its expression: Kingfisher's and Titus's rules bring none), and only on the files its
+`path` finds; a rule RE2 does not read is refused with its reason. Not written: a rule's filter (Betterleaks's
+`filter`, entropy, placeholders and paths as Expr programs; Kingfisher's and Titus's `min_entropy` and
+`pattern_requirements`), Betterleaks's `prefilter` and `filter` of the catalogue, a rule's `components`,
+`depends_on_rule`, `validate` and `validation` (a request that carries the secret to its provider): a filter only
+takes findings away, so without it a rule masks more, never less; the measure counts what that costs, and a rule that
+masks code without its filter is under `except`.
 
-Evaluated: running Betterleaks, Kingfisher or Titus beside Secretlint (a second engine and a second mask for each text;
-rejected, one engine masks); writing only the rules whose match is already the secret (163 of 421: the first
-version; the owner chose the translator on 15 December 2026, see `translate`); committing a catalogue (Betterleaks's
-holds Google's sample keys, which secret scanners report); gitleaks 8.30.1, the catalogue Betterleaks continues (its
-author declared it feature complete, with security fixes only); Kingfisher's `betterleaks.yml`, its copy of
-Betterleaks's catalogue (Daodan takes Betterleaks's own); Titus's 321 files pinned one by one (its module is one
-file, and the proxy never changes it).
+Evaluated: running Betterleaks, Kingfisher or Titus beside Secretlint (a second program and a second mask for each
+text); Secretlint's own pattern rule, which masks the whole match of a JavaScript expression (each rule's context
+written as a lookbehind: 5.13 times the time of Secretlint's own rules on the corpus; replaced by the engine on 16
+December 2026, the owner's decision); committing a catalogue (Betterleaks's holds Google's sample keys, which secret
+scanners report); gitleaks 8.30.1, the catalogue Betterleaks continues (its author declared it feature complete, with
+security fixes only); Kingfisher's `betterleaks.yml`, its copy of Betterleaks's catalogue (Daodan takes
+Betterleaks's own); Titus's 321 files pinned one by one (its module is one file, and the proxy never changes it).
 
     daodan secrets build [--catalogue FILE ...]   # FILE: a catalogue file already fetched, checked by its sha256
     daodan secrets check
@@ -63,12 +53,13 @@ from pathlib import Path
 import tempfile
 import tomllib
 
-from . import translate
+from . import engine, translate
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 PATH = DATA_DIR / "secret-rules.json"
 SCHEMA = "daodan/secret-rules/v2"
 CONFIG = Path(__file__).resolve().parents[1] / "data" / "secretlintrc.json"
+RULES = CONFIG.with_name("secret-patterns.json")
 BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v1.10.1/config"
 KINGFISHER = "https://raw.githubusercontent.com/mongodb/kingfisher/v2.22.0/crates/kingfisher-rules/generated/rules"
 # Titus's rules are 321 files: its module as the Go module proxy keeps it, which never changes for a version.
@@ -97,26 +88,23 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
-def convert(rule: dict, source: str = "betterleaks") -> dict | str:
-    """The entry of Secretlint's pattern rule for one rule of `source`'s catalogue, in Betterleaks's keys (`id`,
-    `regex`, `secretGroup`, `path`, `keywords`), or why it has none."""
+def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
+    """The rule of Daodan's engine (`engine.Rule`'s fields) for one rule of `source`'s catalogue, in Betterleaks's keys
+    and `take` (the secret as the tool takes it, where a group does not say it), or why the engine cannot run it: the
+    expression and the path as RE2 reads them (`translate.re2`), the secret's group, the keywords."""
     expression, dialect = rule.get("regex"), DIALECTS.get(source, "re2")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
-    if rule.get("refused"):  # what the catalogue's reader found it cannot say
-        return rule["refused"]
     try:
-        body, flags = translate.javascript(expression, rule.get("secretGroup"), dialect)
-        paths = translate.globs(rule["path"]) if rule.get("path") else []
-        keywords = list(rule.get("keywords") or translate.keywords(expression, dialect))
-    except translate.Refused as reason:
+        written = {"name": f"{source}:{rule['id']}", "expression": translate.re2(expression, dialect),
+                   "take": rule.get("take") or rule.get("secretGroup") or "first",
+                   "keywords": list(rule.get("keywords") or translate.keywords(expression, dialect))}
+        if rule.get("path"):
+            written["path"] = translate.re2(rule["path"], dialect)
+        engine.Engine(rules_of([written]))  # RE2 compiles it
+    except (translate.Refused, engine.Refused) as reason:
         return str(reason)
-    entry = {"name": f"{source}:{rule['id']}", "patterns": [f"/{body}/{flags}"]}
-    if paths:  # the rule reads only these files
-        entry["filePathGlobs"] = paths
-    if keywords:  # the rule's own, else those its expression requires; without any Secretlint looks for some itself
-        entry["keywords"] = keywords
-    return entry
+    return written
 
 
 def _betterleaks(files: list[bytes]) -> list[dict]:
@@ -136,7 +124,7 @@ def _kingfisher(files: list[bytes]) -> list[dict]:
             if group is None:
                 try:
                     named = translate.names(rule["pattern"])
-                except translate.Refused:  # `convert` says why
+                except translate.Refused:  # `engine_rule` says why
                     named = {}
                 group = next((number for name, number in named.items() if name.upper() == "TOKEN"),
                              min(named.values(), default=None))
@@ -145,31 +133,11 @@ def _kingfisher(files: list[bytes]) -> list[dict]:
     return read
 
 
-def _titus_group(rule: dict) -> tuple[int | None, str | None]:
-    """The group of a Titus rule that holds its secret, as `SecretCapture` of Titus's `pkg/matcher/postfilter.go`
-    takes it: the group `secret_group` names, else the one named `token` (any case), else the only named one, else
-    the second of the groups that took part in the match, else the first; with why it cannot be said, when the place
-    among the groups that matched is not the same group in every match."""
-    named = translate.names(rule["pattern"], "regexp2")
-    if rule.get("secret_group"):
-        if rule["secret_group"] not in named:
-            return None, f"no group {rule['secret_group']}"
-        return named[rule["secret_group"]], None
-    token = [number for name, number in named.items() if name.lower() == "token"]
-    if token or len(named) == 1:
-        return (token or list(named.values()))[0], None
-    always, most = translate.taking_part(rule["pattern"], "regexp2")
-    if most <= 1:  # at most one group in a match: it, as the first group of each alternative
-        return None, None
-    if {1, 2} <= always:
-        return 2, None
-    return None, "a secret group Titus takes by its place among the groups that matched, not the same in every match"
-
-
 def _titus(files: list[bytes]) -> list[dict]:
     """Titus's built-in rules (`pkg/rule/rules/*.yml` of its module) in Betterleaks's keys. Titus reports, unless asked
     otherwise, the rules of its `default` ruleset (not those of hashes and of assets) that are not `noisy`, and of
-    those the ones it shows (`visible: false`: a part of another rule): only those are reported here."""
+    those the ones it shows (`visible: false`: a part of another rule): only those are reported here. The secret is
+    the group `secret_group` names, else as `SecretCapture` takes it in each match (`take: titus`)."""
     import io
     import yaml
     import zipfile
@@ -181,11 +149,7 @@ def _titus(files: list[bytes]) -> list[dict]:
     read = []
     for text in texts:
         for rule in yaml.safe_load(text.decode("utf-8"))["rules"]:
-            try:
-                group, refused = _titus_group(rule)
-            except translate.Refused:  # `convert` says why
-                group, refused = None, None
-            read.append({"id": rule["id"], "regex": rule["pattern"], "secretGroup": group, "refused": refused,
+            read.append({"id": rule["id"], "regex": rule["pattern"], "take": rule.get("secret_group") or "titus",
                          "skipReport": rule.get("visible") is False or bool(rule.get("noisy")) or rule["id"] not in listed})
     return read
 
@@ -214,9 +178,9 @@ def catalogue(source: str, fetched: Iterable[Path] = ()) -> list[dict]:
 
 
 def entries(register: dict, source: str, rules: list[dict]) -> list[dict]:
-    """The entries of the `rules` of `source`'s catalogue, in its order: each one `convert` writes, but those the
-    register leaves out and those the catalogue never reports alone (`skipReport`) that the register does not name
-    as `components`."""
+    """The engine's rules of the `rules` of `source`'s catalogue, in its order: each one `engine_rule` writes, but
+    those the register leaves out and those the catalogue never reports alone (`skipReport`) that the register does
+    not name as `components`."""
     left_out, components = register[source]["except"], set(register[source].get("components", ()))
     named = f"{source} {SOURCES[source]['version']}"
     unknown = sorted(set(left_out) - {rule.get("id") for rule in rules})
@@ -229,29 +193,42 @@ def entries(register: dict, source: str, rules: list[dict]) -> list[dict]:
     for rule in rules:
         if rule.get("id") in left_out or (rule.get("skipReport") and rule.get("id") not in components):
             continue
-        entry = convert(rule, source)
+        entry = engine_rule(rule, source)
         if isinstance(entry, dict):
             written.append(entry)
     return written
 
 
-def configuration(register: dict, taken: dict[str, list[dict]]) -> dict:
-    """Secretlint's configuration for `register`, with `taken`, the entries of each catalogue's rules, and under each
-    catalogue's name what they were written from and their sha256 as written (`entries`), by which `check` tells an
-    entry changed after `build`."""
-    patterns = [*(entry for source in SOURCES for entry in taken[source]), *register["patterns"]]
+def configuration(register: dict) -> dict:
+    """Secretlint's configuration for `register`: Secretlint's own rules, and Daodan's in its pattern rule."""
     written = [{"id": rule_id} for rule_id in register["secretlint"]]
-    if patterns:
-        written.append({"id": PATTERN_RULE, "options": {"patterns": patterns}})
+    if register["patterns"]:
+        written.append({"id": PATTERN_RULE, "options": {"patterns": register["patterns"]}})
+    return {"rules": written}
+
+
+def engine_rules(taken: dict[str, list[dict]]) -> dict:
+    """The engine's file: `taken`, the rules of each catalogue, and under each catalogue's name what they were
+    written from and their sha256 as written (`entries`), by which `check` tells a rule changed after `build`."""
     blocks = {source: {**pinned, "rules": len(taken[source]),
                        "entries": hashlib.sha256(json.dumps(taken[source], sort_keys=True).encode("utf-8")).hexdigest()}
               for source, pinned in SOURCES.items()}
-    return {**blocks, "rules": written}
+    return {**blocks, "rules": [rule for source in SOURCES for rule in taken[source]]}
+
+
+def rules_of(written: Iterable[dict]) -> list[engine.Rule]:
+    """The engine's rules of `written`, as `engine_rule` writes them."""
+    return [engine.Rule(**{**rule, "keywords": tuple(rule["keywords"])}) for rule in written]
+
+
+def rules(path: Path | None = None) -> list[engine.Rule]:
+    """The engine's rules as `build` wrote them (`RULES`)."""
+    return rules_of(json.loads((RULES if path is None else path).read_text(encoding="utf-8"))["rules"])
 
 
 def build(fetched: Iterable[Path] = ()) -> Path:
-    """Write `CONFIG` from the register and the catalogues; `fetched`: catalogue files already here, each of which
-    must be one of `SOURCES` by its sha256."""
+    """Write `CONFIG` and `RULES` from the register and the catalogues; `fetched`: catalogue files already here, each
+    of which must be one of `SOURCES` by its sha256."""
     fetched = list(fetched)
     pinned = {sha256 for source in SOURCES.values() for sha256 in source["files"].values()}
     for path in fetched:
@@ -259,57 +236,59 @@ def build(fetched: Iterable[Path] = ()) -> Path:
             raise ValueError(f"{path}: not a catalogue file of {PATH.name}'s sources (sha256 differs)")
     register = load()
     taken = {source: entries(register, source, catalogue(source, fetched)) for source in SOURCES}
-    CONFIG.write_text(json.dumps(configuration(register, taken), indent=4) + "\n", encoding="utf-8")
-    return CONFIG
+    CONFIG.write_text(json.dumps(configuration(register), indent=4) + "\n", encoding="utf-8")
+    RULES.write_text(json.dumps(engine_rules(taken), indent=1) + "\n", encoding="utf-8")
+    return RULES
 
 
-def _strings(value: object, ascii_only: bool = False) -> bool:
-    """Whether `value` is a non-empty list of non-empty strings (ASCII ones with `ascii_only`)."""
-    return (isinstance(value, list) and bool(value)
-            and all(isinstance(item, str) and item and (item.isascii() or not ascii_only) for item in value))
+def _strings(value: object, empty: bool = False) -> bool:
+    """Whether `value` is a list of non-empty strings, and not an empty one unless `empty`."""
+    return (isinstance(value, list) and (empty or bool(value))
+            and all(isinstance(item, str) and item for item in value))
+
+
+RULE_KEYS = {"name", "expression", "take", "keywords", "path"}
 
 
 def _written_rules(written: dict, register: dict) -> dict[str, list[dict]] | None:
-    """The entries of each catalogue in the pattern rule of `written` (its first ones, catalogue by catalogue,
-    `rules` of each) with only `name`, `patterns`, `filePathGlobs` and `keywords`, as written; None when `written`
-    has no such entries, or one that is left out or that Secretlint refuses to load (no pattern, globs or keywords
-    that are not a list of non-empty strings, ASCII for the keywords)."""
+    """The rules of each catalogue in `written` (`rules` of each, catalogue by catalogue); None when `written` has
+    no such rules, or one that is left out or the engine cannot load (a key it does not know, no expression, a
+    secret that is no group, keywords that are not strings)."""
     try:
         counts = {source: written[source]["rules"] for source in SOURCES}
-        found = []
-        if any(counts.values()):
-            [rule] = [rule for rule in written["rules"] if isinstance(rule, dict) and rule.get("id") == PATTERN_RULE]
-            found = rule["options"]["patterns"]
+        found = written["rules"]
+        if not isinstance(found, list) or len(found) != sum(counts.values()):
+            return None
         taken, start = {}, 0
         for source, count in counts.items():
-            taken[source] = [{key: entry[key] for key in ("name", "patterns", "filePathGlobs", "keywords")
-                              if key in entry} for entry in found[start:start + count]]
-            start += count
-    except (KeyError, TypeError, ValueError):
+            taken[source], start = found[start:start + count], start + count
+    except (KeyError, TypeError):
         return None
-    for source, count in counts.items():
+    for source, rules_of in taken.items():
         prefix, left_out = f"{source}:", register[source]["except"]
-        if len(taken[source]) != count or not all(
-                isinstance(entry.get("name"), str) and entry["name"].startswith(prefix)
-                and entry["name"][len(prefix):] not in left_out and _strings(entry.get("patterns"))
-                and ("filePathGlobs" not in entry or _strings(entry["filePathGlobs"]))
-                and ("keywords" not in entry or _strings(entry["keywords"], ascii_only=True))
-                for entry in taken[source]):
+        if not all(isinstance(rule, dict) and set(rule) <= RULE_KEYS and {"name", "expression", "take", "keywords"} <= set(rule)
+                   and isinstance(rule["name"], str) and rule["name"].startswith(prefix)
+                   and rule["name"][len(prefix):] not in left_out
+                   and isinstance(rule["expression"], str) and rule["expression"]
+                   and (isinstance(rule["take"], str) or type(rule["take"]) is int)
+                   and _strings(rule["keywords"], empty=True)
+                   and ("path" not in rule or isinstance(rule["path"], str) and rule["path"])
+                   for rule in rules_of):
             return None
     return taken
 
 
 def check() -> list[str]:
-    """Where `CONFIG` is not what `build` writes from the register, without the network: all of it (rules, their
-    order and keys, Daodan's own patterns, the catalogues it was written from, their entries as `build` left them,
-    by their sha256) but whether those entries are what `convert` writes today from the catalogues, which only the
-    catalogues give: after a change of `translate` or a new catalogue,
-    `test_the_real_secretlint_compiles_every_rule_convert_writes` compares them. An empty list when it holds."""
+    """Where `CONFIG` and `RULES` are not what `build` writes from the register, without the network: all of them
+    (rules, their order and keys, Daodan's own patterns, the catalogues the engine's were written from, those rules
+    as `build` left them, by their sha256, and that the engine loads them) but whether they are what `engine_rule`
+    writes today from the catalogues, which only the catalogues give. An empty list when it holds."""
     try:
         register = load()
-        written = json.loads(CONFIG.read_text(encoding="utf-8"))
+        config = json.loads(CONFIG.read_text(encoding="utf-8"))
+        written = json.loads(RULES.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        return [f"{PATH.name} or {CONFIG.name}: {error}"]
+        return [f"{PATH.name}, {CONFIG.name} or {RULES.name}: {error}"]
     problems = []
     for key, kind in (("secretlint", str), ("patterns", dict)):
         value = register.get(key)
@@ -325,8 +304,15 @@ def check() -> list[str]:
         return problems
     if not register["secretlint"]:
         problems.append(f"{PATH.name}: `secretlint` names no rule")
+    if config != configuration(register):
+        problems.append(f"{CONFIG.name} is not what `daodan secrets build` writes from {PATH.name}: run it")
     taken = _written_rules(written, register) if isinstance(written, dict) else None
-    if taken is None or configuration(register, taken) != written:
-        problems.append(f"{CONFIG.name} is not what `daodan secrets build` writes from {PATH.name} and its "
+    if taken is None or engine_rules(taken) != written:
+        problems.append(f"{RULES.name} is not what `daodan secrets build` writes from {PATH.name} and its "
                         f"catalogues: run it")
+    else:
+        try:
+            engine.Engine(rules(RULES))
+        except (engine.Refused, TypeError) as error:
+            problems.append(f"{RULES.name}: the engine does not load it: {error}")
     return problems

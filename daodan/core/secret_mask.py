@@ -1,4 +1,4 @@
-"""The secrets in a text that leaves this machine or goes to a model, found by Secretlint and masked.
+"""The secrets in a text that leaves this machine or goes to a model, found by Secretlint and Daodan's engine, and masked.
 
 A project's configuration is the project's code. Each of these loads it when the pinned executable (measured with 14.0.1) is
 started the naive way, in the project or with the variable set (measured on Linux x64, 20 November 2026,
@@ -9,15 +9,18 @@ started the naive way, in the project or with the variable set (measured on Linu
 - `BUN_OPTIONS=--preload <script>` runs that script;
 - `NODE_PATH` leads a configuration's rule id to a module in the project's `node_modules`.
 So it runs in its own folder, outside every project, with Daodan's configuration named (`--secretlintrc`,
-`daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset,
-the canary rules and Betterleaks's rules but those a harm measured in `benchmarks/secret-detection` keeps out, the
-last through Secretlint's built-in pattern rule), without the `BUN_`, `NODE_` and `DEBUG`
+`daodan/data/secretlintrc.json`, written from `daodan.secrets.patterns`: only built-in rules, the recommended preset
+and the canary rules), without the `BUN_`, `NODE_` and `DEBUG`
 variables (`DEBUG=*secretlint*` would print the text to stderr), and with the text on its standard input under the
 file's bare name (`--stdinFileName`): no path into the project reaches it. Started so, it loads none of the five.
 
-A rule can read only some files (`filePathGlobs`: Terraform's, `nuget.config`), and Secretlint tells by the name a
-text comes under. So a text of several files (a tool result, a batch) is not enough for those: the source of such a
-file is checked under its own name as well (`read_by_name`).
+The rules of Betterleaks, Kingfisher and Titus run in Daodan's own engine (`daodan.secrets.engine`, in this process:
+`daodan/data/secret-patterns.json`, written from the same register but those a harm measured in
+`benchmarks/secret-detection` keeps out), on the same text, and one mask covers what both find.
+
+A rule can read only some files (its `path`: Terraform's, `nuget.config`), and the engine tells by the name a text
+comes under. So a text of several files (a tool result, a batch) is not enough for those: the source of such a file
+is checked under its own name as well (`read_by_name`).
 
 One process per text with `--format=json`, and the ranges it reports masked here: `--format=mask-result`, its own
 masking, gives the text without the rules that matched, so it would cost a second process, and it masks line
@@ -26,7 +29,6 @@ JavaScript counts them.
 """
 from __future__ import annotations
 
-import fnmatch
 import functools
 import hashlib
 import http.client
@@ -36,7 +38,7 @@ import subprocess
 from pathlib import Path, PurePosixPath
 
 from daodan.core.container import Gap
-from daodan.secrets import patterns
+from daodan.secrets import engine, patterns
 
 VERSION = "14.1.0"
 # The release's own `secretlint-14.1.0-sha256sum.txt`, per platform key of `engine_tools._platform()`.
@@ -48,6 +50,7 @@ ASSETS = {
     "osx-arm64": ("darwin-arm64", "9cec68dff44486948e74691008167cbc08586b3862509d015c5dd76719f43293"),
 }
 CONFIG = patterns.CONFIG  # written by `daodan secrets build` from the register of `daodan.secrets.patterns`
+RULES = patterns.RULES  # the engine's rules, written by the same
 TIMEOUT = 120  # seconds for one text, start included; the real start and scan times are not measured yet
 UNSET = ("BUN_", "NODE_")  # what the executable would read as its own options or module paths
 
@@ -84,6 +87,24 @@ def executable() -> Path:
     return binary
 
 
+@functools.cache
+def _engine() -> engine.Engine:
+    """Daodan's engine with the catalogues' rules (`RULES`), compiled once in this process (0.3 s for 761 rules)."""
+    try:
+        return engine.Engine(patterns.rules(RULES))
+    except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
+        raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
+
+
+def _units(text: str, offsets: set[int]) -> dict[int, int]:
+    """Each character offset of `offsets` in `text` as an offset in UTF-16 code units, as `_mask` counts."""
+    found, units, last = {}, 0, 0
+    for offset in sorted(offsets):
+        units += len(text[last:offset].encode("utf-16-le", "surrogatepass")) // 2
+        found[offset], last = units, offset
+    return found
+
+
 def command(program: Path, name: str) -> list[str]:
     """The command line that checks a text named `name` on standard input."""
     bare = PurePosixPath(name.replace("\\", "/")).name or "text"
@@ -111,12 +132,16 @@ def _mask(text: str, ranges: list) -> str:
 
 
 def masked(text: str, name: str) -> dict:
-    """`{text, found, kinds}`: the text with each secret Secretlint finds masked, how many it found, the rules that
-    found them. Without the executable, on a timeout, a failure or an answer it cannot read: `Gap`, and no text."""
+    """`{text, found, kinds}`: the text with each secret Secretlint and the engine find masked, how many they found,
+    the rules that found them. Without the executable or the engine's rules, on a timeout, a failure or an answer
+    Secretlint gives that cannot be read: `Gap`, and no text."""
     if not text.strip():
         return {"text": text, "found": 0, "kinds": []}
     program = executable()
     bom = "﻿" if text.startswith("﻿") else ""  # the executable decodes its input without it
+    findings = _engine().findings(text[len(bom):], name.replace("\\", "/"))
+    units = _units(text[len(bom):], {offset for finding in findings for offset in (finding.start, finding.end)})
+    ranges = [(units[finding.start], units[finding.end]) for finding in findings]
     try:
         run = subprocess.run(command(program, name), input=text[len(bom):].encode("utf-8"),
                              capture_output=True, cwd=program.parent, env=_environment(), timeout=TIMEOUT)
@@ -137,29 +162,20 @@ def masked(text: str, name: str) -> dict:
         messages = results[0]["messages"]
         if run.returncode == 1 and not messages:
             raise ValueError("scanner reported a finding without a range")
-        ranges = [tuple(message["range"]) for message in messages]
-        text = bom + _mask(text[len(bom):], ranges)
+        body = text[len(bom):]
+        text = bom + _mask(body, [tuple(message["range"]) for message in messages] + ranges)
     except (ValueError, KeyError, TypeError) as error:
         raise Gap(f"Secretlint failed on {name}: {error}; {said or 'no message'}",
                         "check the executable in Daodan's tool folder") from error
-    return {"text": text, "found": len(messages), "kinds": sorted({str(message.get("ruleId")) for message in messages})}
-
-
-@functools.cache
-def _name_globs(config: Path) -> tuple[str, ...]:
-    """The globs of the rules of `config` that read only some files (`filePathGlobs` of the pattern rule)."""
-    rules = json.loads(config.read_text(encoding="utf-8"))["rules"]
-    return tuple(glob for rule in rules for entry in rule.get("options", {}).get("patterns", [])
-                 for glob in entry.get("filePathGlobs", []))
+    kinds = {str(message.get("ruleId")) for message in messages} | {finding.rule for finding in findings}
+    return {"text": text, "found": len(messages) + len(findings), "kinds": sorted(kinds)}
 
 
 def read_by_name(name: str) -> bool:
-    """Whether a rule reads `name` for what it is called (`hashicorp-tf-password` reads `.tf`). Secretlint tells by
+    """Whether a rule reads `name` for what it is called (`hashicorp-tf-password` reads `.tf`). The engine tells by
     the name a text is given under, so such a text is checked alone under its own: a batch and a tool result go
-    under one name for several files. The globs are `**/*ending`, the one shape `translate.globs` writes, which
-    `fnmatch` reads as picomatch does on a bare name; before any other shape every name answers yes."""
-    bare = PurePosixPath(name.replace("\\", "/")).name
-    return any(not glob.startswith("**/*") or fnmatch.fnmatchcase(bare, glob[3:]) for glob in _name_globs(CONFIG))
+    under one name for several files."""
+    return _engine().by_name(name.replace("\\", "/"))
 
 
 def _merged(raw: str, scanned: str, checked: str) -> str:
@@ -334,7 +350,7 @@ def tool_result(value: dict) -> dict:
     that name. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
         by_name: list[int] = []
-        named = _sources_by_name(value, by_name) if _name_globs(CONFIG) else value
+        named = _sources_by_name(value, by_name)
         if by_name:
             value = named
         parts = list(_tool_parts(value))
