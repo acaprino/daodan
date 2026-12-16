@@ -56,7 +56,7 @@ match the contract; part of the entries is established outside the step:
 For [Python windows](../services/desktop-windows.md), `entry_points/desktop.py` matches one external scip-python
 symbol to one desktop technology via the imports used by `launchers`. In `entries._passed`, a confirmed SCIP read
 of a project function or method must cover the whole argument value in the tree. Each such site gets a
-`desktop:` shape classified as an interface entry, separate from similarly spelled calls. The graph proves
+`desktop:` shape classified as an interface entry with `handler_confidence: inferred`. The graph proves
 the argument binding. The [benchmark](../../../benchmarks/gui-python/README.md) shows why the control name
 and evidence of execution remain with the press. No project code runs to read these candidates.
 

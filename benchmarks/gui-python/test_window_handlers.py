@@ -80,7 +80,8 @@ def test_step_six_uses_the_measured_rule_without_assigning_a_control_name(tmp_pa
     assert not entries.shape_questions(desktop)
     linked_rows = flows.link_facts(manifest, [])["entries"]
     assert {(row["site"], row["symbol"]) for row in linked_rows} == expected
-    assert all(row["source"] == "registro" and "label" not in row for row in linked_rows)
+    assert all(row["source"] == "registro" and row["handler_confidence"] == "inferred"
+               and "label" not in row for row in linked_rows)
     control = {"state": "pressed", "name": "Save", "role": "button",
                "joined": [{"caller": "ui.py::save", "callee": "ui.py::close"}]}
     [pressed] = observed_entries.candidates([{"pages": [{"url": "window:/", "controls": [control]}]}], rows, {"ui.py"})

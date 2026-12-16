@@ -219,9 +219,11 @@ class FindEntryPoints:
     @staticmethod
     def summary(manifest: Path, found: dict, *, cached_only: bool = False) -> dict | None:
         """Only desktop projects with edges need the syntax cache before observation. Routes need neither."""
-        from daodan.core import edge_store, entries, entry_points
+        from daodan.core import edge_store, entries, entry_points, flows
         from daodan.core.entry_points import desktop
-        if edge_store.default_edge_store(manifest).is_file() and desktop.signs(manifest, found["binding"]["inventory_digest"]):
+        if (edge_store.default_edge_store(manifest).is_file()
+                and desktop.signs(manifest, found["binding"]["inventory_digest"])
+                and "python" in flows._links_languages(manifest)):
             if entries._stored_rows(manifest, cached_only=cached_only) is None:
                 return None
         return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}

@@ -369,7 +369,7 @@ def _passed(facts, references, names, classes, anonymous, parsed, signs):
                 # Registry decisions apply to the whole shape. Keep unverified lookalikes and control labels separate.
                 out.append({"reader": ARGUMENT, "shape": f"desktop:{tech}:{shape}", "site": f"{file}:{span[0]}",
                             "column": span[1], "symbol": facts.node(ident), "handler_source": ref["resolver"],
-                            "kind": observed_entries.KIND})
+                            "kind": observed_entries.KIND, "handler_confidence": "inferred"})
                 continue
             event_arg = keyword == "command" or (form == "signal" and index == 0) or (form == "first_literal" and index == 1)
             inline = facts.written_function(file, *_at(node)) if event_arg and (file, *_at(node)) in anonymous else None
