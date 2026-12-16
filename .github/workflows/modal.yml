@@ -10,7 +10,7 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, ui-probe, ui-report, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, ui-probe, ui-progress, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
@@ -89,27 +89,8 @@ env:
   BASELINE: 68b784ee70147e40dedc52d730296885fe78172e # develop before the switch (plan 3, point 7)
 
 jobs:
-  ui-report:
-    if: inputs.run == 'ui-report'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      MODAL_TOKEN_ID: ""
-      MODAL_TOKEN_SECRET: ""
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          sparse-checkout: benchmarks/ui-probe
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          ONLY: ${{ inputs.only }}
-        run: python benchmarks/ui-probe/report.py
-
   modal:
-    if: inputs.run != 'ui-report' && inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
+    if: inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -220,13 +201,15 @@ jobs:
         if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
         run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
 
+      - name: Pilot progress
+        if: inputs.run == 'ui-progress'
+        run: python benchmarks/ui-probe/progress.py
+
       - name: UI exploration pilot
         if: inputs.run == 'ui-probe'
         env:
           ONLY: ${{ inputs.only }}
-        run: |
-          trap 'python benchmarks/ui-probe/report.py < "$RUNNER_TEMP/ui.log"' EXIT
-          modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY" 2>&1 | tee "$RUNNER_TEMP/ui.log"
+        run: modal run benchmarks/ui-probe/modal_probe.py --only "$ONLY"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'

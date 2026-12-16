@@ -1,0 +1,26 @@
+"""Show only phase and action counts from this pilot while a model is running on Modal."""
+import json
+import subprocess
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+since = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+for app in json.loads(subprocess.check_output(["modal", "app", "list", "--json"], text=True)):
+    app = {k.lower().replace(" ", "_"): v for k,v in app.items()}
+    if app["description"] != "daodan-ui-probe" or str(app["created_at"])[:10] < since[:10]:
+        continue
+    counts = Counter()
+    result = subprocess.run(["modal", "app", "logs", app["app_id"], "--since", since, "--search", "UI {"],
+                            timeout=40, capture_output=True, text=True)
+    for line in result.stdout.splitlines():
+        if "UI {" not in line:
+            continue
+        try:
+            row, _ = json.JSONDecoder().raw_decode(line[line.index("UI {") + 3:])
+        except ValueError:
+            continue
+        if row.get("kind") == "vm":
+            counts[row["event"]["kind"]] += 1
+        else:
+            counts[row.get("arm","?") + "." + row.get("kind", "?")] += 1
+    print("::notice title=UI progress::", app["created_at"], app.get("state"), result.returncode, dict(counts))
