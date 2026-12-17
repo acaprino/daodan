@@ -16,7 +16,13 @@ def tk_window(mode):
     selected = tk.StringVar(value="Choose appearance")
     events, points = [], []
     mixed = mode in ("tk-mixed", "tk-partial")
-    expected = "Weekly Reports saved" if mixed else "Dark mode enabled"
+
+    def completed() -> bool:
+        if not mixed:
+            return selected.get() in ("Light mode enabled", "Dark mode enabled")
+        return (len(events) == 3 and events[0]["label"] in ("News", "Reports", "Offers")
+                and events[1]["label"] in ("Daily", "Monthly", "Weekly")
+                and events[2]["label"] == "Save" and selected.get().endswith(" saved"))
 
     def paint(canvas, name, x, y, w, h):
         canvas.create_rectangle(x, y, x + w, y + h, fill="#204980", tags=name)
@@ -104,7 +110,7 @@ def tk_window(mode):
             return
         focused = window.focus_get()
         send({"title": title, "count": len(events), "last": events[-1]["label"] if events else None,
-              "confirmed": title == expected, "window": window.winfo_id(),
+              "window": window.winfo_id(),
               "focused": focused is not None and focused.winfo_toplevel() is window and window.grab_current() is None,
               "region": [target.winfo_id(), *geometry(target)] if target else None, "points": points})
 
@@ -112,7 +118,7 @@ def tk_window(mode):
     window.after(240_000, window.quit)
     window.mainloop()
     window.destroy()
-    send({"events": events, "confirmed": selected.get() == expected})
+    send({"events": events, "confirmed": completed()})
 
 
 def gtk_window():
@@ -144,7 +150,7 @@ def gtk_window():
             return False
         title = label.get_text() if label.get_mapped() else None
         send({"title": title, "count": len(events), "last": events[-1]["label"] if events else None,
-              "confirmed": title == "Dark mode enabled", "window": window.get_window().get_xid(),
+              "window": window.get_window().get_xid(),
               "focused": window.is_active(), "region": None, "points": []})
         return True
 
@@ -154,7 +160,7 @@ def gtk_window():
     GLib.timeout_add_seconds(240, Gtk.main_quit)
     send([])
     Gtk.main()
-    confirmed = label.get_mapped() and label.get_text() == "Dark mode enabled"
+    confirmed = label.get_mapped() and label.get_text() in ("Light mode enabled", "Dark mode enabled")
     window.destroy()
     send({"events": events, "confirmed": confirmed})
 

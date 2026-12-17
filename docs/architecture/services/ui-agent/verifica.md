@@ -50,10 +50,10 @@ Per ricostruire il passaggio dalla vista al clic, usa gli [esempi di messaggi MC
 
 | Controllo | Per superarlo |
 | --- | --- |
-| [Sessione · `_receipt` e `_observe`](../../../../benchmarks/ui-vision/ui_agent.py) | L’evento deve raggiungere un bersaglio ammesso. La GUI deve attestare l’obiettivo, per esempio mostrando «Weekly Reports saved». |
+| [Sessione · `_receipt` e `_observe`](../../../../benchmarks/ui-vision/ui_agent.py) | L’evento deve corrispondere al bersaglio premuto e la sessione deve aver registrato almeno un cambiamento osservabile di stato (`changed: true`) senza errori di protocollo o ripetizioni. |
 | [`protocol_ok` · `protocol_error`](../../../../benchmarks/ui-vision/agent_probe.py) | Risposta Mukade valida, integra e del profilo atteso. La sequenza degli strumenti deve coincidere con quella della sessione, con una chiamata per turno e nessun errore MCP. Sia `DONE` sia `STOP` sono risposte valide. |
-| [`evidence_ok` · `evaluate`](../../../../benchmarks/ui-vision/agent_adapters.py) | Dark oppure Reports → Weekly → Save, con il percorso atteso. Sul web servono un invio, una pressione dello script, due visite chiuse ed eventi attendibili. Sul desktop servono i lettori attesi, un callback per scelta e la chiusura della finestra. |
-| [Esito finale · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Oltre alle verifiche precedenti servono `DONE`, zero immagini per le prove native e una per quelle con un clic per punto. |
+| [`evidence_ok` · `evaluate`](../../../../benchmarks/ui-vision/agent_adapters.py) | Un ramo completo senza azioni ripetute (`Light` o `Dark`, oppure un argomento → frequenza → `Save`) lungo il percorso di lettori atteso. Sul web servono un invio, una pressione dello script, due visite chiuse ed eventi attendibili. Sul desktop servono i lettori attesi, un callback per scelta e la chiusura della finestra. |
+| [Esito finale · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Oltre alle verifiche precedenti servono `DONE`, almeno un cambiamento di stato osservato, zero immagini per le prove native e una per quelle con un clic per punto. |
 
 Le due visite sono quella iniziale e quella in cui lo script invia il form.
 L’agente prosegue nella scheda della seconda visita. La conferma è limitata alle GUI
@@ -61,11 +61,11 @@ sintetiche.
 
 ## Dal clic al codice in Kiri
 
-**«Weekly Reports saved» conferma l’effetto visibile. Come sappiamo che è stata chiamata
-`save_reports`?** Nel [confronto in Kiri](../../../../benchmarks/ui-vision/step7.md) il
+**L’effetto visibile conferma l’interfaccia. Come sappiamo che è stata chiamata
+`save_subscription`?** Nel [confronto in Kiri](../../../../benchmarks/ui-vision/step7.md) il
 [recorder Python](../../../../daodan/core/dynamic/python_record.py) registra il punto in cui
-`change` chiama `save_reports`. Daodan verifica che quel punto appartenga all’intervallo di
-«Save» e lo collega a un riferimento dello snapshot.
+`change` chiama `choose_topic`, `choose_cadence` e `save_subscription`. Daodan verifica che
+ciascun punto appartenga all’intervallo del rispettivo clic e lo collega a un riferimento dello snapshot.
 
 1. **Prima del gesto** il driver chiede una marca al recorder. Le chiamate del form, dell’avvio
    o dell’attesa restano fuori dal nuovo intervallo.
@@ -109,7 +109,7 @@ su un errore successivo di chiusura o sulla risposta finale del motore.
 | `observation_failed`, `mask_unavailable`, `context_limit` | Verifica la lettura, la validazione della vista, la mascheratura e i [limiti](contratto-mcp.md#limiti-e-motore). |
 | `no_action`, `no_progress`, `budget` | Controlla le azioni residue, le ripetizioni dello stato, i turni e il tempo. |
 | `engine_failed`, `protocol_error` | Verifica l’avvio di Mukade e la risposta della CLI. Se presente, il campo `protocol_error` precisa la causa. `final_text` segnala che manca la singola parola richiesta. |
-| `stopped`, `unconfirmed` | Il motore ha scelto `STOP`, oppure ha risposto `DONE` senza conferma della sessione. |
+| `stopped`, `unconfirmed` | Il motore ha scelto `STOP`, oppure ha risposto `DONE` senza alcun cambiamento di stato verificato nella sessione. |
 | `evidence_missing`, `evidence_mismatch`, `capture_mismatch` | Controlla la chiusura, gli eventi attesi e la quantità di immagini prevista dal caso. |
 
 Se il chiamante annulla la prova, il processo di Mukade viene fermato e la cancellazione

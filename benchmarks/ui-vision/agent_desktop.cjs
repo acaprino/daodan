@@ -8,8 +8,7 @@ const { WINDOW_BUTTONS } = require('../../daodan/core/dynamic/app.cjs');
 const { drive } = require('./agent_driver.cjs');
 const { withWindow, nativeReading, invoke } = require('./desktop.cjs');
 
-const [, , mode, names, fault] = process.argv;
-const allowed = new Set(JSON.parse(names));
+const [, , mode, fault] = process.argv;
 const send = value => process.stdout.write(JSON.stringify(value) + '\n');
 const visualOnly = mode === 'tk-visual';
 // Reserve stdout for the channel, including during device startup.
@@ -28,7 +27,7 @@ async function desktop({ input, observe: inspect }) {
   }
 
   function controls(reading) {
-    return reading?.controls.filter(c => WINDOW_BUTTONS.includes(c.role) && allowed.has(c.name)) || [];
+    return reading?.controls.filter(c => WINDOW_BUTTONS.includes(c.role) && Boolean(c.name)) || [];
   }
 
   async function observe() {
@@ -36,8 +35,9 @@ async function desktop({ input, observe: inspect }) {
     const { reading, state } = current;
     const buttons = controls(reading).map(c => c.name);
     const capture = !!state.region && (visualOnly || reading.roles.Canvas === 1);
+    const terminal = !buttons.length && !capture;
     return { snapshot_id: randomUUID(), heading: state.title || '', buttons, capture, point: capture,
-      confirmed: state.confirmed, message: state.confirmed ? state.title : '' };
+      message: terminal ? (state.title || '') : '' };
   }
 
   async function pixels() {

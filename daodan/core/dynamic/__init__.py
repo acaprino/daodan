@@ -439,6 +439,54 @@ def base_of(manifest: Path) -> dict | None:
     return held if isinstance(held, dict) else None
 
 
+def base_for(manifest: Path, record: dict | None = None) -> dict:
+    """The base plan of `manifest` (`base`), computed from the snapshot's static graphs and declarations without
+    running any command: the `{revision, plan}` that `run` writes to `BASE`."""
+    from daodan.core import engine_pass, premap
+    from daodan.core import resolve_edges as rx
+    from daodan.core.pipeline import plan as planning
+    from daodan.core.script_discovery import launchers
+    from daodan.core.snapshot_store import open_snapshot
+
+    manifest = Path(manifest).resolve()
+    record = launchers.surfaces(manifest, premap.load_record(manifest) if record is None else record)
+    found: dict[str, list[dict]] = {}
+    with open_snapshot(manifest) as store:
+        raw = Path(store["root"]).resolve()
+        root = raw.parent if raw.is_file() else raw
+        _, paths, _ = rx.verify_sources(store)
+        files = sorted(
+            path.resolve().relative_to(root).as_posix()
+            for path in paths.values()
+            if path.resolve().is_relative_to(root)
+        )
+        _, _, _, binding, stale, _ = engine_pass._status_inventory(manifest, rx.default_edge_store(manifest))
+        entries = (binding or {}).get("languages") or {} if stale is None else {}
+        obsolete = engine_pass.superseded_languages(entries, manifest=manifest)
+        graphs = {language for language, entry in entries.items()
+                  if language not in obsolete and (entry.get("state") == "fresh"
+                      or (entry.get("state") == "partial" and entry.get("reason")))}
+        layout = planning.plan(planning.stored(store))
+
+        def read(rel: str) -> str:
+            try:
+                return (root / rel).read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                return ""
+
+        by_entry = observer_registry(observers())
+        for node in layout["nodes"]:
+            if node["step"] == STEP and any(language in graphs for language in node["on"]["languages"]):
+                module = by_entry[node["adapter"]]
+                try:
+                    found[module.NAME] = offered(module, record, files, read)
+                except Exception:  # noqa: BLE001 - as `run` treats an observer that fails to plan
+                    found[module.NAME] = []
+    found[APP] = offered(None, record)
+    found[STAGES] = stage_alternatives(record)
+    return base(record, found)
+
+
 def stage_alternatives(record: dict) -> list[dict]:
     """The Dockerfile test stages that can be chosen even without a language observer."""
     from .runner import stage_entries

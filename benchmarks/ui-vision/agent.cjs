@@ -13,8 +13,9 @@ async function web({ page, session, input, send }) {
 
   async function describe(view) {
     if (!view) return null;
+    const { confirmed: _, ...publicView } = view;
     const visible = await canvas.isVisible();
-    return { ...view, capture: visible, point: visible,
+    return { ...publicView, capture: visible, point: visible,
       message: await status.isVisible() ? await status.innerText() : '' };
   }
 

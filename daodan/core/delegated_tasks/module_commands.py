@@ -17,6 +17,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 import posixpath
 import re
 import shlex
@@ -30,6 +31,7 @@ from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
 VERSION = 9
+VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
 CALL_CHARS = 60_000  # the safety limit of a call's text: what does not fit is left out and told as a gap
@@ -573,7 +575,7 @@ def _planned(key: str, one: dict) -> str:
 
 
 @contextlib.contextmanager
-def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None):
+def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None, include_system: bool = False):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""
@@ -622,7 +624,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         return [*(["the base plan is no list of plan items, not given"] if base is not None and plan is None else []),
                 *([f"base items of units not asked: {', '.join(held)}"] if held else [])]
 
-    if not modules and units is not None and "" not in selected:
+    has_system = units is None or include_system
+    if not modules and not has_system and "" not in selected:
         yield {"modules": {}, "evidence_partial": ". ".join(unasked()) or None, "base": said}, None
         return
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
@@ -639,7 +642,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
     gui = commands._gui(manifest, record)
     with commands._read(manifest, graph, include_source=True) as (project, index, _marks, why), \
             open_snapshot(manifest) as store:
-        if "" in selected or units is None and (index.get("") or entries.get("") or loose or placed.get("")):
+        if "" in selected or has_system and (index.get("") or entries.get("") or loose or placed.get("")):
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
@@ -812,14 +815,15 @@ def _unit(unit: dict, ask, text) -> tuple[dict | None, list[str]]:
     return again or answer, notes
 
 
-def asked(given: dict, ask, project: commands.Project | None) -> dict | None:
+def asked(given: dict, ask, project: commands.Project | None, *, workers: int = commands.WORKERS,
+          stopped=lambda: False) -> dict | None:
     """A unit's calls (`_unit`), `WORKERS` units side by side: each unit's answer by its name (`modules`), None where
     calls were made and none was answered. `unread` is what the answers asked to read and were not given."""
     units = sorted(given["modules"].items())
     if project is None:
         return {"modules": {}, "unread": []}
-    with ThreadPoolExecutor(commands.WORKERS) as pool:
-        answers = list(pool.map(lambda item: _unit(item[1], ask, project.text), units))
+    with ThreadPoolExecutor(workers) as pool:
+        answers = list(pool.map(lambda item: (None, []) if stopped() else _unit(item[1], ask, project.text), units))
     if units and all(answer is None for answer, _ in answers):
         return None
     return {"modules": {name: answer for (name, _), (answer, _notes) in zip(units, answers) if answer},
@@ -1087,3 +1091,84 @@ INPUT_SCHEMA = commands._object(
 INPUT_SCHEMA["required"] = ["modules"]
 TASK = delegated_tasks.Task(commands.NAME, VERSION, OUTPUT, asked, check, input_schema=INPUT_SCHEMA)
 BOX = TASK  # former Python API
+
+
+def enabled(environment=os.environ) -> bool:
+    """Whether the `commands` task setting selects the per-module planner (`variant: "module_commands"`): kept behind
+    its setting until F5 promotes it (`docs/plans/avvio-guidato-dal-modello.md`)."""
+    raw = delegated_tasks.raw_setting(commands.NAME, environment)
+    if not raw:
+        return False
+    try:
+        chosen = json.loads(raw)
+    except ValueError:
+        return False
+    return isinstance(chosen, dict) and chosen.get("variant") == VARIANT
+
+
+def path(manifest: Path) -> Path:
+    """The planner's record beside `manifest` (`commands-box.json`, distinguished by `VERSION`)."""
+    return commands.path(manifest)
+
+
+def recorded(manifest: Path) -> dict:
+    return delegated_tasks.recorded(path(manifest), TASK)
+
+
+def sources(given: dict) -> str:
+    """The digest of what `TASK` reads (`prepared`): each selected unit's evidence digest, the base revision and any
+    partial-evidence reason."""
+    payload = [{name: unit["digest"] for name, unit in sorted(given["modules"].items())},
+               given.get("base"), given.get("evidence_partial")]
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _base(manifest: Path, record: dict, base: dict | None) -> dict | None:
+    if base is not None:
+        return base
+    from daodan.core import dynamic
+    try:
+        return dynamic.base_for(manifest, record)
+    except (OSError, ValueError, KeyError):
+        return dynamic.base_of(manifest)
+
+
+def state(manifest: Path, *, graph=None, premap_record=None, base=None, environment=os.environ) -> str:
+    """`fresh`, `stale` or `missing` for the v9 record beside `manifest` (`delegated_tasks.state`)."""
+    from daodan.core.delegated_tasks import runnable
+
+    manifest = Path(manifest).resolve()
+    if recorded(manifest)["state"] == "missing":
+        return "missing"
+    graph = commands._graph(manifest) if graph is None else graph
+    record = commands._premap(manifest) if premap_record is None else premap_record
+    if runnable.state(manifest, graph=graph, premap_record=record, environment=environment) != "fresh":
+        return "stale"
+    try:
+        kept = runnable.units(runnable.given(manifest, graph=graph, premap_record=record), runnable.recorded(manifest))
+        resolved_base = _base(manifest, record, base)
+        with prepared(manifest, graph=graph, premap_record=record, units=kept, include_system=True,
+                      base=resolved_base) as (given, _checked):
+            digest = sources(given)
+    except (OSError, ValueError):
+        return "stale"
+    return delegated_tasks.state(TASK, path(manifest), digest, environment)
+
+
+def ensure(manifest: Path, *, graph=None, premap_record=None, base=None, environment=os.environ,
+           engine=None, runnable_engine=None) -> dict:
+    """The v9 record beside `manifest` (`delegated_tasks.ensure`), over the units `runnable.units` keeps plus the
+    system unit `""` where loose files or declarations exist, on the snapshot's base plan."""
+    from daodan.core.delegated_tasks import runnable
+
+    manifest = Path(manifest).resolve()
+    graph = commands._graph(manifest) if graph is None else graph
+    record = commands._premap(manifest) if premap_record is None else premap_record
+    selection = runnable.ensure(manifest, graph=graph, premap_record=record, environment=environment,
+                                engine=runnable_engine)
+    kept = runnable.units(runnable.given(manifest, graph=graph, premap_record=record), selection)
+    resolved_base = _base(manifest, record, base)
+    with prepared(manifest, graph=graph, premap_record=record, units=kept, include_system=True,
+                  base=resolved_base) as (given, checked):
+        return delegated_tasks.ensure(TASK, path(manifest), sources(given), lambda: given, checked,
+                                      environment=environment, engine=engine)

@@ -22,7 +22,8 @@ ALLOWED = ("Auto", "Cancel", "Daily", "Dark", "Light", "Monthly", "News", "Offer
 
 @asynccontextmanager
 async def visit(case, driver="session.cjs", *options):
-    async with ui_click.browser(case, json.dumps(ALLOWED), *options, driver=driver) as proc:
+    settings = ALLOWED if driver == "session.cjs" else None
+    async with ui_click.browser(case, json.dumps(settings), *options, driver=driver) as proc:
         yield channel(proc)
 
 

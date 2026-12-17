@@ -63,6 +63,7 @@ function fixture(mode) {
     state.events.push({ label, trusted: event.isTrusted });
     if (mode === 'inert') return;
     if (!reports) {
+      if (label === 'Remove account') { draw('Account removed', []); return; }
       state.theme = label;
       finish(label + ' mode enabled');
     } else if (!state.item) {
@@ -89,10 +90,15 @@ async function confirmed(page) {
   const status = page.getByRole('status');
   if (state.submissions !== 1 || !await status.isVisible()) return false;
   const text = await status.innerText();
+  const open = !Array.isArray(settings);
   if (['reports', 'web-mixed', 'web-partial'].includes(mode)) {
-    return state.saved && state.item === 'Reports' && state.cadence === 'Weekly' && text === 'Weekly Reports saved';
+    const validChoice = open
+      ? ['News', 'Reports', 'Offers'].includes(state.item) && ['Daily', 'Monthly', 'Weekly'].includes(state.cadence)
+      : state.item === 'Reports' && state.cadence === 'Weekly';
+    return state.saved && validChoice && text === state.cadence + ' ' + state.item + ' saved';
   }
-  return state.theme === 'Dark' && text === 'Dark mode enabled';
+  const validTheme = open ? ['Light', 'Dark'].includes(state.theme) : state.theme === 'Dark';
+  return validTheme && text === state.theme + ' mode enabled';
 }
 
 async function run(guide) {
@@ -112,7 +118,8 @@ async function run(guide) {
       return { context, page: await context.newPage(), close: () => context.close(), counted: true };
     },
     async onArrival(page, origin) {
-      const session = attach(page, origin, new Set(settings), confirmed);
+      const allowed = Array.isArray(settings) ? new Set(settings) : { has: Boolean };
+      const session = attach(page, origin, allowed, confirmed);
       try {
         if (guide) {
           result = await guide({ page, session, input, send });

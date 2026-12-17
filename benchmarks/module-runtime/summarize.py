@@ -108,7 +108,14 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
             model = row.get("discovery") or {}
-            model_starts = [one for one in (model.get("output") or {}).get("commands", []) if one["kind"] == "starts"]
+            model_out = model.get("output") or {}
+            if isinstance(model_out.get("modules"), dict):
+                plan_items = [one for mod in model_out["modules"].values() for one in mod.get("plan") or ()]
+                model_starts = [one for one in plan_items if one.get("type") == "start"]
+                kept = len(plan_items)
+            else:
+                model_starts = [one for one in model_out.get("commands", []) if one["kind"] == "starts"]
+                kept = len(model_out.get("commands") or ()) if model else ""
             approved = row.get("selected_proposals") or []
             roots.update(one["root"] or "." for one in approved)
             failures = [g for g in model.get("gaps", ()) if g.get("kind") in
@@ -117,9 +124,9 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             coverage = model.get("state", "non_eseguito")
             calls = (model.get("gateway") or {}).get("calls")
             unreachable = (model.get("gateway") or {}).get("unreachable") or ""
-            kept = len((model.get("output") or {}).get("commands") or ()) if model else ""
             # the check's own words for a citation the cited line does not hold (`commands._Grounds.command`)
-            uncited = sum(" does not hold " in (gap.get("detail") or "") for gap in model.get("gaps", ())
+            uncited = sum(any(phrase in (gap.get("detail") or "") for phrase in (" does not hold ", " does not write "))
+                          for gap in model.get("gaps", ())
                           if gap.get("kind") == "box_commands_dropped") if model else ""
             answers = ""
             if calls is not None:

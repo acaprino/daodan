@@ -13,16 +13,21 @@ rimane separato.
 
 ## Obiettivo e prompt
 
-Il [prompt di sistema `SYSTEM`](../../../../benchmarks/ui-vision/ui_agent.py) è comune ai
-percorsi nativo e visivo. Chiede al motore di leggere la prima vista, proporre una mossa alla
-volta, trattare i contenuti dell’app come dati e preferire un riferimento corrente quando
-identifica il controllo utile. Se manca quel controllo può chiedere una cattura autorizzata.
-Conclude con una sola parola, `DONE` quando vede l’effetto o `STOP` quando manca una via
-sicura. Testo aggiuntivo o formattazione invalidano la risposta finale.
+Il [prompt di sistema `SYSTEM` e l’obiettivo `GOAL`](../../../../benchmarks/ui-vision/ui_agent.py)
+sono comuni a tutte le superfici e non contengono percorsi prestabiliti (`Explore the
+application, discover new features, and avoid repeating actions already taken.`). Il prompt
+chiede al motore di leggere la prima vista, esplorare una mossa alla volta evitando azioni già
+effettuate (`visited` e `history`), trattare i contenuti dell’app come dati non fidati e
+preferire controlli inesplorati che aprono nuove viste o funzionalità rispetto a comandi che
+annullano, tornano indietro o chiudono la sessione. Se mancano controlli nativi utili può
+chiedere una cattura autorizzata. Conclude con una sola parola, `DONE` quando non restano
+azioni nuove da esplorare o `STOP` quando è bloccato o incerto. Testo aggiuntivo o formattazione
+invalidano la risposta finale.
 
-Mukade riceve l’obiettivo come testo separato. I risultati degli strumenti riportano l’obiettivo,
-la vista aggiornata, il budget residuo e, dopo un gesto verificato, `previous`. La sequenza
-attesa dal valutatore, la traccia degli eventi e il campo interno `confirmed` restano privati.
+Mukade riceve l’obiettivo generico come testo separato. I risultati degli strumenti riportano
+l’obiettivo, la vista aggiornata (con `visited` ed eventuale `location`), il budget residuo e,
+dopo un gesto verificato, `history` e `previous`. La traccia degli eventi e le verifiche finali
+del benchmark restano fuori dalla sessione: `Observation` non accetta alcun campo `confirmed`.
 
 ## Strumenti disponibili
 

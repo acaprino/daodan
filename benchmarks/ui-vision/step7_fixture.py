@@ -1,35 +1,41 @@
-"""Daodan's own tiny app. Each gesture calls a different Python function in the same process."""
+"""Daodan's own tiny app. Each exploration depth calls a distinct Python function in the same process."""
 import json
 from pathlib import Path
 import sys
 
+TOPICS = ("News", "Reports", "Offers")
+CADENCES = ("Daily", "Monthly", "Weekly")
+
 
 def initial():
-    return "Subscription settings", ["News", "Reports", "Offers"]
+    return "Subscription settings", list(TOPICS)
 
 
-def choose_reports():
-    return "Reports frequency", ["Daily", "Monthly", "Weekly"]
+def choose_topic(topic):
+    return f"{topic} frequency", list(CADENCES)
 
 
-def choose_weekly():
-    return "Weekly Reports", ["Cancel", "Save"]
+def choose_cadence(topic, cadence):
+    return f"{cadence} {topic}", ["Cancel", "Save"]
 
 
-def save_reports():
-    return "Weekly Reports saved", []
+def save_subscription(topic, cadence):
+    return f"{cadence} {topic} saved", []
 
 
 def change(label):
     events.append(label)
     if label == "Start":
+        chosen.clear()
         result = initial()
-    elif label == "Reports":
-        result = choose_reports()
-    elif label == "Weekly":
-        result = choose_weekly()
-    elif label == "Save":
-        result = save_reports()
+    elif label in TOPICS and "topic" not in chosen:
+        chosen["topic"] = label
+        result = choose_topic(label)
+    elif label in CADENCES and "topic" in chosen and "cadence" not in chosen:
+        chosen["cadence"] = label
+        result = choose_cadence(chosen["topic"], label)
+    elif label == "Save" and "cadence" in chosen:
+        result = save_subscription(chosen["topic"], chosen["cadence"])
     else:
         result = ("Cancelled", [])
     title, buttons = result
@@ -103,4 +109,5 @@ def window():
 
 if __name__ == "__main__":
     events = []
+    chosen = {}
     (web if sys.argv[1] == "web" else window)()

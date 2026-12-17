@@ -5,7 +5,7 @@ from dataclasses import replace
 from time import monotonic
 
 from daodan.core import delegated_tasks
-from daodan.core.delegated_tasks import commands
+from daodan.core.delegated_tasks import commands, module_commands, runnable
 
 
 def _compare(given, project, engine, commit, deadline, clock, number):
@@ -52,13 +52,16 @@ def _compare(given, project, engine, commit, deadline, clock, number):
     return {"call": number, "results": measurements}
 
 
-def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_call=0):
+def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_call=0, runnable_given=None):
     if compare_call:
         return _compare(given, project, engine, commit, deadline, clock, compare_call)
     calls = []
     retry_causes = []
     expired = False
     down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
+    is_v9 = isinstance(given.get("modules"), dict)
+    base_task = module_commands.TASK if is_v9 else commands.TASK
+    asker = module_commands.asked if is_v9 else commands.asked
 
     def exhausted():
         nonlocal expired
@@ -78,25 +81,40 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
             down.append(fields["cause"])
             emit("unreachable", len(calls) + 1, **fields)
 
-    def read_units(given, ask, project):
-        def timed(system, schema, text):
-            if exhausted() or down:
-                return None
-            started, before = clock(), len(retry_causes)
-            number = len(calls) + 1
-            emit("start", number)
-            answer = ask(system, schema, text)
-            causes = retry_causes[before:]
-            outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
-                       "attempts": 1 + len(causes), "retry_causes": causes}
-            calls.append(outcome)
-            emit("end", number, **outcome)
-            return answer
+    def wrapped(delegate):
+        def ask_timed(given_input, ask, proj):
+            def timed(system, schema, text):
+                if exhausted() or down:
+                    return None
+                started, before = clock(), len(retry_causes)
+                number = len(calls) + 1
+                emit("start", number)
+                answer = ask(system, schema, text)
+                causes = retry_causes[before:]
+                outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
+                           "attempts": 1 + len(causes), "retry_causes": causes,
+                           "sent_chars": len(delegated_tasks.instruction(system, schema, engine)) + len(text)}
+                calls.append(outcome)
+                emit("end", number, **outcome)
+                return answer
 
-        return commands.asked(given, timed, project, workers=1, stopped=lambda: exhausted() or bool(down))
+            return delegate(given_input, timed, proj)
 
-    result = delegated_tasks.run(replace(commands.TASK, asked=read_units), given, engine, project,
-                       say=on_event, cancelled=exhausted)
+        return ask_timed
+
+    selection = None
+    if is_v9 and isinstance(runnable_given, dict):
+        selection = delegated_tasks.run(replace(runnable.TASK, asked=wrapped(runnable.asked)), runnable_given, engine,
+                                        None, say=on_event, cancelled=exhausted)
+        kept = set(runnable.units(runnable_given, selection)) | ({""} & set(given["modules"]))
+        given = {**given, "modules": {k: v for k, v in given["modules"].items() if k in kept}}
+
+    result = delegated_tasks.run(
+        replace(base_task, asked=wrapped(
+            lambda g, t, p: asker(g, t, p, workers=1, stopped=lambda: exhausted() or bool(down)))),
+        given, engine, project, say=on_event, cancelled=exhausted)
+    if selection is not None:
+        result["runnable"] = {"state": selection["state"], "gaps": selection["gaps"]}
     if expired:
         # This reader's only cancellation source is its own deadline.
         result["gaps"] = [gap for gap in result["gaps"] if not (

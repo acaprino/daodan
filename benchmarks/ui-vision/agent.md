@@ -14,9 +14,13 @@ The [live runs](#live-results) give the model the goal and only the permitted ob
    and [desktop](agent_desktop.cjs) use [one driver loop](agent_driver.cjs) and read the first
    view before Mukade starts.
 2. [The session](ui_agent.py) validates the initial observation before the first request to
-   Mukade. Each turn carries the goal, allowed actions, last verified gesture and remaining
-   budget. A native reference works only with its current snapshot. A crop renews the snapshot
-   and is withheld if the native heading, message or button set changed during capture.
+   Mukade and gives every run the same generic goal (`Explore the application, discover new
+   features, and avoid repeating actions already taken.`). It exposes all unique operable
+   controls reported on the active screen without a predetermined button whitelist or
+   external goal-completion flag, tracks `visited` screens and `history`, and prunes
+   already-attempted controls, self-links and exhausted routes. A native reference works only
+   with its current snapshot. A crop renews the snapshot and is withheld if the native state
+   changed during capture.
 3. [The MCP transport](agent_mcp.py) uses the SDK on a temporary loopback URL. It publishes
    the session's schemas and passes the original arguments to the session. A surplus field
    rejects the whole action before the driver receives anything. One Mukade
@@ -35,14 +39,19 @@ The [live runs](#live-results) give the model the goal and only the permitted ob
 
 ## Decision rule
 
-Require [the expected route](agent_adapters.py), one verified event per choice, visible
-confirmation, a successful [Mukade trace](agent_probe.py) with one tool per round and a final
-`DONE` alone. Require zero images on native tasks and one on each task with a visual step.
-For web require one scripted submission, trusted events, saved state and two closed visits.
-For desktop require the exact readers, callback sequence and clean window exit. The callback
-counter replaces the project recorder for this experiment. A window with native readers
-disabled still supplies the visible heading and final confirmation through the fixture.
-The separate [step 7 comparison](step7.md) uses the real Python recorder in Kiri for native buttons.
+Require a complete discovered feature branch without repeated gestures ([adapter check](agent_adapters.py)),
+one verified event per choice, a successful [Mukade trace](agent_probe.py) with one tool per
+round and a final `DONE` alone. Require zero images on native tasks and one on each task with
+a visual step. For web require one scripted submission, trusted events, saved state and two
+closed visits. For desktop require the exact readers, callback sequence and clean window exit.
+The callback counter replaces the project recorder for this experiment. The separate
+[step 7 comparison](step7.md) uses the real Python recorder in Kiri for native buttons.
+
+> **Historical note:** The saved 17 December runs in `agent-offline.jsonl` and
+> `agent-openrouter.jsonl` below were recorded before switching `ui_agent.py` and
+> `agent_probe.py` from task-specific goals (`Enable dark mode.` / `Save a weekly subscription
+> to reports.`) to the generic open-exploration goal. Live re-measurement under the generic
+> goal runs on Modal/Linux with `--configured`.
 
 ## Offline results
 

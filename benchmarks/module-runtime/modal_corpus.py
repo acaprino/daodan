@@ -39,6 +39,11 @@ def memory_gb() -> int | None:
     return int(os.environ["KIRI_MEMORY_GB"]) if os.environ.get("KIRI_MEMORY_GB") else None
 
 
+def planner() -> bool:
+    """Whether discovery runs the v9 per-module planner (`module_commands` + `runnable`, `KIRI_PLANNER=1`)."""
+    return os.environ.get("KIRI_PLANNER") == "1"
+
+
 def catalogue(root: Path) -> dict[str, Path]:
     """The folder of each case of the run (`plan.catalogue`, from `KIRI_CATALOGUE`), read on the machine that starts
     the VMs: the VM gets each case's source, never the catalogue."""
@@ -141,6 +146,41 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     return record, list(held.values()), approved
 
 
+def _planned_run(native: dict, answer: dict, base: dict | None):
+    """Adapt a v9 model plan (`module_commands`) to `record`, selected starts and `by: 'flag'` choices for Kiri (Pilot P
+    and F5 of `docs/plans/avvio-guidato-dal-modello.md`)."""
+    from daodan.core import dynamic
+    from daodan.core.delegated_tasks import commands, module_commands
+
+    record = module_commands.merged(native, answer, base)
+    offered = dynamic.offered(None, record)
+    held = {choice["root"]: choice for choice in dynamic.preselected(offered)}
+    approved, taken = [], set()
+    for option in offered:
+        if option.get("proposed_by") == commands.PROPOSED_BY and option["root"] not in taken:
+            taken.add(option["root"])
+            approved.append(option)
+            held[option["root"]] = option
+    steps_by_cwd: dict[str, list[str]] = {}
+    for step in record.get("ci_steps") or ():
+        if step.get("by") == "assistant" and step.get("declared_in"):
+            steps_by_cwd.setdefault(step.get("cwd") or ".", []).append(step["declared_in"])
+    choices = []
+    for start in held.values():
+        step_ids = [*steps_by_cwd.get(start["root"], ()), *(steps_by_cwd.get(".", ()) if start["root"] != "." else ())]
+        choices.append({"kind": "starts", "root": start["root"], "runner": None, "source": start["source"],
+                        "declared_in": start.get("declared_in"), "argv": start.get("argv"), "by": "flag",
+                        **({"ci_steps": step_ids} if step_ids else {})})
+    for test in record.get("tests") or ():
+        src = dynamic.source(test)
+        root, runner_name = dynamic.slot(test)
+        step_ids = [*steps_by_cwd.get(root, ()), *(steps_by_cwd.get(".", ()) if root != "." else ())]
+        choices.append({"kind": "tests", "root": root, "runner": runner_name, "source": src,
+                        "declared_in": test.get("declared_in"), "argv": test.get("argv"), "by": "flag",
+                        **({"ci_steps": step_ids} if step_ids else {})})
+    return record, list(held.values()), approved, choices
+
+
 
 def _toolkit_rows(manifest) -> dict:
     """What `link_calls` holds of Python at the lines where the stack found an interface toolkit's import (40 rows at
@@ -215,20 +255,33 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     if explore():
                         linked["handlers"] = window_handlers.measure(manifest)
                 if mode == "discovery":
-                    from daodan.core import modules
-                    from daodan.core.delegated_tasks import commands
+                    from daodan.core import dynamic, modules
+                    from daodan.core.delegated_tasks import commands, module_commands, runnable
                     enter("discovery_input")
                     graph = modules.sync_with_premap(manifest, record)
+                    if planner():
+                        base = dynamic.base_for(manifest, record)
+                        with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base) as (given, _):
+                            return {"state": "prepared", "network_decisions": network,
+                                    "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
+                                    "declared_toolchains": record.get("toolchains", []), "base": base,
+                                    "runnable": runnable.given(manifest, graph=graph, premap_record=record),
+                                    "given": given}
                     return {"state": "prepared", "network_decisions": network, "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
                             "declared_toolchains": record.get("toolchains", []),
                             "given": commands.given(manifest, graph=graph, premap_record=record)}
                 native = record
-                picked, approved, model = None, [], {}
+                picked, approved, choices, model = None, [], None, {}
                 if review:
                     model = review["model"]
-                    record, picked, approved = _reviewed_starts(record, model, review["references"])
+                    if isinstance((model.get("output") or {}).get("modules"), dict):
+                        record, picked, approved, choices = _planned_run(
+                            record, model, review.get("base") or dynamic.base_for(manifest, record))
+                    else:
+                        record, picked, approved = _reviewed_starts(record, model, review["references"])
                 enter("planning")
-                planned = app.plan(record, project=project, verify=verify(), picked=picked, explore=explore())
+                planned = app.plan(record, project=project, verify=verify(), picked=picked, choices=choices,
+                                   explore=explore())
                 enter("run")
                 with egress.asking("app"):
                     result = app.observe(project, planned, output / "apps")
@@ -257,6 +310,13 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         return {"state": "blocked", "phase": phase, "network_decisions": network, "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
 
 
+def _model_starts(discovery: dict) -> int:
+    output = discovery.get("output") or {}
+    if isinstance(output.get("modules"), dict):
+        return sum(one.get("type") == "start" for mod in output["modules"].values() for one in mod.get("plan") or ())
+    return sum(one["kind"] == "starts" for one in output.get("commands", []))
+
+
 def brief(row: dict) -> dict:
     apps, gaps = row.get("apps", ()), row.get("gaps", ())
     ready = sum(app["state"] == "ready" for app in apps)
@@ -265,8 +325,7 @@ def brief(row: dict) -> dict:
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
             "seconds": row.get("seconds"),
             **({"llm": row["discovery"]["state"], "llm_gaps": sorted({
-                gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": sum(
-                one["kind"] == "starts" for one in (row["discovery"].get("output") or {}).get("commands", [])),
+                gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": _model_starts(row["discovery"]),
                 "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
 
 
@@ -300,7 +359,7 @@ else:
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
-                           f"KIRI_EXPLORE={int(explore())}",
+                           f"KIRI_EXPLORE={int(explore())}", f"KIRI_PLANNER={int(planner())}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -339,7 +398,10 @@ else:
                 with model_slot:
                     phase = entering("inference")
                     try:
-                        task = infer_commands.spawn(source, result["given"], os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench")
+                        task = infer_commands.spawn(
+                            source, result["given"], os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
+                            runnable_given=result.get("runnable"),
+                        )
                         try:
                             model = task.get(timeout=READER_HARD_LIMIT + 30)
                         except TimeoutError:
@@ -353,7 +415,8 @@ else:
                 references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
-                result = _invoke(box, source, phase, {"model": model, "references": references})
+                result = _invoke(box, source, phase, {"model": model, "references": references,
+                                                      "base": result.get("base")})
                 result["network_decisions"] = progress["network_decisions"] + result.get("network_decisions", [])
             return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
@@ -411,6 +474,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
+                    "planner": planner(),
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
                     "verify": verify(), "explore": explore(), "projects": rows}
             tmp = target.with_suffix(".tmp")

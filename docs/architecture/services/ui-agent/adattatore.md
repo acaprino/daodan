@@ -18,10 +18,10 @@ e la disponibilità del canvas. Il processo Python convalida i campi con lo sche
 | Campo interno | Significato | Verso Mukade |
 | --- | --- | --- |
 | `snapshot_id` | ID nuovo per ogni lettura, da 1 a 64 caratteri | Identifica la vista corrente. |
+| `location` | Percorso corrente sulla stessa origine (facoltativo, fino a 256 caratteri) | Esposto se presente e registrato in `visited`. |
 | `heading`, `message` | Titolo fino a 256 caratteri e messaggio visibile fino a 1.024 | Testo mascherato. Il messaggio predefinito è vuoto. |
-| `buttons` | Fino a 30 nomi, ciascuno da 1 a 160 caratteri | La sessione costruisce una mappa dei riferimenti ancora ammessi. |
+| `buttons` | Fino a 30 etichette o oggetti `Control` (`name`, `role`, `target`, `checked`) | La sessione filtra duplicati, auto-link, azioni già provate e rotte esaurite. |
 | `capture`, `point` | Capacità del lettore nella vista, entrambe disattivate per impostazione predefinita | Concorrono a determinare `actions` insieme ai permessi della sessione. |
-| `confirmed` | Il verificatore della GUI ha rilevato la conferma visibile | Resta interno. Alla conferma la vista offre zero azioni. |
 
 Il [collegamento Python–Node](../../../../benchmarks/ui-vision/ui_guided.py) scambia una riga JSON
 alla volta. `exchange(None)` legge la prima riga già prodotta dal driver. Il benchmark la
@@ -40,16 +40,17 @@ consumano la vista corrente. Alla fine `exchange(False)` chiede le prove di chiu
 4. **Osservare il clic.** Il lettore richiede un solo evento con `isTrusted` e con il pulsante
    scelto nel percorso dell’evento. Restituisce l’etichetta raggiunta e la vista successiva.
 
-## Un link e una casella su ConvertX
+## Esplorazione aperta su ConvertX
 
-Il [driver della prova](../../../../benchmarks/ui-vision/convertx.cjs) usa Playwright e il canale
-comune per due controlli diversi dai pulsanti. Dopo il form consente un solo link verso
-`/history` sulla stessa origine. Nella pagina «Results» consente la casella «Select all»
-solo con elenco vuoto. Il lettore ordinario di pulsanti mantiene i propri vincoli.
+Il [driver della prova](../../../../benchmarks/ui-vision/convertx.cjs) usa Playwright,
+`login_wall.cjs` e il canale comune senza sequenze prestabilite. Su ogni pagina espone tutti i
+controlli operabili della stessa origine (link senza download o nuova scheda, caselle di spunta
+e pulsanti non bloccati da form con file, password o campi non validi). Il lettore ordinario di
+pulsanti mantiene i propri vincoli.
 
-Per provare il passaggio al visivo, il driver può omettere il riferimento a «History».
-In questo caso delimita il ritaglio con il link già noto e verifica che ogni punto cada
-sull’elemento. Alla schermata successiva torna alla lettura nativa della casella.
+Nel braccio `fallback`, alla prima vista dopo il setup il driver trattiene i riferimenti nativi
+dei link di navigazione e offre un ritaglio della barra dei link, risolvendo l’elemento
+effettivamente colpito sotto il punto prima di tornare alla lettura nativa sulle schermate successive.
 
 ## Prima di premere un punto
 

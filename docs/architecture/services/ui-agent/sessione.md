@@ -51,11 +51,15 @@ Anche la sola cattura fa scadere la vista precedente. La sessione serializza le 
 consuma la vista prima di contattare il driver. Due richieste concorrenti sullo stesso ID
 possono produrre al massimo un gesto.
 
-**Lo stato serve a riconoscere una ripetizione.** La sessione confronta titolo, messaggio e
-nomi dei pulsanti ordinati. Cambiare solo ID o ordine dei pulsanti lascia invariato lo stato.
-Un pulsante già raggiunto in quello stato viene escluso. Dopo un clic per punto la sessione
-esclude una nuova cattura nello stesso stato. Due gesti consecutivi senza cambiamento portano
-a `no_progress`. L’arresto può arrivare prima se si esauriscono le azioni.
+**Lo stato serve a evitare ripetizioni.** La sessione distingue l’identità strutturale della
+schermata (`location`, `heading` e controlli `(role, name, target)` ordinati) dallo stato
+osservabile completo (che include anche `message` e `checked`). Un controllo già azionato su
+quella schermata viene escluso anche se ha cambiato spunta; i link alla pagina corrente
+(`target == location`) e i link verso rotte già visitate senza più controlli locali aperti
+vengono potati automaticamente. Ogni vista riporta `visited` e `history`. Dopo un clic per punto
+la sessione esclude una nuova cattura nello stesso stato. Due gesti consecutivi senza cambiamento
+portano a `no_progress`; quando dopo almeno un gesto valido non restano azioni inesplorate la
+sessione passa a `exhausted` con `actions: []`.
 
 Il confronto considera il testo e i controlli nativi. Una modifica dei soli pixel può lasciare
 `changed` a `false`. Il [controllo del canvas](adattatore.md#prima-di-premere-un-punto)

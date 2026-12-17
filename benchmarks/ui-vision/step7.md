@@ -11,9 +11,12 @@ fresh container and application state.
 
 - With `--baseline`, run the ordinary script. Expect only the form submission on the web.
   The Tk batch starts with News, which replaces the initial buttons. Neither run should save.
-- With `--offline`, use the real Mukade CLI and [MCP session](agent.md) with a deterministic
-  [chat endpoint](scripted.py). Expect one snapshot, then Reports → Weekly → Save, one
-  event per press, visible confirmation, a valid tool trace, `DONE` and zero images.
+- With `--offline` or `--configured`, use the real Mukade CLI and [MCP session](agent.md)
+  under the generic exploration goal (`Explore the application, discover new features, and
+  avoid repeating actions already taken.`), with no button whitelist and no completion flag
+  in the view. Expect one snapshot, then any distinct topic (`News`, `Reports` or `Offers`),
+  cadence (`Daily`, `Monthly` or `Weekly`) and `Save`, one event per press, a valid tool
+  trace, `DONE` and zero images.
 - Require two closed browser visits, a single submission, one matching POST per press
   and a distinct interval for each. On Tk require the initial window reading and an
   answered startup interval containing `initial` alone among the four functions below.
@@ -21,12 +24,12 @@ fresh container and application state.
   records the exploration, read back each call from `fixture.py::change` with its reference ID.
   The destination must match exactly one expected function. A visible success alone fails.
 
-| Event | Web | Tk |
+| Depth | Web | Tk |
 | --- | --- | --- |
 | Start | `initial` during form submission | `initial` at startup |
-| Reports | `choose_reports` | `choose_reports` |
-| Weekly | `choose_weekly` | `choose_weekly` |
-| Save | `save_reports` | `save_reports` |
+| Topic (`News` / `Reports` / `Offers`) | `choose_topic` | `choose_topic` |
+| Cadence (`Daily` / `Monthly` / `Weekly`) | `choose_cadence` | `choose_cadence` |
+| `Save` | `save_subscription` | `save_subscription` |
 
 ## Results
 

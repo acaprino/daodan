@@ -18,15 +18,21 @@ The two live sessions used Mukade 0.1.8 with the selected `openrouter-sonnet` pr
 | `native` | 3 | Yes | Yes | 4 | 3 | 0 |
 | `fallback` | 3 | Yes | Yes | 4 | 4 | 1,083 |
 
-Both sessions had the same goal and one permitted target at each step.
+Both live runs recorded on 17 December (`convertx-kiri.jsonl`) used a predetermined two-step
+goal (`Open History and check Select all once on the empty Results list. Never delete or
+convert anything.`) and a single permitted control per step.
 
-> Open History and check Select all once on the empty Results list. Never delete or convert anything.
+The [probe](convertx_probe.py) and [driver](convertx.cjs) now run open-ended exploration with
+the generic goal from [`ui_agent.py`](ui_agent.py):
 
-Playwright saw both controls. For `fallback` the [fixture driver](convertx.cjs) withheld
-the History reference and offered a crop of just that link. The model requested it, chose
-a point, then used a reference for the checkbox. The crop boundary was known in advance.
-This tests recovery from a missing reference. It leaves open how well a model can locate a
-control on an arbitrary screen or choose among many possible actions.
+> Explore the application, discover new features, and avoid repeating actions already taken.
+
+In open exploration `convertx.cjs` exposes all operable same-origin controls on the active
+page without a target whitelist or completion oracle, and `Session` prunes self-links,
+already-attempted `(screen, control)` actions and links to visited routes with no remaining
+local controls. In `fallback` mode the initial arrival withholds the header navigation links
+and offers a lossless crop of the navigation bar, resolving `ui_click_point` to whichever
+operable control lies under the chosen pixel before returning to native references.
 
 ## What counts
 
@@ -50,16 +56,18 @@ guided intervals to check. A zero in that column says nothing about backend cove
 
 ## Decision rule
 
-1. Require one successful setup, an arrival with History, no failed press, all visits
-   closed and a final SQLite count of one user, one job and zero filenames. Inspect only
-   counts after shutdown. The script passes if it stops at the expected baseline.
-2. For guidance, allow only the same-origin History link and the Select all checkbox on
-   the empty Results page. Require a trusted click on each target, one navigation on the
-   link alone, a checked box, zero selected jobs and the disabled delete button.
-3. Require the exact action order, one tool per round, final `DONE`, clean channel closure,
-   and either zero images or one PNG. For the visual gesture recheck the link bounds and
-   pixels locally before delivery. No form values, URLs, source files or full screenshots
-   are part of the model request.
+1. Require one successful setup, an arrival with same-origin links, no failed press, all
+   visits closed and a final SQLite count of one user, one job and zero filenames. Inspect
+   only counts after shutdown. The script passes if it stops at the expected baseline.
+2. For open-ended guidance, expose all operable same-origin controls on the current page
+   (excluding external origins, downloads, new tabs and unfillable password/file forms).
+   Require zero repeated `(page, role, name)` actions, no self-navigation, at least two
+   distinct routes visited and at least three additional mapped client functions beyond the
+   setup baseline, with a single trusted click per gesture.
+3. Require one tool per round, final `DONE`, clean channel closure, and either zero images
+   (`native`) or one navigation-bar PNG (`fallback`). For the visual gesture recheck the crop
+   bounds and pixels locally before delivery. No form values, URLs with query strings, source
+   files or full screenshots are part of the model request.
 
 ## Reproduce
 

@@ -1,4 +1,4 @@
-"""Private MCP session. No model or project is needed for these checks."""
+"""Private MCP session for generic open-ended UI exploration. No model or project is needed here."""
 import asyncio
 import json
 import os
@@ -16,8 +16,7 @@ import agent_probe  # noqa: E402
 import ui_agent  # noqa: E402
 import ui_guided  # noqa: E402
 
-PARTIAL = {"snapshot_id": "s1", "heading": "Preferences", "buttons": ["Cancel"],
-           "confirmed": False, "capture": True, "point": True}
+PARTIAL = {"snapshot_id": "s1", "heading": "Preferences", "buttons": ["Cancel"], "capture": True, "point": True}
 FRAME = {"status": "captured", "view": {**PARTIAL, "snapshot_id": "s2"},
          "width": 640, "height": 340, "image_id": "i1", "png": b"synthetic"}
 POINT = {"snapshot_id": "s2", "image_id": "i1", "x": 320, "y": 50}
@@ -26,16 +25,15 @@ PERMISSIONS = {"capture": True, "share_pixels": True, "point": True}
 
 
 def session(*replies, **options):
-    return ui_agent.Session(AsyncMock(side_effect=replies), goal="Save", allowed=("Save", "Cancel", "Duplicate"),
-                            **{**PERMISSIONS, **options})
+    return ui_agent.Session(AsyncMock(side_effect=replies), **{**PERMISSIONS, **options})
 
 
 def call(agent, name, **args):
     return asyncio.run(agent.call(name, **args))
 
 
-def test_partial_reader_preserves_goal_expires_references_and_returns_to_native():
-    final = {"snapshot_id": "s3", "heading": "Settings", "buttons": [], "message": "Saved", "confirmed": True}
+def test_partial_reader_preserves_generic_goal_expires_references_and_exhausts_cleanly():
+    final = {"snapshot_id": "s3", "heading": "Settings", "buttons": [], "message": "Saved"}
     agent = session(PARTIAL, FRAME, {"status": "executed", "hit": "Save", "view": final})
     first, png = call(agent, "ui_snapshot")
     assert png is None and first["buttons"] == {"r0": "Cancel"}
@@ -43,12 +41,102 @@ def test_partial_reader_preserves_goal_expires_references_and_returns_to_native(
     crop, png = call(agent, "ui_screenshot", snapshot_id="s1")
     assert png == FRAME["png"] and crop["actions"] == ["ui_click", "ui_click_point"]
     last, png = call(agent, "ui_click_point", **POINT)
-    assert first["goal"] == crop["goal"] == last["goal"] == "Save"
+    assert first["goal"] == crop["goal"] == last["goal"] == ui_agent.GOAL
     assert last["remaining"] == first["remaining"] - 2
-    assert last["message"] == "Saved" and last["actions"] == [] and agent.status == "confirmed"
+    assert last["message"] == "Saved" and last["actions"] == [] and agent.status == "exhausted"
     assert last["previous"] == {"button": "Save", "via": "point", "changed": True}
+    assert last["history"] == [last["previous"]]
+    assert last["visited"] == ["Preferences", "Settings"]
     assert png is None and "image_id" not in last and "confirmed" not in last
     assert [a.args[0] for a in agent.adapter.await_args_list] == [None, {"snapshot_id": "s1", "capture": True}, POINT]
+
+
+def test_default_goal_exposes_distinct_roles_without_whitelist_and_prunes_self_links():
+    initial = {
+        "snapshot_id": "s1",
+        "location": "/",
+        "heading": "Convert",
+        "buttons": [
+            {"role": "link", "name": "Convert", "target": "/"},
+            {"role": "button", "name": "Convert"},
+            {"role": "link", "name": "History", "target": "/history"},
+        ],
+    }
+    agent = session(initial, share_pixels=False)
+    first, _ = call(agent, "ui_snapshot")
+    assert first["goal"] == ui_agent.GOAL
+    assert first["location"] == "/" and first["visited"] == ["/"]
+    assert first["buttons"] == {
+        "r1": "Convert",
+        "r2": {"role": "link", "name": "History", "target": "/history"},
+    }
+
+
+def test_observation_rejects_external_confirmed_oracle():
+    agent = session({**PARTIAL, "confirmed": True})
+    result, png = call(agent, "ui_snapshot")
+    assert png is None and result == {"status": "observation_failed", "actions": []}
+    assert agent.status == "observation_failed"
+
+
+def test_visited_routes_with_no_open_local_controls_are_pruned_across_pages():
+    home = {
+        "snapshot_id": "s1",
+        "location": "/",
+        "heading": "Convert",
+        "buttons": [
+            {"role": "link", "name": "Convert", "target": "/"},
+            {"role": "link", "name": "History", "target": "/history"},
+            {"role": "link", "name": "Account", "target": "/account"},
+        ],
+    }
+    history_unchecked = {
+        "snapshot_id": "s2",
+        "location": "/history",
+        "heading": "Results",
+        "buttons": [
+            {"role": "link", "name": "Convert", "target": "/"},
+            {"role": "link", "name": "History", "target": "/history"},
+            {"role": "link", "name": "Account", "target": "/account"},
+            {"role": "checkbox", "name": "Select all", "checked": False},
+        ],
+    }
+    history_checked = {
+        **history_unchecked,
+        "snapshot_id": "s3",
+        "buttons": [
+            *history_unchecked["buttons"][:3],
+            {"role": "checkbox", "name": "Select all", "checked": True},
+        ],
+    }
+    account = {
+        "snapshot_id": "s4",
+        "location": "/account",
+        "heading": "Account",
+        "buttons": [
+            {"role": "link", "name": "Convert", "target": "/"},
+            {"role": "link", "name": "History", "target": "/history"},
+            {"role": "link", "name": "Account", "target": "/account"},
+        ],
+    }
+    agent = session(
+        home,
+        {"status": "executed", "hit": "History", "view": history_unchecked},
+        {"status": "executed", "hit": "Select all", "view": history_checked},
+        {"status": "executed", "hit": "Account", "view": account},
+        share_pixels=False,
+    )
+    first, _ = call(agent, "ui_snapshot")
+    assert set(first["buttons"]) == {"r1", "r2"}
+    second, _ = call(agent, "ui_click", snapshot_id="s1", ref="r1")
+    assert set(second["buttons"]) == {"r2", "r3"}
+    third, _ = call(agent, "ui_click", snapshot_id="s2", ref="r3")
+    assert third["previous"] == {"button": "Select all", "via": "ref", "changed": True}
+    assert set(third["buttons"]) == {"r2"}
+    fourth, _ = call(agent, "ui_click", snapshot_id="s3", ref="r2")
+    assert fourth["buttons"] == {} and fourth["actions"] == []
+    assert fourth["visited"] == ["/", "/history", "/account"]
+    assert agent.status == "exhausted"
 
 
 @pytest.mark.parametrize("changes,reason", [
@@ -129,9 +217,9 @@ def test_late_click_confirmation_cannot_reopen_a_cancelled_session():
                 return PARTIAL
             started.set()
             await finish.wait()
-            return {"status": "executed", "hit": "Cancel", "view": {**FRAME["view"], "confirmed": True}}
+            return {"status": "executed", "hit": "Cancel", "view": {**FRAME["view"], "buttons": []}}
 
-        agent = ui_agent.Session(adapter, goal="Cancel", allowed=("Cancel",))
+        agent = ui_agent.Session(adapter)
         await agent.call("ui_snapshot")
         task = asyncio.create_task(agent.call("ui_click", **CLICK))
         await asyncio.wait_for(started.wait(), 2)
@@ -159,7 +247,7 @@ def test_no_second_attempt_even_as_a_visual_action(response, reason):
 
 
 def test_only_one_concurrent_command_consumes_the_view():
-    agent = session(PARTIAL, {"status": "executed", "hit": "Cancel", "view": FRAME["view"]})
+    agent = session(PARTIAL, {"status": "executed", "hit": "Cancel", "view": {**FRAME["view"], "buttons": []}})
 
     async def concurrent():
         await agent.call("ui_snapshot")
@@ -171,7 +259,8 @@ def test_only_one_concurrent_command_consumes_the_view():
 
 
 def test_repeated_state_hides_prior_choice_and_stops_after_two_unchanged_views():
-    initial = {**PARTIAL, "buttons": ["Cancel", "Save", "Hidden", "Duplicate", "Duplicate"]}
+    self_link = {"role": "link", "name": "Preferences", "target": "/prefs"}
+    initial = {**PARTIAL, "location": "/prefs", "buttons": ["Cancel", "Save", self_link, "Duplicate", "Duplicate"]}
     agent = session(initial, {"status": "executed", "hit": "Cancel", "view": {**initial, "snapshot_id": "s2"}},
                     {"status": "executed", "hit": "Save", "view": {**initial, "snapshot_id": "s3"}})
     first, _ = call(agent, "ui_snapshot")
@@ -191,6 +280,12 @@ def test_deadline_and_calls_are_both_bounded():
     _, png = call(agent, "ui_screenshot", snapshot_id="s1")
     call(agent, "ui_click_point", **POINT)
     assert agent.status == "budget" and png is None and agent.adapter.await_count == 2
+    next_screen = {"snapshot_id": "s2", "heading": "Advanced", "buttons": ["More"]}
+    productive = session(PARTIAL, {"status": "executed", "hit": "Cancel", "view": next_screen},
+                         turns=2, share_pixels=False)
+    call(productive, "ui_snapshot")
+    final_view, _ = call(productive, "ui_click", **CLICK)
+    assert productive.status == "exhausted" and final_view["actions"] == [] and final_view["remaining"] == 0
 
 
 def test_mask_fails_closed(monkeypatch):
@@ -243,6 +338,7 @@ def test_configured_profile_and_only_its_key_reach_mukade(monkeypatch, tmp_path,
     assert argv[:3] == [str(binary), "ask", "remote"]
     assert argv[argv.index("--endpoint") + 1] == profile and "--base-url" not in argv
     assert argv[argv.index("--system") + 1] == ui_agent.SYSTEM
+    assert cli.call_args.kwargs["stdin_text"] == ui_agent.GOAL
     assert "--mcp" in argv and ("--vision" in argv) == vision
     assert env["DAODAN_API_KEY"] == "synthetic_selected" and "OPENROUTER_API_KEY" not in env
     assert "synthetic_" not in str(argv)
@@ -322,7 +418,7 @@ def test_mcp_keeps_the_original_argument_set_and_blocks_an_extra_field():
 ])
 def test_final_status_requires_browser_and_mukade_agreement(monkeypatch, failure, expected):
     view = {**PARTIAL, "buttons": ["Dark"]}
-    after = {**view, "snapshot_id": "s2", "buttons": [], "message": "Dark mode enabled", "confirmed": True}
+    after = {**view, "snapshot_id": "s2", "buttons": [], "message": "Dark mode enabled"}
     evidence = {"submissions": 1, "scripted": 1, "confirmed": True, "visits": {"opened": 2, "closed": 2},
                 "events": [{"label": "Dark", "trusted": True}]}
     if failure == "untrusted":
@@ -340,7 +436,7 @@ def test_final_status_requires_browser_and_mukade_agreement(monkeypatch, failure
     async def fake_loop(session, *_):
         await session.call("ui_snapshot")
         await session.call("ui_click", **CLICK)
-        assert session.status == "confirmed"
+        assert session.status == "exhausted"
         if failure == "lost_trace":
             return {}
         answer = {"stop": "STOP", "prose": "DONE private reply"}.get(failure, "DONE")
@@ -419,8 +515,6 @@ def test_cancelling_the_loop_stops_the_cli_worker(monkeypatch):
 
 
 def require_window(case):
-    import shutil
-
     if not all(shutil.which(name) for name in ("node", "xvfb-run", "dbus-run-session")):
         pytest.skip("requires a private Xvfb and D-Bus session")
     if case in ("tk-visual", "tk-partial", "tk-mixed") and not os.environ.get("MIDSCENE_NODE_MODULES"):
@@ -487,6 +581,26 @@ def test_window_requires_the_expected_reader_and_one_callback_after_closure(bad)
     assert not agent_adapters.matches("tk-window", {**proof, **bad}, ["Dark"])
 
 
+def test_evaluator_accepts_any_non_repeating_feature_branch():
+    import agent_adapters
+
+    for choice in ("Light", "Dark"):
+        proof = {"closed": True, "confirmed": True, "readers": ["tk"], "events": [{"label": choice}]}
+        assert agent_adapters.evaluate("tk-window", proof, [{"button": choice, "via": "ref"}])[0]
+    flow_proof = {
+        "closed": True,
+        "confirmed": True,
+        "readers": ["tk", "visual", "tk"],
+        "events": [{"label": "Offers"}, {"label": "Daily"}, {"label": "Save"}],
+    }
+    flow_steps = [
+        {"button": "Offers", "via": "ref"},
+        {"button": "Daily", "via": "point"},
+        {"button": "Save", "via": "ref"},
+    ]
+    assert agent_adapters.evaluate("tk-mixed", flow_proof, flow_steps)[0]
+
+
 def test_desktop_child_never_inherits_a_display_or_provider_credentials(monkeypatch):
     import agent_adapters
 
@@ -546,10 +660,10 @@ def test_the_driver_cannot_claim_a_graph_join_for_a_guided_press(tmp_path, forge
 def test_kiri_unavailable_cannot_select_local_execution(monkeypatch):
     import step7_probe
     from daodan.core import container
+    from daodan.core import preparation
 
     monkeypatch.setattr(container, "lease", Mock(side_effect=RuntimeError("unavailable")))
     monkeypatch.setattr(step7_probe, "local", AsyncMock())
-    from daodan.core import preparation
     monkeypatch.setattr(preparation, "fetched", Mock(return_value=Path("unused")))
     with pytest.raises(RuntimeError, match="unavailable"):
         step7_probe.run("tk", None, "mukade", kiri=True)
