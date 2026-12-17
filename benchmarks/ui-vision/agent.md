@@ -42,6 +42,7 @@ For web require one scripted submission, trusted events, saved state and two clo
 For desktop require the exact readers, callback sequence and clean window exit. The callback
 counter replaces the project recorder for this experiment. A window with native readers
 disabled still supplies the visible heading and final confirmation through the fixture.
+The separate [step 7 comparison](step7.md) uses the real Python recorder in Kiri for native buttons.
 
 ## Offline results
 

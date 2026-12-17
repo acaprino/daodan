@@ -92,6 +92,11 @@ Parti dai [lettori esistenti](../desktop-windows.md) e dal
 [contratto proposto degli adattatori](../../../plans/esplorazione-ui-guidata-dall-ai.md#interfaccia-interna).
 Tieni separati il controllo della consegna e la prova delle funzioni chiamate nel progetto.
 Il [contatore di callback](../../../../benchmarks/ui-vision/desktop.cjs) prova solo il primo.
+Il [confronto in Kiri](../../../../benchmarks/ui-vision/step7.md) aggiunge il recorder.
+Sul web `onArrival` riceve una funzione di misura insieme alla scheda. Sul desktop
+[`ui_window.cjs`](../../../../daodan/core/dynamic/ui_window.cjs) conserva il lettore della prima
+vista. Una finestra Tk senza più pulsanti può mostrare la conferma finale. In quel caso il
+lettore Tk resta quello della sessione.
 
 Per valutare un nuovo lettore ripeti il caso «Salva» con tutti i pulsanti nativi, con il solo
 «Annulla» nativo e con entrambi i comandi disegnati. Verifica anche il rifiuto dopo un cambio

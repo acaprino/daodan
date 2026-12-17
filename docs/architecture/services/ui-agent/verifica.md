@@ -57,8 +57,28 @@ Per ricostruire il passaggio dalla vista al clic, usa gli [esempi di messaggi MC
 
 Le due visite sono quella iniziale e quella in cui lo script invia il form.
 L’agente prosegue nella scheda della seconda visita. La conferma è limitata alle GUI
-sintetiche. Per attribuire un clic a una funzione del progetto occorrono le prove del
-[recorder del passo 7](../../steps/07-run-and-observe.md).
+sintetiche.
+
+## Dal clic al codice in Kiri
+
+**«Weekly Reports saved» conferma l’effetto visibile. Come sappiamo che è stata chiamata
+`save_reports`?** Nel [confronto in Kiri](../../../../benchmarks/ui-vision/step7.md) il
+[recorder Python](../../../../daodan/core/dynamic/python_record.py) registra il punto in cui
+`change` chiama `save_reports`. Daodan verifica che quel punto appartenga all’intervallo di
+«Save» e lo collega a un riferimento dello snapshot.
+
+1. **Prima del gesto** il driver chiede una marca al recorder. Le chiamate del form, dell’avvio
+   o dell’attesa restano fuori dal nuovo intervallo.
+2. **Dopo il gesto** il driver verifica la consegna e chiede la seconda marca. Senza due risposte
+   complete o senza chiamate registrate, il clic guidato conserva la lacuna `call_tree_not_recorded`.
+   Se la consegna è incerta, la sessione si ferma.
+3. **Sull’host** [`app.record`](../../../../daodan/core/dynamic/app.py) convalida `explore-0.json`
+   e recupera i riferimenti dal grafo. Rifiuta un controllo che porta già `joined` o `handler_id`.
+   Il benchmark rilegge i collegamenti salvati in `observed-controls.json`.
+
+La prova usa uno stato noto della GUI per verificare gli eventi. In un’app con attività
+in background altre chiamate possono cadere nello stesso intervallo. La sola coincidenza
+temporale non dimostra che il clic le abbia causate.
 
 ## Se la prova si ferma
 

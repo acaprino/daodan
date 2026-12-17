@@ -546,7 +546,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
   };
   const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
   const visited = new Set(), pages = [], gaps = [];
-  let presses = 0, revealedUsed = 0;
+  let presses = 0, revealedUsed = 0, handedOff = false;
   while (queue.length) {
     const url = queue.shift();
     if (visited.has(url)) continue;
@@ -619,25 +619,37 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
           if (!await locator.isVisible() || !await locator.isEnabled()) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
           const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
-          Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
-          tab.wall.forget(); // the exit read after the click is the press's own
-          for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
-          await cdp.send('Profiler.takePreciseCoverage');
-          if (recorder) await recorder.mark();
-          await locator.click({ timeout: LIMITS.click });
-          for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
-          await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
-          await sleep(LIMITS.settle);
-          const server = recorder ? await recorder.mark() : null;
-          const after = await ran(cdp, read, origin, unmapped);
-          const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
-          const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
-          Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
-            ...(server && server.sites.length ? { server_sites: server.sites, ...(server.node ? { server_node: server.node } : {}), ...(server.python ? { server_python: server.python } : {}) } : {}),
-            ...(landed && landed !== url ? { navigated: reported(landed) } : {}),
-            ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
-            ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
-            ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
+          // One tab and one observer for both the scripted press and each native gesture that follows.
+          const measure = async (entry, from, dispatch, guided = false) => {
+            Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
+            tab.wall.forget();
+            for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
+            await cdp.send('Profiler.takePreciseCoverage');
+            const { hit } = await app.interval(recorder, async () => {
+              let delivered;
+              try { delivered = await dispatch(); }
+              finally {
+                for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
+              }
+              await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
+              await sleep(LIMITS.settle);
+              return delivered;
+            }, entry, guided && gaps);
+            if (!hit) return null;
+            const after = await ran(cdp, read, origin, unmapped);
+            const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
+            const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
+            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
+              ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
+              ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
+              ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
+              ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
+            return { landed, there };
+          };
+          const { landed, there } = await measure(entry, url, async () => {
+            await locator.click({ timeout: LIMITS.click });
+            return true;
+          });
           if (form.passwordSubmit) {
             // Neither a fresh GET nor replaying the form for each new control is a safe observation.
             if (landed && !there?.protocol) {
@@ -646,10 +658,26 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                 entry.arrival = arrival;
                 // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
                 // with this callback. Keep later events out of the form's exchanges and its successful press.
-                if (!arrival.login && pilot.onArrival) {
+                if (!arrival.login && pilot.onArrival && !handedOff) {
+                  handedOff = true;
                   tab.count(entry);
                   loaded = false;
-                  try { await pilot.onArrival(page, origin); }
+                  // Never enqueue a guided press: the worklist replays the path, including the form.
+                  const opened = [...path.map(step => step.name), entry.name];
+                  const guidedPress = async ({ role, name, occurrence }, dispatch) => {
+                    if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
+                      hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
+                      return false;
+                    }
+                    revealedUsed += 1;
+                    const child = { role, name, occurrence, opened_by: [...opened], state: 'failed', reason: 'unverified' };
+                    (entry.revealed ||= []).push(child);
+                    if (!await measure(child, landed, dispatch, true)) return false;
+                    delete child.reason;
+                    opened.push(name);
+                    return true;
+                  };
+                  try { await pilot.onArrival(page, origin, guidedPress); }
                   catch { gaps.push({ kind: 'explore_page_failed', path: arrival.url,
                     detail: 'The guided visit stopped after the form press.' }); }
                 }
@@ -777,4 +805,4 @@ if (require.main === module) {
     : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
-module.exports = { explore, controlsOf, where, originOf, scriptReader };
+module.exports = { explore, browserPilot, controlsOf, where, originOf, scriptReader };

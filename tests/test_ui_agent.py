@@ -2,6 +2,8 @@
 import asyncio
 import json
 import os
+import shutil
+import subprocess
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -519,3 +521,36 @@ def test_receipts_must_use_the_expected_route_and_hide_unknown_reader_names():
     assert not agent_adapters.evaluate("tk-visual", proof, steps)[0]
     result = agent_adapters.evaluate("tk-visual", {**proof, "readers": ["private-name"]}, steps)
     assert result == (False, {"readers": None})
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="the native drivers use Node")
+def test_native_gestures_verify_delivery_and_both_interval_boundaries():
+    subprocess.run(["node", "--test", Path(__file__).with_name("ui_gestures.test.cjs")],
+                   check=True, timeout=30)
+
+
+@pytest.mark.parametrize("forged", [{"joined": []}, {"handler_id": "untrusted"}])
+def test_the_driver_cannot_claim_a_graph_join_for_a_guided_press(tmp_path, forged):
+    import step7_probe
+
+    out = tmp_path / "out"
+    out.mkdir()
+    child = {"role": "button", "name": "Save", "state": "pressed", **forged}
+    form = {"role": "button", "name": "Start", "state": "pressed", "revealed": [child]}
+    report = {"pages": [{"url": "/", "controls": [form]}], "totals": {"pressed": 2}}
+    (out / "explore-0.json").write_text(json.dumps(report), encoding="utf-8")
+    assert step7_probe.evaluate("web", {}, tmp_path) == {}
+    assert not (tmp_path / "run").exists()
+
+
+def test_kiri_unavailable_cannot_select_local_execution(monkeypatch):
+    import step7_probe
+    from daodan.core import container
+
+    monkeypatch.setattr(container, "lease", Mock(side_effect=RuntimeError("unavailable")))
+    monkeypatch.setattr(step7_probe, "local", AsyncMock())
+    from daodan.core import preparation
+    monkeypatch.setattr(preparation, "fetched", Mock(return_value=Path("unused")))
+    with pytest.raises(RuntimeError, match="unavailable"):
+        step7_probe.run("tk", None, "mukade", kiri=True)
+    step7_probe.local.assert_not_called()

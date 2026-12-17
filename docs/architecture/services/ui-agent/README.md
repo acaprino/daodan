@@ -55,7 +55,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | Che cosa riceve il modello e quali richieste può fare | [2 · Contratto MCP e permessi](contratto-mcp.md) |
 | Come verificare il destinatario del gesto sul web e sul desktop | [3 · Adattatori e controlli prima del clic](adattatore.md) |
 | Quando una prova passa e come indagare un arresto | [4 · Risultati e diagnosi](verifica.md) |
-| Quale prova manca per collegare il clic al codice | [Dal benchmark al passo 7](../../../plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
+| Come si passa da «Salva» alla funzione eseguita | [Il clic e il codice in Kiri](verifica.md#dal-clic-al-codice-in-kiri) |
 
 ## Dove siamo
 
@@ -66,6 +66,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | [Prototipo testuale](../../../../benchmarks/ui-vision/session.md) | Il modello sceglie un pulsante alla volta tramite Mukade, con gli strumenti disabilitati. |
 | [Confronto con Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers) | Un pianificatore alterna controlli e immagini in prove separate su web e Tkinter. |
 | [Nucleo MCP diretto](../../../../benchmarks/ui-vision/ui_agent.py) | Il Model Context Protocol (MCP) espone strumenti nativi e visivi nello stesso ciclo. Nove casi offline riusciti. Con Sonnet, tre tentativi iniziali respinti dal controllo del protocollo e cinque riusciti con il prompt aggiornato. |
+| [Registrazione in Kiri](../../../../benchmarks/ui-vision/step7.md) | Su Chromium e Tkinter, Daodan ha collegato tre clic nativi a tre funzioni Python distinte. La prova usa Mukade con risposte simulate. |
 
 Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene e Agent TARS](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md).
 Il [piano UI](../../../plans/esplorazione-ui-guidata-dall-ai.md) descrive anche le estensioni future.

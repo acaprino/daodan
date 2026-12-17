@@ -6,7 +6,7 @@
 const { randomBytes } = require('node:crypto');
 const { controlsOf } = require('./explore.cjs');
 
-function attach(page, origin, allowed, confirmed) {
+function attach(page, origin, allowed, confirmed, measure) {
   const url = page.url();
   let current = null, blocked = false;
   const block = () => { blocked = true; };
@@ -68,10 +68,15 @@ function attach(page, origin, allowed, confirmed) {
 
     try {
       // One dispatch. A lost acknowledgement is never a reason for another click.
-      try { await target.click({ timeout: 3000 }); }
-      catch { return { status: 'unknown' }; }
-      await new Promise(resolve => setTimeout(resolve, 400));
-      const hit = await evidence.evaluate(({ events }) => events.length === 1 && events[0]).catch(() => false);
+      const dispatch = async () => {
+        // Opening the interval can itself take seconds. Never use a target replaced during that wait.
+        if (measure && (!await same() || !await target.evaluate(plainButton))) return false;
+        await target.click({ timeout: 3000 });
+        await new Promise(resolve => setTimeout(resolve, 400));
+        return evidence.evaluate(({ events }) => events.length === 1 && events[0]).catch(() => false);
+      };
+      const hit = await (measure ? measure(choice, dispatch) : dispatch()).catch(() => null);
+      if (hit === null) return { status: 'unknown' };
       return { status: 'executed', hit: hit ? choice.name : null, view: await observe().catch(() => null) };
     } finally {
       await evidence.evaluate(({ controller }) => controller.abort()).catch(() => {});

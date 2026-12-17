@@ -57,6 +57,7 @@ Standard library only.
 """
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import contextvars
 from functools import lru_cache
@@ -79,7 +80,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
-from typing import Callable, NamedTuple
+from typing import Awaitable, Callable, NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -1393,11 +1394,38 @@ def _log_text(data: bytes, gaps: list[dict] | None) -> str:
     return data.decode("utf-8", "replace")
 
 
+Interaction = Callable[[asyncio.subprocess.Process], Awaitable[None]]
+
+
+async def interact(engine: Engine, box: str, timeout: float, exchange: Interaction) -> int:
+    """Private, bounded stdin/stdout for a driver. No protocol frame goes to the execution log."""
+    engine.check()
+    argv = [*engine.argv, "start", "-ai", box]
+    process = await asyncio.create_subprocess_exec(
+        *argv, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        async with asyncio.timeout(timeout):
+            await exchange(process)
+            process.stdin.close()
+            return await process.wait()
+    except TimeoutError:
+        raise subprocess.TimeoutExpired(argv, timeout) from None
+    except (EOFError, ValueError, OSError, RuntimeError):
+        # A decoder error can include the complete frame. Keep it out of the run's public cause.
+        raise RuntimeError("The private driver exchange failed") from None
+    finally:
+        if process.returncode is None:
+            with contextlib.suppress(ProcessLookupError):
+                process.kill()
+            # A full, paused stdout prevents asyncio's wait from completing even after the child exits.
+            await process.communicate()
+
+
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
-          entrypoint: str | None = None, box: str | None = None) -> dict:
+          entrypoint: str | None = None, box: str | None = None, exchange: Interaction | None = None) -> dict:
     """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
     capabilities) after its name: its record, with the outputs brought back; with `commit`, a container that exited
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
@@ -1415,6 +1443,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
             "--security-opt", "no-new-privileges", "-w", WORKDIR]
+    if exchange is not None:
+        args.append("-i")
     if limits.get("cpus"):
         args += ["--cpus", str(limits["cpus"])]
     for key, value in env.items():
@@ -1443,8 +1473,11 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         pending = phase_log(out_dir, name) if active else path
         with pending.open("ab" if log and not active else "wb") as handle:
             try:
-                row["exit_code"] = attached(engine, box, handle, timeout, paused,
-                                            **({"output": lambda chunk: report(name, chunk)} if report and not active else {}))
+                if exchange is not None:
+                    row["exit_code"] = asyncio.run(interact(engine, box, timeout, exchange))
+                else:
+                    row["exit_code"] = attached(engine, box, handle, timeout, paused,
+                                                **({"output": lambda chunk: report(name, chunk)} if report and not active else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -2360,11 +2393,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              keep_engine: bool = False, secret_env: dict[str, str] | None = None,
              prepare_steps: Callable[[list[dict]], list[dict]] | None = None,
              replay_execution: bool = True, after_execute: Callable[[dict], dict] | None = None,
-             in_pod: bool = False) -> dict:
+             in_pod: bool = False, exchange: Interaction | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
     time does not count against `timeout` or `prepare_timeout`; elsewhere the proxy refuses it at once.
+
+    With `exchange`, the host coroutine handles the execution's stdin/stdout within its wall-clock timeout.
+    No frame is logged. The caller validates every reply. Checks and preparation never open this channel.
+    Once execution starts it cannot be replayed, even if a network approval arrives late.
 
     `inputs` maps a container path to a host file the copy carries there, or is a function returning that map,
     called once an engine answers, which may raise Gap. With `prepare`, inputs lie under /work or /daodan/state
@@ -2411,6 +2448,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     the pod did not start, the hook gets only `{out_dir, cause}`.
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
+    # A reply can be lost after the driver has acted. No retry may repeat the interaction.
+    if exchange is not None:
+        replay_execution = False
     _check_out_dir(project, out_dir)
     if prepare and any(kept(path) for path in outputs):
         raise ValueError(f"with a preparation, outputs lie outside {WORKDIR} and {STATE}: the engine copies no "
@@ -2733,7 +2773,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 row = phase(found, "execute", image=image, command=before_start if checking else command,
                             network=joined or network, env=proxied if checking else execution_env,
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
-                            volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint)
+                            volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint,
+                            **({"exchange": exchange} if not checking and exchange is not None else {}))
                 append_record(record, {**row, "copy": digest, **({"from": based} if kept_image else {})})
                 result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                               state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))

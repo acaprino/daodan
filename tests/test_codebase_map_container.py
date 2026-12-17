@@ -52,7 +52,10 @@ if verb == "version" or verb == "info":  # as Kiri 0.3.0, Daodan's engine: API 1
     print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
 elif verb == "create":
     rest, mounts = args[1:], []
-    while rest[0] in VALUED:
+    while rest[0] in VALUED or rest[0] == "-i":
+        if rest[0] == "-i":
+            rest = rest[1:]
+            continue
         if rest[0] == "-v":
             mounts.append(rest[1].split(":", 1))
         rest = rest[2:]
@@ -113,6 +116,10 @@ elif verb == "cp":
     sys.stdout.buffer.write(buffer.getvalue())
 elif verb == "start":
     name = args[-1]
+    if "-ai" in args:
+        print("private-view", flush=True)
+        print(sys.stdin.readline().strip(), flush=True)
+        sys.exit(0)
     if "-a" not in args:
         sys.exit(0)
     command = json.loads((box(name) / "command.json").read_text())
@@ -247,6 +254,41 @@ class FakeEngineTest(unittest.TestCase):
         options.setdefault("image", "fake/runtime:1")
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             return container.run_in_container(self.project, command, out_dir=self.out, engine=self.engine, **options)
+
+    def test_only_the_execution_has_a_private_exchange_and_no_frame_is_logged(self):
+        async def interact(proc):
+            self.assertEqual((await proc.stdout.readline()).strip(), b"private-view")
+            proc.stdin.write(b"private-choice\n")
+            await proc.stdin.drain()
+            self.assertEqual((await proc.stdout.readline()).strip(), b"private-choice")
+
+        result = self.run_operation(["driver"], prepare=["prepare"], before_start=["check"], exchange=interact)
+        self.assertEqual((result["state"], result["exit_code"]), ("done", 0))
+        self.assertEqual([call[-1] for call in self.ran() if "-i" in call], ["driver"])
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+        self.assertFalse(any(b"private-" in path.read_bytes() for path in self.out.rglob("*") if path.is_file()))
+
+    def test_timeout_during_interaction_stops_the_container_without_another_attempt(self):
+        async def interact(proc):
+            await proc.stdout.readline()
+            await proc.stdout.readline()
+
+        result = self.run_operation(["driver"], timeout=0.4, exchange=interact)
+        self.assertEqual(result["state"], "timeout")
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+        [box] = [call[-1] for call in self.calls() if call[:2] == ["start", "-ai"]]
+        self.assertIn(["kill", box], self.calls())
+        self.assertIn(box, [call[-1] for call in self.calls() if call[0] == "rm"])
+
+    def test_bad_frame_never_becomes_a_public_error_or_a_second_exchange(self):
+        async def interact(proc):
+            raise ValueError((await proc.stdout.readline()).decode())
+
+        result = self.run_operation(["driver"], exchange=interact)
+        self.assertEqual(result["state"], "failed")
+        self.assertNotIn("private-view", json.dumps(result))
+        self.assertNotIn("private-view", (self.out / container.RECORD_NAME).read_text(encoding="utf-8"))
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
 
     def test_private_output_is_replaced_before_scanning_logs_json_progress_and_the_record(self):
         private = {"PASSWORD": "some-ordinary-password", "PIN": "6732", "CODE": "zQ"}

@@ -85,36 +85,73 @@ async function readWindow(limit, ask = askReader) {
   return tk.failed && has ? { ...bus, tk_failed: String(tk.failed).slice(0, 400) } : bus;
 }
 
+// Keep the app's calls between two marks. Even an uncertain dispatch closes the interval.
+// A missed/partial boundary cannot separate this gesture from the preceding activity.
+async function interval(recorder, dispatch, entry, gaps) {
+  const opening = await recorder?.mark();
+  let closing, hit;
+  try { hit = await dispatch(); }
+  finally { closing = await recorder?.mark(); }
+  const complete = mark => mark?.ok === true && !mark.unanswered && Array.isArray(mark.sites);
+  const recorded = complete(opening) && complete(closing);
+  if (hit && recorded && closing.sites.length) {
+    entry.server_sites = closing.sites;
+    if (closing.node) entry.server_node = closing.node;
+    if (closing.python) entry.server_python = closing.python;
+  } else if (hit && gaps) {
+    gaps.push({ kind: 'call_tree_not_recorded',
+      detail: 'No complete interval with recorded calls for the guided press of "' + entry.name + '".' });
+  }
+  return { hit, recorded };
+}
+
 // Presses the controls of a reading, in the tree's order, each between two marks of the recorder: the calls of the
 // interval are what the press ran (`server_sites`, as a page's press has them). The result is one page of an
 // exploration (`app.EXPLORATION`), `window:/`, so the host places it as it places a page's.
-// shortcut: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
+// shortcut for the batch: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
 // press reveals (a dialog, a second window) is not read again; restart and read again when a measure asks for it.
-async function pressWindow(reading, recorder, app, title, ask = askReader) {
+async function pressWindow(reading, recorder, app, title, ask = askReader, guide) {
   const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
   let presses = 0, closedBy = null, silent = 0;
-  const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi; // the one that read it presses it
-  for (const control of reading.controls) {
-    if (!WINDOW_ROLES.has(control.role)) continue;
-    const key = `${control.role}\0${control.name}`, occurrence = seen.get(key) || 0;
+  async function press(control, proof) {
+    if (!WINDOW_ROLES.has(control.role)) return false;
+    const key = `${control.role}\0${control.name}`, occurrence = guide ? 0 : seen.get(key) || 0;
     seen.set(key, occurrence + 1);
-    const entry = { role: control.role, name: control.name, occurrence };
+    const entry = { role: control.role, name: control.name, occurrence, state: 'failed' };
     controls.push(entry);
-    if (app.ended) { Object.assign(entry, { state: 'skipped', reason: 'app_closed' }); continue; }
+    if (app.ended) { Object.assign(entry, { state: 'skipped', reason: 'app_closed' }); return false; }
     const spent = presses >= WINDOW_LIMITS.presses;
     if (spent || (Date.now() - started) / 1000 > WINDOW_LIMITS.seconds) {
-      hit.add(spent ? 'presses' : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); continue;
+      hit.add(spent ? 'presses' : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return false;
     }
     presses += 1;
-    await recorder.mark(); // what the app ran by itself since the last press is not this press's
-    const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
-    if (said.pressed !== true) { Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) }); continue; }
-    await sleep(WINDOW_LIMITS.settle);
-    const server = await recorder.mark();
-    Object.assign(entry, { state: 'pressed', action: said.action,
-      ...(server.sites.length ? { server_sites: server.sites, ...(server.python ? { server_python: server.python } : {}) } : {}) });
+    const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi;
+    const { hit: pressed, recorded } = await interval(recorder, async () => {
+      if (guide && !await proof.current()) { entry.reason = 'stale'; return false; }
+      const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
+      if (said.pressed !== true) {
+        Object.assign(entry, { state: 'failed', reason: String(said.reason || said.failed || 'no answer').slice(0, 320) });
+        return false;
+      }
+      await sleep(WINDOW_LIMITS.settle);
+      if (guide && !await proof.delivered()) { entry.reason = 'unverified'; return false; }
+      Object.assign(entry, { state: 'pressed', action: said.action });
+      return true;
+    }, entry, guide && gaps);
+    if (!pressed) return false;
     if (app.ended) { entry.closed_the_app = true; closedBy = entry; }
-    else if (!server.ok) silent += 1; // an app that ended with the press has no recorder left to answer
+    else if (!guide && !recorded) silent += 1;
+    return true;
+  }
+  if (guide) {
+    // The guide gets the preserved first reading and this window's reader. No batch after a stop or a lost reply.
+    // A Tk screen without buttons can be the confirmation. Do not start a search on a different bus.
+    const refresh = reading.by === 'tk' ? () => ask(['read'], WINDOW_READ, WINDOW_READERS.tk)
+      : () => ask([String(WINDOW_READ)], WINDOW_READ, WINDOW_READERS.atspi);
+    try { await guide(reading, refresh, press); }
+    catch { gaps.push({ kind: 'window_not_explored', detail: 'The guided window visit stopped.' }); }
+  } else {
+    for (const control of reading.controls) await press(control);
   }
   const count = state => controls.filter(c => c.state === state).length;
   const unpressed = controls.filter(c => c.reason === 'app_closed').length;
@@ -463,7 +500,7 @@ async function serve(argv) {
 // is up, stop; writes app-<name>.json and app-<name>.log. A throw of `between` is the record's `between_error`: the
 // app is stopped all the same. `hide` masks what the exploration saw in text that leaves the VM. The app's own output
 // stays out of the record once it is ready: nothing reads it there, and it can print what its visitors sent.
-async function run([out, name, cwd, port, limit, command], between, hide = text => text) {
+async function run([out, name, cwd, port, limit, command], between, hide = text => text, onWindow) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
   const external = command === '--pod';
@@ -498,7 +535,7 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
     if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls) && reading.controls.length) {
       fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
-        await pressWindow(reading, recorder, app, ready.window && ready.window.title),
+        await pressWindow(reading, recorder, app, ready.window && ready.window.title, askReader, onWindow),
         (key, value) => typeof value === 'string' ? hide(value) : value));
     }
   }
@@ -511,4 +548,4 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow, readWindow, WINDOW_BUTTONS };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, interval, serve, pressWindow, readWindow, WINDOW_BUTTONS };

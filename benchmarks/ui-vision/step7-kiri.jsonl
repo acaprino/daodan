@@ -1,0 +1,4 @@
+{"surface": "web", "profile": "baseline", "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0", "events": 1, "saved": false, "passed": true}
+{"surface": "web", "profile": "scripted", "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0", "status": "confirmed", "tools": ["ui_snapshot", "ui_click", "ui_click", "ui_click"], "bytes": 0, "joined": {"Start": "initial", "Reports": "choose_reports", "Weekly": "choose_weekly", "Save": "save_reports"}, "passed": true}
+{"surface": "tk", "profile": "baseline", "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0", "events": 2, "saved": false, "passed": true}
+{"surface": "tk", "profile": "scripted", "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0", "status": "confirmed", "tools": ["ui_snapshot", "ui_click", "ui_click", "ui_click"], "bytes": 0, "joined": {"Reports": "choose_reports", "Weekly": "choose_weekly", "Save": "save_reports"}, "passed": true}

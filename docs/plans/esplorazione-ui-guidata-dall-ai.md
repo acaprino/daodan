@@ -17,6 +17,7 @@ Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 
 | [Passo 7 ordinario](../architecture/steps/07-run-and-observe.md#active-surfaces) | Daodan esplora le pagine e può leggere la scheda dopo l’invio di un form. Sul desktop Linux usa Tk e AT-SPI. La guida tramite modello rimane disattivata. |
 | [Sessione testuale](../../benchmarks/ui-vision/session.md) | Lo script invia il form. Il modello propone un pulsante per volta nella stessa scheda e Playwright verifica ogni clic. |
 | [Agente MCP diretto](../../benchmarks/ui-vision/agent.md#live-results) | Su GUI sintetiche il modello sceglie fra riferimento e immagine. Lo stesso prompt ha funzionato su Chromium, Tkinter e GTK 3. |
+| [Gesti nativi in Kiri](../../benchmarks/ui-vision/step7.md) | Con Mukade e risposte simulate, Daodan ha collegato tre clic su Chromium e tre su Tkinter alle rispettive funzioni Python. |
 
 Il [prossimo confronto in Kiri](#dal-benchmark-al-passo-7) riguarda le prove che permettono di risalire dal gesto al codice.
 
@@ -62,19 +63,20 @@ Il [passo 7](../architecture/steps/07-run-and-observe.md) rispetta la selezione 
 
 ## Dal benchmark al passo 7
 
-**Quale funzione dell’app è stata eseguita in risposta al clic?** Oggi il benchmark controlla
-l’evento e l’effetto visibile con l’aiuto della GUI sintetica. Su Tk e GTK un contatore di callback
-sostituisce il recorder. Sul web l’intervallo di misura del form è già chiuso quando entra l’agente.
+**Quale funzione dell’app è stata eseguita in risposta al clic?** Il [primo confronto in Kiri](../../benchmarks/ui-vision/step7.md)
+ha verificato i primi tre passaggi su due GUI sintetiche. Nelle prove visive e su GTK resta
+la verifica degli eventi della GUI. L’esplorazione ordinaria continua a usare lo script.
 
-| Passaggio da provare in Kiri | Cosa conservare | Prova di riuscita |
+| Passaggio | Cosa conservare | Prova di riuscita |
 | --- | --- | --- |
 | 1 · Consegnare la GUI aperta | Sul web [`pilot.onArrival`](../../daodan/core/dynamic/explore.cjs) riceve la scheda corrente. Sul desktop [`app.cjs`](../../daodan/core/dynamic/app.cjs) registra l’avvio e salva la prima lettura. | Un solo invio del form, nessuna visita di controllo. Sul desktop restano la marca di avvio e `window-<n>.json`. |
 | 2 · Misurare un gesto nativo | Riutilizzare i riferimenti di Playwright o dare a `pressWindow` il solo controllo selezionato. Aprire e chiudere un intervallo distinto per gesto. | Un clic produce un solo evento. Le chiamate successive rimangono separate da quelle del form o dell’avvio. Una risposta persa ferma la sequenza. |
 | 3 · Collegare le prove | [`app.py`](../../daodan/core/dynamic/app.py) convalida `explore-<n>.json`. Solo l’host calcola `joined` e `handler_id`. | Confrontare con il giro scritto. Una conferma visibile senza dati sufficienti del recorder conserva la lacuna di attribuzione. |
 | 4 · Valutare la visione | Provare separatamente i permessi di cattura, invio e clic. Prima della trasmissione identificare l’area ammessa e proteggere i pixel. | Nessun pixel privato in uscita. Se cambiano contenuto, fuoco o bersaglio, nessun clic. |
 
-Il primo confronto può quindi usare solo riferimenti nativi. Restano valide le
-[soglie sul corpus](#prima-misura-e-regole-scritte-prima) prima di cambiare il comportamento predefinito.
+Il prossimo confronto richiede una prova su applicazioni reali, con lo stesso stato iniziale
+per lo script e per la sessione guidata. Restano valide le [soglie sul corpus](#prima-misura-e-regole-scritte-prima)
+prima di cambiare il comportamento predefinito.
 
 ## Contratto degli adattatori UI
 

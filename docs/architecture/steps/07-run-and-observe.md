@@ -12,8 +12,10 @@ in Daodan's container under an exact call recorder, and start and explore the pi
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
 The [UI agent guide](../services/ui-agent/README.md) follows a click on Chromium, Tkinter and GTK.
-Model-driven actions currently run only in the UI benchmarks. The [integration plan](../../plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
-describes the recorder evidence needed to connect those gestures to project code in Kiri.
+The [native gesture benchmark in Kiri](../../../benchmarks/ui-vision/step7.md) uses the step's
+drivers, Python recorder and host-side graph join. The ordinary step keeps its scripted exploration.
+See the [integration plan](../../plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
+for the remaining checks before enabling a model during an analysis.
 
 ## Contract
 
