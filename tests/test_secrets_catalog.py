@@ -334,6 +334,48 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
     assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
 
 
+def _fly_macaroon(seed: str) -> str:
+    import base64
+    import hashlib
+
+    return base64.b64encode(hashlib.sha256(seed.encode()).digest() * 4).decode()[:120]
+
+
+@pytest.mark.parametrize("token", ["fo1_" + _hex("synthetic fly org token", 43),
+                                   "fm2_" + _fly_macaroon("synthetic fly macaroon"),
+                                   "fm1r_" + _fly_macaroon("synthetic fly read-only macaroon")])
+def test_a_bare_flyio_token_is_masked(scanner, token):
+    """Rule 27: Betterleaks's `flyio-access-token` reads a token only after `FlyV1 `; Gitleaks's, taken by the owner's
+    choice of 17 December 2026 (rule 10), reads the bare `fo1_`, `fm1a_`, `fm1r_` and `fm2_` tokens too."""
+    text = f'FLY_API_TOKEN="{token}"\n'
+    start = text.index(token)
+    assert engine.Finding("flyio.access-token", start, start + len(token)) in scanner.findings(text, "deploy.sh")
+
+
+def test_a_password_after_a_quoted_user_name_is_masked(scanner):
+    """Rule 27: Titus's `np.generic.3`, taken by the owner's choice of 17 December 2026 (rule 10), masks the password
+    written after a quoted user name; the placeholders keep a reference to a variable there."""
+    password = _hex("synthetic password", 20)
+    text = f'username = "deploy"\npassword = "{password}"\n'
+    start = text.index(password)
+    found = scanner.findings(text, "settings.py")
+    assert engine.Finding("generic.username-and-password", start, start + len(password)) in found
+    kept = 'username = "deploy"\npassword = "${DB_PASSWORD}"\n'
+    assert not [hit for hit in scanner.findings(kept, "settings.py") if hit.rule == "generic.username-and-password"]
+
+
+@pytest.mark.parametrize("name, text", [
+    ("Db.cs", 'var cs = "Server=db;Database=app;User Id=sa;Password=" + password + ";";'),
+    ("db.php", '$cs = "Server=db;Database=app;Password=" . $pw . ";";'),
+    ("db.py", "cs = f'Server=db;Database=app;Password=\"{pw}\";'"),
+    ("db.ps1", "$cs = 'Server=db;Database=app;Password=\"$Password\";'"),
+])
+def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name, text):
+    """Rule 27: Kingfisher's `connection-string.password.double-quoted` stays out: without its filter it masks code
+    and references between double quotes, as `single-quoted` does between single ones."""
+    assert scanner.findings(text, name) == []
+
+
 def test_every_generated_token_ends_at_markup():
     """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
     by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
