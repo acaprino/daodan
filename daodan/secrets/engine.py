@@ -226,6 +226,10 @@ def spans_of(compiled: _Compiled, data: bytes, lowered: bytes, name: str) -> lis
     check, spans = checks.CHECKS.get(compiled.rule.check), []
     for offset, window in _windows(compiled, data, lowered):
         for match, (start, end) in _matches(compiled, window):
+            # A class that lets base64 wrap over lines (`jwt-base64`'s `[…\r\n]{40,}`) takes the line break after the
+            # secret too: the mask keeps line breaks, so the secret is said to end before them.
+            while end > start and window[end - 1] in b"\r\n":
+                end -= 1
             if end > start and (check is None or _passes(check, checks.Match(match, start, end, name))):
                 spans.append((offset + start, offset + end))
     return spans

@@ -332,3 +332,52 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
     found = [hit for hit in scanner.findings(text, ".env") if hit.rule == "authress.service-client-access-key"]
     assert engine.Finding("authress.service-client-access-key", 14, 14 + len(key)) in found
     assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
+
+
+def test_every_generated_token_ends_at_markup():
+    """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
+    by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
+    fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    from daodan.secrets import translate
+
+    narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
+    wide = translate.re2("x" + patterns.SUFFIXES["betterleaks"][1])[1:]
+    tokens = [variant["expression"] for variants in catalog.read()["rules"].values() for variant in variants
+              if any(origin.startswith(("betterleaks:", "gitleaks:")) for origin in variant["from"])
+              and variant["expression"].startswith(patterns.UNIQUE_TOKEN)]
+    assert not [expression for expression in tokens if expression.endswith(narrow)]
+    assert sum(expression.endswith(wide) for expression in tokens) >= 120
+
+
+@pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
+                                           ("{k: ", "}"), ("<", ">")])
+def test_a_generated_token_closed_by_markup_is_masked_exactly(scanner, before, after):
+    from daodan.core import secret_mask
+
+    token = "pul-" + _hex("pulumi", 40)
+    text = before + token + after
+    assert engine.Finding("pulumi.api-token", len(before), len(before) + len(token)) in scanner.findings(text)
+    assert secret_mask.masked(text, "notes.txt")["text"] == before + "*" * len(token) + after
+
+
+def test_a_kubernetes_secret_holding_a_base64_rsa_key_is_masked(scanner):
+    """Secretlint's private key rule reads no base64 block (`bank-of-anthos`); Titus's `np.pem.2` reads the base64 of
+    the RSA, DSA and EC labels."""
+    import base64
+
+    pem = ("-----BEGIN " + "RSA PRIVATE KEY-----\n" + (_hex("rsa body", 64) + "\n") * 12
+           + "-----END " + "RSA PRIVATE KEY-----\n")
+    block = base64.b64encode(pem.encode()).decode()
+    before = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: jwt-key\ntype: Opaque\ndata:\n  jwtRS256.key: "
+    text = before + block + "\n"
+    found = scanner.findings(text, "secret.yaml")
+    assert any(hit.start <= len(before) and hit.end >= len(before) + len(block) for hit in found)
+
+
+def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
+    """Secretlint's GitLab rule reads the `n` of `\\n` as a letter before the token (`atuin`); Betterleaks's has no
+    lookbehind."""
+    token = "glp" + "at-" + _hex("gitlab", 20)
+    before = '"first line\\n'
+    text = before + token + '"'
+    assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)

@@ -37,6 +37,8 @@ def test_a_catalogue_expression_is_written_in_re2_with_its_groups(expression, di
     (r"(\w+)=(?P<value>\w+)", "participating", "name=v4lue", "v4lue"),
     (r"(u=\w+;)?p=(\w+)(;\w+)?", "participating", "p=s3cret;x", ";x"),
     (r"(u=\w+;)?p=(\w+)", "participating", "p=s3cret", "s3cret"),
+    # a class that lets the secret wrap over lines takes the line break after it: the secret ends before the break
+    (r"k=([a-z\r\n]{8,})", 1, "k=abcd\nefgh\r\n", "abcd\nefgh"),
 ])
 def test_the_secret_is_the_group_its_tool_takes(expression, take, text, secret):
     [found] = Engine([Rule("t:r", expression, take)]).findings(text)

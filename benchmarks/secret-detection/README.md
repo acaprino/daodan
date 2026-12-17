@@ -677,6 +677,38 @@ The scoped settings pass 8,175 checks and the Stack Analyzer probes 385 of 385. 
 unchanged and one is added, the kotlinconf key. The catalog took 67.1 and 67.9 s on the 79,773 files before and
 70.7 and 66.2 s after, interleaved: no measurable change.
 
+### Where a token ends, 17 December 2026
+
+**Question.** Betterleaks's and Gitleaks's generator closes every unique token with `secretSuffix`
+(`cmd/generate/config/utils/generate.go`): a quote, a space, `;`, an escaped line break or the end. A token followed by
+`<` (XML, a plist, Android strings), `&` (a URL query), `,`, `)`, `]`, `}`, `>` or `|` is lost, in 316 of the
+catalog's variants (the adversarial oracle, `tests/test_secrets_adversarial.py`). Betterleaks 2.0.3 adds `)` alone.
+Does widening the suffix by those characters lose anything?
+
+**Decision rule**, written on 17 December 2026 before the measure:
+
+25. `patterns.engine_rule` widens the generator's suffix by `<>&,)]}|` in every Betterleaks and Gitleaks rule that
+    ends with it, when, against the catalog without the change: the catalogues' negative examples (rule 22) show no
+    further masked example but placeholders and sample keys (rule 10); the 80 corpus projects show no further
+    `not_secret`; the Stack Analyzer probes and the scoped settings pass as before; the time on the corpus does not
+    change measurably. Otherwise the widening goes to the owner with what it adds and its harm. The deviation from the
+    upstream expression is a row of `docs/upstream-gaps.md`, to be proposed upstream.
+
+**Result of rule 25** (aggregates only, the 79,773 files of the 80 projects walked from disk): the oracle's 10
+boundary cases pass, the probes pass 385 of 385 and the scoped settings 8,175 checks, 80.9 s before and 79.1 s after.
+It fails twice. On the corpus the 586 findings stay and 6 are added: 2 `not_secret` (a C# identifier after
+`GetString("…_Dropbox", `, closed by `)`, in `sharex`: the generator's name-bound form,
+`(?:dropbox)…(?:=|…|,)…([a-z0-9]{15})`, reads `,` as an assignment), 2 more `not_secret` (`s.` and a 24-letter
+property of a minified bundle closed by `||`, Vault's legacy token, in the same Yarn release of `actual` and
+`electron-fiddle`) and 2 placeholders (`sk_live_abc123xyz789)` in `hoppscotch`). Of the negatives, 291 are masked
+instead of 288: two placeholders of Hugging Face's (`api_org_XXXX…`) and a Power BI link closed by `)` that
+Grafana's rule reads as a key. So rule 25 is not applied.
+
+26. Written on 17 December 2026 after rule 25's measure, before its own: the suffix is widened by `<>&,)]}` (no `|`)
+    only in the generator's unique tokens, `\b(` and the secret before the suffix (`generateUniqueTokenRegex`); the
+    name-bound form (`generateSemiGenericRegex`), whose value has no prefix of its own, keeps it. Rule 25's conditions
+    hold.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

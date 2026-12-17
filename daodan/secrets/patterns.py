@@ -58,6 +58,16 @@ RULE_KEYS = {
                "confidence", "pattern_requirements", "validation", "description", "depends_on_rule", "validator"}),
 }
 
+# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
+# a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
+# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}` or `>` is then lost:
+# rule 26 of the benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no
+# prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
+# fails `test_every_generated_token_ends_at_markup`.
+UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
+            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
+
 
 def _reviewed_keys(source: str, rules: list[dict]) -> list[dict]:
     """`rules`, refused when one holds a key `RULE_KEYS` does not list for `source`."""
@@ -113,6 +123,9 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
     expression, dialect = rule.get("regex"), DIALECTS.get(source, "re2")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
+    suffix, wider = SUFFIXES.get(source, (None, None))
+    if suffix and expression.endswith(suffix) and expression.startswith(UNIQUE_TOKEN):
+        expression = expression[:-len(suffix)] + wider
     try:
         if source == "secretlint":
             written = secretlint.engine_rule(rule)

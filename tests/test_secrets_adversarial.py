@@ -41,10 +41,10 @@ NAMED = {"env", "env-double-quotes", "env-single-quotes", "env-export", "env-exp
          "typescript-template", "go", "java", "csharp-verbatim", "shell-backslash-quotes", "dockerfile-env",
          "dockerfile-arg", "compose-list", "compose-map", "k8s-stringdata", "terraform", "github-actions"}
 
-MARKUP_AND_QUERY = ("xml-element", "plist", "plist-one-line", "url-query")
-BOUNDARY = ("Betterleaks's token rules end a token at a quote, a space, `;`, an escaped line break or the end "
-            "(`(?:\\\\?['\"`]|[\\t\\n\\f\\r ;]|\\\\[nr]|\\z)`): a `<` (XML, plist, Android strings) or a `&` (a URL query) "
-            "after it loses the token. Titus's np.google.5, which ends at any other character, is out by rule 17")
+BOUNDARY = ("Betterleaks's token rules end a token at a quote, a space, `;`, an escaped line break, the end and, since "
+            "rule 26 widened the generator's suffix (`patterns.SUFFIXES`), at `<>&,)]}`: another character after it "
+            "(`|`, `:`, `(`, `[`, `{`, `#`, `!`, `?`, `@`, `*`, `%`, `$`, `^`, a backslash, a no-break space) loses "
+            "the token")
 MISSING = "no rule of the catalogue reads the provider's documented format"
 CONTEXT_BOUND = ("the catalogue's rule needs the provider's name nearby, though the documented format carries a prefix "
                  "or a suffix of its own")
@@ -55,9 +55,6 @@ OVER_ESCAPE = "Betterleaks's `jwt` takes the backslash of an escaped closing quo
 ALL = tuple(context.name for context in F.CONTEXTS)
 EVERY_CONTEXT = "*"
 KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
-    **{(name, "boundary"): (BOUNDARY, MARKUP_AND_QUERY) for name in (
-        "google-api-key", "pulumi-access-token", "square-access-token", "shippo-live-token", "sendgrid-api-key",
-        "anthropic-admin-key", "openrouter-key", "planetscale-password", "supabase-secret-key", "jwt")},
     ("azure-ad-client-secret", "boundary"): (BOUNDARY, ("url-query",)),
     ("slack-webhook", "percent-encoded"): ("a webhook URL percent-encoded inside another URL's query is not read",
                                            ("url-query",)),
@@ -204,11 +201,10 @@ def test_the_oracle_covers_sixty_formats_in_twelve_contexts_each():
 # Adjacent values. Delimiters that are part of some token alphabet (`-`, `_`, `.`, `+`, `/`, `=`, `~`) are left out.
 DELIMITERS = (",", ";", " ", "\t", "|", "\n", "\r\n", ":", "&", '"', "'", "`", "\\", "(", ")", "<", ">", "[", "]", "{",
               "}", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0")
-ENDS_AT_QUOTE_OR_SPACE = {",", "|", ":", "&", "\\", "(", ")", "<", ">", "[", "]", "{", "}", "#", "!", "?", "@", "*",
-                          "%", "$", "^", "\u00a0"}
+ENDS_AT_QUOTE_OR_SPACE = {"|", ":", "\\", "(", "[", "{", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0"}
 ADJACENT_KNOWN = {
     **{name: (BOUNDARY, ENDS_AT_QUOTE_OR_SPACE) for name in (
-        "google-api-key", "pulumi-access-token", "square-access-token", "shippo-live-token", "sendgrid-api-key",
+        "pulumi-access-token", "square-access-token", "shippo-live-token", "sendgrid-api-key",
         "anthropic-admin-key", "openrouter-key", "planetscale-password", "supabase-secret-key", "jwt")},
     "azure-ad-client-secret": ("Betterleaks's `azure-ad-client-secret` reads the secret only between its own "
                                "delimiters", {";", "|", ":", "&", "(", "<", ">", "[", "]", "{", "}", "#", "!", "?",
