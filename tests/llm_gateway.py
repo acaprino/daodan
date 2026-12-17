@@ -41,7 +41,7 @@ KEY_ENV = "DAODAN_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"
-MUKADE_TAG = "v0.1.7"  # `MUKADE_VERSION` of `daodan/core/engines.py`
+MUKADE_TAG = "v0.1.8"  # `MUKADE_VERSION` of `daodan/core/engines.py`
 
 _MIN_CONTEXT_WINDOW = 1024
 _MAX_CONTEXT_WINDOW = 100_000_000
@@ -249,7 +249,7 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
 
 
 def mukade_capabilities(mukade_path: str | Path) -> dict[str, bool]:
-    """Inspect `mukade ask --help` to detect supported remote flags (`--endpoint`, `--schema`, `--mcp`)."""
+    """Report remote flags supported by the CLI. Model and endpoint capabilities are separate."""
     with tempfile.TemporaryDirectory(prefix="daodan-mukade-caps-", ignore_cleanup_errors=True) as scratch:
         env = {
             **os.environ,
@@ -272,6 +272,8 @@ def mukade_capabilities(mukade_path: str | Path) -> dict[str, bool]:
         "endpoint": "--endpoint" in help_text,
         "schema": "--schema" in help_text,
         "mcp": "--mcp" in help_text,
+        "vision": "--vision" in help_text,
+        "max_vision_bytes": "--max-vision-bytes" in help_text,
     }
 
 

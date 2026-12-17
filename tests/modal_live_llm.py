@@ -22,12 +22,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pinned `acaprino/mukade` release: tag `v0.1.7`, `MUKADE_VERSION` of `daodan/core/engines.py` (`--endpoint`, `--schema`,
-# `--mcp`, and `no_tools` in `mukade harnesses --json`). The suite's tags never move (Mukade's `AGENTS.md`), so the tag
-# pins the commit. The default build has the chat and the remote calls in `mukade` itself.
+# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.8`).
+# The default Linux build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_REF = "v0.1.7"
+MUKADE_REF = "v0.1.8"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")

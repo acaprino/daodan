@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -504,6 +505,19 @@ def test_mukade_is_pinned_to_one_release_everywhere():
     repo = Path(__file__).resolve().parents[1]
     assert llm_gateway.MUKADE_TAG == tag  # `.github/scripts/bundle-tools.mjs` checks its own against the binary
     assert f"tag `{tag}`" in (repo / "tests/modal_live_llm.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("flags, available", [("", False), ("--vision --max-vision-bytes <n>", True)])
+def test_mukade_reports_vision_flags_only_when_advertised(monkeypatch, flags, available):
+    def help_only(argv, **kwargs):
+        assert argv == ["mukade", "ask", "--help"]
+        return subprocess.CompletedProcess(argv, 0, stdout=f"ask remote --mcp <spec> {flags}", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", help_only)
+    caps = llm_gateway.mukade_capabilities("mukade")
+    assert caps["mcp"] is True
+    assert caps["vision"] is available
+    assert caps["max_vision_bytes"] is available
 
 
 def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monkeypatch):

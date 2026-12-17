@@ -499,6 +499,7 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert "--no-tools" in remote_ask["argv"]
     remote_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--mcp" in c["argv"])
     assert "--no-tools" not in remote_mcp_call["argv"] and "--max-tool-rounds" in remote_mcp_call["argv"]
+    assert "--vision" not in remote_mcp_call["argv"]  # Enabling MCP alone must never authorize image transmission.
     assert remote_mcp_call["schema_cfg"] == schema_obj
     daodan_mcp_args = remote_mcp_call["mcp_cfg"]["mcpServers"]["daodan"]["args"]
     assert daodan_mcp_args[-2:] == ["--allow-tools", "codebase_map_read"]

@@ -10,7 +10,7 @@ Proposta aggiornata il **17 dicembre 2026** su [develop dopo la PR 72](https://g
 
 Immagina che Playwright prema «Salva» in una pagina web e si apra un dialogo nativo. Daodan sospende i comandi della pagina, verifica chi sa leggere il dialogo e offre solo le azioni possibili lì. Se può ottenere soltanto un’immagine sicura, può chiedere al modello di interpretarla. Per premere un punto serve un’autorizzazione distinta. Se manca un modo sicuro di proseguire, resta una lacuna con la causa.
 
-Oggi Daodan ha l’esplorazione scritta e i lettori desktop. [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8) può già portare al modello gli screenshot restituiti via MCP. Daodan su `develop` usa ancora la 0.1.7. Il contratto qui sotto è una **proposta**. Restano da integrare e provare il cambio di lettore, il fronte MCP per la UI e la visione in Daodan.
+Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8), che supporta gli screenshot MCP su `ask remote`. L’invio delle immagini resta disattivato. Il contratto qui sotto è una **proposta**. Restano da integrare e provare il cambio di lettore, il fronte MCP per la UI e la visione in Daodan.
 
 ## Architettura
 
@@ -276,7 +276,7 @@ La sessione riusa il motore risolto da [`engines.configured`](../../daodan/core/
 | Scelta in Daodan | Percorso | Capacità da verificare |
 | --- | --- | --- |
 | Harness locale | `MukadeHarness` → `mukade ask <harness>` con le impostazioni selezionate | Daodan prepara il server MCP isolato per Claude Code e Codex tramite le opzioni dell’harness. Il supporto alle immagini va dimostrato per ciascun harness e modello attraverso Mukade. |
-| API configurata | `MukadeRemote` → `mukade ask remote` con profilo o indirizzo e modello selezionati | Daodan fissa la 0.1.7. La 0.1.8 permette `--mcp … --vision` per la singola domanda autorizzata. Verificare che l’endpoint accetti strumenti e immagini insieme. |
+| API configurata | `MukadeRemote` → `mukade ask remote` con profilo o indirizzo e modello selezionati | Mukade 0.1.8 permette `--mcp … --vision` per la singola domanda autorizzata. Verificare che l’endpoint accetti strumenti e immagini insieme. |
 | Nessuna AI configurata o Mukade indisponibile | Giro scritto e replay autorizzato | Nessuna richiesta AI. Per le parti che richiedono il modello, indicare il limite. |
 
 Se manca la visione, restano le letture strutturate e le azioni supportate. Il pilotaggio della GUI da parte del modello richiede sempre l’isolamento degli strumenti. Un errore, una ripresa o una capacità assente non autorizzano a cambiare harness, modello o endpoint. I profili nominati nei benchmark sono configurazioni di prova, mai ripieghi del prodotto.
@@ -411,7 +411,7 @@ A queste stime si aggiungevano circa 300 righe di test. La ripartizione tra rela
 
 ## Fonti
 
-La prima proposta è del 16 dicembre 2026. La revisione distingue la versione di Mukade fissata nel commit di Daodan indicato in apertura dalla release 0.1.8 del 17 dicembre. Il benchmark separato ha una base distinta.
+La prima proposta è del 16 dicembre 2026. Il piano tiene conto della release di Mukade 0.1.8 del 17 dicembre. Il benchmark separato ha una base distinta.
 
 - [Playwright MCP, README](https://github.com/microsoft/playwright-mcp/blob/main/README.md), [LICENSE](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) (Apache-2.0) e [versioni su npm](https://registry.npmjs.org/@playwright/mcp)
 - [MCP, elicitation, revisione 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) e [versioni della specifica](https://modelcontextprotocol.io/specification/versioning)
