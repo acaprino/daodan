@@ -405,6 +405,33 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
         ("titus:t.spaced", "123456789")]
 
 
+def _titus_module(rule: str) -> bytes:
+    import zipfile
+
+    folder = "github.com/praetorian-inc/titus@v1.3.1/pkg/rule"
+    module = io.BytesIO()
+    with zipfile.ZipFile(module, "w") as archive:
+        archive.writestr(f"{folder}/embed.go", "package rule\n")
+        archive.writestr(f"{folder}/rulesets/default.yml", "rulesets:\n- id: default\n  include_rule_ids: [t.one]\n")
+        archive.writestr(f"{folder}/rules/a.yml", "rules:\n- " + rule + "\n")
+    return module.getvalue()
+
+
+@pytest.mark.parametrize("source, files", [
+    # Betterleaks 2.0 writes the group of the secret as `valueGroup`: read as 1.x, `sonar-api-token` masks `login`
+    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nvalueGroup = 2\n"]),
+    ("gitleaks", [b"[[rules]]\nid = 'g.one'\nregex = 'key=(\\w+)'\nkeywords = ['key=']\nvalueGroup = 1\n"]),
+    ("kingfisher", [b"rules:\n- {id: k.one, pattern: 'key=(\\w+)', secret_group: 1}\n"]),
+    ("titus", [_titus_module("{id: t.one, pattern: 'key=(\\w+)', capture_group: 1}")]),
+])
+def test_a_reader_refuses_a_rule_key_it_does_not_know(source, files):
+    """A key the reader neither takes nor knowingly leaves can move the secret: `build` stops until it is reviewed."""
+    from daodan.secrets import patterns
+
+    with pytest.raises(ValueError, match=f"{source}: rule [gkt.a-z-]+ has `(valueGroup|secret_group|capture_group)`"):
+        patterns.READERS[source](files)
+
+
 @pytest.mark.parametrize("rule, reason", [
     ({"id": "p", "path": r"\.p12$"}, "no expression"),
     ({"id": "a", "regex": r"(?=(a))b"}, "a lookaround, which RE2 does not read"),

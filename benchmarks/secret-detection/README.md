@@ -644,6 +644,39 @@ The report carries detector IDs and counts only. Unlabelled groups remain in the
 Check provider documentation and add independent synthetic tests before proposing a new Daodan rule.
 A grouped hit can cover another value on the same line, so confirm the interval separately.
 
+### Pending rules and exclusions, 17 December 2026
+
+**Question.** Of the 155 Gitleaks rules pending comparison and of the rules the register leaves out, which mask a
+value the shipped catalog leaves, and at what cost?
+
+**Measure** (aggregates and value fingerprints only, no value written; a cloud container, no provider contacted,
+no project code run): each rule alone in the engine with the placeholders, against the shipped catalog, on the pinned
+catalogues' positive and negative examples (1,870 and 1,926, Go `tps` and `fps` read with tree-sitter) and on the 80
+corpus projects (79,773 text files walked from disk, not the tracked set); for each Gitleaks rule also 150 values
+generated from its expression (`hypothesis.from_regex`, derandomized) and checked against the catalog.
+
+**Decision rule**, written on 17 December 2026 after the measure, so it is no blind test:
+
+23. A pending rule whose identity the catalog already ships enters only when it masks, on the corpus or on the
+    catalogues' positive examples, a value the shipped catalog leaves or leaves in part, and masks no `not_secret` on
+    the corpus and no negative example the catalog leaves; otherwise it goes under `except` with what it adds or its
+    harm.
+24. Rule 17 reads the corpus too: a Titus rule it left out is taken when it alone masks a labelled `provider_token`,
+    under the conditions of rule 23. A rule whose harm no longer reproduces (the placeholders of rule 22 keep it)
+    is taken under rule 23, or goes to the owner when it would mask a placeholder or a sample secret of the negatives.
+
+**Result.** Gitleaks: 135 rules mask nothing the catalog leaves. `authress-service-client-access-key` is taken, since
+Betterleaks's value ends at `\b` and leaves a trailing `=` or `-`; 154 rules go under `except`. Titus's
+`np.google.5` is taken (a Google API key closed by `<` in kotlinconf's `GoogleService-Info.plist`, labelled
+`provider_token`), `np.youtube.1` stays out (only the same key), Kingfisher's
+`connection-string.password.single-quoted` is taken (no negative, no corpus hit, its own example). Kingfisher's
+`connection-string.password.double-quoted` and Titus's `np.generic.3` go to the owner (two placeholders; one sample
+password of the negatives). The catalog has 694 identities and 873 variants. The same 288 of 1,635 negatives are
+masked, with the same values: 16 Betterleaks `gcp.go` examples (Google's sample keys) also list `titus:np.google.5`.
+The scoped settings pass 8,175 checks and the Stack Analyzer probes 385 of 385. On the corpus the 575 findings are
+unchanged and one is added, the kotlinconf key. The catalog took 67.1 and 67.9 s on the 79,773 files before and
+70.7 and 66.2 s after, interleaved: no measurable change.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

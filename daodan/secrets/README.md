@@ -112,6 +112,8 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
    unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
+   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
+   read what it does upstream, then take it in the reader or list it among the keys left to the tool.
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
@@ -156,7 +158,7 @@ The secret register and runtime catalog are described [above](#secret-rules).
 
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
-form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, the files
+form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
 `build` joins, `check` on a file `build` would not write and `build` when the download fails. On Modal,
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the

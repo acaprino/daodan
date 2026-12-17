@@ -285,3 +285,61 @@ def test_gradle_credentials_mask_the_password_in_either_order(scanner, first, se
     spans = [(f.start, f.end) for f in scanner.findings(text, "build.gradle") if f.rule == "gradle.credentials"]
     where = text.index(values["password"])
     assert any(start <= where and where + len(values["password"]) <= end for start, end in spans)
+
+
+def _hex(seed: str, size: int) -> str:
+    import hashlib
+
+    return hashlib.sha256(seed.encode()).hexdigest()[:size]
+
+
+GOOGLE_KEY = "AI" + "za" + _hex("synthetic google api key", 35)
+
+
+@pytest.mark.parametrize("name, before, after", [
+    ("GoogleService-Info.plist", "<key>API_KEY</key>\n\t<string>", "</string>\n"),  # kotlinconf, 17 December 2026
+    ("res/values/strings.xml", '<string name="google_api_key">', "</string>"),
+    ("README.md", "(", ")"),
+    (".env", "GOOGLE_API_KEY=", "\n"),
+    ("index.html", '<script src="https://maps.googleapis.com/maps/api/js?key=', '&callback=init"></script>'),
+    ("keys.csv", "maps,", ",prod\n"),
+])
+def test_a_google_api_key_is_masked_whatever_closes_it(scanner, name, before, after):
+    """Betterleaks's `gcp-api-key` ends a key only at a quote, a space or `;`; Titus's `np.google.5`, taken after the
+    17 December review, ends it at any character a key does not hold."""
+    from daodan.core import secret_mask
+
+    text = "π" + before + GOOGLE_KEY + after
+    start = len("π" + before)
+    assert engine.Finding("gcp.api-key", start, start + len(GOOGLE_KEY)) in scanner.findings(text, name)
+    assert secret_mask.masked(text, name)["text"] == text.replace(GOOGLE_KEY, "*" * len(GOOGLE_KEY))
+
+
+@pytest.mark.parametrize("text", [f"<string>{GOOGLE_KEY}x</string>", f"key={GOOGLE_KEY}-1", "AIza" + "_" * 35 + "1"])
+def test_what_only_starts_like_a_google_api_key_is_left_alone(scanner, text):
+    assert not any(hit.rule == "gcp.api-key" for hit in scanner.findings(text, "GoogleService-Info.plist"))
+
+
+@pytest.mark.parametrize("last", ["=", "-", "+", "/"])
+def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
+    """Betterleaks's rule ends at `\\b`, before a trailing `=`, `-`, `+` or `/` of the key (Authress's published shape
+    ends in `[a-zA-Z0-9+/_=-]{30,120}`); Gitleaks's, taken after the 17 December review, ends at the delimiter.
+    Authress's SDKs split the key into four parts at `.`."""
+    from daodan.core import secret_mask
+
+    key = "sc_" + _hex("account", 10) + "." + _hex("key", 5) + ".acc_" + _hex("client", 16) + "." + _hex("private", 43) + last
+    text = f'AUTHRESS_KEY="{key}"\n'
+    found = [hit for hit in scanner.findings(text, ".env") if hit.rule == "authress.service-client-access-key"]
+    assert engine.Finding("authress.service-client-access-key", 14, 14 + len(key)) in found
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
+
+
+def test_a_single_quoted_password_in_a_connection_string_is_masked_and_a_variable_is_kept(scanner):
+    """Kingfisher's `connection-string.password.single-quoted` was left out for `${DB_PASSWORD}`, which the
+    placeholders keep since 16 December; it masks no negative example of the catalogues."""
+    password, quote = "Q9w" + _hex("connection string password", 9), "'"
+    text = "Server=db.internal;Database=app;User Id=app;Password=" + quote + password + quote + ";"
+    start = text.index(password)
+    assert engine.Finding("connection-string.password.single-quoted", start, start + len(password)) in scanner.findings(
+        text, "appsettings.json")
+    assert scanner.findings(text.replace(password, "${DB_PASSWORD}"), "appsettings.json") == []
