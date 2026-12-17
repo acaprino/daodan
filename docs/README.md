@@ -103,7 +103,7 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
 | Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) |
 | Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |
-| Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI](../daodan/ui/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
+| Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI detection](../daodan/ui/README.md) · [UI agent](architecture/services/ui-agent/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
 | Use a plugin | [Codebase Map](../plugins/codebase-map/README.md) · [Senior Review](../plugins/senior-review/README.md) |
 
 ## Decisions, research, measures

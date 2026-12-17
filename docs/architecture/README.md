@@ -70,6 +70,7 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 | Views and the project file | [Views and project file](services/views-and-project-file.md) | `daodan/core/visual.py`, `app_view.py`, `view_cache.py`, `project_file.py`, `project_rows.py` |
 | How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |
 | Desktop windows: from a Python start to the calls a click runs, with the reader of each toolkit | [Desktop windows](services/desktop-windows.md) | `daodan/core/script_discovery/launchers.py`, `preparation/display.py`, `dynamic/app.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py`, `python_record.py` |
+| UI agent prototype, from a scripted visit to a verified click | [UI agent](services/ui-agent/README.md) | `daodan/core/dynamic/ui_session.py`, `ui_buttons.cjs`, `benchmarks/ui-vision/` |
 | Review | [Review](services/review.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
 
 Standalone packages, each with its own README:

@@ -18,6 +18,8 @@ scheda aperta. Il passo 7 ordinario conserva la lettura dopo l’invio senza abi
 
 ### L0 · Cosa prendiamo dagli altri agenti
 
+**[Guida del modulo Agente UI](../architecture/services/ui-agent/README.md)** · Segui un clic nel codice e leggi l’esito della sessione.
+
 Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la continuità fra i turni
 e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)

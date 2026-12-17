@@ -11,6 +11,9 @@ Plan every test command and application start the project declares. Unless disab
 in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
+The [UI agent guide](../services/ui-agent/README.md) follows a click from the scripted visit into
+the guided prototype. Model-driven actions currently run only in the UI benchmarks.
+
 ## Contract
 
 | Aspect | Value |
