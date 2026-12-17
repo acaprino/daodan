@@ -160,6 +160,17 @@ def _request(stated: list[dict], env: str) -> dict | None:
     return item if item and admits(str(item["version"]), PYTHON) is False else None
 
 
+def _runner_args(argv: list[str], runner: str) -> list[str] | None:
+    """Arguments after `runner` when `argv` invokes `pytest` or `unittest` directly (or behind an environment's
+    `run`, such as `uv run pytest -v`), else None (run `argv` as a script)."""
+    from daodan.core.premap import python_tests
+    words = list(argv)
+    if words[:2] in (["uv", "run"], ["poetry", "run"], ["pdm", "run"], ["pipenv", "run"], ["hatch", "run"]):
+        words = words[2:]
+    matched, rest = python_tests.runner(words)
+    return list(rest) if matched == runner else None
+
+
 def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
     text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
@@ -235,10 +246,11 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
         manifest = posixpath.normpath(f"{env}/pyproject.toml") if env is not None else None
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
+        parsed = _runner_args(test["argv"], test["runner"]) if test.get("argv") and not test.get("script") else None
+        as_script = bool(test.get("script") or (test.get("argv") and parsed is None))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     **({"argv": test["argv"], "script": True} if test.get("script") else {"argv": [
-                         "-m", test["runner"], *(dynamic.arguments(test["argv"], test["runner"])
-                                                 if test.get("argv") else test.get("args", ())), *(
+                     **({"argv": list(test["argv"]), "script": True} if as_script else {"argv": [
+                         "-m", test["runner"], *(parsed if parsed is not None else test.get("args", ())), *(
                              [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})

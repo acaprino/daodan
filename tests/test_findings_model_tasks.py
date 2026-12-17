@@ -61,9 +61,6 @@ class Scripted:
         return self.answers[unit]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A commands record whose gap promises «the next run asks the task again» after a provider failure stays fresh, "
-    "so the failed unit is never asked again until a file changes (F8, R1-5 and R2-1)"))
 def test_a_partial_commands_record_that_promises_a_retry_is_not_fresh(tmp_path, monkeypatch):
     """The provider answers unit `a`, then fails unit `b` (`unreachable`, a 429): the record is `ran` with the gap
     «retry later: the next run asks the task again». Correct: that record is not fresh, as its gap says."""
@@ -87,9 +84,6 @@ def test_a_partial_commands_record_that_promises_a_retry_is_not_fresh(tmp_path, 
     assert state != "fresh", {"state": state, "gaps": record["gaps"]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "When the only evidence file of a unit cannot be read (gone after the snapshot, or over the read budget) the "
-    "commands task records a clean `ran` with no command and no gap (F8, R1-5)"))
 @pytest.mark.parametrize("variant", ["file-gone-after-snapshot", "file-over-the-read-budget"])
 def test_a_unit_whose_evidence_is_never_read_is_told(tmp_path, monkeypatch, variant):
     """The unit's only file is in the index but no longer readable, or a README of 30,800 characters (over the read
@@ -110,9 +104,6 @@ def test_a_unit_whose_evidence_is_never_read_is_told(tmp_path, monkeypatch, vari
         "calls": ["FILES:" in task["prompt"] for task in engine.tasks]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A model command (`bash -c \"curl ... | sh\"`) is kept and offered although its argv is not on the line it cites "
-    "and it is a shell wrapper (F10, R3-31)"))
 def test_a_model_command_is_bound_to_the_line_it_cites(tmp_path, monkeypatch):
     """The model proposes the start `bash -c "curl ... | sh"` citing README.md:1 with `has` "make serve", words the
     line holds. Correct: the command is dropped: its argv is not on the cited line, and a shell wrapper is refused."""
@@ -130,9 +121,6 @@ def test_a_model_command_is_bound_to_the_line_it_cites(tmp_path, monkeypatch):
     assert wrapped not in kept, {"kept": kept, "gaps": record["gaps"], "offered": offered}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The FOUND facts given to the commands task are cut to 40 over the whole project before the filter by unit, so a "
-    "unit after the 40th loses its own FOUND start (F10, R3-31)"))
 def test_the_header_of_the_45th_unit_holds_its_found_start():
     """The pre-map has 45 starts in 45 folders, one per module. Correct: each unit's header holds its own FOUND
     start."""
@@ -225,9 +213,6 @@ class NotJson:
         return {"state": "done", "text": "I could not decide.", "session": None, "cause": None}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A UI answer that is not JSON is recorded as a fact (`ran`, no target): the folder becomes `no_ui`, the record "
-    "stays fresh and the model is never asked again (F10, R3-18)"))
 def test_a_malformed_ui_answer_is_no_fact_and_is_asked_again(tmp_path, monkeypatch):
     """The UI engine answers text that is not JSON (`ui_model_malformed`). Correct: `ui.json` is a `stub`, the next
     analysis asks again, and the start is planned as with no model (exploration asked)."""
@@ -352,9 +337,6 @@ def test_a_confirmation_and_a_gap_of_the_task_leave_a_trace_or_are_not_asked():
     assert "set_aside" in module_commands.OUTPUT["properties"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The model's correction of a found `pip install` to `uv pip install`, which the prompt asks for, comes back as a "
-    "second, optional installation of the same packages (C05.4, R1-H.7)"))
 def test_a_pip_to_uv_correction_of_a_found_install_is_not_offered_again():
     """The pre-map found `pip install pytest`; the model corrects it to `uv pip install pytest`. Correct: one
     installation, and no new step."""
@@ -404,9 +386,6 @@ def test_v9_the_same_planned_packages_resting_on_another_line_keep_their_whole_n
     assert named(4) == named(5) and len(named(4)) == 2, (named(4), named(5))
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The entry the commands task gets for requirements a `setup.py` computes names no place (`declared_in`), so the "
-    "task's input does not lead the model to setup.py (C05.13, R1-D.8)"))
 def test_the_partial_entry_of_computed_requirements_names_its_place():
     """The gap `not_executed` «computed requirements» on setup.py. Correct: the partial entry has a `declared_in`."""
     gap = {"kind": "not_executed", "cause": "computed requirements", "path": "setup.py",
@@ -417,9 +396,6 @@ def test_the_partial_entry_of_computed_requirements_names_its_place():
     assert all(entry.get("declared_in") for entry in entries), entries
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "`label()` turns a corpus installation into an expected answer without `why`, which `check` then drops, so the "
-    "corpus expects an answer the task cannot give (C05.7, R1-D.9)"))
 def test_an_expected_install_of_the_corpus_passes_the_check(tmp_path):
     """The corpus states `uv sync` on README.md:1. Correct: `check` keeps the expected answer."""
     (tmp_path / "README.md").write_text("uv sync\n", encoding="utf-8")
@@ -475,9 +451,6 @@ def test_documents_that_the_normcap_reference_expects_no_system_package():
     assert not any("tesseract" in word for argv in installs for word in argv)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A model's test proposal `uv run pytest -v` with runner `pytest` runs under the Python observer as `python -m "
-    "pytest run pytest -v`: the CI's words are appended to the runner (C05.8, R3-D.1)"))
 def test_a_proposed_test_command_runs_as_proposed():
     """Correct: the observer's run does not pass `run pytest` to pytest."""
     proposed = one(kind="tests", argv=["uv", "run", "pytest", "-v"], declared_in="README.md:10",
@@ -491,18 +464,12 @@ def test_a_proposed_test_command_runs_as_proposed():
     assert planned["runs"] and not [argv for argv in argvs if argv[:4] == ["-m", "pytest", "run", "pytest"]], argvs
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A model's proposal identical to a found test command is added as a second, «proposto» alternative of the same "
-    "suite (C05.8, R3-D.1)"))
 def test_a_proposal_equal_to_a_found_test_command_adds_no_alternative():
     """The pre-map has `pytest` from pyproject.toml; the model proposes the same. Correct: one entry."""
     same = one(kind="tests", argv=["pytest"], declared_in="pyproject.toml", has="pytest", runner="pytest")
     assert len(box.merged({"tests": [dict(PYTEST)]}, said(same))["tests"]) == 1
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The JavaScript observer takes a model's test proposal for «a runner a CI step starts» and drops it with a gap "
-    "about a CI step that does not exist (C05.8, R3-D.1)"))
 def test_a_proposed_javascript_test_command_runs_or_is_told_truly():
     """The proposal `pnpm test` with runner vitest. Correct: a run for it, or a gap that does not speak of a CI
     step."""
@@ -561,9 +528,6 @@ def test_documents_that_a_missing_task_engine_is_not_told(tmp_path, monkeypatch)
     assert box.merged(record, stub) is record
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A proposal that names a subset of the packages a found APT install already installs is offered again as a new "
-    "step (C05.12, R4-V4.N1)"))
 def test_a_proposed_subset_of_a_found_apt_install_is_not_offered_again():
     """The pre-map found `apt-get install tesseract-ocr tesseract-ocr-eng`; the model proposes `apt-get install
     tesseract-ocr`. Correct: no new step."""

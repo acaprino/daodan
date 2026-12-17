@@ -536,7 +536,7 @@ def detect(
     all_gaps = (*raw_gaps, *cmd_gaps)
     errored_without_targets = (
         not validated_targets
-        and any(isinstance(g, Gap) and g.kind == MODEL_ERROR_GAP_KIND for g in all_gaps)
+        and any(isinstance(g, Gap) and g.kind in (MODEL_ERROR_GAP_KIND, MODEL_MALFORMED_GAP_KIND) for g in all_gaps)
     )
     final_state = "stub" if errored_without_targets else "ran"
     return Detection(state=final_state, stack=entries, targets=validated_targets, gaps=all_gaps)

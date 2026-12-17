@@ -489,6 +489,7 @@ def merged(record: dict, project: str) -> dict:
     rows = sorted(listed(project), key=lambda row: list(GRADES).index(row["by"]))
     if not rows:
         return record
+    user_builds = {row["root"] for row in rows if row["kind"] == "builds" and row["grade"] == GRADES["user"]}
     merged = dict(record)
     for kind in KINDS:
         mine = [row for row in rows if row["kind"] == kind]
@@ -498,7 +499,7 @@ def merged(record: dict, project: str) -> dict:
                   | {"declared_in": FILE} |
                   ({} if kind == "tests" else {"mode": "start" if kind == "starts" else "build",
                                                "runner": row["argv"][0], "port": row.get("port"),
-                                               "needs_build": False})
+                                               "needs_build": kind == "starts" and row["root"] in user_builds})
                   | ({"surface": row["surface"]} if kind == "starts" and row.get("surface") else {})
                   for row in mine]
         merged[kind] = [*shaped, *(record.get(kind) or ())]

@@ -342,12 +342,17 @@ def _same(choice: dict, alternative: dict) -> bool:
     from daodan.core.commands import GRADES
     from .runner import STAGE_RUNNER
 
+    confirmed_proposal = (choice.get("source") == "assistant" and alternative.get("source") == "user"
+                          and alternative.get("grade") == GRADES["user"]
+                          and alternative.get("proposed_by") == "assistant"
+                          and choice.get("argv") is not None)
     # A CI suite is named by its place in the file, which another suite can take when the file changes (C06.1).
-    fixed_command = (alternative.get("grade") == GRADES["assistant"] or alternative.get("runner") == STAGE_RUNNER
-                     or alternative.get("source") == "ci"
+    fixed_command = (confirmed_proposal or alternative.get("grade") == GRADES["assistant"]
+                     or alternative.get("runner") == STAGE_RUNNER or alternative.get("source") == "ci"
                      or (private_choice(choice) and (choice.get("argv") is not None
                          or alternative.get("kind") == "tests" or alternative.get("source") == "user")))
-    keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
+    keys = ("kind", "root", *(("source",) if not confirmed_proposal else ()), "declared_in",
+            *(("runner",) if alternative.get("kind") == "tests" else ()),
             *(("argv",) if fixed_command else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
 
@@ -406,7 +411,8 @@ def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
 def _planned(record: dict, alternatives: list[dict], picks: list[dict], *, keep_defaults=True) -> dict:
     """`record` with, in each slot, the `tests` entry of one alternative alone: the one picked, else the preselected
     one, so the plan, and the key of its cache (`execution_cache.key`), stays the same when a slot is picked or left.
-    An entry that is no alternative's stays, with the gaps it gives."""
+    An entry that is no alternative's stays, with the gaps it gives, except an unchosen `proposto` proposal."""
+    from daodan.core.commands import GRADES
     slots = list(command_slots(alternatives))
     kept = _defaults(slots) if keep_defaults else {}
     selected = {id(one) for one in picks}
@@ -415,8 +421,11 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict], *, keep_
     def identity(test):
         return slot(test), source(test), test.get("declared_in")
 
-    omitted = {identity(one) for one in alternatives} - {identity(one) for one in kept.values()}
-    return {**record, "tests": [test for test in record.get("tests") or () if identity(test) not in omitted]}
+    kept_ids = {identity(one) for one in kept.values()}
+    omitted = {identity(one) for one in alternatives} - kept_ids
+    return {**record, "tests": [test for test in record.get("tests") or ()
+                                if identity(test) not in omitted
+                                and (test.get("grade") != GRADES["assistant"] or identity(test) in kept_ids)]}
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:

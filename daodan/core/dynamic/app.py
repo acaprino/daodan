@@ -193,6 +193,7 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "declared_in": entry.get("declared_in"),
             "grade": entry.get("grade"),
             "argv": entry.get("argv"),
+            **({"proposed_by": entry["proposed_by"]} if "proposed_by" in entry else {}),
         }
         if any(_same(one, named) for one in picked):
             found.setdefault(entry["root"], entry)

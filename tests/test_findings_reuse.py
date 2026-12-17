@@ -78,9 +78,6 @@ def test_documents_that_toolchain_files_are_outside_the_inventory():
         assert source_files.is_inventory_path(PurePath(name)) is False, name
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A file outside the inventory that the commands task reads is marked by its size only, so an edit of the same "
-    "length leaves the model's old answer fresh (C12.1, R4-H2.7)"))
 def test_an_edit_of_the_same_length_of_a_file_the_model_read_is_seen(tmp_path, monkeypatch):
     """`Procfile` binds port 8000, then 8080 (same length). Correct: its mark changes."""
     (tmp_path / "Procfile").write_text("web: gunicorn app:app -b 0.0.0.0:8000\n")

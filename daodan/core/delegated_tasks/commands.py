@@ -164,9 +164,14 @@ def declared(record: dict) -> dict:
     """The facts of the pre-map `record` the model reads (`FOUND`), each a list of entries as words (`_words`)."""
     out = {}
     for fact in FOUND:
-        for entry in (record.get(fact) or ())[:FACT_ITEMS]:
+        counts: dict[str, int] = {}
+        for entry in record.get(fact) or ():
             if not isinstance(entry, dict) or entry.get("proposed_by") == PROPOSED_BY:
                 continue
+            folder = posixpath.normpath(str(entry.get("root") or "."))
+            if counts.get(folder, 0) >= FACT_ITEMS:
+                continue
+            counts[folder] = counts.get(folder, 0) + 1
             item = _words(entry)
             if fact == "prepares" and entry.get("argv"):
                 # Never present a shortened install as runnable.
@@ -176,12 +181,19 @@ def declared(record: dict) -> dict:
                 else:
                     item["argv"] = argv
             out.setdefault(fact, []).append(item)
+    prepare_counts: dict[str, int] = {}
+    for item in out.get("prepares") or ():
+        folder = posixpath.normpath(str(item.get("root") or "."))
+        prepare_counts[folder] = prepare_counts.get(folder, 0) + 1
     for gap in record.get("gaps") or ():
-        if gap.get("cause") == "computed requirements" and len(out.get("prepares", ())) < FACT_ITEMS:
-            out.setdefault("prepares", []).append({
-                "root": posixpath.dirname(gap["path"]) or ".", "path": gap["path"],
-                "partial": True, "cause": gap["detail"][:TEXT_CHARS],
-            })
+        if gap.get("cause") == "computed requirements":
+            folder = posixpath.dirname(gap["path"]) or "."
+            if prepare_counts.get(folder, 0) < FACT_ITEMS:
+                prepare_counts[folder] = prepare_counts.get(folder, 0) + 1
+                out.setdefault("prepares", []).append({
+                    "root": folder, "path": gap["path"], "declared_in": gap["path"],
+                    "partial": True, "cause": gap["detail"][:TEXT_CHARS],
+                })
     return out
 
 
@@ -317,12 +329,23 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
              if include_source or header.get("language") is None
              or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
-    marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
+    marks = {**{rel: inventory.hash(rel) for rel in sizes},
+             **{rel: _mark_outside(inventory.root, rel, size) for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
         if size:
             found.setdefault(names.get(owner(rel), ""), {})[rel] = size
     return found, marks, why
+
+
+def _mark_outside(root: Path, rel: str, size: int) -> str:
+    from daodan.core import confinement
+    path = root / rel
+    try:
+        confinement.reject_link_chain(path)
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except (OSError, ValueError):
+        return f"{size}"
 
 
 @contextlib.contextmanager
@@ -488,7 +511,8 @@ def _numbered(body: str, first: int = 1) -> str:
     return numbered if numbered.endswith("\n") or not numbered else numbered + "\n"
 
 
-def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False) -> list[dict]:
+def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
+               unread: list[str] | None = None, unit_name: str = "") -> list[dict]:
     """Read the files of a unit, choosing from the index if they exceed the read budget."""
     available = PIECE - len(head) - FOUND_CHARS
     room = max(available - 32, 1) if facts_only else max(available, PIECE // 2)
@@ -503,6 +527,8 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
             continue  # the model knows the sizes and the count: a file over what is left is not read
         left -= len(body)
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
+    if unread is not None and chosen and not blocks and not facts_only:
+        unread.append(unit_name or WHOLE)
     answers, texts = [], _packed(blocks, room)
     if not texts and facts_only:
         texts = [""]
@@ -514,8 +540,8 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
     return answers
 
 
-def _unit(given: dict, name: str, ask, text) -> list[dict]:
-    answers = _read_unit(given["evidence"][name], header(given, name), ask, text)
+def _unit(given: dict, name: str, ask, text, unread: list[str] | None = None) -> list[dict]:
+    answers = _read_unit(given["evidence"][name], header(given, name), ask, text, unread=unread, unit_name=name)
     return [{field: [{**one, "unit": name or None} for one in answer[field]] for field in ("commands", "gaps")}
             for answer in answers]
 
@@ -524,6 +550,7 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
     """The task's answer from its calls (see the module): None where calls were made and none was answered. Without a
     project no file is read, and the answer is empty."""
     answered: list[bool] = []
+    unread: list[str] | None = [] if project is not None else None
 
     def counted(system: str, schema: dict, text: str) -> dict | None:
         output = ask(system, schema, text)
@@ -532,7 +559,7 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
     text = project.text if project is not None else lambda rel: None
 
     def read(name):
-        return [] if stopped() else _unit(given, name, counted, text)
+        return [] if stopped() else _unit(given, name, counted, text, unread=unread)
 
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         answers = [answer for found in pool.map(read, sorted(given.get("evidence") or {})) for answer in found]
@@ -549,6 +576,8 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
                 if key not in seen:
                     seen.add(key)
                     joined[field].append(one)
+    if unread:
+        joined["unread"] = sorted(set(unread))
     return joined
 
 
@@ -649,9 +678,16 @@ class _Grounds:
                 return "a proposal has no declared_in, rests on places of the project and says why"
             unseen = next((place for place in one["rests_on"] if not self.place(place)), None)
             return None if unseen is None else f"it rests on {unseen!r}, no place of the project"
-        if trusted or self.cited(one["declared_in"], one["has"]):
+        if trusted:
             return None
-        return f"{one['declared_in']!r} does not hold {one['has']!r}"
+        if not self.cited(one["declared_in"], one["has"]):
+            return f"{one['declared_in']!r} does not hold {one['has']!r}"
+        if self.project is not None and one.get("kind") != "prepares" and one["declared_in"]:
+            from daodan.core.delegated_tasks import module_commands
+            if module_commands._prose(self.lines(one["declared_in"])[0]) and not self.cited(
+                    one["declared_in"], " ".join(one["argv"]), require_text=True):
+                return f"{one['declared_in']!r} does not write {' '.join(one['argv'])!r}"
+        return None
 
 
 def check(given: dict, output: dict, project: Project | None) -> tuple[dict, list[dict]]:
@@ -663,6 +699,9 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         "give the project's folder")]
     if given.get("evidence_partial"):
         gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
+    for unit_name in output.get("unread") or ():
+        gaps.append(delegated_tasks.gap("box_evidence_partial",
+                                        f"{unit_name}: none of its chosen evidence files could be read"))
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
     installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))
@@ -695,7 +734,7 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         else:
             detail = f"commands[{index}] ({one['kind']} {' '.join(one['argv'])[:80]}): {why}"[:delegated_tasks.GAP_TEXT]
             gaps.append(delegated_tasks.gap("box_commands_dropped", detail))
-    return {**output, "commands": kept}, gaps
+    return {**{k: v for k, v in output.items() if k != "unread"}, "commands": kept}, gaps
 
 
 _TEXT = {"type": "string"}
@@ -719,7 +758,8 @@ def label(reference: dict) -> dict:
     commands = [{
         "kind": one["kind"], "status": "added", "root": one["root"], "argv": one["argv"], "source": one["source"],
         "declared_in": one.get("declared_in"), "has": one.get("has"), "rests_on": one.get("rests_on") or [],
-        "why": one.get("why"), "surface": one.get("surface"), "port": one.get("port"), "runner": one.get("runner"),
+        "why": one.get("why") or (one.get("what") if one["kind"] == "prepares" and isinstance(one.get("what"), str) else None),
+        "surface": one.get("surface"), "port": one.get("port"), "runner": one.get("runner"),
     } for one in reference["commands"] if one["kind"] in ASKED]
     gaps = [{"kind": LABELLED_GAPS[one["class"]], "why": one["why"]}
             for one in reference.get("gaps") or () if one["class"] in LABELLED_GAPS]
@@ -813,6 +853,15 @@ def _installation(out: dict, installs: set, one: dict) -> None:
     step = system_packages.proposal(one)
     if step is None:
         return
+    from daodan.core import commands as kept
+    packages = system_packages.requested(one["argv"])
+    if packages and set(packages) <= {
+        pkg for entry in out.get("prepares") or ()
+        if not entry.get("optional") and entry.get("grade") != kept.GRADES["assistant"]
+        and (entry.get("cwd") or entry["root"]) == step["cwd"]
+        for pkg in system_packages.requested(entry.get("argv") or []) or ()
+    }:
+        return
     key = system_packages.key(step["cwd"], one["argv"])
     if key in installs:
         return
@@ -825,6 +874,12 @@ def _installation(out: dict, installs: set, one: dict) -> None:
     out["ci_steps"] = [*(out.get("ci_steps") or ()), {**step, **_graded()}]
 
 
+def _words_of(kind: str, entry: dict) -> list[str]:
+    if entry.get("argv"):
+        return list(entry["argv"])
+    return [*str(entry.get("runner") or "").split(), *(entry.get("args") or ())] if kind == "tests" else []
+
+
 def _proposed(there, kind: str, one: dict, declared_in: str) -> dict | None:
     """The entry of `kind` (`starts`, `tests` or `builds`) that `one` (its folder `root`, `argv`, a test's `runner`, a
     start's `port` and `surface`) adds after the record's `there`, in their form, `proposto` and at `declared_in`; None
@@ -833,7 +888,7 @@ def _proposed(there, kind: str, one: dict, declared_in: str) -> dict | None:
     same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
     if _set_by_person(same_root):
         return None
-    same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
+    same_command = [entry for entry in same_root if _words_of(kind, entry) == one["argv"]]
     # An alternative can supply a README port or surface that the native reader could not establish.
     # Keep its build prerequisites, and leave the original plan intact until the person selects it.
     details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}

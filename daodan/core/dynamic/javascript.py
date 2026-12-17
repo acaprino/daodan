@@ -181,8 +181,8 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
             "kind": "no_test_command",
             "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is "
                       "observed"}, *unrun]}
-    # a runner a CI step starts itself, not through a package's script: user-confirmed commands with argv still run
-    ci_argv = lambda test: bool(test.get("argv")) and test.get("by") != "user" and test.get("source") != "user"
+    # a runner a CI step starts itself, not through a package's script: user and assistant commands with argv run as scripts
+    ci_argv = lambda test: bool(test.get("argv")) and dynamic.source(test) not in ("user", "assistant")
     gaps = [{"kind": "runner_not_observed", "path": test["declared_in"], "runner": test["runner"],
              "detail": f"{test['declared_in']} runs `{shlex.join(test['argv'])}` itself: Daodan runs a package's "
                        "test scripts, not a runner a CI step starts; its tests do not run"}

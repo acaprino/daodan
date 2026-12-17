@@ -266,7 +266,8 @@ def state(task: Task, path: Path, sources: str, environment=os.environ) -> str:
     there = recorded(path, task)
     if there["state"] == "missing":
         return "missing"
-    if task.private and there["state"] == "ran" and there["gaps"]:
+    if there["state"] == "ran" and (task.private and there["gaps"] or any(
+            g.get("kind") == "box_engine_failed" for g in there["gaps"])):
         return "stale"
     key = digest(task, sources, raw_setting(task.name, environment))
     return "fresh" if there["state"] != "failed" and there.get("digest") == key else "stale"

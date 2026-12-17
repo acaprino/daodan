@@ -128,9 +128,6 @@ def test_an_offered_install_keeps_its_glob_expandable():
     assert step is None or "'requirements/*.txt'" not in step["run"], step
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "`key()` names a pip install by its pip words and `invocation()` by its uv words, so one installation, bound in "
-    "one job and offered from another, is reported and offered twice (C05.4, R1-C.7)"))
 def test_one_pip_installation_seen_in_two_jobs_is_one():
     """`pip install -r requirements.txt` bound to the suite in `test`, and the same offered from `lint`. Correct: one
     installation and one step."""

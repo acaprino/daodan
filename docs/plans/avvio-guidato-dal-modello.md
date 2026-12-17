@@ -89,30 +89,30 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### F0 · Prerequisiti e rapporto per voce
 
-- [ ] C02.1: APT non fatale. `container.py:2373` scrive il marcatore senza `exit 71`; cadono il forzamento a 2455-2457
+- [x] C02.1: APT non fatale. `container.py:2373` scrive il marcatore senza `exit 71`; cadono il forzamento a 2455-2457
       e il ritorno anticipato a 2460-2463. Il fallimento torna `ci_step_failed` per il solo passo. Si capovolge
       `tests/test_ci_prerequisites.py:246-248`.
-- [ ] C01.1 e C01.3: i lettori riferiscono, non scartano. `_applies` esce da `_services`, `_steps`, `_ci_tests`,
+- [x] C01.1 e C01.3: i lettori riferiscono, non scartano. `_applies` esce da `_services`, `_steps`, `_ci_tests`,
       `_ci_builds`; resta solo `daodanUbuntu is False` come esclusione. `_gitlab_guarded` esce da `_gitlab_tests` e
       `_gitlab`. Un'installazione sotto una condizione non risolta diventa un'offerta opzionale con la causa. Nessuna
       causa nuova in `workflow_linux.mjs`: il modello legge il testo del job.
-- [ ] C10.2: uscita 0 senza test eseguiti non è un successo, in `python._outcome` (437-449) e in
+- [x] C10.2: uscita 0 senza test eseguiti non è un successo, in `python._outcome` (437-449) e in
       `module_runtime.results`; il 5 di pytest ha uno stato suo in `results` (oggi «failed») e vale anche per le corse
       con `script`. Si riusa la lacuna `no_tests` che l'osservatore ha già.
-- [ ] C09.1: il cancello di test non eredita i rifiuti di `python._python` (un parametro di `plan`).
-- [ ] C09.2, il minimo: le cartelle bin per utente in `preparation.PATH`; un `GITHUB_ENV`, `GITHUB_PATH` o
+- [x] C09.1: il cancello di test non eredita i rifiuti di `python._python` (un parametro di `plan`).
+- [x] C09.2, il minimo: le cartelle bin per utente in `preparation.PATH`; un `GITHUB_ENV`, `GITHUB_PATH` o
       `GITHUB_OUTPUT` non vuoto dà `ci_step_incomplete`. Nulla si ripete a mano: il runner ufficiale (`actions/runner`)
       non gira in Kiri, ed è scritto accanto.
-- [ ] C06.1: l'identità di contenuto (percorso, posto, digest del testo), scritta una volta e riusata da F1 e F3.
+- [x] C06.1: l'identità di contenuto (percorso, posto, digest del testo), scritta una volta e riusata da F1 e F3.
       L'indice esce dall'hash di `system_packages.option`, `_same` confronta l'argv dei passi CI, un id salvato che
       non è più offerto dà una lacuna.
-- [ ] Rapporto per voce: stato, codice d'uscita, tipo di lacuna; le voci dopo una voce fallita dello stesso modulo
+- [x] Rapporto per voce: stato, codice d'uscita, tipo di lacuna; le voci dopo una voce fallita dello stesso modulo
       sono `not_run` con quella voce come causa. Serve anche al piano di base.
-- [ ] Le riproduzioni di questi rilievi entrano nel repository invertite, come test di regressione.
+- [x] Le riproduzioni di questi rilievi entrano nel repository invertite, come test di regressione.
 
 ### M · La regola di decisione, scritta prima
 
-- [ ] In `benchmarks/module-runtime/README.md`, «Decision rule», un commit che precede ogni corsa. Metriche separate,
+- [x] In `benchmarks/module-runtime/README.md`, «Decision rule», un commit che precede ogni corsa. Metriche separate,
       con le soglie iniziali del proprietario, da calibrare prima delle prove e non dopo:
 
       | Metrica | Soglia |
@@ -124,53 +124,53 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       | Guadagno della correzione (con contro senza) | +5 punti percentuali |
       | Caratteri inviati al modello | al più B per modulo e per giro, B scritto qui |
 
-- [ ] Il bilancio del modello è assoluto: il piano di base non manda nulla al modello, quindi nessun multiplo del suo
+- [x] Il bilancio del modello è assoluto: il piano di base non manda nulla al modello, quindi nessun multiplo del suo
       costo ha senso.
-- [ ] Ogni configurazione gira tre volte. Una soglia passa sulla mediana delle tre; le regressioni devono essere zero in
+- [x] Ogni configurazione gira tre volte. Una soglia passa sulla mediana delle tre; le regressioni devono essere zero in
       ognuna.
-- [ ] Ognuno dei due modelli, piccolo e grande, deve passare da solo. Il piccolo basta se resta entro 10 punti dal
+- [x] Ognuno dei due modelli, piccolo e grande, deve passare da solo. Il piccolo basta se resta entro 10 punti dal
       grande.
-- [ ] Gli obiettivi di ogni modulo (le suite e gli avvii che il piano di base dichiara) si fissano prima della corsa e
+- [x] Gli obiettivi di ogni modulo (le suite e gli avvii che il piano di base dichiara) si fissano prima della corsa e
       si contano tutti: una suite tolta, saltata o sostituita conta come mancata.
-- [ ] L'insieme proposto dalla revisione: normcap, healthchecks, mealie, paperless-ngx, spotify-player, codex-monitor,
+- [x] L'insieme proposto dalla revisione: normcap, healthchecks, mealie, paperless-ngx, spotify-player, codex-monitor,
       supersonic, tiny-rdm, pdfsam, docuseal, lldap, halloy, alacritty, czkawka, radicale, whisper-webui.
 
 ### F1 · Evidenze per modulo
 
-- [ ] Si parte dal testo per modulo di `module_commands` v6 (`delegated_tasks/module_commands.py`, `prepared`) e lo si
+- [x] Si parte dal testo per modulo di `module_commands` v6 (`delegated_tasks/module_commands.py`, `prepared`) e lo si
       estende con ogni job e passo CI, il suo verdetto `daodanUbuntu` e il testo del job. Nessun lettore nuovo.
-- [ ] L'evidenza si calcola a richiesta da ciò che i passi 3-6 possiedono; non ha un record suo. Il suo digest entra
+- [x] L'evidenza si calcola a richiesta da ciò che i passi 3-6 possiedono; non ha un record suo. Il suo digest entra
       nella chiave del record del pianificatore.
-- [ ] Trattare il testo del progetto, README compreso, come dato. Se il controllo dei segreti non può leggerlo,
+- [x] Trattare il testo del progetto, README compreso, come dato. Se il controllo dei segreti non può leggerlo,
       trattenerlo. Per i [file di ambiente](../specs/module-preparation-and-start.md#environment-files-in-kiri)
       il modello può citare i nomi delle chiavi private. Solo Daodan risolve i valori autorizzati per Kiri.
-- [ ] Entro il bilancio il testo tiene i suoi tre livelli. Ciò che non entra si elenca per identità e il modello può
+- [x] Entro il bilancio il testo tiene i suoi tre livelli. Ciò che non entra si elenca per identità e il modello può
       chiedere di leggerlo; una voce tagliata è una lacuna che la nomina. Oggi ciò che non entra si scarta in silenzio
       (`commands.py:165`, `437`, `488-490`: `found` a 40 voci per tipo, al più 20 righe per unità per chiamata, un
       file più lungo del bilancio non si legge).
-- [ ] Le toolchain entrano nel testo solo se la regola M ne misura un guadagno: il 4 dicembre erano state escluse per
+- [x] Le toolchain entrano nel testo solo se la regola M ne misura un guadagno: il 4 dicembre erano state escluse per
       mancanza di guadagno.
 
 ### F2 · Il modello pianifica
 
-- [ ] `module_commands` diventa il compito `commands` della pipeline e sostituisce quello per unità; i file di nessun
+- [x] `module_commands` diventa il compito `commands` della pipeline e sostituisce quello per unità; i file di nessun
       modulo vanno all'unità di sistema `""`. `runnable` resta l'unico giudice di che cosa parte: il pianificatore
       pianifica i moduli che `runnable.units` tiene.
-- [ ] Per ogni modulo il modello risponde un piano ordinato in uno schema chiuso: toolchain (mise), pacchetti di
+- [x] Per ogni modulo il modello risponde un piano ordinato in uno schema chiuso: toolchain (mise), pacchetti di
       sistema per nome, restore per specialista, passo CI per identità di contenuto, comando con cartella e argv, nomi di
       variabili, servizi, test e avvii.
-- [ ] Ogni voce del modello è `proposto`, che citi (`declared_in`, `has`) o poggi (`rests_on`, `why`). Ciò che il
+- [x] Ogni voce del modello è `proposto`, che citi (`declared_in`, `has`) o poggi (`rests_on`, `why`). Ciò che il
       modello mette da parte resta nella risposta con il motivo.
-- [ ] `check` tiene la forma: schema, citazioni, vocabolario, sintassi dei nomi apt (`system_packages._package_name`).
+- [x] `check` tiene la forma: schema, citazioni, vocabolario, sintassi dei nomi apt (`system_packages._package_name`).
       Un nome che non esiste lo rifiuta APT in Kiri, per quella voce sola (dopo C02.1). Un indice dei nomi Ubuntu, come
       `system-libraries.tsv`, si aggiunge solo se F5 mostra rifiuti APT frequenti. I verbi senza lettori escono dal
       prompt (chiude C05.1, C05.3, C05.4).
-- [ ] Senza motore, `dynamic` produce il piano di base nello stesso schema (la preselezione di oggi). App e Kiri
+- [x] Senza motore, `dynamic` produce il piano di base nello stesso schema (la preselezione di oggi). App e Kiri
       leggono una forma sola. Ogni revisione del modello nomina la revisione di base da cui parte.
-- [ ] Il testo di ogni unità dà il piano di base: un fatto di FOUND che il piano tiene porta il segno `base`, le
+- [x] Il testo di ogni unità dà il piano di base: un fatto di FOUND che il piano tiene porta il segno `base`, le
       altre voci sono righe `base:<i>` di BASE, che una voce del piano nomina per intero; SERVICES dà i nomi dei
       servizi. L'uscita di `check` nomina la revisione di base (`base`).
-- [ ] Il compito resta dietro la sua impostazione finché F5 non lo promuove.
+- [x] Il compito resta dietro la sua impostazione finché F5 non lo promuove.
 
 ### P · Prova pilota, subito dopo F2
 

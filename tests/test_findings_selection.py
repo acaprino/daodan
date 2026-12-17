@@ -69,9 +69,6 @@ def test_a_slot_shown_ticked_runs_on_a_replay(project):
                            "ticked": sorted(ticked), "runs": sorted(ran)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Confirming an assistant's proposal the person had chosen breaks the choice: nothing runs in that folder and the "
-    "run says the chosen command is no longer offered (F6, R3-21)"))
 def test_a_chosen_proposal_still_runs_after_the_person_confirms_it(project):
     """The person ticks the assistant's start of `web`, then confirms the proposal (`commands.confirm`). Correct: the
     same command still runs, with no `chosen_command_gone`."""
@@ -149,9 +146,6 @@ def test_a_nested_pytest_suite_of_the_same_source_is_offered_or_told():
         "alternatives": [(o["root"], o["runner"], o["source"]) for o in alternatives], "gaps": planned["gaps"]}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A build the person states is ignored for the start the person states, because that start has "
-    "`needs_build: False` (F6, R3-22)"))
 def test_the_person_s_build_runs_before_the_person_s_start(project):
     """In `web` the person states the start `npm run serve` and the build `npm run compile`. Correct: the planned app
     carries that build."""
@@ -402,9 +396,6 @@ def test_an_unlinked_install_of_the_root_is_offered_to_a_module_below_it():
     assert [(step["packages"], step["preselected"]) for step in offered] == [(["libgtk-3-dev"], False)], offered
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "Two assistant proposals in the slot of a preselected CI test command make the combined plan run one of the "
-    "proposals, which nobody picked, instead of the CI's command (F6, C05.9, R4-H2.1)"))
 def test_the_preselected_ci_run_is_what_runs_beside_two_proposals():
     """`go test ./...` from CI, and two proposals of the assistant for the same slot. Correct: the planned runs are the
     picked one alone."""

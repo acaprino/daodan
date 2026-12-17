@@ -219,5 +219,5 @@ def packages(prepares: list[dict]) -> list[dict]:
 
 def key(root, words, cwd=None):
     """Match the same installation across inherited setup, standalone jobs and proposals."""
-    packages = requested(words)
-    return root, cwd or root, tuple(["apt-get", "install", *packages] if packages else words)
+    canonical = invocation(words)
+    return root, cwd or root, tuple(canonical if canonical else words)
