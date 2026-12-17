@@ -36,6 +36,8 @@ of the tool and at least once a month; whoever checks updates the date.
 | Titus 1.3.1 (`np.mapbox.2`) | The token's alphabet lacks `_`. Mapbox tokens are base64url (the sample `pk.eyJ…In0.sbihZCZJ56-fsFNKHXF8YQ` of the [Tokens API](https://docs.mapbox.com/api/accounts/tokens/) holds its `-`): a secret `sk.` token with `_` is not masked, 9 to 11 of 20 generated tokens in the review's coverage matrix | Declared gap | An issue to open: `[a-z0-9_\-+/=]` | 17 December 2026: v1.3.1 is the latest release | A release reads `_`: Daodan moves to it |
 | Betterleaks 2.0.3 (`box-api-access-token`) | No boundary before `box`: any name ending in `box` (TypeBox, Mapbox, CodeSandbox, NetBox, Dropbox, `BRAINTREE_SANDBOX_PRIVATE_KEY`) and a Vagrant `config.vm.box_download_checksum` takes the Box label | Declared gap; hits read as diagnostics ([stack coverage](../benchmarks/secret-detection/README.md#follow-up-on-named-configuration-settings)) | An issue to open: a word boundary before `box` | 17 December 2026: v2.0.3 (16 December) is the latest release and still has no boundary | A release bounds the keyword: Daodan moves to it |
 | Titus 1.3.1 (`kingfisher.dotnet.connstring.1`) | The password class stops at `$`, `%`, `*` and `{`: an ADO.NET or ODBC password holding one is masked only up to it, and the rest stays readable | Declared gap; `PWD={…}` is read by Kingfisher's `connection-string.password.odbc-braced` | An issue to open: read the value to `;` or the closing quote, as [the connection string syntax](https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/connection-string-syntax) writes it | 17 December 2026: v1.3.1 is the latest release | A release reads the whole value: Daodan moves to it |
+| Betterleaks 2.0.3 (`curl-auth-header`, `ibm-cloud-user-api-key`) | Each rule leaves a value to its filter, which the engine does not run (the owner's choice of 16 December, rule 22 of the benchmark): `curl-auth-header`, which since 2.0 also reads a header without quotes, would mask the scheme `AWS4-HMAC-SHA256`, and `ibm-cloud-user-api-key`, whose value since 2.0 also ends at `)`, a macro argument after `,` (`USB_DEVICE_ID_IBM_…`), both Betterleaks's own negative examples | Both under `except` (rule 27 of the benchmark): Gitleaks's `curl-auth-header` keeps the quoted headers and Titus's `kingfisher.ibm.1` the IBM Cloud key; a curl header without quotes is not masked (8 of Betterleaks's examples, none on the corpus) | None upstream: the filters are there | 17 December 2026: v2.0.3 is the latest release | The owner runs those filters, or a release reads the values without them |
+| Titus 1.3.1 (`kingfisher.posthog.1`) | It reads `phc_` and 43 characters; a PostHog project key of 44 (`atuin`'s) keeps its last character. Betterleaks's rule, which read 41 to 44, is gone since 2.0: upstream lists the key among the public ones its generic rule leaves (`rules/generic/filter.go`) | Declared gap (`tests/test_secrets_catalog.py`) | An issue to open: `{43,44}` | 17 December 2026: v1.3.1 is the latest release | A release reads 44 characters, or the owner retires the identity as a public key |
 | Secretlint 14.1.0 | The pattern rule finds no keyword in an expression with a scoped flag (`(?i:…)`, `(?-i:…)`): `extractKeywords` (`packages/@secretlint/core/src/helper/extract-keywords.ts`) gives up at «a group with modifiers», though its keywords are matched in any case. Such an entry runs on every file: 27 of Kingfisher's rules keep the secret's case under `i` that way | The catalogues' rules no longer run in the pattern rule: Daodan's engine finds each rule's keywords with the same algorithm (`translate.keywords` in `daodan/secrets/translate.py`, [ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)) | A pull request to open: read a group with modifiers as a group | 16 December 2026: v14.1.0 is the latest release | Secretlint leaves Daodan with the port of its own rules, and the row with it |
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
@@ -241,14 +243,17 @@ reviewed, the 8 removed ones reconciled and the measure run again.
 unreleased (`searchapi-api-key`, two `-identifier` parts, validation for seven rules): not taken. The reader takes
 `valueGroup` as the scanner does (`config/rule.go`, `captureSpan` in `scan/spans.go`: the group it names, no value
 when that group does not take part, else the first group that matched with some text, else the whole match) and
-refuses 1.x's `secretGroup`. Of the 48 rules added, 8 are parts (`skipReport`); of the 40 reported, 10 join the
-identity of their credential (`cloudflare-api-key.1`, `cypress-record-key`, `discord-webhook-url`,
-`dropbox-short-lived-api-token.2`, `firecrawl-api-key`, `infura-api-key`, `jina-ai-api-key`, `mapbox-secret-token`,
-`tavily-api-key`, `zhipu-api-key`) and 30 make 26 identities. Of the 8 removed, `bittrex-secret-key`,
-`cloudflare-api-key` and `flutterwave-public-key` leave identities that keep other origins; `adobe-client-id` and
-`lob-pub-api-key` give way to Gitleaks's rules of the same name and `posthog-project-api-key` to Titus's
-`kingfisher.posthog.1`, which the register had left out because Betterleaks's covered them; DevCycle's client and
-mobile SDK keys, with no other origin, are retired. The measure is rule 27 of
+refuses 1.x's `secretGroup`. Of the 48 rules added, 8 are parts (`skipReport`); of the 40 reported, 30 make 26
+identities and 10 are of a credential an identity holds: 7 join it (`cloudflare-api-key.1`, `discord-webhook-url`,
+`dropbox-short-lived-api-token.2`, `jina-ai-api-key`, `mapbox-secret-token`, `tavily-api-key`, `zhipu-api-key`) and
+`cypress-record-key`, `firecrawl-api-key` and `infura-api-key`, which mask nothing the rest leaves, are under `except`.
+So are two changed rules, `curl-auth-header` and `ibm-cloud-user-api-key` (a row above). Of the 8 removed,
+`bittrex-secret-key`, `cloudflare-api-key` and `flutterwave-public-key` leave identities that keep other origins;
+`adobe-client-id` and `lob-pub-api-key` give way to Gitleaks's rules of the same name and `posthog-project-api-key` to
+Titus's `kingfisher.posthog.1` (a row above), which the register had left out because Betterleaks's covered them;
+DevCycle's client and mobile SDK keys, with no other origin, are retired. `mapbox-secret-token` reads a token by its
+own shape in base64url (`sk.eyJ1Ijoi…`, a signature of 22 characters ending in `A`, `Q`, `g` or `w`): a secret token of
+that shape with `_` is masked whatever `np.mapbox.2` reads (`tests/test_secrets_catalog.py`). The measure is rule 27 of
 [the benchmark](../benchmarks/secret-detection/README.md#betterleaks-203-and-two-translations-17-december-2026).
 
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)

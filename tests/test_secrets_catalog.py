@@ -382,6 +382,7 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     text = before + token + '"'
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
 
+
 def test_an_html_password_field_and_a_phpmailer_password_are_masked(scanner):
     """Titus's `np.html.1` (a group name in two alternatives) and `np.phpmailer.1` (`[^\\S\\n]`), which `translate.re2`
     writes since rule 28 of the benchmark."""
@@ -396,3 +397,66 @@ def test_an_html_password_field_and_a_phpmailer_password_are_masked(scanner):
     start = text.index(secret)
     assert engine.Finding("phpmailer.password", start, start + len(secret)) in scanner.findings(text)
 
+
+def test_an_ibm_cloud_key_is_masked_and_what_betterleaks_2_filters_out_is_left_alone(scanner):
+    """Rule 27 of the benchmark: without their filters, Betterleaks 2.0.3's `ibm-cloud-user-api-key` (whose value also
+    ends at `)`) and `curl-auth-header` (which also reads a header without quotes) mask a macro argument after `,` and
+    the scheme of a header, Betterleaks's own negative examples. Both stay out: Titus's `kingfisher.ibm.1` holds the
+    IBM Cloud key and Gitleaks's `curl-auth-header` the quoted headers."""
+    key = _hex("ibm cloud api key", 44)
+    for text in (f"ibmcloud_apikey = {key}\n", f'ibm_platform_key="{key}"'):
+        start = text.index(key)
+        assert engine.Finding("ibm-cloud.user-api-key", start, start + len(key)) in scanner.findings(text)
+    token = _hex("curl bearer token", 32)
+    text = f'curl -H "Authorization: Bearer {token}" https://api.example.com'
+    start = text.index(token)
+    assert engine.Finding("curl.auth-header", start, start + len(token)) in scanner.findings(text)
+    for text in ("{ HID_USB_DEVICE(USB_VENDOR_ID_IBM, USB_DEVICE_ID_IBM_SCROLLPOINT_800DPI_OPTICAL) },",
+                 "curl -H Authorization: AWS4-HMAC-SHA256 Credential=placeholder https://s3.amazonaws.com"):
+        assert scanner.findings(text) == []
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "Betterleaks 2.0.3's `curl-auth-header`, which reads a header without quotes, is under `except` (rule 27): without "
+    "its filter it masks the scheme of a SigV4 header; Gitleaks's reads quoted headers only"))
+def test_a_token_in_a_curl_header_without_quotes_is_masked(scanner):
+    token = _hex("curl bearer token", 32)
+    text = f"curl -H Authorization: Bearer {token} https://api.example.com"
+    start = text.index(token)
+    assert engine.Finding("curl.auth-header", start, start + len(token)) in scanner.findings(text)
+
+
+POSTHOG_43 = ("Titus's `kingfisher.posthog.1` reads `phc_` and 43 characters, and Betterleaks 2.0 dropped the rule that read 41 "
+              "to 44 (`rules/generic/filter.go` lists the key among public ones): the 44th character stays")
+
+
+@pytest.mark.parametrize("size", [43, pytest.param(44, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_43))])
+def test_a_posthog_project_key_is_masked_whole(scanner, size):
+    key = "phc_" + _hex("posthog project key", size)
+    text = f"posthog.init('{key}', {{api_host: 'https://eu.i.posthog.com'}})"
+    start = text.index(key)
+    assert engine.Finding("posthog.project-api-key", start, start + len(key)) in scanner.findings(text)
+
+
+def test_a_mapbox_secret_token_of_its_own_shape_is_masked_whole_with_an_underscore(scanner):
+    """Betterleaks 2.0's `mapbox-secret-token` reads a token by its shape in base64url: `sk.`, the token's JSON
+    (`eyJ1Ijoi` is `{"u":"`) and a signature of 16 bytes. A token with `_`, which Titus's `np.mapbox.2` does not read,
+    is masked whole."""
+    import base64
+    import hashlib
+
+    def b64(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    tokens = []
+    for seed in range(40):
+        digest = hashlib.sha256(f"mapbox token {seed}".encode()).digest()
+        payload = b64(json.dumps({"u": f"user{seed}", "a": b64(digest[:18])}, separators=(",", ":")).encode())
+        tokens.append("sk." + payload + "." + b64(hashlib.sha256(f"mapbox signature {seed}".encode()).digest()[:16]))
+    underscored = [token for token in tokens if "_" in token]
+    assert len(underscored) >= 5
+    for token in underscored:
+        text = f'MAPBOX_TOKEN="{token}"\n'
+        start = text.index(token)
+        assert any(hit.rule == "mapbox.secret-access-token" and hit.start <= start and hit.end >= start + len(token)
+                   for hit in scanner.findings(text))

@@ -764,6 +764,55 @@ the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, wh
     any rule of its catalogue (rules 8, 9, 17, 22 and 24). A lookaround and a count past 1000 stay refused, listed in
     the intake report by construct.
 
+**Result of rule 27**, taken (aggregates only; a cloud container shared with other jobs, no provider contacted, no
+project code run). `main`, at `dc012bc9` when measured, is 11 commits ahead of v2.0.3. 2.0.3 bare in
+`measure_rules.py`, on the 80 projects and the seeded values: of 506 rules, 459 written, `pkcs12-file` refused (a rule
+on paths) and 46 parts it never reports; the same 6 rules as with 1.10.1 find a `not_secret` (rule 9), under `except`,
+and the same 23 other values than the engine (rule 8): 21 only a token Betterleaks's suffix loses and rule 26 keeps (a
+seeded value before `,` or `&`, `kotlinconf`'s key before `<`), and `generic-api-key` and `generic-password`, under
+`except`; no group unlabelled. Of the 40 new rules it reports, 30
+make 26 identities (rule 7); of the 10 whose credential an identity holds, 7 enter by rule 23, each masking a positive
+example the rest leaves (`cloudflare-api-key.1`, `discord-webhook-url`, `dropbox-short-lived-api-token.2`,
+`jina-ai-api-key`, `mapbox-secret-token`, `tavily-api-key`, `zhipu-api-key`), and `cypress-record-key`,
+`firecrawl-api-key` and `infura-api-key` go under `except`. Two changed expressions go under `except` too: without their
+filters, which the engine does not run, `curl-auth-header` (now also a header without quotes) masks the scheme
+`AWS4-HMAC-SHA256` and `ibm-cloud-user-api-key` (whose value now also ends at `)`) a macro argument after `,`, both
+Betterleaks's own negative examples. Gitleaks's `curl-auth-header` keeps the quoted headers (8 of Betterleaks's
+examples, headers without quotes, are lost; none on the corpus) and Titus's `kingfisher.ibm.1` the IBM Cloud key: no
+longer covered (rule 17), it finds Titus's values on the corpus, the seeded values and its examples (rule 8), nothing
+on the corpus or in the negatives, in under 0.05 s a file. Of the 8 rules removed, 3 leave identities with other
+origins; `adobe-client-id` and `lob-pub-api-key` give way to Gitleaks's rules (1 and 2 positive examples the rest
+leaves) and `posthog-project-api-key` to Titus's `kingfisher.posthog.1` (2 corpus `provider_token`, rule 24); DevCycle's
+client and mobile SDK keys are retired. 2.0.3 lists the keys of PostHog projects and Lob's publishable keys among the
+public ones its generic rule leaves (`rules/generic/filter.go`): those two identities mask values upstream calls public.
+
+Rule 17 again: 186 Titus rules covered instead of 181. `kingfisher.posthog.1` and `kingfisher.ibm.1` are taken; of the 7
+newly covered, `kingfisher.discord.1` and `np.facebook.3` go under `except`, `np.github.6` already is (rule 9), and 4 stay
+for the owner, since leaving them out fails what rule 27 keeps: without `np.adobe.1`, `np.jina.1` or `np.tavily.1` a
+token followed by `!`, `#`, `$`, `%`, `(`, `*`, `:`, `?`, `@`, `[`, `\`, `^`, `{`, `|` or a no-break space is lost (Titus
+ends it at `\b`; `tests/test_secrets_adversarial.py`), without `np.mapbox.2` the probe `mapbox/MAPBOX_ACCESS_TOKEN` and 33
+of the oracle's contexts (an `sk.` token whose signature does not end in `A`, `Q`, `g` or `w`, which 2.0.3's
+`mapbox-secret-token` requires). Rule 26 holds: 141 of the catalog's variants end a generated token at `<>&,)]}` (125
+with 1.10.1).
+
+On the corpus (79,773 files) the 588 findings stay and one changes: `atuin`'s PostHog project key, 44 characters after
+`phc_`, is masked by `kingfisher.posthog.1` but its last (Titus reads 43: a gap, `tests/test_secrets_catalog.py`); no
+`not_secret` is added. Of the same 2,705 negatives (2.0.3's 1,070 tests that expect no finding, 1.10.1's 721 `fps`,
+Kingfisher's 360, Titus's 554), 530 are masked instead of 506: 27 more, placeholders, sample keys and secrets of another
+shape (rule 10: `np.html.1`'s 8 placeholders and templates, 10 Mapbox fixtures, 4 Anthropic OAuth samples, 3 runs of
+`0` or `x`, a Mailchimp sample key, a Gitalk configuration's GitHub OAuth client secret), and 3 fewer, DevCycle's and
+PostHog's public keys. Positives: 2.0.3's 1,263 tests with a secret have it masked whole in 1,085 instead of 1,019,
+Titus's examples 1,001 instead of 990 of 1,240, Kingfisher's (186 of 261) and 1.10.1's `tps` (195 of 279) unchanged; one
+is lost, 2.0.3's example of a Dropbox app key, a client ID it reads apart and never reports. The probes pass 387 of 387
+as before, the scoped settings 9,920 checks (8,175 on 1.10.1's examples). Time on the corpus
+(`measure_rules.py --times`, interleaved): 98.7 and 98.8 s before, 103.3 and 104.2 s after, 5.1 % more.
+
+On the private extra corpus (aggregates only, kept outside the repository) Daodan finds the same `provider_token` (40
+of 48 in text), `chosen_secret` (6 of 26) and `placeholder` (71 of 102) groups, and `kingfisher.ibm.1` masks 2 more
+`not_secret`, runs of a notebook's base64 image output after `bx` and `key` (16 instead of 14; precision 0.880 instead
+of 0.893), the class of the 8 runs the catalog already masks there (`brave-search.api-key`, `wpengine.api-key`). Rule
+27 counts the corpus, and leaving the rule out fails the probe `ibmcloud/IBMCLOUD_API_KEY`: the cost goes to the owner.
+
 **Result of rule 28**, taken: `translate.re2` writes 3 Titus rules it refused, `kingfisher.gcp.1` and `np.html.1` (a group
 name twice, in two alternatives of one alternation) and `np.phpmailer.1` (`[^\S\n]`, written `[\t\x{c}\r ]`). With them
 alone, Titus 1.3.1 and the engine find the same 23 values on the 80 projects, the seeded values and their examples

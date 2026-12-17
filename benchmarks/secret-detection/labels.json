@@ -371,6 +371,9 @@
  "atuin:docs/docs/self-hosting/server-setup.md:39:31a0938bb33dbf34": {
   "label": "placeholder"
  },
+ "atuin:docs/overrides/main.html:6:02377495c2cc3436": {
+  "label": "provider_token"
+ },
  "atuin:docs/overrides/main.html:6:364604c5b3d60638": {
   "label": "provider_token"
  },

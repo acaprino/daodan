@@ -51,6 +51,9 @@ CONTEXT_BOUND = ("the catalogue's rule needs the provider's name nearby, though 
 OVER_URI = ("Secretlint's `database-connection-string` (and Daodan's port, at parity) runs the URI to the next "
             "whitespace: a closing quote, `<` or `,\"b\":2}` after it is masked too")
 OVER_ESCAPE = "Betterleaks's `jwt` takes the backslash of an escaped closing quote (`\\\\?['\"]` is outside its group)"
+WEBHOOK_ID = ("Betterleaks's `discord-webhook-url` (2.0.3) masks the webhook's token, its `valueGroup`, and leaves the "
+              "webhook's ID, a snowflake of 19 digits (https://discord.com/developers/docs/reference#snowflakes), in the "
+              "URL; percent-encoded in a query the URL is not read, and in a URL's user part only as `uri.credentials`")
 
 ALL = tuple(context.name for context in F.CONTEXTS)
 EVERY_CONTEXT = "*"
@@ -61,9 +64,7 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
     ("teams-incoming-webhook", "percent-encoded"): ("a webhook URL percent-encoded inside another URL's query is not "
                                                     "read", ("url-query",)),
     ("telegram-bot-token", "percent-encoded"): ("the `:` of the token is `%3A` in a query", ("url-query",)),
-    ("discord-webhook", "missing"): ("the webhook rule (Kingfisher's `discord.1`) reads an ID of exactly 18 digits; "
-                                     "Discord's snowflakes have 19 since 2022 "
-                                     "(https://discord.com/developers/docs/reference#snowflakes)", EVERY_CONTEXT),
+    ("discord-webhook", "id"): (WEBHOOK_ID, EVERY_CONTEXT),
     ("stripe-organization-key", "missing"): (MISSING + " (`sk_org_live_`, https://docs.stripe.com/keys)", EVERY_CONTEXT),
     ("stripe-webhook-secret", "missing"): (MISSING + " (`whsec_`, https://docs.stripe.com/webhooks)", EVERY_CONTEXT),
     ("flutterwave-secret-key", "missing"): (MISSING + ": only `FLWSECK_TEST-` is read, not the live `FLWSECK-`",
@@ -213,7 +214,8 @@ ADJACENT_KNOWN = {
         "plaid-access-token", "mailchimp-api-key", "mapbox-secret-token", "airtable-pat")},
     **{name: (MISSING, set(DELIMITERS)) for name in (
         "alibaba-access-key-id", "stripe-organization-key", "stripe-webhook-secret", "braintree-access-token",
-        "flutterwave-secret-key", "discord-webhook", "notion-token")},
+        "flutterwave-secret-key", "notion-token")},
+    "discord-webhook": (WEBHOOK_ID, set(DELIMITERS)),
 }
 
 
