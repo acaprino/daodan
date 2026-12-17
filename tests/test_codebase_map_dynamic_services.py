@@ -2026,6 +2026,7 @@ class PodTest(unittest.TestCase):
         log = (self.out / "prepare.log").read_text(encoding="utf-8")
         printed = f"migrated production {DATABASE_URL} CI=true in backend"
         self.assertIn(container._checked_output([printed], None, [])[0], log)  # checked, as every run's log is
+        self.assertNotIn(DATABASE_URL, log)  # the URL's password is masked, though the run holds no private value
         rows = self.stepped()
         self.assertEqual([(r["declared_in"], r["outcome"], r["exit_code"]) for r in rows],
                          [("ci.yml#jobs.test.steps.4", "exited", 0), ("ci.yml#jobs.test.steps.5", "exited", 3),
