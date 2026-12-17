@@ -741,6 +741,11 @@ EXPLORATION = {
             {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
             "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
             "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
+            # An in-place observation has no executable references or trusted evidence of another click.
+            "arrival": {"type": "object", "required": ["url", "login", "controls"], "additionalProperties": False,
+                        "properties": {"url": _TEXT, "login": {"type": "boolean"},
+                                       "omitted": {"type": "integer", "minimum": 1},
+                                       "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
             "server_node": _TEXT, "server_python": _TEXT,
             "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
                 "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
@@ -752,6 +757,8 @@ EXPLORATION = {
             # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
             "server_sites": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
+                 "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
     },
 }
 

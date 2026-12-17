@@ -198,10 +198,17 @@ ones in `ACTIVE` and records a gap for the others.
   on that origin. It disables automatic redirects in its own Playwright client.
   An unavailable map leaves the script unmapped. This restriction does not change
   the redirects followed by the application's browser.
-- **Login walls:** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
-  `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration gives no
-  credential
-  ([Detect login walls from standard signals without a model](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)).
+- **Login walls.** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
+  `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters).
+  [The detector](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
+  receives no personal credentials. The explorer can fill synthetic values by HTML type.
+- **After a password form.** When the explorer fills a password, the form passes browser validation and
+  the submit control is pressed, it reads the same tab on the app's origin. The press stores an
+  [`arrival`](../../../benchmarks/ui-flows-auth/arrival.md) with the reduced URL, a login signal and up to
+  30 controls by role, name and occurrence. It queues no visit from that press and does not repeat the form
+  to press those controls. No cookies or live references are copied. The controls add no presses or handler
+  evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
+  unverified.
 - **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
   `applicazione` (application) and `schermata` (screen) nodes, and a press that navigated into an `attiva`
   (activates) relation between two screens (`visual._ui_nodes`,
