@@ -1,4 +1,4 @@
-"""The checks of Secretlint's rules that are code, not an expression, written in Python (`daodan.secrets.checks`).
+"""Python checks for ported Secretlint rules and Daodan's scoped credential literals.
 
 Secretlint's rules (`@secretlint/core`, `src/builtin/rules/<rule>/index.ts`) report a match only after a check in
 their `report`: a checksum, a decoded payload, a placeholder. `daodan.secrets.secretlint` reads each rule's expressions
@@ -216,7 +216,26 @@ def gcp_service_account(match: Match) -> bool:
     return isinstance(key, str) and GCP_PRIVATE_KEY.search(key) is not None
 
 
+def configured_literal(match: Match) -> bool:
+    """Keep long literal tokens at explicit credential settings. RE2 cannot pair quotes by backreference.
+
+    With quotes the captures are opening quote, value and closing quote. A delimited value such as
+    a Maven server password has one capture. Exclude plain words, numeric IDs and common references.
+    """
+    if match.match.re.groups == 3:
+        if match.group(0) != match.group(2):
+            return False
+        value = match.group(1)
+    else:
+        value = match.text
+    if not value or value.lower().startswith(("your_", "your-", "replace_", "replace-", "example_", "example-",
+                                               "process.env.", "os.environ.", "secrets.", "env.", "file:", "/")):
+        return False
+    return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
+
+
 CHECKS: dict[str, Callable[[Match], bool]] = {
+    "configured_literal": configured_literal,
     "onepassword": onepassword, "aws_secret_access_key": aws_secret_access_key, "basicauth": basicauth,
     "connection_string": connection_string, "npm_package_file": npm_package_file, "npm_npmrc": npm_npmrc,
     "nuntiq": nuntiq, "privatekey": privatekey, "sendgrid": sendgrid, "sentry_organization": sentry_organization,

@@ -10,10 +10,11 @@ from collections.abc import Iterable
 import hashlib
 import json
 from pathlib import Path
+import re
 import tempfile
 import tomllib
 
-from . import catalog, engine, secretlint, translate
+from . import ENV_PATTERNS, catalog, engine, secretlint, translate
 from .catalog import RULES, scanner as scanner, strings as _strings
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -51,10 +52,30 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
+def _dotenv_rule(rule: dict) -> dict:
+    """Turn exact setting names and a value shape into an ordinary, path-scoped catalog variant.
+
+    The masker needs original text ranges, including quotes and comments around the literal. A dotenv
+    reader returns decoded values. Use the same filename globs as classification, restricted to literal
+    segments and stars, so a change in glob syntax needs review before publishing the next catalog.
+    """
+    if any("?" in glob or "[" in glob for glob in ENV_PATTERNS):
+        raise ValueError("review the dotenv path patterns")
+    paths = "|".join(re.escape(glob).replace(r"\*", r"[^/\\]*") for glob in ENV_PATTERNS)
+    if not _strings(rule.get("keywords")) or any(not key.isidentifier() or not key.isascii() for key in rule["keywords"]):
+        raise ValueError("dotenv keywords must be literal setting names")
+    keys = "|".join(rule["keywords"])
+    expression = (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*"
+                  rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""")
+    return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": "configured_literal"}
+
+
 def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
     """The rule of Daodan's engine (`engine.Rule`'s fields) for one rule of `source`'s catalogue, in Betterleaks's keys
     and `take` (the secret as the tool takes it, where a group does not say it), or why the engine cannot run it: the
     expression and the path as RE2 reads them (`translate.re2`), the secret's group, the keywords."""
+    if source == "daodan" and rule.get("dotenv"):
+        rule = _dotenv_rule(rule)
     expression, dialect = rule.get("regex"), DIALECTS.get(source, "re2")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
@@ -71,6 +92,8 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
                    "keywords": list(rule.get("keywords") or translate.keywords(expression, dialect))}
         if rule.get("path"):
             written["path"] = translate.re2(rule["path"], dialect)
+        if source == "daodan" and "check" in rule:
+            written["check"] = rule["check"]
         engine.Engine(rules_of([written]))  # RE2 compiles it
     except (translate.Refused, engine.Refused) as reason:
         return str(reason)

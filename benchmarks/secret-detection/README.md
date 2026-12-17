@@ -731,3 +731,13 @@ The Paystack test key was protected under `stripe.access-token`. In the opaque e
 rule fired for TypeBox, CodeSandbox and two NetBox IDs. Review these overlaps before attributing
 detections to a provider. The examples are deliberately selected and cannot estimate real-world recall.
 The catalog still contains 666 identities with 835 variants.
+
+### Follow-up on named configuration settings
+
+Fix the 114 recorded misses without enabling generic password or API-key rules. Hold the original
+technology, value, delimiters and file context fixed. Require the exact intended ID, interval, mask
+and unchanged placeholder. Give shared opaque settings a configuration identity. A successful
+setting example cannot establish a provider token format. Check key names, paths, references, labels,
+delimiters, adjacent assignments, comments and lookalike files as negatives. Require zero new masks
+on the pinned upstream negatives and review the separate opaque experiment and Modal corpus before
+integration. Any new finding on public source code or a placeholder needs investigation.
