@@ -424,3 +424,55 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     before = '"first line\\n'
     text = before + token + '"'
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
+
+
+@pytest.mark.xfail(strict=True, reason="Titus 1.3.1's `np.mapbox.2` reads a token without `_` (`[a-z0-9\\-+/=]`), "
+                   "though Mapbox's tokens are base64url: a token whose signature holds one is not read "
+                   "(docs/upstream-gaps.md). "
+                   "Betterleaks 2.0.3's `mapbox-secret-token` reads base64url, a pin that moves to it closes this")
+def test_a_mapbox_secret_token_with_an_underscore_is_masked_whole():
+    """COV-08: a secret token is `sk.`, the base64url of its JSON payload, a dot and the base64url of a 16-byte
+    signature (22 characters, as the sample token of Mapbox's Tokens API writes it)."""
+    import base64
+    import hashlib
+
+    from daodan.core import secret_mask
+
+    def b64url(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    payload = b64url(json.dumps({"u": "synthetic", "a": _hex("mapbox account", 25)}, separators=(",", ":")).encode())
+    signature = next(b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16]) for n in range(1000)
+                     if "_" in b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16])[:12])
+    token = "sk." + payload + "." + signature
+    text = f"MAPBOX_SECRET_TOKEN={token}\n"
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(token, "*" * len(token))
+
+
+BOX_TOKEN = _hex("box synthetic developer token", 32)
+
+
+@pytest.mark.parametrize("name, text", [
+    (".env", f"BOX_ACCESS_TOKEN={BOX_TOKEN}\n"), (".env", f"MY_BOX_DEVELOPER_TOKEN={BOX_TOKEN}\n"),
+    ("config.yml", f"box_client_secret: '{BOX_TOKEN}'\n"), ("app.js", f'const boxToken = "{BOX_TOKEN}";\n'),
+])
+def test_a_box_developer_token_is_masked(name, text):
+    """Betterleaks's `box-api-access-token` reads Box's 32-character developer token after a name with `box`."""
+    from daodan.core import secret_mask
+
+    checked = secret_mask.masked(text, name)
+    assert checked["text"] == text.replace(BOX_TOKEN, "*" * 32) and "box.api-access-token" in checked["kinds"]
+
+
+@pytest.mark.xfail(strict=True, reason="Betterleaks's `box-api-access-token` has no boundary before `box` (COV-09), and "
+                   "an override cannot add one; a rule of Daodan's own needs a Box token seen in 2 projects (rule 11), "
+                   "and none of the 105 holds one (rule 30 of the benchmark, docs/upstream-gaps.md)")
+@pytest.mark.parametrize("name, text", [
+    (".env", f"TYPEBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"CODESANDBOX_API_KEY={BOX_TOKEN}\n"),
+    (".env", f"NETBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"BRAINTREE_SANDBOX_PRIVATE_KEY={BOX_TOKEN}\n"),
+    (".env", f"DROPBOX_KEY={BOX_TOKEN}\n"),
+    ("Panel.vue", "  components: { InboxActions, Inbox, "
+                  + BOX_TOKEN.translate(str.maketrans("0123456789", "ghijklmnop")) + " },\n"),
+])
+def test_a_name_that_only_ends_in_box_is_not_box(scanner, name, text):
+    assert [hit for hit in scanner.findings(text, name) if hit.rule == "box.api-access-token"] == []

@@ -862,6 +862,17 @@ results: 563 cases pass and 64 are known gaps (553 and 69 before, without the Dy
 fails: it has no boundary of its own and masks part of the oracle's Azure client secret when characters of its
 alphabet follow it, so it stays under `except` and the URL-query case of `azure-ad-client-secret` stays in `KNOWN`.
 
+**Result of rule 30**: not taken. Its measures hold: against Betterleaks's rule, the bounded one masks nothing that
+rule leaves on either corpus, drops one `not_secret` of the extra corpus (a 32-letter Vue identifier after `Inbox,`),
+loses no labelled value (neither finds a Box token on either corpus), passes the Box probe and the settings, masks the
+same six negatives of Betterleaks's `box.go`, and in the probes' opaque experiment takes the Box label from 6 names
+that only end in `box` (62 values protected instead of 68). But rule 11 comes first: a rule of Daodan's own enters only
+for a documented shape seen in at least 2 projects, and no Box token is in any of the 105 (the review counted no hit
+of the Box rule in the 13,401 files holding `box` of the 80). An override cannot add a boundary
+(`patterns._validate` lets one set only `take`, `path`, `behind` and `prefer_over`). Betterleaks's rule stays, by rule
+32, and the bounded expression is the proposal of its row in
+[the upstream register](../../docs/upstream-gaps.md#register-of-forks-and-gaps).
+
 **Result of rule 31**: taken. Daodan's `connection-string-password` replaces Titus's `kingfisher.dotnet.connstring.1`
 under `dotnet.connection-string`. The other upstream readers stay out: Kingfisher's
 `connection-string.password.unquoted` also reads to the `;`, but without its filter it masks references (rule 9), and
@@ -879,6 +890,15 @@ by Titus's rule (`titus:kingfisher.dotnet.connstring.2#2`, `titus:np.generic.9#1
 290 masked instead of 291. The code forms of rule 27 stay unmasked, as do `$env:…`, `%…%`, Python's keyword arguments
 and `NewPassword=` (`tests/test_secrets_own_rules.py`). The settings pass 8,175 checks and the probes 387 of 387. The
 catalog keeps 693 identities, with 879 variants instead of 874 (the five of rule 29).
+
+**Result of rule 32.** Of the 14 `not_secret` of the extra corpus, the 2 of Titus's `kingfisher.dotnet.connstring.1`
+go with rule 31. Two rules stay because their identity would lose its probe without them, and their harm is a row of
+the upstream register: Kingfisher's `connection-string.password.odbc-braced` masks a C# interpolation
+(`Pwd={password}`, 1) but is the only reader of a braced ODBC password (`PWD={…}`), and Betterleaks's
+`box-api-access-token` (1, rule 30). The other 10 hide no text a reader of Daodan uses and their rules stay: Titus's
+`kingfisher.azurestorage.2` masks an npm `sha512-` integrity value (1), Titus's `kingfisher.recaptcha.1` a public
+reCAPTCHA site key (1), and Betterleaks's `brave-search-api-key` (6) and Titus's `np.wpengine.1` (2) runs inside the
+base64 of images and sounds in notebook outputs. 12 `not_secret` stay masked there, none on the 80 projects.
 
 ## Stack Analyzer credential probes
 
@@ -1061,6 +1081,21 @@ holds the whole alphabet, and a case drawn from it pins the result. The `.env` r
 deployment checklist reads the key from (`dotenv-signing-secret-env`), lacked `!@#$%^&*()` as well and masked none
 of them; its class now holds them. On the 80 pinned projects neither change adds or removes a finding. All 387 cases pass.
 
+### Labels of another issuer (17 December 2026)
+
+The review's coverage matrix masked 46 values whole under another issuer's label. The mask is right; the label names
+the rule that matched. These labels stay diagnostics:
+
+| Value | Label | Rule and cause |
+| --- | --- | --- |
+| An `X-API-Key` header (Friendly Captcha, Immich, MailChannels) | `twitter.x-secret-key` | Titus's `np.twitter.2` reads `x[-_]?api` as X's name |
+| A Clerk, Magic or Paystack secret key away from its own name (JavaScript, YAML) | `stripe.access-token` | The Stripe rules of Secretlint and Betterleaks. The rules that `prefer_over` Stripe read only `clerk` within 20 characters, `MAGIC_SECRET_KEY` in an environment file and `paystack_secret_key` |
+| Huawei OBS's `OBS_SECRET_ACCESS_KEY` | `aws.secret-access-key` | Secretlint's AWS rule reads any `secret_access_key` name |
+
+`prefer_over` drops a label only on the same interval under a more specific identity. None of these values is in the
+80 projects or the 25 extra ones, where every Stripe and AWS label falls on Stripe's or AWS's own key shapes, so no
+preference is added.
+
 ### Local corpus comparison on 17 December 2026
 
 The [Modal retry](https://github.com/acaprino/daodan/actions/runs/50038367467) also stopped before
@@ -1091,3 +1126,18 @@ The [Secretlint comparison](compare_secretlint.py) matched all 193 snapshot inpu
 UTF-16 interval, and all 138 corpus findings by file, rule and value across 80 projects.
 The configured engine took 141.3 s across the corpus plus 0.95 s to compile. It took 1.121 s on
 the 3 MB bundle. Other scans were running during timing, so these numbers apply to this run only.
+
+**The review's extra corpus (CORP-04).** On the review's 25 extra projects, kept private, Daodan masks 40 of the 48
+`provider_token` groups in text (39 at the review: the base64 of an OpenSSH key in a Java test is masked now). The 8
+left are 5 formats, each in one of these projects and in none of the 80. None of the pinned catalogues reads any of
+them, nor do Betterleaks 2.0.3 and Microsoft's security-utilities patterns; the only rules that would are generic
+ones that rule 9 keeps out. Each stays a gap (rule 11), recorded among the
+[known secret holes](../../docs/architecture/services/secrets-and-masking.md#known-secret-holes):
+
+| Format | Groups | Why no rule reads it |
+| --- | ---: | --- |
+| A Ceph key as base64 in a Kubernetes Secret's `data` | 4 | Decoded, the key has no name around it |
+| An Azure storage key as base64 in a Kubernetes Secret's `data` | 1 | Decoded, the key has no name around it; Microsoft's legacy pattern needs `AccountName=` before it |
+| An unarmoured DER private key in JSON | 1 | The private key rules read PEM armour; the 80 projects hold only certificates in that form |
+| A Cosmos DB key after `password:` in a comment | 1 | It is no identifiable key (no `ACDb`), and Microsoft's legacy pattern needs `.documents.azure.com` on its line; the same key is masked in its connection string |
+| A `whsec_` webhook signing secret in a notebook's output | 1 | No rule reads `whsec_` |
