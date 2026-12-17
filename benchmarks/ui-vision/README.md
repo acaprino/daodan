@@ -51,6 +51,11 @@ The local command never calls another profile.
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura
 ```
 
+Append `--control` for two independent asks on one freshly captured frame. Both use the same tool,
+prompt and profile. The first omits `--vision` and its byte budget, so Mukade withholds the pixels.
+The second enables Vision. The tool must consume the PNG in each ask. Only a mismatch or unreadable
+answer counts as a valid negative control. A correct answer without pixels invalidates the comparison.
+
 ## Decision rule
 
 Score each profile separately. A pass requires successful completion on the requested profile, one round,
@@ -59,12 +64,24 @@ outer whitespace. Reject a truncated response. The command exits unsuccessfully 
 
 ## Result
 
-On 17 December 2026, 20 offline checks passed on Linux with Python 3.13.5 and MCP SDK 2.3.0.
-The [19 offline tests](../../tests/test_ui_vision_benchmark.py) include a simulated CLI and the local
+On 17 December 2026, 21 offline checks passed on Linux with Python 3.13.5 and MCP SDK 2.3.0.
+The [20 offline tests](../../tests/test_ui_vision_benchmark.py) include a simulated CLI and the local
 opt-in and profile restrictions. The remaining check parsed the Modal driver. A separate local capture
 with Playwright Core 1.64.1 and Chromium headless shell 1248 returned one 540 × 160 PNG. The MCP client
 received the same bytes and a second request failed as intended. The Modal workspace spend limit blocked
-its run before capture. The model's recognition remains unmeasured.
+its run before capture.
+
+The local paired run used Mukade 0.1.8 on Linux, `janura-qwen` through the `janura-fast` profile
+and one 8,738-byte PNG. Results are in [paired.jsonl](paired.jsonl).
+
+| Pixels forwarded by Mukade | MCP screenshot | Provider outcome | Seconds |
+| --- | --- | --- | --- |
+| No | One successful call | Completed without a six-digit answer | 3.10 |
+| Yes | One successful call | HTTP 400 after the tool call | 2.72 |
+
+The Vision trial failed. The response code alone cannot establish whether the gateway rejected the
+image format, the combination of tools and images or the model's input capabilities. No reading accuracy
+can be reported. The command below reproduces the offline checks only.
 
 ```sh
 python -B -m pytest --noconftest -p no:cacheprovider tests/test_ui_vision_benchmark.py \

@@ -149,7 +149,8 @@ def test_local_probe_requires_opt_in_and_stays_on_janura(monkeypatch):
     monkeypatch.setattr(probe, "capture", lambda _: (EXPECTED, PNG))
     calls = []
 
-    def timeout(png, profile, *, mukade_path):
+    def timeout(png, profile, *, mukade_path, vision, evidence):
+        assert vision is True
         calls.append((profile, mukade_path))
         return "timeout", ""
 
@@ -157,3 +158,39 @@ def test_local_probe_requires_opt_in_and_stays_on_janura(monkeypatch):
     with pytest.raises(SystemExit) as failed:
         probe.local_janura()
     assert failed.value.code == 1 and calls == [(probe.PRIMARY, "/opt/test/mukade")]
+
+
+def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(monkeypatch, capsys):
+    import llm_gateway
+
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
+    monkeypatch.setenv("DAODAN_PLAYWRIGHT", "/opt/pw")
+    monkeypatch.setattr(llm_gateway, "ensure_mukade", lambda: "/opt/test/mukade")
+    monkeypatch.setattr(llm_gateway, "_verify_mukade_binary", lambda binary: engines.MUKADE_VERSION)
+    frames = iter([(EXPECTED, PNG)])
+    monkeypatch.setattr(probe, "capture", lambda _: next(frames))
+
+    def fake_cli(argv, **kwargs):
+        frame = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
+        assert frame.read_bytes() == PNG
+        frame.unlink()
+        assert argv[argv.index("--endpoint") + 1] == probe.PRIMARY
+        vision = "--vision" in argv
+        assert ("--max-vision-bytes" in argv) == vision
+        reply = {"schema": "mukade.ask/1", "endpoint": probe.PRIMARY, "ok": not vision,
+                 "tool_calls": [CALL], "tool_rounds": 1, "truncated": False, "text": "UNKNOWN"}
+        if vision:
+            reply["error"] = {"kind": "failed", "message": "the provider answered HTTP 400"}
+        return "done", int(vision), reply, "private"
+
+    monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
+    with pytest.raises(SystemExit) as failed:
+        probe.local_janura(control=True)
+    assert failed.value.code == 1
+    output = capsys.readouterr().out
+    assert "private" not in output and "UNKNOWN" not in output and EXPECTED not in output
+    control, live = map(json.loads, output.splitlines())
+    assert control["vision"] is False and control["status"] == "unreadable"
+    assert live["vision"] is True and live["status"] == "provider_error" and live["http"] == 400
+    assert control["screenshot_ok"] and live["screenshot_ok"]

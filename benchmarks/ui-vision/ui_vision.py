@@ -48,7 +48,7 @@ def serve():
     server.run(transport="stdio")
 
 
-def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade") -> tuple[str, str]:
+def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade", vision=True, evidence=None) -> tuple[str, str]:
     """The reader gets no expected answer. Never log the prompt, reply, image or raw diagnostics."""
     import llm_gateway
     from daodan.core import engines
@@ -72,8 +72,9 @@ def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade") -> tuple
         # MukadeRemote.run intentionally has no image permission. Use Daodan's CLI runner for
         # this invocation only, keeping the tool-round count and truncation flag for the verdict.
         argv = [env["DAODAN_MUKADE"], "ask", "remote", "-", "--json", "--ephemeral", "--endpoint", profile,
-                "--timeout", str(SECONDS), "--mcp", json.dumps(server), "--max-tool-rounds", "1",
-                "--vision", "--max-vision-bytes", str(LIMIT)]
+                "--timeout", str(SECONDS), "--mcp", json.dumps(server), "--max-tool-rounds", "1"]
+        if vision:
+            argv += ["--vision", "--max-vision-bytes", str(LIMIT)]
         state, exit_code, reply, _ = engines._run_tool_json(
             argv, stdin_text=PROMPT, env=env, timeout=SECONDS + 15, mukade_dirs=True,
         )
@@ -83,23 +84,31 @@ def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade") -> tuple
         return "timeout", ""
     if state != "done" or not reply or reply.get("schema") != "mukade.ask/1":
         return "cli_error", ""
+    calls = reply.get("tool_calls") or []
+    screenshot_ok = (consumed and reply.get("tool_rounds") == 1 and isinstance(calls, list) and len(calls) == 1
+                     and isinstance(calls[0], dict) and calls[0].get("name") == "ui_screenshot"
+                     and calls[0].get("server") == "daodan" and calls[0].get("is_error") is False)
+    if evidence is not None:
+        evidence["screenshot_ok"] = screenshot_ok
     if exit_code != 0 or reply.get("ok") is not True:
         error = reply.get("error") or {}
         if not isinstance(error, dict):
             return "cli_error", ""
         if error.get("kind") == "timeout":
             return "timeout", ""
-        if str(error.get("message", "")).startswith("the provider"):
+        message = str(error.get("message", ""))
+        if message.startswith("the provider"):
+            # Mukade 0.1.8's provider.rs reports the status in a fixed diagnostic. Keep only the number.
+            status = message.removeprefix("the provider answered HTTP ")
+            if evidence is not None and len(status) == 3 and status.isascii() and status.isdigit():
+                evidence["http"] = int(status)
             return "provider_error", ""
         return "cli_error", ""
     if reply.get("endpoint") != profile:
         return "wrong_endpoint", ""
-    calls = reply.get("tool_calls") or []
     if not calls:
         return "no_call", ""
-    if not (consumed and reply.get("tool_rounds") == 1 and isinstance(calls, list) and len(calls) == 1
-            and isinstance(calls[0], dict) and calls[0].get("name") == "ui_screenshot"
-            and calls[0].get("server") == "daodan" and calls[0].get("is_error") is False):
+    if not screenshot_ok:
         return "tool_error", ""
     if reply.get("truncated") is not False:
         return "truncated", ""
@@ -129,7 +138,7 @@ def measure(expected: str, png: bytes, reader, *, allow_openrouter: bool) -> lis
     return results
 
 
-def local_janura():
+def local_janura(*, control=False):
     """One explicitly requested Linux run. The local path has no alternate provider."""
     from functools import partial
 
@@ -143,16 +152,23 @@ def local_janura():
     if "v" + llm_gateway._verify_mukade_binary(binary) != llm_gateway.MUKADE_TAG:
         raise SystemExit("Use the pinned Mukade release")
     expected, png = capture(os.environ["DAODAN_PLAYWRIGHT"])
-    result, = measure(expected, png, partial(read, mukade_path=binary), allow_openrouter=False)
-    print(json.dumps({**result, "model": llm_gateway.profile_config(PRIMARY)["model"]}), flush=True)
-    if result["status"] != "pass":
+    passed = True
+    for vision in ([False, True] if control else [True]):
+        evidence = {"vision": vision, "model": llm_gateway.profile_config(PRIMARY)["model"]}
+        reader = partial(read, mukade_path=binary, vision=vision, evidence=evidence)
+        result, = measure(expected, png, reader, allow_openrouter=False)
+        if not vision and result["status"] == "pass":
+            result["status"] = "unexpected_control_match"
+        passed &= result["status"] == "pass" if vision else result["status"] in ("unreadable", "mismatch")
+        print(json.dumps({**result, **evidence}), flush=True)
+    if not passed:
         raise SystemExit(1)
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--stdio"]:
         serve()
-    elif sys.argv[1:] == ["--local-janura"]:
-        local_janura()
+    elif sys.argv[1:] in (["--local-janura"], ["--local-janura", "--control"]):
+        local_janura(control="--control" in sys.argv)
     else:
         raise SystemExit("Use modal run benchmarks/ui-vision/modal_vision.py or --local-janura")
