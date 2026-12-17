@@ -1,5 +1,7 @@
 # Reading a synthetic canvas through Mukade
 
+The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
+
 ## Question
 
 Can the selected model read a random six-digit code that appears only in a Playwright screenshot?
@@ -102,5 +104,5 @@ python -B -m pytest --noconftest -p no:cacheprovider tests/test_ui_vision_benchm
 ## Limits
 
 One correct answer establishes one observation for that route. It gives no accuracy estimate and does not
-authorize screenshots from real apps, coordinate input, local harnesses or production integration.
+authorize screenshots or clicks in real apps, local harnesses or production integration.
 The benchmark accepts no project, desktop, image path or URL from a user.

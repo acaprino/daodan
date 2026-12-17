@@ -17,14 +17,17 @@ LOCAL_PROFILES = {"--local-janura": PRIMARY, "--local-openrouter": ALTERNATE}
 MODEL_FAILURES = {"timeout", "provider_error", "no_call", "unreadable", "mismatch", "truncated"}
 
 
+def browser_env(playwright: str, home: str) -> dict[str, str]:
+    return {"HOME": home, "PATH": os.environ["PATH"], "DAODAN_PLAYWRIGHT": playwright,
+            "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+            or str(Path.home() / ".cache/ms-playwright")}
+
+
 def capture(playwright: str) -> tuple[str, bytes]:
     """Run only the synthetic canvas, with neither credentials nor a user browser profile."""
     with tempfile.TemporaryDirectory() as home:
-        env = {"HOME": home, "PATH": os.environ["PATH"], "DAODAN_PLAYWRIGHT": playwright,
-               "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
-               or str(Path.home() / ".cache/ms-playwright")}
         result = subprocess.run(["node", str(Path(__file__).with_name("canvas.cjs"))], check=True,
-                                stdout=subprocess.PIPE, timeout=60, env=env)
+                                stdout=subprocess.PIPE, timeout=60, env=browser_env(playwright, home))
     return result.stdout[:6].decode("ascii"), result.stdout[6:]
 
 
@@ -49,7 +52,8 @@ def serve():
     server.run(transport="stdio")
 
 
-def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade", vision=True, evidence=None) -> tuple[str, str]:
+def ask(png: bytes, profile: str, prompt: str, *, mukade_path="/opt/mukade/mukade",
+        vision=True, evidence=None) -> tuple[str, str]:
     """The reader gets no expected answer. Never log the prompt, reply, image or raw diagnostics."""
     import llm_gateway
     from daodan.core import engines
@@ -77,7 +81,7 @@ def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade", vision=T
         if vision:
             argv += ["--vision", "--max-vision-bytes", str(LIMIT)]
         state, exit_code, reply, _ = engines._run_tool_json(
-            argv, stdin_text=PROMPT, env=env, timeout=SECONDS + 15, mukade_dirs=True,
+            argv, stdin_text=prompt, env=env, timeout=SECONDS + 15, mukade_dirs=True,
         )
         consumed = not frame.exists()
 
@@ -115,7 +119,13 @@ def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade", vision=T
         return "truncated", ""
     if not isinstance(reply.get("text"), str):
         return "cli_error", ""
-    answer = reply["text"].strip()
+    return "answered", reply["text"].strip()
+
+
+def read(png: bytes, profile: str, **kwargs) -> tuple[str, str]:
+    status, answer = ask(png, profile, PROMPT, **kwargs)
+    if status != "answered":
+        return status, ""
     if len(answer) != 6 or not answer.isascii() or not answer.isdigit():
         return "unreadable", ""
     return "answered", answer
@@ -140,10 +150,8 @@ def measure(expected: str, png: bytes, reader, *, first: str = PRIMARY, allow_op
     return results
 
 
-def local_probe(profile: str, *, control=False):
-    """One explicitly selected Linux profile, with no automatic provider switch."""
-    from functools import partial
-
+def local_settings(profile: str):
+    """Resolve the selected model and pinned CLI before launching a local browser."""
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(root / "tests"), str(root)]
     import llm_gateway
@@ -154,10 +162,18 @@ def local_probe(profile: str, *, control=False):
     binary = llm_gateway.ensure_mukade()
     if "v" + llm_gateway._verify_mukade_binary(binary) != llm_gateway.MUKADE_TAG:
         raise SystemExit("Use the pinned Mukade release")
+    return binary, config["model"]
+
+
+def local_probe(profile: str, *, control=False):
+    """One explicitly selected Linux profile, with no automatic provider switch."""
+    from functools import partial
+
+    binary, model = local_settings(profile)
     expected, png = capture(os.environ["DAODAN_PLAYWRIGHT"])
     passed = True
     for vision in ([False, True] if control else [True]):
-        evidence = {"vision": vision, "model": config["model"]}
+        evidence = {"vision": vision, "model": model}
         reader = partial(read, mukade_path=binary, vision=vision, evidence=evidence)
         result, = measure(expected, png, reader, first=profile)
         if not vision and result["status"] == "pass":
