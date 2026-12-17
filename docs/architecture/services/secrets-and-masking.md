@@ -131,19 +131,26 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
 
 ### How Daodan checks a run's output
 
-1. **Keep unfinished output private.** During a protected run, Kiri's phase logs and extracted files stay
-   in a temporary directory. Progress listeners receive the phase name immediately and the checked text
-   when the phase finishes. Stopping a phase cannot publish its unfinished log.
+1. **Keep unfinished output private.** During a run with private values, Kiri's phase logs and extracted files
+   stay in a temporary directory. Progress listeners receive the phase name immediately and the checked text
+   when the phase finishes. Stopping a phase cannot publish its unfinished log. A run with no private value
+   gives them its chunks as they come: their one listener, `module_runtime.Progress`, keeps only Daodan's marks.
 2. **Replace known values.** `container.masker` substitutes each non-empty literal, longest first, including
    PINs, booleans and matches inside words. A file value becomes `[.env:DATABASE_URL]`, a typed one
    `[user:PIN]`. If several keys share a value the label lists all of them. The labels are inert text.
    The command schema rejects model-supplied environment selections.
-3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text. This includes log
-   and command streams, diagnostic fields, commands, image references, names supplied by the program
-   and decoded JSON. A JSON number or boolean that matches a private value becomes a string.
-   The reader decodes UTF-8, UTF-16 and UTF-32 before substitution. It withholds malformed JSON.
-4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. It withholds
-   files it cannot edit safely, including binary files containing a known value. A failed check leaves
+3. **Check the remainder.** `secret_mask.tool_result` runs on the substituted text of every run and image
+   build, with private values or not: a token can come from an `.npmrc`, a Dockerfile `ARG` or a URL in an error
+   (`container.RunOutput`). This includes log and command streams, diagnostic fields, commands, image references,
+   names supplied by the program and decoded JSON. A JSON number or boolean that matches a private value becomes
+   a string. The reader decodes UTF-8, UTF-16 and UTF-32 before substitution. A private run withholds malformed
+   JSON. With no value to replace, the check only masks character for character: every text output, malformed
+   JSON included, is masked in place, and a file nothing was found in stays as the run wrote it. The check reads
+   about 9 MiB/s: on the fake engine of `tests/test_codebase_map_container.py`, a run that prints 64 MiB (the log's
+   limit) took a median 7.8 s instead of 0.7 s, and one that prints 1 MiB 0.79 s instead of 0.67 s (three
+   interleaved runs each on a shared 4-core machine, 17 December 2026).
+4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. A private run
+   withholds files it cannot edit safely, including binary files containing a known value. A failed check leaves
    `output_withheld` and suppresses the unchecked content, including scanner diagnostics. If a network
    request would disclose a private value, Daodan keeps it out of the approval list and refuses a held
    connection. It never grants access to a substituted address.
@@ -192,7 +199,7 @@ input are withheld on failure. A configparser or PyYAML error about a manifest, 
 | Other text served by explorer HTTP routes | no response-wide scan | `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
-| Kiri output in phase records, the graph, `.daodan` and exports | private runs replace known values before the secret check reads the text | `container.phase`, `scrubbed`, `mask_row` |
+| Kiri output of every run and image build (phase records, logs, outputs, service logs, refused requests), and the graph, `.daodan` and exports that take it | masked; a private run replaces its known values first | `container.RunOutput`, `phase`, `scrubbed`, `mask_row` |
 | Other event and project data | no general scan on storage or export | `pipeline-events.jsonl`, `project_file.copy` |
 | The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 
@@ -223,7 +230,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
 | Measured misses of the rules Daodan runs: a unique token followed by a character the widened suffix does not end it at (`|`, `:`, `(`, `[`, `{`, `#` and the like; rule 26 of the benchmark ends it at `<>&,)]}` too); a name-bound value (no prefix of its own) followed by anything but a quote, a space or `;`; nine documented formats no rule reads (`tests/test_secrets_adversarial.py`, `KNOWN`) | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
 | Named settings are read only in `.env`-family files: `POSTGRES_PASSWORD` and the like in a Compose `environment`, a Kubernetes `env` or a CI `env` stay readable (seven of the 80 corpus projects, review of 17 December 2026) | medium | `patterns._dotenv_rule`, `ENV_PATTERNS` | measure the named settings under those paths, as `false_positives.check_settings` does for `.env` |
-| Container rows, the build log and the live phase output are scanned only when the project has private `.env` values | medium | `container.mask_row` | scan them whatever the environment holds |
+| A run with no private value gives its live chunks to the progress reader before the check (the reader keeps Daodan's marks, a tool's version of at most 60 characters among them), and keeps a log cut at its 64 MiB limit, where a token cut in two can go unrecognised | low | `container.phase`, `module_runtime.Progress` | check a mark's version before it is reported; withhold the cut line |
 | The text scanner skips binary PKCS#12 key stores. Gitleaks reports three by file type in the corpus. | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies) | handle binary files separately at the disclosure boundary |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |

@@ -155,9 +155,9 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
-- **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
-  such as `[.env:DATABASE_URL]`. The secret check reads the remaining text before Daodan publishes the log or
-  result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
+- **When a run prints a value.** In a private run Daodan replaces known values, including short PINs, with
+  references such as `[.env:DATABASE_URL]`. The secret check reads the text of every run before Daodan publishes
+  the log or result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
   setting, Daodan refuses the request without displaying the destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when the secret check finds nothing. Only checked examples can supply source text.

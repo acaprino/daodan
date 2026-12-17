@@ -1075,10 +1075,14 @@ def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
 
 
 class RunOutput(NamedTuple):
+    """What a run keeps of its text, set for every run: each text is checked before it is kept (`_checked_output`),
+    as a token can come from elsewhere than a `.env` file. A `private` run also holds values that `hide` replaces
+    first: its log waits in `scratch` until the phase ends, and a log cut at its limit is withheld whole."""
     scratch: Path
     values: dict[str, dict[str, str]]
     hide: Callable[[str], str] | None
     gaps: list[dict]
+    private: bool = True
 
 
 RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
@@ -1133,8 +1137,11 @@ def public_requests(rows: list[dict]) -> list[dict]:
 
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root) -> tuple[list[str], list[dict]]:
-    """Check staged text and decoded JSON together. Never patch a binary that contains a private value."""
+    """Check staged text and decoded JSON together. Never patch a binary that contains a private value. With no value
+    to replace (`hide` is None) the check only masks, character for character: any text file is then masked in place
+    and a malformed JSON file is checked as text, so a run with no private value loses no output for its content."""
     labels = _labels(values)
+    in_place = hide is None
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
@@ -1148,6 +1155,8 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
                 if value != contents[index]:
                     path.unlink()
                     gaps.append({"kind": "output_withheld", "detail": "Cannot safely edit this output format."})
+                continue
+            if value == contents[index]:  # nothing to replace: the file stays as the run wrote it
                 continue
             text = json.dumps(value, ensure_ascii=False) + "\n" if document else value
             path.write_bytes(text.encode())
@@ -1176,14 +1185,20 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
         try:
             text = json.loads(data) if document else data.decode("utf-8-sig", "replace" if editable else "strict")
         except (ValueError, RecursionError):
-            if document:
+            if not document:
+                continue
+            if not in_place:
                 path.unlink()
                 gaps.append({"kind": "output_withheld", "detail": "Cannot verify malformed JSON."})
-            continue
+                continue
+            try:
+                text, document = data.decode("utf-8-sig"), False
+            except ValueError:
+                continue
         if pending and size + len(data) > LOG_CAP:
             flush()
             size = 0
-        pending.append((path, document, editable))
+        pending.append((path, document, editable or in_place))
         contents.append(text)
         size += len(data)
     if pending:
@@ -1192,13 +1207,14 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
 
 
 def mask_row(row: dict, hide: Callable[[str], str] | None, gaps: list[dict] | None = None) -> dict:
-    """Protect diagnostic text in place, before recording it or giving it to observers."""
+    """Protect diagnostic text in place, before recording it or giving it to observers: always checked, with private
+    values replaced first when `hide` is given."""
     active = RUN_OUTPUT.get()
     if gaps is None:
         gaps = active.gaps if active else []
     keys = [k for k in ("cause", "commit_failed", "remedy", "command", "image", "pinned", "detail", "log_text")
             if row.get(k)]
-    if keys and (hide or active):
+    if keys:
         safe = _checked_output([row[k] for k in keys], hide, gaps)
         for index, key in enumerate(keys):
             row[key] = safe[index] if safe is not None else ([] if key == "command" else "output withheld")
@@ -1460,6 +1476,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     started = time.monotonic()
     report, read_status = PHASE_REPORT.get() or (None, None)
     active = RUN_OUTPUT.get()
+    private = bool(active and active.private)  # its chunks wait for the check; any other run's go as they come
     if report:
         report(name, None)
     try:
@@ -1477,7 +1494,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     row["exit_code"] = asyncio.run(interact(engine, box, timeout, exchange))
                 else:
                     row["exit_code"] = attached(engine, box, handle, timeout, paused,
-                                                **({"output": lambda chunk: report(name, chunk)} if report and not active else {}))
+                                                **({"output": lambda chunk: report(name, chunk)} if report and not private else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -1502,7 +1519,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         row["duration_seconds"] = round(time.monotonic() - started, 3)
     if active:
         if row.get("log") and pending.is_file():
-            row["log_text"] = _log_text(pending.read_bytes(), active.gaps)
+            row["log_text"] = _log_text(pending.read_bytes(), active.gaps if private else None)
             if name == "execute" and read_status:
                 read_status(row["log_text"])
         mask_row(row, active.hide)
@@ -1510,7 +1527,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
             data = row.pop("log_text").encode()
             with Path(row["log"]).open("ab" if log else "wb") as handle:
                 handle.write(data)
-            if report:
+            if report and private:
                 with contextlib.suppress(Exception):
                     report(name, data)
     if row.get("commit_failed"):
@@ -2537,8 +2554,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
             hide = masker(hidden_values)
-            if private or hide:
-                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
+            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
             if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):
@@ -2848,10 +2864,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*(result.get("gaps") or ()), *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "done" else ())]
-        if hide:
-            mask_row(result, hide, withheld)
-            for gap in result.get("gaps") or ():
-                mask_row(gap, hide, withheld)
+        mask_row(result, hide, withheld)
+        for gap in result.get("gaps") or ():
+            mask_row(gap, hide, withheld)
         if withheld:
             result["gaps"] = [*(result.get("gaps") or ()), *withheld]
 
@@ -3111,8 +3126,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
             hidden_values = secret(values, () if spec.get("dotenv") else public, digest.get("protected", ()))
             hide = masker(hidden_values)
-            if hide:
-                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
+            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(hide)))
 
             dotenv_map = spec.get("dotenv") or {}
 
@@ -3252,9 +3266,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             if not hide and load_log.tell() > BUILD_LOG_CAP:
                 load_err_text += load_tail.decode("utf-8", "replace").strip()
             log_path = out_dir / log_name
-            if hide:
-                checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
-                stderr_text, load_err_text = checked_logs or ("output withheld", "")
+            checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
+            stderr_text, load_err_text = checked_logs or ("output withheld", "")
             combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
             log_path.write_text(combined_log, encoding="utf-8", errors="replace")
             result["log"] = str(log_path)
@@ -3311,7 +3324,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*result["gaps"], *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "built" else ())]
-        if hide and result["state"] != "built":
+        if result["state"] != "built":
             mask_row(result, hide, result["gaps"])
 
 

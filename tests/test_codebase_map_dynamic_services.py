@@ -2024,7 +2024,8 @@ class PodTest(unittest.TestCase):
         [proxy] = [c[-1] for c in calls if c[:2] == ["network", "connect"]]
         self.assertLess(calls.index(execute), calls.index(["rm", "-f", proxy]))  # the proxy outlives the tests
         log = (self.out / "prepare.log").read_text(encoding="utf-8")
-        self.assertIn(f"migrated production {DATABASE_URL} CI=true in backend", log)
+        printed = f"migrated production {DATABASE_URL} CI=true in backend"
+        self.assertIn(container._checked_output([printed], None, [])[0], log)  # checked, as every run's log is
         rows = self.stepped()
         self.assertEqual([(r["declared_in"], r["outcome"], r["exit_code"]) for r in rows],
                          [("ci.yml#jobs.test.steps.4", "exited", 0), ("ci.yml#jobs.test.steps.5", "exited", 3),

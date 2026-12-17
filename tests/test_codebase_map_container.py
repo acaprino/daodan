@@ -408,6 +408,44 @@ class FakeEngineTest(unittest.TestCase):
         self.assertFalse(any("private-name" in p.name for p in self.out.rglob("*")))
         self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
 
+    def test_a_run_without_private_values_masks_a_token_in_its_log_outputs_record_and_result(self):
+        """A token can come from elsewhere than a `.env` file (an `.npmrc`, a URL in an error): every run's text is
+        checked before it is kept, not only a run with private values. With no value to replace, an output is masked
+        in place whatever its format, so none is lost. The live chunks still go to the progress reader as they come
+        (`module_runtime.Progress` reads only Daodan's bounded marks), once."""
+        from secret_formats import BY_NAME
+
+        token = BY_NAME["github-classic-pat"].value("container-output")
+        line = f"npm ERR! 401 Unauthorized: token {token} was refused\n"
+        attach = container.attached
+
+        def print_token(engine, box, handle, *args, **kwargs):
+            handle.write(line.encode())
+            if send := kwargs.get("output"):
+                send(b"DAODAN-MODULE 0 build 0\n")
+            return attach(engine, box, handle, *args, **kwargs)
+
+        for name, text in (("report.txt", line), ("unbound.jsonl", json.dumps({"said": line}) + "\n"),
+                           ("broken.json", '{"said": "' + line)):
+            with self.subTest(output=name):
+                shutil.rmtree(self.out, ignore_errors=True)
+                progress = []
+                with mock.patch.object(container, "attached", print_token), \
+                        container.phase_reporting(lambda phase, chunk: progress.append((phase, chunk))):
+                    result = self.run_operation(["emit", f"/out/{name}", text], outputs=["/out"])
+                self.assertEqual(result["state"], "done", result)
+                kept = json.dumps(result).encode() + b"".join(
+                    p.read_bytes() for p in self.out.rglob("*") if p.is_file())
+                self.assertNotIn(token.encode(), kept)
+                self.assertEqual(result["outputs"], [str(self.out / "out" / name)])
+                masked = (self.out / "out" / name).read_text(encoding="utf-8")
+                self.assertEqual(len(masked), len(text))
+                self.assertIn("was refused", masked)
+                self.assertIn("npm ERR! 401 Unauthorized: token ", (self.out / "execute.log").read_text("utf-8"))
+                live = [chunk for phase, chunk in progress if phase == "execute" and chunk]
+                self.assertEqual(live[0], b"DAODAN-MODULE 0 build 0\n")  # as it came, not again with the whole log
+                self.assertFalse(any(b"npm ERR!" in chunk for chunk in live))
+
     # Guarantee 2: a disposable copy, the project never written.
     def test_project_is_never_mounted_or_written_and_outputs_come_back(self):
         before = tree_digest(self.project)
@@ -2925,6 +2963,24 @@ class BuildImageTest(unittest.TestCase):
         self.assertIn(container.LOG_CUT, log)
         self.assertLess(len(log), 4096 + container.BUILD_LOG_TAIL + 1024)
         self.assertIn(b"error: build failed", log)
+
+    def test_a_build_without_private_values_masks_a_token_in_its_log_cause_and_record(self):
+        """A build that fails on a credential it read from elsewhere than a `.env` file (a Dockerfile `ARG`, an
+        `.npmrc`) says it in its error: the log, the cause and the record are checked whatever the project holds."""
+        from secret_formats import BY_NAME
+
+        token = BY_NAME["github-classic-pat"].value("build-log")
+        (self.state / "fail.stderr").write_text(
+            "#8 [deps 3/4] RUN npm ci\n"
+            f"#8 ERROR: 401 Unauthorized: token {token} was refused\n"
+            f"error: failed to solve: token {token} was refused\n", encoding="utf-8")
+        result = container.build_image(self.project, {"dockerfile": "Dockerfile", "context": "."},
+                                       out_dir=self.out, engine=self.engine, keep_engine=True)
+        self.assertEqual(result["state"], "failed")
+        kept = json.dumps(result).encode() + b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file())
+        self.assertNotIn(token.encode(), kept)
+        self.assertIn("was refused", result["cause"])
+        self.assertIn(b"401 Unauthorized: token ", Path(result["log"]).read_bytes())
 
     def test_build_image_replaces_tracked_env_files_with_placeholders_in_build_context(self):
         git = shutil.which("git")
