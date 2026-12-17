@@ -381,3 +381,18 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     before = '"first line\\n'
     text = before + token + '"'
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
+
+def test_an_html_password_field_and_a_phpmailer_password_are_masked(scanner):
+    """Titus's `np.html.1` (a group name in two alternatives) and `np.phpmailer.1` (`[^\\S\\n]`), which `translate.re2`
+    writes since rule 28 of the benchmark."""
+    password = _hex("html password field", 12)
+    for text in (f'<input type="password" name="pw" value="{password}">',
+                 f"<INPUT name=pw value='{password}' type=password />"):
+        start = text.index(password)
+        assert engine.Finding("html.password-input", start, start + len(password)) in scanner.findings(text)
+    secret = _hex("phpmailer password", 16)
+    text = ("$mail->Host = 'smtp.example.com';\n$mail->SMTPAuth = true;\n"
+            f"$mail->Username = 'mailer@example.com';  // the account\n$mail->Password = '{secret}';\n")
+    start = text.index(secret)
+    assert engine.Finding("phpmailer.password", start, start + len(secret)) in scanner.findings(text)
+

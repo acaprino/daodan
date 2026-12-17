@@ -458,6 +458,9 @@
  "bank-of-anthos:mvnw:247:c414fb047cff5380": {
   "label": "not_secret"
  },
+ "bank-of-anthos:src/frontend/templates/login.html:73:5cc30eb21a008f6c": {
+  "label": "placeholder"
+ },
  "bank-of-anthos:src/ledgermonolith/init/ledgermonolith.env:9:e15b2a418cce2ded": {
   "label": "not_secret"
  },

@@ -136,6 +136,9 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
         take = rule.get("take") or rule.get("secretGroup") or "first"
         if source == "daodan" and "secretGroup" in rule:
             take = rule["secretGroup"]  # Daodan's group 0 means the whole match.
+        # the engine takes the first group of a name; regexp2 reads a name that stands twice as one group
+        if isinstance(take, str) and take not in engine.TAKES and take in translate.repeated(expression, dialect):
+            return f"the secret taken by the group name `{take}`, which stands more than once"
         written = {"name": f"{source}:{rule['id']}", "expression": translate.re2(expression, dialect),
                    "take": take,
                    "keywords": list(rule.get("keywords") or translate.keywords(expression, dialect))}

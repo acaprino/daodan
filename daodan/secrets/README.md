@@ -183,7 +183,9 @@ form of expression and what it refuses, the readers of Kingfisher and Titus with
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the
 catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,
-counts offsets in characters and refuses what RE2 does not read. `tests/test_secrets_secretlint.py` holds
+counts offsets in characters, refuses what RE2 does not read and writes what RE2 reads another way: a group name
+regexp2 lets stand twice, renamed in its repeats, and a negated class inside a negation, written as its members.
+`tests/test_secrets_secretlint.py` holds
 `translate.javascript`, each ported check on Secretlint's own ok and ng cases, a rule's line scope and resumed search,
 and the sha256 guard on Secretlint's sources.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.

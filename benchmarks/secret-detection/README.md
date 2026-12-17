@@ -764,6 +764,17 @@ the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, wh
     any rule of its catalogue (rules 8, 9, 17, 22 and 24). A lookaround and a count past 1000 stay refused, listed in
     the intake report by construct.
 
+**Result of rule 28**, taken: `translate.re2` writes 3 Titus rules it refused, `kingfisher.gcp.1` and `np.html.1` (a group
+name twice, in two alternatives of one alternation) and `np.phpmailer.1` (`[^\S\n]`, written `[\t\x{c}\r ]`). With them
+alone, Titus 1.3.1 and the engine find the same 23 values on the 80 projects, the seeded values and their examples
+(rule 8). `np.html.1` and `np.phpmailer.1` are taken: they mask 5 and 2 positive examples the rest leaves; `np.html.1`'s
+8 negatives are placeholders and templates (rule 10), and on the corpus it finds one template, `bank-of-anthos`'s
+`{{ default_password }}`, labelled `placeholder`, which the placeholders drop. `kingfisher.gcp.1` goes to the owner,
+under `except` meanwhile (rule 22): it masks whole Titus's own negative example, a service account's JSON without a key
+and with example values, and leaving it out loses two of its examples. Still refused, in the intake report by
+construct: a lookaround in 4 Titus rules (`np.aws.6`, `np.generic.5`, `np.generic.6`, `titus.http-json.1`) and a nested
+count past 1000 in Kingfisher's `connection-string.password.jdbc-query` (`{0,16}` around `{0,63}` and `{0,200}`).
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
