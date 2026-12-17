@@ -87,6 +87,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             policies.add(shard.get("automatic_approvals"))
             memories.add(shard.get("memory_gb"))
             planner = shard.get("planner", False)
+            if not isinstance(planner, bool):
+                raise ValueError(f"{path.name}: invalid planner mode")
             planners.add(planner)
             if planner:
                 endpoints.add(shard.get("endpoint", "janura-bench"))
@@ -99,7 +101,12 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                     raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched case {name}")
                 seen.add(name)
                 if planner:
-                    peak = max(peak, _planner_peak(name, row.get("discovery") or {}))
+                    model = row.get("discovery") or {}
+                    if row["state"] == "ran" and not model:
+                        raise ValueError(f"{name}: no planner result")
+                    if profile := (model.get("gateway") or {}).get("profile"):
+                        endpoints.add(profile)
+                    peak = max(peak, _planner_peak(name, model))
                 if name in rows:
                     overlaps.append(name)
                 else:

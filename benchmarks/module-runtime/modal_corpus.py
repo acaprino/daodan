@@ -65,7 +65,22 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
     return selected[shard::shards]
 
 
-def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path, choices=None) -> list[dict]:
+def _flag_choice(record: dict, kind: str, entry: dict) -> dict:
+    """Keep the defaults and assistant installations offered for this exact start or suite."""
+    from daodan.core import dynamic
+
+    root, runner = dynamic.slot(entry)
+    path = entry.get("declared_in")
+    # An explicit list replaces every default. Use the same slot as runner.beside or dynamic._test_context.
+    bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
+    steps = [step["declared_in"] for step in bundle["ci_steps"]
+             if step["preselected"] or (step.get("by") == "assistant" and not step["other_folder"])]
+    return {"kind": kind, "root": root, "runner": runner, "source": dynamic.source(entry),
+            "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
+
+
+def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
+                     choices: list[dict] | None = None) -> list[dict]:
     """Run the same declared/conventional suites as the observers for modules without an app verification."""
     from daodan.core import confinement, container, dynamic, preparation
     from daodan.core.analysis_services import checked_plan
@@ -90,8 +105,11 @@ def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path
             planned = checked_plan(adapter.plan(record, files, read))
             runs = [run for run in planned["runs"] if run.get("declared_in") not in covered
                     and dynamic.slot(run)[0] not in tested_roots]
+            # A conventional run can first appear in the observer plan, with no entry in record["tests"].
+            selected = None if choices is None else [
+                *choices, *(_flag_choice(record, "tests", run) for run in runs if not run.get("declared_in"))]
             # As in dynamic.run, only suites with the same environment and CI steps can share a container.
-            contexts = [dynamic._test_context(record, project, run, choices, {}, tracked) for run in runs]
+            contexts = [dynamic._test_context(record, project, run, selected, {}, tracked) for run in runs]
             for context, grouped in groupby(range(len(runs)), key=lambda i: contexts[i][0]):
                 indices = list(grouped)
                 batch = {**planned, "runs": [runs[i] for i in indices]}
@@ -172,19 +190,8 @@ def _planned_run(native: dict, answer: dict, base: dict | None):
             approved.append(option)
             held[option["root"]] = option
 
-    def choice(kind, entry):
-        root, runner = dynamic.slot(entry)
-        path = entry.get("declared_in")
-        # An explicit list replaces every default. Ask the same slot as runner.beside or dynamic._test_context:
-        # a root installation is not an offer for a child, and a suite may have its own binding in the same folder.
-        bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
-        steps = [step["declared_in"] for step in bundle["ci_steps"]
-                 if step["preselected"] or step.get("by") == "assistant" and not step["other_folder"]]
-        return {"kind": kind, "root": root, "runner": runner, "source": dynamic.source(entry),
-                "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
-
-    choices = [choice("starts", start) for start in held.values()]
-    choices.extend(choice("tests", test) for test in record.get("tests") or ())
+    choices = [_flag_choice(record, "starts", start) for start in held.values()]
+    choices.extend(_flag_choice(record, "tests", test) for test in record.get("tests") or ())
     return record, list(held.values()), approved, choices
 
 

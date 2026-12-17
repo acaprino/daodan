@@ -62,7 +62,8 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
     down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
     is_v9 = isinstance(given.get("modules"), dict)
     base_task = module_commands.TASK if is_v9 else commands.TASK
-    asker = partial(module_commands.asked, for_unit=lambda name, ask: partial(ask, module=name)) if is_v9 else commands.asked
+    asker = (partial(module_commands.asked, for_unit=lambda name, ask: partial(ask, module=name))
+             if is_v9 else commands.asked)
 
     # One worker. Measure the masked input at the engine boundary, counting the schema once even when Mukade
     # receives it separately. A withheld prompt never reaches run.

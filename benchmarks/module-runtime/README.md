@@ -163,6 +163,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Network | `approve_network` | `true`: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `false`: Daodan's normal handling of requests. |
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
+| Module planner | `planner` | Defaults to `false`. Enabling it also enables discovery and selects the checked per-module proposals by flag. Leave both flags off for the base plan. |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
 | Reader | `endpoint` | The profile of `.mukade/endpoints.json` the command reader uses: `janura-bench` (default) or `openrouter-sonnet` (Sonnet through OpenRouter, key `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`). The run's file carries it in `endpoint`. A result with another model is not compared with a baseline measured with `janura-bench`. |
 
@@ -172,7 +173,7 @@ each job sends the model one request at a time.
 
 ### Discovery with the model
 
-With `discovery=true` the VM prepares the input of the `commands` task from the pre-map and the module graph
+With `discovery=true` alone the VM prepares the input of the `commands` task from the pre-map and the module graph
 (`commands.given`). A separate Modal function (`infer_commands` in `tests/modal_live_llm.py`) reads the same commit
 with Secretlint and Mukade on the benchmark profile of the internal gateway; the project VM never receives the model
 secret. The comparison with `commands.json` comes after the answer.
@@ -185,6 +186,12 @@ secret. The comparison with `commands.json` comes after the answer.
 - A read-only request is tried twice at most. After a second failure the provider counts as unreachable and no
   further call is sent (`gateway.unreachable` in the JSON, `gateway_irraggiungibile` in the CSV).
 - The log lines `KIRI_PHASE` name the phase: `discovery`, `waiting_for_model`, `inference`, `resume`, or `native`.
+
+With `planner=true`, the reader runs `runnable` and `module_commands` against the base plan. Each start or test
+keeps its preselected CI steps and the model's installations offered for that slot. Suites outside app verification
+use the same choices. The report rejects mixed planner modes or profiles. It checks B for each project's module
+and round, including further reading and retries, and gives the peak in `max_caratteri_per_modulo_e_giro`.
+The project-wide `runnable` calls are counted separately from the module budget.
 
 ### Output
 
@@ -219,7 +226,8 @@ gh workflow run modal.yml -f run=report -f corpus_run=<run id>
 With `supplement_run` it adds the projects of a second run at the same commit and network policy; for a project in
 both, the first run's result is used.
 
-One part directly on Modal (`KIRI_CORPUS_LLM=1` for the discovery, `KIRI_AUTO_APPROVE=0` to turn the automatic
+One part directly on Modal (`KIRI_CORPUS_LLM=1` for discovery, also `KIRI_PLANNER=1` for the per-module planner,
+`KIRI_AUTO_APPROVE=0` to turn the automatic
 answers off, `KIRI_MEMORY_GB` for the memory):
 
 ```sh

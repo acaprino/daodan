@@ -49,7 +49,7 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     ({"daodan": "other-build"}, "different Daodan commits"),
     ({"automatic_approvals": False}, "different network approval policies"),
     ({"discovery": True}, "different command discovery modes"),
-    ({"planner": True}, "different planner modes"),
+    ({"planner": "false"}, "invalid planner mode"),
     ({"memory_gb": 12}, "different memory"),
 ])
 def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, message):
@@ -84,6 +84,9 @@ def test_planner_budget_is_per_project_module_and_round_and_includes_retries(tmp
 
 def test_planner_cannot_mix_model_profiles_or_run_without_discovery(tmp_path, runs):
     first, second = runs
+    shard(second, {}, discovery=False, planner=True)
+    with pytest.raises(ValueError, match="different planner modes"):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
     shard(first, {}, discovery=False, planner=True)
     with pytest.raises(ValueError, match="requires command discovery"):
         SUMMARY(tmp_path, first, tmp_path / "report")

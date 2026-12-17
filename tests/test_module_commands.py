@@ -906,6 +906,20 @@ def test_a_base_packages_item_adds_no_step_and_what_two_units_plan_is_offered_on
 
 # F2, step 6: setting-gated pipeline wiring (`script_discovery`) and `benchmarks/module-runtime` fixture
 
+def test_planner_meter_counts_masked_text_and_the_separate_schema_once(tmp_path, monkeypatch):
+    import corpus_reader
+
+    given, project = _given(tmp_path, "web")
+    engine = Said(json.dumps(answer()))
+    engine.DECODES, engine.endpoint, engine.seconds = True, "fixture", 60
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
+    result = corpus_reader.read(given, project, engine, "revision", deadline=10, clock=lambda: 0)
+    [task] = engine.tasks
+    [call] = result["gateway"]["calls"]
+    assert task["prompt"] == "masked"
+    assert call["sent_chars"] == len(task["system"] + "masked" + json.dumps(task["schema"], separators=(",", ":")))
+
+
 def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_runtime_fixture(tmp_path, monkeypatch):
     """F2 verifiable result (`docs/plans/avvio-guidato-dal-modello.md`): behind `variant: "module_commands"`,
     `runnable.units` filters out a non-runnable support package while keeping the runnable module and the system unit
@@ -1029,13 +1043,15 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     assert report["planner"] is True
     assert report["max_caratteri_per_modulo_e_giro"] == max(
         system["sent_chars"], first["sent_chars"] + follow_up["sent_chars"])
-    assert report["esiti"] == {"pronti": 1}
+    # The model did not plan api, but its declared start still counts against the pilot's goals.
+    assert {start["root"] for start in row["starts"]} == {"apps/api", "apps/web"}
+    assert report["esiti"] == {"pronto_in_parte": 1}
     assert report["rilevamento_llm"]["comandi_llm"] == 4
     assert report["rilevamento_llm"]["citazioni_scartate"] == 1
     assert report["rilevamento_llm"]["progetti_con_proposta_avviata"] == 1
 
 
-def test_pilot_selects_only_offered_steps_and_keeps_each_suites_own_defaults(tmp_path, monkeypatch):
+def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(tmp_path, monkeypatch):
     from daodan.core import container, dynamic
     from daodan.core.dynamic import runner, rust
 
@@ -1049,7 +1065,8 @@ def test_pilot_selects_only_offered_steps_and_keeps_each_suites_own_defaults(tmp
         return {"tests": suite(root)["declared_in"], "cwd": ".", "declared_in": f"ci.yml#jobs.{root}.steps.1",
                 "run": f"make {root}"}
 
-    native = {"units": [{"kind": "cargo-crate", "root": root} for root in ("app", "lib", "extra")],
+    roots = ("app", "lib", "extra", "conventional")
+    native = {"units": [{"kind": "cargo-crate", "root": root} for root in roots],
               "starts": [{"root": "app", "argv": ["cargo", "run"], "declared_in": "app/Cargo.toml"}],
               "tests": [suite("app"), suite("lib"), {**suite("lib"), "declared_in": "other"}],
               "ci_steps": [step("app"), step("lib"), step("lib"),
@@ -1057,7 +1074,8 @@ def test_pilot_selects_only_offered_steps_and_keeps_each_suites_own_defaults(tmp
                            {"declared_in": "optional", "optional": True, "cwd": "lib", "run": "make opt"}]}
     base = {"revision": "base", "plan": []}
     plan = [module_commands.item("packages", root, names=[package]) for root, package in (
-        (".", "make"), ("app", "libx11-dev"), ("lib", "libssl-dev"), ("extra", "libpq-dev"))]
+        (".", "make"), ("app", "libx11-dev"), ("lib", "libssl-dev"), ("extra", "libpq-dev"),
+        ("conventional", "libxcb1-dev"))]
     plan.append(module_commands.item("test", "extra", runner=rust.RUNNER, argv=["cargo", "test", "--lib"]))
     model = {"state": "ran", "output": {"base": "base", "modules": {"lib": {"plan": plan}}}}
     record, picked, _, choices = modal_corpus._planned_run(native, model, base)
@@ -1074,17 +1092,19 @@ def test_pilot_selects_only_offered_steps_and_keeps_each_suites_own_defaults(tmp
         seen[run["root"]] = run["argv"], container.BESIDE.get()[2]
         return {"state": "ran", "runs": [run], "sites": [], "gaps": []}
 
-    for root in ("app", "lib", "extra"):
+    for root in roots:
         (tmp_path / root / "tests").mkdir(parents=True)
         (tmp_path / root / "tests/suite.rs").touch()
     monkeypatch.setattr(dynamic, "observers", lambda: [rust])
     monkeypatch.setattr(rust, "observe", observe)
     apps = [{"root": "app", "tests": [{"path": "app/Cargo.toml", "state": "passed"}]}]
     rows = modal_corpus._uncovered_tests(tmp_path, record, apps, tmp_path / "out", choices=choices)
-    assert len(rows) == 2 and all(row["state"] == "ran" for row in rows), rows
+    assert len(rows) == 3 and all(row["state"] == "ran" for row in rows), rows
     assert not any(gap["kind"] == "chosen_step_gone" for row in rows for gap in row["gaps"])
-    assert set(seen) == {"lib", "extra"}
+    assert set(seen) == {"lib", "extra", "conventional"}
     assert [s["declared_in"] for s in seen["lib"][1] if s.get("run")] == [step("lib")["declared_in"]]
     assert [s["packages"] for s in seen["lib"][1] if s.get("packages")] == [["libssl-dev"]]
     assert seen["extra"][0] == ["cargo", "test", "--lib"]
     assert [s["packages"] for s in seen["extra"][1]] == [["libpq-dev"]]
+    assert seen["conventional"][0] == rust.ARGV
+    assert [s["packages"] for s in seen["conventional"][1]] == [["libxcb1-dev"]]
