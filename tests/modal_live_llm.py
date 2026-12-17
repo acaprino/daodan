@@ -85,7 +85,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
     from daodan.core.delegated_tasks import commands
     from real_build_tools import checkout_source
 
-    is_v9 = isinstance(given.get("modules"), dict)
+    per_module = isinstance(given.get("modules"), dict)
     with tempfile.TemporaryDirectory() as folder:
         project = Path(folder) / "project"
         checkout_source(project, source)
@@ -93,7 +93,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
                                            data_dir=Path(folder) / "mukade-config")
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
-        with commands._read(manifest, {}, include_source=is_v9) as (checked, _found, _marks, _why):
+        with commands._read(manifest, {}, include_source=per_module) as (checked, _found, _marks, _why):
             return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline,
                                       compare_call=compare_call, runnable_given=runnable_given)
 

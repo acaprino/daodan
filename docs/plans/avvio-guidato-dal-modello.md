@@ -174,6 +174,12 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### P · Prova pilota, subito dopo F2
 
+La [prima prova](https://github.com/acaprino/daodan/actions/runs/50140705977) su `6a9e575f2` si è chiusa con
+44 casi completi su 45. Il 9B ha eguagliato il piano di base con zero proposte accettate. Il 27B ha perso la
+suite di normcap alla terza ripetizione. [Risultati e misure](../../benchmarks/module-runtime/README.md#result).
+F3 e F4 restano sospese. La revisione di F2 separa i campi di ogni azione e la sua fonte. Un'eventuale ripetizione
+usa gli stessi obiettivi e le soglie già fissate in M.
+
 - [ ] Su cinque repository dell'insieme di M, diversi fra loro: normcap (Python, interfaccia desktop), healthchecks
       (Django), paperless-ngx (web con servizi), alacritty (Rust), lldap (Rust con interfaccia web).
 - [ ] Il piano del modello senza correzione contro il piano di base, eseguiti in Kiri dal benchmark con il flag

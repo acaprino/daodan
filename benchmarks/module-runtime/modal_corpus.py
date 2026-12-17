@@ -41,7 +41,7 @@ def memory_gb() -> int | None:
 
 
 def planner() -> bool:
-    """Whether discovery runs the v9 per-module planner (`module_commands` + `runnable`, `KIRI_PLANNER=1`)."""
+    """Whether discovery runs the per-module planner (`module_commands` + `runnable`, `KIRI_PLANNER=1`)."""
     return os.environ.get("KIRI_PLANNER") == "1"
 
 
@@ -174,23 +174,48 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     return record, list(held.values()), approved
 
 
+def _plan_problem(base: dict, model: dict) -> str | None:
+    """Distinguish a missing answer, a different snapshot and a checked plan with nothing to apply."""
+    output = model.get("output")
+    if model.get("state") != "ran" or not isinstance(output, dict) or not isinstance(output.get("modules"), dict):
+        return "failed"
+    if output.get("base") != base["revision"]:
+        return "stale"
+    units = output["modules"].values()
+    if any(not isinstance(unit, dict) or not isinstance(unit.get("plan"), list) for unit in units):
+        return "failed"
+    if not any(unit["plan"] for unit in units):
+        return "empty"
+    return None
+
+
 def _pilot_goals(base: dict, model: dict | None = None) -> dict:
     """Freeze starts and suites before selection. A replacement cannot erase the original goal."""
     initial = {one["id"]: one for one in base["plan"] if one["type"] in ("start", "test")}
     added = {}
     if model is not None:
-        output = model.get("output") or {}
-        if model.get("state") != "ran" or output.get("base") != base["revision"]:
+        if _plan_problem(base, model) in ("failed", "stale"):
             raise ValueError("the planner did not return a plan for this base revision")
-        for module in output["modules"].values():
+        for module in model["output"]["modules"].values():
             for one in module["plan"]:
                 if one["type"] in ("start", "test") and one["id"] not in initial:
                     added.setdefault(one["id"], one)
     return {"revision": base["revision"], "base": list(initial.values()), "added": list(added.values())}
 
 
+def _planner_review(base: dict, model: dict) -> tuple[dict, dict]:
+    """An empty review resumes native verification in the same VM. Keep the failed inference in the report."""
+    if problem := _plan_problem(base, model):
+        return {}, {"goals": _pilot_goals(base), "planner_fallback": problem}
+    return {"model": model, "base": base}, {"goals": _pilot_goals(base, model)}
+
+
+def _pilot_incomplete(row: dict) -> bool:
+    return "goals" not in row or "apps" not in row or row.get("planner_fallback") in ("failed", "stale")
+
+
 def _planned_run(native: dict, answer: dict, base: dict | None):
-    """Adapt a v9 model plan (`module_commands`) to `record`, selected starts and `by: 'flag'` choices for Kiri (Pilot P
+    """Adapt a model plan (`module_commands`) to `record`, selected starts and `by: 'flag'` choices for Kiri (Pilot P
     and F5 of `docs/plans/avvio-guidato-dal-modello.md`)."""
     from daodan.core import dynamic
     from daodan.core.delegated_tasks import commands, module_commands
@@ -362,8 +387,10 @@ def brief(row: dict) -> dict:
             "cause": row.get("cause"), "modules": len(row.get("modules", ())), "starts": len(row.get("starts", ())),
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
             "seconds": row.get("seconds"),
+            **({"planner_fallback": row["planner_fallback"]} if "planner_fallback" in row else {}),
             **({"llm": row["discovery"]["state"], "llm_gaps": sorted({
-                gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": _model_starts(row["discovery"]),
+                gap["kind"] for gap in row["discovery"].get("gaps", [])}),
+                "llm_starts": 0 if row.get("planner_fallback") else _model_starts(row["discovery"]),
                 "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
 
 
@@ -452,15 +479,17 @@ else:
                         model = {"state": "failed", "gaps": [{"kind": "inference_failed",
                                  "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
-                if pilot:
-                    progress["goals"] = _pilot_goals(result["base"], model)
-                catalog = json.loads((catalogue(REPO)[name] / "commands.json").read_text())
-                references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
-                              for one in catalog["commands"] if one["kind"] == "starts"]
+                if "base" in result:
+                    review, report = _planner_review(result["base"], model)
+                    progress.update(report)
+                else:
+                    catalog = json.loads((catalogue(REPO)[name] / "commands.json").read_text())
+                    references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
+                                  for one in catalog["commands"] if one["kind"] == "starts"]
+                    review = {"model": model, "references": references}
                 phase = entering("resume")
                 active = time.monotonic()
-                result = _invoke(box, source, phase, {"model": model, "references": references,
-                                                      "base": result.get("base")})
+                result = _invoke(box, source, phase, review)
                 elapsed += time.monotonic() - active
                 result["network_decisions"] = progress["network_decisions"] + result.get("network_decisions", [])
             if pilot:
@@ -546,7 +575,7 @@ else:
         if len(rows) != len(selected):
             raise SystemExit("the shard did not return every requested case")
         if os.environ.get("KIRI_PILOT_REPEAT"):
-            missing = [name for name, row in rows.items() if "goals" not in row or "apps" not in row]
+            missing = [name for name, row in rows.items() if _pilot_incomplete(row)]
             if missing:
                 raise SystemExit(f"incomplete pilot cases: {', '.join(missing)}")
         if any(rows[name]["state"] != "reviewed" for name in audits):

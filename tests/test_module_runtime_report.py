@@ -82,6 +82,33 @@ def test_planner_budget_is_per_project_module_and_round_and_includes_retries(tmp
         SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
 
 
+@pytest.mark.parametrize(("fallback", "coverage"), [
+    ("failed", "solo_base_errore"), ("stale", "solo_base_revisione_diversa"), ("empty", "solo_base_piano_vuoto")
+])
+def test_native_verification_after_an_unusable_plan_is_visible_without_model_credit(tmp_path, runs, fallback, coverage):
+    first, _ = runs
+    model = {"state": "ran", "gateway": {"calls": [{"answered": True, "module": "web", "sent_chars": 200}]}}
+    if fallback == "stale":
+        model["output"] = {"modules": {"web": {"plan": [{"type": "start"}]}}}
+    elif fallback == "failed":
+        model.update(state="failed", gaps=[{"kind": "box_answer_malformed"}])
+    else:
+        model["output"] = {"modules": {"web": {"plan": []}}}
+    row = {"commit": "alpha", "state": "ran", "starts": [{"root": "."}], "apps": [{"state": "ready"}],
+           "discovery": model, "planner_fallback": fallback, "selected_proposals": []}
+    shard(first, {"alpha": row}, discovery=True, planner=True)
+    report = SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+    assert report["max_caratteri_per_modulo_e_giro"] == 200
+    totals = report["rilevamento_llm"]
+    assert totals[coverage] == 1 and totals["comandi_llm"] == 0
+    assert "progetti_con_proposta_avviata" not in totals
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert entry["pronti"] == "1" and entry["avvii_llm"] == "0" and entry["completezza_llm"] == coverage
+    if fallback == "failed":
+        assert entry["errori_llm"] == "box_answer_malformed"
+
+
 def test_planner_cannot_mix_model_profiles_or_run_without_discovery(tmp_path, runs):
     first, second = runs
     shard(second, {}, discovery=False, planner=True)

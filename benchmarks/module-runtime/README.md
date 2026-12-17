@@ -320,6 +320,12 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     Each `kiri-pilot-<profile>-<repetition>` artifact holds the raw shard and its own report. The shard records
     the base revision, goals before selection (base and added starts and suites by content ID) and
     `kiri_seconds` spent running the project VM commands, excluding queue and model time.
+  - For a repeat with planner v10, keep the same goals, thresholds, profiles, projects and repetitions. First check
+    that both profiles can return a plan containing the declared suite of `tests/live_pilot.py` and that the
+    checker accepts it. This check runs no project command. If the reader fails or names a different base,
+    let Kiri finish native verification in the same VM and mark the case incomplete. A checked plan with zero
+    usable items also runs the base alone. The raw shard records `planner_fallback` (`failed`, `stale` or `empty`),
+    the original reader result and its costs. The CSV identifies these runs in `completezza_llm`.
   - If the rule passes, with an engine the App offers the model's plan by default and the hand-written binding rules
     of `premap/renovate.py` shrink to what the base plan needs. If it does not, the task stays off and the part that
     does not pay is removed.
@@ -350,6 +356,23 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 
 The measures are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in this
 folder. Each figure below carries its run and the Daodan commit.
+
+- **Model-planned environment and start, pilot P.** [Run 50140705977](https://github.com/acaprino/daodan/actions/runs/50140705977)
+  at `6a9e575f2` (v9) completed 44 of 45 cases. Only healthchecks was ready in each repetition. The table counts
+  suites that ran, including those that returned failures. The count in parentheses gives the goals whose runner
+  can only be assessed by exit code.
+
+  | Plan | Ready modules | Suites, first run | Second | Third | Regressions by run | Median Kiri minutes | Peak characters |
+  | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+  | Base | 1/9 | 6/6 (5) | 6/6 (5) | 6/6 (5) | — | 41.0 | 0 |
+  | Qwen 3.5 9B | 1/9 | 6/6 (5) | 6/6 (5) | 6/6 (5) | 0, 0, 0 | 44.4 | 80,694 |
+  | Qwen 3.5 27B | 1/9 | 6/7 (6) | 6/7 (6) | 6/8 (6) | 0, 0, 1 | 42.3–45.2 | 102,567 |
+
+  The 27B response for normcap in repetition three had the wrong JSON root type. The runner stopped before the
+  base suite ran. Kiri time for that case is missing, so the two complete repetitions bound the median.
+  The extra pytest goal for paperless-ngx in the last repetition already ran outside the base goals.
+  The checker kept 0 proposals from 9B and 20 from 27B. Fields incompatible with the proposed action accounted
+  for 89 of 94 drops and 115 of 237 drops, respectively. **P failed.** Revisit F2 before F3 or F4.
 
 - **Catalogue.** Full run with discovery at `117b77a4`: the gateway did not answer in 77 projects, and the citation
   check discarded 307 model commands in 91 projects (213 tests, 94 starts); 255 of them have in `has` something

@@ -60,10 +60,10 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
     retry_causes = []
     expired = False
     down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
-    is_v9 = isinstance(given.get("modules"), dict)
-    base_task = module_commands.TASK if is_v9 else commands.TASK
+    per_module = isinstance(given.get("modules"), dict)
+    base_task = module_commands.TASK if per_module else commands.TASK
     asker = (partial(module_commands.asked, for_unit=lambda name, ask: partial(ask, module=name))
-             if is_v9 else commands.asked)
+             if per_module else commands.asked)
 
     # One worker. Measure the masked input at the engine boundary, counting the schema once even when Mukade
     # receives it separately. A withheld prompt never reaches run.
@@ -112,7 +112,7 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
                 outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
                            "attempts": 1 + len(causes), "retry_causes": causes,
                            "sent_chars": sent_chars}
-                if is_v9:
+                if per_module:
                     # The project-wide runnable selection precedes the pilot's single planning round.
                     outcome.update({"task": "runnable"} if module is None else {"module": module, "round": 1})
                 calls.append(outcome)
@@ -124,7 +124,7 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
         return ask_timed
 
     selection = None
-    if is_v9 and isinstance(runnable_given, dict):
+    if per_module and isinstance(runnable_given, dict):
         selection = delegated_tasks.run(replace(runnable.TASK, asked=wrapped(runnable.asked)), runnable_given, reader,
                                         None, say=on_event, cancelled=exhausted)
         kept = set(runnable.units(runnable_given, selection)) | ({""} & set(given["modules"]))

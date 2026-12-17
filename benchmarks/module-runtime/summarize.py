@@ -151,7 +151,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
             model = row.get("discovery") or {}
-            model_out = model.get("output") or {}
+            fallback = row.get("planner_fallback")
+            model_out = {} if fallback else model.get("output") or {}
             if isinstance(model_out.get("modules"), dict):
                 plan_items = [one for mod in model_out["modules"].values() for one in mod.get("plan") or ()]
                 model_starts = [one for one in plan_items if one.get("type") == "start"]
@@ -159,7 +160,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             else:
                 model_starts = [one for one in model_out.get("commands", []) if one["kind"] == "starts"]
                 kept = len(model_out.get("commands") or ()) if model else ""
-            approved = row.get("selected_proposals") or []
+            approved = [] if fallback else row.get("selected_proposals") or []
             roots.update(one["root"] or "." for one in approved)
             failures = [g for g in model.get("gaps", ()) if g.get("kind") in
                         ("box_engine_failed", "inference_failed", "inference_budget_exhausted",
@@ -190,6 +191,10 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             elif coverage == "ran" and calls == []:
                 coverage = "nessuna_chiamata"
                 discovery["progetti_senza_chiamate"] += 1
+            if fallback:
+                reason = {"failed": "errore", "empty": "piano_vuoto", "stale": "revisione_diversa"}[fallback]
+                coverage = f"solo_base_{reason}"
+                discovery[coverage] += 1
             errors = sorted({str(g.get("detail") or g["kind"]) if g["kind"] in ("box_engine_failed", "inference_failed")
                              else g["kind"] for g in failures})
             discovery_errors.update(errors)
@@ -233,7 +238,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
                              len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
-                             len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
+                             len(approved) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
                              answers, retries, recovered, kept, uncited, _cell(unreachable)])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
