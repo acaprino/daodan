@@ -244,7 +244,13 @@ def configured_literal(match: Match) -> bool:
     return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
 
 
+def mnemonic(match: Match) -> bool:
+    """Mask the English BIP-39 shape at named settings. No dictionary, checksum or key derivation."""
+    return match.group(0) == match.group(2) and len((match.group(1) or "").split()) in (12, 15, 18, 21, 24)
+
+
 CHECKS: dict[str, Callable[[Match], bool]] = {
+    "mnemonic": mnemonic,
     "configured_literal": configured_literal,
     "onepassword": onepassword, "aws_secret_access_key": aws_secret_access_key, "basicauth": basicauth,
     "connection_string": connection_string, "npm_package_file": npm_package_file, "npm_npmrc": npm_npmrc,

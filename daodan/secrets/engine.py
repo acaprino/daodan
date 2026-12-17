@@ -95,6 +95,8 @@ def _compiled(rule: Rule) -> _Compiled:
         raise Refused(f"{rule.name}: no group {rule.take}")
     if rule.check == "configured_literal" and (path is None or (pattern.groups, take) not in ((1, 1), (3, 2))):
         raise Refused(f"{rule.name}: configured literals need a file scope and a single value with optional quote groups")
+    if rule.check == "mnemonic" and (path is None or (pattern.groups, take) != (3, 2)):
+        raise Refused(f"{rule.name}: mnemonic needs a file scope and a value between quote groups")
     # After a match JavaScript looks again from `lastIndex`, and its lookbehind there reads the character before it.
     # The lookbehind is written `(?:\A|[^…])` (`translate._edge`): searched from offset 0, RE2 takes `\A` and a
     # secret already found, never the character it should read. Past the first match the text's start is no context.

@@ -71,7 +71,10 @@ def _dotenv_rule(rule: dict) -> dict:
     keys = "|".join(names)
     expression = (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*"
                   rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""")
-    return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": "configured_literal"}
+    check = rule.get("check", "configured_literal")
+    if check not in ("configured_literal", "mnemonic"):
+        raise ValueError("unsupported dotenv check")
+    return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": check}
 
 
 def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:

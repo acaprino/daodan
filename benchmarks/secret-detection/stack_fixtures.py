@@ -250,6 +250,9 @@ def probes():
     ):
         yield None, "curl.auth-header", "example.sh", 'curl -H "' + field, h, '" https://api.invalid/', "curl-" + label
     yield None, "jwt.token", "request.http", "Authorization: Bearer ", jwt, "", "jwt"
+    # Deliberately outside the BIP-39 word list.
+    words = " ".join("z" + long[i:i+4].translate(str.maketrans("0123456789", "ghijklmnop")) for i in range(0, 96, 4))
+    yield None, "wallet.mnemonic", ".env", 'WALLET_MNEMONIC="', words, '"', "mnemonic"
     pem = "-----BEGIN PRIVATE KEY-----\nMI" + long[:126] + "\n-----END PRIVATE KEY-----"
     yield None, "private-key.pem", "client.pem", "", pem, "", "pem"
     registry = '{"auths":{"registry.invalid":{"auth":"'

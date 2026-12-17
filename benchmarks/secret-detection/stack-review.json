@@ -168,14 +168,11 @@
       "superstruct", "typebox", "valibot", "zod"
     ]
   },
-  "known_misses": [
-  ],
-  "known_other_rules": {
-
-  },
+  "known_misses": [],
+  "known_other_rules": {},
   "pending": {
     "cms": ["fabric"],
-    "saas": ["atuin-hub", "iota", "majorleaguecyber", "polkadot", "solana", "vialink"]
+    "saas": ["vialink"]
   },
   "protocol": {
     "mongodb/URL": ["railway.mongodb"],
@@ -205,7 +202,8 @@
       "dodo-payments", "drupal", "expodev", "expojs", "fathom", "firebase.analytics", "formbricks", "gitbook",
       "gocardless-bank-account-data", "hetzner", "hostinger", "infisical", "intuit", "ionos", "ipinfo",
       "kentico", "kinde", "koyeb", "lago", "lemonsqueezy", "livechat", "lm-studio", "logsnag", "logtoio",
-      "loom", "loops", "lovable", "magento", "matrix", "mercado-pago", "mergedev", "mintlify", "modelscope",
+      "loom", "loops", "lovable", "magento", "majorleaguecyber", "matrix", "mercado-pago", "mergedev",
+      "mintlify", "modelscope",
       "novu", "onlineornot", "orysh", "patreon", "pirschanalytics", "plain", "plausible", "pocketbase", "poe",
       "prismic", "qlik", "qovery", "qovery.cluster", "qovery.database", "readthedocs", "reddit", "revenuecat",
       "sas", "simpleanalytics", "sitecore", "sitecore.xmlcloud", "smartthings", "surrealdb", "thirdweb", "tmdb",
@@ -217,6 +215,7 @@
       "integrationapp", "jitsi", "mapkit", "nats", "okta.oauth", "powersync", "prismacloud", "propelauth",
       "supabase.realtime", "useparagon"
     ],
+    "protocol/mnemonic": ["atuin-hub", "iota", "polkadot", "solana"],
     "protocol/pem": [
       "alipay", "apache_flink", "apache_hadoop", "apache_kafka", "apache_storm", "capistrano", "chef",
       "coredns", "dokku", "envoy", "foundationdb", "google.pay", "internet-computer", "kong", "lets-encrypt",
@@ -228,7 +227,7 @@
       "campaign-monitor", "chargebee", "chartmogul", "clicksend", "concourseci", "dataiku", "etcd",
       "event-store", "haproxy", "httpd", "klarna", "nginx", "opensearch", "otel-collector", "pip", "pipenv",
       "prestashop", "prometheus", "sap", "servicenow", "simplefin", "tdengine", "telegraf", "traefik", "trino",
-      "upstash", "upstash.kafka", "uptimekuma", "victoriametrics"
+      "upstash", "uptimekuma", "victoriametrics"
     ],
     "rabbitmq/AMQP_URL": ["spring-amqp"],
     "redis/REDIS_URL": [
