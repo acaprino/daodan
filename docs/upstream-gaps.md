@@ -327,8 +327,9 @@ key. `np.generic.3` stays out by rule 27 of the
 [benchmark](../benchmarks/secret-detection/README.md#the-exclusions-measured-again-17-december-2026): the harms it was
 left out for no longer reproduce, and the test passwords and the sample password of Titus's negatives it would add are
 no harm (rule 10), but after a quoted user name it masks code and the text of a form between quotes (`#{pw}`,
-`%(password)s`, `getpass()`, `Password`). Measured again with rule 28, rule 17 leaves `np.google.5` out (Betterleaks's `gcp-api-key` masks
-kotlinconf's key since rule 26), and it stays: it ends a key at any character a key does not hold.
+`%(password)s`, `getpass()`, `Password`). Measured again with rule 28, rule 17 leaves `np.google.5` out
+(Betterleaks's `gcp-api-key` masks kotlinconf's key since rule 26), and it stays: it ends a key at any character a key
+does not hold.
 
 1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
    monthly. Fetch the module of the new tag and compare its rule files and `rulesets/default.yml` with the pinned
