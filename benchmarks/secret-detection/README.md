@@ -735,6 +735,25 @@ The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved
 same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
 (not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
 
+### Cheaper decoding and masking, 17 December 2026
+
+**Question.** The owner keeps the base64 decoding (decision 1 of the review). Can the engine find the same secrets at
+the same places in less time, and can the mask hold less than its 9 to 10 times a large text's size?
+
+**Decision rule**, written on 17 December 2026 before the measure:
+
+27. (B1-engine) A change that only makes `engine.py` or `secret_mask.py` cheaper is taken when all three hold:
+    (a) on every tracked text file of the 80 corpus projects (the 79,773 files `measure_rules.py --times` reads) and on
+    every case of the adversarial oracle (each format of `tests/secret_formats.py` in each context it applies to),
+    `Engine.findings` (each rule, start and end, in its order) and `secret_mask.masked` (the masked text, `found` and
+    `kinds`) are the same before and after, compared by their sha256 only; (b) `measure_rules.py --times` on the 80
+    projects, run before, after, before, after in one session, gives each run after less time than each run before,
+    the mean at least 5 % lower; (c) the peak resident memory of `secret_mask.masked` on large synthetic texts without
+    a credential (a 50 MB log, a 10 MB bundle, one 2.9 MB line of keywords, 5 MB of 100-character lines, as the
+    review's `perf.py` writes them, each in a fresh process) is no higher on any of them and lower on the log. A part
+    that changes any output, or brings no gain under (b) or (c), is not taken. The time per decodable run (the review's
+    85,000 runs in 3.5 MB) is reported, not a condition.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
