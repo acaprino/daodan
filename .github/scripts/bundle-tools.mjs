@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const MUKADE_TAG = 'v0.1.7'; // `MUKADE_VERSION` of `daodan/core/engines.py`
+const MUKADE_TAG = 'v0.1.8'; // `MUKADE_VERSION` of `daodan/core/engines.py`
 
 function scratchEnv(scratch) {
   return {
@@ -60,8 +60,10 @@ const TOOLS = [
       const version = checkIdentity(exe, 'mukade', env);
       checkIdentity(path.join(path.dirname(exe), 'mukade-chat.exe'), 'mukade-chat', env);
       const askHelp = execFileSync(exe, ['ask', '--help'], { encoding: 'utf8', env });
-      if (!askHelp.includes('remote') || !askHelp.includes('--base-url') || !askHelp.includes('--mcp') || !askHelp.includes('--schema')) {
-        throw new Error('bundled mukade does not support `mukade ask remote --base-url --mcp --schema` (requires >= v0.1.1)');
+      for (const option of ['remote', '--base-url', '--mcp', '--schema', '--vision', '--max-vision-bytes']) {
+        if (!askHelp.includes(option)) {
+          throw new Error(`bundled mukade ${MUKADE_TAG} is missing ${option} in \`mukade ask --help\``);
+        }
       }
       const modelsHelp = execFileSync(exe, ['models', '--help'], { encoding: 'utf8', env });
       if (!modelsHelp.includes('remote')) {
