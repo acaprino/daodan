@@ -48,11 +48,15 @@ jobs:
         run: |
           const { readFileSync, appendFileSync } = require('node:fs');
           const { jobs } = JSON.parse(readFileSync('.github/verify.json', 'utf8'));
-          const include = Object.entries(jobs).map(([name, job]) => ({
-            name, runner: job.runner ?? 'windows-latest', workspace: job['cargo-workspace'] ?? '',
-            cache: (job.cache ?? []).join('\n'), sources: (job.sources ?? []).join('\n'), config: JSON.stringify(job),
-            artifact: job.artifact?.name ?? '', paths: [job.artifact?.path ?? []].flat().join('\n'),
-          }));
+          const include = Object.entries(jobs).map(([name, job]) => {
+            const commands = [...(job.sources ?? []), ...(job.prepare ?? []), ...(job.checks ?? [])].join('\n');
+            return {
+              name, runner: job.runner ?? 'windows-latest', workspace: job['cargo-workspace'] ?? '',
+              npm: /\bnpm\b/.test(commands), python: /\b(?:python3?|pip3?|pytest|uv)\b/.test(commands),
+              cache: (job.cache ?? []).join('\n'), sources: (job.sources ?? []).join('\n'), config: JSON.stringify(job),
+              artifact: job.artifact?.name ?? '', paths: [job.artifact?.path ?? []].flat().join('\n'),
+            };
+          });
           if (!include.length) throw Error('.github/verify.json has no jobs');
           appendFileSync(process.env.GITHUB_OUTPUT, `jobs=${JSON.stringify({ include })}\n`);
 
@@ -78,14 +82,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # npm's downloads are kept between runs where the app commits a lockfile.
+      # npm's downloads are kept between runs where the job runs npm and the app commits a lockfile.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: ${{ hashFiles('**/package-lock.json') != '' && 'npm' || '' }}
+          cache: ${{ matrix.npm && hashFiles('**/package-lock.json') != '' && 'npm' || '' }}
           cache-dependency-path: '**/package-lock.json'
 
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - if: matrix.python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
 
