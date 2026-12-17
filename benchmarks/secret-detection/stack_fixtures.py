@@ -251,7 +251,8 @@ def probes():
         yield None, "curl.auth-header", "example.sh", 'curl -H "' + field, h, '" https://api.invalid/', "curl-" + label
     yield None, "jwt.token", "request.http", "Authorization: Bearer ", jwt, "", "jwt"
     # Deliberately outside the BIP-39 word list.
-    words = " ".join("z" + long[i:i+4].translate(str.maketrans("0123456789", "ghijklmnop")) for i in range(0, 96, 4))
+    alphabet = str.maketrans("0123456789", "ghijklmnop")
+    words = " ".join("z" + long[i:i + 4].translate(alphabet) for i in range(0, 96, 4))
     yield None, "wallet.mnemonic", ".env", 'WALLET_MNEMONIC="', words, '"', "mnemonic"
     pem = "-----BEGIN PRIVATE KEY-----\nMI" + long[:126] + "\n-----END PRIVATE KEY-----"
     yield None, "private-key.pem", "client.pem", "", pem, "", "pem"
@@ -261,7 +262,6 @@ def probes():
     yield "ansible", "ansible.vault-encrypted-secret", "vault.yml", "$ANSIBLE_VAULT;1.1;AES256", "\n" + long[:80]
     yield "microstrategy", "microstrategy.auth-token", "request.http", "X-MSTR-AuthToken: ", h[:32]
     yield "internet-archive", "internet-archive.s3-secret", "request.http", "Authorization: LOW " + h[:16] + ":", h[:16]
-
 
     # Explicit setting identities for opaque values do not assert provider-specific token shapes.
     for tech, identity, setting, value in (

@@ -288,9 +288,11 @@ def _validate(register: dict) -> None:
                 raise ValueError(f"duplicate assignment: {ref}")
             origins.add(ref)
     for ref, override in register["overrides"].items():
-        if ref not in origins or not override or set(override) - {"take", "path", "behind", "prefer_over"}:
+        if (ref not in origins or not isinstance(override, dict) or not override
+                or set(override) - {"take", "path", "behind", "prefer_over"}):
             raise ValueError(f"invalid override: {ref}")
-        if "prefer_over" in override and override["prefer_over"] not in register["identities"]:
+        if "prefer_over" in override and (not isinstance(override["prefer_over"], str)
+                                          or override["prefer_over"] not in register["identities"]):
             raise ValueError(f"unknown attribution target: {ref}")
 
 

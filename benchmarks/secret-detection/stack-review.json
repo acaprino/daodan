@@ -169,7 +169,23 @@
     ]
   },
   "known_misses": [],
-  "known_other_rules": {},
+  "known_other_rules": {
+    "alibabacloud/ALIBABA_CLOUD_ACCESS_KEY_SECRET": ["alibaba.sts-access-key-secret"],
+    "amplitude/AMPLITUDE_SECRET_KEY": ["amplitude.api-key"],
+    "azure/AZURE_CLIENT_SECRET": ["azure.service-principal-credentials"],
+    "contentful/CONTENTFUL_MANAGEMENT_TOKEN": ["contentful.delivery-api-token"],
+    "dropbox/DROPBOX_ACCESS_TOKEN": ["dropbox.short-lived-api-token"],
+    "heroku/HEROKU_API_KEY": ["heroku.api-key"],
+    "ionic/IONIC_TOKEN": ["ionic.api-token"],
+    "monday/MONDAY_API_TOKEN": ["jwt.token"],
+    "n8n/N8N_API_KEY": ["jwt.token"],
+    "newrelic/NEW_RELIC_API_KEY": ["new-relic.api-service-key"],
+    "nuget/nuget.config/nuget.config-password": ["dotnet.configuration-secret"],
+    "okta/OKTA_API_TOKEN": ["okta.access-token"],
+    "travisci/TRAVIS_TOKEN": ["travisci.token"],
+    "tursodb/TURSO_AUTH_TOKEN": ["jwt.token"],
+    "twitter/TWITTER_API_SECRET": ["twitter.x-secret-key"]
+  },
   "pending": {
     "cms": ["fabric"],
     "saas": ["vialink"]

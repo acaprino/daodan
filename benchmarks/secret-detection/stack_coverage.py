@@ -96,9 +96,12 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     gaps = {key for key, case in cases.items() if not case["passed"]}
     for key in sorted(gaps ^ set(review["known_misses"])):
         errors.append(f"review changed result for {key}")
-    other = {key: case["exact_rules"] for key, case in cases.items() if case["passed"] and not case["id"]}
-    if other != review["known_other_rules"]:
-        errors.append("review changed attribution of settings without a dedicated rule")
+    # A correct full mask can still introduce a wrong provider or an additional partial match.
+    other = {key: sorted(set(case["hits"]) - {case["id"]}) for key, case in cases.items() if case["passed"]}
+    other = {key: ids for key, ids in other.items() if ids}
+    for key in sorted(other.keys() | review["known_other_rules"].keys()):
+        if other.get(key) != review["known_other_rules"].get(key):
+            errors.append(f"review changed additional rules for {key}")
     return cases, direct, errors
 
 

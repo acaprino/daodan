@@ -153,3 +153,63 @@ def test_woocommerce_prefix_does_not_make_a_repeated_placeholder_a_secret(scanne
         assert not masked(scanner, setting + "cs_" + repeated * 40, ".env")
     key = "cs_" + hashlib.sha256(b"synthetic consumer secret").hexdigest()[:40]
     assert masked(scanner, setting + key, ".env") == [("woocommerce.consumer-secret", key)]
+
+
+@pytest.mark.parametrize("count", [11, 12, 13, 15, 18, 21, 23, 24, 25])
+def test_mnemonic_shape_is_scoped_to_named_settings(scanner, count):
+    from daodan.core import secret_mask
+
+    value = " ".join(["zexample"] * count)
+    text = f'export SEED_PHRASE="{value}" # example\n'
+    if count in (12, 15, 18, 21, 24):
+        assert masked(scanner, text, ".env") == [("wallet.mnemonic", value)]
+        assert secret_mask.masked(text, ".env")["text"] == text.replace(value, "*" * len(value))
+    else:
+        assert not masked(scanner, text, ".env")
+    assert not masked(scanner, text, "prose.txt")
+    assert not masked(scanner, text.replace("SEED_PHRASE", "COMMENTS"), ".env")
+    assert not masked(scanner, text.replace('"', "'", 1), ".env")
+
+
+def test_mnemonic_requires_the_dotenv_capture_contract():
+    malformed = engine.Rule("sample", r"(abc)", 1, check="mnemonic")
+    with pytest.raises(engine.Refused, match="file scope"):
+        engine.Engine([malformed])
+    entry = dict(id="sample", dotenv=True, regex="abc", secretGroup=2, keywords=["ACCESS_KEY"])
+    with pytest.raises(ValueError, match="unsupported dotenv check"):
+        patterns.engine_rule(dict(entry, check="privatekey"), "daodan")
+
+
+@pytest.mark.parametrize("key, value, identity", [
+    ("BROWSERBASE_API_KEY", "bb_live_" + _literal("browser"), "browserbase.api-key"),
+    ("OMDB_API_KEY", "a7b3cd98", "omdb.api-key"),
+    ("WOLFRAM_ALPHA_APPID", "A1B2C3-D4E5F6G7H8", "wolframalpha.app-id"),
+    ("REPLIT_DB_URL", "https://kv.replit.com/v0/" + _literal("kv"), "replit.database-url"),
+])
+def test_specific_settings_keep_values_in_scope(scanner, key, value, identity):
+    text = key + "=" + value
+    assert (identity, value) in masked(scanner, text, ".env")
+    assert (identity, value) not in masked(scanner, text, "notes.txt")
+    assert not masked(scanner, key + "=${DEMO_TOKEN}", ".env")
+    assert not masked(scanner, key + "=short", ".env")
+
+
+@pytest.mark.parametrize("value", ["bb_live_your_key_here_1234567890", "bb_live_lowercase_identifier_without_digits_or_caps",
+                                   "bb_test_" + _literal("wrong prefix")])
+def test_browserbase_leaves_placeholders_and_other_prefixes_alone(scanner, value):
+    assert not masked(scanner, "BROWSERBASE_API_KEY=" + value, ".env")
+
+
+@pytest.mark.parametrize("prefix, identity", [
+    ("X-MSTR-AuthToken: ", "microstrategy.auth-token"),
+    ("Authorization: LOW ABCDEFGH:", "internet-archive.s3-secret"),
+])
+def test_header_rules_mask_only_the_value(scanner, prefix, identity):
+    from daodan.core import secret_mask
+
+    value = _literal(prefix)
+    text = prefix.lower() + value + "\r\n"
+    assert masked(scanner, text, "request.http") == [(identity, value)]
+    assert secret_mask.masked(text, "request.http")["text"] == text.replace(value, "*" * len(value))
+    for candidate in ("X-" + text, prefix + "${DEMO_TOKEN}", prefix + "short", prefix + value + " extra"):
+        assert not masked(scanner, candidate, "request.http")

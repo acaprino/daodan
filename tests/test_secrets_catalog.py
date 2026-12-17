@@ -156,6 +156,7 @@ def test_preference_cannot_remove_all_labels_or_point_to_unknown_ids():
     ("PAYSTACK_SECRET_KEY", "paystack.secret-key", "test", "", 40),
     ("PAYSTACK_SECRET_KEY", "paystack.secret-key", "live", "", 40),
     ("CLERK_SECRET_KEY", "clerk.secret-key", "test", "", 32),
+    ("MAGIC_SECRET_KEY", "magic.secret-key", "live", "", 36),
     ("WORKOS_API_KEY", "workos.production-api-key", "live", "a2V5Xz", 69),
 ])
 def test_named_keys_keep_only_the_specific_provider_on_the_same_span(scanner, key, expected, mode, start, size):
@@ -179,3 +180,24 @@ def test_paystack_needs_specific_context_and_a_secret_key(scanner):
         assert not any(hit.rule == "paystack.secret-key" for hit in scanner.findings(name + "=sk_live_" + "b1" * 20))
     for value in ("pk_test_" + "b1" * 20, "${PAYSTACK_SECRET_KEY}", "sk_test_" + "f" * 41):
         assert not any(hit.rule == "paystack.secret-key" for hit in scanner.findings("PAYSTACK_SECRET_KEY=" + value))
+
+
+@pytest.mark.parametrize("target", [[], "unknown.key", None])
+def test_unknown_or_malformed_override_fails_at_intake(target):
+    register = patterns.load()
+    register["overrides"]["daodan:paystack-secret-key"] = {"prefer_over": target}
+    with pytest.raises(ValueError, match="unknown attribution target"):
+        patterns._validate(register)
+
+
+@pytest.mark.parametrize("key, expected, other, displaced, prefix, length", [
+    ("UPSTASH_KAFKA_REST_PASSWORD", "dotenv.password", "UPSTASH_REDIS_REST_TOKEN", "upstash-redis.rest-token", "", 32),
+    ("YANDEX_API_KEY", "yandex.api-key", "TWITTER_API_SECRET", "twitter.x-secret-key", "AQVN", 35),
+])
+def test_narrow_settings_keep_redis_and_twitter_on_their_own_assignments(
+        scanner, key, expected, other, displaced, prefix, length):
+    import hashlib
+
+    value = prefix + hashlib.sha256(key.encode()).hexdigest()[:length]
+    assert scanner.findings(key + "=" + value, ".env") == [engine.Finding(expected, len(key) + 1, len(key + "=" + value))]
+    assert displaced in {hit.rule for hit in scanner.findings(other + "=" + value, ".env")}
