@@ -347,7 +347,7 @@ def probes():
         ("wordpress", "dotenv.password", "WORDPRESS_DB_PASSWORD", h[:24]),
     ):
         yield tech, identity, ".env", setting + "=", value
-    yield "flask", "flask.secret-key", "config.py", "SECRET_KEY = '", h[:48], "'"
+    yield "flask", "flask.secret-key", "config.py", "SECRET_KEY = '", h[:48], "'", "config.py"
     yield "django", "django.secret-key", "settings.py", "SECRET_KEY = '", h[:50], "'", "settings.py"
-    yield "maven", "maven.server-password", "settings.xml", "<server><id>demo</id><password>", h[:24], "</password></server>"
+    yield "maven", "maven.server-password", "settings.xml", "<server><id>demo</id><password>", h[:24], "</password></server>", "settings.xml"
     yield "dotnet", "dotnet.network-credentials", "Client.cs", 'new NetworkCredential("alice", "', h[:20], '");'
