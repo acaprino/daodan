@@ -717,6 +717,24 @@ rule 10). The probes pass 385 of 385 and the scoped settings 8,175 checks. The o
 `tests/test_secrets_adversarial.py` pass; a token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like stays a
 known gap there.
 
+### After the review, 17 December 2026
+
+`run.sh` on the 80 projects with every change of the review (base64 decoding, UTF-16 runs, the overrides, rules 23 and
+26): 588 findings instead of 575, no error, no unlabelled group. Daodan finds 36 of the 40 labelled `provider_token`
+(35 before), 43 `chosen_secret` (42), 75 `placeholder` (75) and still no `not_secret`. The 13 findings added are 6
+private keys in base64 in `bank-of-anthos`'s Kubernetes Secrets (the decoding), 4 `SECRET_KEY_BASE` values of
+`plausible` that start with `/` (`configured_literal`), `kotlinconf`'s Google key closed by `<` (`np.google.5`) and
+`hoppscotch`'s 2 placeholders (rule 26); 13 key blocks that now end before their line break have a new fingerprint and
+keep their label. Of the 4 `provider_token` missed, 3 are the PKCS#12 key stores (binary files) and the fourth is no
+miss: `bank-of-anthos`'s line-18 group is gitleaks's `jwtRS256.key: ` and the base64 block that Daodan masks from the
+end of its key name on, the same secret as the line-23 group (the "second place" above is that). Every provider
+credential written as text is masked: 36 of 36 distinct ones, the grouping of `report.py` counting the duplicate apart.
+
+The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved on an idle machine
+(`measure_rules.py --times`, the 79,773 files walked from disk). With the decoding off (`engine.DECODE_DEPTH = 0`) the
+same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
+(not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
