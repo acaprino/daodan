@@ -41,13 +41,13 @@ def serve():
 
     @server.tool()
     async def ui_screenshot() -> Image:
-        """Show the current canvas once."""
-        frame = Path("screen.png")
+        """Show the current synthetic screen once."""
+        frame = Path("screen.jpeg") if Path("screen.jpeg").is_file() else Path("screen.png")
         if not frame.is_file():
             raise ToolError("Screenshot already consumed")
         pixels = frame.read_bytes()
         frame.unlink()
-        return Image(data=pixels, format="png")
+        return Image(data=pixels, format=frame.suffix[1:])
 
     server.run(transport="stdio")
 
@@ -72,7 +72,7 @@ def ask(png: bytes, profile: str, prompt: str, *, mukade_path="/opt/mukade/mukad
         return "missing_key", ""
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        frame = root / "screen.png"
+        frame = root / ("screen.jpeg" if png.startswith(b"\xff\xd8\xff") else "screen.png")
         frame.write_bytes(png)
         # Keep the second key out of Mukade and both keys out of the MCP subprocess.
         env = llm_gateway.mukade_env(environment=model_env(key, folder),

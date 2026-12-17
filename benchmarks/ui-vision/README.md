@@ -5,6 +5,8 @@ The [navigation experiment](navigation.md) tests three consecutive actions and a
 using a fresh screenshot after each click.
 The [guided session](session.md) continues a scripted visit in the same tab. It uses accessible
 buttons and an independent goal check to decide when to stop.
+The [Midscene comparison](midscene.md) runs its planner on those pages and a separate Tk window.
+It tests a pre-click refusal and a target that changes after approval.
 
 ## Question
 

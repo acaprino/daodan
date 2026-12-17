@@ -68,7 +68,7 @@ async function confirmed(page) {
   return state.theme === 'Dark' && text === 'Dark mode enabled';
 }
 
-async function run() {
+async function run(guide) {
   const input = createInterface({ input: process.stdin });
   const browser = await chromium.launch();
   const address = 'http://ui.invalid/';
@@ -87,15 +87,19 @@ async function run() {
     async onArrival(page, origin) {
       const session = attach(page, origin, new Set(settings), confirmed);
       try {
-        send(await session.observe());
-        for await (const line of input) {
-          const command = JSON.parse(line);
-          if (!command) break;
-          if (mode === 'replace') await page.evaluate(() => { document.body.innerHTML = document.body.innerHTML; });
-          send(await session.act(command));
+        if (guide) {
+          result = await guide({ page, session, input, send });
+        } else {
+          send(await session.observe());
+          for await (const line of input) {
+            const command = JSON.parse(line);
+            if (!command) break;
+            if (mode === 'replace') await page.evaluate(() => { document.body.innerHTML = document.body.innerHTML; });
+            send(await session.act(command));
+          }
         }
         const { submissions, events } = await page.evaluate(() => window.fixture);
-        result = { submissions, events, confirmed: await confirmed(page) };
+        result = { ...result, submissions, events, confirmed: await confirmed(page) };
       } finally { session.close(); }
     },
   };
@@ -106,4 +110,5 @@ async function run() {
   } finally { input.close(); }
 }
 
-run().catch(() => { console.error('Synthetic UI session failed'); process.exitCode = 1; });
+module.exports = { run };
+if (require.main === module) run().catch(() => { console.error('Synthetic UI session failed'); process.exitCode = 1; });
