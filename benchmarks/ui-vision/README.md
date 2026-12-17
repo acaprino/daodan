@@ -49,27 +49,27 @@ For a paid run through `openrouter-sonnet`, supply `OPENROUTER_API_KEY` through 
 This command skips Janura entirely.
 
 ```sh
-DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter
+DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
 ```
 
 For `janura-fast` (`janura-qwen`), supply `DAODAN_API_KEY` through the environment.
 This command stays on Janura even if the request fails.
 
 ```sh
-DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura
+DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura --control
 ```
 
-Append `--control` for two independent asks on one freshly captured frame. Both asks can incur charges.
+With `--control`, Mukade makes two independent asks on one freshly captured frame. Both asks can incur charges.
 They use the same tool, prompt and profile. The first omits `--vision` and its byte budget, so Mukade
-withholds the pixels.
-The second enables Vision. The tool must consume the PNG in each ask. Only a mismatch or unreadable
-answer counts as a valid negative control. A correct answer without pixels invalidates the comparison.
+withholds the pixels. The second enables Vision. Omit `--control` to run only the Vision trial.
 
 ## Decision rule
 
 Score each profile separately. A pass requires successful completion on the requested profile, one round,
 one successful `ui_screenshot` call that consumed the frame, and the exact six ASCII digits after trimming
-outer whitespace. Reject a truncated response. The command exits unsuccessfully if neither profile passes.
+outer whitespace. Reject a truncated response. A paired run also requires a valid negative control.
+The tool must consume the PNG once in each ask. Only a mismatch or unreadable answer counts as a valid
+negative control. A correct answer without pixels invalidates the comparison.
 
 ## Result
 
@@ -80,17 +80,19 @@ with Playwright Core 1.64.1 and Chromium headless shell 1248 returned one 540 ×
 received the same bytes and a second request failed as intended. The Modal workspace spend limit blocked
 its run before capture.
 
-The local Janura pair used Mukade 0.1.8 on Linux, `janura-qwen` through the `janura-fast` profile
-and one 8,738-byte PNG. Results are in [paired.jsonl](paired.jsonl).
+Both local pairs used Mukade 0.1.8 on Linux. Each pair reused its own synthetic screenshot.
+[OpenRouter](openrouter-pair.jsonl) used `anthropic/claude-sonnet-5.5` and a 7,361-byte PNG.
+[Janura](paired.jsonl) used `janura-qwen` and an 8,738-byte PNG.
 
-| Pixels forwarded by Mukade | MCP screenshot | Provider outcome | Seconds |
-| --- | --- | --- | --- |
-| No | One successful call | Completed without a six-digit answer | 3.10 |
-| Yes | One successful call | HTTP 400 after the tool call | 2.72 |
+| Profile | Pixels forwarded | MCP screenshot | Outcome | Seconds |
+| --- | --- | --- | --- | --- |
+| `openrouter-sonnet` | No | One successful call | No six-digit answer | 2.92 |
+| `openrouter-sonnet` | Yes | One successful call | All six digits correct | 3.01 |
+| `janura-fast` | No | One successful call | No six-digit answer | 3.10 |
+| `janura-fast` | Yes | One successful call | HTTP 400 after the tool call | 2.72 |
 
-The Vision trial failed. The response code alone cannot establish whether the gateway rejected the
-image format, the combination of tools and images or the model's input capabilities. No reading accuracy
-can be reported. The command below reproduces the offline checks only.
+OpenRouter passed the paired test. Janura completed the control but rejected the Vision request.
+The HTTP status alone cannot identify the cause. The command below reproduces the offline checks only.
 
 ```sh
 python -B -m pytest --noconftest -p no:cacheprovider tests/test_ui_vision_benchmark.py \
