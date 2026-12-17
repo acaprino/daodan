@@ -179,6 +179,15 @@ def test_mnemonic_shape_is_scoped_to_named_settings(scanner, count):
     assert not masked(scanner, text.replace('"', "'", 1), ".env")
 
 
+@pytest.mark.parametrize("setting, masked_too", [("ATUIN_ENCRYPTION_KEY", True), ("ATUIN_KEY", False)])
+def test_atuin_reads_its_key_from_atuin_encryption_key(scanner, setting, masked_too):
+    """`atuin login` reads the 24 words of its key from `ATUIN_ENCRYPTION_KEY` (`KEY_ENV` in
+    `crates/atuin/src/command/client/account/login.rs`); `ATUIN_KEY` is only the key file's path in `atuin doctor`."""
+    value = " ".join(["zexample"] * 24)
+    found = masked(scanner, f"{setting}={value}\n", ".env")
+    assert found == ([("wallet.mnemonic", value)] if masked_too else [])
+
+
 def test_mnemonic_requires_the_dotenv_capture_contract():
     malformed = engine.Rule("sample", r"(abc)", 1, check="mnemonic")
     with pytest.raises(engine.Refused, match="file scope"):
