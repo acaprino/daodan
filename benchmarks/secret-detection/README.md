@@ -653,3 +653,9 @@ probe or a stale technology ID fails CI. The artifact records IDs, paths and boo
 Add a probe for each newly documented format and each path-specific context. A successful example
 establishes only that case. Unassessed technologies include both open gaps and technologies for which
 a credential may be inapplicable. Review these against provider documentation before classifying them.
+
+The [17 December probe run](https://github.com/acaprino/daodan/actions/runs/50028586467) exercised
+28 contexts across 25 technologies in the 1,330-entry Stack Analyzer inventory. All 28 passed.
+The remaining 1,305 technologies are unassessed. Splitting combined upstream patterns by credential
+prefix and consolidating aliases produced 666 identities with 835 variants. The upstream negative
+comparison stayed unchanged.

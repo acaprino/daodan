@@ -77,9 +77,12 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.
+   Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
+   for the corresponding Stack Analyzer technology when applicable.
 4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the
    catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
-   Read `intake.json`, the ID and variant diff, and every changed negative example. For a behavioral
+   Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,
+   removed or changed since the catalog in the checkout. A missing or unreadable baseline yields `null`. For a behavioral
    update use the [decision rules](../../benchmarks/secret-detection/README.md#decision-rule) and run
    `sh benchmarks/secret-detection/run.sh <private-work>` on Modal. Keep raw queues private.
 5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new

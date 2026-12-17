@@ -307,6 +307,13 @@ def _verify(data: dict, register: dict) -> None:
     catalog.compile_catalog(data)
 
 
+def _changes(previous: dict, current: dict) -> dict:
+    """IDs only. Include a provenance-only change so that reviewers see a retired upstream rule too."""
+    return {"added": sorted(current.keys() - previous.keys()),
+            "removed": sorted(previous.keys() - current.keys()),
+            "changed": sorted(name for name in previous.keys() & current.keys() if previous[name] != current[name])}
+
+
 def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
     """Validate the complete candidate set before replacing the shipped catalog."""
     fetched = list(fetched)
@@ -325,11 +332,16 @@ def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
         taken[source] = entries(register, source, READERS[source](raw), report=skipped)
         if source == "betterleaks" and report:
             upstream = _placeholders(raw[0])
-    if report:
-        intake = {"skipped": skipped, "upstream_placeholders": upstream}
-        report.write_text(json.dumps(intake, indent=1) + "\n", encoding="utf-8")
     data = engine_rules(taken, register)
     _verify(data, register)
+    if report:
+        try:
+            previous = catalog.read(RULES)["rules"]
+        except (OSError, ValueError):  # First build or recovery from a damaged catalog.
+            previous = None
+        intake = {"skipped": skipped, "upstream_placeholders": upstream,
+                  "changes": _changes(previous, data["rules"]) if isinstance(previous, dict) else None}
+        report.write_text(json.dumps(intake, indent=1) + "\n", encoding="utf-8")
     with tempfile.TemporaryDirectory(dir=RULES.parent) as temp:
         path = Path(temp) / RULES.name
         path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")

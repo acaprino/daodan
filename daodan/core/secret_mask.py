@@ -1,5 +1,8 @@
-"""The secrets in a text that leaves this machine or goes to a model, found by Daodan's Python engine loads a single offline catalog (daodan/data/secret-patterns.json). Findings identify
-credentials by Daodan ID. No project configuration, disable comment, subprocess or provider verification participates.
+"""Mask secrets before text leaves the machine or reaches a model.
+
+Daodan's Python engine loads a single offline catalog (daodan/data/secret-patterns.json). Findings identify
+credentials by Daodan ID. Project configuration and disable comments cannot suppress a match.
+The engine starts no subprocess and sends no credentials to a provider.
 
 A rule can read only some files (its `path`: Terraform's, `nuget.config`, a `.json` key of Google Cloud), and the
 engine tells by the name a text comes under. So a text of several files (a tool result, a batch) is not enough for

@@ -126,3 +126,9 @@ def test_combined_upstream_patterns_keep_only_the_specific_identity(scanner, kin
 def test_an_original_rule_can_mask_the_whole_match_even_with_capturing_groups():
     rule = {"id": "test", "regex": "key=([a-z]+)", "secretGroup": 0}
     assert patterns.engine_rule(rule, "daodan")["take"] == 0
+
+
+def test_intake_diff_lists_retired_and_changed_origins_even_when_the_matcher_is_unchanged():
+    old = {"keep": [], "drop": [], "change": [{"from": ["a:key"]}]}
+    new = {"keep": [], "add": [], "change": [{"from": ["b:key"]}]}
+    assert patterns._changes(old, new) == {"added": ["add"], "removed": ["drop"], "changed": ["change"]}

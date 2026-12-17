@@ -43,6 +43,8 @@ Work on a short branch from `develop`. Run build and test commands on GitHub Act
    or [add a custom rule](../../stack-analyzer/CONTRIBUTING.md#add-a-rule). Keep the stable `tech` ID and
    test a positive, a nearby negative and the reported location. Review step 9 dependency coverage and
    hand any credential formats to [secret-catalog](../../daodan/secrets/README.md#maintenance).
+   Review the [credential probes](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
+   for each new or renamed technology ID. An unassessed technology stays visible in the report.
 3. For descriptive metadata, change the relevant pin in `registry_build.py` or author a record in
    `registry-additions.json`. Check the `cncf` name or `rune` slug where names differ. Review marks and
    terms in [the notices](../../daodan/data/REGISTRY-NOTICES.md). Use `add-mark` or `add-package-mark`
