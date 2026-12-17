@@ -11,9 +11,9 @@ at the top. A folder with several questions keeps one page per question, in the 
 index (`box-context`, `project-model`, `tool-coverage`); `context-retrieval` keeps one section per measure in its
 README.
 
-`.github/workflows/modal.yml`, started by hand, runs two folders: `module-runtime` (`run: corpus`, and `run: report`
-for its summary; `gui-python` is the same run on its catalogue, `catalogue`) and `ui-flows-auth` (`run: measure`). Every other benchmark is started with the command its README
-gives.
+`.github/workflows/modal.yml` runs on request. Use `run: corpus` for `module-runtime` or the `gui-python` catalogue,
+`run: report` for the summary, `run: measure` for `ui-flows-auth` and `run: vision` for `ui-vision`.
+Each benchmark also gives its command in its README.
 
 | Benchmark | Question | Component | Decision rule | Status | Current result |
 | --- | --- | --- | --- | --- | --- |
@@ -36,4 +36,5 @@ gives.
 | [tool-coverage](tool-coverage/README.md) | Which build tools have an adapter, does the tool itself give a module's commands, and do builds, starts, tests and recorded calls work on public projects? Ten questions, one page each. | `daodan/data/build-tools.json`, `daodan/core/premap/`, `daodan/core/preparation/`, `daodan/core/dynamic/` | One rule per question, each on its page. | current | Every real-project row passes; the inventory counts 2,653 registry ids, 181 of them tools, and 11 pre-map sources with command nodes, in an export behind the checkout; no whole replay is committed. |
 | [tree-walk](tree-walk/README.md) | Can a tree-sitter query replace the walk that only picks nodes by type? | `nodes_of_types` in `daodan/core/languages/_treesitter.py` | The same nodes, in at most 1.1 times the walk's time, on every corpus. | current | The same nodes for all 13 picks, in 0.08 to 0.262 of the walk's time. |
 | [ui-flows-auth](ui-flows-auth/README.md) | How many presses of the exploration lead to a screen or a handler, and how many screens stay behind a login? | `daodan/core/dynamic/explore.cjs`, `login_wall.cjs` | An edge kind enters if at least 10% of presses have it in at least 3 explored projects. | current | Screen-to-screen edges enter (4 of 4 explored projects); screen-to-symbol edges do not. |
+| [ui-vision](ui-vision/README.md) | Can a model read six digits, [locate a button](ui-vision/click.md) and [navigate](ui-vision/navigation.md) from screenshots? | Playwright, a dedicated MCP tool and Mukade | Exact digits, one trusted click on Save, then three correct actions and a verified confirmation in a separate run. | current | 56 offline checks passed. OpenRouter Sonnet passed all three synthetic tests, completing navigation in 15.24 s. Janura returned HTTP 400 on the reading test with Vision enabled. |
 | [zap-proxy](zap-proxy/README.md) | Can ZAP see only the app's HTTP responses inside Kiri while Daodan controls egress? | Kiri, Chromium, HAProxy and ZAP 2.17.1 | Separate the app from both listeners and preserve browser behaviour, network policy and attribution. | current | [Recovery](zap-proxy/README.md#recovery-results) preserved both actions with one browser launch in all 14 Bun and Vite trials. Healthy histories matched 6/6 and 38/38 exchanges with fixture permissions and an experimental script reader. |

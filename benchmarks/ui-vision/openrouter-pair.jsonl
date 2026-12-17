@@ -1,0 +1,2 @@
+{"profile": "openrouter-sonnet", "status": "unreadable", "bytes": 7361, "seconds": 2.92, "vision": false, "model": "anthropic/claude-sonnet-5.5", "screenshot_ok": true}
+{"profile": "openrouter-sonnet", "status": "pass", "bytes": 7361, "seconds": 3.01, "vision": true, "model": "anthropic/claude-sonnet-5.5", "screenshot_ok": true}
