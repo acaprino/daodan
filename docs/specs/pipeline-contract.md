@@ -37,6 +37,9 @@ The [analysis service playbook](../architecture/analysis-playbook.md) describes 
 `pipeline.REGISTRY` orders the nine services and checks their dependencies. `Step.INPUTS` includes the
 optional inputs named in `Step.OPTIONAL`. `Step.PRODUCTS` defines the named outputs and their projections.
 The local `SnapshotContext` and `Context` give each service access to its records and trusted capabilities.
+Both batch and session calls validate the projected products before accepting a report. A bad cached
+projection causes a cache miss. An invalid new projection follows the step's failure policy. The journal's
+`outputs` lists the products actually supplied, which can be a subset of the declared `OUTPUTS`.
 
 `analysis.Session` uses the same services for Python and JSON calls. Its `daodan/analysis/v1` messages
 carry session-bound references and typed summaries. The host chooses the execution policy before the first
@@ -135,6 +138,9 @@ The plan and the analysis revision include the same sources, including file read
 results. `state` records progress, `reused`
 identifies prior results and `outcome` measures success (`total`, `partial`, `none`). A step skipped by choice
 has no outcome. The dynamic step records `requested` separately and lists individual runs under `work`.
+If planning fails before a command exists, its observer contributes a `not_planned` entry with outcome
+`none`. Another observer's success then yields `partial`. The `observed.languages` summary counts only
+languages whose result has state `observed`.
 Test completion and the assertion results are separate. An approved command missing on replay is recorded
 as `no_longer_offered` with outcome `none`; one the observer's plan of the chosen commands together holds no run of, as `not_planned` with outcome `none` and a `not_planned` gap. For application starts, `work[].tests` records each check's
 `path`, `state` (`passed`, `failed` or `not_run`) and `exit` when available.

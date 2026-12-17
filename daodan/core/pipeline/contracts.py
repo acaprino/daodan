@@ -97,9 +97,24 @@ class Step(ABC, Generic[T]):
         return "done"
 
     @classmethod
-    def checked(cls, report: dict) -> dict:
+    def checked(cls, report: dict, *, views: dict | None = None) -> dict:
+        """Check the public projection once, before accepting a new or cached report."""
         if not isinstance(report, dict):
             raise TypeError(f"{cls.NAME}: expected a report")
+        state = "failed" if "failed" in report else cls.state(report)
+        if state not in ("done", "partial", "skipped", "failed"):
+            raise ValueError(f"{cls.NAME}: invalid state")
+        outputs = {}
+        if state != "failed":
+            for name, product in cls.PRODUCTS.items():
+                value = product.project(report)
+                if value is not None:
+                    validate(value, record(**product.fields))
+                    outputs[name] = value
+            if state == "done" and len(outputs) != len(cls.PRODUCTS):
+                state = "partial"
+        if views is not None:
+            views[cls.NAME] = state, outputs
         return report
 
 

@@ -34,16 +34,9 @@ def components(registry: Registry = pipeline.REGISTRY) -> dict:
             for step in registry.steps}
 
 
-def _reply(step: type[Step], report: dict) -> dict:
-    outputs = {}
-    state = "failed" if "failed" in report else step.state(report)
-    if state != "failed":
-        for name, product in step.PRODUCTS.items():
-            value = product.project(report)
-            if value is not None:
-                outputs[name] = {**value, "ref": token_hex(16)}
-        if state == "done" and len(outputs) != len(step.PRODUCTS):
-            state = "partial"
+def _reply(step: type[Step], view: tuple[str, dict]) -> dict:
+    state, products = view
+    outputs = {name: {**value, "ref": token_hex(16)} for name, value in products.items()}
     return {"schema": VERSION, "step": step.NAME, "state": state, "outputs": outputs}
 
 
@@ -112,7 +105,8 @@ class Session:
             self._steps.pop(0)
             try:
                 if step in self.registry.steps[:2]:
-                    report = step.checked(step.run(self._snapshot))
+                    views = {}
+                    report = step.checked(step.run(self._snapshot), views=views)
                 else:
                     if self._context is None:
                         self._scope.close()
@@ -120,12 +114,13 @@ class Session:
                         self._scope.enter_context(pipeline.analysis_scope(self._manifest))
                         self._context = pipeline.execution_context(self._manifest, **self._options)
                     report = pipeline.execute(self._context, (step,))[step.NAME]
-                response = _reply(step, report)
+                    views = self._context.views
+                response = _reply(step, views.get(step.NAME, ("failed", {})))
                 validate(response, schema["output"])
             except Exception as error:
                 # The host can inspect the cause. Never send provider diagnostics or local paths to a model.
                 report = {"failed": f"{type(error).__name__}: {error}"}
-                response = _reply(step, report)
+                response = _reply(step, ("failed", {}))
                 validate(response, schema["output"])
             except BaseException:
                 self._steps.clear()

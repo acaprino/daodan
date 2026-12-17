@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
 from daodan.core import engine_tools, premap, snapshot
 from daodan.core.indexers import python_prep
 from daodan.core.premap import command_nodes, poetry
@@ -97,8 +99,12 @@ def test_the_lock_pins_every_group_with_its_markers_and_leaves_out_what_is_no_re
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
     assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == expected
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == expected
-    (tmp_path / "poetry.lock").unlink()  # no lock: the names of every group, Poetry's constraints are no PEP 440
-    assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == ["pytest", "requests"]
+    (tmp_path / "poetry.lock").unlink()
+    # Without a lock, Poetry's constraints still bind both wheel environments.
+    inputs = engine_tools.python_inputs(tmp_path, ["pyproject.toml"])
+    host = engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv")
+    assert host == python_prep._declared_requirements(tmp_path, uv="uv", env={}, **inputs)
+    assert set(map(Requirement, host)) == {Requirement("pytest>=8,<9"), Requirement("requests>=2.31,<3.0")}
 
 
 def test_poetry_keeps_plain_markers_and_accepts_a_package_when_any_group_allows_it(tmp_path):
@@ -107,6 +113,9 @@ def test_poetry_keeps_plain_markers_and_accepts_a_package_when_any_group_allows_
 name = "a"
 version = "1"
 markers = 'sys_platform == "win32"'
+[[package]]
+name = "private"
+version = "1"
 source = {type = "legacy", url = "https://example.org/simple/"}
 [[package]]
 name = "b"
@@ -126,7 +135,7 @@ markers = {dev = 'sys_platform == "win32"'}
 def test_a_lock_with_only_non_registry_packages_does_not_fall_back_to_project_dependencies(tmp_path):
     (tmp_path / "pyproject.toml").write_text(PYPROJECT, encoding="utf-8")
     lock = "".join(f'[[package]]\nname = "pkg-{kind}"\nversion = "1"\n[package.source]\ntype = "{kind}"\n'
-                   for kind in ("git", "directory", "file", "url"))
+                   for kind in ("git", "directory", "file", "url", "legacy"))
     (tmp_path / "poetry.lock").write_text(lock, encoding="utf-8")
     assert engine_tools._declared_requirements(tmp_path, ["pyproject.toml"], "uv") == []
     assert python_prep._declared_requirements(tmp_path, ["pyproject.toml"], "uv", {}) == []

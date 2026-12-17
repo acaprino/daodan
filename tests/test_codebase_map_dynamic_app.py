@@ -2707,6 +2707,31 @@ def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_an
     assert calls[0]["explore"] is True
 
 
+@pytest.mark.parametrize("change", ["observer", "implementation", "adapter_digest", "options_digest"])
+def test_exploration_reuses_only_the_same_observer_and_graph(tmp_path, monkeypatch, change):
+    from daodan.core.dynamic import execution_cache, javascript
+
+    calls = []
+    monkeypatch.setattr(app, "observe", explorer(calls))
+    graphs = {"javascript": {"engine": "test", "state": "fresh", "adapter_digest": "1", "options_digest": "a"}}
+    record = {"starts": [start(".", "dev")], "builds": []}
+
+    def explore():
+        return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", graphs=graphs)
+
+    assert explore()["kept"] == 1
+    graphs["javascript"]["coverage"] = {"observed": {"edges": 1}}
+    assert explore()["reused"]
+    if change == "observer":
+        monkeypatch.setattr(javascript, "VERSION", "changed")
+    elif change == "implementation":
+        monkeypatch.setattr(execution_cache, "recorder_fingerprint", lambda module: "changed")
+    else:
+        graphs["javascript"][change] = "changed"
+    assert not explore().get("reused") and len(calls) == 2
+    assert explore()["reused"]
+
+
 def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):
     """The pages are kept per folder: a run that picks one folder replaces its pages alone, the other folder's stay
     while the snapshot does; on another snapshot only what this run saw is kept."""

@@ -269,7 +269,8 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
 
     def analysis() -> tuple[dict, list[dict]]:
         seen = []
-        with mock.patch.object(resolve_edges, "run_pass", return_value={}), mock.patch.object(dynamic, "run", return_value={}):
+        with mock.patch.object(resolve_edges, "run_pass", return_value={"available": True, "languages": {}}), \
+                mock.patch.object(dynamic, "run", return_value={}):
             result = pipeline.run(manifest, listeners=[seen.append])
         return result, [e for e in seen if e["kind"].startswith("step.")]
 
@@ -307,7 +308,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
 
     def analysis(**given) -> list[tuple]:
         seen = []
-        with mock.patch.object(resolve_edges, "run_pass", return_value={}), \
+        with mock.patch.object(resolve_edges, "run_pass", return_value={"available": True, "languages": {}}), \
                 mock.patch.object(dynamic, "run", side_effect=observe):
             pipeline.run(manifest, listeners=[seen.append], **given)
         return [(e["kind"], e["step"], e["data"]) for e in seen if e["kind"].startswith("step.")]
@@ -360,7 +361,8 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
     snapshot.read_project(tmp_path / "p", manifest)
 
     def report(**patched) -> dict:
-        with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {"pass": True, "languages": {}}), \
+        with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {
+                "pass": True, "available": True, "languages": {}}), \
                 mock.patch.object(resolve_edges, "edge_state", return_value={"languages": {}}), \
                 mock.patch.object(flows, "cached_links", return_value={"routes": {"offered": 0, "called": 0, "linked": 0}}), \
                 mock.patch.object(dynamic, "run", **patched.get("dynamic", {"return_value": {"languages": {}}})), \
@@ -414,7 +416,7 @@ def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remed
     assert said["languages"] == {} and "run_commands=none" in said["skipped"]
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
     assert (started["kind"], skipped["kind"]) == ("step.started", "step.skipped")
-    assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "requested": False}
+    assert skipped["data"] == {"outputs": ["commands_box"], "cause": said["skipped"], "requested": False}
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     steps, _begun = planning._steps({"reading": "done"}, None, events.read(manifest.with_name(events.JOURNAL))[0])
     [entry] = [entry for entry in steps if entry["id"] == "run_and_observe"]

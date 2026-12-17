@@ -236,10 +236,24 @@ def test_http_counts_sites_before_grouping_edges(tmp_path):
 
 
 def test_deep_chain(tmp_path):
-    chain = {str(i): [(str(i + 1), "alias")] for i in range(1500)}
+    chain = {str(i): [(str(i + 1), "alias")] for i in range(4096)}
     traversal = code_graph.Traversal(code_graph.Index(tmp_path), Snapshot({}), chain)
-    assert len(traversal.ends("0")[0].chain) == len(chain)
+    assert traversal.ends("0")[0].chain == ("alias",) * len(chain)
+    # Bound retained storage by counting distinct suffixes, independent of Python's allocator.
+    for i in range(len(chain) - 1):
+        assert traversal.memo[str(i)][0].chain.tail is traversal.memo[str(i + 1)][0].chain
+    assert traversal.ends("4094")[0].chain == ("alias", "alias")
     assert not traversal.active
+
+
+def test_identical_deep_paths_are_deduplicated_in_order(tmp_path):
+    hops = {"root": [("left0", "alias"), ("right0", "alias")]}
+    for side in ("left", "right"):
+        hops.update({f"{side}{i}": [(f"{side}{i + 1}", "alias")] for i in range(1500)})
+        hops[f"{side}1500"] = [("end", "export")]
+    traversal = code_graph.Traversal(code_graph.Index(tmp_path), Snapshot({}), hops)
+    [end] = traversal.ends("root")
+    assert end.chain == ("alias",) * 1501 + ("export",)
 
 
 @pytest.mark.parametrize("base", ["", "api"])

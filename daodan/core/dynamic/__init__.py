@@ -100,7 +100,7 @@ from itertools import groupby
 from pathlib import Path
 
 from daodan.core import script_discovery
-from daodan.core.analysis_services import Observer, check_apps, check_stages, checked_plan, observer_registry
+from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -571,6 +571,62 @@ def _end(snapshot, callee: dict, external) -> dict:
             "detail": detail or ("" if target else f"{callee['type']} without a declaration in the snapshot")}
 
 
+def _index_sites(snapshot, recordings, languages):
+    """Group each owner's sites by language, file and byte position before scanning references."""
+    positions = {}
+    for owner, sites in recordings:
+        for site in sites:
+            rel = snapshot.rel.get(site["file"])
+            language = snapshot.languages.get(rel)
+            if language in languages:
+                key = (site["line"] + 1, site["column"])
+                by_file = positions.setdefault(language, {}).setdefault(rel, {})
+                by_file.setdefault(key, {}).setdefault(owner, []).append(site)
+    return positions
+
+
+def _references_at(snapshot, language, at, called=None):
+    """Hash join by call position. Keep the snapshot's reference order and each recording's own callees."""
+    for identity, rel, kind, _, _, span, parts, _ in snapshot.references(language):
+        if called is not None and kind == "call":
+            called.add(rel)
+        if rel not in at:
+            continue
+        position = snapshot.callee(rel, span, parts)
+        if position is None and parts:
+            continue
+        name = parts[-1] if parts else ""
+        for owner, sites in at[rel].get(position or span[:2], {}).items():
+            found = [site for site in sites if site["name"] == name and
+                     ((position is not None and kind == "read") or site["role"] == "call")]
+            if found:
+                yield owner, identity, rel, kind, span, name, found
+
+
+def _destinations(snapshot, observer, found):
+    callees = {json.dumps(callee, sort_keys=True): callee
+               for site in found for callee in site["callees"] if not callee.get("mock")}
+    return list({(end["verdict"], end["target_id"], end["symbol"], tuple(end["chain"])): end
+                 for end in (_end(snapshot, callee, observer.external) for callee in callees.values())}.values())
+
+
+def control_calls(snapshot, observer: ControlObserver, controls: list[dict]) -> dict[int, list[dict]]:
+    """One lookup per language with server evidence. Only the pressed control owns its interval."""
+    recordings = enumerate(observer.control_sites(control) for control in controls)
+    positions = _index_sites(snapshot, recordings, observer.LANGUAGES)
+    if not positions:
+        return {}
+    callers = dict(snapshot.connection.execute("SELECT id, caller FROM sem_references"))
+    rows = collections.defaultdict(list)
+    for language, at in positions.items():
+        for number, identity, rel, _, span, _, found in _references_at(snapshot, language, at):
+            for end in _destinations(snapshot, observer, found):
+                rows[number].append({"reference_id": identity, "file": rel, "l0": span[0], "caller": callers[identity],
+                                     "resolver": resolver(observer), "verdict": end["verdict"],
+                                     "target_id": end["target_id"], "symbol": end["symbol"]})
+    return rows
+
+
 def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer) -> tuple[list[dict], dict]:
     """The observed rows of `language` and what the join says of itself.
 
@@ -588,11 +644,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
     """
     from daodan.core.edge_store import OBSERVED
     name = resolver(observer)
-    at = collections.defaultdict(list)
-    for site in sites:
-        rel = snapshot.rel.get(site["file"])
-        if rel is not None and snapshot.languages.get(rel) == language:
-            at[(rel, site["line"] + 1, site["column"])].append(site)
+    at = _index_sites(snapshot, [(None, sites)], (language,)).get(language, {})
     proven = collections.defaultdict(list)
     for edge in edges:
         if edge.get("reference_id") is not None and edge["confidence"] == "confirmed":
@@ -600,27 +652,12 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
     callers = dict(snapshot.connection.execute("SELECT id, caller FROM sem_references"))
     rows, placed, called = [], set(), set()
     counts, conflicts = collections.Counter(), []
-    for identity, rel, kind, _resolution, _target, span, parts, _reason in snapshot.references(language):
-        if kind == "call":
-            called.add(rel)
-        position = snapshot.callee(rel, span, parts)
-        if position is not None:
-            found = [site for site in at.get((rel, *position), ()) if site["name"] == parts[-1]
-                     and (kind == "read" or site["role"] == "call")]
-        else:
-            found = [site for site in at.get((rel, span[0], span[1]), ()) if not parts and site["name"] == ""
-                     and site["role"] == "call"]
-        if not found:
-            continue
+    for _, identity, rel, kind, span, callee_name, found in _references_at(snapshot, language, at, called):
         placed.update(id(site) for site in found)
-        callees = list({json.dumps(callee, sort_keys=True): callee
-                        for site in found for callee in site["callees"]}.values())
-        real = [callee for callee in callees if not callee.get("mock")]
-        if not real:
+        ends = _destinations(snapshot, observer, found)
+        if not ends:
             counts["mocked"] += 1
             continue
-        ends = list({(end["verdict"], end["target_id"], end["symbol"], tuple(end["chain"])): end
-                     for end in (_end(snapshot, callee, observer.external) for callee in real)}.values())
         counts["joined"] += 1
         targets = {row["target_id"] for row in proven[identity] if row["verdict"] == "project-callable"}
         packages = {(row.get("external") or {}).get("package") or "external"
@@ -629,7 +666,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
         conflict = bool(targets and not targets & reached) or bool(
             not targets and packages and any(end["verdict"] != "external" for end in ends))
         if conflict:
-            site = f"{snapshot.checkout.get(rel, rel)}:{span[0]} {parts[-1] if parts else ''}".rstrip()
+            site = f"{snapshot.checkout.get(rel, rel)}:{span[0]} {callee_name}".rstrip()
             conflicts.append({"site": site, "proven": sorted(targets) or sorted(packages),
                               "observed": sorted(end["target_id"] or end["symbol"] for end in ends)})
         elif targets:
@@ -642,8 +679,8 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
                   "external": end["external"], "payload": {"chain": end["chain"], "detail": end["detail"],
                                                            **({"conflict": True} if conflict else {})}}
                  for end in ends]
-    recorded = [site for group in at.values() for site in group]
-    executed = {rel for rel, _line, _column in at}
+    recorded = [site for positions in at.values() for group in positions.values() for site in group[None]]
+    executed = at.keys()
     facts = {"recorded": len(recorded), "placed": len(placed), "joined": counts["joined"],
              "unjoined": dict(sorted(collections.Counter(site["role"] for site in recorded
                                                          if id(site) not in placed).items())),
@@ -1486,6 +1523,9 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 found[entry] = []
                 detail = f"{entry} could not plan observation: {type(error).__name__}: {error}"
                 say(detail, {"kind": "observer-failed", "detail": detail}, entry)
+                work.append({"analyzer": entry, "root": ".", "state": "not_planned", "outcome": "none"})
+                bus.emit("analyzer.finished", detail, step=STEP, analyzer=entry, level="error",
+                         languages=wanted, cause=detail, remedy="check the observer's plan and retry")
                 left(wanted, "failed", detail)
                 continue
             absorbed = unplanned(picks, planned)
@@ -1707,7 +1747,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         suites = [one for name, group in found.items() if name not in (APP, STAGES) for one in group]
         verification = _planned(record, suites, picked(suites, choices), keep_defaults=False)
         explored = _app(manifest, snapshot, bus, say, verification, starts,
-                        declared["gaps"] if declared else (), choices=choices, work=work)
+                        declared["gaps"] if declared else (), choices=choices, work=work, graphs=graphs)
         startup = explored.pop("sites", None)
         if startup is not None:  # the app reader owns the recorder that produced these calls
             from .app import STARTUP_OBSERVER as module
@@ -1775,7 +1815,7 @@ def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list
 
 
 def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=(),
-         choices: list[dict] | None = None, *, work: list[dict]) -> dict:
+         choices: list[dict] | None = None, *, work: list[dict], graphs: dict | None = None) -> dict:
     """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
     (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
     tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
@@ -1811,7 +1851,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
-                               picked=picks, choices=choices, report=report)
+                               picked=picks, choices=choices, report=report, graphs=graphs)
             check_apps(seen)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"

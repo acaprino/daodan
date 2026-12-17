@@ -536,7 +536,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources, stack=None) -> str:
     value = [digest, root, source_inputs(sources, stack), SCHEMA, "package-used-in-v3", "model-gaps-v8",
-             "compose-dotenv-v3"]
+             "compose-dotenv-v3", "checked-rows-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -554,6 +554,38 @@ def _takes(runner, name: str) -> bool:
         return name in inspect.signature(runner).parameters
     except (TypeError, ValueError):
         return False
+
+
+def _check_rows(facts: dict) -> None:
+    """Fields consumed unconditionally by the join. Matching can use additional, optional fields."""
+    for facet, fields in (("units", ("kind", "root")), ("packages", ("ecosystem", "name")),
+                          ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",))):
+        for item in facts.get(facet, ()):
+            for name in fields:
+                if not isinstance(item.get(name), str) or not item[name]:
+                    raise ValueError(f"{facet}: expected a non-empty {name}")
+    for item in facts.get("units", ()):
+        if item.get("name") is not None and not isinstance(item["name"], str):
+            raise TypeError("units: invalid name")
+    for facet in ("units", "node_declarations"):
+        for item in facts.get(facet, ()):
+            registries = item.get("registries", ())
+            if not isinstance(registries, (tuple, list)) or not all(isinstance(url, str) for url in registries):
+                raise TypeError(f"{facet}: invalid registries")
+    for item in facts.get("packages", ()):
+        if item.get("declared_in") is not None and not isinstance(item["declared_in"], str):
+            raise TypeError("packages: invalid declaration")
+        places = item.get("used_in", ())
+        if not isinstance(places, (list, tuple)) or not all(isinstance(place, str) for place in places):
+            raise TypeError("packages: invalid use sites")
+        if places and not item.get("declared_in"):
+            raise ValueError("packages: missing declaration for use sites")
+        # A package's variant and version are keys of the hash join.
+        hash((package_variant(item), item.get("version"), item.get("catalog"), item.get("group")))
+    for item in facts.get("command_files", ()):
+        for node in item.get("nodes", ()):
+            if not isinstance(node, dict) or not isinstance(node.get("id"), str):
+                raise TypeError("command_files: invalid node")
 
 
 def _run(source: NativeSource | StaticSource, context: Context, runner: CommandRunner | None, toolchains=(), refused=(),
@@ -600,6 +632,8 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
         else:
             raise TypeError("expected run(context) or commands(context) and read(context, commands, results)")
         check_facts(result, identity)
+        if result:
+            _check_rows(result.get("facts", {}))
     except Exception as error:  # an adapter's every failure is the source's gap, never the pre-map's end
         gap = _failed(status, error)
         status["seconds"] = round(time.monotonic() - started, 3)
