@@ -735,6 +735,37 @@ The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved
 same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
 (not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
 
+### The exclusions measured again, 17 December 2026
+
+**Question.** The review found three rules left to the owner by rule 22 (INTAKE-06), four rule-17 exclusions that do
+not hold on Titus's own examples (SEC-ADV-06) and a rule 17 that reads only those examples while rule 24 says it reads
+the corpus (CORP-02). Which of these rules does Daodan take?
+
+**Decision rules**, written on 17 December 2026 before their measures:
+
+27. (D1-exclusions) The owner's choice of 17 December 2026 (the review's proposal, «fix all»): rule 10 holds for the
+    three rules rule 22 left to the owner, Kingfisher's `connection-string.password.double-quoted`, Titus's
+    `np.generic.3` and Gitleaks's `flyio-access-token`, so a placeholder or a sample secret they mask among the negative
+    examples is no harm. Each is taken when, alone with the catalog's placeholders and against the shipped catalog:
+    it masks no `not_secret` on the 80 corpus projects (rule 9), and what it adds there and on the 25 projects of the
+    review's extra corpus is labelled; every negative example it adds (`false_positives.py`) is listed here and judged
+    a placeholder, a sample secret or a secret of another shape (rule 10); the code and references that keep
+    `single-quoted` out, written as each language writes them with double quotes (a C# or PHP concatenation, an
+    interpolation, a format verb, a PowerShell variable), are judged as rule 9 judges the corpus, a mask of code being a
+    `not_secret`; the scoped settings (`--check-settings`) and the Stack Analyzer probes pass as before. A rule that
+    fails a condition stays out with that evidence.
+28. (D1-exclusions) Rules 17 and 24 read what the engine masks. `measure_rules.py --report` compares intervals, not
+    values: a secret a Titus rule finds in one of its examples, or on the corpus, is masked by Daodan's configuration
+    without Titus's rules when the union of that configuration's findings in the same file covers its interval; a
+    value the catalog's placeholders take (rule 22) is masked by neither, as `Engine.findings` drops it. The report
+    decides rule 24: a rule rule 17 leaves out is taken when, on the corpus, it masks a value labelled
+    `provider_token` that the configuration leaves or leaves in part, unless it also masks one of Titus's negative
+    examples that the configuration leaves (rule 23); rule 9 comes first, and a value it alone masks that has no label
+    waits for one. The register follows this measure for the rules rule 17 left out (the four of SEC-ADV-06 among
+    them): one the report now takes enters when the negative examples it adds (`false_positives.py`) are listed and
+    judged as in rule 27. A rule the register takes and the report would leave out by rule 17 is listed here and
+    stays: rule 17 weighs a rule against what the examples and the corpus hold, not against what it masks beyond them.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
