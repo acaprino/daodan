@@ -286,7 +286,7 @@ def _bundle(plan, request, store, paths, entity, rank, pieces, *, core, impact, 
         request_source = {'path': path, 'full_file': True} if core else {'path': path}
     else:
         request_source = {'path': path, 'symbols': [symbol], **({} if core else {'context': False})}
-    packet = source_reader.read_packet(store, [request_source])
+    packet = source_reader.read_packet(store, [request_source], mask_named=True)
     needed, added = [], {}
     for file in packet['files']:
         for block in file['blocks']:

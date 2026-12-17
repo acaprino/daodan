@@ -242,7 +242,7 @@ def _shared_lines(symbols: dict, lines: list[str], language: str | None) -> bool
                for start, end in callables)
 
 
-def read_packet(manifest: dict, requests: list[dict]) -> dict:
+def read_packet(manifest: dict, requests: list[dict], *, mask_named: bool = False) -> dict:
     """Return verified blocks; invalid requests raise ValueError without a packet.
 
     source_characters_emitted counts unnumbered text plus one newline per emitted
@@ -359,6 +359,15 @@ def read_packet(manifest: dict, requests: list[dict]) -> dict:
                              and spec["start"] < symbols[name]["start"] and symbols[name]["end"] <= spec["end"])
             intervals = _merge(intervals)
             reason = "context-and-selection" if plan["context"] else "selection"
+        # Context packets render the same source twice. Check the original file under its path before slicing
+        # and numbering it, while multiline matches and the path are still available to both representations.
+        if mask_named and not secrets.is_env_file(rel):
+            from daodan.core import secret_mask
+            if secret_mask.read_by_name(rel):
+                checked = secret_mask.masked(text, rel)
+                if checked["found"]:
+                    notes.append("Secrets masked in source.")
+                    lines = checked["text"].split("\n")
         blocks = []
         for start, end in intervals:
             selected = lines[start - 1:end]

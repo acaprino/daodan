@@ -43,7 +43,7 @@ def masked(scanner, text: str, name: str = "a.txt") -> list[tuple[str, str]]:
     ("settings.json", f"{{\"key\": \"{SDK}\\n\"}}"),
 ])
 def test_a_launchdarkly_sdk_key_is_masked_wherever_it_stands(scanner, name, text):
-    assert ("daodan:launchdarkly-sdk-key", SDK) in masked(scanner, text, name)
+    assert ("launchdarkly.sdk-key", SDK) in masked(scanner, text, name)
 
 
 @pytest.mark.parametrize("text", [
@@ -69,4 +69,9 @@ def test_a_mobile_key_is_not_this_rule_s_and_the_catalogues_mask_it_after_the_pr
     key = f"mob-{_uuid('a mobile key')}"
     assert masked(scanner, f"MOBILE_KEY={key}") == []
     assert {rule for rule, _ in masked(scanner, f"LAUNCHDARKLY_MOBILE_KEY={key}")} == {
-        "betterleaks:launchdarkly-access-token", "titus:kingfisher.launchdarkly.1"}
+        "launchdarkly.access-token"}
+
+
+def test_adjacent_keys_share_the_separator(scanner):
+    text = SDK + "," + SDK
+    assert masked(scanner, text) == [("launchdarkly.sdk-key", SDK)] * 2

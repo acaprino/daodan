@@ -21,7 +21,7 @@ def test_formats_owns_the_static_catalogue_and_the_secret_check_only_appears_at_
     assert not any("Linguist" in row["name"] or row["name"] == "segreti" for row in rows)
     mask, = [row for row in rows if row["name"] == "mascheratura dei segreti"]
     assert (mask["today"], mask["plan"], mask["ver"]) == ("after", "pafter", secret_mask.VERSION)
-    assert "Secretlint, Betterleaks, Kingfisher e Titus" in mask["tool"]
+    assert "catalogo unico" in mask["tool"]
 
 
 def test_a_source_the_tree_has_no_row_for_and_a_row_whose_source_is_gone_are_named():

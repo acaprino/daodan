@@ -38,7 +38,8 @@
   {
    "example": "kingfisher:kingfisher.azure-openai.api-key#3",
    "rules": [
-    "betterleaks:curl-auth-header"
+    "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header"
    ],
    "values": [
     "ecaba86260434269"
@@ -48,7 +49,8 @@
   {
    "example": "kingfisher:kingfisher.azure-openai.api-key#4",
    "rules": [
-    "betterleaks:curl-auth-header"
+    "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header"
    ],
    "values": [
     "ecaba86260434269"
@@ -231,6 +233,7 @@
    "example": "kingfisher:kingfisher.exa-api-key#4",
    "rules": [
     "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header",
     "kingfisher:kingfisher.exa-eu-api-key",
     "titus:kingfisher.exa.1"
    ],
@@ -243,6 +246,7 @@
    "example": "kingfisher:kingfisher.exa-api-key#5",
    "rules": [
     "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
    "values": [
@@ -254,6 +258,7 @@
    "example": "kingfisher:kingfisher.exa-api-key#6",
    "rules": [
     "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
    "values": [
@@ -297,6 +302,7 @@
    "example": "kingfisher:kingfisher.exa-eu-api-key#3",
    "rules": [
     "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header",
     "kingfisher:kingfisher.exa-api-key",
     "titus:kingfisher.exa.1"
    ],
@@ -309,6 +315,7 @@
    "example": "kingfisher:kingfisher.exa-eu-api-key#4",
    "rules": [
     "betterleaks:curl-auth-header",
+    "gitleaks:curl-auth-header",
     "titus:kingfisher.exa.1"
    ],
    "values": [
@@ -594,7 +601,8 @@
   {
    "example": "titus:np.aws.1#6",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "1a5d44a2dca19669"
@@ -604,7 +612,8 @@
   {
    "example": "titus:np.aws.1#7",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "cb20d34a7adda2f5"
@@ -614,7 +623,8 @@
   {
    "example": "titus:np.aws.1#10",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "76676afb54389d06"
@@ -625,6 +635,7 @@
    "example": "titus:np.aws.6#1",
    "rules": [
     "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token",
     "titus:np.aws.2"
    ],
    "values": [
@@ -637,6 +648,7 @@
    "example": "titus:np.aws.6#2",
    "rules": [
     "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token",
     "titus:np.aws.2"
    ],
    "values": [
@@ -668,7 +680,8 @@
   {
    "example": "titus:np.aws.6#5",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "76676afb54389d06"
@@ -778,9 +791,11 @@
   {
    "example": "titus:np.generic.9#1",
    "rules": [
-    "titus:kingfisher.dotnet.connstring.1"
+    "titus:kingfisher.dotnet.connstring.1",
+    "titus:np.generic.10"
    ],
    "values": [
+    "b8b42ec849aae1ae",
     "d41555975a0a2f72"
    ],
    "cause": "own"
@@ -809,6 +824,7 @@
    "example": "titus:np.github.8#1",
    "rules": [
     "betterleaks:github-app-token",
+    "gitleaks:github-app-token",
     "secretlint:github"
    ],
    "values": [
@@ -1052,6 +1068,7 @@
    "example": "titus:np.slack.2#1",
    "rules": [
     "betterleaks:slack-user-token",
+    "gitleaks:slack-user-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1063,6 +1080,7 @@
    "example": "titus:np.slack.2#2",
    "rules": [
     "betterleaks:slack-legacy-bot-token",
+    "gitleaks:slack-legacy-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1074,6 +1092,7 @@
    "example": "titus:np.slack.2#3",
    "rules": [
     "betterleaks:slack-legacy-bot-token",
+    "gitleaks:slack-legacy-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1085,6 +1104,7 @@
    "example": "titus:np.slack.4#1",
    "rules": [
     "betterleaks:slack-legacy-bot-token",
+    "gitleaks:slack-legacy-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1096,6 +1116,7 @@
    "example": "titus:np.slack.4#2",
    "rules": [
     "betterleaks:slack-bot-token",
+    "gitleaks:slack-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1107,6 +1128,7 @@
    "example": "titus:np.slack.4#3",
    "rules": [
     "betterleaks:slack-legacy-bot-token",
+    "gitleaks:slack-legacy-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1118,6 +1140,7 @@
    "example": "titus:np.slack.6#1",
    "rules": [
     "betterleaks:slack-bot-token",
+    "gitleaks:slack-bot-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1129,6 +1152,7 @@
    "example": "titus:np.slack.6#2",
    "rules": [
     "betterleaks:slack-user-token",
+    "gitleaks:slack-user-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1141,6 +1165,8 @@
    "rules": [
     "betterleaks:curl-auth-header",
     "betterleaks:slack-user-token",
+    "gitleaks:curl-auth-header",
+    "gitleaks:slack-user-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1152,6 +1178,7 @@
    "example": "titus:np.slack.6#4",
    "rules": [
     "betterleaks:slack-user-token",
+    "gitleaks:slack-user-token",
     "secretlint:slack"
    ],
    "values": [
@@ -1163,6 +1190,7 @@
    "example": "titus:np.slack.7#1",
    "rules": [
     "betterleaks:slack-webhook-url",
+    "gitleaks:slack-webhook-url",
     "secretlint:slack"
    ],
    "values": [
@@ -1173,7 +1201,8 @@
   {
    "example": "titus:np.slack.7#2",
    "rules": [
-    "betterleaks:slack-webhook-url"
+    "betterleaks:slack-webhook-url",
+    "gitleaks:slack-webhook-url"
    ],
    "values": [
     "16ecc87a7acd95d0"
@@ -1184,6 +1213,7 @@
    "example": "titus:np.slack.8#1",
    "rules": [
     "betterleaks:slack-webhook-url",
+    "gitleaks:slack-webhook-url",
     "secretlint:slack"
    ],
    "values": [
@@ -1194,7 +1224,8 @@
   {
    "example": "titus:np.slack.8#2",
    "rules": [
-    "betterleaks:slack-webhook-url"
+    "betterleaks:slack-webhook-url",
+    "gitleaks:slack-webhook-url"
    ],
    "values": [
     "0ee871525e759fa3"
@@ -1245,7 +1276,8 @@
   {
    "example": "betterleaks:1password.go#1",
    "rules": [
-    "betterleaks:1password-secret-key"
+    "betterleaks:1password-secret-key",
+    "gitleaks:1password-secret-key"
    ],
    "values": [
     "fab3a6e3a7167349"
@@ -1317,7 +1349,8 @@
   {
    "example": "betterleaks:artifactory.go#3",
    "rules": [
-    "betterleaks:artifactory-reference-token"
+    "betterleaks:artifactory-reference-token",
+    "gitleaks:artifactory-reference-token"
    ],
    "values": [
     "15c1622d6a6b77ab"
@@ -1357,7 +1390,8 @@
   {
    "example": "betterleaks:aws.go#6",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "3f0911f20f6b9854"
@@ -1367,7 +1401,8 @@
   {
    "example": "betterleaks:aws.go#7",
    "rules": [
-    "betterleaks:aws-access-token"
+    "betterleaks:aws-access-token",
+    "gitleaks:aws-access-token"
    ],
    "values": [
     "1a5d44a2dca19669"
@@ -1467,7 +1502,8 @@
   {
    "example": "betterleaks:clickhouse.go#3",
    "rules": [
-    "betterleaks:clickhouse-cloud-api-secret-key"
+    "betterleaks:clickhouse-cloud-api-secret-key",
+    "gitleaks:clickhouse-cloud-api-secret-key"
    ],
    "values": [
     "99c784f714bff7f1"
@@ -1802,9 +1838,9 @@
    "values": [
     "57a734a4c85d109c",
     "5e884898da280471",
+    "6606c7d87aa76921",
     "660cb17362733904",
-    "9f86d081884c7d65",
-    "e4ab8af2b3b815cc"
+    "9f86d081884c7d65"
    ],
    "cause": "other"
   },
@@ -1846,6 +1882,7 @@
    "example": "betterleaks:github.go#1",
    "rules": [
     "betterleaks:github-refresh-token",
+    "gitleaks:github-refresh-token",
     "secretlint:github"
    ],
    "values": [
@@ -1857,6 +1894,7 @@
    "example": "betterleaks:github.go#2",
    "rules": [
     "betterleaks:github-app-token",
+    "gitleaks:github-app-token",
     "secretlint:github"
    ],
    "values": [
@@ -1868,6 +1906,7 @@
    "example": "betterleaks:github.go#3",
    "rules": [
     "betterleaks:github-app-token",
+    "gitleaks:github-app-token",
     "secretlint:github"
    ],
    "values": [
@@ -1879,6 +1918,7 @@
    "example": "betterleaks:github.go#4",
    "rules": [
     "betterleaks:github-oauth",
+    "gitleaks:github-oauth",
     "secretlint:github"
    ],
    "values": [
@@ -1890,6 +1930,7 @@
    "example": "betterleaks:github.go#5",
    "rules": [
     "betterleaks:github-fine-grained-pat",
+    "gitleaks:github-fine-grained-pat",
     "secretlint:github"
    ],
    "values": [
@@ -1901,6 +1942,7 @@
    "example": "betterleaks:github.go#6",
    "rules": [
     "betterleaks:github-pat",
+    "gitleaks:github-pat",
     "secretlint:github"
    ],
    "values": [
@@ -1911,7 +1953,8 @@
   {
    "example": "betterleaks:gitlab.go#1",
    "rules": [
-    "betterleaks:gitlab-runner-authentication-token"
+    "betterleaks:gitlab-runner-authentication-token",
+    "gitleaks:gitlab-runner-authentication-token"
    ],
    "values": [
     "9fdcb72724acd501"
@@ -1921,7 +1964,8 @@
   {
    "example": "betterleaks:gitlab.go#2",
    "rules": [
-    "betterleaks:gitlab-rrt"
+    "betterleaks:gitlab-rrt",
+    "gitleaks:gitlab-rrt"
    ],
    "values": [
     "fc5260da3d00d09f"
@@ -1931,7 +1975,8 @@
   {
    "example": "betterleaks:gitlab.go#3",
    "rules": [
-    "betterleaks:gitlab-rrt"
+    "betterleaks:gitlab-rrt",
+    "gitleaks:gitlab-rrt"
    ],
    "values": [
     "428da20b2f054006"
@@ -1942,6 +1987,7 @@
    "example": "betterleaks:gitlab.go#5",
    "rules": [
     "betterleaks:gitlab-pat",
+    "gitleaks:gitlab-pat",
     "secretlint:gitlab"
    ],
    "values": [
@@ -1955,6 +2001,8 @@
    "rules": [
     "betterleaks:gitlab-pat",
     "betterleaks:gitlab-pat-routable",
+    "gitleaks:gitlab-pat",
+    "gitleaks:gitlab-pat-routable",
     "secretlint:gitlab"
    ],
    "values": [
@@ -1968,6 +2016,7 @@
    "example": "betterleaks:gitlab.go#7",
    "rules": [
     "betterleaks:gitlab-pat",
+    "gitleaks:gitlab-pat",
     "secretlint:gitlab"
    ],
    "values": [
@@ -2011,7 +2060,8 @@
   {
    "example": "betterleaks:hashicorp.go#1",
    "rules": [
-    "betterleaks:hashicorp-tf-api-token"
+    "betterleaks:hashicorp-tf-api-token",
+    "gitleaks:hashicorp-tf-api-token"
    ],
    "values": [
     "73d32db6d25bde68"
@@ -2344,7 +2394,8 @@
   {
    "example": "betterleaks:openshift.go#1",
    "rules": [
-    "betterleaks:openshift-user-token"
+    "betterleaks:openshift-user-token",
+    "gitleaks:openshift-user-token"
    ],
    "values": [
     "afdf09f5d9f8d00f"
@@ -2354,7 +2405,8 @@
   {
    "example": "betterleaks:openshift.go#2",
    "rules": [
-    "betterleaks:openshift-user-token"
+    "betterleaks:openshift-user-token",
+    "gitleaks:openshift-user-token"
    ],
    "values": [
     "0416fc8b72adf8f2"
@@ -2404,7 +2456,8 @@
   {
    "example": "betterleaks:perplexity.go#1",
    "rules": [
-    "betterleaks:perplexity-api-key"
+    "betterleaks:perplexity-api-key",
+    "gitleaks:perplexity-api-key"
    ],
    "values": [
     "09acb4baf2b3dcbe"

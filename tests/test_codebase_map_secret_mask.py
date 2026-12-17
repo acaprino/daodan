@@ -44,7 +44,7 @@ def seen(monkeypatch):
 def test_a_secret_is_masked_and_counted_and_the_lines_stay(seen):
     text = f"# café \U0001F600\nKEY = '{KEY}'\nprint(KEY)\n"
     checked = secret_mask.masked(text, "src/signing.py")
-    assert checked["found"] == 1 and checked["kinds"] == ["betterleaks:github-pat", "secretlint:github"]
+    assert checked["found"] == 1 and checked["kinds"] == ["github.pat"]
     assert KEY not in checked["text"] and checked["text"].count("\n") == text.count("\n")
     assert checked["text"].splitlines()[0] == "# café \U0001F600"  # UTF-16 ranges, the emoji is two units
     assert checked["text"].splitlines()[1] == "KEY = '" + "*" * len(KEY) + "'"
@@ -205,7 +205,7 @@ def test_a_file_a_rule_reads_by_its_name_is_checked_under_that_name_in_a_tool_re
 
     names.clear()
     hits = secret_mask.scan_texts([("app.py", line), ("infra/main.tf", line), ("b.py", line)])
-    assert hits == {"infra/main.tf": ["betterleaks:hashicorp-tf-password"]} and names == ["app.py", "infra/main.tf", "b.py"]
+    assert hits == {"infra/main.tf": ["terraform.password"]} and names == ["app.py", "infra/main.tf", "b.py"]
 
 
 def test_nested_named_sources_are_checked_even_when_the_parent_is_also_named(monkeypatch):
@@ -439,3 +439,25 @@ def test_env_unreadable_example_does_not_break_other_search_results(tmp_path, se
     retrieval.refresh_index(manifest, index)
     assert retrieval.search(index, "searchable", anchors=[], limit=5)["results"]
     assert b"invalid-utf8" not in index.read_bytes()
+
+
+def test_npmrc_is_scanned_under_its_own_name_in_a_tool_result():
+    token = "n7Dz" * 7
+    line = "//registry.npmjs.org/:_authToken=" + token
+    item = {"path": "web/.npmrc", "blocks": [{"start": 2, "end": 2, "source": "2: " + line + "\n"}]}
+    assert secret_mask.read_by_name(item["path"])
+    result = secret_mask.tool_result({"files": [item]})
+    assert result["files"][0]["blocks"][0]["source"] == "2: " + line.replace(token, "*" * len(token)) + "\n"
+
+
+def test_full_path_selects_nested_config_during_review(tmp_path):
+    from daodan.core import review_guard, review_html
+
+    path = tmp_path / ".livekit" / "cli-config.yaml"
+    path.parent.mkdir()
+    token = "n7Dz" * 8
+    path.write_text("api_secret: " + token, encoding="utf-8")
+    reason = review_guard._scan_read_live(str(path), path)
+    assert "livekit.api-secret" in reason and token not in reason
+    page = review_html.render([{"file": ".livekit/cli-config.yaml", "line": 1}], [], root=tmp_path)
+    assert "*" * len(token) in page and token not in page
