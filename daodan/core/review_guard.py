@@ -568,7 +568,10 @@ def main(argv: list[str] | None = None) -> int:
             event = json.loads(raw) if raw.strip() else {}
         except ValueError:
             return 0
-        reason = evaluate(event)
+        try:
+            reason = evaluate(event)
+        except Exception as error:  # noqa: BLE001 - an exit 1 would let the call through: a failure blocks it
+            reason = f"Review guard failed ({type(error).__name__}); the call is blocked."
         if reason:
             print(reason, file=sys.stderr)
             return 2

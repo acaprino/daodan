@@ -301,3 +301,16 @@ class ReviewGuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_failure_of_the_hook_blocks_the_call(monkeypatch, capsys):
+    """Claude Code lets a call through on any exit but 2: a guard that raises must not open the files it guards."""
+    import io
+
+    def broken(event):
+        raise RuntimeError("synthetic failure")
+
+    monkeypatch.setattr(review_guard, "evaluate", broken)
+    monkeypatch.setattr("sys.stdin", io.StringIO('{"tool_name": "Read", "tool_input": {"file_path": "x"}}'))
+    assert review_guard.main(["--hook"]) == 2
+    assert "RuntimeError" in capsys.readouterr().err
