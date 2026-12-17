@@ -709,6 +709,14 @@ Grafana's rule reads as a key. So rule 25 is not applied.
     name-bound form (`generateSemiGenericRegex`), whose value has no prefix of its own, keeps it. Rule 25's conditions
     hold.
 
+**Result of rule 26**, taken: 132 Betterleaks rules (and 50 of Gitleaks's, which enter only by rule 23) end their
+token there. On the corpus the 586 findings stay and 2 are added, the placeholders `sk_live_abc123xyz789)` of
+`hoppscotch` (labelled `placeholder`); 82.3 s before and 81.2 s after. The negatives masked are 291: Hugging Face's
+two placeholders and the Power BI link, an access key of a report published to the web (a secret of another shape,
+rule 10). The probes pass 385 of 385 and the scoped settings 8,175 checks. The oracle's boundary cases of
+`tests/test_secrets_adversarial.py` pass; a token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like stays a
+known gap there.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
@@ -736,13 +744,13 @@ deployment frequency or exhaustive support.
 
 | Technology status | Evidence |
 | --- | --- |
-| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. |
-| `setting` | All cases passed only as explicit dotenv settings. No issuer-specific token shape is established. |
+| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. A case under an ID in `shared_ids` of [stack-review.json](stack-review.json) is never technology-specific. |
+| `setting` | All cases passed only as explicit settings, possibly with a shared protocol case: a `dotenv.*` ID, or an ID whose every catalog variant reads only named files (`rails.master-key` at `RAILS_MASTER_KEY`, `maven.server-password` in `settings.xml`). No issuer-specific token shape is established. |
 | `partial` | Both passing and failing examples exist. |
 | `missed` | Every assigned example failed. |
 | `other_rule` | The value was protected, with attribution still open. |
 | `account` | A reviewed shared credential or parent framework setting passed. |
-| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command. |
+| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
 | `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
 | `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
@@ -871,6 +879,24 @@ The separate opaque experiment protected 68 values. Box still matches unrelated 
 containing `BOX`, including TypeBox and Mapbox. Treat those hits as diagnostics only.
 The upstream negative report is unchanged. The additional replay caught a prefixed Browserbase
 placeholder during development. After the fix the scoped rules made zero hits in 8,175 checks.
+
+### Shared IDs and the coverage matrix review (17 December 2026)
+
+A database URL carries a password the user chose, under one ID for MongoDB, MySQL and PostgreSQL. Counting it as a
+technology-specific case made five database and broker technologies `direct`. With the reviewed `shared_ids`, MongoDB
+and Redis are now `protocol`, MySQL, PostgreSQL and RabbitMQ are `setting`. A technology ID whose every variant is
+path-scoped also names a setting, not a token shape: Rails, Laravel, Consul, Nomad, Neo4j, Flask, Maven, Terraform
+and eight more move from `direct` to `setting`. `direct` falls from 214 to 193 and `setting` rises from 136 to 155.
+A new case pins the short-term Amazon Bedrock key: the upstream rules read only its fixed prefix, so the mask stopped
+after 44 of its characters and left the presigned URL with its signature readable. Daodan's
+`aws-bedrock-short-lived-api-key` takes the whole key as AWS's
+[token generator](https://github.com/aws/aws-bedrock-token-generator-python/blob/228eec2bfcf209d53dc776c902e00d9e6548e508/aws_bedrock_token_generator/token_generator.py)
+writes it. Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)`
+([`get_random_secret_key`](https://github.com/django/django/blob/main/django/core/management/utils.py)), but the
+value class of `django-secret-key-literal` stopped at `#`, `$`, `(` and `)` and masked 32 of 800 such keys. It now
+holds the whole alphabet, and a case drawn from it pins the result. The `.env` rule for `SECRET_KEY`, where Django's
+deployment checklist reads the key from (`dotenv-signing-secret-env`), lacked `!@#$%^&*()` as well and masked none
+of them; its class now holds them. On the 80 pinned projects neither change adds or removes a finding. All 387 cases pass.
 
 ### Local corpus comparison on 17 December 2026
 

@@ -275,9 +275,15 @@ TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffi
 # An expression as its catalogue writes it, as `translate.re2` writes it for the engine, and a text with its secret
 # (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
-    # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text
-    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
-     '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
+    # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text, the suffix widened by
+    # `<>&,)]}` (rule 26 of the benchmark)
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL,
+     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}]|\\[nr]|\z)""",
+     '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),
+    # the name-bound form keeps the suffix: its value has no prefix of its own
+    (r"(?i)(?:dropbox)[\s'\"]{0,3}(?:=|,)[\x60'\"\s=]{0,5}([a-z0-9]{15})" + TOKEN_TAIL,
+     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
+     None, None),
     # a flag group that does not lead holds to the end of its group, over each alternative
     (r"dp\.pt\.(?i)[a-z0-9]{43}", r"dp\.pt\.(?i:[a-z0-9]{43})", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
     (r"x(?i)a|b(c)", r"(?:x(?i:a)|(?i:b(c)))", "BC", "C"),

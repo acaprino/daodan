@@ -105,18 +105,30 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     return cases, direct, errors
 
 
+def setting(identity: str, rules: dict) -> bool:
+    """A `dotenv.*` ID, or one whose every catalog variant reads only named files (a dotenv adapter rule under a
+    technology ID, a literal in `settings.py` or `settings.xml`): a named setting, never an issuer's token shape."""
+    variants = rules.get(identity) or []
+    return identity.startswith("dotenv.") or bool(variants) and all("path" in variant for variant in variants)
+
+
 def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dict:
+    """A case under a reviewed shared ID (a database URL, a Bearer header) or a named setting is never the
+    technology-specific case."""
     rows = {}
+    shared = set(review["shared_ids"])
+    rules = catalog.read()["rules"]
     for tech, keys in direct.items():
         passed = sum(cases[k]["passed"] for k in keys)
+        settings = [k for k in keys if cases[k]["id"] and setting(cases[k]["id"], rules)]
         if passed == 0:
             status = "missed"
         elif passed < len(keys):
             status = "partial"
         elif any(not cases[k]["id"] for k in keys):
             status = "other_rule"
-        elif all(cases[k]["id"].startswith("dotenv.") for k in keys):
-            status = "setting"
+        elif all(k in settings or cases[k]["id"] in shared for k in keys):
+            status = "setting" if settings else "protocol"
         else:
             status = "direct"
         rows[tech] = {"status": status, "cases": keys}
@@ -144,6 +156,9 @@ def measure() -> dict:
     technologies = inventory()
     review = json.loads(Path(__file__).with_name("stack-review.json").read_text(encoding="utf-8"))
     cases, direct, errors = evaluate(probes(), review)
+    unknown = sorted(set(review["shared_ids"]) - catalog.read()["rules"].keys())
+    if unknown:
+        raise ValueError(f"shared_ids not in the catalog {unknown}")
     rows = classify(technologies, cases, direct, review)
     for tech, rule in technologies.items():
         control = controls(tech, rule)

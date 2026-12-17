@@ -15,7 +15,8 @@ def audit(monkeypatch):
 
 
 def review():
-    return {"known_misses": [], "known_other_rules": {}, "account": {}, "protocol": {}, "consumer": {}, "pending": {}}
+    return {"known_misses": [], "known_other_rules": {}, "account": {}, "protocol": {}, "consumer": {}, "pending": {},
+            "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
 
 
 def test_one_exact_case_can_serve_several_ids_without_leaking_its_contents(audit, tmp_path):
@@ -116,3 +117,36 @@ def test_repeated_or_renamed_bundled_ids_cannot_pass_as_the_registry(audit, monk
     ids[0] = {"tech": "renamed-for-test"}
     with pytest.raises(ValueError, match="disagree"):
         audit.inventory()
+
+
+def test_a_shared_protocol_case_never_makes_a_technology_direct(audit):
+    """A database URL names a protocol, not an issuer: PostgreSQL with a URL and a setting is a setting, Redis with
+    only a URL is a protocol, and a provider-specific case still makes the technology direct."""
+    fixtures = {row[1]: row for row in audit.probes()
+                if row[1] in ("redis.uri-connection-string", "dotenv.password", "github.pat")}
+    url, setting, pat = fixtures["redis.uri-connection-string"], fixtures["dotenv.password"], fixtures["github.pat"]
+    plan = review()
+    rows = []
+    for tech, chosen in (("postgresql", [url, setting]), ("redis", [url]), ("github", [url, pat])):
+        cases, direct, errors = audit.evaluate([(tech, *row[1:]) for row in chosen], plan)
+        assert not errors
+        rows.append(audit.classify({tech: {}}, cases, direct, plan)[tech]["status"])
+    assert rows == ["setting", "protocol", "direct"]
+
+
+def test_a_named_setting_under_a_technology_id_is_a_setting_not_direct(audit):
+    """`rails.master-key` reads only RAILS_MASTER_KEY in an environment file and `maven.server-password` only
+    `settings.xml`: every variant is path-scoped, so the case names a setting and establishes no token shape."""
+    fixtures = {row[1]: row for row in audit.probes()
+                if row[1] in ("rails.master-key", "maven.server-password", "github.pat")}
+    plan = review()
+    rows = []
+    for tech, chosen in (("rails", ["rails.master-key"]), ("maven", ["maven.server-password"]),
+                         ("github", ["github.pat", "rails.master-key"])):
+        cases, direct, errors = audit.evaluate([(tech, *fixtures[key][1:]) for key in chosen], plan)
+        assert not errors
+        rows.append(audit.classify({tech: {}}, cases, direct, plan)[tech]["status"])
+    assert rows == ["setting", "setting", "direct"]
+    rules = audit.catalog.read()["rules"]
+    assert audit.setting("dotenv.password", rules) and audit.setting("rails.master-key", rules)
+    assert not audit.setting("github.pat", rules) and not audit.setting("npm.token", rules)  # npm: a shape and .npmrc
