@@ -128,7 +128,9 @@ agent only in a trusted project and with the session's sandbox.
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
    and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
-   to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
+   to `patterns`. Add `daodan:<id>` to `identities`. A rule that replaces an upstream one (Titus's connection string
+   rule, rule 31 of the benchmark) puts that one under `except`, naming the replacement, and keeps its row in
+   `docs/upstream-gaps.md`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.
    Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)

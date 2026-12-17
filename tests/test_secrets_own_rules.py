@@ -14,6 +14,10 @@ generator writes the whole key as that prefix and the base64 of the presigned UR
 
 Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
 read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
+
+ADO.NET and ODBC connection strings (rule 31 of the benchmark): Titus's rule stopped a password at `$`, `%`, `*` or
+`{`, which the connection string syntax allows in a value; the own rule takes it whole, to the `;`, quote or space that
+ends it, and leaves a value that starts with one of the four (a reference) and Python's keyword arguments.
 """
 from __future__ import annotations
 
@@ -305,3 +309,47 @@ def test_a_django_secret_key_in_an_environment_file_is_masked_whole(quote):
     for placeholder in ("${SECRET_KEY}", "$(openssl rand -base64 32)", "changeme"):
         text = f"SECRET_KEY={quote}{placeholder}{quote}\n"
         assert secret_mask.masked(text, ".env")["text"] == text
+
+
+# Connection strings (rule 31 of the benchmark): the connection string syntax ends a value at `;`, and a password may
+# hold `$`, `%`, `*` and `{` (learn.microsoft.com/dotnet/framework/data/adonet/connection-string-syntax). Titus's
+# `kingfisher.dotnet.connstring.1` stopped at them, so the rest of such a password stayed readable.
+PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789$%*{}!@#^()-_=+[]?/.,:~"
+
+
+def _password(seed: str, index: int) -> str:
+    digest = hashlib.sha256(seed.encode()).digest()
+    drawn = "".join(PASSWORD_CHARS[byte % len(PASSWORD_CHARS)] for byte in digest[:18])
+    return "Q" + drawn[:8] + "$%*{"[index % 4] + drawn[8:]
+
+
+@pytest.mark.parametrize("name, form", [
+    ("appsettings.json", '{{"ConnectionStrings": {{"Default": "Server=tcp:db.internal.invalid,1433;Database=app;'
+                         'User ID=svc;Password={pw};Encrypt=True;"}}}}\n'),
+    ("Startup.cs", 'var cs = "Data Source=db.internal.invalid;Initial Catalog=app;User Id=svc;Password={pw};";\n'),
+    ("odbc.ini", "Driver={{ODBC Driver 18 for SQL Server}};Server=db.internal.invalid;Uid=svc;PWD={pw};\n"),
+    ("web.config", '<add name="Default" connectionString="Server=db.internal.invalid;Database=app;Password={pw}" />\n'),
+])
+def test_a_connection_string_password_is_masked_whole_past_dollar_percent_star_and_brace(name, form):
+    from daodan.core import secret_mask
+
+    passwords = [_password(f"connection string synthetic password {index}", index) for index in range(20)]
+    for pw in passwords:
+        text = form.format(pw=pw)
+        assert secret_mask.masked(text, name)["text"] == text.replace(pw, "*" * len(pw)), text
+
+
+@pytest.mark.parametrize("name, text", [
+    ("__main__.py", "db = Server(server=instance.address, password=db_password, port=5432)\n"),
+    ("__main__.py", "app = connect(server=sql_server.name, password=administrator_password)\n"),
+    ("Db.cs", 'var cs = "Server=db;Database=app;Password=" + password + ";";\n'),
+    ("db.ps1", "$cs = 'Server=db;Database=app;Password=$env:DB_PASSWORD;'\n"),
+    ("run.cmd", "set CS=Server=db;Database=app;Password=%DB_PASSWORD%;\n"),
+    ("NewPassword.cs", 'var cs = "Server=db;Database=app;NewPassword=keepsake9;";\n'),
+])
+def test_what_is_no_connection_string_password_is_left_alone(scanner, name, text):
+    """Python's keyword arguments `server=…, password=…` (two `not_secret` of the review's extra corpus) are no
+    connection string: its pairs end with `;`. A reference (`$env:…`, `%…%`) or code is no password, and a keyword is
+    read only as a pair of its own."""
+    assert [f for f in scanner.findings(text, name) if f.rule == "dotnet.connection-string"] == []
+

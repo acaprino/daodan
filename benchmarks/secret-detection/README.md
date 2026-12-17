@@ -862,6 +862,24 @@ results: 563 cases pass and 64 are known gaps (553 and 69 before, without the Dy
 fails: it has no boundary of its own and masks part of the oracle's Azure client secret when characters of its
 alphabet follow it, so it stays under `except` and the URL-query case of `azure-ad-client-secret` stays in `KNOWN`.
 
+**Result of rule 31**: taken. Daodan's `connection-string-password` replaces Titus's `kingfisher.dotnet.connstring.1`
+under `dotnet.connection-string`. The other upstream readers stay out: Kingfisher's
+`connection-string.password.unquoted` also reads to the `;`, but without its filter it masks references (rule 9), and
+the quoted forms mask code (rules 9 and 27). On the 80 projects the rule masks the password of the same 9 places, in
+atuin, ardalis-cleanarchitecture, uptime-kuma and voting-app, now alone instead of the whole string, and in one (a
+design-time default connection string) whole for the first time: Titus's rule stopped at its `$` and left 11 of its
+15 characters readable. The counts stay those of the catalog before: `provider_token` 36 of 40 found, `chosen_secret`
+43, `placeholder` 75, `not_secret` 0, and 588 findings. Two placeholder groups have a new key, labelled in
+`labels.json`: a sample password in a comment, and a form's `<your password>`, masked up to its space as Titus's
+rule masked it. On the extra corpus it drops the 2 `not_secret` of Python keyword arguments (`server=…, password=…`) and masks a
+labelled `chosen_secret` on its password alone (a new key, labelled in the review's private copy): precision 117 of
+129 groups instead of 117 of 131, the other labels unchanged. Of the negative examples it masks 2, both masked before
+by Titus's rule (`titus:kingfisher.dotnet.connstring.2#2`, `titus:np.generic.9#1`), and leaves
+`kingfisher:kingfisher.connection-string.password.unquoted#3`, a `ProxyServer=` pair Titus's rule took for `Server=`:
+290 masked instead of 291. The code forms of rule 27 stay unmasked, as do `$env:…`, `%…%`, Python's keyword arguments
+and `NewPassword=` (`tests/test_secrets_own_rules.py`). The settings pass 8,175 checks and the probes 387 of 387. The
+catalog keeps 693 identities, with 879 variants instead of 874 (the five of rule 29).
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
