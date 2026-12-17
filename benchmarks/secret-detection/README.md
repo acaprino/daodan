@@ -763,6 +763,16 @@ times its size under rule 27, and before the measure:
     each in a fresh process) is lower on an 8 MB log of `perf.py` with one synthetic GitHub token in its middle, and no
     higher on the same log with an `é` on its first line.
 
+**Decision rule**, written on 17 December 2026 after a probe showed that the second log of rule 28 peaks at 13 times
+its size in CPython's `str.lower`, which reserves three UCS-4 characters for each character of a text outside ASCII,
+and before the measure:
+
+29. (B1-engine) The keyword prefilter (`Engine._candidates`) lowers the text piece by piece, each piece longer by a
+    keyword less one character, and lowers it whole only when it holds `Σ` (U+03A3), the one character whose lower case
+    in CPython depends on the characters around it. Taken when rule 27 (a) holds with it, and the peak of Python's
+    allocations during `secret_mask.masked` (as rule 28 measures it) is lower on the second log of rule 28 and no
+    higher on the first log of rule 28 and on the four texts of rule 27 (c).
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
