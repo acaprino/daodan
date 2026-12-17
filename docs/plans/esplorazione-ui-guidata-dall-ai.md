@@ -19,9 +19,21 @@ Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 
 | [Agente MCP diretto](../../benchmarks/ui-vision/agent.md#live-results) | Su GUI sintetiche il modello sceglie fra riferimento e immagine. Lo stesso prompt ha funzionato su Chromium, Tkinter e GTK 3. |
 | [Gesti nativi in Kiri](../../benchmarks/ui-vision/step7.md) | Con Mukade e risposte simulate, Daodan ha collegato tre clic su Chromium e tre su Tkinter alle rispettive funzioni Python. |
 
-Su [ConvertX in Kiri](../../benchmarks/ui-vision/convertx.md#open-exploration) il pianificatore locale
-ha raggiunto quattro funzioni del browser senza IA, come le prove finali con Mukade. La sola
-configurazione iniziale ne ha raggiunta una. Resta da attribuire il codice eseguito sul server Bun.
+Su [ConvertX in Kiri](../../benchmarks/ui-vision/convertx.md#one-session-two-authors) il pianificatore locale
+ha raggiunto quattro funzioni del browser senza IA, come le prove con Mukade. La sola
+configurazione iniziale ne ha raggiunta una. In una sola sessione ibrida il pianificatore ha prestato
+la sessione al modello una volta, per il ritaglio, e ha raggiunto le stesse quattro con metà delle chiamate.
+Con il preload sperimentale di Bun ogni gesto riporta anche i siti eseguiti dal server: aprire History
+non esegue funzioni del browser ma dieci siti del server.
+
+### Stato al 17 dicembre 2026
+
+| Stato | Cosa |
+| --- | --- |
+| **Operativo nel prodotto** | Passo 7 con lo script di `explore.cjs`, guida AI spenta. Il gesto guidato ora riceve anche i siti del server dell’intervallo, l’idle si rilegge su ogni pagina nuova e un intervallo completo senza chiamate è vuoto, non mancante. |
+| **Sperimentale, nel benchmark** | [Sessione](../../benchmarks/ui-vision/ui_agent.py) con memoria, frontiera e prestito al modello (`explore(advisor)`), [memoria](../../benchmarks/ui-vision/ui_memory.py) con chiusura del registro e intervalli a tre stati, collegamento ai punti di ingresso del passo 6 con `link_types.join`, preload Bun per i siti del server, relay che tiene la chiave fuori dalla VM del progetto ([`modal_kiri.py`](../../benchmarks/ui-vision/modal_kiri.py)). |
+| **Da misurare** | Sessione ibrida con un modello reale (il gateway interno non rispondeva da Modal), progetti reali oltre ConvertX con i passi 1–6, desktop ibrido (Tk, GTK, Qt), soglie di somiglianza su casi reali, sottrazione dell’attività di fondo lato server. |
+| **Futuro** | Integrazione nel passo 7 dopo la misura su più progetti, con la guida AI spenta per default; lettori Windows UI Automation e pywinauto; replay di operazioni con effetti solo con autorizzazione esplicita. |
 
 ### L0 · Cosa prendiamo dagli altri agenti
 

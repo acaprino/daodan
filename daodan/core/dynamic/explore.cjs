@@ -663,7 +663,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                   tab.count(entry);
                   loaded = false;
                   // Never enqueue a guided press: the worklist replays the path, including the form.
-                  const opened = [...path.map(step => step.name), entry.name];
+                  const opened = [...path.map(step => step.name), entry.name], rested = new Set([url]);
                   const guidedPress = async ({ role, name, occurrence }, dispatch, onBrowserCalls) => {
                     if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
                       hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
@@ -674,12 +674,22 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                     (entry.revealed ||= []).push(child);
                     // A previous guided press may already have left the form's arrival page.
                     const from = where(page.url(), origin);
-                    if (!from || !await measure(child, from, dispatch, true)) return false;
+                    if (!from) return false;
+                    // `idle` was read on the form's page. On a page a guided press reached, what runs at rest
+                    // (a timer, a poll) is read once before the first press there, or it would count as that press's.
+                    if (!rested.has(from)) {
+                      rested.add(from);
+                      await cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle);
+                      for (const [key, fn] of await ran(cdp, read, origin, unmapped)) idle.set(key, fn);
+                    }
+                    if (!await measure(child, from, dispatch, true)) return false;
                     delete child.reason;
                     opened.push(name);
-                    // Send the pilot only a copy of the idle-filtered browser locations.
+                    // Send the pilot only a copy of the idle-filtered browser locations and, when the app's recorder
+                    // answered both marks, the file and line of each server site (null: no server interval).
                     // The full measurement stays in the normal exploration report.
-                    onBrowserCalls?.(child.calls.map(({ source, line, count }) => ({ source, line, count })));
+                    onBrowserCalls?.(child.calls.map(({ source, line, count }) => ({ source, line, count })),
+                      Array.isArray(child.server_sites) ? child.server_sites.map(({ file, line }) => ({ file, line })) : null);
                     return true;
                   };
                   try { await pilot.onArrival(page, origin, guidedPress); }

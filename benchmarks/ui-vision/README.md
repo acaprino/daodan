@@ -18,6 +18,9 @@ The local planner reached four without a model in two runs. The final native and
 model runs independently chose History, Select all and Account.
 The three new functions all appeared on the second guided click. The report includes
 two earlier visual failures and the per-click comparison with the saved browser trace.
+In [one shared session](convertx.md#one-session-two-authors) the planner leased Mukade once, for
+the crop, and reached the same four functions. [Bun's server](convertx.md#server-side), recorded
+by an experimental preload, ran ten call sites when History opened with no browser function.
 
 ## Question
 

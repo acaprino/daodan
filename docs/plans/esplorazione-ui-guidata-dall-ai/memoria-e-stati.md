@@ -14,13 +14,50 @@ La sessione conserva il grafo in memoria e può esplorare i controlli nativi sen
 | Ricordare i percorsi | `SessionMemory` registra nodi, transizioni e singoli esiti. | Un clic può raggiungere nuove funzioni anche a GUI invariata. |
 | Scegliere cosa esplorare | [`ui_planner.py`](../../../benchmarks/ui-vision/ui_planner.py) ordina le azioni e trova i percorsi di ritorno autorizzati. | Un secondo comando che raggiunge codice già osservato perde priorità nel [test Python](../../../tests/test_ui_memory_and_planner.py). |
 | Campionare righe ripetute | `FamilyTracker` propone due estremi e un terzo esempio se divergono. | Senza prova di codice sufficiente registra `presumed_duplicate`. |
-| Navigare senza modello | [`Session.explore_native`](../../../benchmarks/ui-vision/ui_agent.py) esegue il primo riferimento consigliato e rivaluta la schermata dopo ogni gesto. | [Due prove su ConvertX](../../../benchmarks/ui-vision/convertx.md#open-exploration) hanno raggiunto tre percorsi, quattro stati e quattro funzioni del browser. |
+| Navigare senza modello | [`Session.explore`](../../../benchmarks/ui-vision/ui_agent.py) esegue il primo riferimento consigliato e rivaluta la schermata dopo ogni gesto. | [Due prove su ConvertX](../../../benchmarks/ui-vision/convertx.md#open-exploration) hanno raggiunto tre percorsi, quattro stati e quattro funzioni del browser. |
+| Passare al modello solo dove serve | `Session.explore(advisor)` presta la sessione al modello per una schermata e la riprende alla prima scelta deterministica. | [Test della sessione ibrida](../../../tests/test_ui_hybrid.py) e [ConvertX in Kiri](../../../benchmarks/ui-vision/convertx.md#one-session-two-authors). |
 
-Le prove `frontier` usano il pianificatore locale. Le prove `native` e `fallback` affidano la scelta
-al modello tramite Mukade, che riceve fino a tre riferimenti consigliati. Il passaggio automatico
-tra pianificatore e modello nella stessa sessione e l’attivazione nel passo 7 ordinario restano da realizzare.
-Su ConvertX si misurano le funzioni del browser a ogni clic. Manca ancora la mappa dai controlli
-ai punti di ingresso statici che permetterebbe di anticipare la copertura di ogni mossa.
+Le prove `frontier` usano il pianificatore locale. Le prove `native` e `fallback` affidano tutta la scelta
+al modello tramite Mukade, che riceve fino a tre riferimenti consigliati. La prova `hybrid` le unisce
+in una sola sessione (sotto). L’attivazione nel passo 7 ordinario resta da realizzare.
+
+## Una sessione, due autori
+
+Il pianificatore guida. Quando non ha un riferimento da consigliare, chiede al modello **una volta per
+schermata** e gli presta la sessione: `visual_gap` se il lettore offre un ritaglio, `abort_only` se restano
+solo controlli che annullano o tornano indietro. Il prestito (`lease`) condivide memoria, cronologia,
+orologio e il budget di 40 gesti per app. Dura al massimo `TURNS` chiamate del modello.
+
+| Il prestito finisce quando | Cosa riceve il modello | Cosa fa la sessione |
+| --- | --- | --- |
+| Una vista offre di nuovo un riferimento consigliato (`handed_back`) | Una vista di chiusura, senza pulsanti né azioni | Il pianificatore riprende dal riferimento consigliato. |
+| Due gesti del modello senza novità (`no_progress`) | La stessa vista di chiusura | La schermata non viene più offerta al modello. |
+| Le chiamate del prestito sono finite (`lease_budget`) | La stessa vista di chiusura | Come sopra. |
+| Il modello chiede qualcosa che la sessione rifiuta (`stale`, `denied`) | Lo stato del rifiuto | Nessun invio al driver. La sessione continua. |
+| Il modello risponde da solo (`returned`) | Nulla | Se nulla è cambiato, la sessione si ferma `blocked`. |
+
+Una chiamata arrivata dopo la restituzione non preme nulla (`late_calls`) e invalida il conteggio dei giri
+di quel prestito. Ogni gesto registra il suo autore (`by`), così la verifica distingue un punto premuto
+dal modello da un riferimento scelto dal pianificatore.
+
+## Come si chiude il registro
+
+`exhausted` dice solo che dalla vista corrente non resta nulla da premere. Alla fine ogni controllo mai
+premuto riceve una causa:
+
+| Causa | Quando |
+| --- | --- |
+| `known_route` (`presumed_duplicate`) | Un link verso una rotta già visitata da un’altra schermata. Non premuto e non misurato. |
+| `unreachable` | Lo stato del controllo non era raggiungibile con un ritorno verificato quando la sessione si è fermata. |
+| `budget` | La sessione si è fermata per il budget di gesti o di tempo. Lo stato `budget` è distinto da `exhausted`. |
+| `blocked`, `no_progress`, `unknown` | La causa con cui si è fermata la sessione. |
+| `family_diverged` | Fratelli di una famiglia rimasti fuori dal tetto di campioni. |
+
+`closure` riassume il registro: `complete` solo quando la sessione è `exhausted` e nessun controllo resta in
+sospeso; altrimenti la prima causa tra `budget`, `no_progress` e `unreachable`, poi `partial` se resta un controllo
+in sospeso per un’altra causa. Una sessione ferma senza nulla in sospeso nel registro chiude con la sua causa
+(`blocked` quando l’unica azione rimasta era visiva e il modello non ha risposto): il registro vuoto non prova
+l’esaurimento, perché i controlli visibili solo nel ritaglio non entrano nel registro finché nessuno li legge.
 
 ## Ciclo previsto per il passo 7
 
@@ -176,12 +213,27 @@ sia le prove raccolte sia i confini dell’analisi:
 
 ## Decisioni del benchmark e limiti
 
-1. **Somiglianza.** Le soglie sperimentali sono 6 bit per SimHash e 8 per dHash. La calibrazione
-   su finestre reali prive di controlli accessibili rimane aperta.
+1. **Somiglianza.** Le soglie sperimentali sono 6 bit per SimHash e 8 per dHash. Il dHash confronta le
+   medie di 9 × 8 celle del ritaglio, non 72 pixel isolati: due ritagli diversi fra i pixel campionati
+   venivano fusi. La calibrazione su finestre reali prive di controlli accessibili rimane aperta.
 2. **Ritorno.** Ogni passaggio richiede permesso esplicito, ancora valido, e una destinazione coerente
-   nelle osservazioni precedenti. Se il percorso cambia, la sessione si ferma.
-3. **Attività di fondo.** La memoria sottrae i siti misurati a riposo. Nel browser li filtra già
-   `explore.cjs`. Un intervallo mancante rimane `unknown`.
-4. **Persistenza.** Grafo, famiglie e `Frontier` vivono nella sessione. I formati del passo 7 restano invariati.
+   nelle osservazioni precedenti. Se il percorso cambia, la sessione si ferma. Il driver di ConvertX non
+   dichiara alcun link ripetibile: nessun ritorno, quindi le schermate lasciate restano `unreachable`.
+3. **Intervalli di codice.** Ogni gesto ha un intervallo `absent` (con la causa: `no_recorder`, `invalid`,
+   `unresolved`), `empty` (`no_calls` o `idle_only`) o `verified`. Un intervallo mancante non vale zero.
+   Nel browser la guida misura l’attività di fondo di ogni pagina alla prima pressione su quella pagina.
+   Quando il recorder dell’app risponde alle due marche, il gesto porta anche i siti del server: senza
+   indice restano unità `server:file:riga`, separate dalle posizioni del browser. Su ConvertX aprire History
+   non esegue funzioni del browser ma dieci siti del server. L’attività di fondo del server non è ancora sottratta.
+4. **Codice statico.** I punti di ingresso del passo 6 (`entry_points.bound`) legano una rotta GET alla sua
+   funzione con lo stesso confronto `link_types.REST` del passo 7. Un link verso quella rotta eredita il
+   codice raggiungibile non ancora osservato. Anche il gestore risolto per un controllo già premuto ordina
+   lo stesso controllo su un’altra schermata. Il simbolo `file::nome` coincide con il grafo statico solo
+   per le funzioni di primo livello.
+5. **Limiti noti dell’identità.** SimHash ignora le cifre: «Passo 1» e «Passo 2» con gli stessi controlli
+   possono fondersi. Una famiglia richiede la stessa struttura di destinazione, nomi compresi: pagine di
+   entità con nomi diversi restano `family_diverged`, mai duplicati presunti. Lasciati così finché un
+   secondo progetto non li misura.
+6. **Persistenza.** Grafo, famiglie e `Frontier` vivono nella sessione. I formati del passo 7 restano invariati.
 
 [← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · **[Segui un turno con immagine →](turno-guidato.md)**

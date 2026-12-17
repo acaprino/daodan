@@ -37,16 +37,19 @@ if __name__ == "__main__":
 import modal  # noqa: E402
 
 LOCAL = (REPO / "AGENTS.md").is_file()
+# The build of the pinned Mukade at /opt/mukade/mukade, also layered by benchmarks/ui-vision/modal_kiri.py.
+MUKADE_PACKAGES = ("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
+MUKADE_BUILD = (
+    "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
+    f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
+    "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
+    "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
+    "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
+)
 image = (
     modal.Image.debian_slim(python_version="3.13")
-    .apt_install("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
-    .run_commands(
-        "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
-        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
-        "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
-        "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
-        "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
-    )
+    .apt_install(*MUKADE_PACKAGES)
+    .run_commands(*MUKADE_BUILD)
     # the secret check is Daodan's engine, in the process: its two libraries, as `pyproject.toml` pins them
     .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0", "google-re2==1.1.20261208",
                  "pyahocorasick==2.3.1")

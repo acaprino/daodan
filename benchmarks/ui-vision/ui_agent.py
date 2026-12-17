@@ -1,9 +1,13 @@
-"""UI exploration coordinator: validates MCP gestures and delegates state memory and Frontier planning."""
+"""UI exploration coordinator: validates MCP gestures and delegates state memory and Frontier planning.
+
+One `Session` holds one memory, one history and one budget, whoever chooses the next gesture: the
+local planner (`explore`), a model through MCP (`call`), or both in turn (`explore(advisor)`).
+"""
 from __future__ import annotations
 
 import asyncio
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import replace
 import json
 from time import monotonic
@@ -22,7 +26,11 @@ from ui_memory import (
     SessionMemory,
     StateNode,
 )
-from ui_planner import Frontier, FrontierCandidate
+from ui_planner import Frontier, FrontierCandidate, verified_idempotent_paths
+
+# Gestures of one app in one session, whoever chooses them: the plan's limit beside `TURNS` per gap.
+ACTIONS = 40
+Author = Literal["script", "model"]
 
 GOAL = "Explore the application, discover new features, and avoid repeating actions already taken."
 SYSTEM = (
@@ -157,6 +165,7 @@ class Session:
         share_pixels: bool = False,
         point: bool = False,
         turns: int = TURNS,
+        actions: int = 0,
         seconds: int = 120,
         code_tracker: CodeTracker | None = None,
         identity: IdentityConfig | None = None,
@@ -170,6 +179,18 @@ class Session:
                 commands.append(POINT)
         self.commands = {command.__name__: command for command in commands}
         self.limit = min(turns, TURNS)
+        # With `actions` the budget is shared: the gestures of the planner and of the model count
+        # together up to `action_limit`, and `limit` bounds the model's calls inside one lease.
+        # Without it every call counts against `limit`, as a session a model drives alone.
+        self.action_limit = min(actions, ACTIONS) if actions > 0 else 0
+        self.gestures = 0
+        self.authors: list[Author] = []
+        self.leases: list[dict[str, object]] = []
+        self.lease: dict[str, object] | None = None
+        self.asked: set[str] = set()
+        self.late_calls = 0
+        self.spent = False
+        self.public: dict[str, object] | None = None
         self.end = monotonic() + seconds
         self.lock = asyncio.Lock()
         self.memory = SessionMemory(identity=identity, code_tracker=code_tracker)
@@ -206,20 +227,55 @@ class Session:
             "edges": len(self.memory.edges),
             "code_only_self_loops": sum(1 for e in self.memory.edges if e.gui_unchanged),
             "ledger": self.memory.ledger_summary(),
+            "pending_reasons": self.memory.pending_reasons(),
+            "closure": self.closure(),
             "code": {
                 "observed_declarations": len(self.memory.code.observed_declarations),
                 "idle_units": len(self.memory.code.idle_units),
                 "unknown_intervals": self.memory.code.unknown_intervals,
+                "intervals": self.memory.interval_summary(),
             },
             "journey_pops": dict(self.frontier.journey_pops),
+            "gestures": dict(Counter(
+                who for who, tool in zip(self.authors, self.calls) if tool in ("ui_click", "ui_click_point")
+            )),
+            "leases": [{k: lease[k] for k in ("reason", "calls", "end")} for lease in self.leases],
+            "late_calls": self.late_calls,
         }
+
+    def closure(self) -> str:
+        """How the ledger closed: `complete`, or the cause that left controls never pressed.
+
+        `exhausted` as a status says only that nothing is left to press from here. Real exhaustion
+        is `complete`: the session ran out of choices and no control is pending anywhere. Otherwise
+        the first cause found, in this order; a session stopped with nothing pending in the ledger
+        (`blocked` on a visual gap nobody may take) closes with its own stop cause, never `complete`.
+        """
+        reasons = self.memory.pending_reasons()
+        if self.status == "active":
+            return "open"
+        for cause in ("budget", "no_progress", "unreachable"):
+            if self.status == cause or reasons.get(cause):
+                return cause
+        if reasons:
+            return "partial"
+        return "complete" if self.status == "exhausted" else self.status
+
+    def _near(self) -> set[str] | None:
+        if self.current_node is None:
+            return None
+        return set(verified_idempotent_paths(self.memory, self.current_node.state_id))
 
     def stop(self, reason: str) -> tuple[dict[str, object], None]:
         if self.status == "active":
             self.status = reason
-            self.memory.finalize_pending(reason)
+            self.memory.finalize_pending(reason, self._near())
+        if self.lease is not None:
+            self.lease["end"] = self.lease["end"] or self.status
+            self.lease = None
         self.view = None
         self.targets = {}
+        self.public = None
         return {"status": self.status, "actions": []}, None
 
     def cancel(self) -> None:
@@ -255,31 +311,120 @@ class Session:
     async def call(self, tool: str, /, **args: object) -> tuple[dict[str, object], bytes | None]:
         return await self._dispatch("model", tool, args)
 
-    async def explore_native(self) -> None:
-        """Run the local planner on an opted-in adapter. Never guess a point or an abort action."""
+    async def explore(
+        self, advisor: Callable[[Session], Awaitable[dict[str, object]]] | None = None,
+    ) -> None:
+        """The planner drives. Where it cannot choose, `advisor` takes one lease of the same session.
+
+        The planner presses its first recommended reference and never guesses a point or an abort
+        action. With none left it asks `advisor` once per screen: `visual_gap` when the reader
+        offers a crop, `abort_only` when every control left would cancel or go back. The lease
+        shares memory, history, clock and gesture budget, lasts at most `limit` calls, and ends
+        at the first view with a deterministic choice again. `advisor` returns the model's reply,
+        kept on the lease for whoever checks the protocol. Without one the session stops
+        `blocked`, as it does on a screen the advisor was already asked about.
+        """
         view, _ = await self._dispatch("script", "ui_snapshot", {})
         while self.status == "active":
-            refs = view.get("recommended")
-            if not refs:
+            if refs := view.get("recommended"):
+                view, _ = await self._dispatch("script", "ui_click", {
+                    "snapshot_id": view["snapshot_id"], "ref": refs[0],
+                })
+                continue
+            reason = self._gap(view) if advisor is not None and self.action_limit else None
+            if reason is None:
                 self.stop("blocked")
                 break
-            view, _ = await self._dispatch("script", "ui_click", {
-                "snapshot_id": view["snapshot_id"], "ref": refs[0],
-            })
+            lease: dict[str, object] = {
+                "reason": reason, "start": len(self.calls), "calls": 0, "snapshot": False, "end": "",
+            }
+            self.asked.add(str(view["state_id"]))
+            self.leases.append(lease)
+            self.lease, self.stalled = lease, 0
+            try:
+                lease["reply"] = await advisor(self)
+            finally:
+                if self.lease is lease:  # The advisor ended on its own, before any closing view.
+                    lease["end"] = "returned"
+                    self.lease = None
+            if self.status != "active" or self.public is None:
+                break
+            view = self.public
+
+    async def explore_native(self) -> None:
+        """Run the local planner alone on an opted-in adapter (`explore` without an advisor)."""
+        await self.explore()
+
+    def _gap(self, view: Mapping[str, object]) -> str | None:
+        """Why the planner cannot choose on this view, unless the advisor was already asked here."""
+        if str(view.get("state_id")) in self.asked:
+            return None
+        if "ui_screenshot" in view["actions"]:
+            return "visual_gap"
+        return "abort_only" if view.get("buttons") else None
+
+    def _end_lease(self, cause: str) -> tuple[dict[str, object], None]:
+        """Take the session back from the model. Nothing reached the driver: the view stays current."""
+        assert self.lease is not None
+        self.lease["end"] = cause
+        self.lease = None
+        return {"status": cause, "actions": []}, None
+
+    def _leased(
+        self, out: tuple[dict[str, object], bytes | None],
+    ) -> tuple[dict[str, object], bytes | None]:
+        """What the model gets back inside a lease: its next view, or the closing one."""
+        result, png = out
+        lease = self.lease
+        if lease is None:
+            return out
+        left = min(self.limit - int(lease["calls"]), self.action_limit - self.gestures)
+        cause = (
+            "handed_back" if result.get("recommended")
+            else "no_progress" if self.stalled >= 2
+            else "lease_budget" if left <= 0
+            else ""
+        )
+        if not cause:
+            return {**result, "remaining": left}, png
+        self._end_lease(cause)
+        closing = {k: v for k, v in result.items() if k not in ("recommended", "image_id", "width", "height")}
+        return {**closing, "buttons": {}, "actions": [], "remaining": 0}, None
 
     async def _dispatch(
-        self, author: Literal["script", "model"], tool: str, args: dict[str, object],
+        self, author: Author, tool: str, args: dict[str, object],
     ) -> tuple[dict[str, object], bytes | None]:
         async with self.lock:
             if self.status != "active":
                 return self.stop(self.status)
-            if len(self.calls) >= self.limit or monotonic() >= self.end:
+            if monotonic() >= self.end:
+                return self.stop("budget")
+            gesture = tool in ("ui_click", "ui_click_point")
+            leased = bool(self.action_limit) and author == "model"
+            if leased:
+                if self.lease is None:  # The planner holds the session: a late call presses nothing.
+                    self.late_calls += 1
+                    return {"status": "handed_back", "actions": []}, None
+                if int(self.lease["calls"]) >= self.limit:
+                    return self._end_lease("lease_budget")
+            if self.action_limit:
+                if gesture and self.gestures >= self.action_limit:
+                    return self.stop("budget")
+            elif len(self.calls) >= self.limit:
                 return self.stop("budget")
             if tool not in self.commands:  # Never persist an arbitrary caller-supplied name.
-                return self.stop("denied")
+                return self._end_lease("denied") if leased else self.stop("denied")
             self.calls.append(tool)
+            self.authors.append(author)
+            if leased:
+                self.lease["calls"] = int(self.lease["calls"]) + 1
+                if tool == "ui_snapshot":  # The view the planner stopped on, once per lease.
+                    if self.lease["snapshot"] or self.public is None:
+                        return self._end_lease("denied")
+                    self.lease["snapshot"] = True
+                    return self._leased((dict(self.public), None))
             if reason := self._refusal(tool, args):
-                return self.stop(reason)
+                return self._end_lease(reason) if leased else self.stop(reason)
             expected = self.targets[str(args["ref"])] if tool == "ui_click" else None
             self.view = None
             self.targets = {}
@@ -287,8 +432,8 @@ class Session:
             if tool == "ui_screenshot":
                 command = {**args, "capture": True}
 
-            gesture = tool in ("ui_click", "ui_click_point")
             failure = "unknown" if gesture else "observation_failed"
+            self.gestures += gesture
             try:
                 reply = await asyncio.wait_for(self.adapter(command), self.end - monotonic())
             except asyncio.CancelledError:
@@ -308,9 +453,8 @@ class Session:
                 cause = str(reply["status"])
                 self.memory.record_failure(self.current_node, expected, cause)
                 return self.stop(cause)
-            if gesture:
-                return self._receipt(reply, expected, author)
-            return self._crop(reply)
+            out = self._receipt(reply, expected, author) if gesture else self._crop(reply)
+            return self._leased(out) if leased and self.status == "active" else out
 
     def _receipt(
         self,
@@ -342,7 +486,10 @@ class Session:
             self.frontier.record_pop(from_node, control)
         if expected is None and from_node is not None:
             from_node.point_attempted = True
-        self.steps.append({"button": hit, "via": "ref" if expected is not None else "point"})
+        self.steps.append({
+            "button": hit, "via": "ref" if expected is not None else "point",
+            **({"by": author} if self.action_limit else {}),
+        })
         raw_code = reply.get("code") if isinstance(reply.get("code"), Mapping) else None
         return self._observe(
             reply.get("view"),
@@ -457,6 +604,10 @@ class Session:
                 self.replay_hops = 0
             if not was_replay or progressed:
                 self.stalled = 0 if progressed else self.stalled + 1
+            if self.action_limit and author != "model":
+                # A dead control costs the planner one ledger entry and can never come back.
+                # Only a model can circle, and it loses its lease for that, not the session.
+                self.stalled = 0
             if was_replay and (not edge.idempotent or any(
                 prev.from_state == edge.from_state and prev.control == edge.control and prev.to_state != edge.to_state
                 for prev in self.memory.edges
@@ -488,20 +639,22 @@ class Session:
             elif "ui_click_point" in self.commands and observation.point:
                 actions.append("ui_click_point")
 
-        remaining = self.limit - len(self.calls)
+        remaining = self.action_limit - self.gestures if self.action_limit else self.limit - len(self.calls)
         if monotonic() >= self.end:
             return self.stop("budget")
-        if self.stalled >= 2 or (not actions and self.stalled):
+        if (self.stalled >= 2 and not self.action_limit) or (not actions and self.stalled):
             return self.stop("no_progress")
-        exhausted = False
+        # Nothing left to press here is `exhausted`. A budget that ends with controls still
+        # offered is `budget`: the two were one status, and a spent session read as a finished one.
+        ended = ""
         if not actions and not png:
             if not self.steps:
                 return self.stop("no_action")
-            exhausted = True
+            ended = "exhausted"
         elif not remaining:
             if not gesture:
                 return self.stop("budget")
-            actions, buttons, targets, recommended, exhausted = [], {}, {}, [], True
+            actions, buttons, targets, recommended, ended = [], {}, {}, [], "budget"
 
         view: dict[str, object] = {
             "goal": self.goal,
@@ -527,12 +680,18 @@ class Session:
             result = json.loads(masked)
         except ValueError:
             return self.stop("mask_unavailable")
-        if exhausted:
-            self.status = "exhausted"
-            self.memory.finalize_pending("budget" if not remaining else "exhausted")
+        if ended:
+            self.status = ended
+            self.spent = ended == "budget"
+            self.memory.finalize_pending(ended, self._near())
+            if self.lease is not None:
+                self.lease["end"] = ended
+                self.lease = None
+            self.public = None
         else:
             self.view = view
             self.targets = targets
+            self.public = result
         if png:
             self.image_bytes += len(png)
         return result, png

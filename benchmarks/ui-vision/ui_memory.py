@@ -37,6 +37,8 @@ ABORT_WORDS = frozenset({
 })
 
 CodeNovelty = bool | Literal["unknown"]
+# What the recorder said about one gesture: no usable answer, an answer with no call, an answer with calls.
+IntervalKind = Literal["absent", "empty", "verified"]
 ContextKind = Literal["page", "window", "modal", "menu", "form_step"]
 LedgerStatus = Literal[
     "pending",
@@ -190,7 +192,7 @@ def _read_png_chunks(png: bytes) -> tuple[int, int, int, bytes, bytes] | None:
 
 
 def _png_luminance_grid(png: bytes) -> list[list[int]] | None:
-    """Decode an 8-bit non-interlaced PNG into a 9x8 luminance grid using stdlib `struct` + `zlib`.
+    """Decode an 8-bit non-interlaced PNG into a 9x8 grid of cell means (luminance x 256), stdlib only.
 
     Evaluated `Pillow` and `imagehash`: neither is in Daodan's `pyproject.toml` dependencies.
     """
@@ -216,19 +218,34 @@ def _png_luminance_grid(png: bytes) -> list[list[int]] | None:
     if rows is None:
         return None
 
-    def luma(px: int, py: int) -> int:
-        row = rows[min(py, height - 1)]
-        base = min(px, width - 1) * channels
-        if color_type in (0, 4):
-            return row[base]
-        if color_type == 3:
-            idx = row[base] * 3
-            r, g, b = palette[idx : idx + 3] if idx + 3 <= len(palette) else (0, 0, 0)
-        else:
-            r, g, b = row[base], row[base + 1], row[base + 2]
-        return (77 * r + 150 * g + 29 * b) >> 8
-
-    return [[luma((col * width) // 9, (r_idx * height) // 8) for col in range(9)] for r_idx in range(8)]
+    # dHash compares the mean of each cell (Krawetz 2013: shrink to 9x8, then compare neighbours).
+    # One sampled pixel per cell saw 72 pixels of the crop and nothing between them.
+    if color_type == 3:
+        table = bytes(
+            (77 * palette[i * 3] + 150 * palette[i * 3 + 1] + 29 * palette[i * 3 + 2]) >> 8
+            if i * 3 + 3 <= len(palette) else 0
+            for i in range(256)
+        )
+        rows = [row.translate(table) for row in rows]
+    weights = ((77, 0), (150, 1), (29, 2)) if color_type in (2, 6) else ((256, 0),)
+    edges_x = [(col * width) // 9 for col in range(10)]
+    edges_y = [(r_idx * height) // 8 for r_idx in range(9)]
+    grid: list[list[int]] = []
+    for r_idx in range(8):
+        top = min(edges_y[r_idx], height - 1)
+        band = rows[top : max(top + 1, edges_y[r_idx + 1])]
+        cells: list[int] = []
+        for col in range(9):
+            left = min(edges_x[col], width - 1)
+            right = max(left + 1, edges_x[col + 1])
+            total = sum(
+                weight * sum(row[left * channels + offset : right * channels : channels])
+                for row in band
+                for weight, offset in weights
+            )
+            cells.append(total // ((right - left) * len(band)))
+        grid.append(cells)
+    return grid
 
 
 def dhash64_png(png: bytes | None) -> int | None:
@@ -461,12 +478,15 @@ class CodeOutcome:
     """Result of evaluating code coverage novelty for one gesture.
 
     When no recorder answered for the interval, `novelty` is `"unknown"` and `new_units` is `None`
-    (never `0` or `False`).
+    (never `0` or `False`). `interval` keeps the three cases apart and `cause` says why an interval
+    is absent (`no_recorder`, `invalid`, `unresolved`) or empty (`no_calls`, `idle_only`).
     """
 
     novelty: CodeNovelty
     new_units: frozenset[str] | None = None
     profile: CodeProfile | None = None
+    interval: IntervalKind = "absent"
+    cause: str = ""
 
 
 class CodeTracker:
@@ -496,8 +516,59 @@ class CodeTracker:
         self.observed_units: set[str] = set()
         self.observed_declarations: set[str] = set()
         self.unknown_intervals = 0
+        # Links found by the machine: a route of step 6 bound to its function, and the handler
+        # the host joined for a control already pressed. Neither comes from the driver or a model.
+        self.route_entries: list[dict[str, object]] = []
+        self.handler_entries: dict[tuple[str, str, str], str] = {}
+        self._route_starts_of: dict[str, tuple[str, ...]] = {}
         if self.manifest is not None and not self.static_calls:
             self._load_static_graph_from_manifest()
+        if self.manifest is not None:
+            self._load_bound_routes()
+
+    def _load_bound_routes(self) -> None:
+        try:
+            from daodan.core import entry_points
+
+            record = entry_points.read_record(self.manifest)
+        except (OSError, KeyError, TypeError, ValueError):
+            return  # No record of step 6 for this snapshot: links stay unranked by code.
+        self.link_routes((record.get("bound") or {}).get("rows") or ())
+
+    def link_routes(self, rows: Iterable[Mapping[str, object]]) -> int:
+        """Keep the routes step 6 bound to one function (`entry_points.bound`), keyed by `link_types.REST`.
+
+        Sufficient evidence only: a row with its symbol and no gap, whose method a link can send.
+        """
+        from daodan.core.link_types import ANY_SERVICE, REST
+
+        linked: dict[tuple, set[str]] = {}
+        for row in rows:
+            symbol, schema = row.get("symbol"), row.get("schema")
+            if (
+                not isinstance(symbol, str) or not isinstance(schema, str) or not schema
+                or row.get("gap") or symbol.endswith("::<module>")
+                or str(row.get("method") or "GET").upper() != "GET"
+            ):
+                continue
+            if key := REST.key(ANY_SERVICE, "GET", schema):
+                linked.setdefault(key, set()).add(symbol)
+        self.route_entries = [{"key": key, "symbols": tuple(sorted(found))} for key, found in linked.items()]
+        self._route_starts_of = {}
+        return len(self.route_entries)
+
+    def _route_starts(self, target: str) -> tuple[str, ...]:
+        """The functions of the routes a link's target meets best: `link_types.join`, as step 7 joins a request."""
+        if not target or not self.route_entries:
+            return ()
+        if target not in self._route_starts_of:
+            from daodan.core.link_types import REST, join
+
+            # The asking side names its service, never `*` (`_rest_meet`); a literal fills a parameter.
+            asked = REST.key("ui", "GET", target)
+            met = join(REST, [{"key": asked}], self.route_entries)[0][1] if asked else []
+            self._route_starts_of[target] = tuple(sorted({s for entry in met for s in entry["symbols"]}))
+        return self._route_starts_of[target]
 
     def _load_static_graph_from_manifest(self) -> None:
         if self.manifest is None or not self.manifest.is_file():
@@ -564,11 +635,14 @@ class CodeTracker:
             decls.update(val for val in (caller, callee, row.get("caller_name"), row.get("callee_name")) if val)
             if caller and callee and _is_strict_int(ref_id):
                 joined_edges.add((caller, callee, int(ref_id)))
-        # Browser observations are source locations until an index resolves
-        # them. Server sites need a successful join by Daodan's ControlObserver.
+        # Without an index both sides stay source locations, and the `server:` prefix keeps them apart:
+        # the same file can run in the browser and on the server. With one, the ControlObserver joins them.
         if self.manifest is None and self._joiner is None:
             for call in raw.get("calls") or ():
                 decls.add(f"{call['source']}:{call['line']}")
+            for site in raw.get("server_sites") or ():
+                if isinstance(site.get("file"), str) and site["file"] and _is_strict_int(site.get("line")):
+                    decls.add(f"server:{site['file']}:{site['line']}")
         if not (decls or handler_id or joined_edges):
             return None
         clean_handler = handler_id if handler_id and handler_id not in self.idle_units else None
@@ -578,12 +652,32 @@ class CodeTracker:
 
     def record_idle(self, raw_interval: Mapping[str, object]) -> frozenset[str]:
         """Record background/timer calls seen at rest so they never count as gesture novelty."""
-        profile = self._checked_interval({"role": "idle", "name": "idle"}, raw_interval)
+        profile, _ = self._checked_interval({"role": "idle", "name": "idle"}, raw_interval)
         added = profile.units() if profile is not None else frozenset()
         self.idle_units.update(added)
         return added
 
     def _checked_interval(
+        self, control_meta: dict[str, object], raw: Mapping[str, object] | None,
+    ) -> tuple[CodeProfile | None, str]:
+        """`(profile, cause)`: None with why the interval is absent, or what the recorder answered."""
+        profile = self._validated_interval(control_meta, raw)
+        if profile is None:
+            if not raw or raw.get("recorded", True) is not True or "gap" in raw:
+                return None, "no_recorder"
+            return None, "unresolved" if self._well_formed(raw) else "invalid"
+        return profile, ""
+
+    @staticmethod
+    def _well_formed(raw: Mapping[str, object]) -> bool:
+        calls = raw.get("calls", [])
+        return (
+            set(raw) <= {"recorded", "calls", "handler", "server_sites", "server_python", "server_node"}
+            and isinstance(calls, list)
+            and bool(calls or raw.get("server_sites") or raw.get("handler"))
+        )
+
+    def _validated_interval(
         self, control_meta: dict[str, object], raw: Mapping[str, object] | None,
     ) -> CodeProfile | None:
         # A driver can supply raw evidence only. Resolved IDs and graph
@@ -622,17 +716,26 @@ class CodeTracker:
         raw_interval: Mapping[str, object] | None,
     ) -> CodeOutcome:
         """Incrementally join and score one gesture's interval on the host."""
-        profile = self._checked_interval(control_meta, raw_interval)
+        profile, cause = self._checked_interval(control_meta, raw_interval)
         if profile is None:
             self.unknown_intervals += 1
-            return CodeOutcome(novelty="unknown", new_units=None, profile=None)
+            return CodeOutcome(novelty="unknown", new_units=None, profile=None, interval="absent", cause=cause)
         units = profile.units()
         fresh = units - self.observed_units
         self.observed_units.update(fresh)
         self.observed_declarations.update(profile.declarations)
         if profile.handler_id:
             self.observed_declarations.add(profile.handler_id)
-        return CodeOutcome(novelty=bool(fresh), new_units=fresh, profile=profile)
+            # The same control on another screen starts from the handler the host joined here.
+            self.handler_entries[(
+                str(control_meta.get("role") or "button"),
+                str(control_meta.get("name") or ""),
+                str(control_meta.get("target") or ""),
+            )] = profile.handler_id
+        if not units:
+            has_calls = bool(raw_interval and (raw_interval.get("calls") or raw_interval.get("server_sites")))
+            return CodeOutcome(False, fresh, profile, "empty", "idle_only" if has_calls else "no_calls")
+        return CodeOutcome(novelty=bool(fresh), new_units=fresh, profile=profile, interval="verified")
 
     def unexplored_reach(self, control: ControlSpec) -> int:
         """Count static call-graph declarations reachable from `control` not yet dynamically observed."""
@@ -646,6 +749,9 @@ class CodeTracker:
         for key in candidates:
             if key and key in self.entrypoints:
                 starts.update(self.entrypoints[key])
+        starts.update(self._route_starts(control.target))
+        if handler := self.handler_entries.get((control.role, control.name, control.target)):
+            starts.add(handler)
         if not starts:
             return 0
         reached = graph_algorithms.reachable(starts, lambda node: self.static_calls.get(node, ()))
@@ -663,6 +769,7 @@ class ControlRecord:
     gui_novelty: bool | None = None
     code_novelty: CodeNovelty | None = None
     gui_unchanged: bool = False
+    interval: IntervalKind | None = None
 
 
 @dataclass(frozen=True)
@@ -1023,6 +1130,7 @@ class SessionMemory:
         rec.gui_novelty = gui_novelty
         rec.code_novelty = code_outcome.novelty
         rec.gui_unchanged = gui_unchanged
+        rec.interval = code_outcome.interval
         if changed_state or progressed:
             rec.status = "explored"
             rec.reason = "code_only_self_loop" if gui_unchanged else ""
@@ -1063,11 +1171,46 @@ class SessionMemory:
         rec.status = "blocked" if reason == "denied" else "failed"
         rec.reason = reason
 
-    def finalize_pending(self, reason: str) -> None:
+    def finalize_pending(self, reason: str, near: Iterable[str] | None = None) -> None:
+        """Close the ledger: every control never pressed says why, never a bare `pending`.
+
+        `near` are the states the session could still act in when it stopped (the current one and
+        those a verified replay reaches). A link to a route already visited is the same navigation
+        seen from another screen (`known_route`, presumed: never pressed and never measured). A
+        control of any other state had no verified way back (`unreachable`). The rest keep `reason`.
+        """
+        known = {n.signature.raw_location for n in self.nodes.values() if n.signature.raw_location}
+        within = None if near is None else set(near)
+        for node in self.nodes.values():
+            for ck, rec in node.ledger.items():
+                if rec.status != "pending" or rec.reason:
+                    continue
+                ctrl = node.controls.get(ck)
+                if (
+                    ctrl is not None and ctrl.target in known and not ctrl.is_abort()
+                    and (node.state_id, ck) not in self.families.control_family
+                ):
+                    rec.status, rec.reason = "presumed_duplicate", "known_route"
+                elif within is not None and node.state_id not in within:
+                    rec.reason = "unreachable"
+                else:
+                    rec.reason = reason
+
+    def pending_reasons(self) -> dict[str, int]:
+        """Why each control still pending was not pressed (`budget`, `unreachable`, `family_diverged`, ...)."""
+        counts: dict[str, int] = {}
         for node in self.nodes.values():
             for rec in node.ledger.values():
-                if rec.status == "pending" and not rec.reason:
-                    rec.reason = reason
+                if rec.status == "pending":
+                    counts[rec.reason or "open"] = counts.get(rec.reason or "open", 0) + 1
+        return counts
+
+    def interval_summary(self) -> dict[str, int]:
+        """How many gestures had an absent, an empty and a verified code interval."""
+        counts = {"absent": 0, "empty": 0, "verified": 0}
+        for outcome in self.intervals:
+            counts[outcome.interval] += 1
+        return counts
 
     def ledger_summary(self) -> dict[str, int]:
         counts: dict[str, int] = {

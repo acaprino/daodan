@@ -87,6 +87,9 @@ async function readWindow(limit, ask = askReader) {
 
 // Keep the app's calls between two marks. Even an uncertain dispatch closes the interval.
 // A missed/partial boundary cannot separate this gesture from the preceding activity.
+// For a guided press (`gaps`) three outcomes stay apart: calls recorded (`server_sites`), a complete
+// interval with no call (`server_sites: []`, the recorder answered and the app ran nothing of its own)
+// and no complete interval (`call_tree_not_recorded`). A scripted press keeps its report as it was.
 async function interval(recorder, dispatch, entry, gaps) {
   const opening = await recorder?.mark();
   let closing, hit;
@@ -98,6 +101,8 @@ async function interval(recorder, dispatch, entry, gaps) {
     entry.server_sites = closing.sites;
     if (closing.node) entry.server_node = closing.node;
     if (closing.python) entry.server_python = closing.python;
+  } else if (hit && recorded && gaps) {
+    entry.server_sites = [];
   } else if (hit && gaps) {
     gaps.push({ kind: 'call_tree_not_recorded',
       detail: 'No complete interval with recorded calls for the guided press of "' + entry.name + '".' });

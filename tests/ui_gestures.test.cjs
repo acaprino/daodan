@@ -14,7 +14,6 @@ for (const [cause, marks] of [
   ['partial opening', [partial, ok]],
   ['partial closing', [ok, partial]],
   ['missed closing', [ok, { ok: false, sites: [site] }]],
-  ['empty interval', [ok, { ok: true, sites: [] }]],
 ]) {
   test(cause + ' keeps the event but assigns no calls', async () => {
     const entry = { name: 'Save' }, gaps = [];
@@ -25,6 +24,17 @@ for (const [cause, marks] of [
     assert.equal(gaps[0].kind, 'call_tree_not_recorded');
   });
 }
+
+test('a complete interval with no call is known to be empty, for a guided press only', async () => {
+  const marks = () => { const left = [ok, { ok: true, sites: [] }]; return { mark: async () => left.shift() }; };
+  const guided = { name: 'Save' }, gaps = [];
+  assert.equal((await interval(marks(), async () => true, guided, gaps)).recorded, true);
+  assert.deepEqual(guided, { name: 'Save', server_sites: [] });
+  assert.deepEqual(gaps, []);
+  const scripted = { name: 'Save' };
+  await interval(marks(), async () => true, scripted);
+  assert.deepEqual(scripted, { name: 'Save' });
+});
 
 test('even a lost receipt closes the interval once', async () => {
   const log = [], entry = {};
@@ -121,13 +131,13 @@ test('a guided press starts at the current page after a previous navigation',
       });
       return tab;
     };
-    const intervals = [];
+    const intervals = [], servers = [];
     pilot.onArrival = async (page, origin, measure) => {
       for (const [role, name] of [['link', 'History'], ['checkbox', 'Select all']]) {
         await measure({ role, name, occurrence: 0 }, async () => {
           await page.getByRole(role, { name }).click({ timeout: 2000 });
           return true;
-        }, calls => { intervals.push(calls.slice()); calls.push({ source: 'ignored' }); });
+        }, (calls, server) => { intervals.push(calls.slice()); servers.push(server); calls.push({ source: 'ignored' }); });
       }
     };
     await explore({ address }, out, 'guided', [], pilot);
@@ -136,6 +146,8 @@ test('a guided press starts at the current page after a previous navigation',
     const form = report.pages[0].controls.find(c => c.name === 'Start');
     const [link, checkbox] = form.revealed;
     assert.deepEqual(intervals, [link.calls, checkbox.calls]);
+    // No app recorder here: no server interval, so null and never an empty list.
+    assert.deepEqual(servers, [null, null]);
     assert.equal(form.navigated, address + '/home');
     assert.equal(link.navigated, address + '/past');
     assert.equal(checkbox.navigated, undefined);

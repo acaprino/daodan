@@ -1,4 +1,5 @@
 """One pinned ConvertX snapshot, fresh Kiri state for each arm. Generic open exploration, no host execution."""
+import asyncio
 import hashlib
 import json
 import os
@@ -7,18 +8,21 @@ import sys
 import tarfile
 import tempfile
 import threading
+from time import monotonic
 
 import agent_probe
 import ui_guided
 import ui_vision
 from daodan.core import container, egress, observed_entries, preparation
-from daodan.core.dynamic import app, passive_run, runner
-from ui_agent import GOAL, Observation, Session
+from daodan.core.dynamic import app, javascript, passive_run, runner
+from daodan.core.json_snapshot import DECODER
+from ui_agent import ACTIONS, GOAL, Observation, Session
 
 HERE = Path(__file__).resolve().parent
 DIGEST = "3d7849aa9c148f1520f5e6a62be73b911d5974679a85166d8978e6542df78bf3"
 COMMIT = "6c4e3eca96b831efae1932bcd77bc9914e514bd4"
-MODES = ("script", "frontier", "native", "fallback")
+MODES = ("script", "frontier", "native", "fallback", "hybrid")
+MODEL_MODES = ("native", "fallback", "hybrid")
 
 # Baseline reference starts on the pinned revision. Bun's linked source map names public/*.ts
 # relative to the generated bundle while helper modules keep /src/... paths.
@@ -43,7 +47,7 @@ def _mapped_location(source: object, line: object) -> str | None:
     return None
 
 
-def isolate(archive: Path, work: Path, mode: str, interact):
+def isolate(archive: Path, work: Path, mode: str, interact, server: bool = False):
     if mode not in MODES or (mode == "script") != (interact is None):
         raise ValueError("Invalid arm")
     with archive.open("rb") as stream:
@@ -75,6 +79,26 @@ def isolate(archive: Path, work: Path, mode: str, interact):
         "HTTP_ALLOWED": "true",
         "DAODAN_VERIFY_HTTP": "1",
     }
+    if server:
+        # Experiment: Bun's served process under a preload that keeps the call sites of each
+        # interval (`bun_serve.cjs`). The product records Bun only under `bun test`.
+        loader = work / "loader.cjs"
+        loader.write_bytes(javascript.BUN_RECORDER.read_bytes()
+                           + b"\nmodule.exports = { watchProject, sharedRecorder };\n")
+        inputs.update({
+            f"{driver}/loader.cjs": loader,
+            f"{driver}/{javascript.RECORDER.name}": javascript.RECORDER,
+            f"{driver}/bun_serve.cjs": HERE / "bun_serve.cjs",
+        })
+        install = "bun install --frozen-lockfile --ignore-scripts"
+        setup = setup.replace(install, f"npm install -g --prefix {preparation.T}/npm --ignore-scripts --no-audit"
+                              f" --no-fund --loglevel=error @babel/core@{javascript.BABEL} >&2\n{install}", 1)
+        env["CONVERTX_PRELOAD"] = f"{driver}/bun_serve.cjs"
+        env["DAODAN_APP_ENV"] = json.dumps({
+            "DYN_ROOT": "/work",
+            "DYN_BABEL": javascript.CORE,
+            "DYN_INTERVAL_DIR": "/tmp/out/intervals",
+        })
     asked, stop = [], threading.Event()
     key = egress.name(project)
 
@@ -102,7 +126,7 @@ def isolate(archive: Path, work: Path, mode: str, interact):
             inputs=inputs,
             env=env,
             out_dir=work / "execution",
-            outputs={"/tmp/out": ["explore-0.json", "proof.json"]},
+            outputs={"/tmp/out": ["explore-0.json", "proof.json", "app-0.json"]},
             timeout=240,
             prepare_timeout=240,
             exchange=interact,
@@ -116,6 +140,9 @@ def isolate(archive: Path, work: Path, mode: str, interact):
             os.environ[egress.ANSWERS] = old
         print(json.dumps({"network": asked}), file=sys.stderr, flush=True)
     if result["state"] != "done" or result.get("exit_code") != 0:
+        # The app's own record (state, exit, masked tail): why a served app never answered.
+        record = runner.checked_json(work / "execution" / "out" / "app-0.json", {"type": "object"})
+        print(json.dumps({"app": record}), file=sys.stderr, flush=True)
         raise RuntimeError(result.get("cause") or f"Kiri {result['state']} (exit {result.get('exit_code')})")
     out = work / "execution" / "out"
     return app._exploration(out, 0), runner.checked_json(out / "proof.json", {"type": "object"})
@@ -123,7 +150,8 @@ def isolate(archive: Path, work: Path, mode: str, interact):
 
 async def guide(exchange, mode: str, profile: str | None, binary: Path | None):
     first = Observation.model_validate(await exchange(None))
-    visual = mode == "fallback"
+    visual = mode in ("fallback", "hybrid")
+    hybrid = mode == "hybrid"
 
     async def adapter(command):
         if command is None:
@@ -135,9 +163,15 @@ async def guide(exchange, mode: str, profile: str | None, binary: Path | None):
             return {**reply, "code": _browser_interval(reply.get("code"))}
         return reply
 
-    session = Session(adapter, goal=GOAL, capture=visual, point=visual, share_pixels=visual)
+    # The planner's arms share one gesture budget, so frontier and hybrid start from the same terms.
+    session = Session(adapter, goal=GOAL, capture=visual, point=visual, share_pixels=visual,
+                      actions=ACTIONS if mode in ("frontier", "hybrid") else 0)
     if mode == "frontier":
-        await session.explore_native()
+        await session.explore()
+        reply = None
+    elif hybrid:
+        # One session: the planner asks Mukade only for the crop, then takes the session back.
+        await session.explore(lambda leased: agent_probe.run_loop(leased, profile, binary))
         reply = None
     else:
         reply = await agent_probe.run_loop(session, profile, binary)
@@ -146,10 +180,17 @@ async def guide(exchange, mode: str, profile: str | None, binary: Path | None):
 
 
 def _browser_interval(raw: object) -> dict | None:
-    """Canonical source locations only. A missing measurement differs from zero calls."""
-    if not isinstance(raw, dict) or set(raw) != {"recorded", "calls"} or raw["recorded"] is not True:
+    """Canonical source locations, and the server sites' file and line when the app's recorder answered.
+    A missing measurement differs from zero calls."""
+    if not isinstance(raw, dict) or set(raw) - {"server_sites"} != {"recorded", "calls"} or raw["recorded"] is not True:
         return None
     if not isinstance(raw["calls"], list):
+        return None
+    server = raw.get("server_sites")
+    if "server_sites" in raw and not (isinstance(server, list) and all(
+        isinstance(site, dict) and set(site) == {"file", "line"} and isinstance(site["file"], str) and site["file"]
+        and type(site["line"]) is int and site["line"] > 0 for site in server
+    )):
         return None
     calls = []
     for call in raw["calls"]:
@@ -159,7 +200,7 @@ def _browser_interval(raw: object) -> dict | None:
         if not location or type(call["count"]) is not int or call["count"] < 1:
             return None
         calls.append({**call, "source": location.rsplit(":", 1)[0]})
-    return {"recorded": True, "calls": calls}
+    return {"recorded": True, "calls": calls, **({"server_sites": server} if "server_sites" in raw else {})}
 
 
 def _guided_walk_ok(
@@ -256,41 +297,81 @@ def evidence(report: dict | None, proof: dict | None, mode: str) -> dict:
         "pressed": len(presses),
         "guided_names": [str(c.get("name", "")) for c in presses[1:]],
         "guided_sites": [sorted(group) for group in sites[1:]],
+        # What the session must have counted on the server side for each guided press (`ui_memory`, `server:`).
+        "guided_server": [
+            sorted({f"server:{site.get('file')}:{site.get('line')}" for site in press["server_sites"]
+                    if isinstance(site, dict) and isinstance(site.get("file"), str) and type(site.get("line")) is int})
+            if isinstance(press.get("server_sites"), list) else []
+            for press in presses[1:]
+        ],
         "routes": len(routes),
         "locations": all_locations,
         "unexpected_calls": unknown,
         "server_intervals_missing": sum(g["kind"] == "call_tree_not_recorded" for g in report.get("gaps", [])),
+        # Per press: None without a recorded interval, 0 for an interval with no call, else its
+        # distinct call sites. Callers on the server, never a handler and never browser coverage.
+        "server_sites": [
+            len(press["server_sites"]) if isinstance(press.get("server_sites"), list) else None
+            for press in presses
+        ],
     }
 
 
 def evaluate(mode: str, measures: dict, outcome=None, profile: str | None = None) -> dict:
-    public = {k: v for k, v in measures.items() if k not in {"guided_names", "guided_sites"}}
+    public = {k: v for k, v in measures.items() if k not in {"guided_names", "guided_sites", "guided_server"}}
     if mode == "script":
         return {"mode": mode, **public, "passed": measures["verified"]}
     if outcome is None:
         return {"mode": mode, "profile": profile, **public, "status": "no_session", "passed": False}
     session, reply, closed = outcome
-    live = [sorted(i.profile.declarations) if i.profile is not None else None for i in session.memory.intervals]
-    same_intervals = len(live) == len(session.steps) and live == measures.get("guided_sites")
+    def side(server: bool) -> list:
+        return [sorted(d for d in i.profile.declarations if d.startswith("server:") == server)
+                if i.profile is not None else None for i in session.memory.intervals]
+
+    # Browser and server locations are compared apart, each with what the app's own report recorded.
+    live, server = side(False), side(True)
+    expected = [found if interval is not None else None
+                for found, interval in zip(measures.get("guided_server", []), live)]
+    same_intervals = len(live) == len(session.steps) and live == measures.get("guided_sites") and server == expected
     visual = mode == "fallback"
-    expected_via = ["point" if visual else "ref", *(["ref"] * max(0, len(session.steps) - 1))]
+    if mode == "hybrid":
+        # Whoever chose it, a point is the model's and a reference the planner's or the model's own.
+        route_ok = all(s["via"] == "ref" or s.get("by") == "model" for s in session.steps)
+    else:
+        expected_via = ["point" if visual else "ref", *(["ref"] * max(0, len(session.steps) - 1))]
+        route_ok = [s["via"] for s in session.steps] == expected_via
     matched = (
         closed
         and same_intervals
         and measures["verified"]
         and bool(session.steps)
         and [s["button"] for s in session.steps] == measures.get("guided_names")
-        and [s["via"] for s in session.steps] == expected_via
+        and route_ok
     )
+    replies = [reply] if isinstance(reply, dict) else []
     if mode == "frontier":
         protocol = None
         status = session.status
         if status == "exhausted":
             valid = matched and reply is None and not session.image_bytes and profile is None
             status = "confirmed" if valid else "evidence_mismatch"
+    elif mode == "hybrid":
+        replies = [lease["reply"] for lease in session.leases if isinstance(lease.get("reply"), dict)]
+        protocol = next((cause for cause in agent_probe.lease_errors(session, profile) if cause), None)
+        status = session.status
+        if status == "exhausted":
+            crops = session.calls.count("ui_screenshot")
+            valid = (
+                matched and protocol is None and not session.late_calls
+                and crops == sum(lease["reason"] == "visual_gap" for lease in session.leases) == 1
+                and bool(session.image_bytes)
+                and all(r["text"].strip() == "DONE" for r in replies)
+            )
+            status = "confirmed" if valid else "protocol_error" if protocol else "evidence_mismatch"
     else:
         protocol = agent_probe.protocol_error(reply, session, profile)
         status = agent_probe.verdict(session, reply, protocol is None, matched, visual)
+    summary = session.summary()
     return {
         "mode": mode,
         "profile": profile,
@@ -298,32 +379,108 @@ def evaluate(mode: str, measures: dict, outcome=None, profile: str | None = None
         "tools": session.calls,
         "bytes": session.image_bytes,
         "states": len(session.memory.nodes),
-        "pending": session.memory.ledger_summary()["pending"],
+        "edges": summary["edges"],
+        "ledger": summary["ledger"],
+        "pending": summary["ledger"]["pending"],
+        "pending_reasons": summary["pending_reasons"],
+        "closure": summary["closure"],
+        "gestures": summary["gestures"],
+        "leases": summary["leases"],
+        "model_calls": session.authors.count("model"),
+        "model_runs": len(replies),
+        "tokens": _usage(replies),
+        "intervals": summary["code"]["intervals"],
         **({"protocol_error": protocol} if protocol else {}),
         "intervals_match": same_intervals,
-        "new_browser_sites": [len(i.new_units) if i.new_units is not None else None for i in session.memory.intervals],
+        # New locations per guided press, each side apart: `server:` units come from the app's recorder.
+        "new_browser_sites": [sum(not u.startswith("server:") for u in i.new_units) if i.new_units is not None else None
+                              for i in session.memory.intervals],
+        "new_server_sites": [sum(u.startswith("server:") for u in i.new_units) if i.new_units is not None else None
+                             for i in session.memory.intervals],
         "status": status,
         "passed": status == "confirmed",
     }
 
 
-def run(archive: Path, mode: str) -> dict:
-    profile, binary = agent_probe.settings("--configured") if mode in ("native", "fallback") else (None, None)
+def _usage(replies: list[dict]) -> dict[str, int]:
+    """Token counts Mukade reported, summed over the runs. Only whole numbers leave the reply."""
+    total: dict[str, int] = {}
+    for reply in replies:
+        usage = reply.get("usage")
+        for key, value in (usage.items() if isinstance(usage, dict) else ()):
+            if isinstance(key, str) and type(value) is int and value >= 0:
+                total[key] = total.get(key, 0) + value
+    return total
+
+
+def run(archive: Path, mode: str, engine: str = "--configured", server: bool = False, relay: bool = False) -> dict:
+    """One arm. With `relay` the session runs on another host (`brain`): this one carries the driver's
+    lines on its own stdin and stdout and prints the app's own evidence, so a model's key never enters
+    the machine that runs the project (`modal_kiri.py`)."""
+    profile, binary = agent_probe.settings(engine) if mode in MODEL_MODES and not relay else (None, None)
     outcome = None
+    started = monotonic()
 
     async def interact(proc):
         nonlocal outcome
         outcome = await guide(ui_guided.channel(proc), mode, profile, binary)
 
+    async def carry(proc):
+        # The protocol alternates: the driver's line, then the session's, until the driver says closed.
+        while line := await proc.stdout.readline():
+            print("UI> " + line.decode("utf-8").rstrip("\n"), flush=True)
+            if DECODER.decode(line.decode("utf-8")) == {"closed": True}:
+                return
+            answer = await asyncio.to_thread(sys.stdin.readline)
+            if not answer.startswith("UI< "):
+                return
+            proc.stdin.write(answer[4:].encode("utf-8"))
+            await proc.stdin.drain()
+
     with tempfile.TemporaryDirectory() as folder:
-        report, proof = isolate(archive, Path(folder), mode, None if mode == "script" else interact)
-        return evaluate(mode, evidence(report, proof, mode), outcome, profile)
+        guided = None if mode == "script" else carry if relay else interact
+        report, proof = isolate(archive, Path(folder), mode, guided, server)
+        measures = evidence(report, proof, mode)
+    if relay:
+        print("MEASURES> " + json.dumps(measures), flush=True)
+        return {"mode": mode, "relay": True, "seconds": round(monotonic() - started)}
+    result = evaluate(mode, measures, outcome, profile)
+    # Preparation and app start included: the arms differ only in who chooses the gestures.
+    return {**result, "server_recorder": server, "seconds": round(monotonic() - started)}
+
+
+def brain(mode: str, engine: str) -> dict:
+    """The session and Mukade of a relayed arm: the driver's lines arrive on stdin (`UI> `) and the
+    commands leave on stdout (`UI< `), then the evidence the project's host measured (`MEASURES> `)."""
+    profile, binary = agent_probe.settings(engine)
+    started = monotonic()
+
+    async def exchange(command):
+        if command is not None:
+            print("UI< " + json.dumps(command), flush=True)
+        line = await asyncio.wait_for(asyncio.to_thread(sys.stdin.readline), 90)
+        if not line.startswith("UI> "):
+            raise EOFError("Relay closed")
+        return DECODER.decode(line[4:])
+
+    outcome = asyncio.run(guide(exchange, mode, profile, binary))
+    line = sys.stdin.readline()
+    measures = DECODER.decode(line.removeprefix("MEASURES> ")) if line.startswith("MEASURES> ") else {"verified": False}
+    return {**evaluate(mode, measures, outcome, profile), "relay": True, "seconds": round(monotonic() - started)}
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in MODES:
-        raise SystemExit("Select script, frontier, native or fallback and supply the pinned source tarball")
-    result = run(Path(sys.argv[2]), sys.argv[1])
-    print(json.dumps(result))
-    if not result["passed"]:
+    options = set(sys.argv[3:])
+    if len(sys.argv) >= 3 and sys.argv[1] in MODEL_MODES and sys.argv[2] == "--brain" and options <= {"--offline"}:
+        result = brain(sys.argv[1], "--offline" if "--offline" in options else "--configured")
+        print("RESULT> " + json.dumps(result), flush=True)
+        raise SystemExit(0 if result["passed"] else 1)
+    if len(sys.argv) < 3 or sys.argv[1] not in MODES or not options <= {"--offline", "--server", "--relay"}:
+        raise SystemExit("Select script, frontier, native, fallback or hybrid and supply the pinned source "
+                         "tarball, then --offline for the scripted endpoint, --server for Bun's call sites and "
+                         "--relay to carry the session to another host; or a model arm and --brain on that host")
+    result = run(Path(sys.argv[2]), sys.argv[1], "--offline" if "--offline" in options else "--configured",
+                 "--server" in options, "--relay" in options)
+    print("RESULT> " + json.dumps(result), flush=True)
+    if not result.get("passed", result.get("relay")):
         raise SystemExit(1)
