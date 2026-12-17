@@ -231,6 +231,10 @@ def configured_literal(match: Match) -> bool:
     if not value or value.lower().startswith(("your_", "your-", "replace_", "replace-", "example_", "example-",
                                                "process.env.", "os.environ.", "secrets.", "env.", "file:", "/")):
         return False
+    # A fixed token prefix can supply the only letters in a placeholder such as cs_ plus forty zeros.
+    payload = value.rsplit("_", 1)[-1]
+    if len(payload) >= 20 and len(set(payload.lower())) == 1:
+        return False
     return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
 
 

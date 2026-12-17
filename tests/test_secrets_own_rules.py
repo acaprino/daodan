@@ -137,3 +137,19 @@ def test_duplicate_named_settings_and_invalid_names_are_not_admitted():
     for keys in (["KEY|OTHER"], ["nested.name"], [], ["KEY", "KEY"]):
         with pytest.raises(ValueError, match="literal setting names"):
             patterns.engine_rule(dict(entry, keywords=keys), "daodan")
+
+
+def test_scoped_rules_refuse_incompatible_captures_or_missing_paths():
+    entry = dict(id="sample", dotenv=True, regex="(abc)[A-Za-z0-9]{32}", secretGroup=2, keywords=["ACCESS_KEY"])
+    assert "configured literals need" in patterns.engine_rule(entry, "daodan")
+    malformed = engine.Rule("sample", r"(abc)", 1, check="configured_literal")
+    with pytest.raises(engine.Refused, match="file scope"):
+        engine.Engine([malformed])
+
+
+def test_woocommerce_prefix_does_not_make_a_repeated_placeholder_a_secret(scanner):
+    setting = "WOOCOMMERCE_CONSUMER_SECRET="
+    for repeated in ("0", "a", "f"):
+        assert not masked(scanner, setting + "cs_" + repeated * 40, ".env")
+    key = "cs_" + hashlib.sha256(b"synthetic consumer secret").hexdigest()[:40]
+    assert masked(scanner, setting + key, ".env") == [("woocommerce.consumer-secret", key)]
