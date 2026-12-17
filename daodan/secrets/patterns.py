@@ -63,8 +63,11 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
             written = secretlint.engine_rule(rule)
             engine.Engine(rules_of([written]))
             return written
+        take = rule.get("take") or rule.get("secretGroup") or "first"
+        if source == "daodan" and "secretGroup" in rule:
+            take = rule["secretGroup"]  # Daodan's group 0 means the whole match.
         written = {"name": f"{source}:{rule['id']}", "expression": translate.re2(expression, dialect),
-                   "take": rule.get("take") or rule.get("secretGroup") or "first",
+                   "take": take,
                    "keywords": list(rule.get("keywords") or translate.keywords(expression, dialect))}
         if rule.get("path"):
             written["path"] = translate.re2(rule["path"], dialect)

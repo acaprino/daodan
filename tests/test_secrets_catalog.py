@@ -109,3 +109,20 @@ def test_failed_intake_preserves_the_shipped_file(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         patterns.build()
     assert target.read_bytes() == b"previous"
+
+
+@pytest.mark.parametrize("kind, prefix, length", [
+    ("shopify.shared-secret", "shpss_", 32),
+    ("shopify.access-token", "shpat_", 32),
+    ("vercel.personal-access-token", "vcp_", 56),
+    ("vercel.app-refresh-token", "vcr_", 56),
+    ("cloudflare.api-token", "cfut_", 48),
+])
+def test_combined_upstream_patterns_keep_only_the_specific_identity(scanner, kind, prefix, length):
+    token = prefix + "abcdef12" * (length // 8)
+    assert scanner.findings(token) == [engine.Finding(kind, 0, len(token))]
+
+
+def test_an_original_rule_can_mask_the_whole_match_even_with_capturing_groups():
+    rule = {"id": "test", "regex": "key=([a-z]+)", "secretGroup": 0}
+    assert patterns.engine_rule(rule, "daodan")["take"] == 0

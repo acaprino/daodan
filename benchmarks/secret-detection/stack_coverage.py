@@ -30,6 +30,9 @@ def probes():
         ("digitalocean", "digitalocean.pat", "dop_v1_" + hexes),
         ("databricks", "databricks.api-token", "dapi" + hexes[:32]),
         ("postman", "postman.api-token", "PMAK-" + hexes[:24] + "-" + hexes[:34]),
+        ("shopify", "shopify.access-token", "shpat_" + hexes[:32]),
+        ("vercel", "vercel.personal-access-token", "vcp_" + hexes[:56]),
+        ("cloudflare", "cloudflare.api-token", "cfut_" + hexes[:48]),
         ("stripe", "stripe.access-token", "sk_test_" + hexes[:24]),
         ("gcp", "gcp.api-key", "AIza" + hexes[:35]),
         ("huggingface", "huggingface.access-token", "hf_" + letters[:34]),
@@ -81,7 +84,8 @@ def measure() -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
     report = measure()
-    parser.parse_args().out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     print(report["counts"])
     sys.exit(int(bool(report["counts"]["failed"])))
