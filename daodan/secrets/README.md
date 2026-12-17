@@ -183,7 +183,8 @@ The secret register and runtime catalog are described [above](#secret-rules).
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
 form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
-`build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again) and
+`build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again; a strict
+`xfail` keeps the edit of a variant read from a pinned catalogue, which only the workflow refuses) and
 `build` when the download fails. On Modal,
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the

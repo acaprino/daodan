@@ -560,8 +560,6 @@ def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the
     """A hand edit of the shipped catalog with its checksum written again (INTAKE-09): `check` writes Daodan's own
     variants and every override again from the register and refuses one that differs. A variant read from a pinned
     catalogue needs that file: the workflow `check` names rebuilds the catalog and compares it with the committed one."""
-    import copy
-
     import yaml
     from daodan.secrets import catalog, patterns
 
@@ -578,16 +576,10 @@ def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the
     register, shipped = patterns.load(), catalog.read(patterns.RULES)
 
     def edited(ref: str, key: str, value: object) -> list[str]:
-        data = copy.deepcopy(shipped)
-        next(variant for rows in data["rules"].values() for variant in rows if ref in variant["from"])[key] = value
-        data["sha256"] = catalog.digest({name: held for name, held in data.items() if name != "sha256"})
-        path = tmp_path / "secret-patterns.json"
-        path.write_text(json.dumps(data), encoding="utf-8")
-        monkeypatch.setattr(patterns, "RULES", path)
-        return patterns.check()
+        return _check_edited(tmp_path, monkeypatch, shipped, ref, key, value)
 
     own = f"daodan:{register['patterns'][0]['id']}"
-    variant = next(row for rows in shipped["rules"].values() for row in rows if own in row["from"])
+    variant = _variant(shipped, own)
     assert edited(own, "take", variant["take"]) == []  # the same catalog, written again
     stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
     for key, value in (("expression", variant["expression"] + "never"), ("keywords", ["never"]), ("take", 9)):
@@ -595,10 +587,40 @@ def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the
     ref, override = next((ref, held) for ref, held in register["overrides"].items() if not ref.startswith("daodan:"))
     for key in override:
         assert edited(ref, key, ["changed"]) == [f"{stale}: {ref} does not hold its override"], key
-    # the limit: offline, a variant read from a pinned catalogue is not read again (the workflow above does it)
+
+
+@pytest.mark.xfail(strict=True, reason="INTAKE-09's rest: offline, `check` cannot write again a variant read from a "
+                   "pinned catalogue, which needs the catalogue's file; the rebuild of `patterns.WORKFLOW` compares it "
+                   "on each pull request into develop, and a direct push to develop is not rebuilt")
+@pytest.mark.parametrize("key", ["expression", "keywords"])
+def test_check_refuses_a_hand_edit_of_a_variant_read_from_a_pinned_catalogue(tmp_path, monkeypatch, key):
+    from daodan.secrets import catalog, patterns
+
+    register, shipped = patterns.load(), catalog.read(patterns.RULES)
     upstream = next(ref for rows in shipped["rules"].values() for row in rows for ref in row["from"]
                     if not ref.startswith("daodan:") and ref not in register["overrides"])
-    assert edited(upstream, "keywords", ["never"]) == []
+    value = _variant(shipped, upstream)["expression"] + "never" if key == "expression" else ["never"]
+    assert _check_edited(tmp_path, monkeypatch, shipped, upstream, key, value) != []
+
+
+def _variant(data: dict, ref: str) -> dict:
+    return next(variant for rows in data["rules"].values() for variant in rows if ref in variant["from"])
+
+
+def _check_edited(tmp_path, monkeypatch, shipped: dict, ref: str, key: str, value: object) -> list[str]:
+    """What `check` says of the `shipped` catalog with `key` of `ref`'s variant set to `value` and its checksum written
+    again, as a hand edit would leave it."""
+    import copy
+
+    from daodan.secrets import catalog, patterns
+
+    data = copy.deepcopy(shipped)
+    _variant(data, ref)[key] = value
+    data["sha256"] = catalog.digest({name: held for name, held in data.items() if name != "sha256"})
+    path = tmp_path / "secret-patterns.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(patterns, "RULES", path)
+    return patterns.check()
 
 
 def test_build_says_in_one_line_when_the_catalogue_cannot_be_fetched(monkeypatch):
