@@ -10,11 +10,24 @@ Proposta aggiornata il **17 dicembre 2026** su [develop dopo la PR 72](https://g
 
 Immagina che Playwright prema «Salva» in una pagina web e si apra un dialogo nativo. Daodan sospende i comandi della pagina, verifica chi sa leggere il dialogo e offre solo le azioni possibili lì. Se può ottenere soltanto un’immagine sicura, può chiedere al modello di interpretarla. Per premere un punto serve un’autorizzazione distinta. Se manca un modo sicuro di proseguire, resta una lacuna con la causa.
 
-Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8), che supporta gli screenshot MCP su `ask remote`. L’invio delle immagini resta disattivato. Il contratto qui sotto è una **proposta**. Restano da integrare e provare il cambio di lettore, il fronte MCP per la UI e la visione in Daodan.
+Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8), che supporta gli screenshot MCP su `ask remote`. Nel prodotto l’invio delle immagini resta disattivato. Il contratto qui sotto è una **proposta**.
 
 La [prova di sessione guidata](../../benchmarks/ui-vision/session.md) collega il giro scritto a Mukade
 su due pagine simulate. La sessione propone al modello i pulsanti ammessi e verifica ogni clic nella
 scheda aperta. Il passo 7 ordinario conserva la lettura dopo l’invio senza abilitare la guida del modello.
+
+### L0 · Cosa prendiamo dagli altri agenti
+
+Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la continuità fra i turni
+e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
+Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
+su schermate simulate. Il confronto con il ciclo diretto di Mukade resta aperto. Restano da
+integrare nel passo 7 il cambio di lettore, il fronte MCP per la UI e la visione.
+
+[L1 · Visione d’insieme](esplorazione-ui-guidata-dall-ai/intake.md) →
+[L2 · Scelte per progetto](esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto) →
+[L3 · Prompt e azioni](esplorazione-ui-guidata-dall-ai/turno-guidato.md) →
+[L4 · Sorgenti, licenze e prove](../research/prompt-ui-tools.md)
 
 ## Architettura
 

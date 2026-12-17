@@ -115,6 +115,12 @@ alternatives, and check the [benchmarks](../benchmarks/README.md) for measured r
 For the shop, see [why two ends need a shared key](adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 and [which other connection points were studied](research/flow-connection-points.md).
 
+**UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
+from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) to
+[one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
+The [source notes](research/prompt-ui-tools.md) distinguish proposals from the
+[Midscene experiments](../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
+
 ## Roadmap
 
 **For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)

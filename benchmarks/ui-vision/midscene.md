@@ -59,6 +59,9 @@ Times include startup and network latency. An ask can include multiple provider 
 
 ## One planner with multiple readers
 
+See [what Daodan could reuse from each project](../../docs/plans/esplorazione-ui-guidata-dall-ai/intake.md)
+and the [proposed comparison with a direct Mukade loop](../../docs/research/prompt-ui-tools.md#confronto-proposto).
+
 The [four additional runs](midscene-readers.jsonl) used Midscene's planning prompt, action
 history, XML response format and completion check throughout each session. The same goal,
 `Save a weekly subscription to reports.`, drove the first three runs. The last goal was
