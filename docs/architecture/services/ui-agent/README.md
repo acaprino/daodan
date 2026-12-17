@@ -13,6 +13,22 @@ Nel benchmark, dopo questa prima osservazione, l’agente può chiedere una moss
 | Cambia il modello? | Il prompt e l’obiettivo restano gli stessi. Testo e immagini passano da Mukade al motore selezionato. |
 | È attivo nelle analisi? | La guida tramite modello funziona nel [benchmark](../../../../benchmarks/ui-vision/agent.md). Il passo 7 ordinario usa il giro scritto. Il codice dei progetti analizzati gira soltanto in Kiri. |
 
+## Cosa prende l’UI Explorer dai diversi progetti
+
+| Progetto | Cosa prendiamo | Dove funziona oggi |
+| --- | --- | --- |
+| Alumnium | Separare l’obiettivo dalla scelta del singolo gesto. | [Prompt e sessione di Daodan](contratto-mcp.md) nel benchmark. |
+| Midscene | Mantenere la stessa sessione tra le mosse. | Daodan conserva la storia. Nel [benchmark desktop](adattatore.md) usa anche `ComputerDevice` per cattura e clic. |
+| Agent TARS | Alternare riferimenti nativi e punti su un’immagine. | [Ciclo MCP di Daodan](sessione.md) provato su web e Tkinter. |
+| Playwright | Leggere la pagina e interagire con il browser. | [Passo 7 ordinario](../../steps/07-run-and-observe.md) e benchmark. Il server MCP del benchmark è di Daodan. |
+| **FlowState** | **Memoria, grafo degli stati ed esplorazione autonoma.** | Nel benchmark [la memoria](../../../../benchmarks/ui-vision/ui_memory.py) riconosce le viste e campiona le righe. [Il pianificatore](../../../../benchmarks/ui-vision/ui_planner.py) ordina le azioni. La modalità `frontier` esegue i riferimenti nativi senza IA. |
+| Daodan | Collegare i gesti al codice e verificare la copertura. | [Prova Python](../../../../benchmarks/ui-vision/step7.md) e [confronto per clic su ConvertX](../../../../benchmarks/ui-vision/convertx.md#open-exploration). Le chiamate del server Bun restano da verificare. |
+
+Alumnium, Agent TARS e [FlowState](../../../research/prompt-ui-tools.md#flowstate) sono riferimenti di progetto.
+Il codice che gestisce memoria e decisioni è di Daodan. L’IA passa sempre dal motore selezionato tramite Mukade.
+La [scheda di ciascun progetto](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto)
+rimanda alle fonti e alle prove.
+
 ## In breve
 
 Vogliamo salvare un abbonamento settimanale ai report. Playwright riconosce «Annulla»
@@ -67,7 +83,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | [Confronto con Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers) | Un pianificatore alterna controlli e immagini in prove separate su web e Tkinter. |
 | [Nucleo MCP diretto](../../../../benchmarks/ui-vision/ui_agent.py) | Il Model Context Protocol (MCP) espone strumenti nativi e visivi nello stesso ciclo. Nove casi offline riusciti. Con Sonnet, tre tentativi iniziali respinti dal controllo del protocollo e cinque riusciti con il prompt aggiornato. |
 | [Registrazione in Kiri](../../../../benchmarks/ui-vision/step7.md) | Su Chromium e Tkinter, Daodan ha collegato tre clic nativi a tre funzioni Python distinte. La prova usa Mukade con risposte simulate. |
-| [ConvertX in Kiri](../../../../benchmarks/ui-vision/convertx.md) | Con il modello reale, da una a quattro funzioni osservate nel browser. Nascondendo il riferimento a «History» si ottiene lo stesso risultato con un ritaglio. Le chiamate del server Bun restano da verificare. |
+| [ConvertX in Kiri](../../../../benchmarks/ui-vision/convertx.md) | Una funzione nel browser dopo la sola configurazione, quattro con il pianificatore locale. Nelle prove finali con Mukade si raggiungono le stesse quattro sia con i riferimenti nativi sia partendo da un ritaglio. |
 
 Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene, Agent TARS e FlowState](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md)
 e il [disegno rivisto della memoria e del grafo degli stati](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md).

@@ -664,7 +664,7 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                   loaded = false;
                   // Never enqueue a guided press: the worklist replays the path, including the form.
                   const opened = [...path.map(step => step.name), entry.name];
-                  const guidedPress = async ({ role, name, occurrence }, dispatch) => {
+                  const guidedPress = async ({ role, name, occurrence }, dispatch, onBrowserCalls) => {
                     if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
                       hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
                       return false;
@@ -677,6 +677,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                     if (!from || !await measure(child, from, dispatch, true)) return false;
                     delete child.reason;
                     opened.push(name);
+                    // Send the pilot only a copy of the idle-filtered browser locations.
+                    // The full measurement stays in the normal exploration report.
+                    onBrowserCalls?.(child.calls.map(({ source, line, count }) => ({ source, line, count })));
                     return true;
                   };
                   try { await pilot.onArrival(page, origin, guidedPress); }

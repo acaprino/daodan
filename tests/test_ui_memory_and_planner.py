@@ -148,10 +148,10 @@ def test_control_ledger_accounts_for_every_observed_control_outcome():
         ],
     }
     detail_one = {"snapshot_id": "s3", "location": "/items/1", "heading": "Item 1", "buttons": [
-        {"role": "link", "name": "Items", "target": "/items"},
+        {"role": "link", "name": "Items", "target": "/items", "idempotent": True},
     ]}
     detail_three = {"snapshot_id": "s5", "location": "/items/3", "heading": "Item 3", "buttons": [
-        {"role": "link", "name": "Items", "target": "/items"},
+        {"role": "link", "name": "Items", "target": "/items", "idempotent": True},
     ]}
     agent = ui_agent.Session(
         AsyncMock(
@@ -254,7 +254,7 @@ def test_verified_idempotent_paths_replay_only_consistent_idempotent_edges():
         "location": "/",
         "heading": "Hub",
         "buttons": [
-            {"role": "link", "name": "History", "target": "/history"},
+            {"role": "link", "name": "History", "target": "/history", "idempotent": True},
             {"role": "button", "name": "One-time wizard"},
         ],
     }
@@ -324,13 +324,66 @@ def test_verified_idempotent_paths_replay_only_consistent_idempotent_edges():
     assert "st1" not in ui_planner.verified_idempotent_paths(agent.memory, "st0")
 
 
+@pytest.mark.parametrize("permitted,revoked", [(False, False), (True, True)])
+def test_link_replay_requires_permission_on_both_readings(permitted, revoked):
+    link = {"name": "Details", "role": "link", "target": "/details"}
+    home = {"snapshot_id": "s1", "heading": "Home", "location": "/",
+            "buttons": [{**link, "idempotent": True} if permitted else link, "Other"]}
+    detail = {"snapshot_id": "s2", "heading": "Details", "location": "/details", "buttons": ["Return", "More"]}
+    returned = {**home, "snapshot_id": "s3", "buttons": [{**link, "idempotent": False} if revoked else link, "Other"]}
+    agent = ui_agent.Session(AsyncMock(side_effect=[
+        home, {"status": "executed", "hit": "Details", "view": detail},
+        {"status": "executed", "hit": "Return", "view": returned},
+    ]))
+    _call(agent, "ui_snapshot")
+    _call(agent, "ui_click", snapshot_id="s1", ref="r0")
+    assert agent.memory.is_repeatable("st1") == permitted
+    view, _ = _call(agent, "ui_click", snapshot_id="s2", ref="r0")
+    assert not agent.memory.is_repeatable("st1")
+    assert ui_planner.verified_idempotent_paths(agent.memory, "st0") == {"st0": ()}
+    assert set(view["buttons"]) == {"r1"}
+
+
+def test_native_planner_uses_new_evidence_and_never_chooses_an_abort_or_visual_gesture():
+    tracker = ui_memory.CodeTracker(
+        static_calls={"a.js:1": ["a.js:2"]},
+        entrypoints={"Small": ["b.js:1"], "Rich": ["a.js:1"], "Same": ["a.js:1"]},
+    )
+    screen = {"snapshot_id": "s1", "heading": "Tools", "buttons": ["Small", "Rich", "Same", "Cancel"]}
+    interval = {"calls": [{"source": "a.js", "line": line, "count": 1} for line in (1, 2)]}
+    driver = AsyncMock(side_effect=[
+        screen,
+        {"status": "executed", "hit": "Rich", "view": {**screen, "snapshot_id": "s2"}, "code": interval},
+        {"status": "executed", "hit": "Small", "view": {
+            "snapshot_id": "s3", "heading": "Preview", "buttons": ["Cancel"], "capture": True, "point": True,
+        }},
+    ])
+    agent = ui_agent.Session(driver, code_tracker=tracker, capture=True, point=True, share_pixels=True)
+    asyncio.run(agent.explore_native())
+    assert [c.args[0] for c in driver.await_args_list] == [
+        None, {"snapshot_id": "s1", "ref": "r1"}, {"snapshot_id": "s2", "ref": "r0"},
+    ]
+    assert agent.status == "blocked" and agent.image_bytes == 0
+    assert [e.author for e in agent.memory.edges] == ["script", "script"]
+
+
+def test_native_planner_stops_on_lost_receipt():
+    driver = AsyncMock(side_effect=[
+        {"snapshot_id": "s1", "heading": "Settings", "buttons": ["View", "More"]}, EOFError(),
+    ])
+    agent = ui_agent.Session(driver)
+    asyncio.run(agent.explore_native())
+    assert agent.status == "unknown" and driver.await_count == 2
+    assert agent.memory.ledger_summary()["failed"] == 1
+
+
 def test_frontier_balances_journey_pops_across_sibling_routes():
     home = {
         "snapshot_id": "s1",
         "location": "/",
         "heading": "Home",
         "buttons": [
-            {"role": "link", "name": "History", "target": "/history"},
+            {"role": "link", "name": "History", "target": "/history", "idempotent": True},
             {"role": "link", "name": "Account", "target": "/account"},
             {"role": "link", "name": "Filters", "target": "/filters"},
         ],
@@ -342,7 +395,7 @@ def test_frontier_balances_journey_pops_across_sibling_routes():
         "buttons": [
             {"role": "button", "name": "Deep history 1"},
             {"role": "button", "name": "Deep history 2"},
-            {"role": "link", "name": "Account", "target": "/account"},
+            {"role": "link", "name": "Account", "target": "/account", "idempotent": True},
             {"role": "link", "name": "Filters", "target": "/filters"},
         ],
     }
@@ -384,7 +437,13 @@ def test_frontier_balances_journey_pops_across_sibling_routes():
 # --- Stage 3: Dual GUI + code novelty, idle subtraction & real incremental host join ---
 
 
-@pytest.mark.parametrize("raw_interval", [None, {"recorded": False}, {"gap": "call_tree_not_recorded"}])
+@pytest.mark.parametrize("raw_interval", [
+    None, {}, {"recorded": False}, {"recorded": True}, {"gap": "call_tree_not_recorded"},
+    {"declarations": ["fake"]}, {"handler_id": "fake"}, {"joined": [{"callee": "fake"}]},
+    {"calls": [{"source": "a.js", "line": True, "count": 1}]},
+    {"calls": [{"source": "a.js", "line": 1, "count": 0}]},
+    {"calls": [{"source": "a.js", "line": 1, "count": 1, "handler_id": "fake"}]},
+])
 def test_absent_or_unanswered_recorder_reports_unknown_never_zero_or_false(raw_interval):
     tracker = ui_memory.CodeTracker()
     outcome = tracker.evaluate_gesture({"role": "button", "name": "Save"}, raw_interval)
@@ -393,6 +452,14 @@ def test_absent_or_unanswered_recorder_reports_unknown_never_zero_or_false(raw_i
     assert outcome.new_units is None
     assert outcome.profile is None
     assert tracker.unknown_intervals == 1
+    assert not tracker.observed_units
+
+
+def test_recorded_empty_interval_is_known_and_adds_no_code():
+    tracker = ui_memory.CodeTracker()
+    result = tracker.evaluate_gesture({}, {"recorded": True, "calls": []})
+    assert result.novelty is False and result.new_units == frozenset()
+    assert tracker.unknown_intervals == 0
 
 
 def test_idle_background_calls_are_subtracted_and_code_only_self_loop_prevents_false_stall():
@@ -475,13 +542,14 @@ def test_incremental_host_join_against_real_snapshot_updates_frontier_immediatel
         entrypoints={
             "Small": ["app.py::branch_small"],
             "Rich": ["app.py::branch_rich"],
+            "Same branch": ["app.py::branch_rich"],
         },
     )
     screen = {
         "snapshot_id": "s1",
         "location": "/tools",
         "heading": "Tools",
-        "buttons": ["Small", "Rich", "Other"],
+        "buttons": ["Other", "Rich", "Same branch", "Small"],
     }
     rich_sites = [
         {
@@ -530,18 +598,21 @@ def test_incremental_host_join_against_real_snapshot_updates_frontier_immediatel
     cand1 = agent.next_candidate()
     assert cand1 is not None
     assert cand1.control.name == "Rich" and cand1.unexplored_code == 3
-    assert first["recommended"][0] == "r1"
+    assert first["recommended"] == ["r1", "r2", "r3"]
 
     # Clicking Rich joins server_sites incrementally via daodan.core.dynamic.app._join_control_calls on the host!
     second, _ = _call(agent, "ui_click", snapshot_id="s1", ref="r1")
     assert {"app.py::branch_rich", "app.py::step_a", "app.py::step_b"} <= tracker.observed_declarations
     assert tracker.unexplored_reach(ui_memory.ControlSpec(name="Rich")) == 0
 
-    # Immediately on the next turn, Small (unexplored_code == 1) outranks Other (unexplored_code == 0)!
+    # The unclicked sibling stays available. It drops below Small only because
+    # its three reachable declarations were observed on the previous turn.
+    assert tracker.unexplored_reach(ui_memory.ControlSpec(name="Same branch")) == 0
+    assert "r2" in second["buttons"]
     cand2 = agent.next_candidate()
     assert cand2 is not None
     assert cand2.control.name == "Small" and cand2.unexplored_code == 1
-    assert second["recommended"][0] == "r0"
+    assert second["recommended"] == ["r3", "r0", "r2"]
 
 
 # --- Stage 4: Repetitive sibling family sampling (verified duplicate vs presumed duplicate) ---
@@ -549,6 +620,7 @@ def test_incremental_host_join_against_real_snapshot_updates_frontier_immediatel
 
 @pytest.mark.parametrize("with_recorder,expected_status,expected_reason", [
     (False, "presumed_duplicate", "recorder_absent"),
+    ("empty", "presumed_duplicate", "empty_interval"),
     (True, "duplicate", "family_verified"),
 ])
 def test_family_sampling_distinguishes_verified_duplicate_from_presumed_duplicate(
@@ -577,7 +649,9 @@ def test_family_sampling_distinguishes_verified_duplicate_from_presumed_duplicat
         "heading": "Document 5",
         "buttons": [{"role": "link", "name": "Back to docs", "target": "/docs"}],
     }
-    shared_code = {"declarations": ["views.py::show_document"]} if with_recorder else None
+    shared_code = {"calls": [{"source": "views.js", "line": 11, "count": 1}]} if with_recorder else None
+    if with_recorder == "empty":
+        shared_code = {"recorded": True, "calls": []}
     agent = ui_agent.Session(
         AsyncMock(
             side_effect=[
@@ -611,6 +685,28 @@ def test_family_sampling_distinguishes_verified_duplicate_from_presumed_duplicat
         )
 
 
+def test_last_row_first_and_matching_unmarked_endpoints_do_not_hide_a_different_row():
+    rows = {
+        "snapshot_id": "s1", "heading": "Documents",
+        "buttons": [{"name": "Details", "group": "docs", "discriminator": disc}
+                    for disc in ("", "", "restricted", "", "")],
+    }
+    detail = {"snapshot_id": "s2", "heading": "Details", "buttons": ["Return"]}
+    agent = ui_agent.Session(AsyncMock(side_effect=[
+        rows, {"status": "executed", "hit": "Details", "view": detail},
+        {"status": "executed", "hit": "Return", "view": {**rows, "snapshot_id": "s3"}},
+        {"status": "executed", "hit": "Details", "view": {**detail, "snapshot_id": "s4"}},
+    ]))
+    _call(agent, "ui_snapshot")
+    _call(agent, "ui_click", snapshot_id="s1", ref="r4")
+    returned, _ = _call(agent, "ui_click", snapshot_id="s2", ref="r0")
+    assert set(returned["buttons"]) == {"r0"}
+    _call(agent, "ui_click", snapshot_id="s3", ref="r0")
+    table = agent.memory.nodes["st0"]
+    assert table.ledger[("button", "Details", "", "docs#1")].status == "presumed_duplicate"
+    assert table.ledger[("button", "Details", "", "docs#2")].status == "pending"
+
+
 def test_family_divergence_on_code_profile_triggers_third_sample_and_keeps_heterogeneous_siblings():
     discriminators = ["draft", "draft", "draft", "published", "published"]
     table_view = {
@@ -625,10 +721,10 @@ def test_family_divergence_on_code_profile_triggers_third_sample_and_keeps_heter
     detail_template = {
         "location": "/posts/1",
         "heading": "Post detail",
-        "buttons": [{"role": "link", "name": "Posts", "target": "/posts"}],
+        "buttons": [{"role": "link", "name": "Posts", "target": "/posts", "idempotent": True}],
     }
-    draft_code = {"declarations": ["posts.py::inspect_draft"]}
-    pub_code = {"declarations": ["posts.py::inspect_published"]}
+    draft_code = {"calls": [{"source": "posts.js", "line": 10, "count": 1}]}
+    pub_code = {"calls": [{"source": "posts.js", "line": 20, "count": 1}]}
 
     agent = ui_agent.Session(
         AsyncMock(
@@ -716,13 +812,38 @@ def test_fuzzy_simhash_absorbs_dynamic_counters_without_merging_distinct_control
     assert ui_memory.match_signatures(sig_a, sig_disabled, ui_memory.IdentityConfig()) is None
 
 
+def test_corrupt_or_overlong_png_does_not_contribute_a_hash():
+    png = _make_gray_png([[0, 1, 2]])
+    assert ui_memory.dhash64_png(png[:-12]) is None
+    assert ui_memory.dhash64_png(png[:-1] + b"\0") is None
+    overlong = png[:33] + _png_chunk(b"IDAT", zlib.compress(bytes(100_000))) + png[-12:]
+    assert ui_memory.dhash64_png(overlong) is None
+
+
+def test_visual_only_click_without_changed_observation_cannot_be_retried():
+    screen = {"snapshot_id": "s1", "buttons": [], "heading": "Canvas", "capture": True, "point": True}
+    png = _make_gray_png([list(range(9)) for _ in range(8)])
+    agent = ui_agent.Session(AsyncMock(side_effect=[
+        screen,
+        {"status": "captured", "view": {**screen, "snapshot_id": "s2"}, "png": png,
+         "image_id": "i1", "width": 9, "height": 8},
+        {"status": "executed", "hit": "Dot", "view": {**screen, "snapshot_id": "s3"}},
+    ]), capture=True, point=True, share_pixels=True)
+    _call(agent, "ui_snapshot")
+    _call(agent, "ui_screenshot", snapshot_id="s1")
+    final, _ = _call(agent, "ui_click_point", snapshot_id="s2", image_id="i1", x=1, y=1)
+    assert agent.status == "no_progress" and final["actions"] == []
+    assert len(agent.memory.nodes) == 1
+
+
 def test_visual_only_png_dhash_matches_minor_noise_and_never_merges_modal_with_page():
-    horiz_ramp = [[col * 20 for col in range(18)] for _ in range(16)]
+    # 18 levels must fit in 8 bits. A step of 20 wrapped at column 13.
+    horiz_ramp = [[col * 14 for col in range(18)] for _ in range(16)]
     slightly_noisy = [
-        [(col * 20 + (3 if (r == 7 and col == 8) else 0)) for col in range(18)]
+        [(col * 14 + (30 if (r == 6 and col == 8) else 0)) for col in range(18)]
         for r in range(16)
     ]
-    inverted_ramp = [[(17 - col) * 20 for col in range(18)] for _ in range(16)]
+    inverted_ramp = [[(17 - col) * 14 for col in range(18)] for _ in range(16)]
 
     png_base = _make_gray_png(horiz_ramp, filter_kind=1)
     png_noisy = _make_gray_png(slightly_noisy, filter_kind=2)
@@ -732,7 +853,7 @@ def test_visual_only_png_dhash_matches_minor_noise_and_never_merges_modal_with_p
     dh_noisy = ui_memory.dhash64_png(png_noisy)
     dh_inverted = ui_memory.dhash64_png(png_inverted)
     assert dh_base is not None and dh_noisy is not None and dh_inverted is not None
-    assert ui_memory.hamming64(dh_base, dh_noisy) <= ui_memory.DHASH_THRESHOLD
+    assert 0 < ui_memory.hamming64(dh_base, dh_noisy) <= ui_memory.DHASH_THRESHOLD
     assert ui_memory.hamming64(dh_base, dh_inverted) == 64
 
     sig_canvas_a = ui_memory.build_signature(

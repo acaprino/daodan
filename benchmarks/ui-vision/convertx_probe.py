@@ -18,7 +18,7 @@ from ui_agent import GOAL, Observation, Session
 HERE = Path(__file__).resolve().parent
 DIGEST = "3d7849aa9c148f1520f5e6a62be73b911d5974679a85166d8978e6542df78bf3"
 COMMIT = "6c4e3eca96b831efae1932bcd77bc9914e514bd4"
-MODES = ("script", "native", "fallback")
+MODES = ("script", "frontier", "native", "fallback")
 
 # Baseline reference starts on the pinned revision. Bun's linked source map names public/*.ts
 # relative to the generated bundle while helper modules keep /src/... paths.
@@ -131,12 +131,35 @@ async def guide(exchange, mode: str, profile: str | None, binary: Path | None):
         reply = await exchange(command)
         if command.get("capture") and isinstance(reply, dict) and reply.get("status") == "captured":
             return agent_probe.decode_crop(reply, ui_vision.LIMIT - session.image_bytes)
+        if isinstance(reply, dict) and reply.get("status") == "executed":
+            return {**reply, "code": _browser_interval(reply.get("code"))}
         return reply
 
     session = Session(adapter, goal=GOAL, capture=visual, point=visual, share_pixels=visual)
-    reply = await agent_probe.run_loop(session, profile, binary)
+    if mode == "frontier":
+        await session.explore_native()
+        reply = None
+    else:
+        reply = await agent_probe.run_loop(session, profile, binary)
     closed = await exchange(False) == {"closed": True}
     return session, reply, closed
+
+
+def _browser_interval(raw: object) -> dict | None:
+    """Canonical source locations only. A missing measurement differs from zero calls."""
+    if not isinstance(raw, dict) or set(raw) != {"recorded", "calls"} or raw["recorded"] is not True:
+        return None
+    if not isinstance(raw["calls"], list):
+        return None
+    calls = []
+    for call in raw["calls"]:
+        if not isinstance(call, dict) or set(call) != {"source", "line", "count"}:
+            return None
+        location = _mapped_location(call["source"], call["line"])
+        if not location or type(call["count"]) is not int or call["count"] < 1:
+            return None
+        calls.append({**call, "source": location.rsplit(":", 1)[0]})
+    return {"recorded": True, "calls": calls}
 
 
 def _guided_walk_ok(
@@ -232,6 +255,7 @@ def evidence(report: dict | None, proof: dict | None, mode: str) -> dict:
         "verified": valid and not unknown,
         "pressed": len(presses),
         "guided_names": [str(c.get("name", "")) for c in presses[1:]],
+        "guided_sites": [sorted(group) for group in sites[1:]],
         "routes": len(routes),
         "locations": all_locations,
         "unexpected_calls": unknown,
@@ -240,36 +264,51 @@ def evidence(report: dict | None, proof: dict | None, mode: str) -> dict:
 
 
 def evaluate(mode: str, measures: dict, outcome=None, profile: str | None = None) -> dict:
-    public = {k: v for k, v in measures.items() if k != "guided_names"}
+    public = {k: v for k, v in measures.items() if k not in {"guided_names", "guided_sites"}}
     if mode == "script":
         return {"mode": mode, **public, "passed": measures["verified"]}
     if outcome is None:
         return {"mode": mode, "profile": profile, **public, "status": "no_session", "passed": False}
     session, reply, closed = outcome
+    live = [sorted(i.profile.declarations) if i.profile is not None else None for i in session.memory.intervals]
+    same_intervals = len(live) == len(session.steps) and live == measures.get("guided_sites")
     visual = mode == "fallback"
     expected_via = ["point" if visual else "ref", *(["ref"] * max(0, len(session.steps) - 1))]
     matched = (
         closed
+        and same_intervals
         and measures["verified"]
         and bool(session.steps)
         and [s["button"] for s in session.steps] == measures.get("guided_names")
         and [s["via"] for s in session.steps] == expected_via
     )
-    protocol = agent_probe.protocol_error(reply, session, profile)
-    status = agent_probe.verdict(session, reply, protocol is None, matched, visual)
+    if mode == "frontier":
+        protocol = None
+        status = session.status
+        if status == "exhausted":
+            valid = matched and reply is None and not session.image_bytes and profile is None
+            status = "confirmed" if valid else "evidence_mismatch"
+    else:
+        protocol = agent_probe.protocol_error(reply, session, profile)
+        status = agent_probe.verdict(session, reply, protocol is None, matched, visual)
     return {
         "mode": mode,
         "profile": profile,
         **public,
         "tools": session.calls,
         "bytes": session.image_bytes,
+        "states": len(session.memory.nodes),
+        "pending": session.memory.ledger_summary()["pending"],
+        **({"protocol_error": protocol} if protocol else {}),
+        "intervals_match": same_intervals,
+        "new_browser_sites": [len(i.new_units) if i.new_units is not None else None for i in session.memory.intervals],
         "status": status,
         "passed": status == "confirmed",
     }
 
 
 def run(archive: Path, mode: str) -> dict:
-    profile, binary = (None, None) if mode == "script" else agent_probe.settings("--configured")
+    profile, binary = agent_probe.settings("--configured") if mode in ("native", "fallback") else (None, None)
     outcome = None
 
     async def interact(proc):
@@ -277,13 +316,13 @@ def run(archive: Path, mode: str) -> dict:
         outcome = await guide(ui_guided.channel(proc), mode, profile, binary)
 
     with tempfile.TemporaryDirectory() as folder:
-        report, proof = isolate(archive, Path(folder), mode, interact if binary else None)
+        report, proof = isolate(archive, Path(folder), mode, None if mode == "script" else interact)
         return evaluate(mode, evidence(report, proof, mode), outcome, profile)
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in MODES:
-        raise SystemExit("Select script, native or fallback and supply the pinned source tarball")
+        raise SystemExit("Select script, frontier, native or fallback and supply the pinned source tarball")
     result = run(Path(sys.argv[2]), sys.argv[1])
     print(json.dumps(result))
     if not result["passed"]:

@@ -2,26 +2,27 @@
 
 [← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [L0 · Piano UI](../esplorazione-ui-guidata-dall-ai.md) · [Sessione attuale nel benchmark](../../architecture/services/ui-agent/sessione.md#che-cosa-ricorda-la-sessione) · [L4 · Fonti →](../../research/prompt-ui-tools.md#flowstate)
 
-Questa pagina definisce il **disegno rivisto della memoria della sessione UI** prima dell’implementazione,
-integrando le idee del motore deterministico di [FlowState (`9fe9ea5`, MIT)](../../research/prompt-ui-tools.md#flowstate)
-con i recorder e i grafi statici di Daodan, secondo il [playbook dei servizi di analisi](../../architecture/analysis-playbook.md).
+Daodan ha implementato nel benchmark le idee del motore deterministico di
+[FlowState (`AnujanKopu/wsm-browser-agent`, `9fe9ea5`, MIT)](../../research/prompt-ui-tools.md#flowstate).
+La sessione conserva il grafo in memoria e può esplorare i controlli nativi senza chiamare un modello.
 
-## Stato attuale e perché rivederlo
+## Cosa funziona nel benchmark
 
-Nel [benchmark attuale](../../../benchmarks/ui-vision/ui_agent.py) la sessione tiene una tupla `screen`
-(`location`, `heading`, controlli ordinati), una tupla `state` (che aggiunge `message` e `checked`),
-l’insieme piatto delle mosse già tentate (`attempted`, `visited`) e un contatore `stalled` che ferma la corsa
-(`no_progress`) dopo due gesti consecutivi a `state` invariato.
+| Idea ripresa da FlowState | Implementazione di Daodan | Prova |
+| --- | --- | --- |
+| Riconoscere la schermata | [`ui_memory.py`](../../../benchmarks/ui-vision/ui_memory.py) confronta struttura, controlli, testo e ritaglio quando disponibile. | Menu, modale e selezione alla stessa URL. |
+| Ricordare i percorsi | `SessionMemory` registra nodi, transizioni e singoli esiti. | Un clic può raggiungere nuove funzioni anche a GUI invariata. |
+| Scegliere cosa esplorare | [`ui_planner.py`](../../../benchmarks/ui-vision/ui_planner.py) ordina le azioni e trova i percorsi di ritorno autorizzati. | Un secondo comando che raggiunge codice già osservato perde priorità nel [test Python](../../../tests/test_ui_memory_and_planner.py). |
+| Campionare righe ripetute | `FamilyTracker` propone due estremi e un terzo esempio se divergono. | Senza prova di codice sufficiente registra `presumed_duplicate`. |
+| Navigare senza modello | [`Session.explore_native`](../../../benchmarks/ui-vision/ui_agent.py) esegue il primo riferimento consigliato e rivaluta la schermata dopo ogni gesto. | [Due prove su ConvertX](../../../benchmarks/ui-vision/convertx.md#open-exploration) hanno raggiunto tre percorsi, quattro stati e quattro funzioni del browser. |
 
-Prima di portare la memoria nel passo 7 servono cinque capacità che una lista piatta non ha:
+Le prove `frontier` usano il pianificatore locale. Le prove `native` e `fallback` affidano la scelta
+al modello tramite Mukade, che riceve fino a tre riferimenti consigliati. Il passaggio automatico
+tra pianificatore e modello nella stessa sessione e l’attivazione nel passo 7 ordinario restano da realizzare.
+Su ConvertX si misurano le funzioni del browser a ogni clic. Manca ancora la mappa dai controlli
+ai punti di ingresso statici che permetterebbe di anticipare la copertura di ogni mossa.
 
-1. **Più stati per la stessa URL o finestra** (menu aperti, modali, passi di form, selezione vuota o attiva) collegati da archi d’azione;
-2. **Riconoscimento locale a zero token** anche con testo dinamico o su GUI prive di lettori nativi;
-3. **Separazione fra novità della GUI e novità del codice eseguito**, per non scartare azioni che eseguono nuove funzioni lasciando invariata la schermata;
-4. **Frontiera bilanciata e guidata dal codice inesplorato**, invece di esaurire un solo ramo o chiamare il modello a ogni passo;
-5. **Campionamento di elementi ripetitivi e registro completo dei controlli inesplorati**, coerente con le lacune del passo 7.
-
-## Ciclo architetturale
+## Ciclo previsto per il passo 7
 
 Il nucleo della memoria vive in Python sull’host dentro la sessione del passo 7, indipendente dalla superficie
 (web con Playwright o WebKit, desktop Python con Tk, AT-SPI o cattura visiva, e in prospettiva Windows UI Automation),
@@ -131,7 +132,7 @@ calcolate localmente a zero token:
 4. **Distanza e reversibilità:** i controlli già disponibili nello stato corrente precedono quelli che richiedono di
    ripercorrere archi noti; i controlli di annullamento, ritorno o disconnessione restano in coda.
 
-**Quando interviene Mukade.** Finché la `Frontier` contiene controlli nativi non ambigui, la sessione può eseguirli
+**Passaggio a Mukade previsto nel disegno.** Finché la `Frontier` contiene controlli nativi non ambigui, la sessione può eseguirli
 direttamente con le stesse verifiche della singola azione. Mukade e il modello configurato vengono chiamati solo
 quando il candidato prioritario richiede compilazione semantica di campi, scioglimento di un’ambiguità sulla schermata
 o lettura/clic su un ritaglio visivo privo di riferimenti nativi, ricevendo un riassunto compatto dello stato corrente,
@@ -169,20 +170,18 @@ sia le prove raccolte sia i confini dell’analisi:
 | `pending` | Da esplorare | Rimasto nella `Frontier` all’esaurimento di azioni, turni o tempo. | Misura esplicitamente la superficie residua (`explore_cap`), distinta dall’assenza di controlli. |
 | `blocked` | Bloccato | Fermato da login, permesso mancante, host non approvato, vincolo di form o sicurezza. | Registra la causa verificata (`login_not_passed`, `awaiting_input`, azione rischiosa esclusa). |
 | `duplicate` | Duplicato | Fratello non premuto perché coperto da una famiglia verificata sui campioni. | Conserva il riferimento alla famiglia e ai campioni senza consumare budget o token. |
+| `presumed_duplicate` | Duplicato presunto | Risultati strutturalmente uguali con prove di codice assenti o vuote. | Il registro distingue la presunzione dalla conferma. |
 | `no_visible_change` | Nessun cambiamento visibile | Azione eseguita con `to_state == from_state` e `code_novelty == 0`. | Impedisce ripetizioni inutili nello stesso stato (se `code_novelty > 0`, l’esito resta `explored` con `gui_unchanged: true`). |
 | `failed` | Fallito | Errore di consegna del driver, riferimento `stale` o controllo scomparso al ricontrollo. | Nessuna promozione a prova; errore conservato nella diagnostica della sessione. |
 
-## Scelte aperte prima dell’implementazione
+## Decisioni del benchmark e limiti
 
-1. **Soglie fuzzy su GUI senza albero.** Fissare e verificare nel benchmark le soglie di Hamming per SimHash e dHash prima
-   di usarle su finestre desktop prive di controlli accessibili (`ctk-theme-builder`, `tap-adql-sandbox`).
-2. **Ritorno a uno stato non corrente della `Frontier`.** Riusare navigazione diretta o replay degli archi verificati solo
-   finché il prefisso è idempotente; se uno stato richiede un’azione non ripetibile, esaurire i suoi controlli locali prima di lasciarlo.
-3. **Rumore di fondo nei recorder.** Sottrarre i siti osservati negli intervalli inattivi (timer periodici come in Porcupine)
-   prima di valutare `code_novelty` e l’equivalenza di codice delle famiglie, così che un timer non impedisca mai il collasso
-   né simuli progresso.
-4. **Persistenza invariata dei file del passo 7.** Tenere grafo degli stati, famiglie e `Frontier` in memoria nella sessione
-   (e nel riepilogo mascherato della traccia di replay), lasciando invariati `app.EXPLORATION` (`explore-<n>.json`) e
-   `observed-controls.json` finché una misura su almeno due progetti non giustifichi campi persistenti aggiuntivi.
+1. **Somiglianza.** Le soglie sperimentali sono 6 bit per SimHash e 8 per dHash. La calibrazione
+   su finestre reali prive di controlli accessibili rimane aperta.
+2. **Ritorno.** Ogni passaggio richiede permesso esplicito, ancora valido, e una destinazione coerente
+   nelle osservazioni precedenti. Se il percorso cambia, la sessione si ferma.
+3. **Attività di fondo.** La memoria sottrae i siti misurati a riposo. Nel browser li filtra già
+   `explore.cjs`. Un intervallo mancante rimane `unknown`.
+4. **Persistenza.** Grafo, famiglie e `Frontier` vivono nella sessione. I formati del passo 7 restano invariati.
 
 [← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · **[Segui un turno con immagine →](turno-guidato.md)**

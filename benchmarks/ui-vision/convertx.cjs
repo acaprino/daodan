@@ -39,7 +39,8 @@ async function guide(page, origin, measure) {
           if ((el.target && el.target !== '_self') || el.hasAttribute('download')) return null;
           let parsed;
           try { parsed = new URL(el.href, base); } catch { return null; }
-          if (parsed.origin !== base || parsed.username || parsed.password) return null;
+          if (parsed.origin !== base || parsed.username || parsed.password || parsed.search || parsed.hash) return null;
+          if (['logout', 'logoff', 'signout'].includes(parsed.pathname.split('/').filter(Boolean).at(-1))) return null;
           return { target: parsed.pathname, checked: null, inNav };
         }
         if (el instanceof HTMLInputElement && el.type === 'file') return null;
@@ -47,11 +48,8 @@ async function guide(page, origin, measure) {
           (el instanceof HTMLButtonElement && el.type === 'submit') ||
           (el instanceof HTMLInputElement && ['submit', 'image'].includes(el.type))
         );
-        if (submit) {
-          const blocked = [...el.form.elements].some(f =>
-            !f.disabled && ((f.willValidate && !f.checkValidity()) || ['password', 'file'].includes(f.type)));
-          if (blocked) return null;
-        }
+        // Setup is the only form submission allowed by this exploration.
+        if (submit) return null;
         const checked = el instanceof HTMLInputElement && ['checkbox', 'radio'].includes(el.type) ? el.checked
           : el.getAttribute('aria-checked') === 'true' ? true
           : el.getAttribute('aria-checked') === 'false' ? false : null;
@@ -176,6 +174,7 @@ async function guide(page, origin, measure) {
       if (!choice) return { status: 'denied' };
     }
 
+    let code;
     const hit = await measure(choice.entry, async () => {
       if (await active() !== before.url) return false;
       if (!visual) {
@@ -190,10 +189,10 @@ async function guide(page, origin, measure) {
       else await choice.locator.click({ timeout: 3000 });
       if (choice.control.target) await page.waitForLoadState('load', { timeout: 3000 }).catch(() => {});
       return events.length === 1 && events[0] && Boolean(await active());
-    });
+    }, calls => { code = { recorded: true, calls }; });
     if (!hit) return { status: 'unknown' };
     if (visual) visualPending = false;
-    return { status: 'executed', hit: choice.control.name, view: await observe() };
+    return { status: 'executed', hit: choice.control.name, view: await observe(), code };
   }
 
   const input = createInterface({ input: process.stdin });
@@ -209,7 +208,7 @@ async function browser(ready, folder, name, running) {
 }
 
 async function run() {
-  assert(['script', 'native', 'fallback'].includes(mode));
+  assert(['script', 'frontier', 'native', 'fallback'].includes(mode));
   fs.mkdirSync(out, { mode: 0o700 });
   await app.run([out, '0', '/work', '3000', '45', 'exec bun run src/index.tsx'], browser);
   const started = JSON.parse(fs.readFileSync(out + '/app-0.json', 'utf8'));

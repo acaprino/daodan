@@ -14,7 +14,7 @@ Implements the approved design in `docs/plans/esplorazione-ui-guidata-dall-ai/me
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import hashlib
 from pathlib import Path
 import sqlite3
@@ -67,7 +67,11 @@ def normalize_route(location: str) -> str:
     """Strip query/fragment and canonicalize numeric, UUID, or long-hex path segments to `:id`."""
     if not location:
         return ""
-    raw_path = urlsplit(location).path or "/"
+    try:
+        raw_path = urlsplit(location).path or "/"
+    except ValueError:
+        # A malformed URL must never alias a valid route.
+        return ""
     parts = [":id" if _is_dynamic_segment(seg) else seg for seg in raw_path.split("/") if seg]
     return "/" + "/".join(parts) if parts else "/"
 
@@ -151,7 +155,7 @@ def _is_strict_int(value: object) -> bool:
 
 
 def _read_png_chunks(png: bytes) -> tuple[int, int, int, bytes, bytes] | None:
-    if len(png) < 33 or not png.startswith(b"\x89PNG\r\n\x1a\n"):
+    if not 33 <= len(png) <= 128 * 1024 or not png.startswith(b"\x89PNG\r\n\x1a\n"):
         return None
     pos = 8
     width = height = bit_depth = color_type = interlace = -1
@@ -163,6 +167,8 @@ def _read_png_chunks(png: bytes) -> tuple[int, int, int, bytes, bytes] | None:
         if pos + length + 4 > len(png):
             return None
         payload = png[pos : pos + length]
+        if zlib.crc32(chunk_type + payload) != struct.unpack_from(">I", png, pos + length)[0]:
+            return None
         pos += length + 4
         if chunk_type == b"IHDR" and length == 13:
             width, height, bit_depth, color_type, comp, filt, interlace = struct.unpack(">IIBBBBB", payload)
@@ -173,7 +179,11 @@ def _read_png_chunks(png: bytes) -> tuple[int, int, int, bytes, bytes] | None:
         elif chunk_type == b"IDAT":
             idat.extend(payload)
         elif chunk_type == b"IEND":
+            if length or pos != len(png):
+                return None
             break
+    else:
+        return None
     if width <= 0 or height <= 0 or bit_depth != 8 or interlace != 0 or not idat:
         return None
     return width, height, color_type, palette, bytes(idat)
@@ -191,8 +201,15 @@ def _png_luminance_grid(png: bytes) -> list[list[int]] | None:
     channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
     if channels is None or (color_type == 3 and len(palette) < 3):
         return None
+    # Cap both the number of row objects and the decompressed byte count.
+    if max(width, height) > 8192 or width * height > 2_097_152:
+        return None
+    expected = height * (1 + width * channels)
     try:
-        raw = zlib.decompress(idat)
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(idat, expected + 1)
+        if len(raw) != expected or not decoder.eof or decoder.unused_data:
+            return None
     except zlib.error:
         return None
     rows = _unfilter_png_rows(raw, width, height, width * channels, channels)
@@ -282,9 +299,9 @@ class ControlSpec:
             self.disabled,
         )
 
-    def toggle_identity(self) -> tuple[str, str] | None:
+    def toggle_identity(self) -> ControlKey | None:
         if self.role in ("checkbox", "switch", "menuitemcheckbox") or self.checked is not None:
-            return (self.role, self.name)
+            return self.key()
         return None
 
     def family_key(self, state_id: str) -> FamilyKey:
@@ -298,11 +315,9 @@ class ControlSpec:
         return route in ("logout", "logoff", "signout")
 
     def is_idempotent(self) -> bool:
-        if self.idempotent is not None:
-            return self.idempotent
-        if self.is_abort() or self.disabled:
-            return False
-        return self.role in ("link", "tab") and bool(self.target or self.role == "tab")
+        # A link can change server state even with GET. Only the adapter can
+        # explicitly establish replay permission for this operation.
+        return self.idempotent is True and not self.disabled and not self.is_abort()
 
 
 @dataclass(frozen=True)
@@ -334,7 +349,8 @@ def build_signature(
     listed = list(controls)
     container = normalize_route(location) if location else (heading.strip() or "window")
     action_sig = tuple(sorted(c.action_item() for c in listed if not c.disabled))
-    state_vec = tuple(sorted(c.state_item() for c in listed))
+    # Optional flags on otherwise identical siblings may contain both None and bool.
+    state_vec = tuple(sorted((c.state_item() for c in listed), key=repr))
     skeleton = structure.strip() or f"{context}:{len(listed)}:{','.join(sorted({c.role for c in listed}))}"
     computed_dhash = dhash if dhash is not None else dhash64_png(png)
     return StateSignature(
@@ -361,7 +377,9 @@ def match_signatures(left: StateSignature, right: StateSignature, config: Identi
                 return "exact"
             if dist <= config.dhash_threshold:
                 return "fuzzy"
-        if left.dhash is None and right.dhash is None and left.structure == right.structure and left.simhash == right.simhash:
+        # A receipt without fresh pixels does not prove a new screen. Keep
+        # the previous point attempt until there is evidence of a change.
+        elif left.structure == right.structure and left.simhash == right.simhash:
             return "exact"
         return None
     if left.action_signature != right.action_signature or left.control_states != right.control_states:
@@ -498,27 +516,21 @@ class CodeTracker:
                     caller, callee = edge.get("caller"), edge.get("target_id")
                     if caller and callee:
                         adjacency.setdefault(caller, set()).add(callee)
+                # The snapshot already records lexical bindings. Guessing by
+                # bare symbol name can invent a project edge for an external call.
                 if not adjacency:
-                    by_name: dict[str, list[str]] = {}
-                    decl_names: dict[str, str] = {}
-                    for ident, rel, name in snap.connection.execute(
-                        "SELECT id, file, name FROM sem_declarations WHERE kind IN ('function','method','class')"
+                    for caller, target in snap.connection.execute(
+                        "SELECT caller, target_id FROM sem_references WHERE kind = 'call' "
+                        "AND caller IS NOT NULL AND target_id IS NOT NULL AND resolution = 'resolved'"
                     ):
-                        if name:
-                            decl_names[ident] = f"{rel}::{name}"
-                            by_name.setdefault(name, []).append(ident)
-                    for caller, target_id, blob in snap.connection.execute(
-                        "SELECT caller, target_id, payload FROM sem_references WHERE kind = 'call' AND caller IS NOT NULL"
-                    ):
-                        resolved = target_id
-                        if not resolved:
-                            parts = (snap._unpack(blob) or {}).get("parts") or ()
-                            candidates = by_name.get(parts[-1], ()) if parts else ()
-                            resolved = candidates[0] if len(candidates) == 1 else None
-                        if resolved:
-                            adjacency.setdefault(caller, set()).add(resolved)
-                            if caller in decl_names and resolved in decl_names:
-                                adjacency.setdefault(decl_names[caller], set()).add(decl_names[resolved])
+                        adjacency.setdefault(caller, set()).add(target)
+                aliases = dict(snap.connection.execute(
+                    "SELECT id, file || '::' || name FROM sem_declarations "
+                    "WHERE kind IN ('function','method','class') AND name IS NOT NULL"
+                ))
+                for caller, targets in list(adjacency.items()):
+                    if caller in aliases:
+                        adjacency.setdefault(aliases[caller], set()).update(aliases[t] for t in targets if t in aliases)
                 self.static_calls = {k: tuple(sorted(v)) for k, v in adjacency.items()}
         except (OSError, ValueError, sqlite3.Error):
             self.static_calls = {}
@@ -529,7 +541,7 @@ class CodeTracker:
             "role": str(control_meta.get("role") or "button"),
             "name": str(control_meta.get("name") or ""),
         }
-        for field_name in ("handler", "calls", "server_sites", "server_python"):
+        for field_name in ("handler", "calls", "server_sites", "server_python", "server_node"):
             if field_name in raw:
                 probe[field_name] = raw[field_name]
         if self._joiner is not None:
@@ -540,13 +552,10 @@ class CodeTracker:
             dynamic_app._join_control_calls(self.manifest, [{"controls": [probe]}], self.declared_in, self.family)
         return probe
 
-    def _resolve_interval(self, control_meta: dict[str, object], raw: Mapping[str, object]) -> CodeProfile:
+    def _resolve_interval(self, control_meta: dict[str, object], raw: Mapping[str, object]) -> CodeProfile | None:
         probe = self._join_probe(control_meta, raw)
         handler_id = probe.get("handler_id") if isinstance(probe.get("handler_id"), str) else None
         decls: set[str] = set()
-        raw_decls = raw.get("declarations")
-        if isinstance(raw_decls, Iterable) and not isinstance(raw_decls, (str, bytes)):
-            decls.update(str(item) for item in raw_decls if item)
         joined_edges: set[tuple[str, str, int]] = set()
         for row in probe.get("joined") or ():
             if not isinstance(row, Mapping):
@@ -555,15 +564,13 @@ class CodeTracker:
             decls.update(val for val in (caller, callee, row.get("caller_name"), row.get("callee_name")) if val)
             if caller and callee and _is_strict_int(ref_id):
                 joined_edges.add((caller, callee, int(ref_id)))
-        if not decls and not handler_id and not joined_edges:
+        # Browser observations are source locations until an index resolves
+        # them. Server sites need a successful join by Daodan's ControlObserver.
+        if self.manifest is None and self._joiner is None:
             for call in raw.get("calls") or ():
-                if isinstance(call, Mapping) and call.get("source") and _is_strict_int(call.get("line")):
-                    cnt = call.get("count", 1)
-                    if _is_strict_int(cnt) and int(cnt) > 0:
-                        decls.add(f"{call['source']}:{call['line']}")
-            for site in raw.get("server_sites") or ():
-                if isinstance(site, Mapping) and site.get("file") and _is_strict_int(site.get("line")):
-                    decls.add(f"{site['file']}:{site['line']}")
+                decls.add(f"{call['source']}:{call['line']}")
+        if not (decls or handler_id or joined_edges):
+            return None
         clean_handler = handler_id if handler_id and handler_id not in self.idle_units else None
         clean_decls = frozenset(str(d) for d in decls if str(d) not in self.idle_units)
         clean_edges = frozenset(e for e in joined_edges if f"{e[0]}->{e[1]}@{e[2]}" not in self.idle_units)
@@ -571,15 +578,43 @@ class CodeTracker:
 
     def record_idle(self, raw_interval: Mapping[str, object]) -> frozenset[str]:
         """Record background/timer calls seen at rest so they never count as gesture novelty."""
-        saved_idle = set(self.idle_units)
-        self.idle_units.clear()
-        profile = self._resolve_interval({"role": "idle", "name": "idle"}, raw_interval)
-        self.idle_units.update(saved_idle)
-        added = profile.units() | set(profile.declarations)
-        if profile.handler_id:
-            added.add(profile.handler_id)
+        profile = self._checked_interval({"role": "idle", "name": "idle"}, raw_interval)
+        added = profile.units() if profile is not None else frozenset()
         self.idle_units.update(added)
-        return frozenset(added)
+        return added
+
+    def _checked_interval(
+        self, control_meta: dict[str, object], raw: Mapping[str, object] | None,
+    ) -> CodeProfile | None:
+        # A driver can supply raw evidence only. Resolved IDs and graph
+        # edges belong to the host, never to the MCP or driver channel.
+        if not raw or raw.get("recorded", True) is not True or "gap" in raw:
+            return None
+        if not set(raw) <= {"recorded", "calls", "handler", "server_sites", "server_python", "server_node"}:
+            return None
+        calls = raw.get("calls", [])
+        if not isinstance(calls, list) or not all(
+            isinstance(c, dict) and set(c) == {"source", "line", "count"}
+            and isinstance(c.get("source"), str) and c["source"]
+            and _is_strict_int(c.get("line")) and c["line"] > 0
+            and _is_strict_int(c.get("count")) and c["count"] > 0 for c in calls
+        ):
+            return None
+        if "handler" in raw or "server_sites" in raw:
+            from daodan.core.dynamic import app
+            from jsonschema import Draft202012Validator
+
+            control = {"role": "button", "name": "gesture", **raw}
+            # The compact browser interval was checked above. The full
+            # exploration schema also requires a function name for each call.
+            control.pop("calls", None)
+            if not Draft202012Validator(app.EXPLORATION).is_valid(
+                {"pages": [{"url": "/", "controls": [control]}]}
+            ):
+                return None
+        if not (calls or raw.get("server_sites") or raw.get("handler")):
+            return CodeProfile() if raw.get("recorded") is True and "calls" in raw else None
+        return self._resolve_interval(control_meta, raw)
 
     def evaluate_gesture(
         self,
@@ -587,14 +622,10 @@ class CodeTracker:
         raw_interval: Mapping[str, object] | None,
     ) -> CodeOutcome:
         """Incrementally join and score one gesture's interval on the host."""
-        if (
-            raw_interval is None
-            or raw_interval.get("recorded") is False
-            or raw_interval.get("gap") == "call_tree_not_recorded"
-        ):
+        profile = self._checked_interval(control_meta, raw_interval)
+        if profile is None:
             self.unknown_intervals += 1
             return CodeOutcome(novelty="unknown", new_units=None, profile=None)
-        profile = self._resolve_interval(control_meta, raw_interval)
         units = profile.units()
         fresh = units - self.observed_units
         self.observed_units.update(fresh)
@@ -660,7 +691,6 @@ class StateNode:
     controls: dict[ControlKey, ControlSpec] = field(default_factory=dict)
     slot_refs: dict[ControlKey, int] = field(default_factory=dict)
     ledger: dict[ControlKey, ControlRecord] = field(default_factory=dict)
-    reached_exclusively_non_idempotent: bool = False
     point_attempted: bool = False
     visits: int = 1
 
@@ -671,8 +701,7 @@ class FamilySample:
 
     control_key: ControlKey
     discriminator: str
-    target_struct: tuple[str, str, tuple[tuple[str, str, str], ...]]
-    code_novelty: CodeNovelty
+    target_struct: tuple
     code_profile: CodeProfile | None
 
 
@@ -700,6 +729,9 @@ class FamilyGroup:
                 return set()
             if needed >= 2 and len(pending) >= 2:
                 return {pending[0].key(), pending[-1].key()}
+            # The model can choose either end first. Sample the other end next.
+            if self.samples and self.samples[0].control_key == self.members[-1].key():
+                return {pending[0].key()}
             return {pending[-1].key()}
         if len(self.samples) < FAMILY_MAX_SAMPLES:
             mid = pending[len(pending) // 2]
@@ -758,33 +790,31 @@ class FamilyTracker:
         target_struct = (
             to_node.signature.container,
             to_node.signature.context,
+            to_node.signature.structure,
             to_node.signature.action_signature,
+            to_node.signature.control_states,
         )
         fam.samples.append(
             FamilySample(
                 control_key=control.key(),
                 discriminator=control.discriminator,
                 target_struct=target_struct,
-                code_novelty=code_outcome.novelty,
                 code_profile=code_outcome.profile,
             )
         )
         if len(fam.samples) == FAMILY_MIN_SAMPLES and not fam.diverged:
-            first, second = fam.samples[0], fam.samples[1]
-            same_gui = first.target_struct == second.target_struct
-            both_recorded = first.code_novelty != "unknown" and second.code_novelty != "unknown"
-            same_code = both_recorded and first.code_profile == second.code_profile
-            if same_gui and (same_code or not both_recorded):
-                self._collapse(
-                    from_node,
-                    fam,
-                    samples=(first.control_key, second.control_key),
-                    verified=both_recorded,
-                )
-            else:
-                fam.diverged = True
+            self._collapse_matching(from_node, fam, *fam.samples)
+            fam.diverged = not fam.collapsed
         elif fam.diverged and len(fam.samples) >= FAMILY_MAX_SAMPLES:
-            self._collapse_discriminated_subgroups(from_node, fam)
+            by_disc: dict[str, list[FamilySample]] = {}
+            for sample in fam.samples:
+                if sample.discriminator:
+                    by_disc.setdefault(sample.discriminator, []).append(sample)
+            for members in by_disc.values():
+                # When all three samples share the discriminator but disagree,
+                # choosing a matching pair would hide the counterexample.
+                if len(members) == 2:
+                    self._collapse_matching(from_node, fam, *members)
             fam.halted = True
             for member in fam.members:
                 rec = from_node.ledger[member.key()]
@@ -792,46 +822,26 @@ class FamilyTracker:
                     rec.reason = "family_diverged"
 
     @staticmethod
-    def _collapse(
-        node: StateNode,
-        fam: FamilyGroup,
-        *,
-        samples: tuple[ControlKey, ...],
-        verified: bool,
-        discriminator: str | None = None,
+    def _collapse_matching(
+        node: StateNode, fam: FamilyGroup, first: FamilySample, second: FamilySample,
     ) -> None:
-        status: LedgerStatus = "duplicate" if verified else "presumed_duplicate"
-        reason = "family_verified" if verified else "recorder_absent"
+        if first.discriminator != second.discriminator or first.target_struct != second.target_struct:
+            return
+        left, right = first.code_profile, second.code_profile
+        reason = "recorder_absent"
+        if left is not None and right is not None:
+            if left != right:
+                return
+            reason = "family_verified" if left.units() else "empty_interval"
         for member in fam.members:
-            if discriminator is not None and member.discriminator != discriminator:
+            if member.discriminator != first.discriminator:
                 continue
             rec = node.ledger[member.key()]
             if rec.status == "pending":
-                rec.status = status
+                rec.status = "duplicate" if reason == "family_verified" else "presumed_duplicate"
                 rec.reason = reason
-                rec.sample_of = samples
-        if discriminator is None:
-            fam.collapsed = True
-
-    def _collapse_discriminated_subgroups(self, node: StateNode, fam: FamilyGroup) -> None:
-        by_disc: dict[str, list[FamilySample]] = {}
-        for sample in fam.samples:
-            if sample.discriminator:
-                by_disc.setdefault(sample.discriminator, []).append(sample)
-        for disc, group_samples in by_disc.items():
-            if len(group_samples) < 2:
-                continue
-            s0, s1 = group_samples[0], group_samples[1]
-            same_gui = s0.target_struct == s1.target_struct
-            both_rec = s0.code_novelty != "unknown" and s1.code_novelty != "unknown"
-            if same_gui and ((both_rec and s0.code_profile == s1.code_profile) or not both_rec):
-                self._collapse(
-                    node,
-                    fam,
-                    samples=(s0.control_key, s1.control_key),
-                    verified=both_rec,
-                    discriminator=disc,
-                )
+                rec.sample_of = (first.control_key, second.control_key)
+        fam.collapsed = not any(node.ledger[m.key()].status == "pending" for m in fam.members)
 
 
 class SessionMemory:
@@ -848,9 +858,10 @@ class SessionMemory:
         self.families = FamilyTracker()
         self.nodes: dict[str, StateNode] = {}
         self.edges: list[ActionEdge] = []
+        self.intervals: list[CodeOutcome] = []
         self.match_history: list[tuple[str, MatchKind]] = []
         self.visited_containers: list[str] = []
-        self.toggled_controls: set[tuple[str, ContextKind, str, str]] = set()
+        self.toggled_controls: set[tuple[str, ContextKind, ControlKey]] = set()
 
     def observe_state(
         self,
@@ -894,11 +905,11 @@ class SessionMemory:
             matched_node.slot_refs = {
                 spec.key(): idx for idx, spec in controls if spec.key() not in ambiguous
             }
-            for idx, spec in controls:
+            for _, spec in controls:
                 ck = spec.key()
                 if ck not in matched_node.controls and ck not in ambiguous:
-                    matched_node.controls[ck] = spec
                     matched_node.ledger[ck] = self._initial_record(sig, spec, location)
+                matched_node.controls[ck] = spec
             self.match_history.append((matched_node.state_id, matched_kind))
             return matched_node, matched_kind
 
@@ -907,7 +918,6 @@ class SessionMemory:
             state_id=state_id,
             signature=sig,
             heading=heading,
-            reached_exclusively_non_idempotent=bool(self.nodes),
         )
         for idx, spec in controls:
             ck = spec.key()
@@ -929,7 +939,7 @@ class SessionMemory:
         if spec.target and raw_location and spec.target == raw_location:
             return ControlRecord(status="duplicate", reason="self_link")
         toggle_id = spec.toggle_identity()
-        if toggle_id is not None and (sig.container, sig.context, *toggle_id) in self.toggled_controls:
+        if toggle_id is not None and (raw_location or sig.container, sig.context, toggle_id) in self.toggled_controls:
             return ControlRecord(status="explored", reason="toggle_already_exercised")
         return ControlRecord(status="pending")
 
@@ -937,18 +947,7 @@ class SessionMemory:
         node = self.nodes[state_id]
         dh = dhash64_png(png)
         if dh is not None and node.signature.dhash is None:
-            s = node.signature
-            node.signature = StateSignature(
-                container=s.container,
-                raw_location=s.raw_location,
-                context=s.context,
-                structure=s.structure,
-                action_signature=s.action_signature,
-                control_states=s.control_states,
-                simhash=s.simhash,
-                dhash=dh,
-                visual_only=s.visual_only,
-            )
+            node.signature = replace(node.signature, dhash=dh)
         return dh
 
     def record_transition(
@@ -969,24 +968,40 @@ class SessionMemory:
         """
         toggle_id = control.toggle_identity()
         if toggle_id is not None:
-            self.toggled_controls.add((from_node.signature.container, from_node.signature.context, *toggle_id))
+            sig = from_node.signature
+            self.toggled_controls.add((sig.raw_location or sig.container, sig.context, toggle_id))
             if to_node.state_id != from_node.state_id and control.key() in to_node.ledger:
                 target_rec = to_node.ledger[control.key()]
                 if target_rec.status == "pending":
                     target_rec.status = "explored"
                     target_rec.reason = "toggle_already_exercised"
 
-        gui_novelty = (
-            to_node.state_id != from_node.state_id
-            or new_message != prev_message
+        changed_state = to_node.state_id != from_node.state_id
+        # A second sibling can lead to the same template through a distinct,
+        # previously untested action. A repeated replay is not a discovery.
+        gui_novelty = changed_state and not any(
+            e.from_state == from_node.state_id and e.to_state == to_node.state_id
+            and e.control == control.key() for e in self.edges
         )
+        # Feedback alone must not re-enable the operation that produced it
+        # (for example another export after an "exported" notice).
+        before, after = from_node.signature, to_node.signature
+        if (changed_state and new_message != prev_message and from_node.heading == to_node.heading
+                and replace(before, simhash=after.simhash) == after and control.key() in to_node.ledger):
+            repeated = to_node.ledger[control.key()]
+            if repeated.status == "pending":
+                repeated.status = "duplicate"
+                repeated.reason = "feedback_only"
         code_outcome = self.code.evaluate_gesture(
             {"role": control.role, "name": control.name, "target": control.target},
             raw_code_interval,
         )
+        self.intervals.append(code_outcome)
         progressed = gui_novelty or (code_outcome.novelty is True)
-        gui_unchanged = not gui_novelty
-        idempotent = control.is_idempotent() and to_node.state_id != from_node.state_id
+        gui_unchanged = not changed_state
+        idempotent = control.is_idempotent() and changed_state and (
+            not control.target or control.target == to_node.signature.raw_location
+        )
 
         edge = ActionEdge(
             from_state=from_node.state_id,
@@ -1000,16 +1015,15 @@ class SessionMemory:
             gui_unchanged=gui_unchanged,
             code_profile=code_outcome.profile,
         )
-        if progressed:
+        if changed_state or progressed:
             self.edges.append(edge)
-            to_node.reached_exclusively_non_idempotent = not self.is_repeatable(to_node.state_id)
 
         ck = control.key()
         rec = from_node.ledger.setdefault(ck, ControlRecord())
         rec.gui_novelty = gui_novelty
         rec.code_novelty = code_outcome.novelty
         rec.gui_unchanged = gui_unchanged
-        if progressed:
+        if changed_state or progressed:
             rec.status = "explored"
             rec.reason = "code_only_self_loop" if gui_unchanged else ""
         else:
@@ -1020,20 +1034,27 @@ class SessionMemory:
             self.families.record_sample(from_node, control, to_node, code_outcome)
         return edge, progressed
 
-    def is_repeatable(self, state_id: str) -> bool:
-        """Whether `state_id` is the root state or has at least one consistent incoming verified idempotent edge."""
-        if state_id == "st0":
-            return True
-        outcomes: dict[tuple[str, ControlKey], set[str]] = {}
-        idem: dict[tuple[str, ControlKey], bool] = {}
+    def replay_targets(self) -> dict[tuple[str, ControlKey], str]:
+        """Only consistent observed transitions still allowed by the latest reading."""
+        targets: dict[tuple[str, ControlKey], str] = {}
+        excluded: set[tuple[str, ControlKey]] = set()
         for edge in self.edges:
             pair = (edge.from_state, edge.control)
-            outcomes.setdefault(pair, set()).add(edge.to_state)
-            idem[pair] = idem.get(pair, True) and edge.idempotent
-        return any(
-            src != state_id and idem.get((src, ctrl)) and targets == {state_id}
-            for (src, ctrl), targets in outcomes.items()
-        )
+            source = self.nodes.get(edge.from_state)
+            ctrl = source.controls.get(edge.control) if source else None
+            if (
+                not edge.idempotent or edge.from_state == edge.to_state or edge.to_state not in self.nodes
+                or not source or not ctrl or not ctrl.is_idempotent() or edge.control not in source.slot_refs
+                or source.ledger[edge.control].status != "explored"
+                or targets.get(pair, edge.to_state) != edge.to_state
+            ):
+                excluded.add(pair)
+            targets[pair] = edge.to_state
+        return {key: dst for key, dst in targets.items() if key not in excluded}
+
+    def is_repeatable(self, state_id: str) -> bool:
+        """Prioritize local work on screens with no safe way back."""
+        return state_id == "st0" or state_id in self.replay_targets().values()
 
     def record_failure(self, node: StateNode | None, control: ControlSpec | None, reason: str) -> None:
         if node is None or control is None:
@@ -1047,17 +1068,6 @@ class SessionMemory:
             for rec in node.ledger.values():
                 if rec.status == "pending" and not rec.reason:
                     rec.reason = reason
-
-    def route_has_open_controls(self, route: str) -> bool:
-        norm = normalize_route(route)
-        for node in self.nodes.values():
-            if node.signature.container != norm:
-                continue
-            for ck, rec in node.ledger.items():
-                ctrl = node.controls[ck]
-                if rec.status == "pending" and not ctrl.target and self.families.eligible_in_state(node, ctrl):
-                    return True
-        return False
 
     def ledger_summary(self) -> dict[str, int]:
         counts: dict[str, int] = {

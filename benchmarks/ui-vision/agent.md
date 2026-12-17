@@ -22,9 +22,10 @@ The [live runs](#live-results) give the model the goal and only the permitted ob
    button whitelist or external goal-completion flag, tracks `state_id`, `visited` screens,
    `history` and top `recommended` refs, and prunes already-attempted controls, self-links,
    exhausted routes and collapsed sibling families (`duplicate` when backed by recorder proof,
-   `presumed_duplicate` when no recorder answered). A native reference works only with its
+   `presumed_duplicate` for matching views with missing or empty evidence). A native reference works only with its
    current snapshot. A crop renews the snapshot and is withheld if the native state changed
-   during capture.
+   during capture. A replay needs explicit permission on the original and the latest
+   reading, a matching destination and consistent recorded transitions.
 3. [The MCP transport](agent_mcp.py) uses the SDK on a temporary loopback URL. It publishes
    the session's schemas and passes the original arguments to the session. A surplus field
    rejects the whole action before the driver receives anything. One Mukade
@@ -57,6 +58,12 @@ The callback counter replaces the project recorder for this experiment. The sepa
 > to reports.`) to the generic open-exploration goal. Live re-measurement under the generic
 > goal runs on Modal/Linux with `--configured`.
 
+The [open ConvertX experiment](convertx.md#open-exploration) checks browser coverage after
+each gesture. Its `frontier` mode runs the same native checks locally, taking the top
+recommendation without starting Mukade. In the [Python snapshot test](../../tests/test_ui_memory_and_planner.py), two
+controls reach the same three declarations. Once one has run, the other stays available
+but drops below a control that still reaches one unseen declaration.
+
 ## Offline results
 
 [Recorded on Linux](agent-offline.jsonl) with Mukade 0.1.8, Playwright Core 1.64.1 and Chromium
@@ -83,6 +90,10 @@ cannot establish safety for arbitrary content or eliminate a change between the 
 and delivery. On desktop the controls change a native name, repaint after capture, move focus
 to a popup, reuse an expired image, request a forbidden capture or aim outside the buttons.
 All require zero events.
+
+The current offline endpoint stops after a visible change of heading when the same choices
+remain in the same location. This lets the desktop task verify a single selection even when
+both options stay visible. The verifier still checks the exact callback count.
 
 ## Live results
 
@@ -120,7 +131,8 @@ The pipe carries no request identifiers, so a late reply cannot stand in for clo
 Use the [guided prerequisites](session.md#reproduce) including the pinned CLI, its chat binary,
 and the MCP Python SDK. Web cases require Playwright. Desktop cases use Linux, Node 24, Xvfb,
 xauth, `dbus-run-session`, `at-spi2-core`, `gir1.2-atspi-2.0` and `/usr/bin/python3` with
-Tkinter, PyGObject and GTK 3. For visual desktop cases follow the [Midscene desktop setup](midscene.md#reproduce)
+Tkinter, PyGObject and GTK 3. For visual desktop cases provide `xrandr` and ImageMagick's
+`import` command, then follow the [Midscene desktop setup](midscene.md#reproduce)
 with `MIDSCENE_NODE_MODULES` pointing to the directory containing `@midscene/computer` 1.20.1
 and `sharp` 0.35.6. The native cases require neither package. Run from the repository root
 with local testing authorized.

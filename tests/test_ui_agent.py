@@ -180,8 +180,13 @@ def test_a_revoked_capture_never_leaves_the_host():
     assert agent.image_bytes == 0
 
 
-def test_capture_of_a_different_screen_is_not_forwarded():
-    agent = session(PARTIAL, {**FRAME, "view": {**FRAME["view"], "heading": "Another screen"}})
+@pytest.mark.parametrize("change", [
+    {"heading": "Another screen"}, {"structure": "dialog"}, {"point": False},
+    {"buttons": [{"name": "Cancel", "group": "other"}]},
+    {"buttons": [{"name": "Cancel", "idempotent": True}]},
+])
+def test_capture_of_a_different_screen_is_not_forwarded(change):
+    agent = session(PARTIAL, {**FRAME, "view": {**FRAME["view"], **change}})
     call(agent, "ui_snapshot")
     _, png = call(agent, "ui_screenshot", snapshot_id="s1")
     assert agent.status == "stale" and png is None and agent.image_bytes == 0
@@ -579,6 +584,20 @@ def test_window_requires_the_expected_reader_and_one_callback_after_closure(bad)
     proof = {"closed": True, "confirmed": True, "readers": ["tk"], "events": [{"label": "Dark"}]}
     assert agent_adapters.matches("tk-window", proof, ["Dark"])
     assert not agent_adapters.matches("tk-window", {**proof, **bad}, ["Dark"])
+
+
+def test_offline_endpoint_stops_on_a_confirmed_choice_but_continues_to_new_controls():
+    import scripted
+
+    before = {"snapshot_id": "s1", "heading": "Options", "buttons": {"r0": "A", "r1": "B"},
+              "actions": ["ui_click"]}
+    after = {**before, "snapshot_id": "s2", "heading": "Selected A", "previous": {"changed": True}}
+
+    def choose(view):
+        return scripted.choose([{"role": "tool", "content": json.dumps(v)} for v in (before, view)])
+
+    assert choose(after) == ("DONE", {})
+    assert choose({**after, "buttons": {"r0": "Next"}}) == ("ui_click", {"snapshot_id": "s2", "ref": "r0"})
 
 
 def test_evaluator_accepts_any_non_repeating_feature_branch():

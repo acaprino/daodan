@@ -24,10 +24,11 @@ chiedere una cattura autorizzata. Conclude con una sola parola, `DONE` quando no
 azioni nuove da esplorare o `STOP` quando è bloccato o incerto. Testo aggiuntivo o formattazione
 invalidano la risposta finale.
 
-Mukade riceve l’obiettivo generico come testo separato. I risultati degli strumenti riportano
-l’obiettivo, la vista aggiornata (con `visited` ed eventuale `location`), il budget residuo e,
-dopo un gesto verificato, `history` e `previous`. La traccia degli eventi e le verifiche finali
-del benchmark restano fuori dalla sessione: `Observation` non accetta alcun campo `confirmed`.
+Mukade riceve l’obiettivo generico come testo separato. La vista riporta `state_id`, `visited`,
+l’eventuale `location`, il budget residuo e fino a tre riferimenti `recommended`. Dopo un
+gesto compaiono `history` e `previous`. La sessione trattiene le misure di codice sull’host.
+Il campo `confirmed` è riservato alla verifica finale. La modalità locale `frontier`
+usa la stessa sessione senza aprire il server MCP.
 
 ## Strumenti disponibili
 
@@ -50,7 +51,8 @@ abbia ricevuto solo la lettura iniziale.
 
 ## Esempio di scambio
 
-Dopo il clic su Weekly in `web-partial`, il blocco di testo MCP contiene questo JSON.
+Nella prova storica con l’obiettivo di abbonamento, dopo il clic su Weekly in `web-partial`,
+il blocco di testo MCP conteneva il seguente JSON.
 Gli ID sono abbreviati. Confrontalo con [lo stesso turno su Tkinter](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md#tre-viste-dello-stesso-compito).
 Cambiano il titolo e le dimensioni del ritaglio. I campi e gli strumenti rimangono gli stessi.
 

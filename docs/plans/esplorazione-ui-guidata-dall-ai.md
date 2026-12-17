@@ -19,7 +19,9 @@ Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 
 | [Agente MCP diretto](../../benchmarks/ui-vision/agent.md#live-results) | Su GUI sintetiche il modello sceglie fra riferimento e immagine. Lo stesso prompt ha funzionato su Chromium, Tkinter e GTK 3. |
 | [Gesti nativi in Kiri](../../benchmarks/ui-vision/step7.md) | Con Mukade e risposte simulate, Daodan ha collegato tre clic su Chromium e tre su Tkinter alle rispettive funzioni Python. |
 
-Il [prossimo confronto in Kiri](#dal-benchmark-al-passo-7) riguarda le prove che permettono di risalire dal gesto al codice.
+Su [ConvertX in Kiri](../../benchmarks/ui-vision/convertx.md#open-exploration) il pianificatore locale
+ha raggiunto quattro funzioni del browser senza IA, come le prove finali con Mukade. La sola
+configurazione iniziale ne ha raggiunta una. Resta da attribuire il codice eseguito sul server Bun.
 
 ### L0 · Cosa prendiamo dagli altri agenti
 
@@ -27,7 +29,8 @@ Il [prossimo confronto in Kiri](#dal-benchmark-al-passo-7) riguarda le prove che
 
 Da Alumnium prendiamo obiettivi e pianificazione, da Midscene la continuità della sessione,
 da Agent TARS l’alternanza fra strumenti nativi e visivi e da FlowState la memoria con grafo degli stati,
-famiglie di controlli e frontiera autonoma. Daodan aggiunge la correlazione con il codice eseguito,
+famiglie di controlli e frontiera autonoma. Playwright legge e aziona le pagine web.
+Daodan aggiunge la correlazione con il codice eseguito,
 la misura separata di novità della GUI e novità del codice e la verifica della copertura.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
 su schermate simulate. Il [ciclo MCP diretto](../../benchmarks/ui-vision/agent.md) ha superato

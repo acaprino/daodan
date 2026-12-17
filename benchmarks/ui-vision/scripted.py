@@ -13,6 +13,14 @@ def choose(messages: list[dict]) -> tuple[str, dict]:
     view = json.loads(results[-1].removesuffix("\n[MCP image 1]"))
     if not view["actions"]:
         return ("DONE" if view.get("history") else "STOP"), {}
+    if len(results) >= 2 and view.get("previous", {}).get("changed"):
+        previous = json.loads(results[-2].removesuffix("\n[MCP image 1]"))
+        # The offline task exercises one feature branch. Stop after a
+        # visible confirmation when the same choices remain on screen.
+        if (view["buttons"] and view["buttons"] == previous["buttons"]
+                and view.get("location") == previous.get("location")
+                and view["heading"] != previous["heading"]):
+            return "DONE", {}
     current = {"snapshot_id": view["snapshot_id"]}
     for ref, control in view["buttons"].items():
         label = control["name"] if isinstance(control, dict) else control

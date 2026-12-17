@@ -68,25 +68,9 @@ def verified_idempotent_paths(
     """
     if current_state_id not in memory.nodes:
         return {}
-    outcomes_by_action: dict[tuple[str, ControlKey], set[str]] = {}
-    idempotent_flag: dict[tuple[str, ControlKey], bool] = {}
-    for edge in memory.edges:
-        pair = (edge.from_state, edge.control)
-        outcomes_by_action.setdefault(pair, set()).add(edge.to_state)
-        idempotent_flag[pair] = idempotent_flag.get(pair, True) and edge.idempotent
-
     hop_by_states: dict[tuple[str, str], ReplayStep] = {}
     neighbors: dict[str, list[str]] = {}
-    for (src, ctrl_key), targets in outcomes_by_action.items():
-        if not idempotent_flag.get((src, ctrl_key)) or len(targets) != 1:
-            continue
-        dst = next(iter(targets))
-        if dst == src or src not in memory.nodes or dst not in memory.nodes:
-            continue
-        src_node = memory.nodes[src]
-        ctrl = src_node.controls.get(ctrl_key)
-        if ctrl is None or ctrl.disabled or ctrl.is_abort() or ctrl_key not in src_node.slot_refs:
-            continue
+    for (src, ctrl_key), dst in memory.replay_targets().items():
         if (src, dst) not in hop_by_states:
             hop_by_states[(src, dst)] = ReplayStep(from_state=src, to_state=dst, control=ctrl_key)
             neighbors.setdefault(src, []).append(dst)
@@ -115,9 +99,9 @@ def verified_idempotent_paths(
 
 
 def _state_has_open_local_controls(memory: SessionMemory, node: StateNode) -> bool:
-    for ck, rec in node.ledger.items():
-        ctrl = node.controls[ck]
-        if rec.status == "pending" and not ctrl.target and memory.families.eligible_in_state(node, ctrl):
+    for ck, ctrl in node.controls.items():
+        if (ck in node.slot_refs and node.ledger[ck].status == "pending" and not ctrl.target
+                and memory.families.eligible_in_state(node, ctrl)):
             return True
     return False
 
@@ -126,13 +110,16 @@ def _route_useful(memory: SessionMemory, current_node: StateNode, control: Contr
     """Check whether a link's destination route holds or bridges to unvisited states or open local controls."""
     if not control.target:
         return True
-    target_norm = control.target_pattern()
     if control.target == current_node.signature.raw_location:
         return False
-    visited_nodes = [n for n in memory.nodes.values() if n.signature.container == target_norm]
+    # A route template groups siblings for sampling. Visiting /items/1 cannot
+    # discharge an outstanding sample of /items/3.
+    if (current_node.state_id, control.key()) in memory.families.control_family:
+        return True
+    visited_nodes = [n for n in memory.nodes.values() if n.signature.raw_location == control.target]
     if not visited_nodes:
         return True
-    if memory.route_has_open_controls(target_norm):
+    if any(_state_has_open_local_controls(memory, n) for n in visited_nodes):
         return True
     current_targets = {c.target_pattern() for c in current_node.controls.values() if c.target}
     reachable_ids: set[str] = set()
@@ -145,10 +132,9 @@ def _route_useful(memory: SessionMemory, current_node: StateNode, control: Contr
             and _state_has_open_local_controls(memory, rnode)
         ):
             return True
-        for ck, rec in rnode.ledger.items():
-            ctrl = rnode.controls[ck]
+        for ck, ctrl in rnode.controls.items():
             if (
-                rec.status == "pending"
+                ck in rnode.slot_refs and rnode.ledger[ck].status == "pending"
                 and ctrl.target
                 and ctrl.target_pattern() not in current_targets
                 and memory.families.eligible_in_state(rnode, ctrl)
@@ -228,7 +214,7 @@ class Frontier:
                     continue
                 if not memory.families.eligible_in_state(node, ctrl):
                     continue
-                if distance == 0 and not _route_useful(memory, current_node, ctrl):
+                if not _route_useful(memory, node, ctrl):
                     rec.status = "duplicate"
                     rec.reason = "route_exhausted"
                     continue
@@ -272,14 +258,5 @@ class Frontier:
             if imm in current_node.slot_refs and imm not in seen:
                 seen.add(imm)
                 ordered_immediate.append(imm)
-        # Also keep direct link bridges to repeatable visited routes that still hold open local controls
-        # even when no direct edge from current_state_id to that route was traversed yet.
-        for ck, ctrl in current_node.controls.items():
-            if ck in seen or ck not in current_node.slot_refs or ctrl.disabled or ctrl.is_abort():
-                continue
-            if ctrl.target and ctrl.is_idempotent() and memory.route_has_open_controls(ctrl.target):
-                if ctrl.target != current_node.signature.raw_location:
-                    seen.add(ck)
-                    ordered_immediate.append(ck)
         recommended = [ck for ck in ordered_immediate if not current_node.controls[ck].is_abort()][:3]
         return ordered_immediate, recommended

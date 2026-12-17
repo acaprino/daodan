@@ -1,7 +1,8 @@
 """Negative and open-exploration controls for the pinned ConvertX benchmark."""
+import asyncio
 import sys
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -93,3 +94,49 @@ def test_open_exploration_accepts_additional_routes_and_client_functions():
         "script",
     ))
     assert probe.GOAL == ui_agent.GOAL
+
+
+@pytest.mark.parametrize("raw", [
+    None, {"recorded": False, "calls": []}, {"recorded": True, "calls": [], "joined": []},
+    {"recorded": True, "calls": [{"source": "/secret.ts", "line": 2, "count": 1}]},
+    {"recorded": True, "calls": [{"source": "/history.ts", "line": 45, "count": True}]},
+])
+def test_invalid_or_unmapped_live_evidence_is_unknown(raw):
+    assert probe._browser_interval(raw) is None
+
+
+@pytest.mark.parametrize("mode", ["native", "frontier"])
+@pytest.mark.parametrize("swap", [False, True])
+def test_each_live_interval_must_match_its_press_even_with_the_same_total(monkeypatch, swap, mode):
+    _, _, _, checkbox, _, report, proof = _baseline_fixture()
+    empty, selection = [], checkbox["calls"]
+    before, after = (selection, empty) if swap else (empty, selection)
+    exchange = AsyncMock(side_effect=[
+        {"snapshot_id": "s1", "heading": "Home", "buttons": ["History"]},
+        {"status": "executed", "hit": "History", "code": {"recorded": True, "calls": before},
+         "view": {"snapshot_id": "s2", "heading": "History", "buttons": ["Select all"]}},
+        {"status": "executed", "hit": "Select all", "code": {"recorded": True, "calls": after},
+         "view": {"snapshot_id": "s3", "heading": "Selected", "buttons": []}},
+        {"closed": True},
+    ])
+
+    async def loop(session, profile, binary):
+        assert mode == "native", "The local planner must not invoke Mukade"
+        await session.call("ui_snapshot")
+        for sid in ("s1", "s2"):
+            view, _ = await session.call("ui_click", snapshot_id=sid, ref="r0")
+            assert "history.ts" not in str(view) and "code" not in view
+        return {
+            "schema": "mukade.ask/1", "ok": True, "truncated": False, "text": "DONE", "tool_rounds": 3,
+            "tool_calls": [{"server": "daodan", "name": name, "is_error": False} for name in session.calls],
+        }
+
+    monkeypatch.setattr(probe.agent_probe, "run_loop", loop)
+    outcome = asyncio.run(probe.guide(exchange, mode, None, None))
+    expected_author = "script" if mode == "frontier" else "model"
+    assert [edge.author for edge in outcome[0].memory.edges] == [expected_author] * 2
+    result = probe.evaluate(mode, probe.evidence(report, proof, mode), outcome)
+    assert result["verified"] and sum(result["new_browser_sites"]) == 3
+    assert result["passed"] == result["intervals_match"] == (not swap)
+    assert result["status"] == ("evidence_mismatch" if swap else "confirmed")
+    assert "guided_sites" not in result and "guided_names" not in result

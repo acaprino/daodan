@@ -19,7 +19,8 @@ il benchmark invia l’obiettivo a Mukade.
 
 ## Cinque richieste, tre clic
 
-Con l’obiettivo `Save a weekly subscription to reports.` la prima scelta riguarda l’argomento.
+Questa traccia storica usa l’obiettivo `Save a weekly subscription to reports.`.
+Il benchmark attuale usa un [obiettivo di esplorazione aperta](contratto-mcp.md#obiettivo-e-prompt).
 La tabella abbrevia gli ID e le chiamate, mantenendo le etichette della
 [pagina di prova](../../../../benchmarks/ui-vision/session.cjs).
 
@@ -51,22 +52,24 @@ Anche la sola cattura fa scadere la vista precedente. La sessione serializza le 
 consuma la vista prima di contattare il driver. Due richieste concorrenti sullo stesso ID
 possono produrre al massimo un gesto.
 
-**Lo stato serve a evitare ripetizioni.** La sessione distingue l’identità strutturale della
-schermata (`location`, `heading` e controlli `(role, name, target)` ordinati) dallo stato
-osservabile completo (che include anche `message` e `checked`). Un controllo già azionato su
-quella schermata viene escluso anche se ha cambiato spunta; i link alla pagina corrente
-(`target == location`) e i link verso rotte già visitate senza più controlli locali aperti
-vengono potati automaticamente. Ogni vista riporta `visited` e `history`. Dopo un clic per punto
-la sessione esclude una nuova cattura nello stesso stato. Due gesti consecutivi senza cambiamento
-portano a `no_progress`; quando dopo almeno un gesto valido non restano azioni inesplorate la
-sessione passa a `exhausted` con `actions: []`.
+**Uno stato può sopravvivere a più viste.** [La memoria](../../../../benchmarks/ui-vision/ui_memory.py)
+distingue una pagina dalla sua modale e una lista vuota dalla stessa lista con una selezione.
+Confronta struttura, controlli, testo e, quando disponibile, l’impronta locale del ritaglio.
+La somiglianza serve a riconoscere una schermata già visitata. Il [controllo prima del clic](adattatore.md#prima-di-premere-un-punto)
+richiede ancora la vista corrente e il ritaglio identico.
 
-Il confronto considera il testo e i controlli nativi. Una modifica dei soli pixel può lasciare
-`changed` a `false`. Il [controllo del canvas](adattatore.md#prima-di-premere-un-punto)
-avviene separatamente, subito prima del gesto. Prima dell’integrazione nel passo 7, il
-[disegno rivisto della memoria](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md)
-estende questo schema piatto con un grafo degli stati, il campionamento delle famiglie ripetitive
-e la misura separata di novità della GUI e novità del codice eseguito.
+**Il pianificatore ordina i controlli aperti.** La [logica ispirata a FlowState](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md)
+dà priorità alle azioni locali difficili da recuperare, poi al codice raggiungibile ancora
+inesplorato quando la mappa è disponibile. Distribuisce i tentativi tra percorsi.
+Un ritorno richiede una sequenza di azioni esplicitamente ripetibili con destinazione verificata.
+Nel benchmark `frontier` esegue il primo riferimento consigliato, mentre nelle due modalità con
+Mukade la scelta spetta al modello. I permessi e la verifica degli esiti sono comuni.
+
+**Un clic può raggiungere codice nuovo a schermata invariata.** La sessione registra in quel
+caso una transizione verso lo stesso stato e conserva la prova del codice. Una misura mancante
+rimane `unknown`. Due gesti senza progresso fermano il ciclo. `exhausted` indica che la vista
+non offre più azioni o che il budget si è esaurito. Il registro può ancora contenere voci
+`pending` in stati precedenti, come nelle [prove su ConvertX](../../../../benchmarks/ui-vision/convertx.md#open-exploration).
 
 ## Contratto del prototipo testuale
 

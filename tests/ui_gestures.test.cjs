@@ -121,12 +121,13 @@ test('a guided press starts at the current page after a previous navigation',
       });
       return tab;
     };
+    const intervals = [];
     pilot.onArrival = async (page, origin, measure) => {
       for (const [role, name] of [['link', 'History'], ['checkbox', 'Select all']]) {
         await measure({ role, name, occurrence: 0 }, async () => {
           await page.getByRole(role, { name }).click({ timeout: 2000 });
           return true;
-        });
+        }, calls => { intervals.push(calls.slice()); calls.push({ source: 'ignored' }); });
       }
     };
     await explore({ address }, out, 'guided', [], pilot);
@@ -134,6 +135,7 @@ test('a guided press starts at the current page after a previous navigation',
     assert.equal(report.totals.pressed, 3);
     const form = report.pages[0].controls.find(c => c.name === 'Start');
     const [link, checkbox] = form.revealed;
+    assert.deepEqual(intervals, [link.calls, checkbox.calls]);
     assert.equal(form.navigated, address + '/home');
     assert.equal(link.navigated, address + '/past');
     assert.equal(checkbox.navigated, undefined);
