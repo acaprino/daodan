@@ -53,13 +53,21 @@ def probes():
     yield "terraform", "terraform.password", "infra/main.tf", "administrator_login_password = ", '"' + hexes[:14] + '"'
 
 
-def measure() -> dict:
+def inventory() -> dict[str, dict]:
+    """Cross-check the actual bundled CLI against the derived registry, including removed and renamed IDs."""
+    rules = stack_analyser.catalogue()
+    inventory = {rule["tech"]: rule for rule in rules}
     registry = json.loads((ROOT / "daodan/data/service-registry.json").read_text(encoding="utf-8"))
     if registry["versions"]["stack-analyser"] != stack_analyser.VERSION:
         raise ValueError("refresh service-registry.json for the bundled Stack Analyzer")
     technologies = {row["id"] for row in registry["entries"] if "stack-analyser" in row["from"]}
-    if not technologies:
-        raise ValueError("empty Stack Analyzer inventory")
+    if not technologies or technologies != inventory.keys() or len(inventory) != len(rules):
+        raise ValueError("the bundled Stack Analyzer and the service registry disagree on technology IDs")
+    return inventory
+
+
+def measure() -> dict:
+    technologies = inventory()
     exercised = collections.defaultdict(list)
     for tech, identity, name, prefix, value in probes():
         if tech not in technologies:
@@ -78,7 +86,9 @@ def measure() -> dict:
     return {"stack": stack_analyser.VERSION, "catalog": catalog.read()["sha256"],
             "counts": {"technologies": len(technologies), "exercised": len(exercised),
                        "probes": sum(map(len, exercised.values())), "failed": failed},
-            "exercised": dict(sorted(exercised.items())), "unassessed": sorted(technologies - exercised.keys())}
+            "signals": {tech: {"type": rule["type"], "dotenv": rule.get("dotenv", [])}
+                        for tech, rule in technologies.items()},
+            "exercised": dict(sorted(exercised.items())), "unassessed": sorted(technologies.keys() - exercised.keys())}
 
 
 if __name__ == "__main__":
