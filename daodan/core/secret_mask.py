@@ -21,17 +21,17 @@ import json
 from pathlib import Path
 
 from daodan.core.container import Gap
-from daodan.secrets import engine, patterns
+from daodan.secrets import catalog, engine
 
-RULES = patterns.RULES  # the engine's rules, written by `daodan secrets build` from the register of `daodan.secrets`
-VERSION = f"Secretlint {patterns.SOURCES['secretlint']['version']}"  # whose rules lead the engine's
+RULES = catalog.RULES  # the engine's rules, written by `daodan secrets build` from the register of `daodan.secrets`
+VERSION = catalog.SCHEMA
 
 
 @functools.cache
 def _engine() -> engine.Engine:
     """Daodan's engine with its rules (`RULES`), compiled once in this process (0.3 s for 818 rules)."""
     try:
-        return patterns.scanner(RULES)
+        return catalog.scanner(RULES)
     except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
         raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
 

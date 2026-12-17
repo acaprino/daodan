@@ -33,10 +33,10 @@ def test_a_catalogue_expression_is_written_in_re2_with_its_groups(expression, di
     (r"(\w+):(\w+)@", 2, "user:hunter2@host", "hunter2"),
     # Titus's `SecretCapture`: the group named `token` in any case, else the only named one, else the second of the
     # groups that matched, else the first
-    (r"(?P<user>\w+):(?P<Token>\w+)@", "titus", "user:t0ken@", "t0ken"),
-    (r"(\w+)=(?P<value>\w+)", "titus", "name=v4lue", "v4lue"),
-    (r"(u=\w+;)?p=(\w+)(;\w+)?", "titus", "p=s3cret;x", ";x"),
-    (r"(u=\w+;)?p=(\w+)", "titus", "p=s3cret", "s3cret"),
+    (r"(?P<user>\w+):(?P<Token>\w+)@", "participating", "user:t0ken@", "t0ken"),
+    (r"(\w+)=(?P<value>\w+)", "participating", "name=v4lue", "v4lue"),
+    (r"(u=\w+;)?p=(\w+)(;\w+)?", "participating", "p=s3cret;x", ";x"),
+    (r"(u=\w+;)?p=(\w+)", "participating", "p=s3cret", "s3cret"),
 ])
 def test_the_secret_is_the_group_its_tool_takes(expression, take, text, secret):
     [found] = Engine([Rule("t:r", expression, take)]).findings(text)

@@ -32,7 +32,7 @@ import re2
 from . import checks
 
 MEMORY = 64 << 20  # bytes each expression may use for its automata before RE2 falls back to its slower matcher
-TAKES = ("first", "titus")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
+TAKES = ("first", "participating")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
 
 
 class Refused(ValueError):
@@ -42,8 +42,8 @@ class Refused(ValueError):
 @dataclass(frozen=True)
 class Rule:
     """One rule as its catalogue writes it. `take` is the group that holds the secret, by number or name; or `first`,
-    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `titus`, as
-    Titus's `SecretCapture` takes it (`_titus_secret`). `path` is an RE2 expression on the text's file name.
+    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `participating`, as
+    Titus's `SecretCapture` takes it (`_participating_secret`). `path` is an RE2 expression on the text's file name.
 
     A rule written from JavaScript (`translate.javascript`, Secretlint's) has `behind`, how many characters before the
     secret its lookbehind takes: the next match is looked for from the secret's end, stepped back by those, as
@@ -101,7 +101,7 @@ def _compiled(rule: Rule) -> _Compiled:
     return _Compiled(rule, pattern, path, take, names, resume)
 
 
-def _titus_secret(match, names: dict[int, str]) -> tuple[int, int]:
+def _participating_secret(match, names: dict[int, str]) -> tuple[int, int]:
     """The span of the secret as Titus's `SecretCapture` (`pkg/matcher/postfilter.go`) takes it, of the groups that
     took part in the match: the one named `token` in any case, else the only named one, else the second, else the
     first, else the whole match."""
@@ -114,8 +114,8 @@ def _titus_secret(match, names: dict[int, str]) -> tuple[int, int]:
 
 def _secret(compiled: _Compiled, match) -> tuple[int, int]:
     take = compiled.take
-    if take == "titus":
-        return _titus_secret(match, compiled.names)
+    if take == "participating":
+        return _participating_secret(match, compiled.names)
     if take == "first":
         for number in range(1, match.re.groups + 1):
             start, end = match.span(number)
@@ -262,4 +262,4 @@ class Engine:
             spans = [span for span in spans
                      if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]
         characters = _characters(data, {offset for _rule, start, end in spans for offset in (start, end)})
-        return [Finding(rule, characters[start], characters[end]) for rule, start, end in spans]
+        return [Finding(rule, characters[start], characters[end]) for rule, start, end in dict.fromkeys(spans)]

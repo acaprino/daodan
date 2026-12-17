@@ -222,3 +222,23 @@ def engine_rule(rule: dict) -> dict:
         if key in rule:
             written[key] = rule[key]
     return written
+
+
+def variants(entries: list[dict]):
+    """Give each pattern a reference in the pinned port. A single GitHub pattern covers several token types.
+    Split its exact, checked type alternation so a PAT and a refresh token keep distinct identities."""
+    counts = {}
+    for entry in entries:
+        name = entry["name"]
+        counts[name] = counts.get(name, 0) + 1
+        origin = f"{name}#{counts[name]}"
+        if origin != "secretlint:github#1":
+            yield dict(entry, name=origin)
+            continue
+        token = "(?P<type>gh[pousr])"
+        if entry["expression"].count(token) != 1 or entry["keywords"] != [f"gh{c}_" for c in "pousr"]:
+            raise ValueError(f"{origin}: review the GitHub token types")
+        for keyword in entry["keywords"]:
+            prefix = keyword[:-1]
+            yield dict(entry, name=f"{origin}.{prefix}", keywords=[keyword],
+                       expression=entry["expression"].replace(token, f"(?P<type>{prefix})"))

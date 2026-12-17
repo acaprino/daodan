@@ -229,6 +229,7 @@ def main(
     build = sub.add_parser("build", help="write data/secret-patterns.json from secret-rules.json and its sources")
     build.add_argument("--catalogue", type=Path, action="append", default=[], metavar="FILE",
                        help="a catalogue file already fetched (verified by sha256); repeatable")
+    build.add_argument("--report", type=Path, help="write the intake decisions for review")
     cls = sub.add_parser("classify", help="classify one or more file paths as JSON")
     cls.add_argument("paths", nargs="+", help="file names or paths to classify")
     args = parser.parse_args(argv)
@@ -236,7 +237,7 @@ def main(
     from . import patterns
     if args.command == "build":
         try:
-            patterns.build(args.catalogue)
+            patterns.build(args.catalogue, report=args.report)
         except (OSError, ValueError, http.client.HTTPException) as error:  # what the download raises after its retries
             print(f"daodan secrets build: {error}", file=err)
             return 1
@@ -248,7 +249,7 @@ def main(
             return 1
         written = json.loads(patterns.RULES.read_text(encoding="utf-8"))
         print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
-              f"{len(written['rules'])} secret patterns)", file=out)
+              f"{len(written['rules'])} secret identities)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)
