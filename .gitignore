@@ -12,3 +12,6 @@ __pycache__/
 .superpowers/
 .daodan/
 effectiveness-metrics.json*
+
+# A `daodan secrets build` killed while writing the catalog (daodan/secrets/patterns.py)
+daodan/data/.secret-patterns-*/

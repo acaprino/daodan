@@ -644,6 +644,97 @@ The report carries detector IDs and counts only. Unlabelled groups remain in the
 Check provider documentation and add independent synthetic tests before proposing a new Daodan rule.
 A grouped hit can cover another value on the same line, so confirm the interval separately.
 
+### Pending rules and exclusions, 17 December 2026
+
+**Question.** Of the 155 Gitleaks rules pending comparison and of the rules the register leaves out, which mask a
+value the shipped catalog leaves, and at what cost?
+
+**Measure** (aggregates and value fingerprints only, no value written; a cloud container, no provider contacted,
+no project code run): each rule alone in the engine with the placeholders, against the shipped catalog, on the pinned
+catalogues' positive and negative examples (1,870 and 1,926, Go `tps` and `fps` read with tree-sitter) and on the 80
+corpus projects (79,773 text files walked from disk, not the tracked set); for each Gitleaks rule also 150 values
+generated from its expression (`hypothesis.from_regex`, derandomized) and checked against the catalog.
+
+**Decision rule**, written on 17 December 2026 after the measure, so it is no blind test:
+
+23. A pending rule whose identity the catalog already ships enters only when it masks, on the corpus or on the
+    catalogues' positive examples, a value the shipped catalog leaves or leaves in part, and masks no `not_secret` on
+    the corpus and no negative example the catalog leaves; otherwise it goes under `except` with what it adds or its
+    harm.
+24. Rule 17 reads the corpus too: a Titus rule it left out is taken when it alone masks a labelled `provider_token`,
+    under the conditions of rule 23. A rule whose harm no longer reproduces (the placeholders of rule 22 keep it)
+    is taken under rule 23, or goes to the owner when it would mask a placeholder or a sample secret of the negatives.
+
+**Result.** Gitleaks: 135 rules mask nothing the catalog leaves. `authress-service-client-access-key` is taken, since
+Betterleaks's value ends at `\b` and leaves a trailing `=` or `-`; 154 rules go under `except`. Titus's
+`np.google.5` is taken (a Google API key closed by `<` in kotlinconf's `GoogleService-Info.plist`, labelled
+`provider_token`), `np.youtube.1` stays out (only the same key), Kingfisher's
+`connection-string.password.single-quoted` stays out (it masks code and references between single quotes). Kingfisher's
+`connection-string.password.double-quoted` and Titus's `np.generic.3` go to the owner (two placeholders; one sample
+password of the negatives). The catalog then had 693 identities and 872 variants. The same 288 of 1,635 negatives are
+masked, with the same values: 16 Betterleaks `gcp.go` examples (Google's sample keys) also list `titus:np.google.5`.
+The scoped settings pass 8,175 checks and the Stack Analyzer probes 385 of 385. On the corpus the 575 findings are
+unchanged and one is added, the kotlinconf key. The catalog took 67.1 and 67.9 s on the 79,773 files before and
+70.7 and 66.2 s after, interleaved: no measurable change.
+
+### Where a token ends, 17 December 2026
+
+**Question.** Betterleaks's and Gitleaks's generator closes every unique token with `secretSuffix`
+(`cmd/generate/config/utils/generate.go`): a quote, a space, `;`, an escaped line break or the end. A token followed by
+`<` (XML, a plist, Android strings), `&` (a URL query), `,`, `)`, `]`, `}`, `>` or `|` is lost, in 316 of the
+catalog's variants (the adversarial oracle, `tests/test_secrets_adversarial.py`). Betterleaks 2.0.3 adds `)` alone.
+Does widening the suffix by those characters lose anything?
+
+**Decision rule**, written on 17 December 2026 before the measure:
+
+25. `patterns.engine_rule` widens the generator's suffix by `<>&,)]}|` in every Betterleaks and Gitleaks rule that
+    ends with it, when, against the catalog without the change: the catalogues' negative examples (rule 22) show no
+    further masked example but placeholders and sample keys (rule 10); the 80 corpus projects show no further
+    `not_secret`; the Stack Analyzer probes and the scoped settings pass as before; the time on the corpus does not
+    change measurably. Otherwise the widening goes to the owner with what it adds and its harm. The deviation from the
+    upstream expression is a row of `docs/upstream-gaps.md`, to be proposed upstream.
+
+**Result of rule 25** (aggregates only, the 79,773 files of the 80 projects walked from disk): the oracle's 10
+boundary cases pass, the probes pass 385 of 385 and the scoped settings 8,175 checks, 80.9 s before and 79.1 s after.
+It fails twice. On the corpus the 586 findings stay and 6 are added: 2 `not_secret` (a C# identifier after
+`GetString("…_Dropbox", `, closed by `)`, in `sharex`: the generator's name-bound form,
+`(?:dropbox)…(?:=|…|,)…([a-z0-9]{15})`, reads `,` as an assignment), 2 more `not_secret` (`s.` and a 24-letter
+property of a minified bundle closed by `||`, Vault's legacy token, in the same Yarn release of `actual` and
+`electron-fiddle`) and 2 placeholders (`sk_live_abc123xyz789)` in `hoppscotch`). Of the negatives, 291 are masked
+instead of 288: two placeholders of Hugging Face's (`api_org_XXXX…`) and a Power BI link closed by `)` that
+Grafana's rule reads as a key. So rule 25 is not applied.
+
+26. Written on 17 December 2026 after rule 25's measure, before its own: the suffix is widened by `<>&,)]}` (no `|`)
+    only in the generator's unique tokens, `\b(` and the secret before the suffix (`generateUniqueTokenRegex`); the
+    name-bound form (`generateSemiGenericRegex`), whose value has no prefix of its own, keeps it. Rule 25's conditions
+    hold.
+
+**Result of rule 26**, taken: 132 Betterleaks rules (and 50 of Gitleaks's, which enter only by rule 23) end their
+token there. On the corpus the 586 findings stay and 2 are added, the placeholders `sk_live_abc123xyz789)` of
+`hoppscotch` (labelled `placeholder`); 82.3 s before and 81.2 s after. The negatives masked are 291: Hugging Face's
+two placeholders and the Power BI link, an access key of a report published to the web (a secret of another shape,
+rule 10). The probes pass 385 of 385 and the scoped settings 8,175 checks. The oracle's boundary cases of
+`tests/test_secrets_adversarial.py` pass; a token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like stays a
+known gap there.
+
+### After the review, 17 December 2026
+
+`run.sh` on the 80 projects with every change of the review (base64 decoding, UTF-16 runs, the overrides, rules 23 and
+26): 588 findings instead of 575, no error, no unlabelled group. Daodan finds 36 of the 40 labelled `provider_token`
+(35 before), 43 `chosen_secret` (42), 75 `placeholder` (75) and still no `not_secret`. The 13 findings added are 6
+private keys in base64 in `bank-of-anthos`'s Kubernetes Secrets (the decoding), 4 `SECRET_KEY_BASE` values of
+`plausible` that start with `/` (`configured_literal`), `kotlinconf`'s Google key closed by `<` (`np.google.5`) and
+`hoppscotch`'s 2 placeholders (rule 26); 13 key blocks that now end before their line break have a new fingerprint and
+keep their label. Of the 4 `provider_token` missed, 3 are the PKCS#12 key stores (binary files) and the fourth is no
+miss: `bank-of-anthos`'s line-18 group is gitleaks's `jwtRS256.key: ` and the base64 block that Daodan masks from the
+end of its key name on, the same secret as the line-23 group (the "second place" above is that). Every provider
+credential written as text is masked: 36 of 36 distinct ones, the grouping of `report.py` counting the duplicate apart.
+
+The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved on an idle machine
+(`measure_rules.py --times`, the 79,773 files walked from disk). With the decoding off (`engine.DECODE_DEPTH = 0`) the
+same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
+(not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
@@ -671,13 +762,13 @@ deployment frequency or exhaustive support.
 
 | Technology status | Evidence |
 | --- | --- |
-| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. |
-| `setting` | All cases passed only as explicit dotenv settings. No issuer-specific token shape is established. |
+| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. A case under an ID in `shared_ids` of [stack-review.json](stack-review.json) is never technology-specific. |
+| `setting` | All cases passed only as explicit settings, possibly with a shared protocol case: a `dotenv.*` ID, or an ID whose every catalog variant reads only named files (`rails.master-key` at `RAILS_MASTER_KEY`, `maven.server-password` in `settings.xml`). No issuer-specific token shape is established. |
 | `partial` | Both passing and failing examples exist. |
 | `missed` | Every assigned example failed. |
 | `other_rule` | The value was protected, with attribution still open. |
 | `account` | A reviewed shared credential or parent framework setting passed. |
-| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command. |
+| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
 | `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
 | `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
@@ -806,6 +897,24 @@ The separate opaque experiment protected 68 values. Box still matches unrelated 
 containing `BOX`, including TypeBox and Mapbox. Treat those hits as diagnostics only.
 The upstream negative report is unchanged. The additional replay caught a prefixed Browserbase
 placeholder during development. After the fix the scoped rules made zero hits in 8,175 checks.
+
+### Shared IDs and the coverage matrix review (17 December 2026)
+
+A database URL carries a password the user chose, under one ID for MongoDB, MySQL and PostgreSQL. Counting it as a
+technology-specific case made five database and broker technologies `direct`. With the reviewed `shared_ids`, MongoDB
+and Redis are now `protocol`, MySQL, PostgreSQL and RabbitMQ are `setting`. A technology ID whose every variant is
+path-scoped also names a setting, not a token shape: Rails, Laravel, Consul, Nomad, Neo4j, Flask, Maven, Terraform
+and eight more move from `direct` to `setting`. `direct` falls from 214 to 193 and `setting` rises from 136 to 155.
+A new case pins the short-term Amazon Bedrock key: the upstream rules read only its fixed prefix, so the mask stopped
+after 44 of its characters and left the presigned URL with its signature readable. Daodan's
+`aws-bedrock-short-lived-api-key` takes the whole key as AWS's
+[token generator](https://github.com/aws/aws-bedrock-token-generator-python/blob/228eec2bfcf209d53dc776c902e00d9e6548e508/aws_bedrock_token_generator/token_generator.py)
+writes it. Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)`
+([`get_random_secret_key`](https://github.com/django/django/blob/main/django/core/management/utils.py)), but the
+value class of `django-secret-key-literal` stopped at `#`, `$`, `(` and `)` and masked 32 of 800 such keys. It now
+holds the whole alphabet, and a case drawn from it pins the result. The `.env` rule for `SECRET_KEY`, where Django's
+deployment checklist reads the key from (`dotenv-signing-secret-env`), lacked `!@#$%^&*()` as well and masked none
+of them; its class now holds them. On the 80 pinned projects neither change adds or removes a finding. All 387 cases pass.
 
 ### Local corpus comparison on 17 December 2026
 

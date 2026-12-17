@@ -169,6 +169,11 @@
     ]
   },
   "known_misses": [],
+  "shared_ids": [
+    "connection-string.password.odbc-braced", "curl.auth-header", "database.connection-string",
+    "docker.registry-credentials", "http.basic-auth", "jdbc.credentials", "jwt.token", "netrc.credentials",
+    "private-key.pem", "rabbitmq.credential", "redis.uri-connection-string", "uri.credentials", "wallet.mnemonic"
+  ],
   "known_other_rules": {
     "alibabacloud/ALIBABA_CLOUD_ACCESS_KEY_SECRET": ["alibaba.sts-access-key-secret"],
     "amplitude/AMPLITUDE_SECRET_KEY": ["amplitude.api-key"],

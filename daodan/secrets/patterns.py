@@ -41,6 +41,43 @@ SOURCES = {
 }
 DIALECTS = {"titus": "regexp2", "secretlint": "javascript"}  # `translate`'s dialect of each catalogue's expressions, `re2` when not named
 MAX_BYTES = 8 * 1024 * 1024  # upper bound on a downloaded catalogue file (4.6 MB for Titus 1.3.1's module)
+# The keys of a rule that each reader takes, then those it knowingly leaves to the tool (descriptions, scores,
+# validators, entropy and other filters, which have no authority over masking: README.md). Any other key is a schema
+# change that can move the secret: Betterleaks 2.0 writes `valueGroup` where 1.x wrote `secretGroup`, and a reader that
+# skipped it would mask the key name of `sonar-api-token`. `build` stops until the reader is reviewed.
+RULE_KEYS = {
+    "betterleaks": ({"id", "regex", "keywords", "secretGroup", "path", "skipReport"},
+                    {"description", "confidence", "specificity", "filter", "validate", "components"}),
+    "gitleaks": ({"id", "regex", "keywords", "secretGroup", "path"}, {"description", "entropy", "allowlists"}),
+    "kingfisher": ({"id", "pattern", "path", "visible", "betterleaks_secret_group"},
+                   {"name", "confidence", "examples", "negative_examples", "references", "min_entropy",
+                    "pattern_requirements", "validation", "depends_on_rule", "revocation", "betterleaks_filter",
+                    "specificity"}),
+    "titus": ({"id", "pattern", "secret_group", "visible", "noisy"},
+              {"name", "base_score", "examples", "negative_examples", "references", "categories", "min_entropy",
+               "confidence", "pattern_requirements", "validation", "description", "depends_on_rule", "validator"}),
+}
+
+# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
+# a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
+# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}` or `>` is then lost:
+# rule 26 of the benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no
+# prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
+# fails `test_every_generated_token_ends_at_markup`.
+UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
+            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
+
+
+def _reviewed_keys(source: str, rules: list[dict]) -> list[dict]:
+    """`rules`, refused when one holds a key `RULE_KEYS` does not list for `source`."""
+    taken, left = RULE_KEYS[source]
+    for rule in rules:
+        unknown = sorted(set(rule) - taken - left)
+        if unknown:
+            raise ValueError(f"{source}: rule {rule.get('id')} has `{unknown[0]}`, which the reader does not know: "
+                             "review the catalogue's schema and `RULE_KEYS` before `build`")
+    return rules
 
 
 def load(path: Path | None = None) -> dict:
@@ -86,6 +123,9 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
     expression, dialect = rule.get("regex"), DIALECTS.get(source, "re2")
     if not isinstance(expression, str) or not expression:
         return "no expression: a rule on file paths"
+    suffix, wider = SUFFIXES.get(source, (None, None))
+    if suffix and expression.endswith(suffix) and expression.startswith(UNIQUE_TOKEN):
+        expression = expression[:-len(suffix)] + wider
     try:
         if source == "secretlint":
             written = secretlint.engine_rule(rule)
@@ -108,7 +148,11 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
 
 
 def _betterleaks(files: list[bytes]) -> list[dict]:
-    return tomllib.loads(files[0].decode("utf-8"))["rules"]
+    return _reviewed_keys("betterleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
+
+
+def _gitleaks(files: list[bytes]) -> list[dict]:
+    return _reviewed_keys("gitleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
 
 
 def _kingfisher(files: list[bytes]) -> list[dict]:
@@ -119,7 +163,7 @@ def _kingfisher(files: list[bytes]) -> list[dict]:
     import yaml
     read = []
     for text in files:
-        for rule in yaml.safe_load(text.decode("utf-8"))["rules"]:
+        for rule in _reviewed_keys("kingfisher", yaml.safe_load(text.decode("utf-8"))["rules"]):
             group = rule.get("betterleaks_secret_group")
             if group is None:
                 try:
@@ -148,7 +192,7 @@ def _titus(files: list[bytes]) -> list[dict]:
                  if name.startswith(f"{folder}/rules/") and name.endswith(".yml")]
     read = []
     for text in texts:
-        for rule in yaml.safe_load(text.decode("utf-8"))["rules"]:
+        for rule in _reviewed_keys("titus", yaml.safe_load(text.decode("utf-8"))["rules"]):
             read.append({"id": rule["id"], "regex": rule["pattern"], "take": rule.get("secret_group") or "participating",
                          "skipReport": rule.get("visible") is False or bool(rule.get("noisy")) or rule["id"] not in listed})
     return read
@@ -195,7 +239,7 @@ def _secretlint(files: list[bytes]) -> list[dict]:
     return secretlint.read(load()["secretlint"], files[0])
 
 
-READERS = {"secretlint": _secretlint, "gitleaks": _betterleaks, "betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus,
+READERS = {"secretlint": _secretlint, "gitleaks": _gitleaks, "betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus,
            "daodan": lambda files: load()["patterns"]}
 
 
@@ -376,7 +420,8 @@ def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
         intake = {"skipped": skipped, "upstream_placeholders": upstream,
                   "changes": _changes(previous, data["rules"]) if isinstance(previous, dict) else None}
         report.write_text(json.dumps(intake, indent=1) + "\n", encoding="utf-8")
-    with tempfile.TemporaryDirectory(dir=RULES.parent) as temp:
+    # A build killed here leaves its folder: the prefix is in `.gitignore`, so it is never committed or packaged.
+    with tempfile.TemporaryDirectory(dir=RULES.parent, prefix=".secret-patterns-") as temp:
         path = Path(temp) / RULES.name
         path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         path.replace(RULES)

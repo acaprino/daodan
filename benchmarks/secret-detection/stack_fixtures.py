@@ -220,6 +220,11 @@ def probes():
     yield "zapier", "zapier.webhook-url", ".env", "WEBHOOK=https://hooks.zapier.com/hooks/catch/123456/", h[:8], "/"
     warning = "# SECURITY WARNING: keep the secret key used in production secret!\n"
     yield "django", "django.secret-key", "settings.py", warning + "SECRET_KEY = '", h[:50], "'"
+    # Django draws its keys from this alphabet (django/core/management/utils.py, get_random_secret_key).
+    chars = "abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)"
+    drawn = "".join(chars[int(long[i:i + 2], 16) % len(chars)] for i in range(0, 100, 2))
+    yield ("django", "django.secret-key", "settings.py", 'SECRET_KEY = "', "django-insecure-" + drawn, '"',
+           "django-alphabet")
     yield "nuget", "nuget.config-password", "nuget.config", '<add key="ClearTextPassword" value="', h[:24], '" />'
     yield "gradle", "gradle.credentials", "build.gradle", "credentials {\n    password '", h[:24], "'\n}"
     yield "create-react-app", "react-app.password", ".env", "REACT_APP_PASSWORD=", h[:24]
@@ -231,6 +236,13 @@ def probes():
     yield "snowflake", "snowflake.programmatic-access-token", ".env", "SNOWFLAKE_TOKEN=", long[:124]
     yield "woocommerce", "woocommerce.consumer-secret", ".env", "WOO_CONSUMER_SECRET=", "cs_" + h[:40]
     yield "supabase", "supabase.project-api-key", ".env", "SUPABASE_SECRET_KEY=", "sb_secret_" + h[:31]
+    # A short-term Bedrock key is the base64 of a presigned bedrock.amazonaws.com URL; the signature sits past the
+    # fixed prefix (https://github.com/aws/aws-bedrock-token-generator-python, token_generator.py).
+    presigned = ("bedrock.amazonaws.com/?Action=CallWithBearerToken&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA"
+                 + h[:16].upper() + "%2F20261217%2Fus-east-1%2Fbedrock%2Faws4_request&X-Amz-Expires=43200"
+                 "&X-Amz-Signature=" + h + "&Version=1")
+    yield ("aws.bedrock", "aws.amazon-bedrock-api-key-short-lived", ".env", "AWS_BEARER_TOKEN_BEDROCK=",
+           "bedrock-api-key-" + base64.b64encode(presigned.encode()).decode(), "", "short-lived")
 
     # Protocol-only cases have no issuer. Assign them to the explicitly reviewed clients in stack-review.json.
     basic = base64.b64encode(("alice:" + h[:24]).encode()).decode()

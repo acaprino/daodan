@@ -312,8 +312,9 @@ def python_inputs(
                     lines.update(requirements.wheel_requirements(requirements.read(text).requirements))
                     continue
             except (OSError, ValueError, configparser.Error, confinement.ConfinementError) as error:
-                if unreadable is not None:
-                    unreadable.append((rel, f"{type(error).__name__}: {error}"))
+                if unreadable is not None:  # by its line, never its text (`build_units.parse_error`)
+                    from daodan.core.build_units import parse_error
+                    unreadable.append((rel, f"{type(error).__name__}: {parse_error(error)}"))
                 continue
             lines.update(item for items in groups if isinstance(items, list) for item in items if isinstance(item, str))
     return {"manifests": paths, "requirements": sorted(lines), **({"poetry": poetry} if poetry else {})}

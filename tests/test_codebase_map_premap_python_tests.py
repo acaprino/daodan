@@ -4,13 +4,14 @@
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import premap  # noqa: E402
-from daodan.core.premap import python_tests  # noqa: E402
+from daodan.core.premap import command_nodes, python_tests  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
 READERS = tuple(source for source in premap.SOURCES if not hasattr(source, "commands"))
@@ -153,3 +154,26 @@ def test_only_valid_pytest_requirements_declare_the_runner(tmp_path):
     })
     assert found == [{"root": "plugin", "runner": "pytest", "args": [],
                       "declared_in": "plugin/pyproject.toml#project.dependencies"}]
+
+
+def test_an_ini_file_its_parser_refuses_is_a_gap_by_its_line_never_by_its_text(tmp_path):
+    """configparser's error repeats each line it cannot read, and a configuration line can hold a credential."""
+    value = "Zq" + "8x" * 10  # built here: no credential-shaped literal in the repository
+    project = tmp_path / "proj"
+    for rel, text in {"setup.cfg": "[metadata]\nname = demo\nindex " + value + "\n[tool:pytest]\naddopts = -q\n",
+                      "svc/tox.ini": "[tox]\nenv_list = py\nindex " + value + "\n", "svc/test_a.py": TEST}.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=READERS)
+    unread = {(gap["source"].split("@")[0], gap["path"], gap["detail"])
+              for gap in record["gaps"] if gap["kind"] == "manifest_unreadable" and "premap" in gap["source"]}
+    assert unread == {("python-build", "setup.cfg", "invalid INI on line 3"),
+                      ("python-tests", "setup.cfg", "invalid INI on line 3"),
+                      ("python-tests", "svc/tox.ini", "invalid INI on line 3")}
+    assert value[:8] not in json.dumps(record)
+    # the readers of declared commands, which tox.ini also has (`command_nodes.read`): the same
+    broken = ("[tox]\nindex " + value + "\n", "index " + value + "\n")
+    assert [command_nodes.read("tox.ini", text)[2] for text in broken] == [
+        ["ParsingError: invalid INI on line 2"], ["MissingSectionHeaderError: invalid INI on line 1"]]

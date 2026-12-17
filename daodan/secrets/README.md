@@ -25,8 +25,12 @@ including examples. Kiri uses placeholders in private files unless a command has
 
 The Python [engine](engine.py) loads one offline [Daodan catalog](../data/secret-patterns.json).
 It searches for keywords with Aho-Corasick, then runs the matching RE2 expressions and their local checks.
-Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
-units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure.
+The catalog that masks also decodes each run of base64 that is text and reads it with the same rules, two levels
+deep: a secret in a Kubernetes Secret's `data` is masked at the base64 that encodes it. The diagnostics by origin
+read the text only. Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
+units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure; it is read once per process,
+so each later text is the same `Gap` without compiling it again. Any other failure of the engine is a `Gap` too, and a
+check that raises (Python's `json` refuses a nesting that JavaScript's `JSON.parse` reads) keeps its match masked.
 
 The hand-maintained [register](data/secret-rules.json) uses schema `daodan/secret-rules/v3`. Its
 `identities` map each credential type to the origins that recognize it. For example, `github.pat`
@@ -56,6 +60,10 @@ Source adapters in [patterns.py](patterns.py) translate candidates as data. A sk
 unsupported expression, measured exclusion or pending Gitleaks comparison appears in the intake report.
 Source-specific `except` entries record measured harm. `overrides` are reviewed masking decisions.
 For example, taking the entire credential URI protects the password even when an optional port participates.
+A capture that holds only literal markers, or one inside a repetition (it keeps one iteration), is never the
+credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` and `microsoft-teams-webhook` do
+(`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
+masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
 Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
 the target label only for an identical start and end. Adjacent values, nested matches and every
 masked position are preserved. Targets must exist and cannot themselves have a preference. The
@@ -80,8 +88,10 @@ For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.
 document different environment names for database passwords. Both use `dotenv.password`.
 
 The default `configured_literal` check requires letters and digits, paired quotes when present, and
-rejects common references and repeated placeholder payloads. The expression sets the length and
-alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
+rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64
+([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-4)) writes 63 as `/`, so one `openssl rand -base64` value
+in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. The expression sets
+the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
 Ordinary prose matching that shape in a seed setting can be masked. A short password, a multiline
@@ -92,16 +102,27 @@ have the same credential checks as private ones.
 ## Maintenance
 
 Use the repository's `secret-catalog` agent in Codex or Claude. Its [shared instructions](../../.claude/agents/secret-catalog.md)
-also work for a manual review. Work on a short branch from `develop`. Builds and tests run remotely.
+also work for a manual review. Work on a short branch from `develop`. Builds and tests run in GitHub Actions,
+the benchmarks with external tools on Modal; locally only when the owner asks in the same request. Codex loads the
+agent only in a trusted project and with the session's sandbox.
 
-1. On a new release and at least monthly, compare the pinned release, the next tag and upstream HEAD.
-   Follow the [per-source procedures](../../docs/upstream-gaps.md#following-secretlint-upstream). Record
-   the date, revisions, changes taken or deferred, license and evidence there. Review changes in inputs,
+1. On a new release and at least monthly, compare the pinned release, every newer tag and upstream HEAD.
+   `git ls-remote --tags --refs https://github.com/<owner>/<repo> | sed 's#.*refs/tags/##; s/-/~/' | sort -V | sed 's/~/-/'`
+   lists the tags with each pre-release before its release, as SemVer orders them (a plain `sort -V` puts `v2.0.0`
+   before `v2.0.0-rc.1`), and `git ls-remote https://github.com/<owner>/<repo> HEAD` gives HEAD; read a file at a tag from
+   `raw.githubusercontent.com`, the npm registry or the Go module proxy. Re-check each condition the register
+   sets, such as a release that was awaited. Follow the [per-source procedures](../../docs/upstream-gaps.md#following-secretlint-upstream).
+   Record the date, revisions, changes taken or deferred, license and evidence there. Review changes in inputs,
    scope and capture semantics even when the upstream ID stayed the same.
 2. Update the adapter's pin, URL and SHA-256 together. Check the [notices](../data/REGISTRY-NOTICES.md).
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
    unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
+   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
+   read what it does upstream, then take it in the reader or list it among the keys left to the tool.
+   A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
+   `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
+   and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
@@ -119,8 +140,8 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    `sh benchmarks/secret-detection/run.sh <private-work>` on Modal. Keep raw queues private.
 5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new
    `benchmarks/secret-detection/results/false-positives.json` from Actions. Check the clean comparison
-   on the final revision. Roll back pins, register, adapters, tests and generated data together.
-   A failed rebuild leaves the previous catalog intact.
+   on the final revision. Change and roll back pins, register, adapters, tests and generated data together:
+   a register ahead of its pins fails `check`. A failed rebuild leaves the previous catalog intact.
 
 ## Commands
 
@@ -130,6 +151,16 @@ In the CI checkout the following commands serve different purposes.
 python -m daodan.secrets build --report intake.json
 python -m daodan.secrets check
 python -m daodan.secrets classify .env .env.example
+```
+
+The [catalog workflow](../../.github/workflows/secret-catalog.yml) then runs the checks below. A local run,
+when the owner asks for one, runs all of them, not a subset.
+
+```sh
+python -I benchmarks/secret-detection/false_positives.py --check-settings
+python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json --csv stack-coverage.csv
+python -m pytest -q tests/test_secrets_*.py tests/test_codebase_map_secret_mask.py tests/test_codebase_map_context_packet.py \
+  tests/test_senior_review_guard.py tests/test_senior_review_html.py tests/test_codebase_map_pipeline_tree.py
 ```
 
 `build` also accepts repeated `--catalogue FILE` arguments for previously downloaded inputs.
@@ -146,7 +177,7 @@ The secret register and runtime catalog are described [above](#secret-rules).
 
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
-form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, the files
+form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
 `build` joins, `check` on a file `build` would not write and `build` when the download fails. On Modal,
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the

@@ -1,12 +1,12 @@
 {
  "by_label": {
   "chosen_secret": {
-   "canary": 25,
-   "daodan": 41,
+   "canary": 26,
+   "daodan": 43,
    "gitleaks": 76,
-   "missed_by_canary": 88,
+   "missed_by_canary": 89,
    "missed_by_daodan": 72,
-   "trufflehog": 28
+   "trufflehog": 29
   },
   "not_secret": {
    "canary": 0,
@@ -18,18 +18,18 @@
   },
   "placeholder": {
    "canary": 31,
-   "daodan": 74,
+   "daodan": 75,
    "gitleaks": 66,
-   "missed_by_canary": 105,
+   "missed_by_canary": 106,
    "missed_by_daodan": 62,
-   "trufflehog": 43
+   "trufflehog": 44
   },
   "provider_token": {
    "canary": 14,
-   "daodan": 35,
+   "daodan": 36,
    "gitleaks": 24,
    "missed_by_canary": 26,
-   "missed_by_daodan": 5,
+   "missed_by_daodan": 4,
    "trufflehog": 19
   }
  },

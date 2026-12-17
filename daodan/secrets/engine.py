@@ -8,6 +8,16 @@ which rules can match (`Engine.findings`); each of those runs over the UTF-8 byt
 offsets in bytes become offsets in characters for the mask. A rule without keywords runs on every text. A secret that
 matches Daodan's placeholder policy is ignored across all variants.
 
+Encoded secrets: a secret written in base64 (a Kubernetes Secret's `data`, a `.dockerconfigjson`, a key block passed
+as one line) is no secret to a rule, and as plain to a reader as the text it encodes. The engine that masks
+(`decode=True`, the runtime catalogue) decodes each run of base64 or base64url that is UTF-8 text without control
+characters, finds the secrets of that text with the same rules, at most `DECODE_DEPTH` times nested, and reports each
+under its rule at the base64 characters that encode it: the groups of four that hold its bytes. As gitleaks
+(`--max-decode-depth`, 5 by default in 8.30.1), Betterleaks, Kingfisher and TruffleHog do, which report a decoded
+secret at its encoded place. A run is found by an expression (base64 has no grammar) and decoded by Python's `base64`;
+gitleaks's decoder is Go code that Python cannot call. Not decoded: a run broken across lines (MIME's 76 columns),
+percent-encoding and hex.
+
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
 (`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking.
 
@@ -18,6 +28,9 @@ Windows).
 """
 from __future__ import annotations
 
+import base64
+import binascii
+import functools
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
@@ -27,6 +40,8 @@ import re2
 from . import checks
 
 MEMORY = 64 << 20  # bytes each expression may use for its automata before RE2 falls back to its slower matcher
+DECODE_DEPTH = 2  # base64 inside base64: a `.dockerconfigjson` holds an `auth` in base64 of its own
+BASE64_RUN = rb"[A-Za-z0-9+/_\-]{16,}={0,2}"  # gitleaks's run (`detect/codec/encodings.go`): 12 bytes or more
 TAKES = ("first", "participating")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
 
 
@@ -91,6 +106,8 @@ def _compiled(rule: Rule) -> _Compiled:
         take = next((number for number, name in names.items() if name == take), None)
     if rule.behind is not None and take in TAKES:
         raise Refused(f"{rule.name}: resumed matches need an explicit group")
+    if rule.line and not rule.keywords:  # its keywords choose its lines: without them it never runs
+        raise Refused(f"{rule.name}: a rule of lines needs keywords")
     if take is None or isinstance(take, int) and not 0 <= take <= pattern.groups:
         raise Refused(f"{rule.name}: no group {rule.take}")
     if rule.check == "configured_literal" and (path is None or (pattern.groups, take) not in ((1, 1), (3, 2))):
@@ -146,8 +163,18 @@ def _matches(compiled: _Compiled, data: bytes):
     """Each match of `compiled` in `data` with its secret's span, as the rule's own engine walks the text."""
     behind = compiled.rule.behind
     if behind is None:
-        for match in compiled.pattern.finditer(data):
-            yield match, _secret(compiled, match)
+        # Go's and Rust's `FindAll` look again from the match's end. A rule that reads the character after its secret
+        # (`(?:['"\s;]|\z)`) would then take the separator of two adjacent secrets, and the second secret, which needs
+        # it before itself, would be lost: the search goes on from the secret's end. RE2 reads the text before the
+        # offset as context, so `\A` and `\b` keep their meaning there.
+        last = 0
+        while last <= len(data):
+            match = compiled.pattern.search(data, last)
+            if match is None:
+                return
+            start, end = _secret(compiled, match)
+            yield match, (start, end)
+            last = end if end > start else max(match.end(), _step(data, match.start(), 1))
         return
     last, pattern = 0, compiled.pattern  # JavaScript's `lastIndex`
     while last <= len(data):
@@ -184,13 +211,26 @@ def _windows(compiled: _Compiled, data: bytes, lowered: bytes):
         yield start, data[start:len(data) if end < 0 else end + 1]
 
 
+def _passes(check, match: checks.Match) -> bool:
+    """Whether a match passes its rule's check. A check that cannot decide (Python's `json` refuses a value nested
+    deeper than its recursion limit, which JavaScript's `JSON.parse` reads) keeps the match: it is masked."""
+    try:
+        return bool(check(match))
+    except Exception:  # noqa: BLE001 - any failure of a check keeps the secret masked, never lets it out
+        return True
+
+
 def spans_of(compiled: _Compiled, data: bytes, lowered: bytes, name: str) -> list[tuple[int, int]]:
     """The secrets one rule finds in `data` (the text's UTF-8 bytes; `lowered`, them in ASCII lower case), which
     comes under the file name `name`: their spans in bytes, each passed by the rule's check."""
     check, spans = checks.CHECKS.get(compiled.rule.check), []
     for offset, window in _windows(compiled, data, lowered):
         for match, (start, end) in _matches(compiled, window):
-            if end > start and (check is None or check(checks.Match(match, start, end, name))):
+            # A class that lets base64 wrap over lines (`jwt-base64`'s `[…\r\n]{40,}`) takes the line break after the
+            # secret too: the mask keeps line breaks, so the secret is said to end before them.
+            while end > start and window[end - 1] in b"\r\n":
+                end -= 1
+            if end > start and (check is None or _passes(check, checks.Match(match, start, end, name))):
                 spans.append((offset + start, offset + end))
     return spans
 
@@ -202,6 +242,46 @@ def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
         characters += len(data[last:offset].decode("utf-8", "surrogatepass"))
         found[offset], last = characters, offset
     return found
+
+
+@functools.cache
+def _runs():
+    options = re2.Options()
+    options.log_errors, options.max_mem = False, MEMORY
+    return re2.compile(BASE64_RUN, options)
+
+
+# A run of UTF-16 or UTF-32 text read as UTF-8: each character with one or three NULs after it (little endian) or
+# before it (big endian). A regular expression, as the layout of an encoding has no grammar. The NUL-terminated strings
+# of a binary are no such run, so they are never glued into one value.
+WIDE_RUN = r"(?:[^\x00]\x00{1,3}){8,}|(?:\x00{1,3}[^\x00]){8,}"
+
+
+@functools.cache
+def _wide():
+    options = re2.Options()
+    options.log_errors, options.max_mem = False, MEMORY
+    return re2.compile(WIDE_RUN, options)
+
+
+def wide_runs(text: str) -> list[tuple[int, int]]:
+    """The UTF-16 and UTF-32 runs of `text`, as `(start, end)` in characters (`secret_mask` scans each again without
+    its NULs, as TruffleHog's UTF-16 decoder does)."""
+    return [(run.start(), run.end()) for run in _wide().finditer(text)] if "\x00" in text else []
+
+
+def _decoded_runs(data: bytes):
+    """Each run of base64 or of base64url in `data` whose bytes are UTF-8 text without control characters other than
+    tab and line breaks (binary is no text, as gitleaks keeps only a printable decoded value): `(start, end, text)`,
+    its offsets in bytes."""
+    for match in _runs().finditer(data):
+        body = match.group().rstrip(b"=")
+        try:  # base64url's `-` and `_` read as `+` and `/`; a length one more than a multiple of four is no base64
+            text = base64.b64decode(body + b"=" * (-len(body) % 4), b"-_", validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            continue
+        if not any(char < " " and char not in "\t\n\r" or char == "\x7f" for char in text):
+            yield match.start(), match.end(), text
 
 
 @dataclass(frozen=True)
@@ -225,7 +305,9 @@ class Placeholders:
 class Engine:
     """The rules, compiled once; `findings` runs those a text can match."""
 
-    def __init__(self, rules: Iterable[Rule], placeholders: Placeholders = Placeholders()) -> None:
+    def __init__(self, rules: Iterable[Rule], placeholders: Placeholders = Placeholders(), *,
+                 decode: bool = False) -> None:
+        self.decode = decode
         try:
             self._placeholder = placeholders.compiled()
         except re2.error as error:
@@ -264,8 +346,9 @@ class Engine:
         """Whether a rule that reads only some files reads one called `name`."""
         return any(compiled.path is not None and compiled.path.search(name) for compiled in self.rules)
 
-    def findings(self, text: str, name: str = "") -> list[Finding]:
-        """The secrets of `text`, which comes under the file name `name`, in the order of the rules and of the text."""
+    def findings(self, text: str, name: str = "", *, _depth: int = 0) -> list[Finding]:
+        """The secrets of `text`, which comes under the file name `name`, in the order of the rules and of the text;
+        with `decode`, then those of its base64 (see the module)."""
         data = text.encode("utf-8", "surrogatepass")
         lowered = data.lower()  # ASCII only, so its offsets are the text's
         spans, displaced = {}, set()
@@ -276,6 +359,12 @@ class Engine:
                     displaced.add((compiled.rule.prefer_over, start, end))
         for key in displaced:
             spans.pop(key, None)
+        if self.decode and _depth < DECODE_DEPTH:
+            for start, end, decoded in _decoded_runs(data):
+                for found in self.findings(decoded, name, _depth=_depth + 1):
+                    first = len(decoded[:found.start].encode("utf-8")) // 3 * 4
+                    last = -(-len(decoded[:found.end].encode("utf-8")) // 3) * 4
+                    spans.setdefault((found.rule, start + first, min(end, start + last)), None)
         if self._placeholder is not None:
             spans = [span for span in spans
                      if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]

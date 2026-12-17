@@ -821,6 +821,18 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     assert [(gap["kind"], gap["path"]) for gap in broken_gaps] == [("manifest_unreadable", "setup.cfg")]
 
 
+def test_an_unreadable_setup_cfg_is_a_gap_by_its_line_never_by_its_text(tmp_path):
+    """configparser's error repeats the lines it cannot read, and a configuration line can hold a credential."""
+    value = "Zq" + "8x" * 10  # built here: no credential-shaped literal in the repository
+    for text, said in (("[metadata]\nname = demo\nindex " + value + "\n", "ParsingError: invalid INI on line 3"),
+                       ("index " + value + "\n", "MissingSectionHeaderError: invalid INI on line 1")):
+        broken = _written(tmp_path / str(len(text)), {"setup.cfg": text})
+        _payload, gaps = python._unit_manifests(broken, {"root": ""})
+        assert [(gap["kind"], gap["detail"]) for gap in gaps] == [
+            ("manifest_unreadable", "the environment could not read setup.cfg: " + said)]
+        assert value[:8] not in json.dumps(gaps)
+
+
 def test_python_preflights_declared_hosts_before_acquiring_engine_and_handles_missing_indexer(sandbox):
     from daodan.core import egress
     project = _project(sandbox, "python")

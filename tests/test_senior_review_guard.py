@@ -4,11 +4,13 @@ Pinned: inactive outside a review; auto-discovers forbidden files (`file-formats
 without manual `--forbid` flags; never writes secret contents into guard.json; caches verified clean files so
 normal Reads stay fast while the live check catches modified/unscanned files and reads no `secretlint-disable`;
 fails closed on a secret check Gap and corrupt policy; blocks unexcluded ancestor Grep and out-of-scope Grep; confines
-Write/Edit to allowed review output roots and protects guard.json; allows normal Glob and scoped Grep.
+Write/Edit to allowed review output roots and protects guard.json; allows normal Glob and scoped Grep; checks UTF-16 and
+binary files like any other and forbids those too large to check.
 """
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -225,6 +227,87 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIsNotNone(reason)
         self.assertIn("unreadable", reason)
 
+    def test_a_grep_never_reaches_a_hidden_ignored_or_later_file_unchecked(self):
+        """Claude Code's Grep is ripgrep with `--hidden`: it reads dot directories, which the Perimeter skips, a path Git
+        ignores when it is named outright, and a file written after the review's start."""
+        import subprocess
+
+        subprocess.run(["git", "init", "-q", str(self.tree)], check=True)
+        (self.tree / ".gitignore").write_text("src/local_settings.py\n", encoding="utf-8")
+        (self.tree / ".vscode").mkdir()
+        (self.tree / ".vscode/settings.json").write_text(f'{{"token": "{_MARKER}"}}\n', encoding="utf-8")
+        (self.tree / "src/local_settings.py").write_text(f"TOKEN = '{_MARKER}'\n", encoding="utf-8")
+        forbidden = set(self.activate()["forbidden_paths"])
+        self.assertIn(".vscode/settings.json", forbidden)  # an ignored file is checked when a Grep names it
+        (self.tree / "src/frontend/late.py").write_text(f"TOKEN = '{_MARKER}'\n", encoding="utf-8")
+
+        def grep(path):
+            return review_guard.evaluate({"tool_name": "Grep", "cwd": str(self.root),
+                                          "tool_input": {"path": str(path), "pattern": "TOKEN"}}, env=self.env())
+
+        self.assertIn("settings.json", grep(self.tree / ".vscode") or "")
+        self.assertIsNotNone(grep(self.tree / "src/local_settings.py"))
+        self.assertIn("late.py", grep(self.tree / "src/frontend") or "")
+        (self.tree / "src/frontend/late.py").write_text("print('ok')\n", encoding="utf-8")
+        self.assertIsNone(grep(self.tree / "src/frontend"))  # a clean file is checked live and allowed
+
+    def test_listing_what_a_grep_reads_runs_nothing_of_the_project(self):
+        """The guard starts ripgrep on the host to list the files a Grep reads (AGENTS.md, «Regola invalicabile»): a
+        ripgrep configuration that names a preprocessor of the project, run, leaves a mark; `--no-config` reads none."""
+        marks = self.root / "marks"
+        marks.mkdir()
+        tool = self.tree / "tools/pre"
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        tool.write_text(f"#!/bin/sh\ntouch {marks}/ran\ncat \"$1\"\n", encoding="utf-8")
+        tool.chmod(0o755)
+        config = self.tree / ".ripgreprc"
+        config.write_text(f"--pre={tool}\n--search-zip\n", encoding="utf-8")
+        (self.tree / "src/frontend/late.py").write_text("print('ok')\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"RIPGREP_CONFIG_PATH": str(config)}):
+            self.activate()
+            grep = {"tool_name": "Grep", "cwd": str(self.root),
+                    "tool_input": {"path": str(self.tree / "src/frontend"), "pattern": "ok"}}
+            self.assertIsNone(review_guard.evaluate(grep, env=self.env()))
+        self.assertEqual(list(marks.iterdir()), [])
+
+    def test_a_large_binary_file_a_grep_skips_is_not_forbidden(self):
+        from daodan.core import source_files
+
+        (self.tree / "model.onnx").write_bytes(b"\x08\x07\x00" + b"\x01" * 300)
+        with mock.patch.object(source_files, "MAX_PARSE_BYTES", 200):
+            self.assertNotIn("model.onnx", self.activate()["forbidden_paths"])
+
+    def test_utf16_binary_and_oversized_files_are_never_opened_unchecked(self):
+        from daodan.core import source_files
+
+        (self.tree / "src/frontend/deploy.ps1").write_bytes(f"$Token = '{_MARKER}'\r\n".encode("utf-16"))
+        (self.tree / "certs").mkdir()
+        (self.tree / "certs/store.p12").write_bytes(b"\x30\x82\x0a\x1b\x02\x01\x03\x00" + _MARKER.encode() + b"\x00\xff")
+        (self.tree / "certs/logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00")
+        (self.tree / "src/frontend/bundle.js").write_text("// " + "x" * 300 + "\n", encoding="utf-8")
+        with mock.patch.object(source_files, "MAX_PARSE_BYTES", 200):
+            forbidden = set(self.activate()["forbidden_paths"])
+            self.assertTrue({"src/frontend/deploy.ps1", "certs/store.p12", "src/frontend/bundle.js"} <= forbidden)
+            self.assertNotIn("certs/logo.png", forbidden)
+            for rel in ("src/frontend/deploy.ps1", "certs/store.p12", "src/frontend/bundle.js"):
+                for tool, key in (("Read", "file_path"), ("Grep", "path")):
+                    with self.subTest(tool=tool, rel=rel):
+                        event = {"tool_name": tool, "tool_input": {key: str(self.tree / rel), "pattern": "x"},
+                                 "cwd": str(self.root)}
+                        self.assertIsNotNone(review_guard.evaluate(event, env=self.env()))
+            grep = {"tool_name": "Grep", "tool_input": {"path": str(self.tree / "src/frontend"), "pattern": "x"},
+                    "cwd": str(self.root)}
+            self.assertIn("deploy.ps1", review_guard.evaluate(grep, env=self.env()))
+            png = {"tool_name": "Read", "tool_input": {"file_path": str(self.tree / "certs/logo.png")},
+                   "cwd": str(self.root)}
+            self.assertIsNone(review_guard.evaluate(png, env=self.env()))
+            # The live check of an isolated worker with no scan of the review's start reads them too.
+            worker = {"cwd": str(self.root), "agent_type": "senior-review:isolated-worker", "tool_name": "Read"}
+            for rel in ("src/frontend/deploy.ps1", "certs/store.p12"):
+                with self.subTest(worker=rel):
+                    event = {**worker, "tool_input": {"file_path": str(self.tree / rel)}}
+                    self.assertIn("secret check", review_guard.evaluate(event, env={}))
+
     def test_secret_mask_scan_texts_checks_each_text_under_its_own_name(self):
         self.scan.reset_mock()
         hits = secret_mask.scan_texts([
@@ -238,3 +321,16 @@ class ReviewGuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_failure_of_the_hook_blocks_the_call(monkeypatch, capsys):
+    """Claude Code lets a call through on any exit but 2: a guard that raises must not open the files it guards."""
+    import io
+
+    def broken(event):
+        raise RuntimeError("synthetic failure")
+
+    monkeypatch.setattr(review_guard, "evaluate", broken)
+    monkeypatch.setattr("sys.stdin", io.StringIO('{"tool_name": "Read", "tool_input": {"file_path": "x"}}'))
+    assert review_guard.main(["--hook"]) == 2
+    assert "RuntimeError" in capsys.readouterr().err

@@ -19,6 +19,19 @@ from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, 
 _YAML_LOADER = None
 
 
+def parse_error(error: BaseException) -> str:
+    """`error`'s message without the manifest lines a parser quotes in it, which can hold a credential: PyYAML repeats
+    the lines around its mark (`Mark.get_snippet`) and configparser's `ParsingError` each line it cannot read, so both
+    are said by their line number; any other message is kept."""
+    if isinstance(error, configparser.ParsingError):  # also its MissingSectionHeaderError, which has `lineno` only
+        lines = [number for number, _line in getattr(error, "errors", ())] or [getattr(error, "lineno", None)]
+        return f"invalid INI on line {', '.join(map(str, lines))}"
+    if hasattr(error, "problem_mark"):  # PyYAML's MarkedYAMLError
+        mark = error.problem_mark or getattr(error, "context_mark", None)
+        return f"invalid YAML on line {mark.line + 1}" if mark else "invalid YAML"
+    return str(error)
+
+
 def _yaml(text: str) -> dict:
     """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings)."""
     global _YAML_LOADER
@@ -35,7 +48,7 @@ def _yaml(text: str) -> dict:
     try:
         loaded = yaml.load(text, Loader=_YAML_LOADER)
     except yaml.YAMLError as error:
-        raise ValueError(f"invalid YAML: {error}") from error
+        raise ValueError(parse_error(error)) from None
     return loaded if isinstance(loaded, dict) else {}
 
 
@@ -905,7 +918,7 @@ def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:
         except (ValueError, TypeError, LookupError, AttributeError, RecursionError, configparser.Error,
                 ET.ParseError) as error:  # a shape a grammar or format reader did not expect is that file's gap
             gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
-                         "detail": f"{type(error).__name__}: {error}",
+                         "detail": f"{type(error).__name__}: {parse_error(error)}",
                          "remedy": "Check the manifest syntax and parser availability, then scan again."})
             continue
         for unit in found:

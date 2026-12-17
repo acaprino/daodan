@@ -19,7 +19,7 @@
     }
    },
    "seconds": {
-    "engine": 1.23
+    "engine": 0.93
    },
    "slowest": {}
   },
@@ -37,7 +37,7 @@
     }
    },
    "seconds": {
-    "engine": 0.37
+    "engine": 0.26
    },
    "slowest": {}
   },
@@ -55,7 +55,7 @@
     }
    },
    "seconds": {
-    "engine": 0.37
+    "engine": 0.33
    },
    "slowest": {}
   },
@@ -109,7 +109,7 @@
     }
    },
    "seconds": {
-    "engine": 0.53
+    "engine": 0.6
    },
    "slowest": {}
   },
@@ -137,7 +137,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -161,7 +161,7 @@
     }
    },
    "seconds": {
-    "engine": 0.15
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -197,7 +197,7 @@
     }
    },
    "seconds": {
-    "engine": 2.33
+    "engine": 1.98
    },
    "slowest": {}
   },
@@ -229,7 +229,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -277,7 +277,7 @@
     }
    },
    "seconds": {
-    "engine": 0.22
+    "engine": 0.21
    },
    "slowest": {}
   },
@@ -293,7 +293,7 @@
     }
    },
    "seconds": {
-    "engine": 0.27
+    "engine": 0.26
    },
    "slowest": {}
   },
@@ -309,7 +309,7 @@
     }
    },
    "seconds": {
-    "engine": 0.46
+    "engine": 0.34
    },
    "slowest": {}
   },
@@ -337,7 +337,7 @@
     }
    },
    "seconds": {
-    "engine": 1.09
+    "engine": 0.9
    },
    "slowest": {}
   },
@@ -353,7 +353,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -375,7 +375,7 @@
     }
    },
    "seconds": {
-    "engine": 0.66
+    "engine": 0.56
    },
    "slowest": {}
   },
@@ -393,7 +393,7 @@
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -411,7 +411,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -445,7 +445,7 @@
     }
    },
    "seconds": {
-    "engine": 0.31
+    "engine": 0.27
    },
    "slowest": {}
   },
@@ -461,7 +461,7 @@
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -481,7 +481,7 @@
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -497,7 +497,7 @@
     }
    },
    "seconds": {
-    "engine": 0.4
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -549,7 +549,7 @@
     }
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -567,7 +567,7 @@
     }
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -587,7 +587,7 @@
     }
    },
    "seconds": {
-    "engine": 0.56
+    "engine": 0.54
    },
    "slowest": {}
   },
@@ -631,11 +631,11 @@
      "jwt": 5,
      "posthog-project-api-key": 1,
      "private-key": 3,
-     "stripe-access-token": 5
+     "stripe-access-token": 7
     }
    },
    "seconds": {
-    "engine": 0.87
+    "engine": 0.69
    },
    "slowest": {}
   },
@@ -669,7 +669,7 @@
     }
    },
    "seconds": {
-    "engine": 0.71
+    "engine": 0.66
    },
    "slowest": {}
   },
@@ -687,7 +687,7 @@
     }
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -699,7 +699,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -719,7 +719,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -737,7 +737,7 @@
     }
    },
    "seconds": {
-    "engine": 1.01
+    "engine": 0.86
    },
    "slowest": {}
   },
@@ -753,7 +753,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -767,13 +767,13 @@
      "generic-password": 2
     },
     "rules": {
-     "gcp-api-key": 1,
+     "gcp-api-key": 2,
      "generic-api-key": 42,
      "generic-password": 2
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -789,7 +789,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.13
    },
    "slowest": {}
   },
@@ -817,7 +817,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -835,7 +835,7 @@
     }
    },
    "seconds": {
-    "engine": 0.31
+    "engine": 0.29
    },
    "slowest": {}
   },
@@ -855,7 +855,7 @@
     }
    },
    "seconds": {
-    "engine": 0.34
+    "engine": 0.28
    },
    "slowest": {}
   },
@@ -873,7 +873,7 @@
     }
    },
    "seconds": {
-    "engine": 1.12
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -897,7 +897,7 @@
     }
    },
    "seconds": {
-    "engine": 0.15
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -915,7 +915,7 @@
     }
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.0
    },
    "slowest": {}
   },
@@ -933,7 +933,7 @@
     }
    },
    "seconds": {
-    "engine": 0.98
+    "engine": 1.14
    },
    "slowest": {}
   },
@@ -953,7 +953,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -973,7 +973,7 @@
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -989,7 +989,7 @@
     }
    },
    "seconds": {
-    "engine": 0.62
+    "engine": 0.47
    },
    "slowest": {}
   },
@@ -1007,7 +1007,7 @@
     }
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -1027,7 +1027,7 @@
     }
    },
    "seconds": {
-    "engine": 4.9
+    "engine": 3.64
    },
    "slowest": {}
   },
@@ -1051,7 +1051,7 @@
     }
    },
    "seconds": {
-    "engine": 3.21
+    "engine": 2.8
    },
    "slowest": {}
   },
@@ -1069,7 +1069,7 @@
     }
    },
    "seconds": {
-    "engine": 0.26
+    "engine": 0.19
    },
    "slowest": {}
   },
@@ -1093,7 +1093,7 @@
     }
    },
    "seconds": {
-    "engine": 0.97
+    "engine": 0.98
    },
    "slowest": {}
   },
@@ -1113,7 +1113,7 @@
     }
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1131,7 +1131,7 @@
     }
    },
    "seconds": {
-    "engine": 0.41
+    "engine": 0.38
    },
    "slowest": {}
   },
@@ -1171,14 +1171,9 @@
     }
    },
    "seconds": {
-    "engine": 0.63
+    "engine": 0.52
    },
-   "slowest": {
-    "kubernetes-secret-yaml": [
-     0.058,
-     "deploy/k8s/java25-knative.yml"
-    ]
-   }
+   "slowest": {}
   },
   "radix-themes": {
    "files": 668,
@@ -1192,7 +1187,7 @@
     }
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -1226,7 +1221,7 @@
     }
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.16
    },
    "slowest": {}
   },
@@ -1246,7 +1241,7 @@
     }
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -1264,7 +1259,7 @@
     }
    },
    "seconds": {
-    "engine": 3.46
+    "engine": 2.39
    },
    "slowest": {}
   },
@@ -1307,40 +1302,40 @@
     },
     "rules": {
      "1password-service-account-token": 12,
-     "anthropic-api-key": 10,
+     "anthropic-api-key": 12,
      "aws-access-token": 12,
      "aws-secret-access-key": 8,
-     "cloudflare-api-key.2": 20,
-     "digitalocean-access-token": 10,
-     "digitalocean-pat": 10,
-     "digitalocean-refresh-token": 10,
-     "dockerhub-personal-access-token": 10,
+     "cloudflare-api-key.2": 24,
+     "digitalocean-access-token": 12,
+     "digitalocean-pat": 12,
+     "digitalocean-refresh-token": 12,
+     "dockerhub-personal-access-token": 12,
      "generic-api-key": 494,
      "generic-credential-uri": 47,
      "github-pat": 12,
      "gitlab-pat": 12,
-     "grafana-cloud-api-token": 10,
-     "grafana-service-account-token": 10,
-     "groq-api-key": 10,
-     "huggingface-access-token": 10,
+     "grafana-cloud-api-token": 12,
+     "grafana-service-account-token": 12,
+     "groq-api-key": 12,
+     "huggingface-access-token": 12,
      "linear-api-key": 12,
      "mongodb-connection-string": 12,
-     "notion-api-token": 10,
-     "openai-api-key": 10,
-     "postman-api-token": 10,
+     "notion-api-token": 12,
+     "openai-api-key": 12,
+     "postman-api-token": 12,
      "pypi-upload-token": 12,
-     "rubygems-api-token": 10,
-     "sendgrid-api-token": 10,
-     "sentry-user-token": 10,
+     "rubygems-api-token": 12,
+     "sendgrid-api-token": 12,
+     "sentry-user-token": 12,
      "slack-bot-token": 12,
-     "stripe-access-token": 40,
-     "vault-batch-token": 10,
-     "vault-service-token": 10,
-     "vercel-app-access-token": 10
+     "stripe-access-token": 48,
+     "vault-batch-token": 12,
+     "vault-service-token": 12,
+     "vercel-app-access-token": 12
     }
    },
    "seconds": {
-    "engine": 0.14
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -1358,7 +1353,7 @@
     }
    },
    "seconds": {
-    "engine": 1.57
+    "engine": 1.39
    },
    "slowest": {}
   },
@@ -1374,7 +1369,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -1392,7 +1387,7 @@
     }
    },
    "seconds": {
-    "engine": 0.68
+    "engine": 0.7
    },
    "slowest": {}
   },
@@ -1414,7 +1409,7 @@
     }
    },
    "seconds": {
-    "engine": 3.0
+    "engine": 2.51
    },
    "slowest": {}
   },
@@ -1426,7 +1421,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.01
+    "engine": 0.0
    },
    "slowest": {}
   },
@@ -1446,7 +1441,7 @@
     }
    },
    "seconds": {
-    "engine": 0.38
+    "engine": 0.44
    },
    "slowest": {}
   },
@@ -1458,7 +1453,7 @@
     "rules": {}
    },
    "seconds": {
-    "engine": 0.1
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -1482,7 +1477,7 @@
     }
    },
    "seconds": {
-    "engine": 0.9
+    "engine": 1.06
    },
    "slowest": {}
   },
@@ -1564,7 +1559,7 @@
     }
    },
    "seconds": {
-    "engine": 2.98
+    "engine": 4.01
    },
    "slowest": {}
   },
@@ -1580,7 +1575,7 @@
     }
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1598,12 +1593,12 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.05
    },
    "slowest": {}
   }
  },
- "compiled_seconds": 0.11,
+ "compiled_seconds": 0.09,
  "new": [
   "microsoft-teams-webhook"
  ],

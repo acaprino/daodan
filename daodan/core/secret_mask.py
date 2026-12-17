@@ -24,13 +24,26 @@ RULES = catalog.RULES  # the engine's rules, written by `daodan secrets build` f
 VERSION = catalog.SCHEMA
 
 
+class _Unavailable:
+    """The rules that could not be loaded: each check is a `Gap`. The catalog is read once in this process, so a
+    damaged one is not compiled again for every text (up to half a second each)."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+
+    def findings(self, *_args, **_kwargs):
+        raise Gap(f"Daodan's secret rules could not be loaded: {self.reason}", "run `daodan secrets build`")
+
+    by_name = findings
+
+
 @functools.cache
-def _engine() -> engine.Engine:
-    """Daodan's engine with its rules (`RULES`), compiled once in this process."""
+def _engine() -> engine.Engine | _Unavailable:
+    """Daodan's engine with its rules (`RULES`), compiled once in this process, or why it could not be."""
     try:
         return catalog.scanner(RULES)
-    except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
-        raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:  # `engine.Refused` is a ValueError
+        return _Unavailable(str(error))
 
 
 def _units(text: str, offsets: set[int]) -> dict[int, int]:
@@ -57,6 +70,21 @@ def _mask(text: str, ranges: list) -> str:
     return units.decode("utf-16-le")
 
 
+def _findings(body: str, name: str) -> list[engine.Finding]:
+    """The engine's findings in `body`, also inside its UTF-16 and UTF-32 runs (`engine.wide_runs`). Read as UTF-8, as
+    Daodan's readers read every file, such text puts U+0000 beside each ASCII character, and no rule reads through it:
+    each run is scanned again without them, as TruffleHog's UTF-16 decoder keeps the characters whose other byte is zero
+    (`pkg/decoders/utf16.go`, `utf16ToUTF8`), and each finding masks the characters it spans in `body`."""
+    scanner = _engine()
+    findings = scanner.findings(body, name)
+    for start, end in engine.wide_runs(body):
+        kept = [index for index in range(start, end) if body[index] != "\x00"]
+        narrow = "".join(body[index] for index in kept)
+        findings += [engine.Finding(found.rule, kept[found.start], kept[found.end - 1] + 1)
+                     for found in scanner.findings(narrow, name)]
+    return findings
+
+
 def masked(text: str, name: str) -> dict:
     """`{text, found, kinds}`: the text with each secret the engine finds masked, how many ranges it masked, the
     rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text."""
@@ -65,13 +93,17 @@ def masked(text: str, name: str) -> dict:
     bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
     body = text[len(bom):]
     try:
-        findings = _engine().findings(body, name.replace("\\", "/"))
+        findings = _findings(body, name.replace("\\", "/"))
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
-    except ValueError:
+    except Gap:
+        raise
+    except Exception:  # noqa: BLE001 - any failure is a Gap: a caller that handles Gap never lets the text out
         # A scanner diagnostic can quote the source in a shared review.
         raise Gap(f"The secret check failed on {name}", "check the source encoding and match ranges") from None
-    found = len({(finding.start, finding.end) for finding in findings})  # two rules on one secret: one secret
+    found, reach = 0, -1  # ranges that overlap are one secret: two rules, or a secret and the base64 that holds it
+    for start, end in sorted((finding.start, finding.end) for finding in findings):
+        found, reach = found + (start >= reach), max(reach, end)
     return {"text": text, "found": found, "kinds": sorted({finding.rule for finding in findings})}
 
 

@@ -1,9 +1,9 @@
 {
  "decisions": {
   "out: masks a not_secret (9)": 19,
-  "out: the configuration masks its examples (17)": 178,
+  "out: the configuration masks its examples (17)": 180,
   "out: the engines differ (8)": 2,
-  "taken (7, 10, 18)": 268
+  "taken (7, 10, 18)": 266
  },
  "refused": 7,
  "rules": {
@@ -1398,7 +1398,7 @@
    "token_projects": []
   },
   "kingfisher.microsoftteamswebhook.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -2343,7 +2343,7 @@
    "differs": 0,
    "differs_first": [],
    "findings": {
-    "placeholder": 3
+    "placeholder": 2
    },
    "not_secret": [],
    "token_projects": []
@@ -2888,7 +2888,7 @@
    "findings": {
     "chosen_secret": 3,
     "not_secret": 1,
-    "placeholder": 11,
+    "placeholder": 10,
     "provider_token": 5,
     "unlabelled": 82
    },
@@ -3990,7 +3990,7 @@
    "token_projects": []
   },
   "np.sourcegraph.1": {
-   "decision": "taken (7, 10, 18)",
+   "decision": "out: the configuration masks its examples (17)",
    "differs": 0,
    "differs_first": [],
    "findings": {},
@@ -4254,7 +4254,7 @@
   }
  },
  "seconds": {
-  "engine": 77.57
+  "engine": 73.25
  },
  "taken": 467,
  "titus": "1.3.1",

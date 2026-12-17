@@ -201,3 +201,183 @@ def test_narrow_settings_keep_redis_and_twitter_on_their_own_assignments(
     value = prefix + hashlib.sha256(key.encode()).hexdigest()[:length]
     assert scanner.findings(key + "=" + value, ".env") == [engine.Finding(expected, len(key) + 1, len(key + "=" + value))]
     assert displaced in {hit.rule for hit in scanner.findings(other + "=" + value, ".env")}
+
+
+def _captures(expression):
+    """Each capture of `expression` (read by `translate`, Python's parser after RE2's syntax): `constant` when it
+    holds only literal characters, `repeated` inside a quantifier that can repeat it (it keeps one iteration), else
+    `value`. Raises `translate.Refused` for an expression Python's parser does not read."""
+    from re import _constants as sre
+
+    from daodan.secrets import translate
+
+    def constant(items):
+        return all(op is sre.LITERAL or op is sre.SUBPATTERN and constant(value[3])
+                   or op is sre.BRANCH and all(constant(branch) for branch in value[1]) for op, value in items)
+
+    kinds = {}
+
+    def walk(items, repeated):
+        for op, value in items:
+            if op is sre.SUBPATTERN:
+                if value[0] is not None:
+                    kinds[value[0]] = "repeated" if repeated else "constant" if constant(value[3]) else "value"
+                walk(value[3], repeated)
+            elif op in (sre.MAX_REPEAT, sre.MIN_REPEAT):
+                walk(value[2], repeated or value[1] > 1)
+            elif op is sre.BRANCH:
+                for branch in value[1]:
+                    walk(branch, repeated)
+    tree = translate._parsed(expression)
+    walk(tree, False)
+    return kinds, tree.state.groupdict
+
+
+def test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential():
+    """`first` (Betterleaks's choice) takes the first group with text: a capture of literal markers (`jwt-base64`)
+    or inside a repetition (`microsoft-teams-webhook`) is a fragment, and the rest of the credential would go out."""
+    from daodan.secrets import translate
+
+    wrong, unread = [], set()
+    for name, variants in catalog.read()["rules"].items():
+        for variant in variants:
+            try:
+                kinds, names = _captures(variant["expression"])
+            except translate.Refused:  # `\p{…}`: Secretlint's, whose secret is its named group, compared with it
+                unread.add((variant["from"][0].split(":")[0], variant["take"] in engine.TAKES))
+                continue
+            take = names.get(variant["take"], variant["take"])
+            if take == "first":
+                chosen = next((number for number in sorted(kinds) if kinds[number] == "value"), None)
+                if any(kinds[number] != "value" for number in sorted(kinds) if chosen is None or number < chosen):
+                    wrong.append((name, variant["from"]))
+            elif type(take) is int and take and kinds.get(take) != "value":
+                wrong.append((name, variant["from"]))
+    assert wrong == []
+    assert unread <= {("secretlint", False)}  # only explicit groups go unread
+
+
+def test_an_encoded_token_and_a_webhook_are_masked_whole(scanner):
+    import base64
+    import hashlib
+
+    def b64url(text):
+        return base64.urlsafe_b64encode(text.encode()).decode().rstrip("=")
+
+    signature = b64url(hashlib.sha256(b"synthetic signature").hexdigest())
+    jwt = b64url('{"alg":"HS256","typ":"JWT"}') + "." + b64url('{"sub":"svc","iat":1716239022}') + "." + signature
+    encoded = base64.b64encode(jwt.encode()).decode()
+    manifest = f"apiVersion: v1\nkind: Secret\ndata:\n  token: {encoded}\n"
+    assert {(f.start, f.end) for f in scanner.findings(manifest, "k8s/secret.yaml")} == {
+        (manifest.index(encoded), manifest.index(encoded) + len(encoded))}
+    part = hashlib.sha256(b"teams").hexdigest()
+    guid = "-".join((part[:8], part[8:12], part[12:16], part[16:20], part[20:32]))
+    url = (f"https://contoso.webhook.office.com/webhookb2/{guid}@{guid}/IncomingWebhook/{part[:32]}/{guid}")
+    assert all((f.start, f.end) == (0, len(url)) for f in scanner.findings(url))
+
+
+@pytest.mark.parametrize("first, second", [("username", "password"), ("password", "username")])
+def test_gradle_credentials_mask_the_password_in_either_order(scanner, first, second):
+    import hashlib
+
+    values = {"username": "deployer", "password": hashlib.sha256(b"gradle").hexdigest()[:20]}
+    text = (f"credentials {{\n    {first} '{values[first]}'\n    {second} '{values[second]}'\n}}\n")
+    spans = [(f.start, f.end) for f in scanner.findings(text, "build.gradle") if f.rule == "gradle.credentials"]
+    where = text.index(values["password"])
+    assert any(start <= where and where + len(values["password"]) <= end for start, end in spans)
+
+
+def _hex(seed: str, size: int) -> str:
+    import hashlib
+
+    return hashlib.sha256(seed.encode()).hexdigest()[:size]
+
+
+GOOGLE_KEY = "AI" + "za" + _hex("synthetic google api key", 35)
+
+
+@pytest.mark.parametrize("name, before, after", [
+    ("GoogleService-Info.plist", "<key>API_KEY</key>\n\t<string>", "</string>\n"),  # kotlinconf, 17 December 2026
+    ("res/values/strings.xml", '<string name="google_api_key">', "</string>"),
+    ("README.md", "(", ")"),
+    (".env", "GOOGLE_API_KEY=", "\n"),
+    ("index.html", '<script src="https://maps.googleapis.com/maps/api/js?key=', '&callback=init"></script>'),
+    ("keys.csv", "maps,", ",prod\n"),
+])
+def test_a_google_api_key_is_masked_whatever_closes_it(scanner, name, before, after):
+    """Betterleaks's `gcp-api-key` ends a key only at a quote, a space or `;`; Titus's `np.google.5`, taken after the
+    17 December review, ends it at any character a key does not hold."""
+    from daodan.core import secret_mask
+
+    text = "π" + before + GOOGLE_KEY + after
+    start = len("π" + before)
+    assert engine.Finding("gcp.api-key", start, start + len(GOOGLE_KEY)) in scanner.findings(text, name)
+    assert secret_mask.masked(text, name)["text"] == text.replace(GOOGLE_KEY, "*" * len(GOOGLE_KEY))
+
+
+@pytest.mark.parametrize("text", [f"<string>{GOOGLE_KEY}x</string>", f"key={GOOGLE_KEY}-1", "AIza" + "_" * 35 + "1"])
+def test_what_only_starts_like_a_google_api_key_is_left_alone(scanner, text):
+    assert not any(hit.rule == "gcp.api-key" for hit in scanner.findings(text, "GoogleService-Info.plist"))
+
+
+@pytest.mark.parametrize("last", ["=", "-", "+", "/"])
+def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
+    """Betterleaks's rule ends at `\\b`, before a trailing `=`, `-`, `+` or `/` of the key (Authress's published shape
+    ends in `[a-zA-Z0-9+/_=-]{30,120}`); Gitleaks's, taken after the 17 December review, ends at the delimiter.
+    Authress's SDKs split the key into four parts at `.`."""
+    from daodan.core import secret_mask
+
+    key = "sc_" + _hex("account", 10) + "." + _hex("key", 5) + ".acc_" + _hex("client", 16) + "." + _hex("private", 43) + last
+    text = f'AUTHRESS_KEY="{key}"\n'
+    found = [hit for hit in scanner.findings(text, ".env") if hit.rule == "authress.service-client-access-key"]
+    assert engine.Finding("authress.service-client-access-key", 14, 14 + len(key)) in found
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
+
+
+def test_every_generated_token_ends_at_markup():
+    """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
+    by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
+    fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    from daodan.secrets import translate
+
+    narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
+    wide = translate.re2("x" + patterns.SUFFIXES["betterleaks"][1])[1:]
+    tokens = [variant["expression"] for variants in catalog.read()["rules"].values() for variant in variants
+              if any(origin.startswith(("betterleaks:", "gitleaks:")) for origin in variant["from"])
+              and variant["expression"].startswith(patterns.UNIQUE_TOKEN)]
+    assert not [expression for expression in tokens if expression.endswith(narrow)]
+    assert sum(expression.endswith(wide) for expression in tokens) >= 120
+
+
+@pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
+                                           ("{k: ", "}"), ("<", ">")])
+def test_a_generated_token_closed_by_markup_is_masked_exactly(scanner, before, after):
+    from daodan.core import secret_mask
+
+    token = "pul-" + _hex("pulumi", 40)
+    text = before + token + after
+    assert engine.Finding("pulumi.api-token", len(before), len(before) + len(token)) in scanner.findings(text)
+    assert secret_mask.masked(text, "notes.txt")["text"] == before + "*" * len(token) + after
+
+
+def test_a_kubernetes_secret_holding_a_base64_rsa_key_is_masked(scanner):
+    """Secretlint's private key rule reads no base64 block (`bank-of-anthos`); Titus's `np.pem.2` reads the base64 of
+    the RSA, DSA and EC labels."""
+    import base64
+
+    pem = ("-----BEGIN " + "RSA PRIVATE KEY-----\n" + (_hex("rsa body", 64) + "\n") * 12
+           + "-----END " + "RSA PRIVATE KEY-----\n")
+    block = base64.b64encode(pem.encode()).decode()
+    before = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: jwt-key\ntype: Opaque\ndata:\n  jwtRS256.key: "
+    text = before + block + "\n"
+    found = scanner.findings(text, "secret.yaml")
+    assert any(hit.start <= len(before) and hit.end >= len(before) + len(block) for hit in found)
+
+
+def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
+    """Secretlint's GitLab rule reads the `n` of `\\n` as a letter before the token (`atuin`); Betterleaks's has no
+    lookbehind."""
+    token = "glp" + "at-" + _hex("gitlab", 20)
+    before = '"first line\\n'
+    text = before + token + '"'
+    assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)

@@ -46,7 +46,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v15", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v16", "reader"  # v16: a parse error by its line, never its text
 GROUPS = {"console_scripts": "scripts", "gui_scripts": "gui-scripts"}  # setuptools' groups -> PEP 621's tables
 SETUPTOOLS = ("setuptools.build_meta", "setuptools.build_meta:__legacy__")
 
@@ -322,7 +322,8 @@ def run(context: FactContext) -> FactResult | None:
                 found = [mapping[""]] if "" in mapping else []
         except (ValueError, configparser.Error) as error:
             gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
-                         "detail": str(error), "remedy": "Check the build configuration syntax and package paths."})
+                         "detail": build_units.parse_error(error),
+                         "remedy": "Check the build configuration syntax and package paths."})
             continue
         roots.setdefault(root, set()).update(_join(root, f) for f in found)
         registries.setdefault(root, set()).update(origins)

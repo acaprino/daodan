@@ -7,9 +7,17 @@ LaunchDarkly (the owner's decision of 16 December 2026): its documentation says 
 and mobile keys with `mob-`, which "do not need to be kept secret", and gives API tokens no format. The rule reads
 `sdk-` and a UUID, 40 characters as the catalogues' rules read after the word `launchdarkly`; a key of another shape
 is not masked by it. Keys are built here from a hash, so no scanner of this repository reads one.
+
+Amazon Bedrock short-term keys: the catalogues' rule reads only the fixed prefix `bedrock-api-key-` and the base64 of
+`bedrock.amazonaws.com`, so the mask stopped there and left the presigned URL with its signature readable. AWS's token
+generator writes the whole key as that prefix and the base64 of the presigned URL; the own rule takes all of it.
+
+Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
+read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import uuid
 
@@ -171,6 +179,15 @@ def test_mnemonic_shape_is_scoped_to_named_settings(scanner, count):
     assert not masked(scanner, text.replace('"', "'", 1), ".env")
 
 
+@pytest.mark.parametrize("setting, masked_too", [("ATUIN_ENCRYPTION_KEY", True), ("ATUIN_KEY", False)])
+def test_atuin_reads_its_key_from_atuin_encryption_key(scanner, setting, masked_too):
+    """`atuin login` reads the 24 words of its key from `ATUIN_ENCRYPTION_KEY` (`KEY_ENV` in
+    `crates/atuin/src/command/client/account/login.rs`); `ATUIN_KEY` is only the key file's path in `atuin doctor`."""
+    value = " ".join(["zexample"] * 24)
+    found = masked(scanner, f"{setting}={value}\n", ".env")
+    assert found == ([("wallet.mnemonic", value)] if masked_too else [])
+
+
 def test_mnemonic_requires_the_dotenv_capture_contract():
     malformed = engine.Rule("sample", r"(abc)", 1, check="mnemonic")
     with pytest.raises(engine.Refused, match="file scope"):
@@ -213,3 +230,78 @@ def test_header_rules_mask_only_the_value(scanner, prefix, identity):
     assert secret_mask.masked(text, "request.http")["text"] == text.replace(value, "*" * len(value))
     for candidate in ("X-" + text, prefix + "${DEMO_TOKEN}", prefix + "short", prefix + value + " extra"):
         assert not masked(scanner, candidate, "request.http")
+
+
+@pytest.mark.parametrize("key", ["JWT_SECRET", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY", "DB_PASSWORD", "INFLUXDB_TOKEN"])
+def test_a_base64_value_that_starts_with_a_slash_is_masked(scanner, key):
+    """RFC 4648 writes 63 as `/`: one `openssl rand -base64` value in 64 starts with it."""
+    import base64
+
+    digest = (hashlib.sha512 if key == "INFLUXDB_TOKEN" else hashlib.sha256)(key.encode()).digest()  # 86 or 43
+    value = "/" + base64.b64encode(digest).decode()[1:]
+    assert [text for _rule, text in masked(scanner, f"{key}={value}\n", ".env")] == [value]
+
+
+def _bedrock_short_lived(seed: str) -> str:
+    """`bedrock-api-key-` and the base64 of a SigV4 presigned bedrock.amazonaws.com URL, as AWS's token generator
+    (aws-bedrock-token-generator-python, token_generator.py) writes it."""
+    h = hashlib.sha256(seed.encode()).hexdigest()
+    url = ("bedrock.amazonaws.com/?Action=CallWithBearerToken&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA"
+           + h[:16].upper() + "%2F20261217%2Fus-east-1%2Fbedrock%2Faws4_request&X-Amz-Date=20261217T120000Z"
+           "&X-Amz-Expires=43200&X-Amz-SignedHeaders=host&X-Amz-Signature=" + h + "&Version=1")
+    return "bedrock-api-key-" + base64.b64encode(url.encode()).decode()
+
+
+@pytest.mark.parametrize("name, prefix, suffix", [
+    (".env", "AWS_BEARER_TOKEN_BEDROCK=", "\n"),
+    ("app.py", 'os.environ["AWS_BEARER_TOKEN_BEDROCK"] = "', '"\n'),
+    ("example.sh", 'curl -H "Authorization: Bearer ', '" https://bedrock-runtime.us-east-1.amazonaws.com/model/m/converse\n'),
+])
+def test_a_short_term_bedrock_key_is_masked_whole(scanner, name, prefix, suffix):
+    from daodan.core import secret_mask
+
+    token = _bedrock_short_lived(name)
+    text = prefix + token + suffix
+    assert ("aws.amazon-bedrock-api-key-short-lived", token) in masked(scanner, text, name)
+    assert secret_mask.masked(text, name)["text"] == prefix + "*" * len(token) + suffix
+    assert secret_mask.masked(prefix + "bedrock-api-key-${TOKEN}" + suffix, name)["text"] == (
+        prefix + "bedrock-api-key-${TOKEN}" + suffix)
+
+
+DJANGO_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)"  # django/core/management/utils.py
+
+
+def _django_key(seed: str) -> str:
+    digest = hashlib.sha256(seed.encode()).digest() * 2
+    return "".join(DJANGO_CHARS[byte % len(DJANGO_CHARS)] for byte in digest[:50])
+
+
+@pytest.mark.parametrize("quote", ["'", '"'])
+@pytest.mark.parametrize("prefix", ["", "django-insecure-"])
+def test_a_django_secret_key_from_its_own_alphabet_is_masked_whole(quote, prefix):
+    from daodan.core import secret_mask
+
+    keys = [prefix + _django_key(f"django synthetic key {index}") for index in range(20)]
+    assert sum(bool(set(key) & set("#$()")) for key in keys) >= 10  # characters the rule used to stop at
+    for key in keys:
+        text = f"SECRET_KEY = {quote}{key}{quote}  # set in production\n"
+        assert secret_mask.masked(text, "mysite/settings.py")["text"] == text.replace(key, "*" * len(key))
+        assert secret_mask.masked(text, "mysite/urls.py")["text"] == text
+    assert secret_mask.masked("SECRET_KEY = 'django-insecure-$(KEY)'\n", "settings.py")["text"] == (
+        "SECRET_KEY = 'django-insecure-$(KEY)'\n")
+
+
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+def test_a_django_secret_key_in_an_environment_file_is_masked_whole(quote):
+    """Django's deployment checklist reads SECRET_KEY from the environment; the `.env` rule for that name read only
+    `[A-Za-z0-9_+./~=-]`, so a key from get_random_secret_key (`!@#$%^&*()` included) was never masked there."""
+    from daodan.core import secret_mask
+
+    keys = [_django_key(f"django synthetic env key {index}") for index in range(20)]
+    assert sum(bool(set(key) & set("!@#$%^&*()")) for key in keys) == 20
+    for key in keys:
+        text = f"SECRET_KEY={quote}{key}{quote}\n"
+        assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
+    for placeholder in ("${SECRET_KEY}", "$(openssl rand -base64 32)", "changeme"):
+        text = f"SECRET_KEY={quote}{placeholder}{quote}\n"
+        assert secret_mask.masked(text, ".env")["text"] == text

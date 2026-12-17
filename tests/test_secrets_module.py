@@ -275,9 +275,15 @@ TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffi
 # An expression as its catalogue writes it, as `translate.re2` writes it for the engine, and a text with its secret
 # (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
-    # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text
-    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL, r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
-     '{"current_key": "AIza' + "B" * 35 + '"}', "AIza" + "B" * 35),
+    # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text, the suffix widened by
+    # `<>&,)]}` (rule 26 of the benchmark)
+    (r"\b(AIza[\w-]{35})" + TOKEN_TAIL,
+     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}]|\\[nr]|\z)""",
+     '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),
+    # the name-bound form keeps the suffix: its value has no prefix of its own
+    (r"(?i)(?:dropbox)[\s'\"]{0,3}(?:=|,)[\x60'\"\s=]{0,5}([a-z0-9]{15})" + TOKEN_TAIL,
+     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
+     None, None),
     # a flag group that does not lead holds to the end of its group, over each alternative
     (r"dp\.pt\.(?i)[a-z0-9]{43}", r"dp\.pt\.(?i:[a-z0-9]{43})", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
     (r"x(?i)a|b(c)", r"(?:x(?i:a)|(?i:b(c)))", "BC", "C"),
@@ -405,6 +411,33 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
         ("titus:t.spaced", "123456789")]
 
 
+def _titus_module(rule: str) -> bytes:
+    import zipfile
+
+    folder = "github.com/praetorian-inc/titus@v1.3.1/pkg/rule"
+    module = io.BytesIO()
+    with zipfile.ZipFile(module, "w") as archive:
+        archive.writestr(f"{folder}/embed.go", "package rule\n")
+        archive.writestr(f"{folder}/rulesets/default.yml", "rulesets:\n- id: default\n  include_rule_ids: [t.one]\n")
+        archive.writestr(f"{folder}/rules/a.yml", "rules:\n- " + rule + "\n")
+    return module.getvalue()
+
+
+@pytest.mark.parametrize("source, files", [
+    # Betterleaks 2.0 writes the group of the secret as `valueGroup`: read as 1.x, `sonar-api-token` masks `login`
+    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nvalueGroup = 2\n"]),
+    ("gitleaks", [b"[[rules]]\nid = 'g.one'\nregex = 'key=(\\w+)'\nkeywords = ['key=']\nvalueGroup = 1\n"]),
+    ("kingfisher", [b"rules:\n- {id: k.one, pattern: 'key=(\\w+)', secret_group: 1}\n"]),
+    ("titus", [_titus_module("{id: t.one, pattern: 'key=(\\w+)', capture_group: 1}")]),
+])
+def test_a_reader_refuses_a_rule_key_it_does_not_know(source, files):
+    """A key the reader neither takes nor knowingly leaves can move the secret: `build` stops until it is reviewed."""
+    from daodan.secrets import patterns
+
+    with pytest.raises(ValueError, match=f"{source}: rule [gkt.a-z-]+ has `(valueGroup|secret_group|capture_group)`"):
+        patterns.READERS[source](files)
+
+
 @pytest.mark.parametrize("rule, reason", [
     ({"id": "p", "path": r"\.p12$"}, "no expression"),
     ({"id": "a", "regex": r"(?=(a))b"}, "a lookaround, which RE2 does not read"),
@@ -454,7 +487,8 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
                                    "gitleaks": [], "daodan": [sample]}, register)
     assert built["sources"] == patterns.SOURCES and built["placeholders"] == placeholders
     assert [v["from"] for v in built["rules"]["seen.token"]] == [[seen["name"]], [titus["name"]]]
-    with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
+    pinned = re.escape(f"betterleaks {patterns.SOURCES['betterleaks']['version']}")  # the message names the pin
+    with pytest.raises(ValueError, match=f"{pinned} has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
     # a part of another rule that is a secret itself is taken when the register names it, and only such a rule
     parts = {"except": {}, "components": ["sentry-org"]}

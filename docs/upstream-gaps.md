@@ -28,9 +28,14 @@ of the tool and at least once a month; whoever checks updates the date.
 | Renovate 44.239.1 | The Python a PEP 621 project asks (`project.requires-python`) when the poetry manager extracts its `pyproject.toml`: that manager supersedes pep621's extraction of the same file (`supersedesManagers` in `lib/modules/manager/poetry/index.ts`, `lib/workers/repository/extract/supersedes.ts`), which reads the field, and takes its own constraint from a dependency named `python` alone (`lib/modules/manager/poetry/extract.ts`). Without a lockfile of pep621's own (uv, PDM) no report holds it: Gaphor (Poetry 2, `>=3.13,<3.16`) got no Python and its restore stopped on the image's 3.12 (Modal run `49523905159`, [`benchmarks/gui-python`](../benchmarks/gui-python/README.md)) | The Renovate reader states the field from the file, read with `tomllib`, where the poetry manager reports the file with no Python constraint (`_requires_python` in `daodan/core/premap/renovate.py`) | No issue of ours, and existing ones were not searched; to propose: the poetry manager reports `extractedConstraints.python` from `project.requires-python` | 15 December 2026: published package 44.239.1 read and run on a file of Gaphor's shape | The extraction of a release reports the constraint for such a file: `_requires_python` then states nothing and is removed |
 | npm query (the npm bundled with Node) | npm reads its own lockfile and the `workspaces` of a `package.json`, not those of another manager: in a pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`), Yarn (`yarn.lock`) or Bun workspace it gives no members and no `workspace:` link between units. Not a defect of npm, which does not claim them | A `model_partial` gap names the manager and the folder, in place of the npm lockfile the person could not supply (`read` in `daodan/core/premap/npm.py`) | None: the official source is each manager's own model, to read in the container (intervention I7 of the 13 December 2026 review) | 14 December 2026 | The pre-map reads the members and links of each manager from that manager's own model |
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
-| Secretlint 14.1.0 | The private key rule does not read a PEM key encoded in base64, as a Kubernetes `Secret` holds it (`bank-of-anthos`, two places) | Declared gap ([known secret holes](architecture/services/secrets-and-masking.md#known-secret-holes)); measured in [`benchmarks/secret-detection`](../benchmarks/secret-detection/README.md) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release reads the base64 block: Daodan moves to it |
-| Secretlint 14.1.0 | The GitLab rule misses a token right after an escaped line break (`"…\nglpat-…"`, `atuin`): its lookbehind `(?<!\p{L})` reads the `n` as a letter | Declared gap (the same holes) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release finds the token there: Daodan moves to it |
-| Betterleaks 1.10.1 | `gcp-api-key` misses a key followed by `<`, as in a property list (`kotlinconf`'s `GoogleService-Info.plist`): its token must be followed by a quote, a space, `;`, an escaped line break or the end (`)` too on `main`). gitleaks 8.30.1's rule is the same | Declared gap (the same holes); Daodan runs the rule as Betterleaks writes it ([Following Betterleaks upstream](#following-betterleaks-upstream)) | An issue to open; the `google-api-key` rule proposed to Secretlint finds the key | 15 December 2026: v1.10.1 is the latest release; `main` (`v2.0.0-rc.23`) still misses it | A release of either tool finds the key: Daodan takes that rule |
+| Secretlint 14.1.0 | The private key rule does not read a PEM key encoded in base64, as a Kubernetes `Secret` holds it (`bank-of-anthos`) | The engine that masks decodes each run of base64 and reads the decoded text with the same rules, as gitleaks, Betterleaks, Kingfisher and TruffleHog do (`decode` in `daodan/secrets/engine.py`, `tests/test_secrets_adversarial.py`); measured in [`benchmarks/secret-detection`](../benchmarks/secret-detection/README.md) | An issue to open (rule 1 of the benchmark) | 17 December 2026: v14.1.0 is the latest release | A release reads the base64 block; the decoding stays, for every other rule's secret in base64 |
+| Secretlint 14.1.0 | The GitLab rule misses a token right after an escaped line break (`"…\nglpat-…"`, `atuin`): its lookbehind `(?<!\p{L})` reads the `n` as a letter | Masked by Betterleaks 1.10.1's `gitlab-pat`, which has no lookbehind (`tests/test_secrets_catalog.py`) | An issue to open (rule 1 of the benchmark) | 15 December 2026: v14.1.0 is the latest release | A release finds the token there: Daodan moves to it |
+| Betterleaks 1.10.1 | `flyio-access-token` reads a Fly.io token only with its `FlyV1 ` prefix, as `fly tokens create` writes it ([Fly.io](https://fly.io/docs/security/tokens/)); a bare `fm2_` or `fo1_` token, which `flyctl -t` also takes, is not masked. gitleaks 8.30.1's rule reads it, but also masks its own placeholder negative (`fo1_` and a run of `x`) | Declared gap; Gitleaks's rule is under `except` as the owner's choice (rule 22 of the benchmark) | An issue to open | 17 December 2026: v2.0.3 is the latest release and still requires `FlyV1` | A release reads the bare forms without the placeholder, or the owner takes Gitleaks's rule |
+| Betterleaks 1.10.1, gitleaks 8.30.1 | Their generator closes every token with `secretSuffix` (`cmd/generate/config/utils/generate.go`): a quote, a space, `;`, an escaped line break or the end (`)` too since Betterleaks 2.0). A token followed by `<` (a property list, XML, Android strings: `kotlinconf`'s `GoogleService-Info.plist`), `&` (a URL query), `,`, `]`, `}` or `>` is not masked: 316 variants of the catalog in the adversarial oracle | `patterns.engine_rule` widens the suffix by `<>&,)]}` in the unique-token form (`\b(` and the secret), 132 Betterleaks rules; the name-bound form keeps it, since `,` is one of its assignments and its value has no prefix (rules 25 and 26 of [the benchmark](../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026), `SUFFIXES` and `test_every_generated_token_ends_at_markup`). `gcp.api-key` also runs Titus's `np.google.5` | A pull request to open: `secretSuffix` ends a unique token at `<>&,)]}` | 17 December 2026: Betterleaks v2.0.3 adds `)` alone | A release ends the token there: `SUFFIXES` is emptied, and `np.google.5` stays only if it still masks a key Betterleaks misses |
+| Betterleaks 1.10.1, gitleaks 8.30.1 | `aws-amazon-bedrock-api-key-short-lived` matches only the fixed prefix `bedrock-api-key-YmVkcm9jay5hbWF6b25hd3MuY29t`: enough to report a key, but the mask stops after 44 characters and leaves the presigned URL and its signature readable | Daodan's own `aws-bedrock-short-lived-api-key` takes the whole key as [AWS's token generator](https://github.com/aws/aws-bedrock-token-generator-python/blob/228eec2bfcf209d53dc776c902e00d9e6548e508/aws_bedrock_token_generator/token_generator.py) writes it (`tests/test_secrets_own_rules.py`) | An issue to open: take the base64 after the prefix | 17 December 2026: gitleaks 8.30.1 is the latest release; Betterleaks v2.0.3 (16 December) is, and its rule still reads only the prefix | Both rules take the whole key: Daodan drops its own rule |
+| Titus 1.3.1 (`np.mapbox.2`) | The token's alphabet lacks `_`. Mapbox tokens are base64url (the sample `pk.eyJ…In0.sbihZCZJ56-fsFNKHXF8YQ` of the [Tokens API](https://docs.mapbox.com/api/accounts/tokens/) holds its `-`): a secret `sk.` token with `_` is not masked, 9 to 11 of 20 generated tokens in the review's coverage matrix | Declared gap | An issue to open: `[a-z0-9_\-+/=]` | 17 December 2026: v1.3.1 is the latest release | A release reads `_`: Daodan moves to it |
+| Betterleaks 1.10.1 (`box-api-access-token`) | No boundary before `box`: any name ending in `box` (TypeBox, Mapbox, CodeSandbox, NetBox, Dropbox, `BRAINTREE_SANDBOX_PRIVATE_KEY`) and a Vagrant `config.vm.box_download_checksum` takes the Box label | Declared gap; hits read as diagnostics ([stack coverage](../benchmarks/secret-detection/README.md#follow-up-on-named-configuration-settings)) | An issue to open: a word boundary before `box` | 17 December 2026: v2.0.3 (16 December) is the latest release and still has no boundary | A release bounds the keyword: Daodan moves to it |
+| Titus 1.3.1 (`kingfisher.dotnet.connstring.1`) | The password class stops at `$`, `%`, `*` and `{`: an ADO.NET or ODBC password holding one is masked only up to it, and the rest stays readable | Declared gap; `PWD={…}` is read by Kingfisher's `connection-string.password.odbc-braced` | An issue to open: read the value to `;` or the closing quote, as [the connection string syntax](https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/connection-string-syntax) writes it | 17 December 2026: v1.3.1 is the latest release | A release reads the whole value: Daodan moves to it |
 | Secretlint 14.1.0 | The pattern rule finds no keyword in an expression with a scoped flag (`(?i:…)`, `(?-i:…)`): `extractKeywords` (`packages/@secretlint/core/src/helper/extract-keywords.ts`) gives up at «a group with modifiers», though its keywords are matched in any case. Such an entry runs on every file: 27 of Kingfisher's rules keep the secret's case under `i` that way | The catalogues' rules no longer run in the pattern rule: Daodan's engine finds each rule's keywords with the same algorithm (`translate.keywords` in `daodan/secrets/translate.py`, [ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)) | A pull request to open: read a group with modifiers as a group | 16 December 2026: v14.1.0 is the latest release | Secretlint leaves Daodan with the port of its own rules, and the row with it |
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
@@ -85,7 +90,8 @@ There were no newer changes to port.
 4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
    verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
    `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
-   the Daodan root in CI or on Modal. Review the resulting catalogue and commit both files.
+   the Daodan root on Modal with `tests/modal_pytest.py --command … --fetch …` (no workflow runs them). Review
+   the resulting catalogue and commit both files.
 
    ```sh
    python -m daodan.core.registry_build build --out daodan/data/service-registry.json
@@ -141,6 +147,19 @@ especially `config/gitleaks.toml`, the capture policy and license. Update `GITLE
 keyword selection, paths and masks before adding an origin to `identities`. Reassess divergent candidates
 from the Actions intake report on the benchmark. Keep the second-opinion tool pin in `measure.py` aligned.
 
+**Comparison of the 155, 17 December 2026.** v8.30.1 is still the latest tag and `master` (`5f6ec56c`) has the same
+`config/gitleaks.toml`; MIT. Each pending rule was compared with the variants Daodan ships: the expression and
+keywords, a containment check (150 values generated from the Gitleaks expression with `hypothesis.from_regex`), Gitleaks's
+own `tps` and `fps`, and the 80 corpus projects. 135 rules mask nothing the catalog leaves; 127 of them differ from
+their Betterleaks counterpart only by a narrower suffix and a lazy prefix. Taken: `authress-service-client-access-key`,
+whose value ends at its delimiter, where Betterleaks's ends at `\b` and leaves a trailing `=` or `-` unmasked.
+The other 154 are under `except` with their reasons: harm on the corpus or on the negatives (`vault-service-token`,
+`flyio-access-token` on its own `fo1_` placeholder, `sourcegraph-access-token` on commit hashes), a public identifier
+(Twilio's `SK` SID, Alibaba's AccessKey ID, Etsy's keystring alone), a shape the provider does not document
+(`codecov-access-token`, `atlassian-api-token`), or nothing that the catalog misses. No candidate is pending. Decision
+rule 23 of the [benchmark](../benchmarks/secret-detection/README.md#pending-rules-and-exclusions-17-december-2026)
+records the test.
+
 **Initial intake on 17 December 2026.** The pinned v8.30.1 TOML supplies 222 candidates. Of those, 62 share
 an approved matcher, 155 await comparison, four have measured exclusions and one is path-only.
 TruffleHog contributes detector-level evidence through the benchmark with verification disabled.
@@ -159,6 +178,8 @@ checks, ported; Daodan's engine runs them with the catalogues' rules
 [`secretlint.py`](../daodan/secrets/secretlint.py)), so a rule that changes upstream stops `build` until it is ported
 again. Since v14 the rules are built into `@secretlint/core`: a new rule enters the canary preset first and the
 recommended preset at a major release.
+
+**Upstream review, 17 December 2026.** v14.1.0 is still the latest release on npm, and `main` is still `1ef7689b`.
 
 **Last upstream review, 15 December 2026.** Daodan pinned v14.0.1 and moves to v14.1.0. The latest release is
 [v14.1.0](https://github.com/secretlint/secretlint/releases/tag/v14.1.0) (commit `1ef7689b`), and `main` points at
@@ -199,6 +220,22 @@ continues gitleaks (the first source, v8.30.1, which receives security fixes onl
 token suffix that also takes `)` (`[\s;)]` in `cmd/generate/config/utils/generate.go`). Not taken until 2.0 is
 released.
 
+**Upstream review, 17 December 2026.** 2.0 is released: v2.0.1 (15 December), v2.0.2 and
+[v2.0.3](https://github.com/betterleaks/betterleaks/releases/tag/v2.0.3) (16 December), which `main` (`8d9832e8`)
+points at; `config/betterleaks.toml` has sha256 `6c675adc…` and the licence is still MIT. Against 1.10.1: 506 rules
+instead of 466, 48 added and 8 removed (`adobe-client-id`, `bittrex-secret-key`, `cloudflare-api-key`,
+`devcycle-client-sdk-key`, `devcycle-mobile-sdk-key`, `flutterwave-public-key`, `lob-pub-api-key`,
+`posthog-project-api-key`); 337 expressions changed, 206 only by `)` in the suffix and 106 by a new assignment form.
+Each rule's secret group is now `valueGroup` (`secretGroup` in 1.x), and rules gain `analyze`, `revoke` and `tags`;
+the top-level `betterleaksMinVersion` is gone. Not taken: the pin stays at 1.10.1. Since this review each reader
+lists the keys it takes and those it knowingly leaves (`RULE_KEYS` in `patterns.py`), and `build` stops at any other
+key: read as 1.x, 2.0's `valueGroup` would be skipped and `sonar-api-token` would mask the word before its token,
+`azure-app-configuration-connection-string` its endpoint and `discord-webhook-url` its ID. A dry run of the move with
+the reader adapted stopped at `missing candidate betterleaks:adobe-client-id`, left the catalog in place, and, once the
+mapping was reconciled in a copy (each new rule under an identity of its own), kept every override, `prefer_over`, Daodan rule and placeholder: 40 identities
+added, 5 removed, 315 changed. Moving needs the reader to take `valueGroup`, the 40 eligible new rules mapped or
+reviewed, the 8 removed ones reconciled and the measure run again.
+
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
    and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
    one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`, and the catalogue's own
@@ -233,6 +270,14 @@ own executable is the reference.
 
 **Last upstream review, 15 December 2026.** The latest release is
 [v2.22.0](https://github.com/mongodb/kingfisher/releases/tag/v2.22.0) (commit `6ca99998`), the pinned one.
+
+**Upstream review, 17 December 2026.** v2.22.0 is still the latest release; at `main` (`a4f0ac25`) `kingfisher.yml`
+and `veles.yml` are unchanged (only `betterleaks.yml`, which Daodan does not read, differs). Apache-2.0, with a
+`NOTICE` that names Betterleaks and Veles as sources of the catalogue. `connection-string.password.single-quoted` stays out:
+the placeholders keep `${DB_PASSWORD}` since 16 December, but it still masks code and references between single
+quotes (`'$Password'`, a C# or PHP concatenation). `connection-string.password.double-quoted` stays out as the owner's choice: it still masks two of
+Kingfisher's placeholders (`[REDACTED]`, `YOUR_PASSWORD_HERE`), which rule 10 counts as no harm and the named-settings
+review as a new mask.
 
 1. **Compare Kingfisher releases** on each [new release](https://github.com/mongodb/kingfisher/releases) and at
    least monthly. Fetch the two files at the new tag and compare them with the pinned ones: new rules, removed
@@ -269,10 +314,20 @@ Titus's own release executable is the reference.
 **Last upstream review, 15 December 2026.** The latest release is v1.3.1 (commit `98fe664e`, 3 December 2026), the
 pinned one; the rules at `main` (`73b41d8b`) are the same.
 
+**Upstream review, 17 December 2026.** v1.3.1 is still the latest release; at `main` (`38e15dfc`) the 321 rule files
+are the same and only `pkg/validator` changed. Apache-2.0 with a `NOTICE` (Nosey Parker, Kingfisher). Taken:
+`np.google.5`, under `gcp.api-key`. Rule 17 had left it out because Daodan's configuration masks every example Titus
+gives it, but on the corpus it alone masks a labelled Google API key closed by `<` (kotlinconf,
+`GoogleService-Info.plist`); rule 24 of the
+[benchmark](../benchmarks/secret-detection/README.md#pending-rules-and-exclusions-17-december-2026) has rule 17 read
+the corpus too. `np.youtube.1` stays out: there it masks only the same
+key. `np.generic.3` stays out as the owner's choice: the harms it was left out for no longer reproduce, and it would
+mask two chosen test passwords and one sample password of Titus's negatives.
+
 1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
    monthly. Fetch the module of the new tag and compare its rule files and `rulesets/default.yml` with the pinned
    ones: new rules, removed rules, and changed `pattern`, `secret_group`, `noisy` or `visible`. Read
-   `pkg/matcher/postfilter.go` (`SecretCapture`, the choice of the secret `_titus_secret` in `engine.py` follows),
+   `pkg/matcher/postfilter.go` (`SecretCapture`, the choice of the secret `_participating_secret` in `engine.py` follows),
    `pkg/matcher/regexp_portable.go` (how an expression is compiled: regexp2 with `RE2` and `Multiline`, the dialect
    `regexp2` of `translate.re2`) and `pkg/matcher/crossrule.go` (the deduplication rule 15 of the measure works around).
    Record the date, tag, commit and what was taken or skipped here.
