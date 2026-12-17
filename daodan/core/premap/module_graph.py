@@ -14,6 +14,8 @@ from collections import Counter
 from importlib import metadata
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core import ecosystems, modules, python_manifests
 from daodan.core.build_units import MODEL_MANIFESTS, _family, normalize_pypi_name
 from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM
@@ -26,6 +28,7 @@ except metadata.PackageNotFoundError:
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
+CACHE_KEYS = ("package-ecosystems-v2",)
 PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
     "npm", "maven", "gradle", "sbt", "python", "cargo", "go", "dotnet", "composer", "bundler", "rubygems",
     "pub", "melos", "swiftpm", "mix", "terraform", "julia",
@@ -301,7 +304,7 @@ def missing_units(record: dict, inventory, gaps=()) -> list[dict]:
     return missing
 
 
-def run(context) -> dict:
+def run(context: FactContext) -> FactResult | None:
     graph = context.graph
     parsed = _read(graph)
     *_, ref = parsed

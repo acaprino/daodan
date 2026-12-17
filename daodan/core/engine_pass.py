@@ -784,6 +784,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         try:
             with (contextlib.nullcontext(snap) if cached else code_graph.Snapshot(manifest)) as snap:
                 batch = strategy.build(result, snap, resolver, languages=spec.languages)
+                batch.check_languages(spec.languages)
                 built, rows, quiet = batch.built, batch.rows, batch.quiet
                 # An index that holds none of a language's files proves nothing of it; when the adapter says
                 # nothing failed for any of them (`nothing_failed`: no build compiles one), it is `unavailable`.

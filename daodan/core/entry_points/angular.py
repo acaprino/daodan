@@ -29,9 +29,12 @@ from __future__ import annotations
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "angular", "daodan/premap/v2", "scanner"
+ENTRY_KIND = "template"
 SCRIPT = "daodan-angular"  # what `container_runner.TOOLS` installs: `angular_templates.mjs` run by the container's Node
 PACKAGES = ("@angular/core", "@angular/compiler")
 TYPES_TOTAL = 900  # seconds the type-checker may take in all the folders together: a run lasts 1800, the restore of the packages in it
@@ -195,7 +198,7 @@ def _plan(context) -> dict:
     return {"jobs": {folder: [pair for _, pair in sorted(by_folder[folder].items())] for folder in sorted(by_folder)}, "gaps": gaps}
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """For each folder with templates two commands, both given the folder's list of them as a file (`inputs`, which
     `container_runner` carries to `preparation.IN`; a command line has a limit): one parses them, the other asks the project's
     template type-checker which method a call on another object is, under a time limit (`--types`, `types_seconds`). The parses
@@ -348,7 +351,7 @@ def bind(rows: list[dict], store) -> list[dict]:
     return out
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     # shortcut: the `host` metadata and `@HostListener` of a component are not read (the type-checker's `getHostElement` gives
     # their listeners, measured in `results/10_symbols_options.txt`); do it when a project's entries are measured to miss them
     plan = _plan(context)

@@ -1137,6 +1137,19 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
 
 
+def test_a_malformed_plan_fails_only_that_observer_before_execution(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    broken = fake({})
+    broken.plan = lambda *args: {"runs": [{"root": "."}], "gaps": []}
+    broken.observe = mock.Mock(side_effect=AssertionError("unexpected execution"))
+    with mock.patch.object(dynamic, "observers", return_value=[broken]):
+        result, seen, _ = step(manifest)
+    broken.observe.assert_not_called()
+    assert result["languages"]["python"]["state"] == "failed"
+    assert "invalid observation runs" in gaps(seen, "observer-failed")[0]["detail"]
+
+
 def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):
     _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
     store = static_store(manifest)

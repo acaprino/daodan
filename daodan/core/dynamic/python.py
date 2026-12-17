@@ -42,6 +42,8 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation, versions
 from daodan.core.versions import python_admits as admits
@@ -158,7 +160,7 @@ def _request(stated: list[dict], env: str) -> dict | None:
     return item if item and admits(str(item["version"]), PYTHON) is False else None
 
 
-def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> dict:
+def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
     text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
     nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
@@ -364,6 +366,13 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                        *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]))})
 
 
+CONTROL_FAMILY = "python"
+
+
+def control_sites(control: dict) -> list[dict]:
+    return [site for site in control.get("server_sites") or () if dynamic.well_formed(site)]
+
+
 def sites(folder: Path, run: int | None = None, pattern: str | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (one per process, `observed-<run>-<pid>.json`; of one run
     or of all; or the files `pattern` names), each site once with every callee a process saw there. The project's
@@ -500,7 +509,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""

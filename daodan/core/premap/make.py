@@ -29,10 +29,13 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import graph_algorithms, manifest_syntax
 from daodan.core.premap import shell
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
+CACHE_KEYS = ("make-command-files-v5",)
 COMMAND_NODES = True
 DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
@@ -72,7 +75,7 @@ def configured(context) -> set[str]:
         lambda name, folder=folder: disk_text(context, name if folder == "." else f"{folder}/{name}") is not None)}
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     own = configured(context)
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name in MAKEFILES} | own,
                      key=lambda f: (f.count("/"), f))
@@ -211,7 +214,7 @@ def _writes(name: str, entry: dict) -> bool:
     return False
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     files, own = set(context.inventory.files), configured(context)
     units, command_files, gaps, places = [], [], [], {}
     for command, result in zip(commands, results):

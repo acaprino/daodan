@@ -17,10 +17,13 @@ from __future__ import annotations
 
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import requirements
 
 NAME, VERSION, RANK = "uv-pip", "0.11.28", "model"  # uv at the pre-map's pin (`premap.uv`)
+CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v2",)
 COMPILE = ["uv", "pip", "compile", "--universal", "--no-header", "--quiet"]
 ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
@@ -37,7 +40,7 @@ def _roots(members: list[str], text) -> list[str]:
     return [rel for rel in members if rel not in named and rel.endswith(".txt")]
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
     disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
     text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
@@ -92,7 +95,7 @@ def _graph(text: str, manifest: str, *, cwd=".", root=None, members=()) -> list[
     return nodes
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     graphs, gaps = [], []
     members = {}
     for unit in (getattr(context, "stated", None) or {}).get("units", ()):

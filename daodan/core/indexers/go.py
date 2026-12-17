@@ -34,6 +34,8 @@ import shutil
 import time
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
@@ -686,7 +688,7 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots: set[str], docker=(),
-          declared: dict | None = None, engine=None) -> dict:
+          declared: dict | None = None, engine=None) -> IndexResult:
     """The scip-go index of `project_dir` for `files` (default: every `.go` file), in Daodan's container with the
     engine the pass found (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`): `roots` the folders
     of its modules as the pre-map names them, `docker` its Dockerfiles as BuildKit reads them (`_docker`); see the

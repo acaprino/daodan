@@ -809,7 +809,7 @@ class Traversal:
                 reader = languages.get_adapter(language)
             except (ImportError, ValueError, TypeError, AttributeError):
                 reader = None
-            self._readers[language] = getattr(reader, "assignment_targets_are_reads", True) is False
+            self._readers[language] = reader is not None and not reader.assignment_targets_are_reads
         return self._readers[language]
 
     def _read_sites(self) -> None:

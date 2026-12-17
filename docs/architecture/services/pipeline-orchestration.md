@@ -15,9 +15,9 @@ command line show.
 
 | Module | Role |
 |---|---|
-| [`daodan/core/analysis.py`](../../../daodan/core/analysis.py) | Stepwise calls through `Session` and the schema catalog. See the [service playbook](../analysis-playbook.md). |
+| [`daodan/core/analysis.py`](../../../daodan/core/analysis.py) | Stepwise calls through `Session`, schemas through `contracts()` and installed services through `components()`. See the [service playbook](../analysis-playbook.md). |
 | [`daodan/core/pipeline/contracts.py`](../../../daodan/core/pipeline/contracts.py) | `Step`, `Product`, `SnapshotContext` and `Registry` for all nine services |
-| [`daodan/core/analysis_services.py`](../../../daodan/core/analysis_services.py) | Static and native fact sources, command runners and observers |
+| [`daodan/core/analysis_services.py`](../../../daodan/core/analysis_services.py) | Fact sources, native commands and results, index reports, observer plans and runtime evidence |
 | [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | The runner: `STEPS`, `IDS`, `Context`, `StepFailed`, `run`, `_fresh`, `follow`, `runtime` |
 | [`daodan/core/pipeline/plan.py`](../../../daodan/core/pipeline/plan.py) | The adapter graph (`plan`, `parse_nodes`, `need`, `blocked`) and the shared plan (`current`) |
 | [`daodan/core/pipeline/events.py`](../../../daodan/core/pipeline/events.py) | The event bus and its journal (`Bus`, `read`, `close_open`, `JOURNAL`) |

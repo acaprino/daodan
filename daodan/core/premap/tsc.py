@@ -18,6 +18,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
@@ -74,7 +76,7 @@ def _written_in(context, rel: str) -> str:
     return _parent(rel)
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     files = [rel for rel in context.inventory.files
              if PurePosixPath(rel).name.startswith("tsconfig") and rel.endswith(".json")]
     return [{"tool": "tsc", "argv": ["tsc", "--showConfig", "-p", PurePosixPath(rel).name], "cwd": _parent(rel),
@@ -92,7 +94,7 @@ def _owner(context, rel: str):
         folder = _parent(folder)
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     shown, gaps = {}, []
     for command, result in zip(commands, results):
         rel = _join(command["cwd"], command["argv"][-1])

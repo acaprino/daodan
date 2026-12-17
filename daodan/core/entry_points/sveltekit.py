@@ -39,9 +39,12 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "sveltekit", "daodan/premap/v3", "scanner"  # v3: the route's `schema`
+ENTRY_KIND = "route"
 PACKAGES = ("@sveltejs/kit",)
 ENV = {"npm_config_offline": "true"}
 # shortcut: the file is the tool's own cache, not the output the documentation promises (the types and `tsconfig.json`), and it is
@@ -62,7 +65,7 @@ def sync_seconds(folders: int) -> int:
     return max(10, SYNC_TOTAL // folders)
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = frameworks.folders(context, PACKAGES)
     if not folders:
         return None
@@ -109,7 +112,7 @@ def _schema(route: str) -> str | None:
     return flows.path_schema(route.replace("[", "{").replace("]", "}"))
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core import entries
     from daodan.core import flows
     table = entries.QUERIES[NAME]

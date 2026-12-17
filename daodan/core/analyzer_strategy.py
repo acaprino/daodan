@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 if TYPE_CHECKING:
     from daodan.core.code_graph import Snapshot
 
+from daodan.core.analysis_services import IndexResult
 from daodan.core.router import Router
 
 
@@ -48,6 +49,7 @@ class AnalyzerDescriptor:
     parser: str = "tree_sitter"
     install: str | None = None
     release: str | None = None
+    parsers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,6 +82,12 @@ class GraphBatch:
     rows: dict
     quiet: frozenset[str] = frozenset()
 
+    def check_languages(self, languages: tuple[str, ...]) -> None:
+        """A stage must never publish another analyzer's graph or two versions of the same language."""
+        if (self.built.keys() & self.rows.keys() or not (self.built.keys() | self.rows.keys()) <= set(languages)
+                or not self.quiet.issubset(self.built)):
+            raise ValueError("graph batch conflicts with the selected languages")
+
 
 @runtime_checkable
 class CodeGraphStrategy(Protocol):
@@ -94,11 +102,11 @@ class CodeGraphStrategy(Protocol):
 
     def snapshot_options(self, snapshot: Snapshot) -> dict: ...
 
-    def build(self, result: dict, snapshot: Snapshot, resolver: str, *, languages: tuple[str, ...]) -> GraphBatch: ...
+    def build(self, result: IndexResult, snapshot: Snapshot, resolver: str, *, languages: tuple[str, ...]) -> GraphBatch: ...
 
     def structure(self, premap_record: dict) -> dict: ...
 
-    def index(self, project_dir: Path, work_dir: Path, **options: Any) -> dict: ...
+    def index(self, project_dir: Path, work_dir: Path, **options: Any) -> IndexResult: ...
 
     def hooks(self) -> TraversalHooks: ...
 
@@ -132,6 +140,7 @@ class ModuleIndexerAdapter:
             parser=getattr(self._module, "IMPORT", "tree_sitter"),
             install=getattr(self._module, "INSTALL", None),
             release=getattr(self._module, "VERSION", None),
+            parsers=tuple(getattr(self._module, "PARSERS", ())),
         )
 
     @property
@@ -162,13 +171,13 @@ class ModuleIndexerAdapter:
         fn = getattr(self._module, "structure", None)
         return fn(premap_record) if callable(fn) else {}
 
-    def index(self, project_dir: Path, work_dir: Path, **options: Any) -> dict:
+    def index(self, project_dir: Path, work_dir: Path, **options: Any) -> IndexResult:
         return self._module.index(project_dir, work_dir, **options)
 
     def hooks(self) -> TraversalHooks:
         return TraversalHooks.from_module(self._module)
 
-    def build(self, result: dict, snapshot: Snapshot, resolver: str, *, languages: tuple[str, ...]) -> GraphBatch:
+    def build(self, result: IndexResult, snapshot: Snapshot, resolver: str, *, languages: tuple[str, ...]) -> GraphBatch:
         """Translate native output without owning the stage's cache, process or transaction."""
         from daodan.core import code_graph
         indexer = result.get("indexer") or {}

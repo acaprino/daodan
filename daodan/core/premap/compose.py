@@ -39,6 +39,8 @@ import posixpath
 import re
 import shlex
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
 from daodan.core.build_units import _table
@@ -174,6 +176,7 @@ def prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], lis
 
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
+CACHE_KEYS = ("compose-command-files-v6",)
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order  # Compose's own command reads its files
 COMMAND_NODES = True
 SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
@@ -592,7 +595,7 @@ def _profile_commands(context) -> list[dict]:
     return out
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
     ci_cmds = [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json", *services],
                 "cwd": step["cwd"], "env": {**{key: str(value) for key, value in (step.get("env") or {}).items()}, **env},
@@ -841,7 +844,7 @@ def _image_lines(context, files: list[str]) -> dict[str, str]:
     return lines
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap.module_graph import declared_image  # module_graph reads Compose files with this module
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
     commands, results, gaps = prepared(commands, results)

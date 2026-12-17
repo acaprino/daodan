@@ -16,11 +16,14 @@ from __future__ import annotations
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import npm_lock, npm_start
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -46,7 +49,7 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     manifests, _ = npm_lock.package_documents(context)
     folders = sorted(manifests, key=lambda f: (f.count("/"), f))
     if not folders:
@@ -105,7 +108,7 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
             or len(nodes) != len(reported)}
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict] = {}

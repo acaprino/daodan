@@ -27,6 +27,8 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core.indexers import jvm
 
@@ -214,7 +216,7 @@ def structure(record: dict) -> dict:
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, external_classes: dict | None = None,
           *, roots, tools=None, toolchains=(), modules=(), other_builds=(), engine=None,
-          memory: int = MIN_FREE, declared=None, excluded=None, outside=None) -> dict:
+          memory: int = MIN_FREE, declared=None, excluded=None, outside=None) -> IndexResult:
     """The forward index of each build in `roots` (the pre-map's build folders, built by their `tools`), each in
     a container of its own, with its runs and the indexer's time and memory (`files` is not used: a build compiles
     every module); the member order of all of them in `javap.json`. The preparation also reaches the hosts the

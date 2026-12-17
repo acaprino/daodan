@@ -20,14 +20,17 @@ import posixpath
 from pathlib import PurePosixPath
 import tomllib
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "Cargo.toml"}, key=lambda f: (f.count("/"), f))
     return [{"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", mode], "cwd": folder,
@@ -65,7 +68,7 @@ def _package_graph(data, packages, manifest, rel):
     return {"ecosystem": "crates", "path": manifest, "nodes": nodes}
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     by_folder: dict[str, dict] = {}
     for command, result in zip(commands, results):
         by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result

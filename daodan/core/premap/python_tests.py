@@ -24,6 +24,8 @@ from __future__ import annotations
 import configparser
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core import python_manifests
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import command_nodes, make, requirements, shell
@@ -148,7 +150,7 @@ def _unittest(rel: str, text: str) -> list[str] | None:
     return None
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     found: dict[tuple[str, str], dict] = {}
     conftests, manifests = [], set()

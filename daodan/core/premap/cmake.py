@@ -35,12 +35,15 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, meson
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
+CACHE_KEYS = ("cmake-file-api-projects-v2",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -319,7 +322,7 @@ def _profiles(context, top: str, gaps: list):
         yield posixpath.relpath(rel, top), needs
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
     tops = [f for f in lists if not any(o != f and _inside(f, o) for o in lists)]
@@ -368,7 +371,7 @@ def replies(stdout: str) -> dict[str, dict]:
     return out
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
     projects, children = {}, {}

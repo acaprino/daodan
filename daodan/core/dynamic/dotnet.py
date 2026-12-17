@@ -58,6 +58,8 @@ import re
 import shlex
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.indexers import csharp, jvm
@@ -114,7 +116,7 @@ def _global(rel: str, files: set, read) -> dict:
     return {}
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, sources, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root,
     runner, project, argv}`, the folder and file of a test project and its `dotnet test`, the one a `tests` entry
     declares for that folder (`dynamic.declared`, with its `declared_in`) else the convention; without one, a
@@ -428,7 +430,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = csharp.MI
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs, in one container run over a copy of the checkout, read back from `out_dir`: `{state,
     sites, runs, gaps, facts}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the SDK or
     Daodan's projects could not be built: `cause`, `remedy`); a test project that did not build is a run

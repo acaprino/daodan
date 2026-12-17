@@ -33,6 +33,7 @@ from ._treesitter import (
     scan_ast_external_calls,
 )
 from .base import (
+    LanguageAdapter,
     ClassInfo,
     FunctionInfo,
     ImportInfo,
@@ -263,20 +264,20 @@ def _ts_parse(content: str) -> tuple[ParseResult | None, str | None]:
 # ---------------------------------------------------------------------------
 
 
-class _GoAdapter:
+class _GoAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         result, error = _ts_parse(content)
         if result is None:
             result = unread(_LANGUAGE_NAME, _LANGUAGE_NAME, error)
         result.file_path = file_path
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
         return code_lines(content, _LANGUAGE_NAME)
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_tree_comments("go", content, extract_c_style_comments)
 
 

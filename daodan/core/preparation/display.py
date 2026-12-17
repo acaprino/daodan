@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import libraries
-from .base import HOME, IN, OUT, folder
+from .base import PreparationPlan, HOME, IN, OUT, folder
 from .python import VENVS
 from .system_packages import ARCHIVES
 
@@ -67,7 +67,7 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
     return "the sibling image has no shared X11 display" if desktop(entry) and entry.get("image") else None
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
     desktop start the table of `libraries`."""
     piloted = [one for one in planned.get("apps") or () if used(one)]

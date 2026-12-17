@@ -21,6 +21,8 @@ import re
 from urllib.parse import urlsplit
 from xml.parsers import expat
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import pom_version
 from daodan.core import confinement
 from daodan.core.manifest_syntax import tree, xml
@@ -237,7 +239,7 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
     return {}
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     scripts, poms = [], []
     for rel in context.inventory.files:
         base = PurePosixPath(rel).name

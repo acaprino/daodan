@@ -26,7 +26,6 @@ from daodan.core import flows  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
-from daodan.core.languages.sfc import mask_non_script  # noqa: E402
 from daodan.core.snapshot_store import _unpack, inventory_digest, logical_digest, open_snapshot  # noqa: E402
 
 RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
@@ -112,7 +111,7 @@ def _file(facts: flows.Facts, file: str, template: bool, section: str | None = N
     """A file's verified text and the grammar it is read with: the snapshot's (`parser_profile`), its template's when
     `template` and it has one, else the data's for its language; with `section` (`queries` when `template`), only
     a grammar that has a query there. A script inside markup is read with the markup blanked, as its adapter reads
-    it (`mask_non_script`)."""
+    it (`LanguageAdapter.script_text`)."""
     header = facts.store.get_file_header(file) or {}
     profile, language = header.get("parser_profile") or {}, header.get("language")
     grammar = (template and (profile.get("template") or {}).get("grammar")) or profile.get("grammar") \
@@ -122,8 +121,8 @@ def _file(facts: flows.Facts, file: str, template: bool, section: str | None = N
     if lines is None:
         return b"", None
     text, adapter = "\n".join(lines), None if template or language is None else get_adapter(language)
-    if hasattr(adapter, "frontmatter"):
-        text = mask_non_script(text, adapter.frontmatter)[0]
+    if adapter is not None:
+        text = adapter.script_text(text)
     return text.encode("utf-8"), grammar
 
 

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
@@ -36,12 +38,12 @@ MODEL = f"""(require '[clojure.string :as text] '[clojure.tools.deps.edn :as dep
 LIST = ["java", "-cp", f"{DIST}/libexec/clojure-tools-{VERSION}.jar", "clojure.main", "-e", MODEL]
 
 
-def commands(context) -> list[dict]:
+def commands(context: FactContext) -> list[NativeCommand] | None:
     return [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "execute"}
             for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
 
 
-def read(context, commands: list[dict], results: list[dict]) -> dict:
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     units, listings, gaps = [], [], []
     for command, result in zip(commands, results):
         root = command["cwd"]

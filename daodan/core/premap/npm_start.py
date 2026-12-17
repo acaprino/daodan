@@ -33,6 +33,8 @@ from __future__ import annotations
 import posixpath
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.premap import npm_lock, shell
 
 NAME, VERSION, RANK = "npm-start", "daodan/premap/v7", "reader"
@@ -169,7 +171,7 @@ def named(manifests: dict[str, dict]) -> dict[str, str]:
             for name in [str(manifest.get("packageManager") or "").split("@")[0].strip()] if name}
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     starts, builds, gaps = [], [], []
     manifests = npm_lock.manifests(context)
     managers = named(manifests)

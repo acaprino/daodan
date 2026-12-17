@@ -95,11 +95,12 @@ import posixpath
 import re
 import shlex
 from datetime import datetime, timezone
+from functools import cache
 from itertools import groupby
 from pathlib import Path
 
 from daodan.core import script_discovery
-from daodan.core.analysis_services import Observer, observer_registry
+from daodan.core.analysis_services import Observer, check_apps, check_stages, checked_plan, observer_registry
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -227,6 +228,7 @@ def arbitrary(record: dict) -> list[dict]:
     """The `tests` entries whose command (`argv`) starts no runner an observer declares (`RUNNERS`, `RUNNER`,
     `NOT_OBSERVED`): `./scripts/check.sh`. Daodan does not read such a command: it runs as written, under the recorder
     that enters it from its environment (`https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/any-command`)."""
+    # A restricted selection of observers must not turn a known runner into an arbitrary script.
     known = {name for module in _modules()
              for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
                           getattr(module, "RUNNER", None))}
@@ -245,7 +247,7 @@ def scripted(record: dict, roots) -> list[dict]:
             for test in arbitrary(record) if slot(test)[0] in held]
 
 
-def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict]:
+def offered(module, record: dict, files: list[str] = (), read=None, *, planner=None) -> list[dict]:
     """Every run the observer `module` could make, per slot and source: one `plan` per source of the record's `tests`,
     on that source's entries alone, and one on none for the tool's convention. An alternative is `{kind: "tests",
     root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade`,
@@ -271,7 +273,9 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
         tests = [] if name == "convention" else groups.get(name)
         if tests is None:
             continue
-        for run in module.plan({**record, "tests": tests}, files, read)["runs"]:
+        given = {**record, "tests": tests}
+        planned = planner(given, files, read) if planner else checked_plan(module.plan(given, files, read))
+        for run in planned["runs"]:
             entry = next((test for test in tests if test.get("declared_in")
                           and test["declared_in"] == run.get("declared_in") and slot(test) == slot(run)), {})
             root, runner = slot(run)
@@ -513,10 +517,11 @@ def arguments(argv: list[str], runner: str) -> list[str]:
 
 def observers() -> list[Observer]:
     """Every module of this package that declares itself an observer, by its entry's name."""
-    return _modules()
+    return list(_modules())
 
 
-def _modules() -> list:
+@cache
+def _modules() -> tuple[Observer, ...]:
     import importlib
     import pkgutil
     found = []
@@ -524,7 +529,7 @@ def _modules() -> list:
         module = importlib.import_module(f"{__name__}.{item.name}")
         if hasattr(module, "NAME"):
             found.append(module)
-    return sorted(found, key=lambda module: module.NAME)
+    return tuple(sorted(observer_registry(found).values(), key=lambda module: module.NAME))
 
 
 def resolver(observer: Observer) -> str:
@@ -1396,7 +1401,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
     from daodan.core import observed_entries
     observed_entries.expire_passive(manifest)
-    from types import SimpleNamespace
     from daodan.core.pipeline import events
     from daodan.core.pipeline import plan as planning
     from daodan.core.run_store import _write_json_atomic
@@ -1468,13 +1472,22 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
 
             def plan(given: dict, files: list[str], read) -> dict:
                 key = json.dumps(given.get("tests") or [], sort_keys=True, default=str)
-                return plans[key] if key in plans else plans.setdefault(key, module.plan(given, files, read))
+                if key not in plans:
+                    plans[key] = checked_plan(module.plan(given, files, read))
+                return plans[key]
 
-            alternatives = found[entry] = offered(SimpleNamespace(plan=plan), record, files, read)
-            if skipped:
+            try:
+                alternatives = found[entry] = offered(module, record, files, read, planner=plan)
+                if skipped:
+                    continue
+                picks = picked(alternatives, choices)
+                planned = dict(plan(_planned(record, alternatives, picks), files, read))
+            except Exception as error:  # a broken recorder must not cancel the other languages
+                found[entry] = []
+                detail = f"{entry} could not plan observation: {type(error).__name__}: {error}"
+                say(detail, {"kind": "observer-failed", "detail": detail}, entry)
+                left(wanted, "failed", detail)
                 continue
-            picks = picked(alternatives, choices)
-            planned = dict(plan(_planned(record, alternatives, picks), files, read))
             absorbed = unplanned(picks, planned)
             for gap in absorbed:  # a receipt and a gap: a choice never vanishes
                 work.append({"analyzer": entry, "root": gap["root"], "runner": gap["runner"],
@@ -1696,8 +1709,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
         explored = _app(manifest, snapshot, bus, say, verification, starts,
                         declared["gaps"] if declared else (), choices=choices, work=work)
         startup = explored.pop("sites", None)
-        if startup is not None:  # the calls of the Python windows' starts, joined as the tests' are, as a run of their own
-            from . import python as module
+        if startup is not None:  # the app reader owns the recorder that produced these calls
+            from .app import STARTUP_OBSERVER as module
             at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
             for language in (language for language in module.LANGUAGES if language in graphs):
                 rows, facts = join(snapshot, language, startup, edges, module)
@@ -1737,6 +1750,13 @@ def _stage_tests(manifest: Path, snapshot, bus, say, record: dict, choices: list
     try:
         with egress.asking(STAGES), egress.within(str(Path(snapshot.store["root"]).resolve())):
             seen = runner.stage_tests(Path(snapshot.root), {**record, "tests": stages}, out)
+            check_stages(seen, len(stages))
+    except (TypeError, ValueError) as error:
+        detail = f"{STAGES}: {error}"
+        say(detail, {"kind": "tests_failed", "detail": detail}, STAGES)
+        bus.emit("analyzer.finished", detail, step=STEP, analyzer=STAGES, level="error",
+                 cause=str(error), remedy="check the stage results and run the observation again")
+        return {"state": "failed", "cause": detail}
     except container.Gap as gap:
         say(f"{STAGES}: {gap.cause}", {"kind": "tests_not_started", "detail": f"{STAGES}: {gap.cause}"}, STAGES)
         bus.emit("analyzer.unavailable", f"{STAGES} cannot run here", step=STEP, analyzer=STAGES, level="warning",
@@ -1792,6 +1812,7 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
             seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
                                picked=picks, choices=choices, report=report)
+            check_apps(seen)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,

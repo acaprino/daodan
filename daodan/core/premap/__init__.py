@@ -32,9 +32,9 @@ import time
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
 
 from daodan.core import confinement  # noqa: E402
-from daodan.core.analysis_services import CommandRunner, NativeSource, StaticSource
+from daodan.core.analysis_services import (CommandRunner, FactContext as Context, NativeSource, StaticSource,
+                                           check_commands, check_facts, check_results, fact_sources, source_inputs)
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
-from daodan.core import module_derive  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
@@ -51,7 +51,7 @@ RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run
 RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
-SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
+SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
            gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet, stack_packages)
@@ -106,26 +106,6 @@ EXECUTES = {  # unit kinds whose model or index exists only when the build runs 
     "ant-project": "Ant configures build.xml, which runs its top-level tasks and imports",
 }
 ALSO = {"typescript": ("TSX",)}  # Linguist's other programming languages inside one of the snapshot's
-
-
-class Context:
-    """What a source reads: the snapshot (`store`, `inventory`, hash-verified text) and its build modules
-    (`module_derive.build_graph`, in memory: no `modules.json`); for a model command's source, `stated`, the facts
-    the sources that ran before it state, joined (`compose` reads the steps `renovate` reads)."""
-
-    def __init__(self, manifest: Path, store, inventory=None):
-        self.manifest, self.store = Path(manifest), store
-        self.root = Path(store["root"])
-        self.inventory = inventory or modules._Inventory(store)
-        self._graph = None
-        self.stated: dict = {}
-        self.stack: dict = {}
-
-    @property
-    def graph(self) -> dict:
-        if self._graph is None:
-            self._graph = module_derive.build_graph(self.inventory)
-        return self._graph
 
 
 def path(manifest: Path) -> Path:
@@ -555,64 +535,8 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 
 def _inputs(digest, root, sources, stack=None) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v3", "model-gaps-v8",
+    value = [digest, root, source_inputs(sources, stack), SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3"]
-    if module_graph in sources:
-        value.append("package-ecosystems-v2")
-    if stack_packages in sources:
-        value.append([(stack or {}).get("package_source"), stack_packages.declarations(stack or {})])
-    if sbt in sources:
-        value.append("sbt-project-names-v2")
-    if gradle in sources or maven in sources:
-        value.append("jvm-model-display-and-wrapper-v2")
-    if maven in sources:
-        value.append("maven-model-description-v2")
-    if cmake in sources:
-        value.append("cmake-file-api-projects-v2")
-    if uv in sources or tox in sources:
-        value.append("locked-uv-and-tox-models-v4")
-    if uv_pip in sources:
-        value.append("uv-pip-markers-and-requirement-sites-v2")
-    if cargo in sources:
-        value.append("cargo-descriptions-v1")
-        value.append("cargo-package-graph-v1")
-        value.append("cargo-starts-v1")
-    if go in sources:
-        value.append("go-starts-and-requirements-v2")
-    if meson in sources:
-        value.append("meson-cross-files-v3")
-    if make in sources:
-        value.append("make-command-files-v5")
-    if npm in sources or renovate in sources:
-        value.append("npm-registry-aliases-v2")
-    if npm in sources:
-        value.append("npm-command-files-v2")
-        value.append("npm-manager-gaps-v1")
-    if compose in sources:
-        value.append("compose-command-files-v6")
-    if dockerfile in sources:
-        value.append("buildkit-stages-and-variables-v7")
-    if dotnet in sources:
-        value.append("dotnet-solutions-v3")
-    if renovate in sources:
-        value.append("ci-prerequisites-v5")
-        value.append("workflow-triggers-v4")
-        value.append("yarn-origins-v1")
-        value.append("package-roles-v1")
-        value.append("package-tables-v1")
-        value.append("renovate-ended-v1")
-        value.append("renovate-preset-hosts-v1")
-        value.append("gitlab-computed-services-v1")
-        value.append("ci-unstarted-services-v1")
-    if maven in sources:
-        value.append("maven-managed-versions-v1")
-        value.append("maven-starts-v1")
-    if gradle in sources:
-        value.append("gradle-platforms-v1")
-        value.append("gradle-starts-v1")
-        value.append("gradle-covers-v1")
-        value.append("gradle-android-remedy-v1")
-        value.append("gradle-build-owners-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -639,6 +563,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
     try:
         if isinstance(source, NativeSource):
             commands = source.commands(context)
+            check_commands(commands)
             if commands:  # the tools that run them (the one `egress.asking` names) and the phases they run in, for the plan
                 status.update(tools=sorted({command["tool"] for command in commands}),
                               phases=sorted({command["phase"] for command in commands if "phase" in command}))
@@ -665,8 +590,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
                                            "detail": f"{len(commands)} model commands not run: {error.cause}",
                                            "remedy": error.remedy},
                                           *({**gap, "source": status["source"]} for gap in getattr(error, "gaps", ()))]
-                if len(results) != len(commands):
-                    raise ValueError(f"the runner answered {len(results)} of {len(commands)} commands")
+                check_results(results, len(commands))
                 prepared = [g for r in results for g in r.get("gaps") or ()]
                 result = source.read(context, commands, [{k: v for k, v in r.items() if k != "gaps"} for r in results])
                 if prepared:
@@ -675,9 +599,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
             result = source.run(context)
         else:
             raise TypeError("expected run(context) or commands(context) and read(context, commands, results)")
-        stated = set((result or {}).get("facts") or {}) - set(identity)
-        if stated:  # structure only: a library a unit uses is resolved by its analyzer's build tool
-            raise ValueError(f"no facet {', '.join(sorted(stated))} in the record")
+        check_facts(result, identity)
     except Exception as error:  # an adapter's every failure is the source's gap, never the pre-map's end
         gap = _failed(status, error)
         status["seconds"] = round(time.monotonic() - started, 3)
@@ -697,7 +619,7 @@ def _chosen(sources, tools) -> tuple:
     """`sources` without those `BUILD_TOOLS` names for no tool of `tools` (the registry ids the stack found): they run no
     command and state no gap. With `tools` None (no stack record of this inventory, or the tool did not run) all run."""
     from daodan.core.router import CatalogRouter
-    sources = tuple(SOURCES if sources is None else sources)
+    sources = SOURCES if sources is None else fact_sources(*sources)
     return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)
 
 
@@ -741,19 +663,20 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     sources = _chosen(sources, tools)
     context = Context(manifest, store, inventory)
     digest = context.inventory.digest
-    if stack_packages in sources:
+    if any(callable(getattr(source, "stack_inputs", None)) for source in sources):
         context.stack = _stack(manifest, digest) if stack is None else stack
     ran: dict[int, tuple] = {}
-    readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
+    # Stable partition. Keep declaration order for equal-ranked facts during the join.
+    ordered = sorted(enumerate(sources), key=lambda item: isinstance(item[1], NativeSource))
     dirty = True
-    for i in readers + [i for i in range(len(sources)) if i not in readers]:
-        if i not in readers and dirty:
+    for i, source in ordered:
+        if dirty and isinstance(source, NativeSource):
             context.stated = join([part for _, part, _ in ran.values() if part], for_model=True)
             dirty = False
         toolchains = context.stated.get("toolchains", ())
         # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
         refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
-        ran[i] = _run(sources[i], context, runner, toolchains, refused)
+        ran[i] = _run(source, context, runner, toolchains, refused)
         dirty = dirty or ran[i][1] is not None
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))

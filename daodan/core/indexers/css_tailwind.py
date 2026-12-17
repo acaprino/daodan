@@ -13,6 +13,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from daodan.core.analysis_services import ParserRunner
+from .css_contracts import UtilityIndex
+
 from daodan.core.tree_scope import DEPENDENCY_DIRS
 
 from .css_sass import failure
@@ -33,7 +36,7 @@ def declared(project_dir: Path) -> bool:
                           for part in path.relative_to(project_dir).parent.parts))
 
 
-def index(project_dir: Path, runner, tokens: list[str], entries: list[str] | None = None) -> dict:
+def index(project_dir: Path, runner: ParserRunner, tokens: list[str], entries: list[str] | None = None) -> UtilityIndex:
     project_dir = Path(project_dir).resolve()
     if not declared(project_dir):
         return {"indexer": {"name": "tailwindcss", "version": None, "seconds": 0, "peak_mb": None}, "valid": None,

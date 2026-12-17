@@ -8,6 +8,8 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import disk_text
@@ -64,7 +66,7 @@ def configures(context) -> dict[str, str]:
     return found
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     found = configures(context)
     gaps = [{"kind": "not_executed", "path": rel,
              "detail": "Makefile.am has no enclosing configure.ac or configure.in",
@@ -103,7 +105,7 @@ class _Model:
     MODEL_FACETS = ("units", "starts", "builds", "tests")
 
     @staticmethod
-    def commands(context):
+    def commands(context: FactContext) -> list[NativeCommand] | None:
         found = configures(context)
         tops = [f for f in sorted(found) if not any(o != f and _inside(f, o) for o in found)]
         if not tops:
@@ -114,7 +116,7 @@ class _Model:
                  "cwd": top, "env": {}, "phase": "execute"} for top in tops]
 
     @staticmethod
-    def read(context, commands, results):
+    def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
         found = configures(context)
         units, starts, builds, tests, listings, gaps = [], [], [], [], [], []
         for query, answer in zip(commands, results):

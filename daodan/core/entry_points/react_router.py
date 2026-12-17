@@ -26,9 +26,12 @@ from __future__ import annotations
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "react-router", "daodan/premap/v6", "scanner"  # v6: select the CLI by its npm registry name
+ENTRY_KIND = "route"
 CLI = {"@react-router/dev": "react-router", "@remix-run/dev": "remix"}  # the package that installs the command -> the command
 LIBRARY = ("react-router", "react-router-dom")  # the library: routes written in code, which no command lists
 APP = "app"  # the app directory the tool prints its files against, by default
@@ -60,7 +63,7 @@ def _declared(record: dict) -> dict[str, set[str]]:
     return declared
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """`(folder, command)` for each folder whose `package.json` declares a package of `CLI`; one that is not valid JSON is
     skipped: `npm-files` reports it."""
     # shortcut: the command runs in each folder whose package.json declares the dev package, and in a workspace that is the root, where
@@ -113,7 +116,7 @@ def _schema(path: str) -> str | None:
     return flows.path_schema(path)
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core import entries
     from daodan.core import flows
     table = entries.QUERIES[NAME]

@@ -696,10 +696,7 @@ class CommentRewriter:
         if reading is not None:
             tokens = reading.tokens
         else:
-            # Stylesheet (dialect) and TypeScript (.tsx vs .ts) need the file path to select the right grammar.
-            tokens = get_adapter(language).extract_comments(
-                content, *((file_path,) if language in ("css", "typescript") else ())
-            )
+            tokens = get_adapter(language).extract_comments(content, file_path)
         for token in tokens:
             # Python docstrings are strings, not comment nodes: they are pulled
             # separately via the AST helper `_add_python_docstrings` later in

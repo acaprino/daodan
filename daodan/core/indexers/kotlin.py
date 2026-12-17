@@ -29,6 +29,8 @@ import json
 import re
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
@@ -299,7 +301,7 @@ def build_logic(rel: str) -> bool:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots, tools=None, toolchains=(),
-          modules=(), other_builds=(), engine=None, memory: int = MIN_FREE, declared=None) -> dict:
+          modules=(), other_builds=(), engine=None, memory: int = MIN_FREE, declared=None) -> IndexResult:
     """The forward-only index of each build in `roots` (the pre-map's build folders, built by their `tools`), each
     in a container of its own, its runs, the indexer's time and memory, `configs` (the compile tasks `refine`
     reads, with the build each came from) and `written` (the index as scip-java wrote it). The preparation also

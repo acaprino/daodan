@@ -24,6 +24,7 @@ from pathlib import Path
 import posixpath
 import shlex
 import sys
+from typing import Protocol, TypedDict, runtime_checkable
 
 from daodan.core.tree_scope import Perimeter
 
@@ -275,7 +276,32 @@ def failure_marker(manager: str, root: str) -> str:
     return f"{HOME}/restore-{key}.failed"
 
 
-def _technology_roots(name: str, technology: object, one: dict) -> list[str]:
+@runtime_checkable
+class Technology(Protocol):
+    """The common predicate for every installed preparation specialist."""
+    def used(self, one: dict, /) -> bool: ...
+
+
+class PreparationPlan(TypedDict, total=False):
+    """A specialist contributes data to the shared container plan."""
+    needs: Sequence[str]
+    lines: Sequence[str]
+    hosts: Sequence[str]
+    setup: Sequence[str]
+    files: Sequence[tuple]
+    inputs: dict[str, Path]
+    paths: dict[str, str]
+    checks: dict[str, str]
+    interpreters: dict[str, str]
+    env: dict[str, str]
+    gaps: list[dict]
+    builds: list[tuple[str, str]]
+    jvm: list[str]
+    jvm_files: list[tuple]
+    keep_root: bool
+
+
+def _technology_roots(name: str, technology: Technology, one: dict) -> list[str]:
     roots_fn = getattr(technology, "roots", None)
     if roots_fn is not None:
         return list(roots_fn(one))
@@ -290,20 +316,28 @@ def _technology_roots(name: str, technology: object, one: dict) -> list[str]:
 
 def plan_technology(
     name: str,
-    technology: object,
+    technology: Technology,
     project: Path,
     planned: dict,
     *,
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
-) -> dict:
+) -> PreparationPlan:
     """Return `technology`'s preparation contribution (`needs`, `lines`, and optional extra fields) for `planned`."""
     planner = getattr(technology, "plan", None)
     if planner is not None:
         params = inspect.signature(planner).parameters.values()
         if any(p.kind is inspect.Parameter.VAR_KEYWORD or p.name in ("mised", "restore_fn") for p in params):
-            return planner(project, planned, mised=mised, restore_fn=restore_fn)
-        return planner(project, planned)
+            part = planner(project, planned, mised=mised, restore_fn=restore_fn)
+        else:
+            part = planner(project, planned)
+        if not isinstance(part, dict):
+            raise TypeError(f"{name}: expected a preparation plan")
+        for field in ("lines", "needs", "setup", "hosts"):
+            if field in part and (not isinstance(part[field], (list, tuple, set, frozenset))
+                                  or not all(isinstance(item, str) for item in part[field])):
+                raise TypeError(f"{name}: invalid preparation {field}")
+        return part
     apps = planned.get("apps") or ()
     restore_spec = getattr(technology, "RESTORE", None)
     if restore_spec is not None:
@@ -329,7 +363,7 @@ def plan_technology(
     return {"needs": needs, "lines": lines}
 
 
-def execute_lines(technology: object, apps: Sequence[dict]) -> list[str]:
+def execute_lines(technology: Technology, apps: Sequence[dict]) -> list[str]:
     """Global `execute` preamble lines contributed once when any process in `apps` uses `technology`."""
     if not any(technology.used(one) for one in apps):
         return []
@@ -340,19 +374,19 @@ def execute_lines(technology: object, apps: Sequence[dict]) -> list[str]:
     return [env] if env else []
 
 
-def module_lines(technology: object, one: dict) -> list[str]:
+def module_lines(technology: Technology, one: dict) -> list[str]:
     """Per-module `execute` setup lines emitted before `one` runs when `technology.used(one)` holds."""
     lines_fn = getattr(technology, "module_lines", None)
     return list(lines_fn(one)) if lines_fn is not None and technology.used(one) else []
 
 
-def command_prefix(technologies: Iterable[object], one: dict) -> str:
+def command_prefix(technologies: Iterable[Technology], one: dict) -> str:
     """The words the specialists put before a command of `one` (its start's driver, a test): empty where none does."""
     return "".join(prefix_fn(one) for technology in technologies
                    if (prefix_fn := getattr(technology, "command_prefix", None)) is not None)
 
 
-def verify_checks(technology: object, one: dict, name: str = "", own: dict | None = None) -> list[str]:
+def verify_checks(technology: Technology, one: dict, name: str = "", own: dict | None = None) -> list[str]:
     """Shell predicates checking `one`'s prepared environment before tests and startup."""
     checks_fn = getattr(technology, "checks", None)
     if checks_fn is not None:
@@ -372,13 +406,13 @@ def verify_checks(technology: object, one: dict, name: str = "", own: dict | Non
     return []
 
 
-def command_argv(technology: object, entry: dict) -> list[str] | None:
+def command_argv(technology: Technology, entry: dict) -> list[str] | None:
     """Rewritten `argv` for `entry` when `technology` injects offline runtime flags, else None."""
     argv_fn = getattr(technology, "command_argv", None)
     return list(rewritten) if argv_fn is not None and (rewritten := argv_fn(entry)) is not None else None
 
 
-def rewrite_argv(technologies: Iterable[object], entry: dict) -> list[str] | None:
+def rewrite_argv(technologies: Iterable[Technology], entry: dict) -> list[str] | None:
     """First rewritten `argv` returned by a specialist in `technologies` for `entry`, else None."""
     for technology in technologies:
         if (rewritten := command_argv(technology, entry)) is not None:
@@ -386,7 +420,7 @@ def rewrite_argv(technologies: Iterable[object], entry: dict) -> list[str] | Non
     return None
 
 
-def after_prepare_lines(technology: object, apps: Sequence[dict]) -> list[str]:
+def after_prepare_lines(technology: Technology, apps: Sequence[dict]) -> list[str]:
     """Preparation lines emitted after dependency and JVM restores (e.g. Xvfb and desktop pilot binaries)."""
     if not any(technology.used(one) for one in apps):
         return []
@@ -394,19 +428,19 @@ def after_prepare_lines(technology: object, apps: Sequence[dict]) -> list[str]:
     return list(after_fn(apps)) if after_fn is not None else []
 
 
-def stated_toolchains(technology: object, record: dict, one: dict) -> list[dict]:
+def stated_toolchains(technology: Technology, record: dict, one: dict) -> list[dict]:
     """Project toolchains `record` states for `one` according to `technology`'s scoping rules."""
     toolchains_fn = getattr(technology, "toolchains", None)
     return list(toolchains_fn(record, one)) if toolchains_fn is not None and technology.used(one) else []
 
 
-def version_lines(technology: object, one: dict, number: int, own: dict) -> list[str]:
+def version_lines(technology: Technology, one: dict, number: int, own: dict) -> list[str]:
     """Shell lines probing `DAODAN-VERSION <number> <tool> <version>` for `one` during module verification."""
     versions_fn = getattr(technology, "version_lines", None)
     return list(versions_fn(one, number, own)) if versions_fn is not None else []
 
 
-def family_of(name: str, technology: object, entry: dict, record: dict, allowed: Sequence[str]) -> str | None:
+def family_of(name: str, technology: Technology, entry: dict, record: dict, allowed: Sequence[str]) -> str | None:
     """Direct runtime family recognized by `technology` for `entry`'s explicit runner, else None."""
     family_fn = getattr(technology, "family", None)
     if family_fn is not None:
@@ -415,13 +449,13 @@ def family_of(name: str, technology: object, entry: dict, record: dict, allowed:
     return candidate if entry["runner"] == candidate and candidate in allowed else None
 
 
-def fallback_family(technology: object, entry: dict, record: dict) -> str | None:
+def fallback_family(technology: Technology, entry: dict, record: dict) -> str | None:
     """Ambient runtime family inferred from `record`'s project units when `entry["runner"]` is an arbitrary command."""
     fallback_fn = getattr(technology, "fallback_family", None)
     return fallback_fn(entry, record) if fallback_fn is not None else None
 
 
-def unprepared_reason(technology: object, entry: dict, toolchains: list[dict]) -> str | None:
+def unprepared_reason(technology: Technology, entry: dict, toolchains: list[dict]) -> str | None:
     """Specialist-specific reason why `entry`'s runner cannot be prepared with `toolchains`, else None."""
     unprepared_fn = getattr(technology, "unprepared", None)
     return unprepared_fn(entry, toolchains) if unprepared_fn is not None else None

@@ -11,6 +11,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath, PureWindowsPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
@@ -25,7 +27,7 @@ CLI = ("npx", "--no", "nx")
 ENV = {"NX_DAEMON": "false", "NX_NO_CLOUD": "true", "npm_config_offline": "true"}
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     return [{"tool": NAME, "argv": ["node", f"{preparation.T}/{SCRIPT}"],
              "cwd": posixpath.dirname(file) or ".", "phase": "execute", "env": ENV}
             for file in sorted(context.inventory.files) if PurePosixPath(file).name == WORKSPACE] or None
@@ -56,7 +58,7 @@ def _is_serve_target(project_type: str | None, name: str, spec: dict) -> bool:
     return project_type == "application" or name == "serve"
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     listings, units, workspaces, starts, builds, tests, gaps = {}, [], [], [], [], [], []
     for query, answer in zip(commands, results):
         workspace = query["cwd"]

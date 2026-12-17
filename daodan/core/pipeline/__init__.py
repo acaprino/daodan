@@ -69,7 +69,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 
 from daodan.core import edge_store  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
-from daodan.core.analysis_services import CommandRunner
+from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, describe_sources
 from daodan.core.pipeline.contracts import COUNT, FLAG, Product, Registry, SnapshotContext, Step
 
 
@@ -117,6 +117,12 @@ class ReadCode(Step[SnapshotContext]):
     PRODUCTS = {"snapshot": Product({"files": COUNT}, lambda r: {"files": r["file_count"]})}
 
     @staticmethod
+    def components() -> list[dict]:
+        from daodan.core.languages import READERS
+        return [{"kind": "reader", "name": language, "implementation": f"{module}.{attr}"}
+                for language, (module, attr) in READERS.items()]
+
+    @staticmethod
     def run(context: SnapshotContext) -> dict:
         from daodan.core import snapshot
         return snapshot.read_staged(context)
@@ -134,6 +140,11 @@ class FindModules(Step[Context]):
     }
     DISCOVERY = True
     EXECUTES = "container"
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import premap
+        return describe_sources(premap.SOURCES)
 
     @staticmethod
     def prepare(context: Context) -> None:
@@ -246,6 +257,11 @@ class FindEntryPoints(Step[Context]):
     WITHOUT = "the analysis goes on without routes; analyze again"  # the steps after it go on without them
 
     @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import entry_points
+        return describe_sources(entry_points.SOURCES)
+
+    @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import entry_points
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
@@ -286,7 +302,7 @@ class FindEntryPoints(Step[Context]):
         return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}
 
 
-def _runner(manifest: Path):
+def _runner(manifest: Path) -> CommandRunner:
     """`container_runner.runner` with the engine asked once per analysis, as an analyzer asks it once per stage
     (`container.find_engine`): the engine found goes to the first run, which ends it, and the next runs find their
     own; without one, every model source gets the same `container.Gap` at once, with no second wait."""
@@ -294,7 +310,7 @@ def _runner(manifest: Path):
     from daodan.core import container_runner
     asked: dict = {}
 
-    def run(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
+    def run(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         if not asked:
             asked["once"] = True
             try:
@@ -348,6 +364,14 @@ class LinkCalls(Step[Context]):
     EXECUTES = "container"  # an analyzer that builds the project builds it there (`EngineSpec.needs_container`)
 
     @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import engine_pass
+        return [{"kind": "analyzer", "name": spec.name, "version": spec.strategy.version(),
+                 "reads": list(spec.descriptor.reads_languages), "emits": list(spec.languages),
+                 "container": spec.needs_container, "parsers": list(spec.descriptor.parsers)}
+                for spec in engine_pass.ENGINES]
+
+    @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import resolve_edges
         # The reading is `read_project`'s alone (the owner's decision of 24 November 2026), and this is the first step that
@@ -377,6 +401,14 @@ class RunAndObserve(Step[Context]):
                             if r.get("requested") else None),
     }
     WITHOUT = "the graph is the static one; run the analysis again"  # what a run observes is added to that graph
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import dynamic
+        observers = [{"kind": "observer", "name": obs.NAME, "version": obs.VERSION, "languages": list(obs.LANGUAGES),
+                      **({"control_family": obs.CONTROL_FAMILY} if hasattr(obs, "CONTROL_FAMILY") else {})}
+                     for obs in dynamic.observers()]
+        return observers + [{"kind": "runner", "name": name} for name in (dynamic.STAGES, dynamic.APP)]
 
     @staticmethod
     def run(context: Context) -> dict:

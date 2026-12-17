@@ -32,6 +32,8 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
@@ -581,7 +583,7 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots: set[str], boxes=(),
-          toolchains=(), declared: dict | None = None, engine=None) -> dict:
+          toolchains=(), declared: dict | None = None, engine=None) -> IndexResult:
     """The rust-analyzer index of each of `boxes` in Daodan's container, with the engine the pass found
     (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`); `roots` the folders of the crates and
     workspaces as the pre-map names them (`structure`). Nothing of it runs on the host."""

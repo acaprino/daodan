@@ -28,12 +28,16 @@ import shlex
 import sqlite3
 from pathlib import Path
 
+from daodan.core.analysis_services import AppResult, Observer, control_observers
 from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
 from daodan.core.dynamic import module_runtime, passive_run, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
+
+# The recorder used by the desktop driver for window startup.
+STARTUP_OBSERVER: Observer = python_tests
 
 # Re-exported generic container runner constants and helpers (backward-compatible surface).
 DRIVER = runner.DRIVER
@@ -931,7 +935,7 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
     from daodan.core import code_graph, dynamic, engine_pass, observed_entries, resolve_edges
     if not Path(manifest).is_file():
         return pages
-    observer = javascript if family_name == "node" else python_tests if family_name == "python" else None
+    observer = control_observers(dynamic.observers()).get(family_name)
     rel_folder = posixpath.dirname(str(declared_in or "").partition("#")[0])
     try:
         with code_graph.Snapshot(manifest) as snapshot:
@@ -965,18 +969,7 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                     if control.get("state") != "pressed":
                         continue
                     joined: dict[tuple, dict] = {}
-                    formed = javascript._formed if observer is javascript else dynamic.well_formed
-                    raw_sites = [site for site in control.get("server_sites") or () if formed(site)]
-                    if observer and raw_sites:
-                        if observer is javascript:
-                            node = control.get("server_node")
-                            norm = [
-                                {**site, "role": "call",
-                                 "callees": [javascript._callee(c, node) for c in site.get("callees") or ()]}
-                                for site in raw_sites
-                            ]
-                        else:
-                            norm = list(raw_sites)
+                    if observer and (norm := observer.control_sites(control)):
                         for language in observer.LANGUAGES:
                             rows, _facts = dynamic.join(snapshot, language, norm, edges, observer)
                             for row in rows:
@@ -1112,7 +1105,7 @@ def explore(
     picked: list[dict] | None = None,
     choices: list[dict] | None = None,
     report=None,
-) -> dict:
+) -> AppResult:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
     from daodan.core import commands, observed_entries, technologies, ui_context
     from daodan.core.dynamic import execution_cache

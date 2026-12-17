@@ -14,16 +14,19 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "next", "daodan/premap/v4", "scanner"
+ENTRY_KIND = "route"
 PACKAGES = ("next",)  # the package a folder's `package.json` declares: the source runs there
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a `.js` import names: `.ts`, `.tsx`, `.js`, `.jsx`
 TYPES = ".next/types"
 VALIDATOR = f"{TYPES}/validator.ts"
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     return [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
             for folder in frameworks.folders(context, PACKAGES)
             for argv, env in ((["npx", "--no-install", "next", "typegen"], {"NEXT_TELEMETRY_DISABLED": "1", "npm_config_offline": "true"}),
@@ -68,7 +71,7 @@ def _tail(result: dict) -> str:
     return (result["stderr"] or result["stdout"]).strip()[-400:]
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core import entries
     from daodan.core import flows
     by_stem: dict[tuple[str, str], list[str]] = {}  # the import ends in `.js`: it names a script, not `page.css`

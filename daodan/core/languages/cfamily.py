@@ -22,6 +22,7 @@ import re
 from typing import Any, Union
 
 from daodan.core import graph_algorithms
+from daodan.core.import_resolution import c_family_contexts
 from ._treesitter import (
     CallNames,
     check_syntax_errors,
@@ -30,7 +31,7 @@ from ._treesitter import (
     node_text,
     scan_ast_external_calls,
 )
-from .base import ClassInfo, FunctionInfo, ImportInfo, NestedDefinition, ParameterInfo, ParseResult
+from .base import LanguageAdapter, ClassInfo, FunctionInfo, ImportInfo, NestedDefinition, ParameterInfo, ParseResult
 from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import c_callable_name, c_declarator, c_is_static, c_semantics, cpp_semantics
@@ -537,11 +538,16 @@ def _ts_parse(content: str, language: str, macros: dict | None) -> tuple[ParseRe
     ), None
 
 
-class _CFamilyAdapter:
+class _CFamilyAdapter(LanguageAdapter):
+    contexts = staticmethod(c_family_contexts)
+
     def __init__(self, language: str):
         self.language = language
 
-    def parse(self, content: str, file_path: str, macros: dict | None = None) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
+        return self.parse_context(content, file_path, None)
+
+    def parse_context(self, content: str, file_path: str, macros: dict | None) -> ParseResult:
         """`macros`: the definitions of the project headers the file includes (`include_contexts`)."""
         result, error = _ts_parse(content, self.language, macros)
         if result is None:
@@ -549,10 +555,10 @@ class _CFamilyAdapter:
         result.file_path = file_path
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
         return code_lines(content, self.language)
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_tree_comments(self.language, content, extract_c_style_comments)
 
 

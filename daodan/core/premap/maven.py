@@ -31,9 +31,17 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
+CACHE_KEYS = (
+    "jvm-model-display-and-wrapper-v2",
+    "maven-model-description-v2",
+    "maven-managed-versions-v1",
+    "maven-starts-v1",
+)
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
              "1f6d9909266510f039f59aa0e13dcd2c66da85f043e56276e41f2918f8bddaff"),)  # what the runner carries
@@ -61,7 +69,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                      key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
@@ -90,7 +98,7 @@ def _location(node, tag: str) -> tuple[str | None, int | None]:
     return None, None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap import jvm_files
 
     units, workspaces, packages, gaps, seen_pkgs, central, starts = [], [], [], [], set(), {}, []

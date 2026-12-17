@@ -11,6 +11,8 @@ from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
 
@@ -102,7 +104,7 @@ def _swift_version(text):
     raise ValueError("Missing or invalid swift-tools-version directive on the first line")
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     toolchains, packages, gaps, seen = [], [], [], set()
     centrals = {PurePosixPath(rel).parent.as_posix(): _central(context.inventory.text(rel))
                 for rel in context.inventory.files if PurePosixPath(rel).name == "Directory.Packages.props"}

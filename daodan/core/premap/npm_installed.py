@@ -5,6 +5,8 @@ import json
 import time
 from pathlib import PurePosixPath, PureWindowsPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation, versions
 from daodan.core.premap import npm_lock
 
@@ -14,7 +16,7 @@ ROOTS = "npm_roots.json"
 REFRESH_SECONDS = 900
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     manifests = npm_lock.manifests(context)
     if not any(dep for pkg in manifests.values() for dep in npm_lock.dependencies(pkg)):
         return []
@@ -54,7 +56,7 @@ def _package(item):
     return row
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answer, = results
     roots = json.loads(commands[0]["inputs"][ROOTS])
     try:

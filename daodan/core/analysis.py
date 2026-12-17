@@ -25,6 +25,15 @@ def contracts(registry: Registry = pipeline.REGISTRY) -> dict:
             "tasks": delegated_tasks.contracts()}
 
 
+def components(registry: Registry = pipeline.REGISTRY) -> dict:
+    """Describe installed services without reading a checkout, choosing work or starting a tool."""
+    from daodan.core import preparation
+    return {step.NAME: {"implementation": step.__name__, "executes": step.EXECUTES,
+                        "tasks": list(step.TASKS), "services": step.components(),
+                        "preparation": list(preparation.TECHNOLOGIES) if step.EXECUTES == "container" else []}
+            for step in registry.steps}
+
+
 def _reply(step: type[Step], report: dict) -> dict:
     outputs = {}
     state = "failed" if "failed" in report else step.state(report)
@@ -142,8 +151,14 @@ class Session:
 def main():
     parser = argparse.ArgumentParser(description="Print the analysis contracts as JSON Schema.")
     parser.add_argument("step", choices=pipeline.IDS, nargs="?")
-    step = parser.parse_args().step
-    print(json.dumps(pipeline.REGISTRY.contract(step) if step else contracts(), indent=2))
+    parser.add_argument("--components", action="store_true", help="List installed services for the selected steps.")
+    args = parser.parse_args()
+    if args.components:
+        catalog = components()
+        result = catalog[args.step] if args.step else catalog
+    else:
+        result = pipeline.REGISTRY.contract(args.step) if args.step else contracts()
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

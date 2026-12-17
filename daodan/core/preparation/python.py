@@ -14,6 +14,7 @@ from daodan.core import versions
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
+    PreparationPlan,
     STATE,
     T,
     TAR,
@@ -435,7 +436,7 @@ def plan(
     *,
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
-) -> dict:
+) -> PreparationPlan:
     """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks. A start
     that names extras of its project (`extras`, `script_discovery.launchers`: the one that installs the toolkit it
     shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`). An environment whose manifests

@@ -65,7 +65,8 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
-from daodan.core.languages import SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
+from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
+from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: E402,F401
 from daodan.core.tree_scope import Perimeter  # noqa: E402
 from daodan.core import file_inventory  # noqa: E402
 from daodan.core import confinement  # noqa: E402
@@ -124,12 +125,6 @@ __all__ = [
 
 _DETECT = object()  # `file_entry`'s language when none is given: detect it
 
-# A stylesheet with a line longer than this is minified: every rule shares one
-# line, so each rule symbol would hash the whole file and any edit would change
-# them all. It stays a file-level entry.
-MAX_STYLESHEET_LINE = 10_000
-
-
 # A presentation file the product cannot read says so in its entry, never silently.
 UNREAD_STYLESHEETS = {
     ".pug": "not read: no Pug reader in the product",
@@ -174,9 +169,9 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
     semantic = getattr(result, "semantic", None)
     if isinstance(semantic, dict) and (entry["status"] == "parsed" or semantic.get("unread")):
         entry["semantic"] = copy.deepcopy(semantic)
-    if result.language == "css" and max((len(text) for text in lines), default=0) > MAX_STYLESHEET_LINE:
+    if reason := get_adapter(result.language).file_level_reason(lines):
         entry["status"] = "file-level"
-        entry["parser_notes"].append("minified stylesheet; precise rule selection disabled")
+        entry["parser_notes"].append(reason)
         return entry
     entry["symbols"] = symbol_spans(result, lines)
     return entry
@@ -227,8 +222,8 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
     elif language:
         try:
             data.decode("utf-8")  # Lossy decoding cannot supply precise source spans.
-            adapter = get_adapter(language) if parse_result is None else None
-            result = (parse_result if adapter is None else adapter.parse(text, str(path)) if macros is None
+            adapter = get_adapter(language)
+            result = (adapter.checked(parse_result, str(path)) if parse_result is not None
                       else adapter.parse(text, str(path), macros=macros))
         except Exception as exc:  # a parser failure degrades to a file-level entry
             entry["status"] = "parse-error"
@@ -236,31 +231,6 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
             return entry
         return _record_parse(entry, result, text, lines, profile)
     return entry
-
-
-def _rejected(entry: dict) -> bool:
-    """A Python file Daodan's interpreter could not parse: read again with the Python its project states."""
-    return entry.get("language") == "python" and entry.get("status") == "parse-error" and any(
-        note.startswith("syntax error:") for note in entry.get("parser_notes", ()))
-
-
-def _newer_python(root: Path, rejected: list[tuple]) -> list[tuple[str, dict, bytes]]:
-    """`(rel, entry, data)` of each `(path, rel, mtime, data, entry)` Daodan's interpreter rejected: parsed by the
-    Python its project states where that one is newer (`languages/python_newer.py`), else its entry, whose syntax
-    error says why not."""
-    from daodan.core.languages import python_newer
-    read = python_newer.reread(root, [(rel, _text(data)) for _path, rel, _mtime, data, _entry in rejected])
-    out = []
-    for path, rel, mtime, data, entry in rejected:
-        tree, note = read.get(rel, (None, None))
-        if tree is not None:
-            entry = file_entry(path, data, mtime, language="python", parse_result=get_adapter("python").parse_tree(
-                _text(data), str(path), tree, ["parser=stdlib-ast", note]))
-        elif note:
-            entry["parser_notes"] = [f"{item} ({note})" if item.startswith("syntax error:") else item
-                                     for item in entry["parser_notes"]]
-        out.append((rel, entry, data))
-    return out
 
 
 _REUSABLE_STATUSES = {"parsed", "file-level", "parse-skipped"}
@@ -309,7 +279,7 @@ class _SnapshotPass:
         self.exact_reused_paths: list[str] = []
         self.touched_reused_headers: dict[str, dict] = {}
         self.profiles: list[dict] = []
-        self.rejected: list[tuple] = []  # `(path, rel, mtime, data, entry)` of the Python files `newer` reads again
+        self.rejected: dict[str, list[tuple]] = {}  # One batch per reader that offers a native retry.
         self.gaps: list[dict] = []
 
     def _advance(self) -> None:
@@ -364,13 +334,15 @@ class _SnapshotPass:
                 entry["parser_notes"] = [*entry["parser_notes"], NO_PARSE_NODE]
         return entry
 
-    def sources(self, root: Path, supplied: dict, captured: dict) -> list[tuple]:
-        """Write every inventoried file but the C and C++ ones, which are returned in reading order."""
-        deferred: list[tuple[Path, str, float, bytes, object, str]] = []
+    def sources(self, root: Path, supplied: dict, captured: dict) -> None:
+        """Write independent sources immediately and group files sharing a reader's context provider."""
+        deferred = {}
         spent = {"files_read": 0, "source_bytes_read": 0}
         for rel, row in list(self.rows.items()):
             path = root / rel
-            c_family = rel.lower().endswith(_C_FAMILY_SUFFIXES)
+            language = row["language"]
+            reader = get_adapter(language) if language in READERS and rel not in self.unplanned else None
+            provider = reader.contexts if reader is not None else None
             held = captured.pop(rel, None)
             try:
                 read = held if held is not None else _read_source(root, path, supplied, spent)
@@ -390,31 +362,41 @@ class _SnapshotPass:
             fresh = {**row, "size": len(data), "mtime": mtime, "raw_hash": raw_digest}
             if fresh != row:
                 self.rows[rel] = fresh
-            if not c_family and self._fast_reused(rel, path, fresh):
+            if provider is None and self._fast_reused(rel, path, fresh):
                 self._advance()
                 continue
-            if c_family:
-                deferred.append((path, rel, mtime, data, parsed, raw_digest))
+            if provider is not None:
+                deferred.setdefault(provider, []).append((path, rel, mtime, data, parsed, raw_digest))
                 del data
                 continue
             entry = self._entry(path, rel, data, raw_digest, mtime, parsed)
-            if _rejected(entry):
-                self.rejected.append((path, rel, mtime, data, entry))
+            if entry["status"] == "parse-error" and reader is not None and reader.retryable(entry["parser_notes"]):
+                self.rejected.setdefault(entry["language"], []).append((path, rel, mtime, data, entry))
             else:
                 self._put(rel, entry, data)
             del entry, data
             self._advance()
         self.metrics.update(reading_files_read=spent["files_read"], reading_source_bytes_read=spent["source_bytes_read"])
-        return deferred
+        for provider, group in deferred.items():
+            self.contextual_sources(provider, group)
 
-    def newer(self, root: Path) -> None:
-        """The Python files Daodan's interpreter rejected, each read with the Python its project states."""
-        for rel, entry, data in _newer_python(root, self.rejected) if self.rejected else ():
-            self._put(rel, entry, data)
-        self.rejected = []
+    def retry_reads(self, root: Path) -> None:
+        """Only a reader that rejected a file can retry it. Keep the original result on an unavailable retry."""
+        for language, rejected in self.rejected.items():
+            reader = get_adapter(language)
+            read = reader.reread(root, {rel: _text(data) for _, rel, _, data, _ in rejected})
+            for path, rel, mtime, data, entry in rejected:
+                result, note = read.get(rel, (None, None))
+                if result is not None:
+                    entry = file_entry(path, data, mtime, language=language, parse_result=result)
+                elif note:
+                    entry["parser_notes"] = [f"{item} ({note})" if reader.retryable([item]) else item
+                                             for item in entry["parser_notes"]]
+                self._put(rel, entry, data)
+        self.rejected.clear()
 
-    def c_family(self, deferred: list[tuple]) -> None:
-        contexts = c_family_contexts({rel: data for _, rel, _, data, _, _ in deferred})
+    def contextual_sources(self, provider, deferred: list[tuple]) -> None:
+        contexts = provider({rel: data for _, rel, _, data, _, _ in deferred})
         deferred.reverse()  # popped from the end, in reading order, each source released once written
         while deferred:
             path, rel, mtime, data, parsed, raw_digest = deferred.pop()
@@ -603,8 +585,8 @@ def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dic
         run.writer = writer
         if format == "sqlite":
             writer.connection.execute("CREATE TABLE observed_coverage(file TEXT PRIMARY KEY,payload BLOB)")
-        run.c_family(run.sources(root, supplied, captured))
-        run.newer(root)
+        run.sources(root, supplied, captured)
+        run.retry_reads(root)
         run.close_sources()
         if format == "sqlite":
             for path, row in run.rows.items():

@@ -86,6 +86,8 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.languages._treesitter import descendants
@@ -530,7 +532,7 @@ def workspace_failures(log: str) -> dict[str, list[str]]:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots, units=(), toolchains=(),
-          engine=None, memory: int = MIN_FREE, timeout: float = 3600, declared: dict | None = None) -> dict:
+          engine=None, memory: int = MIN_FREE, timeout: float = 3600, declared: dict | None = None) -> IndexResult:
     """The index of each solution in `roots` and of each project of `units` no solution lists, in one container
     run, with its runs, each run's state (`builds`) and what `missing` reads (`configs`); `files` is not used:
     MSBuild decides what a project compiles. `gaps` says what the preparation could not install or restore and

@@ -42,6 +42,8 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
@@ -73,7 +75,7 @@ def _folder(root: str | None) -> str:
     return posixpath.normpath(root or ".")
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
     run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
     `declared_in`) else `ARGV`; a root whose crates hold no test a `no_tests` gap."""
@@ -170,7 +172,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
     return entry, []
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps, facts}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed`
     (the preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept). `facts` is what

@@ -29,6 +29,7 @@ from __future__ import annotations
 import re
 
 from .base import (
+    LanguageAdapter,
     ClassInfo,
     FunctionInfo,
     ImportInfo,
@@ -181,18 +182,18 @@ def _parse(content: str) -> ParseResult:
     return result
 
 
-class _PlSqlAdapter:
+class _PlSqlAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         result = _parse(content)
         result.file_path = file_path
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
         return code_lines(content, "sql")
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_sql_comments(content)
 
 

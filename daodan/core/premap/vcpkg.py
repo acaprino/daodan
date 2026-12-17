@@ -12,6 +12,8 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 NAME, VERSION, RANK = "vcpkg", "daodan/premap/v1", "reader"
 FILE = "vcpkg.json"
 ECOSYSTEM = "vcpkg"
@@ -34,7 +36,7 @@ def declared(text: str) -> list[tuple[str, str | None]]:
     return found
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     files = sorted(rel for rel in context.inventory.files if PurePosixPath(rel).name == FILE)
     if not files:
         return None

@@ -81,12 +81,26 @@ from urllib.parse import urlsplit
 
 from jsonpointer import JsonPointer, resolve_pointer
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import build_units, python_manifests
 from daodan.core.preparation import system_packages
 from daodan.core.premap import compose, npm_lock, npm_tests, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
+CACHE_KEYS = (
+    "npm-registry-aliases-v2",
+    "ci-prerequisites-v5",
+    "workflow-triggers-v4",
+    "yarn-origins-v1",
+    "package-roles-v1",
+    "package-tables-v1",
+    "renovate-ended-v1",
+    "renovate-preset-hosts-v1",
+    "gitlab-computed-services-v1",
+    "ci-unstarted-services-v1",
+)
 NODE = "24.22.3"  # the Node release Renovate runs on (it needs `RegExp.escape`), installed with `--ignore-scripts`
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
 ENV = {"LOG_LEVEL": "fatal", "LOG_FILE": "/dev/stderr", "LOG_FILE_LEVEL": "warn", "NO_COLOR": "1",
@@ -234,7 +248,7 @@ def _package_tool(manager: str, name: str, dep: dict) -> str | None:
                  and dep_type in (None, dep.get("depType"))), None)
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     # Hidden directories are normally outside the code snapshot. Their direct workflow names suffice
     # to select the prepared YAML reader; only that reader opens their content in the container.
     named = any(rel != GITLAB and ci_file(rel) for rel in context.inventory.files)
@@ -1225,7 +1239,7 @@ def _constraints(context, path: str, constraints: dict) -> list[dict]:
     return found
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     result = results[0]
     workflows = next((r for c, r in zip(commands, results) if c.get("argv") == ["sh", "-c", EACH]), None)
     yarn = next((r for c, r in zip(commands, results) if (c.get("argv") or [])[2:4] == [YARN_LOCKS, YARN_NAME]), None)

@@ -17,10 +17,13 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import python_manifests
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
+CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
@@ -50,13 +53,13 @@ def _tree(text: str) -> dict[str, list[str]]:
     return out
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted(python_manifests.uv_roots(context.inventory), key=lambda f: (f.count("/"), f))
     return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "phase": "execute"}
             for folder in folders for argv in (EXPORT, TREE)] or None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], c["argv"][1]): r for c, r in zip(commands, results)}
     gaps, units, workspaces, covered, unanswered = [], [], [], set(), []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):

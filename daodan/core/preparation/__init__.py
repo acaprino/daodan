@@ -39,6 +39,7 @@ from . import (
     zig,
 )
 from .base import (
+    Technology,
     GITHUB,
     HOME,
     IN,
@@ -120,7 +121,7 @@ from .python import (
 )
 
 # Registered technology specialists in the order their preparation and execution hooks run.
-TECHNOLOGIES = {
+TECHNOLOGIES: dict[str, Technology] = {
     "python": python,
     "rust": rust,
     "go": go,
@@ -142,6 +143,9 @@ TECHNOLOGIES = {
     "tox": tox,
     "display": display,
 }
+for _name, _expert in TECHNOLOGIES.items():
+    if not isinstance(_expert, Technology) or not callable(_expert.used):
+        raise TypeError(f"{_name}: missing technology selection predicate")
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
 PATH = ":".join([

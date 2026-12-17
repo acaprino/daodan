@@ -26,7 +26,7 @@ notes say.
 from __future__ import annotations
 
 from . import _treesitter
-from .base import ParseResult
+from .base import LanguageAdapter, ParseResult
 from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .markup import _iter_elements, _tag_attrs
 from .semantic import _JavaScriptEvidence
@@ -422,20 +422,22 @@ def template_semantics(content: str, language: str, is_ts: bool, payload: dict) 
     return None
 
 
-class _SfcAdapter:
+class _SfcAdapter(LanguageAdapter):
     def __init__(self, language: str, frontmatter: bool = False) -> None:
         self.language, self.frontmatter = language, frontmatter
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         from .markup import style_symbols
 
         result = self._script(content, file_path)
         style_symbols(content, result, language=self.language)
         return result
 
+    def script_text(self, content: str) -> str:
+        return mask_non_script(content, self.frontmatter, self.language)[0]
+
     def _script(self, content: str, file_path: str) -> ParseResult:
-        from . import javascript as _js
-        from . import typescript as _ts
+        from . import get_adapter
 
         masked, is_ts, has_script = mask_non_script(content, self.frontmatter, self.language)
         if not has_script:
@@ -456,7 +458,7 @@ class _SfcAdapter:
                 },
             )
         else:
-            delegate = _ts.adapter if is_ts else _js.adapter
+            delegate = get_adapter("typescript" if is_ts else "javascript")
             virtual_ext = ".ts" if is_ts else ".js"
             result = delegate.parse(masked, file_path + virtual_ext)
             result.file_path = file_path
@@ -469,12 +471,12 @@ class _SfcAdapter:
             result.notes += [unread] if unread else []
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> None:
         """Unknown: the product reads the script and the style blocks, and no tree of the whole file; a count
         needs the rows of the template's tree too (vue, svelte), and astro has no template grammar wired."""
         return None
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         masked, is_ts, has_script = mask_non_script(content, self.frontmatter, self.language)
         if not has_script:
             return []

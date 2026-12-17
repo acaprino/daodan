@@ -303,3 +303,149 @@ def test_a_new_language_can_specialize_the_graph_strategy_without_changing_the_e
             analyzer_strategy.adapter_for("example")
     finally:
         analyzer_strategy.adapter_for.cache_clear()
+
+
+def test_component_catalog_tracks_the_registry_and_cli(monkeypatch, capsys):
+    import sys
+    from daodan.core import engine_pass, preparation
+
+    installed = analysis.components()
+    assert tuple(installed) == pipeline.IDS
+    assert {row["name"] for row in installed["read_code"]["services"]} == languages.READERS.keys()
+    for step, sources in (("find_modules", premap.SOURCES), ("find_entry_points", entry_points.SOURCES)):
+        services = installed[step]["services"]
+        assert [row["name"] for row in services] == [s.NAME for s in sources]
+        assert [row["kind"] for row in services] == ["native" if isinstance(s, NativeSource) else "static"
+                                                    for s in sources]
+    assert [row["name"] for row in installed["link_calls"]["services"]] == [s.name for s in engine_pass.ENGINES]
+    observe = installed["run_and_observe"]
+    assert observe["preparation"] == list(preparation.TECHNOLOGIES)
+    assert [row["name"] for row in observe["services"] if row["kind"] == "observer"] == [
+        item.NAME for item in dynamic.observers()]
+    assert analysis.components(_services([]))["link_calls"]["implementation"] == "Recorded"
+    monkeypatch.setattr(sys, "argv", ["analysis", "--components", "link_calls"])
+    analysis.main()
+    assert json.loads(capsys.readouterr().out) == installed["link_calls"]
+
+
+@pytest.mark.parametrize("language", languages.READERS)
+def test_readers_own_their_result_and_reject_a_foreign_file(language):
+    reader = languages.get_adapter(language)
+    result = reader.parse("", "empty")
+    assert result.file_path == "empty" and result.language == language
+    with pytest.raises(ValueError, match="requested file"):
+        reader.checked(result, "other")
+    assert reader.extract_comments("", file_path="empty") == []
+    assert reader.strip_comments_and_blanks("", file_path="empty") in (0, None)
+
+
+def test_native_reread_keeps_the_file_identity_and_the_parser_note(tmp_path, monkeypatch):
+    import ast
+    from daodan.core.languages import python_newer
+
+    reader = languages.get_adapter("python")
+    source = "def run(): pass"
+    assert reader.retryable(["syntax error: fixture"])
+    monkeypatch.setattr(python_newer, "reread", lambda root, files: {
+        path: (ast.parse(text), "fixture") for path, text in files})
+    result, note = reader.reread(tmp_path, {"main.py": source})["main.py"]
+    assert reader.checked(result, str(tmp_path / "main.py")).notes[-1] == note == "fixture"
+    assert result.functions[0].name == "run"
+
+
+def test_ambiguous_duplicate_and_malformed_sources_never_publish_facts():
+    from daodan.core.analysis_services import fact_sources
+
+    source = SimpleNamespace(NAME="reader", VERSION="1", RANK="reader", run=lambda ctx: {"facts": []})
+    with pytest.raises(ValueError, match="duplicate"):
+        fact_sources(source, source)
+    status, part, gaps = premap._run(source, None, None)
+    assert part is None and status["state"] == "failed" and gaps[0]["kind"] == "source_failed"
+    source.commands = lambda ctx: [{"tool": "native", "argv": []}]
+    source.read = lambda *args: pytest.fail("read invalid results")
+    with pytest.raises(TypeError, match="invalid fact source"):
+        fact_sources(source)
+    del source.run
+    status, part, _ = premap._run(source, None, lambda cmds: pytest.fail("ran an invalid command"))
+    assert part is None and status["state"] == "failed"
+    source.commands = lambda ctx: [{"tool": "native", "argv": ["native"]}]
+    for invalid in ([], [{}], [{"returncode": "0"}]):
+        status, part, _ = premap._run(source, None, lambda cmds: invalid)
+        assert part is None and status["state"] == "failed"
+
+
+def test_stage_cannot_write_a_foreign_language_or_publish_it_twice():
+    batch = analyzer_strategy.GraphBatch
+    batch({"python": ()}, {}).check_languages(("python",))
+    for invalid in (batch({"go": ()}, {}), batch({"python": ()}, {"python": ()}),
+                    batch({}, {}, frozenset({"go"}))):
+        with pytest.raises(ValueError, match="selected languages"):
+            invalid.check_languages(("python",))
+
+
+def test_a_malformed_plan_or_receipt_does_not_authorize_or_confirm_work(tmp_path):
+    from daodan.core.analysis_services import check_apps, check_stages
+    from daodan.core.preparation.base import plan_technology
+
+    observer = SimpleNamespace(plan=lambda *args: {"runs": [{"root": "."}], "gaps": []})
+    with pytest.raises(ValueError, match="runs"):
+        dynamic.offered(observer, {})
+    with pytest.raises(ValueError, match="outcome"):
+        check_stages({"runs": [], "gaps": []}, 1)
+    with pytest.raises(ValueError, match="exploration"):
+        check_apps({"state": "ran", "kept": -1, "apps": [], "gaps": []})
+    expert = SimpleNamespace(used=lambda _: True, plan=lambda *args: {"lines": "invalid"})
+    with pytest.raises(TypeError, match="lines"):
+        plan_technology("fixture", expert, tmp_path, {})
+
+
+def test_commands_variant_uses_the_installed_evidence_and_answer_schemas():
+    from daodan.core.delegated_tasks import module_commands
+
+    task = module_commands.TASK
+    variant = analysis.contracts()["tasks"]["commands"]["variants"]["module_commands"]
+    assert variant == task.contract()
+    for key in ("input", "output"):
+        Draft202012Validator.check_schema(variant[key])
+    given = {"modules": {"web": {"module": {"root": "web"}, "prefix": 0, "text": "web"}},
+             "base": {"revision": None}, "ci_steps": [{"declared_in": "ci.yml"}], "services": [{"name": "db"}]}
+    assert task.accepts(given)
+    assert not task.accepts({**given, "services": [{"name": 1}]})
+
+
+def test_every_stylesheet_parser_uses_the_same_runner_and_is_listed():
+    from daodan.core.indexers import css
+    from daodan.core.indexers.css_contracts import ItemParser
+
+    for parser in css.ITEM_PARSERS:
+        assert isinstance(parser, ItemParser)
+        report = parser.index(lambda *args: pytest.fail("nothing to parse"), [])
+        assert report["indexer"] is None
+        assert report["components" if parser in css.COMPONENTS.values() else "sheets"] == {}
+    engines = analysis.components()["link_calls"]["services"]
+    assert next(item["parsers"] for item in engines if item["name"] == css.NAME) == list(css.PARSERS)
+
+
+def test_native_parser_batches_preserve_duplicates_and_never_repeat_incomplete_work():
+    from daodan.core.indexers import css
+
+    def runner(*args):
+        pytest.fail("batch request repeated")
+
+    call = (css.css_sass.SCRIPT, {"items": []})
+    runner.ask = lambda calls: [({"order": i}, {}) for i, _ in enumerate(calls)]
+    run = css._batched_runner(runner, [call, call])
+    assert [run(*call)[0]["order"] for _ in range(2)] == [0, 1]
+    runner.ask = lambda calls: [(None, {})]
+    with pytest.raises(ValueError):
+        css._batched_runner(runner, [call, call])
+
+
+def test_server_calls_are_routed_to_one_control_observer_per_runtime():
+    from daodan.core.analysis_services import control_observers
+    from daodan.core.dynamic import javascript, python
+
+    registered = control_observers(dynamic.observers())
+    assert registered["node"] is javascript and registered["python"] is python
+    with pytest.raises(ValueError, match="duplicate control recorder"):
+        control_observers([javascript, javascript])

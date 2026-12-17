@@ -69,6 +69,8 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import container
 from daodan.core import dynamic
 from daodan.core import preparation
@@ -162,7 +164,7 @@ def web_server(test: dict, files: list[str], read) -> dict | None:
     return None
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, roots, toolchains}` from the pre-map `record`: see the module's docstring. A run is
     `{root, runner, declared_in}`; `roots` are the package folders the restores run in and `toolchains` the Node
     and the Bun the project states (a script may run Bun, which starts its tests' runner on Node)."""
@@ -344,6 +346,15 @@ def _callee(callee: dict, node: str | None, bun: str | None = None) -> dict:
     return {**callee, "mock": True} if callee.get("module") in MOCKS else callee
 
 
+CONTROL_FAMILY = "node"
+
+
+def control_sites(control: dict) -> list[dict]:
+    node = control.get("server_node")
+    return [{**site, "role": "call", "callees": [_callee(callee, node) for callee in site["callees"]]}
+            for site in control.get("server_sites") or () if _formed(site)]
+
+
 def sites(folder: Path, run: int | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (`_observations`), each site once with every callee a
     process saw there. Every site of the recorder is a call: a call or a `new`."""
@@ -492,7 +503,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""

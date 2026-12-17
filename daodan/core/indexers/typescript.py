@@ -65,6 +65,8 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.indexers import components
@@ -596,7 +598,7 @@ def _runs(out_dir: Path, cause: str | None) -> list[dict]:
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsconfig: str | None = None, *,
           roots: set[str], paths=(), members: dict | None = None, toolchains=(), refused=(), engine=None,
-          memory: int = MIN_FREE, declared: dict | None = None, tsconfigs: list[str] | None = None) -> dict:
+          memory: int = MIN_FREE, declared: dict | None = None, tsconfigs: list[str] | None = None) -> IndexResult:
     """The scip-typescript index of `project_dir` for `files` (default: every JS/TS file outside
     `node_modules`), `tsconfig` the configuration a root without one extends, `roots` the folders of its packages,
     `paths` the aliases of its units, `members` the folders of the packages reached by name and `toolchains` the

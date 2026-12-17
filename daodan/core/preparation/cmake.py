@@ -7,7 +7,7 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
-from .base import GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
+from .base import PreparationPlan, GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
 
 VERSION = "3.28.3"
 CMAKE = (
@@ -109,7 +109,7 @@ def debug_configure(build: str, restore: dict | None) -> str:
             f' && cmake "$@" {args}')
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Configure each CMake root in preparation (with vcpkg or Conan when declared) while registries are open."""
     apps = [one for one in planned.get("apps") or () if used(one)]
     if not apps:

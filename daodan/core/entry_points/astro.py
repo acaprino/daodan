@@ -31,9 +31,12 @@ from __future__ import annotations
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "astro", "daodan/premap/v2", "scanner"
+ENTRY_KIND = "template"
 SCRIPT = "daodan-astro"  # what `container_runner.TOOLS` installs: `astro_templates.mjs` run by the container's Node
 PACKAGES = ("astro",)
 TOTAL_SECONDS = 600  # seconds the commands may take in all the folders together: a run lasts 1800, the restore of the packages in it
@@ -68,7 +71,7 @@ def _plan(context) -> dict:
     return {"files": {folder: sorted(files) for folder, files in sorted(by_folder.items())}, "gaps": gaps}
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """For each folder with `.astro` files one command, under `timeout` (a project's own code may not end), given the list of them
     as a file (`inputs`, which `container_runner` carries to `preparation.IN`; a command line has a limit) and its path. The compiler
     is the project's own: the packages are restored first, and the command runs in the execution."""
@@ -148,7 +151,7 @@ def _rows(context, path: str, event: dict, gaps: list[dict]) -> list[dict]:
                             "so the function it names is not known"}]
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     plan = _plan(context)
     gaps, rows = list(plan["gaps"]), []
     for command, result in zip(commands, results):

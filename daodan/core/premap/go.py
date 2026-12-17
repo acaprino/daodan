@@ -16,7 +16,10 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
+CACHE_KEYS = ("go-starts-and-requirements-v2",)
 ENV = {"GOFLAGS": "-mod=readonly", "GOTOOLCHAIN": "local", "CGO_ENABLED": "1"}
 OFF = {**ENV, "GOWORK": "off"}
 
@@ -44,7 +47,7 @@ def _command(argv: list[str], cwd: str, env: dict, phase: str) -> dict:
     return {"tool": "go", "argv": argv, "cwd": cwd, "env": env, "phase": phase}
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     files = context.inventory.files
     works = [_parent(rel) for rel in files if PurePosixPath(rel).name == "go.work"]
     mods = [_parent(rel) for rel in files if PurePosixPath(rel).name == "go.mod"]
@@ -60,7 +63,7 @@ def commands(context):
     return out
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], " ".join(c["argv"]), c["env"].get("GOWORK")): r for c, r in zip(commands, results)}
     gaps, units, workspaces, toolchains, starts = [], [], [], [], []
     root = next((r["root"] for r in results if r.get("root")), "/")

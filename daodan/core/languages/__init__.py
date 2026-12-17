@@ -2,7 +2,7 @@
 Language adapter dispatch for the codebase mapping.
 
 Maps file extensions to language adapters that implement the LanguageAdapter
-protocol. Each adapter provides structural extraction (classes, functions,
+base class. Each adapter provides structural extraction (classes, functions,
 imports, external calls) and comment syntax info.
 
 Readers are loaded lazily from the installed registry. The checkout supplies data only.

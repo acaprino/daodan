@@ -13,8 +13,10 @@ import ast
 import io
 import sys
 import tokenize
+from pathlib import Path
 
 from .base import (
+    LanguageAdapter,
     ClassInfo,
     ExternalCallInfo,
     FunctionInfo,
@@ -678,18 +680,30 @@ def _build_result(content: str, file_path: str, tree: ast.AST, notes: list[str],
     )
 
 
-class _PythonAdapter:
+class _PythonAdapter(LanguageAdapter):
     language = "python"
     # The semantic reader never records an assignment's target as a read (`self.X = 1`, `X += 1`): an occurrence of a
     # symbol that falls in no read is a write, which `code_graph.Traversal` relies on to tell a value written once.
     assignment_targets_are_reads = False
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         try:
             tree = _parse_text(content)
         except SyntaxError as error:
             return self._recover(content, file_path, error)
         return _build_result(content, file_path, tree, ["parser=stdlib-ast"])
+
+    def retryable(self, notes: list[str]) -> bool:
+        return any(note.startswith("syntax error:") for note in notes)
+
+    def reread(self, root: Path, sources: dict[str, str]) -> dict[str, tuple[ParseResult | None, str | None]]:
+        from . import python_newer
+        found = {}
+        for rel, (tree, note) in python_newer.reread(root, list(sources.items())).items():
+            result = None if tree is None else self.parse_tree(sources[rel], str(root / rel), tree,
+                                                               ["parser=stdlib-ast", note])
+            found[rel] = result, note
+        return found
 
     def parse_tree(self, content: str, file_path: str, tree: ast.AST, notes: list[str]) -> ParseResult:
         """The result of a tree another interpreter parsed: the Python the project states (`python_newer.py`)."""
@@ -722,7 +736,7 @@ class _PythonAdapter:
             return ParseResult(file_path=file_path, language="python", notes=notes)
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int:
         # Mirror the original count_lines: count non-empty, non-comment lines,
         # skipping docstrings.
         lines = content.split("\n")
@@ -747,7 +761,7 @@ class _PythonAdapter:
             code += 1
         return code
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_python_comments(content)
 
 

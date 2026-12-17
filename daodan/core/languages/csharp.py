@@ -16,6 +16,7 @@ from ._treesitter import (
     scan_ast_external_calls,
 )
 from .base import (
+    LanguageAdapter,
     ClassInfo,
     FunctionInfo,
     ImportInfo,
@@ -272,10 +273,10 @@ def _ts_parse(content: str) -> ParseResult | None:
     )
 
 
-class _CSharpAdapter:
+class _CSharpAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         _TS_ERROR_HOLDER.pop("last", None)
         result = _ts_parse(content)
         if result is None:
@@ -283,10 +284,10 @@ class _CSharpAdapter:
         result.file_path = file_path
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
         return code_lines(content, _LANGUAGE_NAME)
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_tree_comments("csharp", content, extract_c_style_comments)
 
 

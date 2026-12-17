@@ -54,7 +54,11 @@ class Task:
 
 
 def contracts() -> dict:
-    return {name: importlib.import_module(module).TASK.contract() for name, module in TASKS.items()}
+    from daodan.core.delegated_tasks import module_commands
+    result = {name: importlib.import_module(module).TASK.contract() for name, module in TASKS.items()}
+    # Module-level inference shares the commands policy but consumes different evidence.
+    result[module_commands.TASK.name]["variants"] = {"module_commands": module_commands.TASK.contract()}
+    return result
 
 
 def gap(kind: str, detail: str, remedy: str | None = None) -> dict:

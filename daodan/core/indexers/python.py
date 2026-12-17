@@ -61,6 +61,8 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 
@@ -626,7 +628,7 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, environment: Path | None = None,
-          *, engine=None, units: list[dict] | None = None, declared: dict | None = None) -> dict:
+          *, engine=None, units: list[dict] | None = None, declared: dict | None = None) -> IndexResult:
     """The scip-python index of each Python project of `units` (`root`: its folder from the checkout's root, ''
     for the root; `name`, else the one its `pyproject.toml` declares, else its folder's; `manifests` and
     `source_roots` as the pre-map states them), the whole checkout when none is given. Runs exclusively inside

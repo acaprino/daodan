@@ -41,6 +41,8 @@ from pathlib import PurePosixPath
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core import build_units, python_manifests
 from daodan.core.premap.origins import origin, requirement
 
@@ -212,7 +214,7 @@ def _origins(data: dict) -> set:
     return found - {None}
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     inventory, roots, registries = context.inventory, {}, {}
     projects, setup_points = {}, {}  # root -> its pyproject.toml; root -> (file, where, programs) of setup.cfg or setup()
     setup_files = {}  # root -> (file, its requirement groups) of each setup.cfg and setup.py that declares some

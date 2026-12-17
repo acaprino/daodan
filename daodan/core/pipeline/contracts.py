@@ -76,6 +76,11 @@ class Step(ABC, Generic[T]):
         raise NotImplementedError
 
     @staticmethod
+    def components() -> list[dict]:
+        """Installed implementations available before selecting a project-specific plan."""
+        return []
+
+    @staticmethod
     def fresh(context: T) -> dict | None:
         return None
 

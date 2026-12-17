@@ -38,11 +38,14 @@ import re
 import shlex
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import docker_build
 from daodan.core.premap import command_nodes, compose
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
+CACHE_KEYS = ("buildkit-stages-and-variables-v7",)
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
@@ -53,7 +56,7 @@ WARNING = re.compile(r"level=warning")  # Compose's warnings, printed after its 
 UNSET = re.compile(r'The \\?"(\w+)\\?" variable is not set')  # a variable Compose interpolates blank
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     files = context.inventory.files
     chosen = {}
     for rel in files:
@@ -126,7 +129,7 @@ def external_stages(build: dict):
             yield stage
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     commands, results, _ = compose.prepared(commands, results)  # the example env_files: `compose` says so
     facts, starts, gaps, built, tests = [], [], [], set(), []
     stated = getattr(context, "stated", None) or {}

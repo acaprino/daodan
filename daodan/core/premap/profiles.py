@@ -21,6 +21,8 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
 
 # Official static Linux amd64 releases verified in `benchmarks/project-model/profile-tools.md` (`results/profile-tools-probe.json`).
@@ -389,7 +391,7 @@ def _helm_commands(files: list[str], read_text) -> tuple[list[dict[str, Any]], l
     return out, gaps
 
 
-def commands(context) -> list[dict[str, Any]] | None:
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """Return official offline CLI commands (`skaffold`, `kustomize`, `helm`) to execute in Daodan's container."""
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     if not files:
@@ -404,7 +406,7 @@ def commands(context) -> list[dict[str, Any]] | None:
     return [{k: v for k, v in cmd.items() if not k.startswith("_")} for cmd in all_cmds]
 
 
-def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]) -> dict[str, Any]:
+def read(context: FactContext, described: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     """Parse container CLI responses into `profiles` facts and `model_failed`/`model_partial` gaps."""
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     read_text = context.inventory.text
@@ -630,7 +632,7 @@ class _FilesReader:
     RANK = "reader"
 
     @staticmethod
-    def run(context) -> dict[str, Any] | None:
+    def run(context: FactContext) -> FactResult | None:
         return read_files(context)
 
 

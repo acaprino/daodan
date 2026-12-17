@@ -10,12 +10,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from daodan.core.analysis_services import ParserRunner
+from .css_contracts import ItemIndex
+
 from . import css_sass
 
 SUFFIXES = (".styl", ".stylus")
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 
-def index(runner, items: list[dict]) -> dict:
+def index(runner: ParserRunner, items: list[dict]) -> ItemIndex:
     """items: [{"key", "path" | "text"}] -> {"indexer", "sheets": {key: {tree} | {error}}}."""
     return css_sass.engine_index(runner, SCRIPT, "stylus", items, "sheets")

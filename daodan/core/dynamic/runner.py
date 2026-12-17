@@ -22,6 +22,8 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import StageResult
+
 from daodan import secrets
 from daodan.core import container
 from daodan.core import preparation
@@ -801,7 +803,7 @@ def stage_entries(record: dict) -> list[dict]:
 STAGE_LIMIT = 3600  # the seconds one stage may take: it runs tests, which have the observers' limit (`clang.LIMIT`)
 
 
-def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict:
+def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> StageResult:
     """Each `tests` entry of `record` whose runner is `STAGE_RUNNER`: the stage the CI builds by name, built as it does
     (`container.build_image`: BuildKit rootless, its Dockerfile, context, arguments and `--target`), the image then
     removed; its RUN instructions are the step's check, which no recorder enters. `{runs, gaps}`, a run `{root,

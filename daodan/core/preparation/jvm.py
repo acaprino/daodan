@@ -10,7 +10,7 @@ import shlex
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
+from .base import PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
 from .mise import TOOL_VERSIONS
 
 JDK = 17  # `TEMURIN`
@@ -699,7 +699,7 @@ def plan(
     *,
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
-) -> dict:
+) -> PreparationPlan:
     """Plan JDK installations, wrapper inputs, registries, and preparation scripts for Gradle/Maven modules."""
     apps = planned.get("apps") or ()
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in apps if "jvm" in one}

@@ -35,16 +35,56 @@ owns the temporary inventory and bounded capture. The second can resume at a ste
 Both accept `registry=`. They return the owners' local reports. The session adds checked messages, holds
 preparation and egress scopes across calls, and preserves earlier reports for assembly.
 
+## Inspect installed components
+
+Run `python -B -m daodan analysis --components` for all nine steps, or add a step ID such as
+`link_calls`. In Python use `analysis.components(registry)`. Each entry identifies the step class,
+its execution policy, delegated tasks, available services and eligible preparation specialists.
+An empty `services` list means the step owns its work directly. The catalog reads the installed
+registries without opening a checkout. For a particular snapshot, use `pipeline.plan.current(manifest)`
+to see which implementations the project needs. A plan alone grants no permission to run a command.
+
 ## Pick the interface
 
 | Operation | Implement | Selection and result |
 |---|---|---|
-| Parse and walk source | [`LanguageAdapter`](../../daodan/core/languages/base.py) | Register the installed module and symbol in `languages.READERS`. The detected language selects `parse(content, file_path) -> ParseResult`. |
-| Read facts statically | [`StaticSource`](../../daodan/core/analysis_services.py) | Add to `premap.SOURCES` or `entry_points.SOURCES`. Implement `run(context)`. Return facts and gaps, or `None` if inapplicable. |
+| Parse and walk source | [`LanguageAdapter`](../../daodan/core/languages/base.py) | Implement `parse_source(content, file_path) -> ParseResult`, `strip_comments_and_blanks` and `extract_comments`. The base class checks file and language in `parse`. |
+| Read facts statically | [`StaticSource`](../../daodan/core/analysis_services.py) | Add to `premap.SOURCES` or `entry_points.SOURCES`. Implement `run(context: FactContext) -> FactResult \| None`. Use `None` for inapplicable sources. |
 | Ask a native tool | [`NativeSource` and `CommandRunner`](../../daodan/core/analysis_services.py) | `commands(context)` describes work. The runner returns one result per command in order. `read(context, commands, results)` converts it to the same facts. |
+| Prepare a runtime | [`Technology`](../../daodan/core/preparation/base.py) | Register in `preparation.TECHNOLOGIES`. Supply `used`. Shared defaults or the specialist's `plan` produce a `PreparationPlan` for the container. |
 | Resolve calls or stylesheet edges | [`CodeGraphStrategy`](../../daodan/core/analyzer_strategy.py) | `indexers.analyzers()` discovers installed modules. `ModuleIndexerAdapter` supplies the common strategy. `build` returns a `GraphBatch` for the shared writer. |
 | Infer targets from execution | [`Observer`](../../daodan/core/analysis_services.py) | `dynamic.observers()` discovers recorders. `plan` selects commands, `observe` returns sites and coverage, `external` describes outside callees. |
+| Join server calls to a UI action | [`ControlObserver`](../../daodan/core/analysis_services.py) | Declare a unique `CONTROL_FAMILY` and implement `control_sites(control)` to validate and normalize the recorded sites before the shared join. |
 | Own a pipeline operation | [`Step` and `Product`](../../daodan/core/pipeline/contracts.py) | The ordered [registry](../../daodan/core/pipeline/__init__.py) defines dependencies, public data, execution scope and failure handling. |
+
+### What belongs to an adapter
+
+- **Reading.** Use `script_text` for embedded scripts, preserving byte positions. C and C++ share a
+  `contexts` provider so a header change can invalidate dependent files before reuse. `parse_context`
+  consumes the resulting per-file data. Python opts into `retryable` and `reread` for syntax that needs a
+  newer interpreter. A reader can return a `file_level_reason` when precise symbol spans would mislead.
+- **Facts.** Each source implements exactly one of the static and native interfaces. A `NativeCommand`
+  identifies the tool and argument vector. The runner returns a `CommandResult` per request.
+  The pre-map reads static facts first and retains registration order to break ties within a rank.
+  A malformed report produces a gap for its source. Entry sources declare `ENTRY_KIND` as `scanner`,
+  `route` or `template` and implement `from_record`.
+- **Freshness.** Keep implementation revisions in `VERSION`, extra tool identities in `CACHE_KEYS` and
+  stack-dependent evidence in `stack_inputs(stack)`. The cache key includes source order, rank and
+  execution mode. Existing pre-map and entry records refresh once when upgrading to these keys.
+- **Static graphs.** The indexer hands an `IndexResult` to the strategy. A language appears in at most one
+  of `GraphBatch.built` and `GraphBatch.rows`, and must belong to this stage. Only a built language can be
+  marked quiet. The engine validates ownership before publication.
+- **Native parsers.** `ParserRunner` takes an installed script and a JSON payload, returning parsed data
+  and execution details. `BatchParserRunner.ask` returns one such pair per call in order. The stylesheet
+  analyzer lists its parsers under `link_calls`. For a new dialect implement
+  [`ItemParser`](../../daodan/core/indexers/css_contracts.py) and register it in `css.SHEETS`.
+  The same reader handles files and embedded blocks. The TypeScript program and Tailwind utility lookup
+  have separate result types and use the same runner. A short batch fails before any replay.
+- **Runtime evidence.** An `ObservationPlan` lists runs with their roots and runners, plus gaps with a kind
+  and detail. A bad plan fails that observer before execution. Preserve the difference between
+  `Observation` and `ObservationFailure`. Named build stages produce a `StageResult` with one outcome per
+  selected stage. Application exploration produces an `AppResult` with the starts, gaps and number kept.
+  Window startup sites use the recorder declared in `dynamic.app.STARTUP_OBSERVER`.
 
 ### Add a language
 
@@ -83,6 +123,7 @@ The [orchestration guide](services/pipeline-orchestration.md) describes selectio
 Subclass `Step[SnapshotContext]` for the first two services or `Step[Context]` for later services.
 A step implements `run` and owns its persisted records. `prepare` runs before cache lookup. Override
 `fresh` only if the owner can prove that its records are current and return an equivalent report.
+When a step selects services, implement `components()` from the same registry used at execution time.
 Report a known blocking failure with `StepFailed(cause, remedy)`. Preserve interruptions.
 
 - `NAME` is a stable ID. `INPUTS` names earlier products. `OPTIONAL` allows absent evidence.
@@ -143,7 +184,8 @@ the graph. References expire with the session.
 
 **Daodan asking AI.** The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
 Each task declares its version, local input schema and expected answer per provider call. The commands task
-also declares the auxiliary file selection answer. Validate evidence before building prompts, mask project
+also declares the auxiliary file selection answer. Use `tasks.commands.variants.module_commands` for
+module-level inference with its own inputs and answer schema. Validate evidence before building prompts, mask project
 text, validate each answer, then run `Task.check` against the supplied facts. A host review requires verified
 sites. Command suggestions still need the existing approvals. A model answer alone cannot establish an edge.
 

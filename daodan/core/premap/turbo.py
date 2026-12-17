@@ -15,6 +15,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap import command_nodes, npm_start
 
 NAME, VERSION, RANK = "turbo", "daodan/premap/v2", "model"
@@ -58,7 +60,7 @@ def _config_files(context) -> list[tuple[str, str, list[str], dict[str, int]]]:
     return [(folder, rel, tasks, lines) for folder, (rel, tasks, lines) in found.items()]
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     configs = _config_files(context)
     if not configs:
         return None
@@ -76,7 +78,7 @@ def _task_root(workspace: str, directory: str | None) -> str | None:
     return None if rel == ".." or rel.startswith("../") else rel
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     by_folder = {folder: (rel, tasks, lines) for folder, rel, tasks, lines in _config_files(context)}
     listings: dict[str, dict] = {}
     starts, builds, tests, gaps = [], [], [], []

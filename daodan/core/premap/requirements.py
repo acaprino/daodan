@@ -20,6 +20,8 @@ import re
 import tempfile
 import tomllib
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
@@ -219,7 +221,7 @@ def _in_files(context) -> dict[str, str]:
     return found
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     disk = _in_files(context)
     files = sorted({rel for rel in inventory.files if is_requirements(rel)} | set(disk))

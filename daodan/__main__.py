@@ -9,6 +9,7 @@
     daodan ui check | detect <stack.json>     the standalone UI detection and start-command module
     daodan delegate commands MANIFEST|INPUT.json   run a delegated task with the configured tool
     daodan analysis [STEP]                    show the input and output contracts as JSON Schema
+    daodan analysis --components [STEP]       list installed analysis services
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`
 
 The tools stay the files they are: this runs one as a module of `daodan.core`. A harness starts this in the

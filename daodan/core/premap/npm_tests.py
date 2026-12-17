@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import posixpath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.module_inventory import _join
 from daodan.core.premap import npm_lock, shell
 
@@ -156,7 +158,7 @@ def _others(rel: str, root: str, scripts: dict, test: bool) -> tuple[list[dict],
     return tests, gaps
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     tests, gaps = [], []
     for root, manifest in npm_lock.manifests(context).items():
         scripts = manifest.get("scripts")

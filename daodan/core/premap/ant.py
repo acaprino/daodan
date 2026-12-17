@@ -13,6 +13,8 @@ from functools import cache
 import posixpath
 import xml.etree.ElementTree as ET
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, task_commands
 
@@ -23,7 +25,7 @@ MANIFEST, WRAPPER = "build.xml", "AntModel.java"
 TESTS = ("junit", "junitlauncher")  # Ant's own tasks that run JUnit tests (ant.apache.org/manual/Tasks/)
 
 
-def commands(context) -> list[dict]:
+def commands(context: FactContext) -> list[NativeCommand] | None:
     home = preparation.ANT_HOME
     argv = ["java", f"-Dant.home={home}", f"-Dant.library.dir={home}/lib", "--class-path", f"{home}/lib/*",
             f"{preparation.IN}/{WRAPPER}", MANIFEST]
@@ -61,7 +63,7 @@ def _nodes(inventory, cwd: str, entry: str, root: ET.Element) -> tuple[list[dict
     return nodes, gaps, tests
 
 
-def read(context, commands: list[dict], results: list[dict]) -> dict:
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     units, files, gaps, tests = [], [], [], []
     for command, result in zip(commands, results):
         cwd = command["cwd"]

@@ -22,11 +22,14 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
+CACHE_KEYS = ("meson-cross-files-v3",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
@@ -102,7 +105,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                     key=lambda f: (f.count("/"), f))
     tops = [f for f in builds if not any(o != f and _inside(f, o) for o in builds)]
@@ -186,7 +189,7 @@ def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
     return facts, gaps
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
     by_folder: dict[str, dict] = {}
     for command, result in zip(commands, results):

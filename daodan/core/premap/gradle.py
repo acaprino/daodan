@@ -50,10 +50,20 @@ from collections import Counter
 import re
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.py` GRADLE
+CACHE_KEYS = (
+    "jvm-model-display-and-wrapper-v2",
+    "gradle-platforms-v1",
+    "gradle-starts-v1",
+    "gradle-covers-v1",
+    "gradle-android-remedy-v1",
+    "gradle-build-owners-v1",
+)
 DOWNLOAD = (("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
              "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"),)  # what the runner carries
 SETTINGS = ("settings.gradle", "settings.gradle.kts")
@@ -82,7 +92,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = [rel for rel in context.inventory.files if PurePosixPath(rel).name in SETTINGS + BUILDS]
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
@@ -119,7 +129,7 @@ def _name(build: str | None, path: str) -> str:
     return path if build is None else f":{build}{'' if path == ':' else path}"
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap import jvm_files
 
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}

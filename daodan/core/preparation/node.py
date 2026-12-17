@@ -12,6 +12,7 @@ from daodan.core.tree_scope import workspace_glob
 from daodan.formats import detection
 
 from .base import (
+    PreparationPlan,
     HOME,
     IN,
     T,
@@ -222,7 +223,7 @@ def newest(tool: str, ranges: list[str], said: str, mise: str, *, named=None) ->
                     f" {SEMVER} {shlex.quote(said)} {shlex.join(ranges)}")
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Node's binary and seed-volume restore run via `prepared_roots` and `build_scripts`."""
     return {}
 

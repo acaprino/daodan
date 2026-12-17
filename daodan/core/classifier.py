@@ -358,9 +358,7 @@ def classify_from_content(
     language = detect_language(Path(file_name), content) if file_name else None
     if language is not None:
         adapter = get_adapter(language)
-        # Which only the file name gives: the stylesheet's `//` by dialect, TypeScript's JSX.
-        path_argument = (file_name,) if language in ("css", "typescript") else ()
-        counted_loc = adapter.strip_comments_and_blanks(content, *path_argument)
+        counted_loc = adapter.strip_comments_and_blanks(content, file_name)
         counted_deps = len(parse_result.imports) if parse_result is not None else None
     else:
         # Generic fallback: count non-empty lines, no import detection.

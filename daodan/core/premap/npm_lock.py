@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import _described, _table, _yaml, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
@@ -155,7 +157,7 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
                              "detail": "Invalid npm alias. Use a named registry package as the target."})
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     from daodan.core.premap import stack_packages
 
     inventory = context.inventory

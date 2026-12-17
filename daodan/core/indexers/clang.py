@@ -63,6 +63,8 @@ import tarfile
 import time
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation, versions
 from daodan.core.languages._treesitter import nodes_of_types
@@ -932,7 +934,7 @@ def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, d
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, units: list[dict] | None = None,
           workspace: list[dict] | None = None, toolchains=(), absent=(), engine=None, memory: int = MIN_FREE,
-          cpus: int = 1, timeout: float = 3600, declared: dict | None = None, docker=()) -> dict:
+          cpus: int = 1, timeout: float = 3600, declared: dict | None = None, docker=()) -> IndexResult:
     """The index of each configured root, with its runs and each root's state; `units`, `workspace` and the
     submodules not checked out (`absent`) are the pre-map's (`files` is not used: a unit's compilation database
     decides what is indexed). `cpus` is the container's share, as the caller gives it: its limit and scip-clang's

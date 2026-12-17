@@ -15,6 +15,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap import command_nodes
 from daodan.core.test_runners import BAZEL_RUNNER
 
@@ -38,7 +40,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = {rel for rel in context.inventory.files if PurePosixPath(rel).name in WORKSPACES}
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
@@ -95,7 +97,7 @@ def _rule_location(location: str, root: str | None) -> tuple[str, int | None]:
     return manifest, line
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     units, workspaces, starts, builds, tests, graphs, gaps = [], [], [], [], [], [], []
     listings: dict[str, dict] = {}
     for command, result in zip(commands, results):
