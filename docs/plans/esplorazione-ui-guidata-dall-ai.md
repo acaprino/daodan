@@ -8,7 +8,7 @@ Proposta aggiornata il **17 dicembre 2026** su [develop dopo la PR 72](https://g
 
 Immagina che Playwright prema «Salva» in una pagina web e si apra un dialogo nativo. Daodan sospende i comandi della pagina, verifica chi sa leggere il dialogo e offre solo le azioni possibili lì. Se può ottenere soltanto un’immagine sicura, può chiedere al modello di interpretarla. Per premere un punto serve un’autorizzazione distinta. Se manca un modo sicuro di proseguire, resta una lacuna con la causa.
 
-Oggi esistono l’esplorazione scritta e i lettori desktop. Il contratto qui sotto è una **proposta**. Il passaggio fra lettori, il canale MCP per la UI e la visione sono da provare.
+Oggi Daodan ha l’esplorazione scritta e i lettori desktop. [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8) può già portare al modello gli screenshot restituiti via MCP. Daodan su `develop` usa ancora la 0.1.7. Il contratto qui sotto è una **proposta**. Restano da integrare e provare il cambio di lettore, il fronte MCP per la UI e la visione in Daodan.
 
 ## Architettura
 
@@ -150,7 +150,7 @@ Il driver può proporre una cattura già alla prima osservazione, anche quando l
 | Capacità | Condizioni minime | Se manca |
 | --- | --- | --- |
 | Catturare | Schermo isolato, area dell’app identificabile, nessuna finestra estranea sovrapposta. Cattura limitata al bersaglio. | Sola lettura strutturata se disponibile |
-| Mostrare al modello | Mascheramento dei pixel verificabile prima dell’uscita, consenso applicabile, Mukade e modello capaci di trasportare e leggere immagini. | Si scarta l’immagine. Niente conversione in testo base64. |
+| Mostrare al modello | Mascherare i pixel e rimuovere i metadati privati prima dell’uscita. Servono consenso, `--vision` e un modello verificato sullo specifico endpoint. | Si scarta l’immagine. Nessun dato immagine nei campi di testo. |
 | Premere un punto | Esperimento autorizzato, immagine corrente, posizione interna al ritaglio, stessa finestra, scala DPI, geometria, fuoco e contenuto riconfermati subito prima dell’azione. | Nuova osservazione o lacuna. Nessun clic alla cieca. |
 
 `ui_screenshot` rinnova la vista e associa a quella lettura `image_id`, larghezza e altezza del ritaglio in pixel. `ui_click_point` richiede entrambi gli ID e un punto `(x, y)` misurato dall’angolo superiore sinistro dell’immagine. La trasformazione in coordinate dello schermo resta al driver. Se la cattura fallisce o viene trattenuta, non si emette alcun `image_id`.
@@ -266,16 +266,24 @@ Nella misura si contano i gestori distinti del passo 6 collegati alle prove, sot
 
 ## Mukade e trasporto
 
-[`engines.py`](../../daodan/core/engines.py) fissa **Mukade 0.1.7**. Si usa `ask remote --mcp` secondo l’[ADR sui motori](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md). Gli harness di programmazione locali restano fuori dal percorso UI.
+[`engines.py`](../../daodan/core/engines.py) fissa **Mukade 0.1.7** e invoca `ask remote --mcp` senza `--vision`. Per il percorso visivo serve adottare **0.1.8** e attivare l’opzione per la singola domanda autorizzata. Resta un solo percorso verso il modello secondo l’[ADR sui motori](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md).
 
 | Tratto | Scelta proposta | Stato da verificare |
 | --- | --- | --- |
 | Mukade → fronte Python | Server stdio effimero dedicato alla UI. `--ui-session` è da introdurre con registrazione separata e lista positiva. | Daodan passa oggi 24 giri e 900 s per domanda. La prova dei 40 giri è distinta dal limite di azioni per app. `_ask_outcome` non riporta il consumo aggregato di una domanda fallita. |
 | Fronte → sessione | Canale locale autenticato per analisi e domanda, revocato alla chiusura del fronte. | Provare richieste concorrenti, ripresa e trasporto anche da host Windows con Kiri in WSL2. |
 | Sessione → relay | Preferire un canale dedicato alla singola esecuzione. Riutilizzare l’SDK MCP già disponibile dove il driver parla MCP. | Adattare [`container.py`](../../daodan/core/container.py) per lo stdin di `exec -i`. Dimostrare isolamento dei due estremi anche dal progetto nello stesso container. |
-| Risultato → modello | Un testo mascherato, limitato e autosufficiente con ID, azioni, esito e stato della vista. Separare le prove private prima di costruirlo. | In `format_tool_result` di Mukade 0.1.7 il testo può prevalere su `structured_content` e un’immagine diventa `[image: …]`. Abilitare la visione solo dopo una prova end-to-end con il futuro supporto multimodale. |
+| Risultato → modello | Un testo mascherato con ID, azioni, esito e stato della vista. Quando è consentito, `ui_screenshot` aggiunge un blocco MCP `image`. Le prove private restano nella sessione. | Con la 0.1.7 o senza `--vision` arriva un segnaposto. Con la 0.1.8 verificare che modello ed endpoint usati da Daodan accettino insieme immagini e strumenti. |
 
 Se un canale non garantisce origine e isolamento, il controllo remoto resta disabilitato. Un nome casuale in `/tmp` non basta se il progetto può leggere la chiave o impersonare il relay. I dati del progetto restano non fidati anche su un canale autenticato.
+
+### Screenshot con Mukade 0.1.8
+
+1. **Daodan prepara la vista.** L’adattatore ritaglia e maschera la finestra nel container e rimuove i metadati privati. Il fronte restituisce un blocco `image` con `mimeType` uguale a `image/png` o `image/jpeg` e i byte codificati in base64 nel campo `data`. ID e dimensioni restano separati dai pixel. Mukade non apre percorsi o URL.
+2. **Mukade inoltra l’immagine al turno successivo.** `--vision` vale per tutti i server MCP della singola invocazione. Daodan include soltanto il proprio fronte UI. I protocolli supportati sono OpenAI Chat Completions, OpenAI Responses e Anthropic Messages. Se in un turno successivo servono ancora i pixel, si richiede una nuova lettura e si invalidano i vecchi riferimenti.
+3. **La sessione conserva i limiti tra le domande.** Mukade ammette fino a 4 MiB per immagine, 8 MiB per giro e 128 MiB per invocazione. `--max-vision-bytes` può abbassare il tetto al residuo autorizzato. Esaurito il budget, si disabilita la cattura per il modello. Se il provider rifiuta l’immagine, la domanda fallisce. Le azioni già inviate restano registrate e non si ripetono.
+
+**Prima prova visiva.** Usare una schermata di prova con un’informazione casuale visibile soltanto nei pixel. Confrontare la risposta con il dato atteso tenuto fuori dal prompt e dal risultato testuale. Ripetere senza `--vision` come controllo. Un HTTP 200 da solo non dimostra che il modello abbia letto la schermata. Nei [test di Mukade](https://github.com/acaprino/mukade/blob/v0.1.8/docs/verification/2026-12-16-mcp-vision.md) il trasporto ha consegnato 40 immagini su 40 per ciascuno dei tre protocolli nel controllo locale, mentre il riconoscimento delle cifre con i modelli reali è risultato variabile. Misurare l’eventuale contributo dell’OCR separatamente.
 
 ## Verifica avversaria del contratto
 
@@ -381,7 +389,7 @@ A queste stime si aggiungevano circa 300 righe di test. La ripartizione tra rela
 
 ## Fonti
 
-La prima proposta è del 16 dicembre 2026. La revisione del contratto è riferita al commit di Daodan indicato in apertura e alla versione di Mukade fissata lì. Il benchmark separato ha una base distinta.
+La prima proposta è del 16 dicembre 2026. La revisione distingue la versione di Mukade fissata nel commit di Daodan indicato in apertura dalla release 0.1.8 del 17 dicembre. Il benchmark separato ha una base distinta.
 
 - [Playwright MCP, README](https://github.com/microsoft/playwright-mcp/blob/main/README.md), [LICENSE](https://github.com/microsoft/playwright-mcp/blob/main/LICENSE) (Apache-2.0) e [versioni su npm](https://registry.npmjs.org/@playwright/mcp)
 - [MCP, elicitation, revisione 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) e [versioni della specifica](https://modelcontextprotocol.io/specification/versioning)
@@ -390,5 +398,6 @@ La prima proposta è del 16 dicembre 2026. La revisione del contratto è riferit
 - [Windows containers e GUI](https://learn.microsoft.com/en-us/virtualization/windowscontainers/quick-start/lift-shift-to-containers)
 - [libatspi](https://docs.gtk.org/atspi2/), [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator), [appium-mcp](https://github.com/appium/appium-mcp/blob/main/README.md), [mobile-mcp](https://github.com/mobile-next/mobile-mcp/blob/main/README.md), [Windows-MCP](https://github.com/CursorTouch/Windows-MCP/blob/main/README.md)
 - [Mukade 0.1.7, client MCP e trattamento dei risultati](https://github.com/acaprino/mukade/blob/v0.1.7/src/chat/remote/mcp.rs) e [PR 33](https://github.com/acaprino/mukade/pull/33)
+- [Mukade 0.1.8, immagini dagli strumenti MCP](https://github.com/acaprino/mukade/blob/v0.1.8/docs/usage/mcp-vision.md) e [misure di trasporto e riconoscimento](https://github.com/acaprino/mukade/blob/v0.1.8/docs/verification/2026-12-16-mcp-vision.md)
 - [Backend di pywinauto](https://pywinauto.readthedocs.io/en/latest/getting_started.html) e [PyAutoGUI](https://pyautogui.readthedocs.io/en/latest/)
 - [Esplorazione web e login](../../benchmarks/ui-flows-auth/README.md), [finestre Python](../../benchmarks/gui-python/README.md), [AT-SPI](../../benchmarks/gui-atspi/README.md) e [pilota ConvertX](https://github.com/acaprino/daodan/tree/83a6de54d6ab402e4a69d9fbeee0ba401101a94c/benchmarks/ui-probe)
