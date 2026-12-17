@@ -80,6 +80,18 @@ La prova usa uno stato noto della GUI per verificare gli eventi. In un’app con
 in background altre chiamate possono cadere nello stesso intervallo. La sola coincidenza
 temporale non dimostra che il clic le abbia causate.
 
+## Sul browser di ConvertX
+
+Nella [prova su ConvertX](../../../../benchmarks/ui-vision/convertx.md) l’invio del form
+ha raggiunto una funzione. Il clic su «History» ha cambiato pagina. La spunta di «Select all»
+ha attivato il gestore di `change`, `updateDeleteButton` e `selectionState`. Il conteggio
+usa la copertura di V8 e le mappe dei sorgenti. Per ciascun clic guidato manca ancora
+l’intervallo di chiamate del server Bun.
+
+Per distinguere navigazione e spunta, l’esploratore confronta l’URL prima e dopo **ciascun**
+gesto. Se usasse sempre l’URL di arrivo dopo il form, attribuirebbe il cambio di pagina
+anche alla spunta.
+
 ## Se la prova si ferma
 
 **Esempio.** La pagina mostra «Weekly Reports saved», ma la risposta di Mukade è troncata.

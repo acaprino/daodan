@@ -67,6 +67,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | [Confronto con Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers) | Un pianificatore alterna controlli e immagini in prove separate su web e Tkinter. |
 | [Nucleo MCP diretto](../../../../benchmarks/ui-vision/ui_agent.py) | Il Model Context Protocol (MCP) espone strumenti nativi e visivi nello stesso ciclo. Nove casi offline riusciti. Con Sonnet, tre tentativi iniziali respinti dal controllo del protocollo e cinque riusciti con il prompt aggiornato. |
 | [Registrazione in Kiri](../../../../benchmarks/ui-vision/step7.md) | Su Chromium e Tkinter, Daodan ha collegato tre clic nativi a tre funzioni Python distinte. La prova usa Mukade con risposte simulate. |
+| [ConvertX in Kiri](../../../../benchmarks/ui-vision/convertx.md) | Con il modello reale, da una a quattro funzioni osservate nel browser. Nascondendo il riferimento a «History» si ottiene lo stesso risultato con un ritaglio. Le chiamate del server Bun restano da verificare. |
 
 Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene e Agent TARS](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md).
 Il [piano UI](../../../plans/esplorazione-ui-guidata-dall-ai.md) descrive anche le estensioni future.

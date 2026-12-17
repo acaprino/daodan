@@ -40,8 +40,9 @@ The driver and Python recorder run inside Kiri. Mukade and the temporary MCP ser
 on the host. A bounded stdin/stdout channel carries views, actions and receipts. The
 container returns named files separately. The host checks and joins them against a
 snapshot of the fixture. The app supplies a private event log for independent evaluation.
-This experiment measures the integration on known controls. Model quality, background
-activity in real projects, visual actions and the ordinary pipeline's model policy remain open.
+This experiment measures the integration on known controls. The [ConvertX comparison](convertx.md)
+tests a live model and a visual action on a real app, measuring the browser side only.
+Background activity and the ordinary pipeline's model policy remain open.
 
 ## Reproduce
 

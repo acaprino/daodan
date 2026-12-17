@@ -13,6 +13,9 @@ The [UI agent](agent.md) runs one direct MCP loop through Mukade on Chromium, Tk
 In live runs it found Save in a crop on both web and Tk while Cancel remained available by reference.
 The [step 7 comparison in Kiri](step7.md) tests whether the host can link native gestures
 to separate Python calls on the same Chromium and Tkinter task.
+On [ConvertX in Kiri](convertx.md), setup alone reached one browser function. Continuing
+with History and Select all reached four, both with native references and with the first
+reference withheld to exercise the visual fallback.
 
 ## Question
 

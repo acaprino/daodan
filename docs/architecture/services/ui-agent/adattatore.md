@@ -40,9 +40,20 @@ consumano la vista corrente. Alla fine `exchange(False)` chiede le prove di chiu
 4. **Osservare il clic.** Il lettore richiede un solo evento con `isTrusted` e con il pulsante
    scelto nel percorso dell’evento. Restituisce l’etichetta raggiunta e la vista successiva.
 
+## Un link e una casella su ConvertX
+
+Il [driver della prova](../../../../benchmarks/ui-vision/convertx.cjs) usa Playwright e il canale
+comune per due controlli diversi dai pulsanti. Dopo il form consente un solo link verso
+`/history` sulla stessa origine. Nella pagina «Results» consente la casella «Select all»
+solo con elenco vuoto. Il lettore ordinario di pulsanti mantiene i propri vincoli.
+
+Per provare il passaggio al visivo, il driver può omettere il riferimento a «History».
+In questo caso delimita il ritaglio con il link già noto e verifica che ogni punto cada
+sull’elemento. Alla schermata successiva torna alla lettura nativa della casella.
+
 ## Prima di premere un punto
 
-Una richiesta di cattura produce una nuova lettura e un PNG dell’area autorizzata.
+Nella prova sul canvas, una richiesta di cattura produce una nuova lettura e un PNG dell’area autorizzata.
 Il driver conserva l’elemento originale, i pixel, il rettangolo, la scala e l’albero accessibile.
 La sessione trattiene il PNG se nel frattempo cambia lo stato nativo o il lettore revoca la cattura.
 
