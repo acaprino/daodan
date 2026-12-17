@@ -659,3 +659,17 @@ The [17 December probe run](https://github.com/acaprino/daodan/actions/runs/5002
 The remaining 1,305 technologies are unassessed. Splitting combined upstream patterns by credential
 prefix and consolidating aliases produced 666 identities with 835 variants. The upstream negative
 comparison stayed unchanged.
+
+### Extended review criteria
+
+Compare the IDs from the bundled CLI with the registry. Review each ID as a credential issuer or
+consumer, or defer it pending evidence. For every technology, check public recognition signals and
+a placeholder, and measure a separate synthetic opaque API key in a normalized namespace. This last
+stress test can reveal dependence on variable names. It cannot certify any provider's token format.
+
+For concrete fixtures freeze the technology, file context, synthetic shape, intended canonical ID
+and value boundaries independently of scanner output. Require exact detection, masking and preservation
+of a placeholder. Distinguish provider-specific cases from shared account credentials and compatible
+connection protocols. Count reused fixtures once when reporting distinct cases. Keep known failures
+visible and require review on any change to those expectations. An unmapped technology has no positive
+evidence. Classification drift and new false positives require review.
