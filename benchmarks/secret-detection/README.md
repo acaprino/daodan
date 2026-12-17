@@ -857,6 +857,37 @@ cl100k BPE vocabulary through `tiktoken-go`), which the engine does not run. The
 digit is a known gap (`test_a_random_value_without_a_digit_is_masked_at_every_named_setting`, strict xfail) and a row
 of the Known secret holes table.
 
+### Placeholders, tails, extents and public values, 17 December 2026
+
+**Question.** The review left four behaviours of the catalogue open: an angle-bracket placeholder (`<db_password>`,
+as MongoDB Atlas writes its connection strings) masked by the protocol rules (COV-11); a fixed-length token rule
+(`ghp_` and 36 characters) that leaves the rest of a longer run in clear (SEC-ADV-08); Secretlint's URI rule, which
+runs to the next whitespace, and Betterleaks's `jwt`, which takes the backslash of an escaped quote (SEC-ADV-09); and
+public values masked, AWS's documentation key pair and Stripe's publishable keys (SEC-ADV-10). Which of them does
+Daodan change?
+
+**Decision rules**, written on 17 December 2026 before the measure. Each counts the findings of the current catalogue
+on the 80 corpus projects and the 25 of the extra corpus, with their labels:
+
+32. (B1-engine) An angle-bracket placeholder stays masked where a rule reads it: the placeholders are Betterleaks's
+    filter alone (the owner's choice «Solo i segnaposto»), which writes no such form in 1.10.1 or 2.0.3, and a masked
+    placeholder is no harm (rule 10); the cost is its name, hidden from the model. The rule holds when no finding
+    whose secret holds a `<…>` is labelled `not_secret`; otherwise the form goes to the owner with those findings.
+33. (B1-engine) A fixed-length token rule keeps its upstream expression: the characters it masks are a whole token,
+    and an end boundary would leave a token followed by a letter or a digit wholly in clear. The tail of a longer run
+    stays a known gap, with its row and proposal in `docs/upstream-gaps.md`, unless a finding of such a rule is
+    followed by a letter or a digit: each is listed, and a `provider_token` among them goes to the owner.
+34. (B1-engine) Secretlint's URI rule and Betterleaks's `jwt` keep their upstream extent (Daodan's port of the URI
+    rule is at parity with Secretlint): what they mask beyond the secret is the text around it, never a secret left
+    readable. It stays a known gap with its row in `docs/upstream-gaps.md`; the findings of those rules whose masked
+    text ends in a quote, a backslash, `,`, `]` or `}` are counted as its cost.
+35. (B1-engine) A public value of a known shape stays masked: the owner's pact of 15 December 2026 masks «a token of
+    a known shape wherever it is», and a sample key found is no harm (rules 10 and 22). A rule that reads a public
+    value without a shape of its own goes under `except`, as Titus's `kingfisher.launchdarkly.2` did (the owner's
+    decision of 16 December 2026). The findings of the catalogue's identities for public values (publishable and
+    public keys, client and access IDs, the AWS key ID, Sentry's DSN) are counted; one labelled `not_secret` sends its
+    rule under `except` (rule 9).
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
