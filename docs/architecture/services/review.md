@@ -166,6 +166,12 @@ when it is one of Daodan's own packaged review files, or when its size and modif
 by the scan (`_is_verified_clean`). No file is refused for its name
 ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
+The start scan reads binary files too: ripgrep 14.1.0 answers `-l` and `-c` for a binary file a Grep names, so an
+unread binary would answer a pattern. In six corpus projects (17 December 2026, at `79866434`) the scan read 644 binary
+files in about 4.0 s of its 22.9 s and flagged none. A text file over the 2 MB scan limit is forbidden as unchecked:
+in one of the six (`mremoteng`, a 7.8 MB C# file) it refuses a Grep of a folder that holds it, unless `glob` or `type`
+leaves it out.
+
 ### Learned facts (`review_experience.py`)
 
 The ledger is one append-only file of outcome rows in the project home, which must hold `.daodan/.daodan-root`; a
