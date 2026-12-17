@@ -1,5 +1,4 @@
 {
-  "known_misses": [],
   "account": {
     "alibaba.secret-key": ["aliyun-oss"],
     "atlassian.api-token": ["atlassian.confluence", "atlassian.jira", "jira-software"],
@@ -10,7 +9,8 @@
       "aws.elasticache", "aws.fargate", "aws.glacier", "aws.glue", "aws.kafka", "aws.kinesis", "aws.kms",
       "aws.lambda", "aws.lightsail", "aws.memorydb", "aws.mq", "aws.neptune", "aws.opensearch", "aws.polly",
       "aws.rds", "aws.redshift", "aws.rekognition", "aws.s3", "aws.sagemaker", "aws.secretsmanager", "aws.ses",
-      "aws.sfn", "aws.sns", "aws.sqs", "aws.timestream", "aws.transcribe", "aws.translate", "awscdk", "boto3"
+      "aws.sfn", "aws.sns", "aws.sqs", "aws.timestream", "aws.transcribe", "aws.translate", "awscdk", "boto3",
+      "tigris"
     ],
     "azure.ad-client-secret": [
       "azure.aks", "azure.applicationinsights", "azure.appservice", "azure.containerapps", "azure.cosmosdb",
@@ -19,10 +19,12 @@
     ],
     "azure.storage-account-key": ["azure.blobstorage"],
     "cloudflare.api-token": ["cloudflare.pages", "cloudflare.r2", "cloudflare.workers"],
+    "deno.account-token": ["deno"],
     "discord.client-secret": ["discord.oauth"],
+    "django.secret-key": ["django-channels", "django-rest-framework", "wagtail"],
     "gcp.api-key": ["gcp.maps"],
     "github.oauth": ["github.oauth"],
-    "github.pat": ["github.codeql", "github.pages"],
+    "github.pat": ["dependabot", "github.codeql", "github.pages"],
     "google.oauth-access-token": [
       "firebase", "firebase.firestore", "firebase.functions", "gcp.aiplatform", "gcp.appengine",
       "gcp.artifactregistry", "gcp.bigquery", "gcp.bigtable", "gcp.cloudbuild", "gcp.cloudrun",
@@ -33,7 +35,9 @@
       "google.analytics", "google.calendar", "google.chat", "google.docs", "google.drive", "google.forms",
       "google.gmail", "google.keep", "google.meet", "google.sheets", "google.slides", "google.tasks", "youtube"
     ],
+    "grafana.service-account-token": ["grafana.lgtm"],
     "langchain.langsmith-personal-access-token": ["langchain", "langchain4j"],
+    "npm.token": ["pnpm"],
     "opsgenie.api-key": ["atlassian.opsgenie"],
     "ovh.application-secret": [
       "ovh.database", "ovh.dedicated", "ovh.kubernetes", "ovh.storage", "ovh.vps"
@@ -150,109 +154,113 @@
       "superstruct", "typebox", "valibot", "zod"
     ]
   },
+  "known_misses": [
+    "airbyte/AIRBYTE_CLIENT_SECRET", "apache_airflow/AIRFLOW__CORE__FERNET_KEY",
+    "betterauth/BETTER_AUTH_SECRET", "bugsnag/BUGSNAG_API_KEY", "cloudflare.turnstile/TURNSTILE_SECRET_KEY",
+    "consul/CONSUL_HTTP_TOKEN", "datocms/DATOCMS_API_TOKEN", "django/settings.py", "droneci/DRONE_TOKEN",
+    "elasticsearch/ELASTIC_PASSWORD", "fastapi-cloud/FASTAPI_CLOUD_TOKEN", "fastlane/FASTLANE_PASSWORD",
+    "flask/config.py", "friendly-captcha/FRIENDLY_CAPTCHA_API_KEY", "ghost/GHOST_ADMIN_API_KEY",
+    "gitguardian/GITGUARDIAN_API_KEY", "gradle/build.gradle/gradle.credentials", "grafana/GF_SECURITY_ADMIN_PASSWORD",
+    "hcaptcha/HEXPM_HCAPTCHA_SECRET", "heremaps/HERE_API_KEY", "influxdb/INFLUXDB_TOKEN",
+    "jupyter/JUPYTER_TOKEN", "keycloak/KC_BOOTSTRAP_ADMIN_PASSWORD", "laravel/APP_KEY",
+    "mailchannels/NEXT_PRIVATE_MAILCHANNELS_API_KEY", "mailjet/MJ_APIKEY_PRIVATE", "maven/settings.xml",
+    "meilisearch/MEILI_MASTER_KEY", "minio/MINIO_ROOT_PASSWORD", "mysql/MYSQL_ROOT_PASSWORD",
+    "neo4j/NEO4J_AUTH", "nextcloud/NEXTCLOUD_ADMIN_PASSWORD", "nextjs/NEXT_SERVER_ACTIONS_ENCRYPTION_KEY",
+    "pagerduty/PAGERDUTY_API_KEY", "phoenix/SECRET_KEY_BASE", "postgresql/POSTGRES_PASSWORD",
+    "pusher/PUSHER_APP_SECRET", "rabbitmq/RABBITMQ_DEFAULT_PASS", "rails/RAILS_MASTER_KEY",
+    "rails/SECRET_KEY_BASE", "rollbar/ROLLBAR_ACCESS_TOKEN", "sanity/SANITY_API_TOKEN",
+    "snowflake/SNOWFLAKE_PAT", "strapi/ADMIN_JWT_SECRET", "supabase/JWT_SECRET", "symfony/APP_SECRET",
+    "twilio/TWILIO_AUTH_TOKEN", "typesense/TYPESENSE_API_KEY", "woocommerce/WOOCOMMERCE_CONSUMER_SECRET",
+    "wordpress/WORDPRESS_DB_PASSWORD"
+  ],
+  "known_other_rules": {
+    "paystack/PAYSTACK_SECRET_KEY": ["stripe.access-token"]
+  },
   "pending": {
     "analytics": [
-      "adobe.analytics", "databuddy", "datafast", "firebase.analytics", "hotjar", "koalaanalytics", "logsnag",
-      "matomo", "mixpanel", "simpleanalytics", "vercel.analytics"
+      "databuddy", "datafast", "hotjar", "koalaanalytics", "logsnag", "vercel.analytics"
     ],
-    "app": [
-      "adminer", "caddy", "discourse", "kibana", "kong", "mongoexpress", "teamspeak", "zookeeper"
-    ],
+    "app": ["adminer", "discourse", "kong", "teamspeak", "zookeeper"],
     "auth": [
-      "duende-identityserver", "frontegg", "fusionauth", "hanko", "magic", "okta.oauth", "openldap",
-      "propelauth", "stytch", "supertokens"
+      "duende-identityserver", "frontegg", "fusionauth", "hanko", "magic", "okta.oauth", "propelauth"
     ],
-    "automation": ["browerbase", "crawl4ai"],
+    "automation": ["browerbase"],
     "builder": ["nxjs"],
     "ci": [
-      "appveyor", "azure.ci", "cirrusci", "cloudbees.codeship", "codesandboxci", "concourseci", "deepsource",
-      "dependabot", "depotdev", "nxcloud", "relativeci", "renovate", "styleci", "trufflesecurity"
+      "appveyor", "cirrusci", "codesandboxci", "deepsource", "relativeci", "styleci", "trufflesecurity"
     ],
-    "cloud": [
-      "akamai", "cloudbees", "dokku", "equinix", "hostinger", "oraclecloud", "qovery", "upstash"
-    ],
+    "cloud": ["cloudbees", "dokku", "equinix", "hostinger", "oraclecloud"],
     "cms": [
-      "adobe.commercecloud", "adobe.experiencemanager", "bigcommerce", "commercetools", "drupal", "fabric",
-      "joomla", "kentico", "magento", "payloadcms", "sitecore.xmlcloud", "storyblok"
+      "adobe.commercecloud", "adobe.experiencemanager", "bigcommerce", "drupal", "fabric", "joomla", "kentico",
+      "magento", "sitecore.xmlcloud", "storyblok"
     ],
-    "collaboration": ["atlassian.trello", "crowdin"],
-    "communication": ["matrix", "rocket-chat", "wikipedia"],
+    "collaboration": ["atlassian.trello"],
+    "communication": ["rocket-chat"],
     "db": [
-      "apache_cassandra", "apache_hadoop", "apache_hive", "apache_spark", "chromadb", "etcd", "event-store",
-      "foundationdb", "meilisearchcloud", "memcached", "milvusdb", "pocketbase", "qovery.database",
-      "replit.database", "rethinkdb", "surrealdb", "swiftype", "tdengine", "trino", "typesensecloud",
-      "vercel.blob", "victoriametrics"
+      "apache_cassandra", "apache_hadoop", "chromadb", "event-store", "foundationdb", "meilisearchcloud",
+      "milvusdb", "pocketbase", "replit.database", "rethinkdb", "surrealdb", "swiftype", "tdengine",
+      "typesensecloud"
     ],
     "etl": [
-      "apache_flink", "apache_storm", "apideck", "dataiku", "integrationapp", "logstash", "mergedev", "trayio",
-      "useparagon"
+      "apache_flink", "apache_storm", "dataiku", "integrationapp", "trayio", "useparagon"
     ],
     "framework": [
-      "android", "django-channels", "django-rest-framework", "fastapi", "fastmcp", "meteorjs", "metro-kotlin",
-      "nuxtjs", "phoenix-liveview", "rocket", "scrapy", "sinatra", "spring-boot", "spring-boot-admin",
-      "spring-cloud-config", "spring-security", "streamlit", "tornado", "wagtail", "yii2"
+      "android", "fastapi", "fastmcp", "meteorjs", "metro-kotlin", "nuxtjs", "phoenix-liveview", "rocket",
+      "scrapy", "sinatra", "spring-boot-admin", "streamlit", "tornado", "yii2"
     ],
-    "hosting": ["platformsh", "qovery.cluster", "replit", "sitecore", "tencentcloud"],
-    "iac": ["ansible", "capistrano", "chef", "helm", "terragrunt"],
+    "hosting": ["replit", "sitecore", "tencentcloud"],
+    "iac": ["ansible", "capistrano", "chef", "terragrunt"],
     "maps": ["apple.maps"],
     "monitoring": [
-      "appsignal", "betterstack", "blackfire", "grafana.lgtm", "graylog", "healthchecksio", "honeybadger",
-      "hyperdx", "instana", "laravel-nightwatch", "onlineornot", "otel-collector", "papertrail", "pingdom",
-      "scoutapm", "signoz", "uptimekuma"
+      "laravel-nightwatch", "onlineornot", "otel-collector", "signoz", "uptimekuma"
     ],
     "network": ["coredns", "envoy"],
-    "notification": ["ifttt", "pagertree", "pushbullet", "pushover"],
-    "package_manager": [
-      "asdf", "bundler", "cargo", "goenv", "mix", "nvm", "phpenv", "pipenv", "pnpm", "poetry", "rubyenv", "sbt",
-      "yarn"
-    ],
-    "payment": [
-      "adyen", "akahu", "alipay", "enable-banking", "gocardless-bank-account-data", "google.pay", "klarna",
-      "pluggy", "simplefin", "useautumn"
-    ],
+    "notification": ["ifttt", "pagertree", "pushover"],
+    "package_manager": ["asdf", "bundler", "goenv", "mix", "nvm", "phpenv", "rubyenv", "sbt"],
+    "payment": ["akahu", "alipay", "enable-banking", "google.pay", "pluggy"],
     "queue": [
-      "apache-pulsar", "apache_kafka", "apicurio-registry", "nats", "supabase.realtime", "upstash.kafka",
-      "upstash.qstash"
+      "apache-pulsar", "apache_kafka", "apicurio-registry", "nats", "supabase.realtime", "upstash.kafka"
     ],
-    "runtime": ["dapr", "deno"],
+    "runtime": ["dapr"],
     "saas": [
-      "aftership", "agora", "alby", "algorand", "appwrite", "arcgis", "atuin-hub", "atuin-sync", "backblaze",
-      "backendless", "base44", "binance", "browserless", "bunq", "camunda", "chartmogul", "chromatic",
-      "codesandbox", "conekta", "contentstack", "d-wave-systems", "deepl", "directus", "dodo-payments",
-      "duckduckgo-icons", "eideasy", "evernote", "firepit", "formbricks", "giphy", "gravatar", "hypertune",
-      "immich", "internet-archive", "internet-computer", "ionos", "iota", "ipinfo", "jellyfin",
-      "jhipster-control-center", "jitsi", "kaggle", "keeper", "lago", "lastfm", "listenbrainz", "livechat",
-      "lm-studio", "logrocket", "loom", "lovable", "mailtrap", "majorleaguecyber", "maptiler", "mercado-pago",
-      "metabase", "microstrategy", "modelscope", "musicbrainz", "netbox-census", "netbox-copilot", "nhost",
-      "nomad", "omdb", "open-food-facts", "opencage", "opensea", "openzeppelin", "patreon", "percy", "pexels",
-      "placekit", "plain", "poe", "polkadot", "powersync", "prismacloud", "prismic", "qase", "qlik", "rarible",
-      "removebg", "roboflow", "sap", "sas", "schedules-direct", "shortcut", "solana", "space-devs", "sparkpost",
-      "splitio", "splunk", "thirdweb", "ticketmaster", "tmdb", "veriff", "vialink", "vonage", "what3words",
-      "where-the-iss-at", "wolframalpha"
+      "aftership", "agora", "algorand", "appwrite", "arcgis", "atuin-hub", "atuin-sync", "backendless",
+      "base44", "browserless", "bunq", "contentstack", "d-wave-systems", "duckduckgo-icons", "eideasy",
+      "evernote", "firepit", "formbricks", "gravatar", "hypertune", "internet-archive", "internet-computer",
+      "ionos", "iota", "jellyfin", "jhipster-control-center", "jitsi", "keeper", "lastfm", "listenbrainz",
+      "lm-studio", "logrocket", "loom", "lovable", "majorleaguecyber", "maptiler", "microstrategy",
+      "musicbrainz", "netbox-census", "netbox-copilot", "omdb", "open-food-facts", "opencage", "opensea",
+      "openzeppelin", "pexels", "placekit", "polkadot", "powersync", "prismacloud", "prismic", "qase",
+      "rarible", "removebg", "roboflow", "sap", "sas", "schedules-direct", "shortcut", "solana", "space-devs",
+      "splitio", "thirdweb", "ticketmaster", "veriff", "vialink", "vonage", "what3words", "where-the-iss-at",
+      "wolframalpha"
     ],
     "security": ["datadome", "lets-encrypt", "simplesamlphp", "sqreen"],
-    "ssg": ["builtwithfern", "mintlify", "readthedocs"],
-    "storage": ["huawei-obs", "openstack.swift", "tencent-cos", "tigris"],
-    "test": ["gatling", "k6", "pact"],
-    "tool": [
-      "adonisjs", "atlasgo", "bytebase", "dbt", "jhipster", "keyring", "mlflow", "pip", "podman", "uv"
-    ],
-    "ui": ["gradio", "mapkit", "shopify.hydrogen"],
-    "ui_framework": ["expojs"]
+    "ssg": ["builtwithfern", "mintlify"],
+    "storage": ["huawei-obs", "tencent-cos"],
+    "test": ["gatling"],
+    "tool": ["bytebase", "jhipster", "keyring", "podman"],
+    "ui": ["gradio", "mapkit"]
   },
   "protocol": {
-    "connection-string.password.odbc-braced": ["azure.sql", "microsoft-sql-server", "mssql", "oracledatabase", "teradata"],
+    "connection-string.password.odbc-braced": [
+      "apache_hive", "apache_spark", "azure.sql", "microsoft-sql-server", "mssql", "oracledatabase", "teradata"
+    ],
     "curl.auth-header": [
-      "activeloop", "app-store", "apple", "apple.signin", "beehiiv", "bitwarden", "bluesky", "braintrust",
-      "browseruse", "calcom", "calendly", "composio", "docusign", "expodev", "fathom", "gitbook", "hetzner",
-      "infisical", "intuit", "kinde", "koyeb", "lemonsqueezy", "logtoio", "loops", "novu", "orysh",
-      "pirschanalytics", "plausible", "reddit", "revenuecat", "smartthings", "todoist", "twentycrm", "unsplash",
-      "vimeo", "webex", "webflow", "whatsapp", "withorb", "yousign", "zoom", "zuora"
+      "activeloop", "adobe.analytics", "alby", "apideck", "app-store", "apple", "apple.signin", "beehiiv",
+      "bitwarden", "bluesky", "braintrust", "browseruse", "calcom", "calendly", "camunda", "codesandbox",
+      "commercetools", "composio", "conekta", "crawl4ai", "docusign", "dodo-payments", "expodev", "expojs",
+      "fathom", "firebase.analytics", "gitbook", "gocardless-bank-account-data", "hetzner", "infisical",
+      "intuit", "ipinfo", "kinde", "koyeb", "lago", "lemonsqueezy", "livechat", "logtoio", "loops", "matrix",
+      "mercado-pago", "mergedev", "modelscope", "novu", "orysh", "patreon", "pirschanalytics", "plain",
+      "plausible", "poe", "qlik", "qovery", "qovery.cluster", "qovery.database", "readthedocs", "reddit",
+      "revenuecat", "simpleanalytics", "smartthings", "tmdb", "todoist", "twentycrm", "unsplash", "useautumn",
+      "vimeo", "webex", "webflow", "whatsapp", "wikipedia", "withorb", "yousign", "zoom", "zuora"
     ],
     "http.basic-auth": [
-      "aircall", "apache_couchdb", "apache_solr", "atlassian.bitbucketpipelines", "braintree",
-      "campaign-monitor", "chargebee", "clicksend", "haproxy", "httpd", "nginx", "opensearch", "prestashop",
-      "prometheus", "servicenow", "telegraf", "traefik"
+      "aircall", "apache_couchdb", "apache_solr", "atlassian.bitbucketpipelines", "braintree", "caddy",
+      "campaign-monitor", "chargebee", "chartmogul", "clicksend", "concourseci", "etcd", "haproxy", "httpd",
+      "klarna", "nginx", "opensearch", "pip", "pipenv", "prestashop", "prometheus", "servicenow", "simplefin",
+      "telegraf", "traefik", "trino", "upstash", "victoriametrics"
     ],
     "mongodb": ["railway.mongodb"],
     "mysql": [

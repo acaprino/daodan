@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -59,25 +60,25 @@ def controls(tech: str, rule: dict) -> dict:
             "variable": key, "opaque_masked": opaque["exact_mask"] and opaque["exact_span"], "hits": opaque["hits"]}
 
 
-def measure() -> dict:
-    technologies = inventory()
-    review = json.loads(Path(__file__).with_name("stack-review.json").read_text(encoding="utf-8"))
+def evaluate(fixtures, review: dict) -> tuple[dict, dict, dict, list[str]]:
+    """One result per context. A known miss must stay a complete miss until reviewed."""
     direct = collections.defaultdict(list)
     cases = {}
     shared = collections.defaultdict(list)
     errors = []
-    for tech, identity, name, prefix, value, *suffix in probes():
+    for tech, identity, name, prefix, value, *suffix in fixtures:
         result = check(name, prefix, value, *suffix, identity=identity)
         variable = prefix.partition("=")[0] if name == ".env" else None
-        context = variable if variable and variable != "TOKEN" else (identity if name == ".env" else name)
+        context = variable or name
+        if identity and (not variable or variable == "TOKEN"):
+            context += "/" + identity
         key = f"{tech or 'protocol'}/{context}"
-        if tech == "django" and identity:
-            key = f"{tech}/{identity}"
         if key in cases:
             raise ValueError(f"duplicate probe {key}")
         if tech:
             direct[tech].append(key)
-        shared[tech if identity == "database.connection-string" else identity].append(key)
+        if identity:
+            shared[tech if identity == "database.connection-string" else identity].append(key)
         result["variable"] = variable
         result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
         cases[key] = result
@@ -87,47 +88,88 @@ def measure() -> dict:
     gaps = {key for key, case in cases.items() if not case["passed"]}
     for key in sorted(gaps ^ set(review["known_misses"])):
         errors.append(f"review changed result for {key}")
+    other = {key: case["exact_rules"] for key, case in cases.items() if case["passed"] and not case["id"]}
+    if other != review["known_other_rules"]:
+        errors.append("review changed attribution of settings without a dedicated rule")
+    return cases, shared, direct, errors
+
+
+def classify(technologies: dict, cases: dict, shared: dict, direct: dict, review: dict) -> dict:
     rows = {}
     for tech, keys in direct.items():
         passed = sum(cases[k]["passed"] for k in keys)
-        status = "direct" if passed == len(keys) else "partial" if passed else "missed"
+        if passed == 0:
+            status = "missed"
+        elif passed < len(keys):
+            status = "partial"
+        elif any(not cases[k]["id"] for k in keys):
+            status = "other_rule"
+        else:
+            status = "direct"
         rows[tech] = {"status": status, "cases": keys}
     for scope in ("account", "protocol", "consumer", "pending"):
         for group, ids in review[scope].items():
             keys = []
             if scope in ("account", "protocol"):
-                keys = shared[group]
+                keys = shared.get(group, [])
                 if len(keys) != 1 or not cases[keys[0]]["passed"]:
-                    errors.append(f"missing, ambiguous or failing shared credential {group}")
+                    raise ValueError(f"missing, ambiguous or failing shared credential {group}")
             for tech in ids:
                 if tech in rows:
                     raise ValueError(f"multiple classifications for {tech}")
                 if not keys and tech in technologies and technologies[tech]["type"] != group:
-                    errors.append(f"review changed Stack Analyzer category for {tech}")
+                    raise ValueError(f"review changed Stack Analyzer category for {tech}")
                 rows[tech] = {"status": scope, "cases": keys}
-
     if rows.keys() != technologies.keys():
         raise ValueError(f"review missing or obsolete technology IDs {sorted(rows.keys() ^ technologies.keys())}")
     if cases.keys() != {key for row in rows.values() for key in row["cases"]}:
         raise ValueError("unassigned credential fixture")
+    return rows
+
+
+def measure() -> dict:
+    technologies = inventory()
+    review = json.loads(Path(__file__).with_name("stack-review.json").read_text(encoding="utf-8"))
+    cases, shared, direct, errors = evaluate(probes(), review)
+    rows = classify(technologies, cases, shared, direct, review)
     for tech, rule in technologies.items():
         control = controls(tech, rule)
         if not control["public_kept"] or not control["placeholder_kept"]:
             errors.append(f"public signal or placeholder masked for {tech}")
         rows[tech].update(type=rule["type"], controls=control)
     counts = collections.Counter(row["status"] for row in rows.values())
-    counts.update(technologies=len(rows), probes=len(cases), passed=len(cases) - len(gaps), failed=len(gaps),
+    passed = sum(case["passed"] for case in cases.values())
+    counts.update(technologies=len(rows), probes=len(cases), passed=passed, failed=len(cases) - passed,
                   opaque_masked=sum(row["controls"]["opaque_masked"] for row in rows.values()))
     return {"stack": stack_analyser.VERSION, "catalog": catalog.read()["sha256"], "counts": dict(counts),
             "errors": errors, "cases": dict(sorted(cases.items())), "technologies": dict(sorted(rows.items()))}
 
 
+def write_matrix(report: dict, path: Path) -> None:
+    with path.open("w", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow(["technology", "category", "status", "masked_cases", "failed_cases", "exact_rules",
+                         "public_kept", "placeholder_kept", "opaque_variable", "opaque_masked", "opaque_hits"])
+        for tech, row in report["technologies"].items():
+            cases = {key: report["cases"][key] for key in row["cases"]}
+            rules = {rule for case in cases.values() for rule in case["exact_rules"]}
+            control = row["controls"]
+            writer.writerow([tech, row["type"], row["status"],
+                             " ".join(k for k, case in cases.items() if case["passed"]),
+                             " ".join(k for k, case in cases.items() if not case["passed"]),
+                             " ".join(sorted(rules)), control["public_kept"], control["placeholder_kept"],
+                             control["variable"], control["opaque_masked"], " ".join(control["hits"])])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--csv", type=Path)
     args = parser.parse_args()
     report = measure()
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    if args.csv:
+        write_matrix(report, args.csv)
     print(report["counts"])
     for error in report["errors"]:
         print(error)
