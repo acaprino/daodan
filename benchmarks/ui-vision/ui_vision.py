@@ -1,0 +1,121 @@
+"""One synthetic screenshot, one MCP tool, one Mukade ask per explicitly authorized profile."""
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+from time import monotonic
+
+LIMIT = 128 * 1024
+SECONDS = 120
+PROMPT = ("Call ui_screenshot exactly once. Read the six digits in the image from left to right. "
+          "Reply only with the six digits. If you cannot see them, reply UNKNOWN.")
+PRIMARY = "janura-fast"
+ALTERNATE = "openrouter-sonnet"
+MODEL_FAILURES = {"timeout", "provider_error", "no_call", "unreadable", "mismatch", "truncated"}
+
+
+def serve():
+    from mcp.server import MCPServer
+    from mcp.server.mcpserver import Image
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    # The map server also exposes daodan://project/live, even with its tool list empty.
+    server = MCPServer("daodan-ui")
+
+    @server.tool()
+    async def ui_screenshot() -> Image:
+        """Show the current canvas once."""
+        frame = Path("screen.png")
+        if not frame.is_file():
+            raise ToolError("Screenshot already consumed")
+        pixels = frame.read_bytes()
+        frame.unlink()
+        return Image(data=pixels, format="png")
+
+    server.run(transport="stdio")
+
+
+def read(png: bytes, profile: str) -> tuple[str, str]:
+    """The reader gets no expected answer. Never log the prompt, reply, image or raw diagnostics."""
+    import llm_gateway
+    from daodan.core import engines
+
+    if profile not in (PRIMARY, ALTERNATE):
+        raise ValueError("Unexpected endpoint")
+    key = llm_gateway.profile_config(profile)["key_env"]
+    if not os.environ.get(key):
+        return "missing_key", ""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        frame = root / "screen.png"
+        frame.write_bytes(png)
+        # Keep the second key out of Mukade and both keys out of the MCP subprocess.
+        env = llm_gateway.mukade_env(environment={key: os.environ[key], "PATH": os.defpath, "HOME": folder},
+                                    data_dir=root / "config", mukade_path="/opt/mukade/mukade")
+        server = {"name": "daodan", "command": "/usr/bin/env", "cwd": folder,
+                  "args": ["-i", sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--stdio"]}
+        # MukadeRemote.run intentionally has no image permission. Use Daodan's CLI runner for
+        # this invocation only, keeping the tool-round count and truncation flag for the verdict.
+        argv = [env["DAODAN_MUKADE"], "ask", "remote", "-", "--json", "--ephemeral", "--endpoint", profile,
+                "--timeout", str(SECONDS), "--mcp", json.dumps(server), "--max-tool-rounds", "1",
+                "--vision", "--max-vision-bytes", str(LIMIT)]
+        state, exit_code, reply, _ = engines._run_tool_json(
+            argv, stdin_text=PROMPT, env=env, timeout=SECONDS + 15, mukade_dirs=True,
+        )
+        consumed = not frame.exists()
+
+    if state == "timeout":
+        return "timeout", ""
+    if state != "done" or not reply or reply.get("schema") != "mukade.ask/1":
+        return "cli_error", ""
+    if exit_code != 0 or reply.get("ok") is not True:
+        error = reply.get("error") or {}
+        if not isinstance(error, dict):
+            return "cli_error", ""
+        if error.get("kind") == "timeout":
+            return "timeout", ""
+        if str(error.get("message", "")).startswith("the provider"):
+            return "provider_error", ""
+        return "cli_error", ""
+    if reply.get("endpoint") != profile:
+        return "wrong_endpoint", ""
+    calls = reply.get("tool_calls") or []
+    if not calls:
+        return "no_call", ""
+    if not (consumed and reply.get("tool_rounds") == 1 and isinstance(calls, list) and len(calls) == 1
+            and isinstance(calls[0], dict) and calls[0].get("name") == "ui_screenshot"
+            and calls[0].get("server") == "daodan" and calls[0].get("is_error") is False):
+        return "tool_error", ""
+    if reply.get("truncated") is not False:
+        return "truncated", ""
+    if not isinstance(reply.get("text"), str):
+        return "cli_error", ""
+    answer = reply["text"].strip()
+    if len(answer) != 6 or not answer.isascii() or not answer.isdigit():
+        return "unreadable", ""
+    return "answered", answer
+
+
+def measure(expected: str, png: bytes, reader, *, allow_openrouter: bool) -> list[dict]:
+    """Compare outside the reader. A failure of the infrastructure is not a model result."""
+    if not (len(expected) == 6 and expected.isascii() and expected.isdigit()
+            and png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) <= LIMIT):
+        raise ValueError("Invalid canvas capture")
+    results = []
+    for profile in (PRIMARY, ALTERNATE):
+        start = monotonic()
+        status, answer = reader(png, profile)
+        if status == "answered":
+            status = "pass" if answer == expected else "mismatch"
+        results.append({"profile": profile, "status": status, "bytes": len(png),
+                        "seconds": round(monotonic() - start, 2)})
+        if not allow_openrouter or status not in MODEL_FAILURES:
+            break
+    return results
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--stdio"]:
+        raise SystemExit("Use modal run benchmarks/ui-vision/modal_vision.py")
+    serve()

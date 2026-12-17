@@ -1,0 +1,120 @@
+"""Offline checks for the synthetic probe. No browser, real Mukade or provider."""
+import asyncio
+import base64
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from daodan.core import engines
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/ui-vision"))
+import ui_vision as probe  # noqa: E402
+
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+EXPECTED = "635817"
+CALL = {"name": "ui_screenshot", "server": "daodan", "is_error": False}
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="The benchmark runs under Linux on Modal")
+def test_only_the_screenshot_reaches_mcp_once(monkeypatch):
+    from mcp import Client, StdioServerParameters
+
+    async def consume(config):
+        async with Client(StdioServerParameters(**config)) as client:
+            tools = (await client.list_tools()).tools
+            assert [tool.name for tool in tools] == ["ui_screenshot"]
+            assert not tools[0].input_schema.get("properties")
+            assert not (await client.list_resources()).resources
+            result = await client.call_tool("ui_screenshot", {})
+            assert not result.is_error and result.structured_content is None
+            block, = result.content
+            assert block.type == "image" and block.mime_type == "image/png"
+            assert base64.b64decode(block.data, validate=True) == PNG
+            assert (await client.call_tool("ui_screenshot", {})).is_error
+
+    def fake_cli(argv, *, stdin_text, env, timeout, mukade_dirs):
+        assert argv[1:4] == ["ask", "remote", "-"]
+        assert "--vision" in argv and "--ephemeral" in argv and mukade_dirs
+        assert argv[argv.index("--max-tool-rounds") + 1] == "1"
+        assert argv[argv.index("--max-vision-bytes") + 1] == str(probe.LIMIT)
+        assert argv[argv.index("--endpoint") + 1] == probe.PRIMARY
+        assert env["DAODAN_API_KEY"] == "primary-test-key" and "OPENROUTER_API_KEY" not in env
+        assert EXPECTED not in stdin_text and EXPECTED not in str(argv)
+        assert "primary-test-key" not in str(argv) and base64.b64encode(PNG).decode() not in stdin_text
+        config = json.loads(argv[argv.index("--mcp") + 1])
+        assert config["command"] == "/usr/bin/env" and config["args"][0] == "-i"
+        asyncio.run(asyncio.wait_for(consume(config), timeout=15))
+        return "done", 0, {"schema": "mukade.ask/1", "ok": True, "endpoint": probe.PRIMARY,
+                           "tool_rounds": 1, "truncated": False, "text": EXPECTED,
+                           "tool_calls": [CALL]}, ""
+
+    monkeypatch.setenv("DAODAN_API_KEY", "primary-test-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "other-test-key")
+    monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
+    results = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
+    assert [(r["profile"], r["status"]) for r in results] == [(probe.PRIMARY, "pass")]
+    assert EXPECTED not in json.dumps(results)
+
+
+@pytest.mark.parametrize("change,status", [
+    ({"tool_calls": []}, "no_call"),
+    ({"tool_rounds": 2}, "tool_error"),
+    ({"tool_calls": [CALL, CALL]}, "tool_error"),
+    ({"tool_calls": [dict(CALL, is_error=True)]}, "tool_error"),
+    ({"tool_calls": [dict(CALL, server="another")]}, "tool_error"),
+    ({"endpoint": probe.ALTERNATE}, "wrong_endpoint"),
+    ({"truncated": True}, "truncated"),
+    ({"text": "Code " + EXPECTED}, "unreadable"),
+    ({"text": "635818"}, "mismatch"),
+    ({"ok": False, "error": {"kind": "timeout"}}, "timeout"),
+    ({"ok": False, "error": {"kind": "spawn"}}, "cli_error"),
+])
+def test_an_answer_alone_never_proves_vision(monkeypatch, change, status):
+    def fake_cli(argv, **kwargs):
+        config = json.loads(argv[argv.index("--mcp") + 1])
+        (Path(config["cwd"]) / "screen.png").unlink()
+        reply = {"schema": "mukade.ask/1", "endpoint": probe.PRIMARY, "ok": True, "text": EXPECTED,
+                 "tool_calls": [CALL], "tool_rounds": 1,
+                 "truncated": False, **change}
+        return "done", 0 if reply["ok"] else 1, reply, ""
+
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
+    result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=False)
+    assert result["status"] == status
+
+
+def test_unconsumed_png_cannot_pass_even_with_a_successful_tool_log(monkeypatch):
+    def fake_cli(*args, **kwargs):
+        return "done", 0, {"schema": "mukade.ask/1", "ok": True, "endpoint": probe.PRIMARY,
+                           "tool_calls": [CALL], "tool_rounds": 1, "truncated": False, "text": EXPECTED}, ""
+
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
+    result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
+    assert result["status"] == "tool_error"
+
+
+def test_missing_janura_key_does_not_authorize_another_profile(monkeypatch):
+    monkeypatch.delenv("DAODAN_API_KEY", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.setattr(engines, "_run_tool_json", lambda *a, **kw: pytest.fail("unexpected CLI"))
+    result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
+    assert result["status"] == "missing_key"
+
+
+def test_a_separate_opt_in_allows_only_a_second_attempt_after_model_failure():
+    def reader(png, profile):
+        assert png == PNG
+        return ("timeout", "") if profile == probe.PRIMARY else ("answered", EXPECTED)
+
+    results = probe.measure(EXPECTED, PNG, reader, allow_openrouter=True)
+    assert [(r["profile"], r["status"]) for r in results] == [(probe.PRIMARY, "timeout"), (probe.ALTERNATE, "pass")]
+
+
+@pytest.mark.parametrize("png", [b"", PNG + bytes(probe.LIMIT)])
+def test_bad_capture_stops_before_reading(png):
+    with pytest.raises(ValueError, match="Invalid canvas"):
+        probe.measure(EXPECTED, png, lambda *_: pytest.fail("unexpected call"), allow_openrouter=True)
