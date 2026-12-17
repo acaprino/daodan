@@ -619,3 +619,37 @@ start with `sdk-` and mobile keys with `mob-` ("do not need to be kept secret"),
 UUID is the 40 characters the catalogues' rules read after the word `launchdarkly`, so a key of another shape is not
 masked by it. Titus's `kingfisher.launchdarkly.2` is under `except`: it masks the client-side ID, which "does not need
 to be kept secret". Both in `tests/test_secrets_own_rules.py`.
+
+## Canonical catalog
+
+The [secret catalog workflow](../../.github/workflows/secret-catalog.yml) rebuilds the pinned inputs in a PR.
+It replays the upstream negatives and retains detector-level attribution in the historical comparison by
+expanding the origins of each shipped variant. Only this diagnostic view reports upstream names. The
+application and the timing benchmark run the deduplicated catalog with the reviewed placeholder policy.
+The full corpus, executable comparisons and label queue stay on Modal.
+
+On 17 December 2026 the [rebuild](https://github.com/acaprino/daodan/actions/runs/50027512857)
+produced 674 identities and 821 variants. The same 288 of 1,635 negatives were masked. Two examples
+changed ranges, `titus:np.generic.9#1` and `betterleaks:generic_credential_uri.go#18`. An HTTP credential URI
+with a port now masks the URI. A boolean placeholder must occupy the entire value. New tests also check
+encrypted RSA blocks and adjacent SDK keys. The earlier corpus and timing measurements remain historical.
+The canary miss counts in the historical summary now use total groups per label minus canary hits,
+independently of Daodan misses.
+
+On the same private benchmark data, `report.py <work> --intake <work>/intake.json` counts projects with
+a labelled provider credential missed by Daodan per second-opinion detector, including TruffleHog.
+The report carries detector IDs and counts only. Unlabelled groups remain in the private review queue.
+Check provider documentation and add independent synthetic tests before proposing a new Daodan rule.
+A grouped hit can cover another value on the same line, so confirm the interval separately.
+
+## Stack Analyzer credential probes
+
+`python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json` runs in the catalog
+workflow. The inventory includes every `stack-analyser` entry in the service registry at the bundled
+version. For each explicitly mapped case require the intended rule to select the correct interval,
+the complete masked output to match, and a placeholder in the same context to survive. A failed
+probe or a stale technology ID fails CI. The artifact records IDs, paths and booleans only.
+
+Add a probe for each newly documented format and each path-specific context. A successful example
+establishes only that case. Unassessed technologies include both open gaps and technologies for which
+a credential may be inapplicable. Review these against provider documentation before classifying them.
