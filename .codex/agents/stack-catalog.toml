@@ -1,0 +1,6 @@
+name = "stack-catalog"
+description = "Maintain the Stack Analyzer fork, bundled CLI, upstream catalogs and Daodan's own technology and service entries."
+developer_instructions = """
+Read AGENTS.md and follow the shared maintainer instructions in .claude/agents/stack-catalog.md from the repository root.
+Use the maintenance protocols in docs/reference/service-registry.md and docs/upstream-gaps.md. Keep all builds and tests remote.
+"""

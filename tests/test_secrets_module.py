@@ -390,8 +390,8 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
         archive.writestr(f"{folder}/rules/b.yml", "rules:\n- {id: t.spaced, pattern: '(?x) ^ k [ =] (\\w{9}) $'}\n")
     rules = patterns.READERS["titus"]([module.getvalue()])
     assert [(rule["id"], rule["take"], rule["skipReport"]) for rule in rules] == [
-        ("t.group", "pw", False), ("t.depends", "titus", False), ("t.noisy", "titus", True),
-        ("t.part", "titus", True), ("t.hashes", "titus", True), ("t.spaced", "titus", False)]
+        ("t.group", "pw", False), ("t.depends", "participating", False), ("t.noisy", "participating", True),
+        ("t.part", "participating", True), ("t.hashes", "participating", True), ("t.spaced", "participating", False)]
     taken = patterns.entries({"titus": {"except": {}}}, "titus", rules)
     # Multiline, as Titus compiles every rule; under `x` a space inside a class is a member
     assert [(rule["name"], rule["expression"]) for rule in taken] == [
@@ -443,17 +443,17 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
               "keywords": ["ghp_"], "path": r"\.env\z"}
     assert taken == [github]
     seen = {"name": "kingfisher:k.seen", "expression": "sgamp_[a-z]{20}", "take": "first", "keywords": ["sgamp_"]}
-    titus = {"name": "titus:t.seen", "expression": "glpat-[a-z]{20}", "take": "titus", "keywords": []}
+    titus = {"name": "titus:t.seen", "expression": "glpat-[a-z]{20}", "take": "participating", "keywords": []}
     sample = {"name": "daodan:sample", "expression": "smp_[a-z]{20}", "take": "first", "keywords": ["smp_"]}
     assert patterns.entries(register, "daodan", [own]) == [sample]  # Daodan's own: written as a catalogue's
     placeholders = {"matches": ["^x+$"], "contains": ["abcdefghijklmnopqrstuvwxyz"]}
+    register.update(schema=patterns.SCHEMA, gitleaks={"except": {}}, placeholders=placeholders, overrides={},
+                    identities={"github.pat": [github["name"]], "seen.token": [seen["name"], titus["name"]],
+                                "sample.token": [sample["name"]]})
     built = patterns.engine_rules({"secretlint": [], "betterleaks": taken, "kingfisher": [seen], "titus": [titus],
-                                   "daodan": [sample]}, placeholders)
-    assert built == {**{source: {**pinned, "rules": int(source != "secretlint"), "entries": built[source]["entries"]}
-                        for source, pinned in patterns.SOURCES.items()},
-                     "placeholders": {**placeholders, "entries": built["placeholders"]["entries"]},
-                     "rules": [github, seen, titus, sample]}
-    assert set(patterns.SOURCES["kingfisher"]) == {"version", "files"} and built["betterleaks"] != built["kingfisher"]
+                                   "gitleaks": [], "daodan": [sample]}, register)
+    assert built["sources"] == patterns.SOURCES and built["placeholders"] == placeholders
+    assert [v["from"] for v in built["rules"]["seen.token"]] == [[seen["name"]], [titus["name"]]]
     with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
     # a part of another rule that is a secret itself is taken when the register names it, and only such a rule
@@ -472,23 +472,21 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     monkeypatch.setattr(patterns, "load", lambda path=None: dict(register, schema=patterns.SCHEMA))
     written.write_text(json.dumps(built), encoding="utf-8")
     assert patterns.check() == []
-    assert [rule.name for rule in patterns.rules(written)] == ["betterleaks:github-pat", "kingfisher:k.seen",
-                                                               "titus:t.seen", "daodan:sample"]
+    assert [rule.name for rule in patterns.rules(written)] == ["github.pat", "sample.token", "seen.token", "seen.token"]
     stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
-    older = dict(built, betterleaks=dict(built["betterleaks"], version="1.0.0"))
-    fewer = dict(built, betterleaks=dict(built["betterleaks"], rules=0))
-    moved = dict(built, betterleaks=dict(built["betterleaks"], rules=2), kingfisher=dict(built["kingfisher"], rules=0))
-    widened = dict(built, placeholders=dict(built["placeholders"], matches=["^.+$"]))  # by hand, after `build`
-    for changed in (older, fewer, moved, dict(built, rules=built["rules"][:2]), [built], widened,
+    older = dict(built, sources={**built["sources"], "betterleaks": {"version": "1.0.0"}})
+    widened = dict(built, placeholders=dict(built["placeholders"], matches=["^.+$"]))
+    for changed in (older, dict(built, rules={}), dict(built, register="x"), [built], widened,
                     {key: value for key, value in built.items() if key != "placeholders"}):
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), changed
-    # a catalogue's rule renamed, left out, widened, one the engine cannot load, or one changed after `build`
-    for keys in ({"name": "gitleaks:github-pat"}, {"name": "betterleaks:slack-legacy-token"}, {"allows": ["ghp_"]},
+        with pytest.raises(ValueError):
+            patterns.scanner(written)
+    for keys in ({"from": ["gitleaks:github-pat"]}, {"from": ["betterleaks:slack-legacy-token"]}, {"allows": ["ghp_"]},
                  {"expression": ""}, {"keywords": "ghp_"}, {"keywords": [""]}, {"take": None}, {"path": ""},
                  {"expression": "never"}, {"path": r"\z"}, {"keywords": ["gh"]}):
         changed = json.loads(json.dumps(built))
-        changed["rules"][0].update(keys)
+        changed["rules"]["github.pat"][0].update(keys)
         written.write_text(json.dumps(changed), encoding="utf-8")
         assert patterns.check()[0].startswith(stale), keys
     for broken in ({"except": {"slack-legacy-token": ""}}, {"except": ["slack-legacy-token"]}, ["slack-legacy-token"]):

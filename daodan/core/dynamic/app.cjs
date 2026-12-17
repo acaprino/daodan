@@ -17,7 +17,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 
-const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's process group
+const GRACE = 10000; // ms between SIGTERM and SIGKILL of the app's processes
 const HTTP_CONFIRM_MS = 1000; // a dev server can answer once while its launcher is already shutting down
 // What a dev server prints is a log line, which has no grammar: a regular expression reads the local address it says
 // (the process may also publish a listener without printing its address).
@@ -170,7 +170,9 @@ function httpReady(address) {
   return Promise.all(hosts.map(hostname => new Promise(resolve => {
     const request = client.get({ hostname, port: parsed.port, path: parsed.pathname, timeout: 500 }, response => {
       response.destroy();
-      resolve(response.statusCode < 500);
+      // Any answer is a process that serves HTTP, a 500 from a backend out of reach included; 502, 503 and 504 say the
+      // answering server has nothing behind it yet (RFC 9110, 15.6.3 to 15.6.5).
+      resolve(![502, 503, 504].includes(response.statusCode));
     });
     request.on('timeout', () => request.destroy());
     request.on('error', () => resolve(false));
@@ -226,7 +228,7 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     if (!declared || requireHttp) printed = printed || printedAddress(app.text);
     const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
     const selected = declared || reportedPort;
-    // Image starts (--pod) have no process group here. Kiri owns their lifecycle.
+    // Image starts (--pod) have no process here. Kiri owns their lifecycle.
     const verifyOwner = requireHttp && app.child !== null;
     const owned = verifyOwner && listenerPort(app.child?.pid, selected);
     const port = selected || owned;
@@ -252,35 +254,49 @@ async function waitReady(app, declared, limit, requireHttp = false) {
   return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 
-// The live members of the app's process group, from /proc (Linux, the container's; no `ps` to depend on): a zombie is
-// gone, not alive. `pid (name) state ppid pgrp ...`: the name may hold spaces and parentheses, so read after its last `)`.
+// The live members of the app's session, from /proc (Linux, the container's; no `ps` to depend on): a zombie is gone,
+// not alive. The start is `detached`, so its shell leads a session of its own (setsid). A process may leave the shell's
+// group (pnpm 12 gives a script one when it has no terminal: `process_group(0)` in its executor's process_tracker.rs)
+// but not the session, short of a setsid of its own. `pid (name) state ppid pgrp session ...`: the name may hold spaces
+// and parentheses, so read after its last `)`.
 function members(pid, about = entry => `${entry} ${fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').join(' ').trim()}`) {
   const found = [];
   for (const entry of fs.readdirSync('/proc')) {
     if (!/^\d+$/.test(entry)) continue; // a process folder's name: not a source text
     try {
       const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
-      const [state, , group] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-      if (group !== String(pid) || state === 'Z') continue;
+      const [state, , , session] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      if (session !== String(pid) || state === 'Z') continue;
       found.push(about(entry, stat));
     } catch (error) { /* it ended while we looked */ }
   }
   return found;
 }
 
+// Signals every process group of the app's session (`members`): the shell's and those its processes made. The number
+// of groups reached.
+function signal(pid, name) {
+  const groups = new Set([String(pid), ...members(pid, (entry, stat) => stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2])]);
+  let sent = 0;
+  for (const group of groups) {
+    try { process.kill(-Number(group), name); sent += 1; } catch (error) { /* the group is gone */ }
+  }
+  return sent;
+}
+
 // `{stopped, left}`: stopped 'exited' (it ended on its own), 'term' (SIGTERM was enough), 'kill' (SIGKILL after GRACE);
-// left the processes of its group and the port still answering.
+// left the processes of its session and the port still answering.
 async function stopApp(app, port) {
   const pid = app.child.pid;
   let stopped = 'exited';
   if (members(pid).length) {
     stopped = 'term';
-    try { process.kill(-pid, 'SIGTERM'); } catch (error) { /* the group is gone */ }
+    signal(pid, 'SIGTERM');
     const until = Date.now() + GRACE;
     while (members(pid).length && Date.now() < until) await sleep(100);
     if (members(pid).length) {
       stopped = 'kill';
-      try { process.kill(-pid, 'SIGKILL'); } catch (error) { /* the group is gone */ }
+      signal(pid, 'SIGKILL');
       await sleep(1000);
     }
   }
@@ -302,7 +318,7 @@ function failureDetail(text) {
   return error && !end.includes(error.trim()) ? `${error.trim()} | ${end}` : end;
 }
 
-// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
+// Signals the app's processes (SIGUSR2) before and after each press so its recorder writes that interval's sites
 // to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`;
 // a recorded process that does not answer while another does is counted (`unanswered`).
 function makeRecorder(running, dir) {
@@ -360,14 +376,14 @@ function makeRecorder(running, dir) {
       } catch (error) { missed += 1; return { ok: false, sites: [] }; }
       const expected = [...new Set(liveReady())];
       if (expected.length) {
-        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
+        // Signal only the live recorded PIDs of the session so intermediate shells (`sh -c vite`) are never killed.
         let sent = 0;
         for (const target of expected) {
           try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
         }
         if (!sent) { missed += 1; return { ok: false, sites: [] }; }
       } else {
-        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+        if (!signal(pid, 'SIGUSR2')) { missed += 1; return { ok: false, sites: [] }; }
       }
       // the long `wait` only where a recorder said it was ready; none answers once its processes are gone
       const until = Date.now() + (expected.length ? (wait || 2000) : 500);

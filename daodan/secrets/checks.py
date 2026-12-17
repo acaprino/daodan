@@ -1,4 +1,4 @@
-"""The checks of Secretlint's rules that are code, not an expression, written in Python (`daodan.secrets.checks`).
+"""Python checks for ported Secretlint rules and Daodan's scoped credential literals.
 
 Secretlint's rules (`@secretlint/core`, `src/builtin/rules/<rule>/index.ts`) report a match only after a check in
 their `report`: a checksum, a decoded payload, a placeholder. `daodan.secrets.secretlint` reads each rule's expressions
@@ -216,7 +216,42 @@ def gcp_service_account(match: Match) -> bool:
     return isinstance(key, str) and GCP_PRIVATE_KEY.search(key) is not None
 
 
+# Placeholder words can follow a provider prefix in the captured token.
+EXAMPLE_MARKER = re.compile(r"(?:^|[_-])your[_-](?:api[_-])?(?:key|token|password)[_-]here(?:[_-]|$)", re.I)
+
+
+def configured_literal(match: Match) -> bool:
+    """Keep long literal tokens at explicit credential settings. RE2 cannot pair quotes by backreference.
+
+    With quotes the captures are opening quote, value and closing quote. A delimited value such as
+    a Maven server password has one capture. Exclude plain words, numeric IDs and common references.
+    """
+    if match.match.re.groups == 3:
+        if match.group(0) != match.group(2):
+            return False
+        value = match.group(1)
+    else:
+        value = match.text
+    if not value or value.lower().startswith(("your_", "your-", "replace_", "replace-", "example_", "example-",
+                                               "process.env.", "os.environ.", "secrets.", "env.", "file:", "/")):
+        return False
+    # A fixed token prefix can supply the only letters in a placeholder such as cs_ plus forty zeros.
+    if EXAMPLE_MARKER.search(value):
+        return False
+    payload = value.rsplit("_", 1)[-1]
+    if len(payload) >= 20 and len(set(payload.lower())) == 1:
+        return False
+    return any(c.isdigit() for c in value) and any(c.isalpha() for c in value)
+
+
+def mnemonic(match: Match) -> bool:
+    """Mask the English BIP-39 shape at named settings. No dictionary, checksum or key derivation."""
+    return match.group(0) == match.group(2) and len((match.group(1) or "").split()) in (12, 15, 18, 21, 24)
+
+
 CHECKS: dict[str, Callable[[Match], bool]] = {
+    "mnemonic": mnemonic,
+    "configured_literal": configured_literal,
     "onepassword": onepassword, "aws_secret_access_key": aws_secret_access_key, "basicauth": basicauth,
     "connection_string": connection_string, "npm_package_file": npm_package_file, "npm_npmrc": npm_npmrc,
     "nuntiq": nuntiq, "privatekey": privatekey, "sendgrid": sendgrid, "sentry_organization": sentry_organization,

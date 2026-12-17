@@ -1,11 +1,8 @@
-"""The secrets in a text that leaves this machine or goes to a model, found by Daodan's engine and masked.
+"""Mask secrets before text leaves the machine or reaches a model.
 
-Daodan's engine (`daodan.secrets.engine`, in this process) runs the rules of `daodan/data/secret-patterns.json`:
-Secretlint's built-in rules, the recommended preset and the canary rules, read from Secretlint's source with their
-checks ported (`daodan.secrets.secretlint`), and the rules of Betterleaks, Kingfisher and Titus but those a harm
-measured in `benchmarks/secret-detection` keeps out. Nothing of the project is read but the text, and no program
-starts: Secretlint's executable masked until 16 December 2026 (the owner's decision), when its rules moved into the
-engine. A project's comments cannot turn a rule off: the engine reads no `secretlint-disable`.
+Daodan's Python engine loads a single offline catalog (daodan/data/secret-patterns.json). Findings identify
+credentials by Daodan ID. Project configuration and disable comments cannot suppress a match.
+The engine starts no subprocess and sends no credentials to a provider.
 
 A rule can read only some files (its `path`: Terraform's, `nuget.config`, a `.json` key of Google Cloud), and the
 engine tells by the name a text comes under. So a text of several files (a tool result, a batch) is not enough for
@@ -21,17 +18,17 @@ import json
 from pathlib import Path
 
 from daodan.core.container import Gap
-from daodan.secrets import engine, patterns
+from daodan.secrets import catalog, engine
 
-RULES = patterns.RULES  # the engine's rules, written by `daodan secrets build` from the register of `daodan.secrets`
-VERSION = f"Secretlint {patterns.SOURCES['secretlint']['version']}"  # whose rules lead the engine's
+RULES = catalog.RULES  # the engine's rules, written by `daodan secrets build` from the register of `daodan.secrets`
+VERSION = catalog.SCHEMA
 
 
 @functools.cache
 def _engine() -> engine.Engine:
-    """Daodan's engine with its rules (`RULES`), compiled once in this process (0.3 s for 818 rules)."""
+    """Daodan's engine with its rules (`RULES`), compiled once in this process."""
     try:
-        return patterns.scanner(RULES)
+        return catalog.scanner(RULES)
     except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
         raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
 

@@ -22,11 +22,11 @@ from daodan.secrets import checks, engine, patterns, secretlint, translate
 
 @pytest.fixture(scope="module")
 def secretlint_rules():
-    return engine.Engine([rule for rule in patterns.rules() if rule.name.startswith("secretlint:")])
+    return engine.Engine([rule for rule in patterns.rules(by_origin=True) if rule.name.startswith("secretlint:")])
 
 
 def found(scanner, text, name="a.txt"):
-    return [(finding.rule.removeprefix("secretlint:"), text[finding.start:finding.end])
+    return [(finding.rule.removeprefix("secretlint:").partition("#")[0], text[finding.start:finding.end])
             for finding in scanner.findings(text, name)]
 
 

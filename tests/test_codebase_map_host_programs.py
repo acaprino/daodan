@@ -557,7 +557,7 @@ def test_the_secret_check_starts_nothing_and_loads_nothing_of_the_project(tmp_pa
 
     monkeypatch.setattr(subprocess, "Popen", started)
     result = secret_mask.masked(SIGNING, str(project / "src" / "signing.py"))
-    assert "secretlint:privatekey" in result["kinds"] and "MIIBOgIBAAJB" not in result["text"]
+    assert "private-key.pem" in result["kinds"] and "MIIBOgIBAAJB" not in result["text"]
     assert result["text"].count("\n") == SIGNING.count("\n") and not mark.exists()
 
 
@@ -593,7 +593,7 @@ def test_the_engine_masks_each_secret_exactly_where_it_stands_and_a_rule_with_a_
     assert two["text"].startswith("# café \U0001F600 — two secrets\nTOKEN = \"\U0001F600 *")
     assert two["text"].endswith("print('è fine')\n")
     taken = secret_mask.masked(TAKEN_RULES, "settings.json")
-    assert taken["found"] == 1 and "betterleaks:gcp-api-key" in taken["kinds"], taken
+    assert taken["found"] == 1 and "gcp.api-key" in taken["kinds"], taken
     _masked_exactly(TAKEN_RULES, taken["text"], GOOGLE_KEY)
     after = TAKEN_RULES.index(GOOGLE_KEY) + len(GOOGLE_KEY)
     assert taken["text"][after] == TAKEN_RULES[after], taken["text"]
@@ -607,7 +607,7 @@ def test_the_engine_masks_each_secret_exactly_where_it_stands_and_a_rule_with_a_
     assert packet["masked_secrets"] == 1 and "hunter2" not in packet["files"][0]["blocks"][0]["source"], packet
     assert packet["files"][1]["blocks"] == [block]
     assert secret_mask.scan_texts([("src/Main.java", TERRAFORM), ("infra/main.tf", TERRAFORM), ("app.py", "x = 1\n")]) \
-        == {"infra/main.tf": ["betterleaks:hashicorp-tf-password"]}
+        == {"infra/main.tf": ["terraform.password"]}
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="with the real tools only (on Modal): it downloads")
@@ -617,8 +617,7 @@ def test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues():
     from daodan.secrets import patterns
     register = patterns.load()
     taken = {source: patterns.entries(register, source, patterns.catalogue(source)) for source in patterns.SOURCES}
-    placeholders = patterns._placeholders(patterns.files("betterleaks")[0])
-    assert json.loads(patterns.RULES.read_text(encoding="utf-8")) == patterns.engine_rules(taken, placeholders)
+    assert json.loads(patterns.RULES.read_text(encoding="utf-8")) == patterns.engine_rules(taken, register)
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it

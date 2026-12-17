@@ -1,8 +1,11 @@
-# Where Secretlint misses a secret or masks what is not one
+# Secret detection benchmarks
+
+See the [current Stack Analyzer coverage](#stack-analyzer-credential-probes) for the offline Daodan engine.
+The original Secretlint investigation below records the historical baseline.
 
 ## Question
 
-Daodan masks the secrets of a text before it leaves for a model with Secretlint alone (`daodan/core/secret_mask.py`,
+At the time of this measurement, Daodan masked text before sending it to a model using Secretlint alone (`daodan/core/secret_mask.py`,
 the recommended preset). Which secrets does Secretlint miss in the projects Daodan reads (false negatives), which
 texts does it mask that are not secrets (false positives), and which of those can be fixed where Secretlint keeps
 its rules, upstream, without a second rule in Daodan?
@@ -17,16 +20,16 @@ its rules, upstream, without a second rule in Daodan?
 
 ## Method
 
-Nothing of a project runs: the three scanners only read its tracked files.
+The scanners read tracked files without running project code. Keep the projects, binaries, raw
+findings and label queues in a private working directory outside the checkout.
 
 **Corpus.** Every third project of `examples/` in alphabetical order, 80 of 238, chosen before any measure and kept
 by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.json`, as `box-context/cases.py` does.
 
 **Scanners**, each at a pinned release checked by its sha256 (`TOOLS` in `measure.py`):
 
-- Secretlint 14.1.0, the release `secret_mask` pins, with Daodan's configuration: what Daodan masks (`daodan`). The
-  first run, before the move to 14.1.0, ran 14.0.1 with the recommended preset, Daodan's configuration then: since the
-  move that configuration names the canary rules, which 14.0.1 does not load;
+- Daodan's Python engine with the bundled [canonical catalog](#canonical-catalog) (`daodan`).
+  Earlier runs used Secretlint 14.0.1 with the recommended preset and then 14.1.0.
 - Secretlint 14.1.0 with the canary preset, which holds the recommended rules and the new ones (`canary`);
 - gitleaks 8.30.1 (`gitleaks dir`) and TruffleHog 3.100.1 (`trufflehog filesystem --no-verification`): second
   opinions in this measure. Betterleaks 1.10.1, which continues gitleaks, is the source of rules of the next one
@@ -71,12 +74,11 @@ there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
 [Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
 the later steps read the raw findings in `<work>`.
-The measure that holds a result runs it on Modal, in one container, through the workflow `modal.yml` with
-`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the ten files of
-`results/` as the artifact `secret-detection`. With Modal's keys in the shell, the same run is
-`modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch` followed by the
-ten paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
-so it is labelled from a local run.
+The default benchmark workflow is `gh workflow run modal.yml --ref <branch> -f run=secrets`.
+It returns the result files in the `secret-detection` artifact. For a local run explicitly requested
+by the owner, use a disposable checkout and `sh benchmarks/secret-detection/run.sh <work>` with
+an absolute private path. Record the environment, commit, file count and errors with the results.
+A finding with no label is counted as unlabelled. Its line stays in the private working directory.
 
 ## Decision rule
 
@@ -493,14 +495,14 @@ first group that matched; Kingfisher's group as `patterns` reads it; Titus's `se
 on the groups that took part in each match (`take: titus`), so no Titus rule is refused for that any more. Refused,
 with the reason: a lookaround and a repetition RE2 does not read.
 
-**Measure.** `measure_rules.py --engine`, for each catalogue: the engine with every rule `engine_rule` writes, each
+**Measure.** `measure_rules.py`, for each catalogue: the engine with every rule `engine_rule` writes, each
 alone in its findings, on the corpus, the seeded values and the catalogue's examples, timed per rule and file, beside
 the bare tool's findings of the measure above (`<source>_bare`); a rule that was not in that measure (one
 `convert` refused) runs now in the bare tool too.
 
 ```sh
-python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --engine --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
-python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --engine --report --queue <work>/<stem>-engine-queue.jsonl --out benchmarks/secret-detection/results/<stem>-engine-summary.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --report --queue <work>/<stem>-engine-queue.jsonl --out benchmarks/secret-detection/results/<stem>-engine-summary.json
 ```
 
 **Decision rule**, written on 16 December 2026 before this measure. Rules 7 to 17 hold, with the engine in the place
@@ -619,3 +621,219 @@ start with `sdk-` and mobile keys with `mob-` ("do not need to be kept secret"),
 UUID is the 40 characters the catalogues' rules read after the word `launchdarkly`, so a key of another shape is not
 masked by it. Titus's `kingfisher.launchdarkly.2` is under `except`: it masks the client-side ID, which "does not need
 to be kept secret". Both in `tests/test_secrets_own_rules.py`.
+
+## Canonical catalog
+
+The [secret catalog workflow](../../.github/workflows/secret-catalog.yml) rebuilds the pinned inputs in a PR.
+It replays the upstream negatives and retains detector-level attribution in the historical comparison by
+expanding the origins of each shipped variant. Only this diagnostic view reports upstream names. The
+application and the timing benchmark run the deduplicated catalog with the reviewed placeholder policy.
+Keep the full corpus and label queue private to the benchmark environment.
+
+On 17 December 2026 the [rebuild](https://github.com/acaprino/daodan/actions/runs/50027512857)
+produced 674 identities and 821 variants. The same 288 of 1,635 negatives were masked. Two examples
+changed ranges, `titus:np.generic.9#1` and `betterleaks:generic_credential_uri.go#18`. An HTTP credential URI
+with a port now masks the URI. A boolean placeholder must occupy the entire value. New tests also check
+encrypted RSA blocks and adjacent SDK keys. The earlier corpus and timing measurements remain historical.
+The canary miss counts in the historical summary now use total groups per label minus canary hits,
+independently of Daodan misses.
+
+On the same private benchmark data, `report.py <work> --intake <work>/intake.json` counts projects with
+a labelled provider credential missed by Daodan per second-opinion detector, including TruffleHog.
+The report carries detector IDs and counts only. Unlabelled groups remain in the private review queue.
+Check provider documentation and add independent synthetic tests before proposing a new Daodan rule.
+A grouped hit can cover another value on the same line, so confirm the interval separately.
+
+## Stack Analyzer credential probes
+
+The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
+`python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json --csv stack-coverage.csv`.
+It compares the IDs of the shipped CLI with the registry at the bundled version. A missing, extra or
+duplicate ID requires review. The workflow uploads both files in the `secret-catalog` artifact.
+Filter the CSV by technology, category or status. Follow a case key into the JSON for the intended
+rule, all matching IDs, file name, exact interval, final mask and placeholder result. Neither file
+contains matched text.
+
+### Review criteria
+
+For every technology, check public display names, hosts, named dependencies and imports for unwanted
+masking, plus placeholders in the declared dotenv settings. Test a separate opaque 32-character hex
+value in the first declared dotenv prefix ending in an underscore, or the normalized technology ID,
+followed by `API_KEY`. This diagnostic measures sensitivity to variable names. An incidental match
+does not establish the provider or the shape of one of its tokens.
+
+For a concrete fixture, require an exact finding on the target interval, equality of the entire
+masked text, and preservation of a placeholder in the same context. Provider fixtures require
+their specified canonical ID. A configuration case without an assigned detector records any exact
+match for attribution review. All values are synthetic. These are examples of credential shapes
+and settings, including legacy shapes. They carry no assertion of validity, provider acceptance,
+deployment frequency or exhaustive support.
+
+| Technology status | Evidence |
+| --- | --- |
+| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. |
+| `setting` | All cases passed only as explicit dotenv settings. No issuer-specific token shape is established. |
+| `partial` | Both passing and failing examples exist. |
+| `missed` | Every assigned example failed. |
+| `other_rule` | The value was protected, with attribution still open. |
+| `account` | A reviewed shared credential or parent framework setting passed. |
+| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command. |
+| `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
+| `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
+
+The scopes are disjoint. Each shared reference points to a single passing case. Count distinct cases
+once, even if several clients consume them. A cloud control-plane credential says nothing about
+data-plane credentials. A curl example says nothing about the same token in a plain header or a file.
+A consumer can still handle an application secret.
+
+### Maintain the mapping
+
+1. Edit [stack_fixtures.py](stack_fixtures.py) for a direct example. Record the expected context and
+   synthetic shape independently of the detector. Include the path, prefix and any suffix around the
+   target. Keep the provider or upstream evidence with the change. Inspect every additional hit.
+2. In [stack-review.json](stack-review.json) put every other ID in one group. For `account` and
+   `protocol`, use the exact case key from the report. Check the actual authentication mechanism.
+   Examples include [AWS SDK settings](https://docs.aws.amazon.com/sdkref/latest/guide/feature-static-credentials.html),
+   [Google token types](https://cloud.google.com/docs/authentication/token-types),
+   [Azure service principals](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/service-principal),
+   [PostgreSQL URIs](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
+   and [HTTP Basic](https://www.rfc-editor.org/rfc/rfc7617). Group `consumer` and `pending` by CLI type.
+3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`.
+   List every additional label under `known_other_rules`, including nested matches. A label appearing
+   or disappearing requires review even when the expected ID still masks the full value. A partial mask,
+   a masked placeholder or a newly passing gap requires review. Remove a resolved gap and pin the
+   expected ID in the fixture. Never update expectations automatically from scanner output.
+4. For new rules follow [catalog maintenance](../../daodan/secrets/README.md#maintenance) and the
+   project benchmark criteria. Confirm both the CI result and upstream negative comparison. Catalog
+   imports and Daodan originals use the same test. The benchmark never changes the shipping catalog.
+
+### Results on 17 December 2026
+
+The [initial run](https://github.com/acaprino/daodan/actions/runs/50028586467) exercised 28 contexts
+across 25 technologies. The [extended review](https://github.com/acaprino/daodan/actions/runs/50032713606) matches all 1,330 bundled IDs. Public signals and
+placeholders survived for every ID. Of 318 distinct cases, 204 met the exact mask and placeholder
+criteria. Of these, 203 also matched the assigned rule. The other 114 cases produced no finding.
+The separate opaque experiment protected 45 of 1,330 values.
+
+| Evidence for the technology | IDs |
+| --- | ---: |
+| All assigned cases passed with the intended rule | 181 |
+| Both hits and misses | 13 |
+| Only misses | 100 |
+| Masked under a different provider | 1 |
+| Shared credential or parent setting only | 157 |
+| Shared protocol only | 135 |
+| Consumer role | 542 |
+| Further evidence needed | 201 |
+
+The PostgreSQL and MySQL URI examples passed. The same technologies missed standalone password
+settings. Django's default settings comment changed the result for an otherwise identical assignment.
+The Paystack test key was protected under `stripe.access-token`. In the opaque experiment a Box
+rule fired for TypeBox, CodeSandbox and two NetBox IDs. Review these overlaps before attributing
+detections to a provider. The examples are deliberately selected and cannot estimate real-world recall.
+That baseline contained 666 identities with 835 variants.
+
+### Follow-up on named configuration settings
+
+Fix the 114 recorded misses without enabling generic password or API-key rules. Hold the original
+technology, value, delimiters and file context fixed. Require the exact intended ID, interval, mask
+and unchanged placeholder. Give shared opaque settings a configuration identity. A successful
+setting example cannot establish a provider token format. Check key names, paths, references, labels,
+delimiters, adjacent assignments, comments and lookalike files as negatives. Require zero new masks
+on the pinned upstream negatives and review the separate opaque experiment and Modal corpus before
+integration. Any new finding on public source code or a placeholder needs investigation.
+
+On 17 December 2026 the [configuration run](https://github.com/acaprino/daodan/actions/runs/50035218109)
+retained all 318 case keys and file paths. All 114 previous misses passed with the intended rule.
+All 318 values were fully masked and all placeholders survived. The Paystack sample still matched
+Stripe, leaving 317 cases with a confirmed intended ID. Of 295 technologies with direct examples,
+205 have a technology-specific case and 89 have only named dotenv evidence. One has the attribution
+issue above. Shared credentials, protocol cases, consumers and the 201 pending IDs are unchanged.
+The opaque experiment protected 55 values, including ten more explicit API key names.
+
+The catalog now has 684 identities and 861 variants. The original 1,635 negatives still give the same
+288 masks under `example.txt`. The catalog workflow also runs `false_positives.py --check-settings`
+under `.env`, `settings.py`, `config.py`, `build.gradle` and `settings.xml`. The first replay caught
+a WooCommerce placeholder with a repeated suffix. After the fix the scoped rules made zero hits in
+8,175 checks. These are repeated contexts of the same upstream examples.
+The [80-project run](https://github.com/acaprino/daodan/actions/runs/50034734174) stopped at the Modal
+workspace spending limit before measurement. The local comparison below uses the later catalog.
+
+### Attribution and remaining technologies
+
+Keep the original 318 cases and the exact masked intervals. For explicitly named Paystack, Clerk,
+Magic and WorkOS settings require only the more specific provider at that interval. Keep the same value under
+Stripe on another line and preserve the original source detections for diagnostics. Revisit the 201
+pending IDs against the recognized role, authentication mechanism and published settings. Count
+opaque settings, shared protocols and consumer roles separately. Keep every unresolved ID visible.
+
+The [17 December run](https://github.com/acaprino/daodan/actions/runs/50038380550) keeps all original
+paths and intervals. All 385 distinct cases, including 67 new ones, pass with the intended ID, full
+mask and unchanged placeholder. All 1,330 public-signal and placeholder controls pass.
+
+| Evidence | Of the original 201 pending IDs | All IDs |
+| --- | ---: | ---: |
+| Technology-specific case | 8 | 214 |
+| Named dotenv settings only | 47 | 136 |
+| Shared credential or parent setting | 6 | 163 |
+| Shared protocol or format | 95 | 230 |
+| Consumer role | 43 | 585 |
+| Further evidence needed | 2 | 2 |
+
+These are catalog IDs. Stack Analyzer lists [Fabric](../../stack-analyzer/src/rules/cms/fabric.ts)
+and [Vialink](../../stack-analyzer/src/rules/saas/vialink.ts) as
+[catalog-only entries](../../stack-analyzer/src/rules/quality.test.ts). Neither provides a host,
+package or setting to establish the intended product. Keep them pending until a recognition signal
+or reliable product reference identifies the credential. The CLI spelling `browerbase` is intentional
+in the mapping to Browserbase. Other catalog-only IDs with a known product can have a credential
+example even when the CLI has no direct detector for the product.
+
+Shared evidence includes headers in a curl command, a JWT, a PEM private key, registry auth and
+the shape of an English mnemonic at a named setting. For example,
+[CTFd](https://github.com/CTFd/CTFd/blob/0cead44aa696f0e72eea19072ad269e60781dafc/CTFd/auth.py)
+uses Bearer authentication with Major League Cyber. The mnemonic example represents a format used by
+[Atuin](https://github.com/atuinsh/atuin/blob/a08aeb714e3945ce5db8bdcf42799f6f6674acaa/crates/atuin/src/command/client/account/login.rs),
+[IOTA](https://github.com/iotaledger/iota/blob/9c010675c83ae696aee4cf93156445072a03bfd5/docs/content/developer/iota-sdk/how-tos/accounts-and-addresses/create-mnemonic.mdx),
+[Polkadot](https://github.com/polkadot-js/docs/blob/473a7fb2dc850b7076588c7032f7065fb46449ed/docs/util-crypto/examples/create-mnemonic.md)
+and [Solana](https://github.com/solana-foundation/solana-com/blob/5fb06120b562c4525a6d757f8b81d7227a86deb8/apps/docs/content/cookbook/wallets/restore-from-mnemonic.mdx).
+The one synthetic fixture uses non-dictionary words. It gives no evidence about other languages,
+base64 keys or wallet files.
+
+The 693 identities have 870 variants. Named settings now disambiguate Paystack, Clerk, WorkOS and
+Magic from Stripe, the Upstash Kafka password from Redis and the Yandex API key from X. Fifteen
+cases retain reviewed additional labels, including JWT matches and a partial Contentful match.
+The separate opaque experiment protected 68 values. Box still matches unrelated variable names
+containing `BOX`, including TypeBox and Mapbox. Treat those hits as diagnostics only.
+The upstream negative report is unchanged. The additional replay caught a prefixed Browserbase
+placeholder during development. After the fix the scoped rules made zero hits in 8,175 checks.
+
+### Local corpus comparison on 17 December 2026
+
+The [Modal retry](https://github.com/acaprino/daodan/actions/runs/50038367467) also stopped before
+measurement. At the owner's request the full comparison ran locally on Linux with Python 3.12.
+The [aggregate report](results/stack-settings.json) compares `d7005b213` on develop with `aad5c1de0`
+on the same 80 pinned projects and 98,177 tracked files. No scanned project code ran. The private
+working directory held the raw outputs. No provider verification was enabled.
+
+To reproduce, use the commands in [Method](#method), run `measure.daodan` on the same tracked
+files from the baseline checkout and compare the per-project lists by file, line, length, value
+fingerprint and rule. Use the same three external scanner outputs and labels for both group counts.
+The local run processed 21 projects in sequence and the other 59 in three disjoint batches.
+All projects completed. The two revisions produced the same 575 findings in the same order.
+The 67 new synthetic cases extend the set of checked contexts. This corpus shows no change in recall.
+
+| Label | Groups | Found by Daodan on both revisions |
+| --- | ---: | ---: |
+| Provider credential | 40 | 35 |
+| Chosen secret | 114 | 42 |
+| Placeholder | 137 | 75 |
+| Non-secret | 159 | 0 |
+
+Five provider groups remain open. Three are binary PKCS#12 stores reported by file type.
+One is a base64 key block in Kubernetes YAML and one is a Google API key next to markup in a
+property list. All groups have labels. The Betterleaks, Kingfisher and Titus comparisons retained
+the same intake decisions. The 71 seeded values in twelve contexts reproduced the previous report.
+The [Secretlint comparison](compare_secretlint.py) matched all 193 snapshot inputs by rule and
+UTF-16 interval, and all 138 corpus findings by file, rule and value across 80 projects.
+The configured engine took 141.3 s across the corpus plus 0.95 s to compile. It took 1.121 s on
+the 3 MB bundle. Other scans were running during timing, so these numbers apply to this run only.

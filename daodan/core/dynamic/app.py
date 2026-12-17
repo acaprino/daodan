@@ -163,6 +163,20 @@ def chosen(record: dict) -> dict[str, dict]:
     return found
 
 
+def builds_of(record: dict) -> dict[str, dict]:
+    """The build a start that needs one (`needs_build`) runs first, unless it is a proposal that names its own
+    (`built_by`), by the folder of `record['builds']`: the first by `dynamic.rank`, never `proposto`."""
+    from daodan.core.commands import GRADES
+    from daodan.core.dynamic import rank
+    builds: dict[str, dict] = {}
+    for entry in sorted(
+        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
+        key=rank,
+    ):
+        builds.setdefault(entry["root"], entry)
+    return builds
+
+
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
@@ -384,14 +398,9 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import passive_requested, rank
+    from daodan.core.dynamic import passive_requested
 
-    builds: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
-        key=rank,
-    ):
-        builds.setdefault(entry["root"], entry)
+    builds = builds_of(record)
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
@@ -428,7 +437,12 @@ def plan(
                          "root": norm_root, "path": entry["declared_in"],
                          "detail": ("ZAP requires a web browser pilot" if unsupported else
                                     "ZAP's isolated path needs Daodan's Kiri on Linux")})
-        build = builds.get(root) if entry["needs_build"] else None
+        # a proposal runs only where the person chose it, and then with the build it names (`module_commands.merged`),
+        # whatever that build's grade: choosing the start chose the pair
+        named = entry.get("built_by") if entry["needs_build"] and entry.get("grade") == GRADES["assistant"] else None
+        build = next((one for one in record.get("builds") or () if one.get("declared_in") == named
+                      and posixpath.normpath(one.get("root") or ".") == norm_root), None) if named else (
+            builds.get(root) if entry["needs_build"] else None)
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
@@ -448,6 +462,10 @@ def plan(
                 "kind": "start_runner_not_supported", "path": one["declared_in"], "runner": one["runner"],
                 "detail": f"{one['declared_in']} runs with {one['runner']}: {why}: the app is not started",
             } for one, why in unprepared]
+        elif named and build is None:
+            gaps.append({"kind": "build_command_missing", "path": entry["declared_in"],
+                         "detail": f"{entry['declared_in']} runs after the build {named}, which the record does not "
+                                   "hold: the app is not started"})
         elif entry["needs_build"] and build is None:
             gaps.extend(
                 {key: value for key, value in gap.items() if key != "source"}
@@ -723,6 +741,11 @@ EXPLORATION = {
             {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
             "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
             "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
+            # An in-place observation has no executable references or trusted evidence of another click.
+            "arrival": {"type": "object", "required": ["url", "login", "controls"], "additionalProperties": False,
+                        "properties": {"url": _TEXT, "login": {"type": "boolean"},
+                                       "omitted": {"type": "integer", "minimum": 1},
+                                       "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
             "server_node": _TEXT, "server_python": _TEXT,
             "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
                 "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
@@ -734,6 +757,8 @@ EXPLORATION = {
             # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
             "server_sites": {"type": "array", "items": {"type": "object"}},
             "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
+                 "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
     },
 }
 

@@ -205,11 +205,32 @@ def located(one: dict, project: Path) -> dict:
     return {"root": one.get("root"), "argv": one.get("argv"), "place": place(one.get("declared_in"), project)}
 
 
+PLANNED = {"start": "starts", "test": "tests"}  # the kinds of the v9 plan's items a need is of
+
+
 def box_commands(record: dict, project: Path) -> list[dict]:
-    """Checked commands from v4 or v5, including the build and preparation attached to each one."""
+    """Checked commands from v4 or v5, including the build and preparation attached to each one; of the plans of v9,
+    `planned`."""
+    output = record.get("output") or {}
+    if "modules" in output:
+        return planned(output, project)
     return [{**one, **located(one, project),
              **{field + "s": [located(part, project)] for field in ("build", "prepare") if (part := one.get(field))}}
-            for one in (record.get("output") or {}).get("commands", ())]
+            for one in output.get("commands", ())]
+
+
+def planned(output: dict, project: Path) -> list[dict]:
+    """The starts and tests of each unit's plan (`module_commands` v9), with their unit ("" the whole system, as the
+    per-unit task's None); the unit's commands, which Daodan runs before them, are the builds and preparations each
+    brings. Each is an amendment of the pre-map's (`combined`), as v7's records were: a plan names no fact it settles
+    (`premap` empty)."""
+    found = []
+    for unit, module in output["modules"].items():
+        first = [located(one, project) for one in module["plan"] if one["type"] == "command"]
+        found += [{**one, **located(one, project), "kind": PLANNED[one["type"]], "unit": unit or None,
+                   "builds": first, "prepares": first, "premap": {}}
+                  for one in module["plan"] if one["type"] in PLANNED]
+    return found
 
 
 def combined(premap: list[dict], output: list[dict]) -> list[dict]:
@@ -349,6 +370,18 @@ def self_check() -> None:
     assert (row["surfaces_covered"], row["builds"], row["builds_right"], row["starts_stray"]) == (0, 1, 0, 0), row
     row = scored(truth, [given(argv=["make", "up"], place=None, builds=[build], modules={"api": [None]})], roots)
     assert row["start_modules_covered"] == 1
+    item = lambda **more: {"type": "start", "root": ".", "argv": None, "declared_in": None, **more}  # noqa: E731
+    plan = box_commands({"output": {"modules": {"api": {"root": "api", "plan": [
+        item(type="command", argv=["make", "gen"]), item(type="env"), item(argv=["make", "up"]),
+        item(type="test", argv=["yarn", "test"], declared_in="package.json:30")]}}}}, Path("."))
+    assert [(one["kind"], one["unit"], [part["argv"] for part in one["builds"]]) for one in plan] == [
+        ("starts", "api", [build["argv"]]), ("tests", "api", [build["argv"]])], plan
+    row = scored(truth, plan, roots)  # a v9 plan's start brings its unit's commands, and covers its unit alone
+    assert (row["start_modules_covered"], row["builds_right"], row["test_modules_covered"]) == (1, 1, 0), row
+    # the same start found by the pre-map too: the plan's, with the command its need asks to build, is kept beside it
+    fact = {**given(argv=["make", "up"], place=None), "id": "starts:0", "surface": None, "builds": []}
+    row = scored(truth, combined([fact], plan), roots)
+    assert (row["start_modules_covered"], row["builds_right"]) == (1, 1), row
     assert scored(truth, [], roots)["start_modules_covered"] == 0
     manifest = b'{"name": "x",\n "scripts": {\n  "start": "a",\n  "start:dev.all": "b"\n },\n "main": "i.js"}'
     places = [json_line(manifest, one) for one in ("scripts.start", "scripts.start:dev.all", "main", "scripts.no", "name.x")]

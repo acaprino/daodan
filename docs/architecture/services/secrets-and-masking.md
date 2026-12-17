@@ -158,18 +158,21 @@ project file without rescanning earlier analyses.
 
 ### Secret check boundary
 
-`secret_mask.py` runs Daodan's engine (`daodan/secrets/engine.py`) in its own process, with the rules of
-`daodan/data/secret-patterns.json`, written by `daodan secrets build` from the
-[secret rules](../../../daodan/secrets/README.md#secret-rules) of `daodan.secrets`: Secretlint's built-in rules, the
-recommended preset and the canary rules by id, read from its source with their checks ported, and every rule of
-Betterleaks's, Kingfisher's and Titus's catalogues but those a [measured](../../../benchmarks/secret-detection/README.md)
-harm keeps out ([ADR](../../adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). No program starts and
-nothing of the project is read but the text; the engine reads no `secretlint-disable`, so project text cannot switch
-a rule off. `_mask` replaces each found range with `*`, in UTF-16 units, and keeps line breaks. Some rules read only
-certain files (Terraform's, `nuget.config`, a Google Cloud key's `.json`), and the engine tells by the name a text
-comes under. A tool result goes under one name for several files, so `tool_result` first checks the source blocks of
-such a file under its own name (`read_by_name`), including nested files. `scan_texts` checks each text under its own
-name. A failed scan withholds diagnostics that may quote the input.
+[Daodan's Python engine](../../../daodan/secrets/engine.py) loads the single
+[secret catalog](../../../daodan/data/secret-patterns.json) offline. Each identity, such as `github.pat`,
+can have several variants. The [maintenance procedure](../../../daodan/secrets/README.md#maintenance) covers
+pinned sources, custom rules and promotion. Source attribution stays in the catalog. Findings expose
+Daodan IDs. Project comments cannot disable a rule.
+
+[Scoped literals](../../../daodan/secrets/README.md#named-configuration-settings) cover a limited set of
+named assignments in environment files and specific Django, Flask, Maven and Gradle settings. A
+`dotenv.*` finding identifies the purpose of the setting. The value alone may have no identifiable issuer.
+
+`_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
+need the original path, including directories. Context packets check such files before slicing the
+source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
+including nested files. `scan_texts` checks each text under its own name. Diagnostics that may quote
+input are withheld on failure.
 
 | Boundary | Guard | Where |
 |---|---|---|
@@ -206,10 +209,9 @@ Accepted limits, kept under
 [this decision](../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md).
 Isolation limits of the container are in [Container and egress](container-and-egress.md).
 
-Not a hole (the owner's rule of 15 December 2026): a password a project chose, written in a file that is not an
-environment file. A project keeps its passwords in its environment files, where Daodan knows them by the file's name
-and never by their shape (a placeholder in the container's copy, a mask in what the run keeps). One written in any
-other file has no shape a program can tell from a word, and goes as the project wrote it. The measure agrees:
+The owner's rule of 15 December 2026 leaves arbitrary chosen passwords outside the guarantee. The container
+handles environment files by name, with placeholders in its copy and masks in what the run keeps.
+Outgoing text has the additional scoped checks above. Other passwords can still pass through unchanged.
 Betterleaks's rule for `password = value`, with its own filters, reports 1,865 translation strings in ten projects
 ([`benchmarks/secret-detection`](../../../benchmarks/secret-detection/README.md)).
 
@@ -217,7 +219,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
 | Measured misses of the rules Daodan runs: a Google API key followed by `<` (a property list), a GitLab token right after an escaped `\n`, a PEM key encoded in base64 | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
-| A measured provider token no rule Daodan runs reads, seen in one project: a Google OAuth client secret (`GOCSPX-`) | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#with-the-configuration-as-it-is-built-now) | the rules of a catalogue that reads it (Titus's `np.google.2`), once that catalogue is taken |
+| The text scanner skips binary PKCS#12 key stores. Gitleaks reports three by file type in the corpus. | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies) | handle binary files separately at the disclosure boundary |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |
 | A service image filled from a tracked value is pulled by the engine, which sends the value to that registry | medium | `container.filled`, `pin` | refuse such an image with a gap |

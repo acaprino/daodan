@@ -11,13 +11,16 @@ Plan every test command and application start the project declares. Unless disab
 in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
+The [UI agent guide](../services/ui-agent/README.md) follows a click from the scripted visit into
+the guided prototype. Model-driven actions currently run only in the UI benchmarks.
+
 ## Contract
 
 | Aspect | Value |
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
-| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
+| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` and `dynamic-runs/base.json` (the base plan) at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
 | **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Decision and amendment](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) |
@@ -85,7 +88,12 @@ no call site
 2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
    merged with the stated commands and the proposals of the `commands` task and of `ui.json`
    (`script_discovery.proposed`). The alternatives are written to `dynamic-runs/offered.json`, with the app's
-   starts and the Dockerfile stages. `dynamic.command_slots` separates independent suites that an observer
+   starts and the Dockerfile stages. Beside them, `dynamic-runs/base.json` (`dynamic.base`, `dynamic.base_of`) is the
+   base plan: what each slot preselects from the project's declarations alone, never a command the person stated or a
+   proposal, as the items of a plan of the model (`module_commands.item`): a declared test has the words of its FOUND
+   fact, not the observer's; each test comes after the CI steps its job runs first and each start that needs a build
+   after that build. Its `revision` is the identity of the whole plan, places included. Stating, choosing or a new
+   answer of the model leaves it as it is. `dynamic.command_slots` separates independent suites that an observer
    plans together in one folder with the same runner. The App uses the resulting `suite` on each additional
    declaration to keep selections and local variable values separate.
    - The sources of a command, in order (`dynamic.SOURCES`): `user`, `assistant`, `ci`, `project`, `convention`.
@@ -170,7 +178,7 @@ ones in `ACTIVE` and records a gap for the others.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
-  of the process group it started. It checks declared and printed ports as well as ports
+  of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,
@@ -195,10 +203,22 @@ ones in `ACTIVE` and records a gap for the others.
   on that origin. It disables automatic redirects in its own Playwright client.
   An unavailable map leaves the script unmapped. This restriction does not change
   the redirects followed by the application's browser.
-- **Login walls:** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
-  `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters). The exploration gives no
-  credential
-  ([Detect login walls from standard signals without a model](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)).
+- **Login walls.** `login_wall.cjs` reads a login from standard signals only (a `401` document, credential fields by
+  `type` and `autocomplete`, a navigation carrying OAuth 2.0 or SAML parameters).
+  [The detector](../../adr/2026-11-30-detect-login-walls-from-standard-signals-without-a-model.md)
+  receives no personal credentials. The explorer can fill synthetic values by HTML type.
+- **After a password form.** When the explorer fills a password, the form passes browser validation and
+  the submit control is pressed, it reads the same tab on the app's origin. The press stores an
+  [`arrival`](../../../benchmarks/ui-flows-auth/arrival.md) with the reduced URL, a login signal and up to
+  30 controls by role, name and occurrence. It queues no visit from that press and does not repeat the form
+  to press those controls. No cookies or live references are copied. The controls add no presses or handler
+  evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
+  unverified.
+- **Guided visits in the synthetic benchmark.** A library pilot can supply `onArrival` to keep that tab
+  open after the scripted measurement closes. The [guided session](../../../benchmarks/ui-vision/session.md)
+  accepts one proposed button from the selected Mukade engine. Playwright checks the current reference,
+  dispatches the click and reads the page again. The session keeps the browser event and the goal check
+  separate from the scripted press. No standard launcher installs this callback.
 - **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
   `applicazione` (application) and `schermata` (screen) nodes, and a press that navigated into an `attiva`
   (activates) relation between two screens (`visual._ui_nodes`,

@@ -68,6 +68,9 @@ outside Daodan's container. The counts come from `observed-controls.json` and th
 
 - **`apps`**: the counts of each explored app. The project's own counts are those of the app `CASES` names (`app`) or,
   without one, of the app with the most presses.
+- **`arrivals`** in each new app row counts the [views read after password forms](arrival.md) (`observed`),
+  views with login signals (`with_login`), recorded controls (`controls`) and excess controls (`omitted`).
+  These counts are separate from screens, presses and the decision rules below.
 - **`presses`**: controls pressed (`state: pressed`, revealed ones included): `pressed`, `navigated`, `handler_id`,
   `both`, `neither`.
 - **`screens`**: pages reached as themselves (not redirected, not outside the app) and, of those, the ones that show

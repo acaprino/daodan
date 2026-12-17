@@ -318,10 +318,10 @@ def mukade_env(
     return env
 
 
-def live_enabled(environment: Mapping[str, str] | None = None) -> bool:
-    """Return True when opt-in live LLM tests are enabled (`DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` set)."""
+def live_enabled(environment: Mapping[str, str] | None = None, *, key_env: str = KEY_ENV) -> bool:
+    """Require the live opt-in and the selected profile's key (Janura by default)."""
     env = os.environ if environment is None else environment
-    return (env.get(LIVE_FLAG_ENV) or "").strip() == "1" and bool((env.get(KEY_ENV) or "").strip())
+    return (env.get(LIVE_FLAG_ENV) or "").strip() == "1" and bool((env.get(key_env) or "").strip())
 
 
 def remote_engine(

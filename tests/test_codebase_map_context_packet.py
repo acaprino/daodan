@@ -309,6 +309,19 @@ class ProjectPacketTests(unittest.TestCase):
         self.assertIn('return value + OFFSET', packet['input'])
         self.assertFalse(packet['budget']['dispatch_verified'])
 
+    def test_path_scoped_mask_reaches_both_source_and_recipient_input(self):
+        from daodan.secrets import engine
+        # A rule that never runs on tool-output.txt. The two forms use different line numbering.
+        scanner = engine.Engine([engine.Rule('fixture.password', r'OFFSET = ([0-9]+)', path=r'core\.py\z')])
+        with mock.patch.object(secret_mask, '_engine', return_value=scanner):
+            result = self.packet()
+            output = self.manifest.parent / 'named.json'
+            packets.persist_packet(result, output, authority=self.authority)
+        written = json.loads(output.read_text(encoding='utf-8'))
+        for body in (written['input'], json.dumps(written['blocks'])):
+            self.assertIn('OFFSET = *', body)
+            self.assertNotIn('OFFSET = 1', body)
+
     def test_persist_packet_masks_secrets_before_writing_to_disk(self):
         fake_key = 'ghp_' + 'a1B2' * 9
         (self.root / 'core.py').write_bytes(

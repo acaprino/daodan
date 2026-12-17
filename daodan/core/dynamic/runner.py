@@ -598,7 +598,7 @@ def outcome(
         probe = {key: found[key] for key in ("address", "port_source") if found.get(key)}
         if found.get("unverified_listener"):
             return {**entry, "state": "not_started", "port": port}, gap(
-                "not_ready", f"{command}: could not verify that port {port} belongs to the started process group"
+                "not_ready", f"{command}: could not verify that port {port} belongs to a process of the start"
             )
         return {**entry, "state": "not_started", "port": port, **probe}, gap(
             "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}"

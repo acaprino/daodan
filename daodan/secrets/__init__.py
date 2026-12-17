@@ -9,13 +9,12 @@ environment file everywhere. Callers pass already-discovered names or paths and 
 The owner's rule of 10 December 2026: what is in the project is in the project. No file is left out of the snapshot,
 the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
-in a text is masked where the text leaves for a model (`daodan.core.secret_mask`), for what the rules know: the
-shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. The catalogue of secret file names, the entropy
-check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. Which
-rules run is this module's too (`patterns`, the owner's decisions of 15 and 16 December 2026): Secretlint's,
-Betterleaks's, Kingfisher's and Titus's, taken as pinned data and run by Daodan's own engine (`engine`), as
-`daodan.formats` reads Linguist's catalogue with Daodan's code; Secretlint's checks are ported (`secretlint`).
+in a text is masked where the text leaves for a model (`daodan.core.secret_mask`). Rules cover token formats and
+long, single-line literals at named credential settings under specific file paths. A short chosen value such as
+`POSTGRES_PASSWORD=changethis` still goes as the project wrote it. The catalogue of secret file names, the entropy
+check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. The runtime
+loads one Daodan catalog (`catalog`). The development adapters (`patterns`) read pinned upstream data and
+Daodan's own patterns. The engine executes only the approved variants.
 
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
@@ -30,7 +29,7 @@ Evaluated ready-made libraries/tools:
 
 CLI:
     daodan secrets check
-    daodan secrets build [--catalogue FILE ...]
+    daodan secrets build [--catalogue FILE ...] [--report FILE]
     daodan secrets classify <path> [<path> ...]
 """
 from __future__ import annotations
@@ -229,6 +228,7 @@ def main(
     build = sub.add_parser("build", help="write data/secret-patterns.json from secret-rules.json and its sources")
     build.add_argument("--catalogue", type=Path, action="append", default=[], metavar="FILE",
                        help="a catalogue file already fetched (verified by sha256); repeatable")
+    build.add_argument("--report", type=Path, help="write the intake decisions for review")
     cls = sub.add_parser("classify", help="classify one or more file paths as JSON")
     cls.add_argument("paths", nargs="+", help="file names or paths to classify")
     args = parser.parse_args(argv)
@@ -236,8 +236,8 @@ def main(
     from . import patterns
     if args.command == "build":
         try:
-            patterns.build(args.catalogue)
-        except (OSError, ValueError, http.client.HTTPException) as error:  # what the download raises after its retries
+            patterns.build(args.catalogue, report=args.report)
+        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException) as error:  # what the download raises after its retries
             print(f"daodan secrets build: {error}", file=err)
             return 1
     if args.command in ("check", "build"):
@@ -248,7 +248,7 @@ def main(
             return 1
         written = json.loads(patterns.RULES.read_text(encoding="utf-8"))
         print(f"daodan.secrets: ok ({len(ENV_PATTERNS)} env patterns, "
-              f"{len(written['rules'])} secret patterns)", file=out)
+              f"{len(written['rules'])} secret identities)", file=out)
         return 0
     if args.command == "classify":
         print(json.dumps({raw: classify(raw).to_dict() for raw in args.paths}, indent=2), file=out)

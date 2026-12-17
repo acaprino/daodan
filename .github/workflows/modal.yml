@@ -10,8 +10,12 @@ on:
       run:
         description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
         type: choice
-        options: [suite, proof, measure, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, vision, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
+      allow_openrouter:
+        description: "vision only: authorize a separate paid openrouter-sonnet attempt if janura-fast fails"
+        type: boolean
+        default: false
       only:
         description: "measure/corpus: comma-separated projects; tests: use kiri to also run module tests in a VM"
         type: string
@@ -200,6 +204,17 @@ jobs:
       - name: Selected modules on Kiri
         if: inputs.run == 'tests' && inputs.only == 'kiri' && !cancelled()
         run: modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"
+
+      - name: Read a synthetic Playwright screenshot through Mukade on Modal
+        if: inputs.run == 'vision'
+        timeout-minutes: 30
+        env:
+          DAODAN_LIVE_LLM: "1"
+          ALLOW_OPENROUTER: ${{ inputs.allow_openrouter }}
+        run: |
+          args=()
+          if [[ "$ALLOW_OPENROUTER" == "true" ]]; then args+=(--allow-openrouter); fi
+          modal run benchmarks/ui-vision/modal_vision.py "${args[@]}"
 
       - name: The measure of the UI edges and the accesses
         if: inputs.run == 'measure'

@@ -33,10 +33,10 @@ def test_a_catalogue_expression_is_written_in_re2_with_its_groups(expression, di
     (r"(\w+):(\w+)@", 2, "user:hunter2@host", "hunter2"),
     # Titus's `SecretCapture`: the group named `token` in any case, else the only named one, else the second of the
     # groups that matched, else the first
-    (r"(?P<user>\w+):(?P<Token>\w+)@", "titus", "user:t0ken@", "t0ken"),
-    (r"(\w+)=(?P<value>\w+)", "titus", "name=v4lue", "v4lue"),
-    (r"(u=\w+;)?p=(\w+)(;\w+)?", "titus", "p=s3cret;x", ";x"),
-    (r"(u=\w+;)?p=(\w+)", "titus", "p=s3cret", "s3cret"),
+    (r"(?P<user>\w+):(?P<Token>\w+)@", "participating", "user:t0ken@", "t0ken"),
+    (r"(\w+)=(?P<value>\w+)", "participating", "name=v4lue", "v4lue"),
+    (r"(u=\w+;)?p=(\w+)(;\w+)?", "participating", "p=s3cret;x", ";x"),
+    (r"(u=\w+;)?p=(\w+)", "participating", "p=s3cret", "s3cret"),
 ])
 def test_the_secret_is_the_group_its_tool_takes(expression, take, text, secret):
     [found] = Engine([Rule("t:r", expression, take)]).findings(text)
@@ -64,3 +64,9 @@ def test_a_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     if rule.name == "t:look":
         with pytest.raises(translate.Refused, match="lookaround"):
             translate.re2(rule.expression)
+
+
+def test_many_keywords_on_a_single_line_preserve_all_matches_and_next_line():
+    text = ("key=" * 10000) + "key=AB12\nkey=CD34"
+    scanner = Engine([Rule("fixture.key", r"key=([A-Z0-9]{4})", take=1, keywords=("key=",), line=True)])
+    assert [text[f.start:f.end] for f in scanner.findings(text)] == ["AB12", "CD34"]

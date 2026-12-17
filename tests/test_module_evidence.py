@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import entry_points, mcp_service, modules, pipeline, premap  # noqa: E402
+from daodan.core import dynamic, entry_points, mcp_service, modules, pipeline, premap  # noqa: E402
 from daodan.core.delegated_tasks import commands, module_commands  # noqa: E402
 from daodan.core.premap import renovate  # noqa: E402
 from daodan.core.snapshot_store import resolve_run_snapshot  # noqa: E402
@@ -26,15 +26,19 @@ JOBS = [{"declared_in": f"{WORKFLOW}#jobs.test", "ubuntu": True, "steps": [True,
         {"declared_in": f"{WORKFLOW}#jobs.mac", "ubuntu": False, "steps": [False]}]
 
 
-def _snapshot(tmp_path: Path, files: dict) -> Path:
-    """The records of steps 3, 4 and 6 of a two-module npm workspace with `files`, and its module graph."""
+def _snapshot(tmp_path: Path, files: dict, *, root: bool = True) -> Path:
+    """The records of steps 3, 4 and 6 of a two-module npm workspace with `files`, and its module graph; with `root`
+    False, two packages in `apps` and no module at the root."""
     from model_answers import answered, npm_package
-    root = PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],')
+    first = ({"package.json": PACKAGE.replace('"name": "shop",', '"name": "shop",\n  "workspaces": ["apps/*"],'),
+              "src/main.js": "console.log(1)\n"} if root else
+             {"apps/api/package.json": PACKAGE.replace("shop", "api"), "apps/api/src/main.js": "console.log(1)\n"})
     project = write(tmp_path / "shop", {
-        "package.json": root, "src/main.js": "console.log(1)\n", "README.md": "# Shop\n",
+        **first, "README.md": "# Shop\n",
         "apps/web/package.json": PACKAGE.replace("shop", "web"), "apps/web/src/main.js": "console.log(2)\n", **files})
     service = mcp_service.MapService(project)
-    with answered(premap.npm, [npm_package(".", "shop"), npm_package("apps/web", "web")]):
+    with answered(premap.npm, [npm_package(".", "shop") if root else npm_package("apps/api", "api"),
+                               npm_package("apps/web", "web")]):
         service.create_run(".", "r1", engine=False)
         manifest = resolve_run_snapshot(
             project / ".daodan/map/runs/r1",
@@ -104,7 +108,7 @@ def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_t
         found = [key for key in root["found"] if key.startswith("starts:")]
         cut = root["left"][f"past the {commands.HEAD_ITEMS} facts of FOUND"]
         assert len(found) > commands.HEAD_ITEMS and found[commands.HEAD_ITEMS] in cut
-        _output, gaps = module_commands.check(given, {"commands": [], "gaps": []}, read)
+        _output, gaps = module_commands.check(given, {"modules": {}}, read)
         named = [gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial"]
         assert any(found[-1] in detail for detail in named)
     with module_commands.prepared(manifest, premap_record=record) as (again, _read):
@@ -114,13 +118,19 @@ def test_every_unit_reads_the_ci_after_the_root_readme_and_a_cut_fact_is_a_gap_t
 
 def test_the_head_is_within_the_call_and_the_digest_holds_the_files_an_answer_may_read(tmp_path, monkeypatch):
     manifest = _snapshot(tmp_path, {WORKFLOW: CI})
-    record = {**commands._premap(manifest), "ci_jobs": JOBS}
+    services = [f"s{number}" for number in range(30)]
+    record = {**commands._premap(manifest), "ci_jobs": JOBS, "configured_services": [
+        {"name": name, "declared_in": f"compose.yaml#services.{name}"} for name in services]}
     readme = len("=== README.md ===\n1| # Shop\n")
     monkeypatch.setattr(module_commands, "CALL_CHARS", readme + 100)  # the root's README fits, the CI file does not
     with module_commands.prepared(manifest, premap_record=record) as (given, read):
         for unit in given["modules"].values():
             assert unit["prefix"] <= module_commands.CALL_CHARS and WORKFLOW not in unit["whole"]
             assert any(WORKFLOW in names for names in unit["left"].values())
+            # the services' names, 20 and a count, take their room before the CI's; a gap names the others
+            assert unit["text"][:unit["prefix"]].endswith(f"\nSERVICES: {' '.join(services[:20])} +10\n")
+            assert unit["left"]["past the 20 names of SERVICES"] == services[20:]
+        assert given["services"] == [{"name": name} for name in services]  # what `check` reads, all of them
     texts = {"a.yml": "runs-on: ubuntu-latest", "b.yml": "runs-on: macos-latest!"}  # the same size
     assert module_commands._digest("x", ["a.yml"], texts.get) != module_commands._digest(
         "x", ["a.yml"], {"a.yml": texts["b.yml"]}.get)
@@ -145,6 +155,87 @@ def test_the_text_holds_what_the_records_give_where_evidence_places_it(tmp_path)
     assert commands.entries(manifest, graph, rows=[route]) == {}
 
 
+def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_only_where_it_holds_something(tmp_path):
+    """F2, step 1: the files and the pre-map commands whose folder no module holds are the system unit's, "", with
+    its own unit line, which its gaps name too; None selects it where it holds something, a list of units where it is
+    named, and with no module in the graph it holds every file, as the per-unit task asks it."""
+    from test_module_commands import _item
+    files = {"Makefile": "up:\n\tcd apps/web && npm run dev\n", "ops/justfile": "deploy:\n    echo deploy\n"}
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI, **files}, root=False)
+    record = commands._premap(manifest)
+    held = {kind: len(record.get(kind) or ()) for kind in ("starts", "tests")}
+    record = {**record, "starts": [*(record.get("starts") or ()), {"root": "ops", "argv": ["./deploy.sh"],
+                                                                   "declared_in": "ops/justfile:2"}],
+              "tests": [*(record.get("tests") or ()), {"root": ".", "argv": ["npm", "test", "--workspaces"],
+                                                       "declared_in": f"{WORKFLOW}#jobs.test"}]}
+    deploy, workspaces = f"starts:{held['starts']}", f"tests:{held['tests']}"
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        units = given["modules"]
+        assert sorted(units) == ["", "api", "web"]
+        system = units[""]["text"]
+        assert "\nUNIT: the whole system\n" in system and "\nUNIT: \n" not in system
+        assert '\n{"root":".","modules":["api @apps/api","web @apps/web"]}\n' in system
+        # a file outside every module's folders is the system's own, in its text alone; the CI is every unit's
+        assert "== ops/justfile | just <name> | root ops | static | in UNIT" in system
+        assert all("ops/justfile" not in unit["text"] and WORKFLOW in unit["text"] for name, unit in units.items()
+                   if name)
+        assert "== Makefile | make <name> | root . | static | in UNIT" in system  # a module reads it from above
+        # FOUND: the pre-map's commands whose folder no module holds; a module reads those of the folders above it
+        assert set(units[""]["found"]) == {deploy, workspaces}
+        assert f"\n {deploy} | ./deploy.sh | root ops | ops/justfile:2\n" in system
+        assert all(deploy not in unit["found"] and workspaces in unit["found"] for name, unit in units.items() if name)
+        assert module_commands.check(given, {"modules": {}}, read)[0] == {
+            "modules": {}, "revision": module_commands.identity({}), "base": None}
+        # the system unit runs at the root or in a folder no module holds, never in a module's
+        assert {".", "ops"} <= set(units[""]["roots"]) and not {"apps/web", "apps/api"} & set(units[""]["roots"])
+        nowhere = {"plan": [_item(node="nope"), _item(type="command", root="apps/web", argv=["true"],
+                                                     rests_on=["Makefile"], why="so")],
+                   "set_aside": [], "read": [{"path": "nope", "from": None, "to": None}]}
+        _output, gaps = module_commands.check(given, module_commands.asked(given, lambda *_: nowhere, read), read)
+        details = [gap["detail"] for gap in gaps]
+        assert {f"{commands.WHOLE}: 'nope' is no node of this module's text",
+                f"{commands.WHOLE}: root 'apps/web' is none of the folders this unit runs in",
+                f"{commands.WHOLE}: 'nope' is no file this module's text offers to read"} <= set(details)
+        assert not any(detail.startswith(":") for detail in details)
+    with module_commands.prepared(manifest, premap_record=record, units=["web"]) as (given, _read):
+        assert list(given["modules"]) == ["web"]
+    with module_commands.prepared(manifest, premap_record=record, units=[""]) as (given, _read):
+        assert list(given["modules"]) == [""] and given["modules"][""]["text"] == system
+    # no module in the graph, or no graph: the system unit holds every file
+    for graph in ({"modules": []}, {}):
+        for units in (None, [""]):
+            with module_commands.prepared(manifest, graph=graph, premap_record=record, units=units) as (given, _read):
+                assert list(given["modules"]) == [""] and "== apps/web/package.json" in given["modules"][""]["text"]
+    # every file in a module, no command outside them: no system unit
+    with module_commands.prepared(_snapshot(tmp_path / "held", {WORKFLOW: CI})) as (given, _read):
+        assert len(given["modules"]) == 2 and "" not in given["modules"]
+
+
+def test_a_desktop_toolkit_import_is_a_fact_of_the_unit_that_holds_the_importing_file(tmp_path):
+    """The imports the stack step read (`commands._gui`), as the per-unit task gives them (`GUI_IMPORT`): in the
+    UNIT line of the unit whose file imports, the first `HEAD_ITEMS`, the others named by a gap; the importing file
+    may be asked, as a source file."""
+    from daodan.core import stack_recognition
+    window = "apps/web/src/window.py"
+    manifest = _snapshot(tmp_path, {window: "import tkinter\n" * 21})
+    record = commands._premap(manifest)
+    signs = [{"sign": "source", "source": "stack-analyser", "path": window, "value": "tkinter", "line": line}
+             for line in range(1, 22)]
+    stack_recognition._publish(manifest, {"schema": stack_recognition.SCHEMA, "found": [{"id": "tkinter",
+                                                                                          "signs": signs}],
+                                          "inventory_digest": record["binding"]["inventory_digest"]})
+    with module_commands.prepared(manifest, premap_record=record) as (given, read):
+        web = next(unit for unit in given["modules"].values() if unit["module"]["root"] == "apps/web")
+        meta = json.loads(web["text"].split("\nUNIT: ", 1)[1].splitlines()[1])
+        assert meta["gui_imports"] == [{"path": window, "tech": "tkinter", "import": "tkinter", "line": line}
+                                       for line in range(1, commands.HEAD_ITEMS + 1)]
+        assert web["left"][f"past the {commands.HEAD_ITEMS} desktop toolkit imports"] == [f"{window}:21"]
+        assert all("gui_imports" not in unit["text"] for unit in given["modules"].values() if unit is not web)
+        assert web["readable"][window] is False
+        _output, gaps = module_commands.check(given, {"modules": {}}, read)
+        assert any(f"{window}:21" in gap["detail"] for gap in gaps if gap["kind"] == "box_evidence_partial")
+
+
 def test_every_field_of_the_records_of_steps_3_to_6_has_a_place_in_the_text_or_a_gap(tmp_path):
     """The plan's check of F1: the fields of the records of steps 3 to 6 (each facet of the pre-map and of the entry
     points, the fields of the records a snapshot writes and of their modules, the tables of the calls) each have a
@@ -163,6 +254,107 @@ def test_every_field_of_the_records_of_steps_3_to_6_has_a_place_in_the_text_or_a
         tables = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
     assert {"edges", "holes", "externals"} <= set(tables)
     fields |= {f"engine-edges {table}" for table in tables}
+    fields |= {f"{dynamic.BASE} {field}" for field in dynamic.base({}, {})}  # step 7's, which `prepared` is given
     assert fields - module_commands.EVIDENCE.keys() == set()
+    assert {"BASE", "SERVICES"} <= set(module_commands.SECTIONS)
+    assert module_commands.EVIDENCE["base.json plan"] == "BASE"
+    assert all("SERVICES" in module_commands.EVIDENCE[field] for field in (
+        "premap.json services", "premap.json configured_services", "technologies.json configured_services",
+        "technologies.json modules[].configured_services"))  # their names, not what else they hold
     assert all(place in module_commands.SECTIONS or place.startswith("gap: ")
                for place in module_commands.EVIDENCE.values())
+
+
+def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_it(tmp_path):
+    """F2, step 4: an item of the base plan is the unit's that holds its folder, "" where none does, as an entry is;
+    one that is a FOUND fact of its unit is that fact's mark `base` (in its line, or in its node's head), any other a
+    line of BASE between FOUND and NODES, which only its unit's answer may name (`base:<i>`); the base's revision is
+    of the input and its output, and of each unit's digest. Without a base, nothing of the text changes."""
+    from test_module_commands import _item
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI}, root=False)
+    step = {"declared_in": f"{WORKFLOW}#jobs.test.steps.2", "tests": "apps/api/package.json#scripts.test",
+            "cwd": "apps/api", "run": "npm ci\n  npm run lint"}
+    record = {**commands._premap(manifest), "ci_steps": [step]}
+    item = module_commands.item
+    plan = [item("test", "apps/api", argv=["vitest"], runner="vitest", declared_in=step["tests"]),
+            item("ci_step", "apps/api", declared_in=step["declared_in"], has=step["run"]),
+            item("start", "apps/web", declared_in="apps/web/Dockerfile", port=80, mode="image"),
+            item("start", "apps/web", argv=["npm", "run", "dev"], port=5173, mode="dev",
+                 declared_in="apps/web/package.json#scripts.dev"),
+            item("test", ".", runner="pytest", why="the pytest convention")]
+    base = {"revision": module_commands.identity(plan), "plan": plan}
+    with module_commands.prepared(manifest, premap_record=record) as (bare, _read):
+        assert bare["base"] is None and not any("\nBASE:" in unit["text"] or " base" in unit["text"]
+                                                for unit in bare["modules"].values())
+    with module_commands.prepared(manifest, premap_record=record, base={**base, "plan": []}) as (empty, _read):
+        assert {name: unit["text"] for name, unit in empty["modules"].items()} == {
+            name: unit["text"] for name, unit in bare["modules"].items()}
+    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, read):
+        units = given["modules"]
+        assert given["base"] == {"revision": base["revision"]}
+        assert {name: list(unit["base"]) for name, unit in units.items()} == {
+            "": ["base:4"], "api": ["base:1"], "web": ["base:2"]}
+        api, web, system = units["api"]["text"], units["web"]["text"], units[""]["text"]
+        assert "\n tests:0 | vitest | root apps/api | apps/api/package.json#scripts.test base\n" in api
+        assert (f'\nBASE:\n base:1 ci_step | "npm ci\\n  npm run lint" | root apps/api | {WORKFLOW}#jobs.test.steps.2\n'
+                "NODES:\n") in api  # a quote's line breaks as written: two commands, not one with more words
+        assert "\n dev @4 [starts:1 port 5173 base]\n" in web and "base:3" not in web
+        assert "\nBASE:\n base:2 start | (image) | root apps/web | apps/web/Dockerfile port 80\nNODES:\n" in web
+        assert system.endswith("\nBASE:\n base:4 test | (the pytest convention) | root .")  # no node of its own
+        assert all("base:0" not in unit["text"] for unit in units.values())
+        assert "base:2" not in api and "base:1" not in web  # each unit its own
+        # the FOUND id the base marks and the base line are kept as the base's own items
+        output, gaps = module_commands.check(given, {"modules": {
+            "api": {"plan": [_item(type="test", node="tests:0"), _item(type="ci_step", node="base:1")],
+                    "set_aside": []},
+            "web": {"plan": [_item(node="base:1")], "set_aside": [
+                {"what": "starts:1", "why": "an image"}, {"what": "apps/web/package.json:dev", "why": "an image"}]}}},
+            read)
+        assert output["modules"]["api"]["plan"] == plan[:2] and output["base"] == base["revision"]
+        # the FOUND fact, by its id or by the node it is (whose head has its mark), is the base's item
+        assert output["modules"]["web"]["set_aside"] == [{"what": plan[3]["id"], "said": said, "why": "an image"}
+                                                         for said in ("starts:1", "apps/web/package.json:dev")]
+        assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
+            "web: 'base:1' is no node of this module's text"]
+    with module_commands.prepared(manifest, premap_record=record, base={**base, "revision": "another"}) as (again, _):
+        for name, unit in again["modules"].items():  # the same text, another base: another digest
+            assert unit["text"] == units[name]["text"] and unit["digest"] != units[name]["digest"]
+
+
+def test_what_of_the_base_plan_no_text_gives_is_named_and_a_plan_of_another_form_is_not_read(tmp_path):
+    """F2, step 4: a unit's BASE has `HEAD_ITEMS` lines, each quote `TEXT_CHARS` at most, and a count of the others,
+    which no answer may name and a gap names; the items of a unit not asked are named in a gap, and a plan that is no
+    list of items as `item` makes them is not read."""
+    from test_module_commands import _item, answer
+    manifest = _snapshot(tmp_path, {WORKFLOW: CI}, root=False)
+    record = commands._premap(manifest)
+    item, long = module_commands.item, "make " + "x" * commands.TEXT_CHARS
+    plan = [item("ci_step", "apps/api", declared_in=f"{WORKFLOW}#jobs.lint.steps.0", has=long),
+            *(item("ci_step", "apps/api", declared_in=f"{WORKFLOW}#jobs.test.steps.{number}", has=f"make {number}")
+              for number in range(24)),
+            item("test", ".", runner="pytest", why="the pytest convention"),
+            item("start", "apps/web", declared_in="apps/web/Dockerfile", port=80, mode="image")]
+    base = {"revision": module_commands.identity(plan), "plan": plan}
+    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, read):
+        api = given["modules"]["api"]
+        lines = api["text"].partition("\nBASE:\n")[2].partition("\nNODES:\n")[0].splitlines()
+        assert lines[0] == f" base:0 ci_step | {json.dumps(long[:commands.TEXT_CHARS])} | root apps/api | " \
+                           f"{WORKFLOW}#jobs.lint.steps.0"
+        assert len(lines) == commands.HEAD_ITEMS + 1 and lines[-2].startswith(" base:19 ") and lines[-1] == " +5"
+        assert list(api["base"]) == [f"base:{number}" for number in range(commands.HEAD_ITEMS)]
+        _output, gaps = module_commands.check(given, {"modules": {"api": answer(
+            _item(type="ci_step", node="base:20"))}}, read)
+        details = [gap["detail"] for gap in gaps]
+        assert "api: 'base:20' is no node of this module's text" in details
+        assert "api: not in its text, past the 20 items of BASE: base:20, base:21, base:22, base:23, base:24" in details
+    with module_commands.prepared(manifest, premap_record=record, units=["api"], base=base) as (given, read):
+        assert "base items of units not asked: base:25, base:26" in given["evidence_partial"]
+    with module_commands.prepared(manifest, premap_record=record, units=["nope"], base=base) as (given, read):
+        assert given["base"] == {"revision": base["revision"]} and read is None
+        assert given["evidence_partial"] == "base items of units not asked: " + ", ".join(
+            f"base:{number}" for number in range(len(plan)))
+    for wrong in ([{"root": "apps/web"}], ["oops"], {"a": 1}, [{**plan[-1], "port": 81}]):  # the last: not its id
+        with module_commands.prepared(manifest, premap_record=record, units=["nope"],
+                                      base={"revision": "r", "plan": wrong}) as (given, _read):
+            assert given["base"] is None
+            assert given["evidence_partial"] == "the base plan is no list of plan items, not given"

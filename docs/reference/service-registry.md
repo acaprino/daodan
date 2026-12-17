@@ -13,7 +13,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| stack-analyser, the owner's fork | The base entries: id, name, type, hosts | `1.27.6-daodan.10` | `VERSION`, `URL`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled fork | The base entries: id, name, type, hosts | `1.27.6-daodan.18` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |
@@ -32,10 +32,35 @@ which, for whoever maintains the file, and the built registry does not carry it.
 
 ## Refreshing the registry
 
-1. Read the new release of a source and decide what to take.
-2. Raise the pin of that source, or write the records in `registry-additions.json` (`daodan registry_build
-   sync-additions FILE` merges a list of records and refuses what `check` refuses).
-3. Rebuild with `daodan registry_build build --out FILE` and verify with `daodan registry_build check FILE`.
-4. Read the difference in the registry before committing it.
+Use the local `stack-catalog` agent in Codex or Claude. The
+[shared brief](../../.claude/agents/stack-catalog.md) covers a manual review too.
+Work on a short branch from `develop`. Run build and test commands on GitHub Actions or Modal.
 
-The commands and their options are in the [command line reference](cli.md).
+1. On each release and at least monthly, compare upstream changes against the pins above. Review
+   removals, renames, license changes and collisions. Record the date, old and new revisions and decisions
+   in [the upstream register](../upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
+2. For detection, follow [the Specfy update protocol](../upstream-gaps.md#updating-the-stack-recognizer-from-specfy)
+   or [add a custom rule](../../stack-analyzer/CONTRIBUTING.md#add-a-rule). Keep the stable `tech` ID and
+   test a positive, a nearby negative and the reported location. Review step 9 dependency coverage and
+   hand any credential formats to [secret-catalog](../../daodan/secrets/README.md#maintenance).
+   Review the [credential probes](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
+   for each new or renamed technology ID. Update the explicit review groups or add a direct fixture.
+   CI compares the shipped CLI, the registry and the reviewed IDs. Leave missing evidence in `pending`.
+3. For descriptive metadata, change the relevant pin in `registry_build.py` or author a record in
+   `registry-additions.json`. Check the `cncf` name or `rune` slug where names differ. Review marks and
+   terms in [the notices](../../daodan/data/REGISTRY-NOTICES.md). Use `add-mark` or `add-package-mark`
+   for a new mark. Preserve local additions on every upstream refresh.
+4. For a runtime change use the [Stack Analyzer workflow](../../.github/workflows/stack-analyzer.yml)
+   artifact from the exact revision. Align the archive and launcher pins. Regenerate the registry,
+   marks and pipeline data in the remote checkout, then inspect technology IDs gained or lost,
+   duplicate services, overridden fields, attribution, support and marks.
+5. Verify the packed CLI comparison, registry check, affected tests and generated pipeline page. Keep
+   the archive, launcher pins, generated data, additions and tests in the same PR and revert them together.
+
+```sh
+python -m daodan.core.registry_build build --out daodan/data/service-registry.json
+python -m daodan.core.registry_build check daodan/data/service-registry.json
+python -m daodan.core.pipeline_tree build
+```
+
+The [command line reference](cli.md) lists the options. A metadata update alone keeps the existing CLI.

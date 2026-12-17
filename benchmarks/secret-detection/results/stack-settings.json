@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-17",
+ "environment": "Linux x86_64, Python 3.12.14, local",
+ "baseline": {
+  "commit": "d7005b21300234474fa44b4126c5b5eca5c5c15d",
+  "catalog_sha256": "31a09d015bca48b7502c6d130055f19bd5a377faa90455e9ec1f825560afc72a",
+  "identities": 666,
+  "variants": 835
+ },
+ "candidate": {
+  "commit": "aad5c1de06e2f7955a01f5b50c449783a499f2e1",
+  "catalog_sha256": "1f00991eef82d3dd95bcbaeab0b2fd043147f0b5f455e807dcc91f2592839262",
+  "identities": 693,
+  "variants": 870
+ },
+ "corpus": {
+  "projects": 80,
+  "files": 98177,
+  "errors": 0,
+  "findings": {
+   "develop": 575,
+   "pr": 575
+  },
+  "projects_with_changed_findings": 0,
+  "by_label": {
+   "chosen_secret": {
+    "canary": 26,
+    "daodan": 42,
+    "gitleaks": 76,
+    "missed_by_canary": 88,
+    "missed_by_daodan": 72,
+    "trufflehog": 29
+   },
+   "not_secret": {
+    "canary": 0,
+    "daodan": 0,
+    "gitleaks": 120,
+    "missed_by_canary": 159,
+    "missed_by_daodan": 159,
+    "trufflehog": 40
+   },
+   "placeholder": {
+    "canary": 31,
+    "daodan": 75,
+    "gitleaks": 66,
+    "missed_by_canary": 106,
+    "missed_by_daodan": 62,
+    "trufflehog": 44
+   },
+   "provider_token": {
+    "canary": 14,
+    "daodan": 35,
+    "gitleaks": 24,
+    "missed_by_canary": 26,
+    "missed_by_daodan": 5,
+    "trufflehog": 19
+   }
+  },
+  "unlabelled": 0,
+  "provider_gaps_by_detector_and_project_count": {
+   "gitleaks:kubernetes-secret-yaml": 1,
+   "gitleaks:pkcs12-file": 3,
+   "trufflehog:GoogleGeminiAPIKey": 1
+  }
+ },
+ "seeded": {
+  "canary_context_misses": {
+   "bearer": 0,
+   "commas": 0,
+   "comment": 0,
+   "env": 0,
+   "env_quoted": 0,
+   "inside": 0,
+   "javascript": 0,
+   "json": 0,
+   "python": 0,
+   "url_query": 0,
+   "yaml": 0
+  },
+  "found_bare": {
+   "canary": 65,
+   "daodan": 64,
+   "gitleaks": 14,
+   "trufflehog": 15
+  },
+  "values": 71
+ },
+ "secretlint": {
+  "version": "14.1.0",
+  "equal_snapshots": 193,
+  "different_snapshots": 0,
+  "projects": 80,
+  "findings": 138,
+  "different_projects": 0
+ },
+ "source_comparisons": {
+  "betterleaks": {
+   "version": "1.10.1",
+   "cases": 81,
+   "candidates": 427,
+   "decisions": {
+    "out: masks a not_secret (9)": 6,
+    "out: the engines differ (8)": 2,
+    "taken (7, 10, 18)": 419
+   },
+   "changed_decisions": 0,
+   "unlabelled": 0
+  },
+  "kingfisher": {
+   "version": "2.22.0",
+   "cases": 82,
+   "candidates": 85,
+   "decisions": {
+    "out: masks a not_secret (9)": 11,
+    "taken (7, 10, 18)": 74
+   },
+   "changed_decisions": 0,
+   "unlabelled": 0
+  },
+  "titus": {
+   "version": "1.3.1",
+   "cases": 82,
+   "candidates": 467,
+   "decisions": {
+    "out: masks a not_secret (9)": 19,
+    "out: the configuration masks its examples (17)": 178,
+    "out: the engines differ (8)": 2,
+    "taken (7, 10, 18)": 268
+   },
+   "changed_decisions": 0,
+   "unlabelled": 0
+  }
+ },
+ "engine_seconds": {
+  "compile": 0.95,
+  "corpus": 141.3,
+  "bundle": 1.121
+ }
+}

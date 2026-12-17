@@ -14,6 +14,8 @@
 // Writes <out dir>/explore-<name>.json.
 // Each press starts from a first visit: a browser context of its own, with no storage or cookie of the others (an
 // onboarding or a cookie notice that an app remembers would change what the next control meets).
+// CPU and memory follow the container's cgroup (runner.shape). The browser needs no separate size flag here.
+// The launcher reports a cgroup OOM kill as memory_limit_reached (module_runtime.memory_kills).
 // With a pilot (`electron`) the app is not started and waited for: Playwright launches it (`_electron.launch`, the project's own
 // binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way. With
 // `tauri` the app's development command runs for the whole exploration (its first window, its dev server), and each visit is the
@@ -57,7 +59,7 @@ const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
 const LIBRARY = /\/node_modules\/|\/@vite\/|\/@react-refresh|\/@id\//; // a dependency's or the dev server's own script
 const DECLARED = ['a control a press reveals is read after the press and pressed after the presses that show it, up to `depth` deep',
-  'pages behind a login are not reached without a test credential',
+  'a password form submission leads to an in-place observation only. A missing login form does not prove access',
   'a field is filled only to submit the form of a button, with a value of its HTML type (a proposal, not a decision); a field alone is not',
   'the presses of a page run in tabs at once: the answer is the same for an app with no state on a server, and may not be for one that has it',
   'each control is pressed once, from a freshly loaded page',
@@ -168,9 +170,25 @@ async function fillForm(page, locator) {
       filled.push({ type: field.type, name: field.name });
     } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
   }
-  const invalid = await locator.evaluate(button => button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
-    .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : []);
-  return { filled, invalid };
+  const { submit, invalid } = await locator.evaluate(button => ({
+    submit: !!button.form && ['submit', 'image'].includes(button.type),
+    invalid: button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
+      .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : [],
+  }));
+  return { filled, invalid, passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
+}
+
+// Reading the current tab retains even in-memory state. Reopening its URL can lose it or repeat a server action.
+// Keep this view on the original press, separate from the worklist and the clean visits counted in pages.
+async function observeArrival(tab, origin, landed) {
+  const controls = await controlsAfter(tab.page, still);
+  const evidence = await tab.wall.read();
+  if (where(tab.page.url(), origin) !== landed || tab.wall.exit()?.protocol) return null;
+  const shown = controls.slice(0, LIMITS.revealed).map(({ role, name, occurrence }) => ({
+    role, name: name.replaceAll(VALUES.email, '[email]').replaceAll(VALUES.password, '[password]'), occurrence,
+  }));
+  return { url: reported(landed), login: !!loginWall.judge({ ...evidence, landed }), controls: shown,
+    ...(controls.length > shown.length ? { omitted: controls.length - shown.length } : {}) };
 }
 
 const offsetToLine = (text, offset) => { // V8 gives an offset into the script; the source map wants line and column
@@ -620,6 +638,26 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
             ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
             ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
+          if (form.passwordSubmit) {
+            // Neither a fresh GET nor replaying the form for each new control is a safe observation.
+            if (landed && !there?.protocol) {
+              const arrival = await observeArrival(tab, origin, landed).catch(() => null);
+              if (arrival) {
+                entry.arrival = arrival;
+                // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
+                // with this callback. Keep later events out of the form's exchanges and its successful press.
+                if (!arrival.login && pilot.onArrival) {
+                  tab.count(entry);
+                  loaded = false;
+                  try { await pilot.onArrival(page, origin); }
+                  catch { gaps.push({ kind: 'explore_page_failed', path: arrival.url,
+                    detail: 'The guided visit stopped after the form press.' }); }
+                }
+              } else gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
+                detail: 'The page changed or could not be read after the password form press. The press was not repeated.' });
+            }
+            return;
+          }
           if (landed && landed !== url) queue.push(landed);
           if (target && target !== url) queue.push(target);
           // what the press drew that the page did not show before; a link navigates or scrolls, it opens nothing
@@ -689,12 +727,14 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
     const shown = new Set(logins.map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
     const unmarked = logins.filter(item => item.login.marked === false).length;
+    const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
       kinds, examples: [...shown].slice(0, 5),
       detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
-        `identity provider (${kinds.join(', ')}): no credential is given, so ` +
-        (logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
+        `identity provider (${kinds.join(', ')}): ` +
+        (arrivals ? `no login was visible after ${arrivals} password form presses in the same tab. Access was not verified` :
+          logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
   }
   if (recorder) {
     const { missed, answered } = recorder.stats();

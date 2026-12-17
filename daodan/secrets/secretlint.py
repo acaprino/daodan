@@ -222,3 +222,33 @@ def engine_rule(rule: dict) -> dict:
         if key in rule:
             written[key] = rule[key]
     return written
+
+
+# Literal token-type alternatives in the pinned ports. Each branch has a distinct keyword. The fragment
+# replacement leaves the surrounding capturing groups, boundaries and checks intact.
+PREFIXES = {
+    "secretlint:github#1": ("gh[pousr]", ["ghp_", "gho_", "ghu_", "ghs_", "ghr_"]),
+    "secretlint:shopify#1": ("shp(?:pa|ca|at|ss)", ["shppa_", "shpca_", "shpat_", "shpss_"]),
+    "secretlint:slack#1": ("x(?:oxb|oxp|app|oxa|oxo|oxr)", ["xoxb-", "xoxp-", "xapp-", "xoxa-", "xoxo-", "xoxr-"]),
+    "secretlint:vercel#1": ("vc[piark]", ["vcp_", "vci_", "vca_", "vcr_", "vck_"]),
+    "secretlint:cloudflare#1": ("cf(?:k|ut|at)", ["cfk_", "cfut_", "cfat_"]),
+}
+
+
+def variants(entries: list[dict]):
+    """Give each pattern a reference in the pinned port, splitting combined credential types for the register."""
+    counts = {}
+    for entry in entries:
+        name = entry["name"]
+        counts[name] = counts.get(name, 0) + 1
+        origin = f"{name}#{counts[name]}"
+        if origin not in PREFIXES:
+            yield dict(entry, name=origin)
+            continue
+        fragment, keywords = PREFIXES[origin]
+        if entry["expression"].count(fragment) != 1 or entry["keywords"] != keywords:
+            raise ValueError(f"{origin}: review the token types")
+        for keyword in keywords:
+            prefix = keyword[:-1]
+            yield dict(entry, name=f"{origin}.{prefix}", keywords=[keyword],
+                       expression=entry["expression"].replace(fragment, prefix))

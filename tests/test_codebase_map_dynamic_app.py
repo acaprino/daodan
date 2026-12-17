@@ -643,6 +643,26 @@ def test_a_start_that_needs_a_build_runs_the_modules_build_first():
     assert one["build"]["declared_in"] == "a/package.json#scripts.build" and "build" not in other
 
 
+def test_a_start_that_names_its_build_runs_that_one_whatever_its_grade():
+    """A start of a model's plan after a command of its folder names that build (`built_by`,
+    `module_commands.merged`) and, picked, runs it, `proposto` as both are: choosing the start chose the pair. Any
+    other start runs the module's (`builds_of`), never a proposed one, even one that names it; and a chosen start whose
+    build the record does not hold does not run, and says so."""
+    proposed = {"by": "assistant", "grade": "proposto"}
+    built = {**build("a"), "argv": ["npm", "run", "build:prod"], "declared_in": "commands-box.json#b", **proposed}
+    named = {**start("a", "start", "preview", needs_build=True), "declared_in": "commands-box.json#s",
+             "built_by": built["declared_in"], **proposed}
+    preselected = {**start("a", "start", needs_build=True), "built_by": built["declared_in"]}
+    record = {"starts": [preselected, named], "builds": [built, build("a")]}
+    assert [one["build"] for one in app.plan(record)["apps"]] == [build("a")]
+    picked = [one for one in dynamic.offered(None, record) if one["declared_in"] == named["declared_in"]]
+    [one] = app.plan(record, picked=picked)["apps"]
+    assert one["argv"] == ["npm", "run", "preview"] and one["build"] == built
+    planned = app.plan({**record, "builds": [build("a")]}, picked=picked)
+    assert planned["apps"] == [] and [(gap["kind"], gap["path"]) for gap in planned["gaps"]] == [
+        ("build_command_missing", named["declared_in"])]
+
+
 def test_a_start_that_needs_a_build_nobody_declares_does_not_run_and_says_why():
     record = {"starts": [start(".", "start", needs_build=True)],
               "gaps": [{"kind": "build_command_missing", "path": "package.json", "detail": "no build", "source": "x"}]}
@@ -2375,10 +2395,23 @@ def test_verified_web_module_cannot_select_another_service_by_printing_its_addre
             assert found["stopped"] == "term" and not found["left"]
             result, gaps = app._outcome(start(".", "start"), 0, None, "done", tmp_path / "out")
             assert result["state"] == "not_started" and "address" not in result
-            assert gaps[0]["kind"] == "not_ready" and "process group" in gaps[0]["detail"]
+            assert gaps[0]["kind"] == "not_ready" and "a process of the start" in gaps[0]["detail"]
         finally:
             sidecar.shutdown()
             thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own(tmp_path):
+    """pnpm 12 runs a script without a terminal in a process group of its own (`process_group(0)` in its executor's
+    `process_tracker.rs`): the listener stays in the session the start leads, is verified, and is stopped."""
+    port = free_port()
+    server = ("import http.server, os\nos.setpgid(0, 0)\n"
+              f"print('http://127.0.0.1:{port}/', flush=True)\n"
+              f"http.server.ThreadingHTTPServer(('127.0.0.1', {port}), http.server.SimpleHTTPRequestHandler).serve_forever()\n")
+    found = drive(tmp_path, {"server.py": server}, command="python3 server.py & wait", verify_http=True)
+    assert found["state"] == "ready" and found["port"] == port, found
+    assert found["stopped"] == "term" and found["left"] == [] and closed(port)
 
 
 @MODAL
