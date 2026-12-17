@@ -120,7 +120,8 @@ agent only in a trusted project and with the session's sandbox.
 2. Update the adapter's pin, URL and SHA-256 together. Check the [notices](../data/REGISTRY-NOTICES.md).
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
-   unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
+   unsupported expressions; a rule that rule 17 left out is weighed against the corpus and the oracle's documented
+   formats too (rules 24 and 29 of the benchmark). An eligible unmapped rule or a missing mapped one stops the build.
    So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
    read what it does upstream, then take it in the reader or list it among the keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails

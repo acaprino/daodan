@@ -849,6 +849,19 @@ made first (each rule the register leaves out, alone against the oracle), so for
     secret's own shape (a reCAPTCHA site key) hides no text that a reader of Daodan uses (rule 4): the rule stays, with
     that reason written here.
 
+**Result of rule 29** (aggregates only: every tracked text file of the 80 projects and of the 25 extra ones scanned
+with the catalog before and after, rule by rule; the oracle; `false_positives.py`; no provider contacted, no project
+code run). Five Titus rules are taken, each under its provider's identity: `kingfisher.plaid.4`,
+`kingfisher.airtable.1`, `kingfisher.algolia.1`, `np.mailchimp.1` and `np.dynatrace.1`. In the oracle Plaid's access
+token is masked exactly in 48 of its 48 cases (26 before), Airtable's personal access token in 48 of 48 (35),
+Algolia's admin key in 34 of 34 (26), Mailchimp's key in 34 of 48 (28: `np.mailchimp.1` reads it within 20 characters
+of `mailchimp` or `mc`, so far from the name it stays in `KNOWN`) and Dynatrace's OAuth client secret, new in the
+oracle, in 48 of 48 (1). On both corpora none of the five masks anything the catalog leaves, so they add no
+`not_secret` and nothing to label, and they mask none of the negative examples. The oracle's other formats keep their
+results: 563 cases pass and 64 are known gaps (553 and 69 before, without the Dynatrace format). Titus's `np.azure.7`
+fails: it has no boundary of its own and masks part of the oracle's Azure client secret when characters of its
+alphabet follow it, so it stays under `except` and the URL-query case of `azure-ad-client-secret` stays in `KNOWN`.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

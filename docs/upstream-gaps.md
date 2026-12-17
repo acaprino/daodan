@@ -329,7 +329,11 @@ left out for no longer reproduce, and the test passwords and the sample password
 no harm (rule 10), but after a quoted user name it masks code and the text of a form between quotes (`#{pw}`,
 `%(password)s`, `getpass()`, `Password`). Measured again with rule 28, rule 17 leaves `np.google.5` out
 (Betterleaks's `gcp-api-key` masks kotlinconf's key since rule 26), and it stays: it ends a key at any character a key
-does not hold.
+does not hold. Rule 29 of the
+[benchmark](../benchmarks/secret-detection/README.md#provider-formats-of-the-review-17-december-2026) has rule 17 read
+the oracle's documented formats too (`tests/secret_formats.py`) and takes five rules it had left out, each masking a
+format where the catalog left it: `kingfisher.plaid.4`, `kingfisher.airtable.1`, `kingfisher.algolia.1`,
+`np.mailchimp.1` and `np.dynatrace.1`. `np.azure.7` stays out: it has no boundary of its own.
 
 1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
    monthly. Fetch the module of the new tag and compare its rule files and `rulesets/default.yml` with the pinned
