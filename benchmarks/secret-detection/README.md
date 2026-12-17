@@ -1,8 +1,11 @@
-# Where Secretlint misses a secret or masks what is not one
+# Secret detection benchmarks
+
+See the [current Stack Analyzer coverage](#stack-analyzer-credential-probes) for the offline Daodan engine.
+The original Secretlint investigation below records the historical baseline.
 
 ## Question
 
-Daodan masks the secrets of a text before it leaves for a model with Secretlint alone (`daodan/core/secret_mask.py`,
+At the time of this measurement, Daodan masked text before sending it to a model using Secretlint alone (`daodan/core/secret_mask.py`,
 the recommended preset). Which secrets does Secretlint miss in the projects Daodan reads (false negatives), which
 texts does it mask that are not secrets (false positives), and which of those can be fixed where Secretlint keeps
 its rules, upstream, without a second rule in Daodan?
@@ -644,32 +647,87 @@ A grouped hit can cover another value on the same line, so confirm the interval 
 
 ## Stack Analyzer credential probes
 
-`python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json` runs in the catalog
-workflow. The inventory includes every `stack-analyser` entry in the service registry at the bundled
-version. For each explicitly mapped case require the intended rule to select the correct interval,
-the complete masked output to match, and a placeholder in the same context to survive. A failed
-probe or a stale technology ID fails CI. The artifact records IDs, paths and booleans only.
+The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
+`python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json --csv stack-coverage.csv`.
+It compares the IDs of the shipped CLI with the registry at the bundled version. A missing, extra or
+duplicate ID requires review. The workflow uploads both files in the `secret-catalog` artifact.
+Filter the CSV by technology, category or status. Follow a case key into the JSON for the intended
+rule, all matching IDs, file name, exact interval, final mask and placeholder result. Neither file
+contains matched text.
 
-Add a probe for each newly documented format and each path-specific context. A successful example
-establishes only that case. Unassessed technologies include both open gaps and technologies for which
-a credential may be inapplicable. Review these against provider documentation before classifying them.
+### Review criteria
 
-The [17 December probe run](https://github.com/acaprino/daodan/actions/runs/50028586467) exercised
-28 contexts across 25 technologies in the 1,330-entry Stack Analyzer inventory. All 28 passed.
-The remaining 1,305 technologies are unassessed. Splitting combined upstream patterns by credential
-prefix and consolidating aliases produced 666 identities with 835 variants. The upstream negative
-comparison stayed unchanged.
+For every technology, check public display names, hosts, named dependencies and imports for unwanted
+masking, plus placeholders in the declared dotenv settings. Test a separate opaque 32-character hex
+value in the first declared dotenv prefix ending in an underscore, or the normalized technology ID,
+followed by `API_KEY`. This diagnostic measures sensitivity to variable names. An incidental match
+does not establish the provider or the shape of one of its tokens.
 
-### Extended review criteria
+For a concrete fixture, require an exact finding on the target interval, equality of the entire
+masked text, and preservation of a placeholder in the same context. Provider fixtures require
+their specified canonical ID. A configuration case without an assigned detector records any exact
+match for attribution review. All values are synthetic. These are examples of credential shapes
+and settings, including legacy shapes. They carry no assertion of validity, provider acceptance,
+deployment frequency or exhaustive support.
 
-Compare the IDs from the bundled CLI with the registry. Review each ID as a credential issuer or
-consumer, or defer it pending evidence. For every technology, check public recognition signals and
-a placeholder, and measure a separate synthetic opaque API key in a normalized namespace. This last
-stress test can reveal dependence on variable names. It cannot certify any provider's token format.
+| Technology status | Evidence |
+| --- | --- |
+| `direct` | All assigned contexts passed with their intended rule. |
+| `partial` | Both passing and failing examples exist. |
+| `missed` | Every assigned example failed. |
+| `other_rule` | The value was protected, with attribution still open. |
+| `account` | A reviewed shared credential or parent framework setting passed. |
+| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command. |
+| `consumer` | The recognized component plays a local or library role. No independent issuer format was assigned. |
+| `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
-For concrete fixtures freeze the technology, file context, synthetic shape, intended canonical ID
-and value boundaries independently of scanner output. Require exact detection, masking and preservation
-of a placeholder. Distinguish provider-specific cases from shared account credentials and compatible
-connection protocols. Count reused fixtures once when reporting distinct cases. Keep known failures
-visible and require review on any change to those expectations. An unmapped technology has no positive
-evidence. Classification drift and new false positives require review.
+The scopes are disjoint. Each shared reference points to a single passing case. Count distinct cases
+once, even if several clients consume them. A cloud control-plane credential says nothing about
+data-plane credentials. A curl example says nothing about the same token in a plain header or a file.
+A consumer can still handle an application secret.
+
+### Maintain the mapping
+
+1. Edit [stack_fixtures.py](stack_fixtures.py) for a direct example. Record the expected context and
+   synthetic shape independently of the detector. Include the path, prefix and any suffix around the
+   target. Keep the provider or upstream evidence with the change. Inspect every additional hit.
+2. In [stack-review.json](stack-review.json) put every other ID in one group. For `account` and
+   `protocol`, use the exact case key from the report. Check the actual authentication mechanism.
+   Examples include [AWS SDK settings](https://docs.aws.amazon.com/sdkref/latest/guide/feature-static-credentials.html),
+   [Google token types](https://cloud.google.com/docs/authentication/token-types),
+   [Azure service principals](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/service-principal),
+   [PostgreSQL URIs](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
+   and [HTTP Basic](https://www.rfc-editor.org/rfc/rfc7617). Group `consumer` and `pending` by CLI type.
+3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`.
+   Inspect any `known_other_rules` separately. An unexpected hit, a changed identity, a partial mask,
+   a masked placeholder or a newly passing gap requires review. Remove a resolved gap and pin the
+   expected ID in the fixture. Never update expectations automatically from scanner output.
+4. For new rules follow [catalog maintenance](../../daodan/secrets/README.md#maintenance) and the
+   project benchmark criteria. Confirm both the CI result and upstream negative comparison. Catalog
+   imports and Daodan originals use the same test. The benchmark never changes the shipping catalog.
+
+### Results on 17 December 2026
+
+The [initial run](https://github.com/acaprino/daodan/actions/runs/50028586467) exercised 28 contexts
+across 25 technologies. The [extended review](https://github.com/acaprino/daodan/actions/runs/50032713606) matches all 1,330 bundled IDs. Public signals and
+placeholders survived for every ID. Of 318 distinct cases, 204 met the exact mask and placeholder
+criteria. Of these, 203 also matched the assigned rule. The other 114 cases produced no finding.
+The separate opaque experiment protected 45 of 1,330 values.
+
+| Evidence for the technology | IDs |
+| --- | ---: |
+| All assigned cases passed with the intended rule | 181 |
+| Both hits and misses | 13 |
+| Only misses | 100 |
+| Masked under a different provider | 1 |
+| Shared credential or parent setting only | 157 |
+| Shared protocol only | 135 |
+| Consumer role | 542 |
+| Further evidence needed | 201 |
+
+The PostgreSQL and MySQL URI examples passed. The same technologies missed standalone password
+settings. Django's default settings comment changed the result for an otherwise identical assignment.
+The Paystack test key was protected under `stripe.access-token`. In the opaque experiment a Box
+rule fired for TypeBox, CodeSandbox and two NetBox IDs. Review these overlaps before attributing
+detections to a provider. The examples are deliberately selected and cannot estimate real-world recall.
+The catalog still contains 666 identities with 835 variants.

@@ -78,7 +78,8 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.
    Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
-   for the corresponding Stack Analyzer technology when applicable.
+   for the corresponding Stack Analyzer technology when applicable. Check the per-ID CSV and the
+   exact intervals in the JSON report. Revisit shared references and remove any resolved miss.
 4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the
    catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
    Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,

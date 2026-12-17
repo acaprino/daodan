@@ -22,3 +22,8 @@ Start from the requested source, provider or symptom. Separate an upstream revie
 5. Report IDs and origins added, changed, removed, deferred and refused, coverage evidence, unresolved
    cases and run links. For a Stack Analyzer technology record its exact tech ID and the credential
    formats actually exercised. Missing evidence stays open.
+
+For [Stack Analyzer coverage](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes),
+inspect both the per-ID CSV and the per-case JSON. Keep direct, shared and diagnostic hits separate.
+Check changed intervals and unexpected provider IDs even when the value is fully protected. Review
+each changed expectation individually. A resolved miss needs its intended canonical ID.

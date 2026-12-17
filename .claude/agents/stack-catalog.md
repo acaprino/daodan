@@ -21,3 +21,7 @@ and [Specfy protocol](../../docs/upstream-gaps.md#updating-the-stack-recognizer-
 5. Report the upstream revision, accepted and deferred changes with reasons, technology IDs gained or lost,
    changes to evidence, marks, dependency and secret coverage, and the run links. Record the review date
    and rollback set. Keep release and merge decisions with the owner.
+
+Keep every shipped tech ID in the [credential review](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes).
+Choose a direct fixture, a precise shared case, the component's consumer role, or pending evidence.
+Check renamed and deleted IDs in both directions. Never transfer coverage on the strength of a name.

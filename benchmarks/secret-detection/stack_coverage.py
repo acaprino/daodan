@@ -28,7 +28,8 @@ def inventory() -> dict[str, dict]:
     if registry["versions"]["stack-analyser"] != stack_analyser.VERSION:
         raise ValueError("refresh service-registry.json for the bundled Stack Analyzer")
     technologies = [row["id"] for row in registry["entries"] if "stack-analyser" in row["from"]]
-    if not inventory or set(technologies) != inventory.keys() or len(inventory) != len(rules) or len(technologies) != len(rules):
+    unique = len(technologies) == len(inventory) == len(rules)
+    if not inventory or not unique or set(technologies) != inventory.keys():
         raise ValueError("the bundled Stack Analyzer and the service registry disagree on technology IDs")
     return inventory
 
@@ -38,10 +39,11 @@ def check(path: str, prefix: str, value: str, suffix: str = "", identity: str | 
     sample = prefix + value + suffix + "\n"
     mask = secret_mask.masked(sample, path)
     expected = prefix + "*" * len(value) + suffix + "\n"  # the substituted values are ASCII
+    interval = (len(prefix), len(prefix) + len(value))
     exact = sorted({hit.rule for hit in secret_mask._engine().findings(sample, path)
-                    if hit.start == len(prefix) and hit.end == len(prefix) + len(value)})
+                    if (hit.start, hit.end) == interval})
     placeholder = prefix + "${DEMO_TOKEN}" + suffix + "\n"
-    return {"path": path, "id": identity, "exact_rules": exact, "hits": mask["kinds"],
+    return {"path": path, "id": identity, "expected_range": interval, "exact_rules": exact, "hits": mask["kinds"],
             "exact_mask": mask["text"] == expected, "exact_span": identity in exact if identity else bool(exact),
             "placeholder_kept": secret_mask.masked(placeholder, path)["text"] == placeholder}
 
@@ -52,12 +54,14 @@ def controls(tech: str, rule: dict) -> dict:
     signals.extend(dep["name"] for dep in rule.get("dependencies", []) if "name" in dep)
     public = "\n".join(signals) + "\n"
     env = rule.get("dotenv", [])
-    namespace = next((key for key in env if key.endswith("_")), tech.upper().replace(".", "_").replace("-", "_") + "_")
+    default = tech.upper().replace(".", "_").replace("-", "_") + "_"
+    namespace = next((key for key in env if key.endswith("_")), default)
     key = namespace + "API_KEY"
     placeholder = "".join((name + "TOKEN" if name.endswith("_") else name) + "=${DEMO_TOKEN}\n" for name in env)
     opaque = check(".env", key + "=", hashlib.sha256(tech.encode()).hexdigest()[:32])
+    clean = secret_mask.masked(placeholder, ".env")["text"] == placeholder
     return {"public_kept": secret_mask.masked(public, "signals.txt")["text"] == public,
-            "placeholder_kept": opaque["placeholder_kept"] and secret_mask.masked(placeholder, ".env")["text"] == placeholder,
+            "placeholder_kept": opaque["placeholder_kept"] and clean,
             "variable": key, "opaque_masked": opaque["exact_mask"] and opaque["exact_span"], "hits": opaque["hits"]}
 
 
