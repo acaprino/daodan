@@ -672,7 +672,8 @@ deployment frequency or exhaustive support.
 
 | Technology status | Evidence |
 | --- | --- |
-| `direct` | All assigned contexts passed with their intended rule. |
+| `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. |
+| `setting` | All cases passed only as explicit dotenv settings. No issuer-specific token shape is established. |
 | `partial` | Both passing and failing examples exist. |
 | `missed` | Every assigned example failed. |
 | `other_rule` | The value was protected, with attribution still open. |
@@ -730,7 +731,7 @@ settings. Django's default settings comment changed the result for an otherwise 
 The Paystack test key was protected under `stripe.access-token`. In the opaque experiment a Box
 rule fired for TypeBox, CodeSandbox and two NetBox IDs. Review these overlaps before attributing
 detections to a provider. The examples are deliberately selected and cannot estimate real-world recall.
-The catalog still contains 666 identities with 835 variants.
+That baseline contained 666 identities with 835 variants.
 
 ### Follow-up on named configuration settings
 
@@ -741,3 +742,19 @@ setting example cannot establish a provider token format. Check key names, paths
 delimiters, adjacent assignments, comments and lookalike files as negatives. Require zero new masks
 on the pinned upstream negatives and review the separate opaque experiment and Modal corpus before
 integration. Any new finding on public source code or a placeholder needs investigation.
+
+On 17 December 2026 the [configuration run](https://github.com/acaprino/daodan/actions/runs/50035218109)
+retained all 318 case keys and file paths. All 114 previous misses passed with the intended rule.
+All 318 values were fully masked and all placeholders survived. The Paystack sample still matched
+Stripe, leaving 317 cases with a confirmed intended ID. Of 295 technologies with direct examples,
+205 have a technology-specific case and 89 have only named dotenv evidence. One has the attribution
+issue above. Shared credentials, protocol cases, consumers and the 201 pending IDs are unchanged.
+The opaque experiment protected 55 values, including ten more explicit API key names.
+
+The catalog now has 684 identities and 861 variants. The original 1,635 negatives still give the same
+288 masks under `example.txt`. The catalog workflow also runs `false_positives.py --check-settings`
+under `.env`, `settings.py`, `config.py`, `build.gradle` and `settings.xml`. The first replay caught
+a WooCommerce placeholder with a repeated suffix. After the fix the scoped rules made zero hits in
+8,175 checks. These are repeated contexts of the same upstream examples.
+The [80-project run](https://github.com/acaprino/daodan/actions/runs/50034734174) stopped at the Modal
+workspace spending limit before measurement. The real-project impact remains unverified.

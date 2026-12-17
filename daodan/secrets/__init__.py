@@ -9,9 +9,9 @@ environment file everywhere. Callers pass already-discovered names or paths and 
 The owner's rule of 10 December 2026: what is in the project is in the project. No file is left out of the snapshot,
 the map, a model's context or the container's copy for its name: not one that speaks of secrets (`secrets.rs`,
 `credentials.ts`, a test's `*.pem`, an `.npmrc` are what the project builds from), not an environment file. A secret
-in a text is masked where the text leaves for a model (`daodan.core.secret_mask`), for what the rules know: the
-shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
-(`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. The catalogue of secret file names, the entropy
+in a text is masked where the text leaves for a model (`daodan.core.secret_mask`). Rules cover token formats and
+long, single-line literals at named credential settings under specific file paths. A short chosen value such as
+`POSTGRES_PASSWORD=changethis` still goes as the project wrote it. The catalogue of secret file names, the entropy
 check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. The runtime
 loads one Daodan catalog (`catalog`). The development adapters (`patterns`) read pinned upstream data and
 Daodan's own patterns. The engine executes only the approved variants.

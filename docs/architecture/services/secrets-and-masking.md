@@ -164,6 +164,10 @@ can have several variants. The [maintenance procedure](../../../daodan/secrets/R
 pinned sources, custom rules and promotion. Source attribution stays in the catalog. Findings expose
 Daodan IDs. Project comments cannot disable a rule.
 
+[Scoped literals](../../../daodan/secrets/README.md#named-configuration-settings) cover a limited set of
+named assignments in environment files and specific Django, Flask, Maven and Gradle settings. A
+`dotenv.*` finding identifies the purpose of the setting. The value alone may have no identifiable issuer.
+
 `_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
 need the original path, including directories. Context packets check such files before slicing the
 source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
@@ -205,10 +209,9 @@ Accepted limits, kept under
 [this decision](../../adr/2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md).
 Isolation limits of the container are in [Container and egress](container-and-egress.md).
 
-Not a hole (the owner's rule of 15 December 2026): a password a project chose, written in a file that is not an
-environment file. A project keeps its passwords in its environment files, where Daodan knows them by the file's name
-and never by their shape (a placeholder in the container's copy, a mask in what the run keeps). One written in any
-other file has no shape a program can tell from a word, and goes as the project wrote it. The measure agrees:
+The owner's rule of 15 December 2026 leaves arbitrary chosen passwords outside the guarantee. The container
+handles environment files by name, with placeholders in its copy and masks in what the run keeps.
+Outgoing text has the additional scoped checks above. Other passwords can still pass through unchanged.
 Betterleaks's rule for `password = value`, with its own filters, reports 1,865 translation strings in ten projects
 ([`benchmarks/secret-detection`](../../../benchmarks/secret-detection/README.md)).
 

@@ -114,6 +114,14 @@ The [secret-catalog agent](../.claude/agents/secret-catalog.md) follows the
 Source-specific notes below supplement it. Every admitted origin needs an explicit identity. Record
 reviewed upstream revisions separately from changes to the runtime catalog.
 
+**17 December 2026, named settings.** The [Stack Analyzer review](../benchmarks/secret-detection/README.md#follow-up-on-named-configuration-settings)
+measured 114 misses across named settings and file contexts. Daodan added 26 scoped variants,
+including eight extensions to existing identities. No source pins or upstream exclusions changed.
+Review the exact ranges again when a supplier adds support. A supplier match on the same text under
+a different variable or path does not replace the scoped variant. Retire a local origin only after
+the replacement passes its cases, including placeholders and adjacent settings. Roll back the
+register, generated file, local checks and benchmark expectations together.
+
 ## Following Gitleaks upstream
 
 On each release and monthly compare [Gitleaks](https://github.com/gitleaks/gitleaks) tags and HEAD,

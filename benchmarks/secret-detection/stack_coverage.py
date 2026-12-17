@@ -65,25 +65,29 @@ def controls(tech: str, rule: dict) -> dict:
             "variable": key, "opaque_masked": opaque["exact_mask"] and opaque["exact_span"], "hits": opaque["hits"]}
 
 
+def run_case(tech, identity, name, prefix, value, suffix="", label=""):
+    """Keep the original case key when a previously unassigned example gains a canonical ID."""
+    result = check(name, prefix, value, suffix, identity=identity)
+    variable = prefix.partition("=")[0] if name == ".env" else None
+    context = variable or name
+    if identity and (not variable or variable == "TOKEN"):
+        context += "/" + identity
+    result["variable"] = variable
+    result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
+    return tech, f"{tech or 'protocol'}/{label or context}", result
+
+
 def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     """One result per context. A known miss must stay a complete miss until reviewed."""
     direct = collections.defaultdict(list)
     cases = {}
     errors = []
-    for tech, identity, name, prefix, value, *extra in fixtures:
-        suffix, label = (extra + [""] * (2 - len(extra)))
-        result = check(name, prefix, value, suffix, identity=identity)
-        variable = prefix.partition("=")[0] if name == ".env" else None
-        context = variable or name
-        if identity and (not variable or variable == "TOKEN"):
-            context += "/" + identity
-        key = f"{tech or 'protocol'}/{label or context}"
+    for fixture in fixtures:
+        tech, key, result = run_case(*fixture)
         if key in cases:
             raise ValueError(f"duplicate probe {key}")
         if tech:
             direct[tech].append(key)
-        result["variable"] = variable
-        result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
         cases[key] = result
         if not result["placeholder_kept"] or (not result["passed"] and result["hits"]):
             errors.append(f"unexpected interval, identity or placeholder change for {key}")

@@ -49,7 +49,7 @@ and accidental edits. The independent rebuild in Actions checks the source trans
 | Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
 | Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
 | Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |
-| Daodan | Provider-documented formats in `patterns` with local positive and negative cases. |
+| Daodan | Provider formats and scoped credential settings in `patterns` with local positive and negative cases. |
 | TruffleHog | Independent evidence from the [benchmark](../../benchmarks/secret-detection/README.md) with verification disabled. Import detector names and project counts for investigation. Keep external code and project credentials out of the catalog. |
 
 Source adapters in [patterns.py](patterns.py) translate candidates as data. A skipped component,
@@ -59,6 +59,26 @@ For example, taking the entire credential URI protects the password even when an
 The `placeholders` policy applies across sources. Expressions match complete values, including standalone
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
 suppression comments and network validators have no authority over masking.
+
+### Named configuration settings
+
+The `dotenv` option in an original pattern makes `keywords` the exact, case-sensitive assignment names.
+Use a value expression with no capturing groups and set `secretGroup` to 2. At build time the adapter
+adds the file scope from `ENV_PATTERNS`, line boundaries, optional `export`, paired quotes and a
+trailing comment. It emits ordinary RE2 variants into the single runtime catalog. The quote groups
+keep delimiters out of the selected value. A file with several assignments is checked line by line.
+
+Use the existing provider ID where the credential is identifiable. For an opaque setting use
+`dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.
+The spelling of a setting alone does not establish a provider or guarantee a particular value length.
+For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.docker.com/_/postgres)
+document different environment names for database passwords. Both use `dotenv.password`.
+
+The `configured_literal` check requires letters and digits, paired quotes when present, and rejects
+common references and repeated placeholder payloads. These rules select long, single-line literals
+from an explicit alphabet. A short password, a multiline value, a value with unsupported punctuation,
+or one outside the reviewed path and assignment can still be missed. Never rely on this check to
+classify an environment file as safe. Example files have the same credential checks as private ones.
 
 ## Maintenance
 
@@ -80,6 +100,8 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
    for the corresponding Stack Analyzer technology when applicable. Check the per-ID CSV and the
    exact intervals in the JSON report. Revisit shared references and remove any resolved miss.
+   Keep the case key stable when adding its expected identity. For a new scoped literal include
+   the applicable path in `false_positives.check_settings` and test a different file name as a control.
 4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the
    catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
    Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,
