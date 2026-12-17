@@ -51,8 +51,10 @@ MISSING = "no rule of the catalogue reads the provider's documented format"
 CONTEXT_BOUND = ("the catalogue's rule needs the provider's name nearby, though the documented format carries a prefix "
                  "or a suffix of its own")
 OVER_URI = ("Secretlint's `database-connection-string` (and Daodan's port, at parity) runs the URI to the next "
-            "whitespace: a closing quote, `<` or `,\"b\":2}` after it is masked too")
-OVER_ESCAPE = "Betterleaks's `jwt` takes the backslash of an escaped closing quote (`\\\\?['\"]` is outside its group)"
+            "whitespace: a closing quote, `<` or `,\"b\":2}` after it is masked too (rule 34 of the benchmark, a row of "
+            "`docs/upstream-gaps.md`)")
+OVER_ESCAPE = ("Betterleaks's `jwt` takes the backslash of an escaped closing quote (`\\\\?['\"]` is outside its group; "
+               "rule 34 of the benchmark, a row of `docs/upstream-gaps.md`)")
 
 ALL = tuple(context.name for context in F.CONTEXTS)
 EVERY_CONTEXT = "*"
@@ -480,7 +482,8 @@ def _mutations(fmt: F.Format):
 
 
 FIXED_LENGTH = ("a fixed-length rule without an end boundary (`ghp_` and 36 characters, `glpat-` and 20) masks the "
-                "first characters of a longer run and leaves the rest in clear")
+                "first characters of a longer run and leaves the rest in clear (rule 33 of the benchmark: a boundary "
+                "would leave a token followed by a letter or a digit wholly in clear; a row of `docs/upstream-gaps.md`)")
 EXTENDED_KNOWN = {"digitalocean-pat", "github-classic-pat", "github-oauth", "github-user-to-server",
                   "github-server-to-server", "github-refresh", "github-fine-grained-pat", "gitlab-deploy-token",
                   "gitlab-runner-token", "gitlab-trigger-token", "gitlab-feed-token", "gitlab-oauth-secret",
@@ -547,8 +550,12 @@ PLACEHOLDERS = ["changeme", "your-api-key-here", "<YOUR_TOKEN>", "xxxxxxxxxxxxxx
                 "password", "null", "None", "undefined", "********", "<redacted>", "your_api_key", "sk_test_..."]
 
 
-OVER_MASKED = {"aws-docs": "the documentation's example key pair is masked as a real one (harmless: it is public)",
-               "stripe-publishable": "a publishable key, public by design, is masked (harmless over-masking)"}
+# Rule 35 of the benchmark: a token of a known shape is masked wherever it is (the owner's pact of 15 December 2026),
+# and a sample key found is no harm (rule 10); a public value without a shape of its own goes under `except` instead.
+OVER_MASKED = {"aws-docs": "the documentation's example key pair is masked as a real one (harmless: it is public; "
+                           "rule 35 keeps it)",
+               "stripe-publishable": "a publishable key, public by design, is masked (harmless over-masking; rule 35 "
+                                     "keeps it: a token of a known shape)"}
 
 
 @pytest.mark.parametrize("label, text", [pytest.param(label, text, id=label, marks=[pytest.mark.xfail(
@@ -572,6 +579,14 @@ def test_translations_of_password_are_not_masked(word, form, name):
                                         ("<password>{v}</password>\n", "settings.xml")])
 def test_references_and_placeholders_are_not_masked(value, form, name):
     assert secret_mask.masked(form.format(v=value), name)["found"] == 0
+
+
+def test_an_angle_bracket_placeholder_is_masked_where_a_protocol_rule_reads_it():
+    """Rule 32 of the benchmark: the placeholders are Betterleaks's filter alone (the owner's choice «Solo i
+    segnaposto»), which has no angle-bracket form, so MongoDB Atlas's `<db_password>` is masked as a password: no harm
+    (rule 10), the model loses the placeholder's name."""
+    text = "MONGODB_URI=mongodb+srv://app:<db_password>@cluster0.example.mongodb.net/?retryWrites=true\n"
+    assert "<db_password>" not in secret_mask.masked(text, "notes.txt")["text"]
 
 
 # Mutants of the implementation that the earlier suite did not kill (see the review report)

@@ -71,7 +71,9 @@ masked position are preserved. Targets must exist and cannot themselves have a p
 both settings and record every remaining additional label in the credential review.
 The `placeholders` policy applies across sources. Expressions match complete values, including standalone
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
-suppression comments and network validators have no authority over masking.
+suppression comments and network validators have no authority over masking. An angle-bracket placeholder
+(`<db_password>`) is no form of Betterleaks's filter, so a rule that reads it masks it (rule 32 of
+[the benchmark](../../benchmarks/secret-detection/README.md)).
 
 ### Named configuration settings
 

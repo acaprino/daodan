@@ -888,6 +888,23 @@ on the 80 corpus projects and the 25 of the extra corpus, with their labels:
     public keys, client and access IDs, the AWS key ID, Sentry's DSN) are counted; one labelled `not_secret` sends its
     rule under `except` (rule 9).
 
+**Results**, measured on the 589 findings of the 80 projects and the 366 of the extra corpus; all four rules hold and
+nothing changes.
+
+- Rule 32: 2 findings hold a `<…>`, both `placeholder` (a .NET connection string's password); on the extra corpus 1,
+  a GCP service account's whole JSON (`provider_token`), where the brackets are incidental. Angle-bracket
+  placeholders stay masked.
+- Rule 33: 2 findings of a fixed-length rule are followed by a letter or a digit, both `atuin`'s GitHub placeholders:
+  one leaves one digit in clear, a longer finding covers the other. On the extra corpus, Azurite's public emulator key
+  (`not_secret` there) leaves 9 characters in clear. No `provider_token`: the tail stays a known gap.
+- Rule 34: the masked text of 26 of the 190 findings of `database.connection-string` (6 of 21 on the extra corpus)
+  ends in a quote, `,`, `]` or `}`; none of the 9 (22) of `jwt.token` ends in a backslash. The extent stays
+  Secretlint's and Betterleaks's, with their rows in `docs/upstream-gaps.md`.
+- Rule 35: the identities for public values find the AWS key ID 8 times (`placeholder`; 18 on the extra corpus, 8 of
+  them `provider_token`) and Sentry's DSN 3 times (1), labelled `provider_token`; AWS's documentation pair is 8 key IDs
+  and 2 secret keys (8 key IDs), all `placeholder`. None is `not_secret`, and no client ID or publishable key is
+  found: they stay masked; the text keeps their place and length, and `secret_mask.masked` names their kind.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
