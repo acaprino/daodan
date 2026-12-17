@@ -845,6 +845,18 @@ without masking words?
     secrets of another shape (rule 22); `false_positives.py --check-settings` and the Stack Analyzer probes pass as
     before. Otherwise the digit test stays, and a value without a digit stays a known gap with its test.
 
+**Result of rule 31**, not taken. With the floor, a random value without a digit is masked at the 132 generic named
+settings of `.env` (32 letters: 132 instead of 1; 20 characters of base64url's letters, `-` and `_`: 130 instead of
+0, the other two at or under the floor). The 589 findings of the 80 projects and the 366 of the extra corpus do not
+change, nor do the 291 negatives masked; the scoped settings pass 8,175 checks and the probes 387 of 387. The tests
+do not hold: `tests/test_secrets_adversarial.py` finds the reference `settings.DB_PASSWORD` masked at `DB_PASSWORD=`
+in `.env` and in a Maven `<password>`, a value a model reads (rule 22 sends it to the owner), and the own rules' tests
+two placeholders (`bb_live_lowercase_identifier_without_digits_or_caps`, `django-insecure-$(KEY)`). Telling a random value from a
+reference or a phrase takes Betterleaks's `failsTokenEfficiency` (`internal/exprruntime/bindings_filter.go`, the
+cl100k BPE vocabulary through `tiktoken-go`), which the engine does not run. The digit test stays; the value without a
+digit is a known gap (`test_a_random_value_without_a_digit_is_masked_at_every_named_setting`, strict xfail) and a row
+of the Known secret holes table.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

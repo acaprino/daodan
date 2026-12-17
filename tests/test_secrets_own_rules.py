@@ -118,6 +118,29 @@ def test_scoped_literal_negatives(scanner, value):
     assert not masked(scanner, "POSTGRES_PASSWORD=" + value, ".env.example")
 
 
+GENERIC_SHAPES = ("[A-Za-z0-9_+./~=-]{20,256}", "[A-Za-z0-9!%&*+./:=?@^_~-]{20,256}")
+BASE64URL_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+
+
+def _without_digit(seed: str, length: int = 32) -> str:
+    """A random value of base64url's letters, `-` and `_`: no digit, as one 20-character key in 30 is."""
+    digest = hashlib.sha256(seed.encode()).digest() * 2
+    return "".join(BASE64URL_LETTERS[byte % len(BASE64URL_LETTERS)] for byte in digest[:length])
+
+
+@pytest.mark.xfail(strict=True, reason="`configured_literal` keeps a value only with a digit, as Gitleaks's and "
+                   "Betterleaks's generic rules drop `^[a-zA-Z_.-]+$`; rule 31 of the benchmark (an entropy floor) "
+                   "also masked the reference `settings.DB_PASSWORD`, and telling the two apart takes Betterleaks's "
+                   "token-efficiency filter (a BPE vocabulary), which the engine does not run")
+def test_a_random_value_without_a_digit_is_masked_at_every_named_setting(scanner):
+    names = [key for rule in patterns.load()["patterns"] if rule.get("dotenv") and rule["regex"] in GENERIC_SHAPES
+             for key in rule["keywords"]]
+    assert len(names) >= 130
+    missed = [key for key in names if (value := _without_digit(key)) not in {
+        text for _, text in masked(scanner, f"{key}={value}\n", ".env")}]
+    assert missed == []
+
+
 @pytest.mark.parametrize("key", [
     "DB_PASSWORD_FILE", "OTHER_POSTGRES_PASSWORD", "POSTGRES_PASSWORD_BACKUP", "DB_USER",
     "DATABASE_ID", "GIT_COMMIT", "SOME_API_KEY", "# DB_PASSWORD", "password",
