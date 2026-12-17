@@ -294,7 +294,7 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
         return None
     text = data.decode("utf-8", errors="replace")
     try:
-        checked = secret_mask.masked(text, resolved.name)
+        checked = secret_mask.masked(text, resolved.as_posix())
     except Gap as error:
         return f"Blocked Read on {raw_path!r}: {secret_mask.UNAVAILABLE} ({error})"
     if checked["found"]:

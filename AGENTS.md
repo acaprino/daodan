@@ -61,6 +61,15 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 - Le spec si mettono alla prova in `benchmarks/`: ogni benchmark dichiara nel suo README i parametri da provare e i risultati misurati.
 - Una prova che sostiene un risultato o una scheda del registro resta nel repository, come test o benchmark che si riesegue; quella che chiede gli strumenti veri gira solo su Modal. Un test temporaneo poi cancellato non è una verifica.
 
+## Agenti locali per i cataloghi
+
+I profili Codex in `.codex/agents/` e quelli Claude in `.claude/agents/` condividono le stesse istruzioni.
+Per manutenzione e aggiornamenti upstream, incluse le regole proprie, segui il profilo pertinente anche
+quando lavori direttamente.
+
+- [secret-catalog](.claude/agents/secret-catalog.md) gestisce le [regole dei segreti](daodan/secrets/README.md#maintenance).
+- [stack-catalog](.claude/agents/stack-catalog.md) gestisce [Stack Analyzer e il registro dei servizi](docs/reference/service-registry.md#refreshing-the-registry).
+
 ## Corpus di riferimento (`examples/`)
 
 Un caso di `examples/` si aggiunge, si rivede e si adegua a uno schema cambiato solo con l'agente

@@ -314,9 +314,8 @@ def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source:
 
 def _configured(source: str) -> engine.Engine:
     """The engine with the rules Daodan's register takes from every catalogue but `source` (rule 17)."""
-    register = patterns.load()
-    return _engine([rule for other in patterns.SOURCES if other != source
-                    for rule in patterns.entries(register, other, patterns.catalogue(other))])
+    return engine.Engine(rule for rule in patterns.rules(by_origin=True)
+                         if not rule.name.startswith(source + ":"))
 
 
 def measured_engine(source: str, project: Path, folder: Path, work: Path, scanner: engine.Engine, ids: set[str],
@@ -420,12 +419,9 @@ def engine_times(arguments) -> int:
     once and timed on every case of the corpus, one text at a time as `secret_mask` masks: in all, and on the file of
     each case where it is slowest."""
     work = arguments.work.resolve()
-    register = patterns.load()
-    rules = [rule for source in patterns.SOURCES
-             for rule in patterns.entries(register, source, patterns.catalogue(source))]
     start = time.monotonic()
-    scanner = _engine(rules)
-    results: dict = {"rules": len(rules), "compiled_seconds": round(time.monotonic() - start, 2), "cases": {}}
+    scanner = patterns.scanner()
+    results: dict = {"rules": len(scanner.rules), "compiled_seconds": round(time.monotonic() - start, 2), "cases": {}}
     for case in arguments.cases or measure.CASES:
         project = measure._cases_module().fetched(case, work)
         took, slowest = 0.0, [0.0, ""]
@@ -575,7 +571,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("work", type=Path)
     parser.add_argument("cases", nargs="*")
-    parser.add_argument("--source", choices=sorted(patterns.SOURCES), default="betterleaks")
+    parser.add_argument("--source", choices=sorted(BARE), default="betterleaks")
     parser.add_argument("--seeded", type=Path)
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--times", action="store_true")

@@ -95,13 +95,13 @@ def negatives(fetched: list[Path]) -> tuple[list[tuple[str, str, str]], int]:
 def measure(found: list[tuple[str, str, str]]) -> list[dict]:
     """Each masked example: its key (`catalogue:rule#n`, n from 1 in the catalogue's order), the rules, the sha256 of
     what they mask and the cause."""
-    scanner, numbers, masked = patterns.scanner(), collections.Counter(), []
+    scanner, numbers, masked = patterns.scanner(by_origin=True), collections.Counter(), []
     for source, rule, text in found:
         numbers[(source, rule)] += 1
         findings = scanner.findings(text, "example.txt")
         if not findings:
             continue
-        by = sorted({finding.rule for finding in findings})
+        by = sorted({finding.rule.partition("#")[0] for finding in findings})
         own = any(name.split(":", 1)[0] == source for name in by)
         masked.append({"example": f"{source}:{rule}#{numbers[(source, rule)]}", "rules": by,
                        "values": sorted({hashlib.sha256(text[f.start:f.end].encode("utf-8")).hexdigest()[:16]

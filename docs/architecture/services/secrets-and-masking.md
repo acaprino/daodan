@@ -158,18 +158,17 @@ project file without rescanning earlier analyses.
 
 ### Secret check boundary
 
-`secret_mask.py` runs Daodan's engine (`daodan/secrets/engine.py`) in its own process, with the rules of
-`daodan/data/secret-patterns.json`, written by `daodan secrets build` from the
-[secret rules](../../../daodan/secrets/README.md#secret-rules) of `daodan.secrets`: Secretlint's built-in rules, the
-recommended preset and the canary rules by id, read from its source with their checks ported, and every rule of
-Betterleaks's, Kingfisher's and Titus's catalogues but those a [measured](../../../benchmarks/secret-detection/README.md)
-harm keeps out ([ADR](../../adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)). No program starts and
-nothing of the project is read but the text; the engine reads no `secretlint-disable`, so project text cannot switch
-a rule off. `_mask` replaces each found range with `*`, in UTF-16 units, and keeps line breaks. Some rules read only
-certain files (Terraform's, `nuget.config`, a Google Cloud key's `.json`), and the engine tells by the name a text
-comes under. A tool result goes under one name for several files, so `tool_result` first checks the source blocks of
-such a file under its own name (`read_by_name`), including nested files. `scan_texts` checks each text under its own
-name. A failed scan withholds diagnostics that may quote the input.
+[Daodan's Python engine](../../../daodan/secrets/engine.py) loads the single
+[secret catalog](../../../daodan/data/secret-patterns.json) offline. Each identity, such as `github.pat`,
+can have several variants. The [maintenance procedure](../../../daodan/secrets/README.md#maintenance) covers
+pinned sources, custom rules and promotion. Source attribution stays in the catalog. Findings expose
+Daodan IDs. Project comments cannot disable a rule.
+
+`_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
+need the original path, including directories. Context packets check such files before slicing the
+source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
+including nested files. `scan_texts` checks each text under its own name. Diagnostics that may quote
+input are withheld on failure.
 
 | Boundary | Guard | Where |
 |---|---|---|

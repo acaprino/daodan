@@ -77,7 +77,7 @@ def test_a_placeholder_is_no_finding_whichever_rule_finds_it():
     assert [f.end - f.start for f in engine.Engine([rule]).findings("value=XXXX")] == [4]  # no placeholders given
 
 
-def test_the_engine_s_placeholders_are_betterleaks_s(scanner):
+def test_the_engine_uses_the_reviewed_placeholders(scanner):
     """The written ones: a variable and a run of one letter are left, a key is masked. `ghp_` and thirty-six `x`
     stays masked: Betterleaks drops it by its rule's entropy, which is no placeholder (and not run)."""
     key = "ghp_" + "".join(chr(ord("A") + (7 * n) % 26) + str(n % 10) for n in range(18))

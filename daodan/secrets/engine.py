@@ -1,17 +1,12 @@
-"""Daodan's own engine for the secret rules (`daodan.secrets.engine`): it runs each rule as its catalogue wrote it.
+"""Daodan's Python engine for the canonical secret catalog.
 
-The rules of Betterleaks, Kingfisher and Titus are data: an RE2 expression, the group that holds the secret, the
-keywords a text must hold for the rule to run, and the paths it reads. The owner's decision of 16 December 2026:
-Daodan runs them in an engine of its own, as `daodan.formats` reads Linguist's catalogue with Daodan's code, rather than
-in Secretlint's pattern rule, which masks the whole match of a JavaScript expression and so needed each rule's context
-written as a lookbehind (slow in JavaScriptCore). Here a rule runs in RE2 itself, the engine Betterleaks compiles its
-rules with: the match is the rule's own, and the secret is the group its tool takes (`Rule.take`).
+The catalog supplies an RE2 expression, capture policy, optional path and checks, and prefilter keywords for
+each variant. All variants of the same credential share its name. Duplicate intervals of one identity collapse.
 
 How: the keywords of every rule go in one Aho-Corasick automaton, which finds in one pass over the lower-cased text
 which rules can match (`Engine.findings`); each of those runs over the UTF-8 bytes of the text, and the secret's
 offsets in bytes become offsets in characters for the mask. A rule without keywords runs on every text. A secret that
-is a placeholder (`Placeholders`: Betterleaks's catalogue filter, the owner's decision of 16 December 2026) is no
-finding, whichever rule found it.
+matches Daodan's placeholder policy is ignored across all variants.
 
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
 (`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking.
@@ -32,7 +27,7 @@ import re2
 from . import checks
 
 MEMORY = 64 << 20  # bytes each expression may use for its automata before RE2 falls back to its slower matcher
-TAKES = ("first", "titus")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
+TAKES = ("first", "participating")  # a tool's choice of the secret among the groups that matched (`Rule.take`)
 
 
 class Refused(ValueError):
@@ -42,8 +37,8 @@ class Refused(ValueError):
 @dataclass(frozen=True)
 class Rule:
     """One rule as its catalogue writes it. `take` is the group that holds the secret, by number or name; or `first`,
-    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `titus`, as
-    Titus's `SecretCapture` takes it (`_titus_secret`). `path` is an RE2 expression on the text's file name.
+    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `participating`, as
+    Titus's `SecretCapture` takes it (`_participating_secret`). `path` is an RE2 expression on the text's file name.
 
     A rule written from JavaScript (`translate.javascript`, Secretlint's) has `behind`, how many characters before the
     secret its lookbehind takes: the next match is looked for from the secret's end, stepped back by those, as
@@ -92,6 +87,8 @@ def _compiled(rule: Rule) -> _Compiled:
     take = rule.take
     if isinstance(take, str) and take not in TAKES:
         take = next((number for number, name in names.items() if name == take), None)
+    if rule.behind is not None and take in TAKES:
+        raise Refused(f"{rule.name}: resumed matches need an explicit group")
     if take is None or isinstance(take, int) and not 0 <= take <= pattern.groups:
         raise Refused(f"{rule.name}: no group {rule.take}")
     # After a match JavaScript looks again from `lastIndex`, and its lookbehind there reads the character before it.
@@ -101,7 +98,7 @@ def _compiled(rule: Rule) -> _Compiled:
     return _Compiled(rule, pattern, path, take, names, resume)
 
 
-def _titus_secret(match, names: dict[int, str]) -> tuple[int, int]:
+def _participating_secret(match, names: dict[int, str]) -> tuple[int, int]:
     """The span of the secret as Titus's `SecretCapture` (`pkg/matcher/postfilter.go`) takes it, of the groups that
     took part in the match: the one named `token` in any case, else the only named one, else the second, else the
     first, else the whole match."""
@@ -114,8 +111,8 @@ def _titus_secret(match, names: dict[int, str]) -> tuple[int, int]:
 
 def _secret(compiled: _Compiled, match) -> tuple[int, int]:
     take = compiled.take
-    if take == "titus":
-        return _titus_secret(match, compiled.names)
+    if take == "participating":
+        return _participating_secret(match, compiled.names)
     if take == "first":
         for number in range(1, match.re.groups + 1):
             start, end = match.span(number)
@@ -171,7 +168,11 @@ def _windows(compiled: _Compiled, data: bytes, lowered: bytes):
         found = lowered.find(word)
         while found >= 0:
             starts.add(data.rfind(b"\n", 0, found) + 1)
-            found = lowered.find(word, found + 1)
+            # One scan per matching line. A repeated keyword in a long bundle needs no further reverse search.
+            end = lowered.find(b"\n", found)
+            if end < 0:
+                break
+            found = lowered.find(word, end + 1)
     for start in sorted(starts):
         end = data.find(b"\n", start)
         yield start, data[start:len(data) if end < 0 else end + 1]
@@ -199,9 +200,7 @@ def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
 
 @dataclass(frozen=True)
 class Placeholders:
-    """What stands in the place of a secret and is none (`${DB_PASSWORD}`, `{{ token }}`, `xxxx`), as Betterleaks's
-    catalogue filter reads it (`internal/exprruntime/bindings_filter.go`): a value one of `matches` finds anywhere in
-    it, the expressions joined as `(?:a)|(?:b)`, or that holds one of `contains`, case ignored."""
+    """Daodan's reviewed policy. Expressions match complete values. Literal fragments ignore case."""
     matches: tuple[str, ...] = ()
     contains: tuple[str, ...] = ()
 
@@ -213,7 +212,7 @@ class Placeholders:
         contains = tuple(term.lower() for term in self.contains)
         if joined is None and not contains:
             return None
-        return lambda value: (joined is not None and joined.search(value) is not None) or any(
+        return lambda value: (joined is not None and joined.fullmatch(value) is not None) or any(
             term in value.lower() for term in contains)
 
 
@@ -262,4 +261,4 @@ class Engine:
             spans = [span for span in spans
                      if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]
         characters = _characters(data, {offset for _rule, start, end in spans for offset in (start, end)})
-        return [Finding(rule, characters[start], characters[end]) for rule, start, end in spans]
+        return [Finding(rule, characters[start], characters[end]) for rule, start, end in dict.fromkeys(spans)]

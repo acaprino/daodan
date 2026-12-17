@@ -23,106 +23,93 @@ including examples. Kiri uses placeholders in private files unless a command has
 
 ## Secret rules
 
-One engine finds, one mask covers what it finds (`daodan.core.secret_mask`): Daodan's own (`engine.py`) runs every
-rule. Which rules it runs is this module's (`patterns.py`), joined from five sources the way
-[`daodan.formats`](../formats/README.md) joins Linguist's catalogue with Daodan's register:
+The Python [engine](engine.py) loads one offline [Daodan catalog](../data/secret-patterns.json).
+It searches for keywords with Aho-Corasick, then runs the matching RE2 expressions and their local checks.
+Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
+units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure.
 
-- **Secretlint**: its built-in presets and rules, by id (`secretlint` in `data/secret-rules.json`), read from its npm
-  package `@secretlint/core` (MIT) at the version and sha256 of `patterns.SOURCES` by `secretlint.py`: the
-  expressions with tree-sitter's TypeScript grammar, written for RE2 by `translate.javascript` (a lookbehind or
-  lookahead at an edge becomes a consumed group around the secret), and what each rule's `report` checks ported to
-  `checks.py` (Base64, CRC-32, JSON, lengths). Each rule's `index.ts` is pinned by its sha256 in `secretlint.PORTS`:
-  a rule that changes upstream is refused until it is ported again. Nothing of Secretlint runs: its executable
-  masked until 16 December 2026, the owner's decision. On Secretlint's own snapshot inputs the engine finds the same
-  ranges with the same rules, 193 of 193, and on the corpus the same findings in 27.3 s against Secretlint's 40.3 s
-  ([the measure](../../benchmarks/secret-detection/README.md#secretlints-rules-in-daodans-engine)).
-- **Betterleaks**: every rule of its catalogue (`config/betterleaks.toml` at the version of `patterns.SOURCES`, MIT)
-  that Betterleaks reports and `engine_rule` writes, and the parts of another rule that are a secret themselves
-  (`components`: the secret beside an Exoscale key id), but those under `except` in `betterleaks`, each with the harm
-  [the measure](../../benchmarks/secret-detection/README.md#the-catalogues-rules-in-daodans-engine) found (a
-  `not_secret` masked, or values Betterleaks itself does not find). The owner's decision of 15 December 2026: a
-  project can be any project, so a rule that finds nothing on the corpus stays in. The catalogue is read as data,
-  checked by the sha256 of `patterns.SOURCES`: nothing of Betterleaks is installed or run. A rule's `filter`,
-  `components` and `validate` and the catalogue's `prefilter` are not written: without a filter a rule masks more,
-  never less. Of the catalogue's `filter`, the placeholders (a variable, a template, a run of one letter, the
-  alphabet) are read, with tree-sitter's JavaScript grammar, and the engine drops a secret they find whichever rule
-  found it (the owner's choice of 16 December 2026, «Solo i segnaposto»).
-- **Kingfisher**: the rules [Kingfisher](https://github.com/mongodb/kingfisher) carries built in, its own
-  (`kingfisher.yml`) and those it adapted from OSV-SCALIBR (`veles.yml`), both Apache-2.0, at the version and
-  sha256 of `patterns.SOURCES`, under the same decision, but those under `except` in `kingfisher`. Its expressions
-  are Rust's, compiled without Unicode: `translate` reads their leading `(?x)`. The secret is the group
-  `betterleaks_secret_group` names, else the one Kingfisher chooses (the group named `TOKEN`, else the first named
-  one, else the first). A rule Kingfisher does not show (`visible: false`) is a part of another and is not taken. Its
-  `betterleaks.yml` is Betterleaks's catalogue, taken from Betterleaks.
-- **Titus**: the rules [Titus](https://github.com/praetorian-inc/titus) carries built in (`pkg/rule/rules/*.yml`,
-  Nosey Parker's and an older Kingfisher's, Apache-2.0), read from its Go module as the module proxy keeps it, at
-  the version and sha256 of `patterns.SOURCES`, under the same decision, but those under `except` in `titus`. Only
-  what Titus reports unless asked: the rules of its `default` ruleset that are neither `noisy` nor hidden. Its
-  expressions are regexp2's in RE2 mode, always `Multiline` (`translate`'s dialect `regexp2`); the secret is the
-  group `secret_group` names, else the one Titus's `SecretCapture` takes in each match.
-- **Daodan's own** (`patterns`, the source `daodan`): rules in Betterleaks's form (`id`, `regex` in RE2, `keywords`,
-  `secretGroup`) with `source`, the provider's page that gives the format, for a shape none of the catalogues reads,
-  each with its negative cases in `tests/test_secrets_own_rules.py`. The first: LaunchDarkly's SDK key, `sdk-` and a
-  UUID, wherever it stands (the catalogues read it only after the word `launchdarkly`).
+The hand-maintained [register](data/secret-rules.json) uses schema `daodan/secret-rules/v3`. Its
+`identities` map each credential type to the origins that recognize it. For example, `github.pat`
+covers both classic and fine-grained personal access tokens. The GitHub OAuth and refresh token IDs
+are separate. The name of a scanner never appears in `masked(...)["kinds"]`.
 
-What the engine masks in the catalogues' own negative examples is a measured list, each with its cause, and a test
-([false positives](../../benchmarks/secret-detection/README.md#false-positives-the-catalogues-negative-examples)).
+The generated file uses `daodan/secret-catalog/v1`. Its `rules` dictionary holds a list of detection
+variants for each ID. Identical matchers share a variant with multiple origins in `from`. A different
+capture, path, keyword, check, line scope or resumption point keeps a separate variant. Matches of
+the same ID on the same interval yield one finding. All intervals across all IDs contribute to the mask.
+`sources` records versions and file digests. The register digest and catalog checksum detect stale inputs
+and accidental edits. The independent rebuild in Actions checks the source translations.
 
-**The engine** (`engine.py`, the owner's decision of 16 December 2026): a catalogue's rule runs as its catalogue
-writes it, in RE2 (`google-re2`, the engine Betterleaks compiles its rules with). `translate.re2` writes an
-expression in RE2's own syntax with its groups (Rust's `x` and regexp2's `Multiline` written out; a lookaround, which
-RE2 does not read, refused). `Engine` finds, in one Aho-Corasick pass (`pyahocorasick`) over the text, which rules'
-keywords it holds (the rule's own, else the words every match of its expression holds, `translate.keywords`), runs
-those, and takes the secret as each tool takes it (`Rule.take`); a rule with a `path` runs only on the texts whose
-name it finds. Each rule runs alone, in time linear in the text: on the corpus no rule takes 0.1 s on one file, and
-the 761 together take 79 s on 98,177 files, a 3 MB bundle 0.78 s. A Secretlint rule's scope is kept: one that reads
-lines runs on each line holding its keyword, one that resumes the search after a lookbehind resumes as JavaScript does
-(`Rule.line`, `Rule.behind`), and its ported check decides what it reports (`Rule.check`).
+### Intake
 
-`daodan secrets build` writes `daodan/data/secret-patterns.json`, the engine's rules (`engine_rule`: name, expression,
-secret, keywords, path, and for Secretlint's scope and check) with each source's version, files, their sha256 and the
-number of rules taken under its name. `check`, without the network, says where the file is not what `build` writes:
-all of it but which rules of a source it holds and their expressions and keywords, which only the source gives.
+| Input | Data and review boundary |
+|---|---|
+| Secretlint | [Port](secretlint.py) reads pinned TypeScript with tree-sitter. Compare each changed file with its `PORTS` digest and [local checks](checks.py). Pattern numbers after `#` start at 1 in the selected port. Review the split by prefix when a pattern covers several credentials. |
+| Betterleaks | TOML, including the reviewed standalone `components`. Compare its filter with our policy using the intake report. |
+| Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
+| Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
+| Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |
+| Daodan | Provider-documented formats in `patterns` with local positive and negative cases. |
+| TruffleHog | Independent evidence from the [benchmark](../../benchmarks/secret-detection/README.md) with verification disabled. Import detector names and project counts for investigation. Keep external code and project credentials out of the catalog. |
+
+Source adapters in [patterns.py](patterns.py) translate candidates as data. A skipped component,
+unsupported expression, measured exclusion or pending Gitleaks comparison appears in the intake report.
+Source-specific `except` entries record measured harm. `overrides` are reviewed masking decisions.
+For example, taking the entire credential URI protects the password even when an optional port participates.
+The `placeholders` policy applies across sources. Expressions match complete values, including standalone
+booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
+suppression comments and network validators have no authority over masking.
+
+## Maintenance
+
+Use the repository's `secret-catalog` agent in Codex or Claude. Its [shared instructions](../../.claude/agents/secret-catalog.md)
+also work for a manual review. Work on a short branch from `develop`. Builds and tests run remotely.
+
+1. On a new release and at least monthly, compare the pinned release, the next tag and upstream HEAD.
+   Follow the [per-source procedures](../../docs/upstream-gaps.md#following-secretlint-upstream). Record
+   the date, revisions, changes taken or deferred, license and evidence there. Review changes in inputs,
+   scope and capture semantics even when the upstream ID stayed the same.
+2. Update the adapter's pin, URL and SHA-256 together. Check the [notices](../data/REGISTRY-NOTICES.md).
+   Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
+   can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
+   unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
+3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
+   to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
+   [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
+   similarly shaped public identifiers and paths. Construct synthetic values inside tests.
+   Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
+   for the corresponding Stack Analyzer technology when applicable. Check the per-ID CSV and the
+   exact intervals in the JSON report. Revisit shared references and remove any resolved miss.
+4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the
+   catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
+   Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,
+   removed or changed since the catalog in the checkout. A missing or unreadable baseline yields `null`. For a behavioral
+   update use the [decision rules](../../benchmarks/secret-detection/README.md#decision-rule) and run
+   `sh benchmarks/secret-detection/run.sh <private-work>` on Modal. Keep raw queues private.
+5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new
+   `benchmarks/secret-detection/results/false-positives.json` from Actions. Check the clean comparison
+   on the final revision. Roll back pins, register, adapters, tests and generated data together.
+   A failed rebuild leaves the previous catalog intact.
 
 ## Commands
 
+In the CI checkout the following commands serve different purposes.
+
 ```sh
-daodan secrets check
-daodan secrets build [--catalogue FILE ...]
-daodan secrets classify <path> [<path> ...]
-python -m daodan.secrets check | build [--catalogue FILE ...] | classify <path> ...
+python -m daodan.secrets build --report intake.json
+python -m daodan.secrets check
+python -m daodan.secrets classify .env .env.example
 ```
 
-`check` validates the data files, a fixed set of sample names and that `secret-patterns.json` is what `build`
-writes, and that the engine loads its rules (above); it prints `daodan.secrets: ok (7 env patterns, <n> secret patterns)` and exits 0, or prints
-the problems on standard error and exits 1. `build` downloads each catalogue file over HTTPS only (capped at 1 MiB),
-or reads it from a `--catalogue FILE` (repeatable); in both cases its SHA-256 must equal the one `patterns.SOURCES`
-pins, and a file that is none of them is refused. It writes `secret-patterns.json`, then
-runs `check`; a download that fails is one line on standard error and exit 1. `classify` prints one JSON object keyed by each path as
-given, with `kind`, `pattern`, `env` and `example`, and exits 0. Without a subcommand the help is printed and the exit
-code is 2.
-
-## What it never does
-
-Its classifier reads names only: it opens no project file and walks no tree. It runs no Secretlint, Betterleaks, Kingfisher or
-Titus: their rules are data, run by the engine where `secret_mask` asks. It imports nothing from `daodan.core`. It leaves no file out
-and marks none as forbidden: `secrets.rs`, `server.pem`, `.npmrc` and `credentials.json` are `none`. Secrets inside a
-text are masked where the text leaves for a model (`daodan.core.secret_mask`), see the
-[ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md) and
-[Secrets and masking](../../docs/architecture/services/secrets-and-masking.md).
+`build` also accepts repeated `--catalogue FILE` arguments for previously downloaded inputs.
+Every file must match a pin. Missing inputs are downloaded over HTTPS with an 8 MiB limit per file.
+`check` works offline and validates classification, register, identities, provenance, checksum and compilation.
+`classify` prints a JSON object keyed by the paths given. The same commands are available under `daodan secrets`.
 
 ## Data files
 
-`data/secret-files.json`, schema `daodan/secret-files/v1`: `env_linguist` (the Linguist language, `Dotenv`),
-`env_patterns` and `env_examples`. A file with another schema is refused at import.
-
-`data/secret-rules.json`, schema `daodan/secret-rules/v2`, kept by hand: `secretlint` (rule ids), `betterleaks`, `kingfisher` and `titus`
-(`except`: rule id → the harm that keeps it out) and `patterns`, as above. Updating a catalogue means changing its
-version, files and sha256 in `patterns.SOURCES`, running `daodan secrets build`, measuring again
-(`benchmarks/secret-detection/run.sh`) and running the real-tool tests on Modal ([Following Secretlint upstream](../../docs/upstream-gaps.md#following-secretlint-upstream),
-[Following Betterleaks upstream](../../docs/upstream-gaps.md#following-betterleaks-upstream),
-[Following Kingfisher upstream](../../docs/upstream-gaps.md#following-kingfisher-upstream),
-[Following Titus upstream](../../docs/upstream-gaps.md#following-titus-upstream)).
+`data/secret-files.json` uses `daodan/secret-files/v1` for environment names and examples.
+The secret register and runtime catalog are described [above](#secret-rules).
 
 ## Tests
 

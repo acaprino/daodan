@@ -188,7 +188,7 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
     def read_lines(path: Path) -> list[str] | str:
         source = path.read_text(encoding="utf-8", errors="replace")
         try:
-            return secret_mask.masked(source, path.name)["text"].splitlines()
+            return secret_mask.masked(source, path.relative_to(root.resolve()).as_posix())["text"].splitlines()
         except Gap as gap:
             return gap.cause
 
