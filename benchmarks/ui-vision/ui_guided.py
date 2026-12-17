@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 from time import monotonic
 
@@ -18,21 +19,31 @@ ALLOWED = ("Auto", "Cancel", "Daily", "Dark", "Light", "Monthly", "News", "Offer
            "Save", "Unavailable", "Weekly")
 
 
-async def run_case(case, engine):
-    start = monotonic()
-    async with ui_click.browser(case, json.dumps(ALLOWED), driver="session.cjs") as proc:
+@asynccontextmanager
+async def visit(case, driver="session.cjs", *options):
+    async with ui_click.browser(case, json.dumps(ALLOWED), *options, driver=driver) as proc:
         async def exchange(command):
             if command is not None:
                 proc.stdin.write(json.dumps(command).encode() + b"\n")
                 await proc.stdin.drain()
             return json.loads(await asyncio.wait_for(proc.stdout.readline(), 30))
 
+        yield exchange
+
+
+def matches(evidence, labels):
+    expected = [{"label": label, "trusted": True} for label in labels]
+    return (evidence.get("submissions") == evidence.get("scripted") == 1
+            and evidence.get("visits") == {"opened": 2, "closed": 2}
+            and evidence.get("events") == expected and evidence.get("confirmed") is True)
+
+
+async def run_case(case, engine):
+    start = monotonic()
+    async with visit(case) as exchange:
         report = await ui_session.guide(exchange, engine, goal=GOALS.get(case, GOALS["theme"]), allowed=ALLOWED)
         evidence = await exchange(False)
-    expected = [{"label": step["button"], "trusted": True} for step in report["steps"] if step.get("verified")]
-    matched = (evidence.get("submissions") == evidence.get("scripted") == 1
-               and evidence["visits"] == {"opened": 2, "closed": 2}
-               and evidence.get("events") == expected and evidence.get("confirmed") is True)
+    matched = matches(evidence, [step["button"] for step in report["steps"] if step.get("verified")])
     return {"case": case, **report, "submissions": evidence.get("submissions"), "events": len(evidence.get("events", [])),
             "passed": matched and report["status"] == "confirmed", "seconds": round(monotonic() - start, 2)}
 

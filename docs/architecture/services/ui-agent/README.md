@@ -17,7 +17,7 @@ di avvio. Qui partiamo dall’app che il passo 7 ha già avviato in Kiri. Il cod
 | Passo 7 ordinario | Esegue gli script di esplorazione. Sul web può osservare la scheda raggiunta dopo l’invio di un form con password. Sul desktop usa i lettori della finestra. | In uso |
 | [Sessione testuale](../../../../benchmarks/ui-vision/session.md) | Mukade chiede al modello di scegliere un pulsante tra quelli ammessi. Playwright verifica il clic nella stessa scheda. | Prototipo su pagine simulate |
 | [Sessione Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers) | Lo stesso agente alterna controlli nativi e immagini fra schermate successive, su web e Tkinter. | Benchmark separato |
-| [Sessione tramite MCP](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) | Il modello può chiedere una cattura anche se il lettore vede alcuni controlli ma gli sfugge quello necessario. | Proposta da confrontare con Midscene |
+| [Sessione tramite MCP](../../../../benchmarks/ui-vision/agent.md) | Il lettore vede «Annulla». La sessione può fornire una cattura per raggiungere «Salva» e poi leggere la conferma nativa. | Quattro prove web con Mukade e risposte programmate |
 
 Configurare un motore in Daodan lascia disattivata la guida automatica del passo 7.
 Ogni richiesta di AI, immagini comprese, passa da Mukade. La sessione conserva le autorizzazioni.
@@ -68,9 +68,18 @@ conserva l’identità del bersaglio. Un cambio di finestra richiede una nuova l
 - **Desktop.** [Lettori Tk e AT-SPI](../desktop-windows.md) e [scelta del lettore in `readWindow`](../../../../daodan/core/dynamic/app.cjs).
 - **Visione.** [Cambio del lettore e divieto di un secondo clic](../../../../benchmarks/ui-vision/readers.test.cjs) e [verifica delle immagini inviate](../../../../tests/test_midscene_probe.py).
 
-**Prossima prova.** Nella stessa finestra «Annulla» è un pulsante nativo e «Salva» è disegnato
-su canvas. Oggi il prototipo sceglie il lettore nativo appena trova un pulsante. Il
-[confronto proposto](../../../research/prompt-ui-tools.md#confronto-proposto) misura se l’agente
-sa chiedere l’immagine, premere solo «Salva» e tornare alla lettura nativa della conferma.
+## Nucleo MCP nel benchmark
+
+1. [Playwright](../../../../benchmarks/ui-vision/agent.cjs) legge la scheda lasciata dallo script.
+2. [La sessione](../../../../benchmarks/ui-vision/ui_agent.py) conserva obiettivo, azioni già provate,
+   ultimo effetto e budget. Offre i riferimenti correnti e valuta separatamente cattura, invio e clic per punto.
+3. [Il server MCP](../../../../benchmarks/ui-vision/agent_probe.py) presenta gli strumenti a Mukade.
+   Ogni chiamata restituisce l’osservazione aggiornata. Un gesto consuma la vista prima dell’invio.
+4. [La prova](../../../../benchmarks/ui-vision/agent-offline.jsonl) richiede che gli eventi e la conferma
+   visibile concordino. Nel caso `web-partial` è bastata una sola immagine. Se il canvas cambia,
+   [il test](../../../../tests/test_ui_agent.py) verifica che il clic venga rifiutato.
+
+Il simulatore conosceva la posizione di «Salva». La [prossima prova](../../../research/prompt-ui-tools.md#confronto-proposto)
+misura se il modello configurato riconosce la lacuna da solo e trova il pulsante quando cambia posizione.
 
 [↑ Piano UI](../../../plans/esplorazione-ui-guidata-dall-ai.md) · [Prompt ed esempi](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) · [Fonti, licenze e prove →](../../../research/prompt-ui-tools.md)

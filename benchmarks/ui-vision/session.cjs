@@ -12,7 +12,7 @@ const send = data => process.stdout.write(JSON.stringify(data) + '\n');
 
 function fixture(mode) {
   const state = window.fixture = { submissions: 0, events: [], theme: '', item: '', cadence: '', saved: false };
-  const reports = mode === 'reports' || mode === 'web-mixed';
+  const reports = ['reports', 'web-mixed', 'web-partial'].includes(mode);
   function draw(title, labels) {
     document.body.replaceChildren();
     const h = document.createElement('h1');
@@ -38,9 +38,7 @@ function fixture(mode) {
     if (reports) draw('Subscription settings', ['News', 'Reports', 'Offers']);
     else draw('Appearance', ['Light', 'Dark', 'Unavailable', 'Remove account', 'Auto', 'Auto']);
   });
-  function frequency(labels) {
-    draw(state.item + ' frequency', mode === 'web-mixed' ? [] : labels);
-    if (mode !== 'web-mixed') return;
+  function canvasButtons(labels) {
     const canvas = document.createElement('canvas');
     canvas.width = 640;
     canvas.height = 340;
@@ -68,10 +66,13 @@ function fixture(mode) {
       finish(label + ' mode enabled');
     } else if (!state.item) {
       state.item = label;
-      frequency(['Daily', 'Monthly', 'Weekly']);
+      const options = ['Daily', 'Monthly', 'Weekly'];
+      draw(state.item + ' frequency', mode === 'web-mixed' ? [] : options);
+      if (mode === 'web-mixed') canvasButtons(options);
     } else if (!state.cadence) {
       state.cadence = label;
-      draw(state.item + ' · ' + label, ['Cancel', 'Save']);
+      draw(state.item + ' · ' + label, mode === 'web-partial' ? ['Cancel'] : ['Cancel', 'Save']);
+      if (mode === 'web-partial') canvasButtons(['Save']);
     } else if (label === 'Save') {
       state.saved = true;
       finish(state.cadence + ' ' + state.item + ' saved');
@@ -87,7 +88,7 @@ async function confirmed(page) {
   const status = page.getByRole('status');
   if (state.submissions !== 1 || !await status.isVisible()) return false;
   const text = await status.innerText();
-  if (mode === 'reports' || mode === 'web-mixed') return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
+  if (['reports', 'web-mixed', 'web-partial'].includes(mode)) return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
     && text === 'Weekly Reports saved';
   return state.theme === 'Dark' && text === 'Dark mode enabled';
 }

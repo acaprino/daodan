@@ -9,6 +9,8 @@ The [Midscene comparison](midscene.md) runs its planner on those pages and a sep
 It tests a pre-click refusal and a target that changes after approval.
 The [reader comparison](midscene.md#one-planner-with-multiple-readers) keeps the agent and its
 prompt template across native and visual turns. Both mixed tasks needed just one image each.
+The [UI agent](agent.md) runs one direct MCP loop through Mukade. In the offline test a scripted
+endpoint requests a crop even when the native reader still sees Cancel.
 
 ## Question
 

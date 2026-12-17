@@ -34,7 +34,8 @@ flowchart TD
 
 **Dove siamo.** Il cambio di lettore fra schermate successive ha funzionato nel
 [benchmark Midscene](../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
-Il caso «Annulla» e «Salva» **insieme** è la prossima prova. La guida tramite modello e il
+Il caso «Annulla» e «Salva» **insieme** è riuscito nella [prova web con risposte programmate](../../../benchmarks/ui-vision/agent.md).
+Resta da misurare la scelta autonoma del modello. La guida tramite modello e il
 clic per punto restano sperimentali. Senza motore configurato si conserva il giro scritto.
 
 ## L2 · Scelte per progetto
@@ -44,12 +45,12 @@ La colonna «Stato» riguarda Daodan. I nomi portano ai sorgenti, alle licenze e
 
 | Progetto | Cosa prendiamo | Dove serve | Stato |
 | --- | --- | --- | --- |
-| [Alumnium](../../research/prompt-ui-tools.md#alumnium) | Distinguere il risultato desiderato dal singolo passo da tentare. | Il prompt mantiene «salvare un abbonamento settimanale» mentre la mossa corrente è scegliere la frequenza. | Idea da provare |
+| [Alumnium](../../research/prompt-ui-tools.md#alumnium) | Distinguere il risultato desiderato dal singolo passo da tentare. | Il prompt mantiene «salvare un abbonamento settimanale» mentre la mossa corrente è scegliere la frequenza. | Presente nel [prompt](../../../benchmarks/ui-vision/ui_agent.py), effetto da misurare |
 | [Midscene](../../research/prompt-ui-tools.md#midscene) | Mostrare al modello le azioni disponibili, conservare la storia e rivalutare il risultato dopo ogni mossa. | Lo stesso agente passa dai pulsanti al canvas e torna ai pulsanti. | SDK provato su UI simulate |
-| [Agent TARS](../../research/prompt-ui-tools.md#agent-tars) | Offrire strumenti strutturati e visivi nello stesso ciclo. Distinguere una cattura della UI da un’immagine presente nella pagina. | Quando il controllo manca, il modello può chiedere una vista più utile senza ricominciare il compito. | Idea da provare |
+| [Agent TARS](../../research/prompt-ui-tools.md#agent-tars) | Offrire strumenti strutturati e visivi nello stesso ciclo. Distinguere una cattura della UI da un’immagine presente nella pagina. | Quando il controllo manca, il modello può chiedere una vista più utile senza ricominciare il compito. | Strumenti provati insieme con risposte programmate |
 | [Playwright e Playwright MCP](../../research/prompt-ui-tools.md#playwright-e-playwright-mcp) | Riutilizzare pagina, snapshot accessibile, riferimenti e azioni del browser. | L’esplorazione prosegue nella scheda che ha inviato il form. | Playwright in uso. MCP sullo stesso contesto da provare |
 | [Cua Driver](../../research/prompt-ui-tools.md#cua-driver) | Chiedere la struttura della finestra, l’immagine o entrambe. Legare il controllo alla vista che l’ha prodotto. | Su Linux valutare se raggiunge più controlli dei lettori di Daodan. Su Windows studiare UI Automation. | Driver da valutare |
-| [Mukade](../../research/prompt-ui-tools.md#mukade) | Usare il motore scelto in Daodan e gli strumenti MCP autorizzati. | Un unico canale per testo e immagini. Il modello non riceve accesso generale al browser o al desktop. | In uso. Ciclo UI completo via MCP da provare |
+| [Mukade](../../research/prompt-ui-tools.md#mukade) | Usare il motore scelto in Daodan e gli strumenti MCP autorizzati. | Un unico canale per testo e immagini. Il modello non riceve accesso generale al browser o al desktop. | Ciclo MCP verificato sul web con un simulatore |
 
 Tra le [alternative in riserva](../../research/prompt-ui-tools.md#alternative-tenute-in-riserva)
 ci sono AutoCua per le immagini annotate e OpenAdapt per la verifica del replay.

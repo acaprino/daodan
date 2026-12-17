@@ -10,6 +10,10 @@ ha già selezionato «Report» e «Settimanale». La schermata mostra due comand
 vista e gli strumenti offerti. Ogni esempio sotto usa i [verbi proposti per la sessione](../esplorazione-ui-guidata-dall-ai.md#strumenti-mcp-proposti).
 Gli identificativi e i punti sono illustrativi.
 
+Nel [benchmark web](../../../benchmarks/ui-vision/agent.md) lo script si ferma dopo l’invio
+del form. Anche «Report» e «Settimanale» passano per gli strumenti MCP. Le risposte programmate
+verificano il percorso fino a «Salva». La prova con il modello e quella su Tk restano aperte.
+
 ## Il prompt comune
 
 Bozza originale per confrontare le alternative. Le istruzioni restano stabili. La sessione
@@ -113,7 +117,7 @@ il rinnovo della vista, le maschere e i limiti. L’immagine e le coordinate res
 | --- | --- | --- | --- |
 | [Sessione testuale](../../../daodan/core/dynamic/ui_session.py) | Titolo e pulsanti ammessi | `snapshot_id` e `ref`, oppure `ref: null` per fermarsi | [Adapter Playwright](../../../daodan/core/dynamic/ui_buttons.cjs) e pagina di prova |
 | [Benchmark Midscene](../../../benchmarks/ui-vision/midscene.cjs) | Messaggi del pianificatore e controlli o immagine, tramite Mukade | Risposta XML che Midscene interpreta come `PressRef`, `Tap` o conclusione | [Adattatori della prova](../../../benchmarks/ui-vision/readers.cjs) ed eventi della UI simulata |
-| Ciclo MCP diretto da confrontare | Obiettivo, vista e strumenti autorizzati tramite Mukade | Una richiesta `ui_*` alla volta o risposta finale | Sessione di Daodan, driver e prove indipendenti |
+| [Ciclo MCP diretto](../../../benchmarks/ui-vision/ui_agent.py) | Obiettivo, vista e strumenti autorizzati tramite Mukade | Una richiesta `ui_*` alla volta o risposta finale | Sessione di Daodan, driver e prove indipendenti |
 
 Una richiesta a Mukade può comprendere più scambi con il modello. Se il cambio di finestra
 richiede strumenti assenti, la sessione può riaprire il fronte MCP con la nuova lista e il

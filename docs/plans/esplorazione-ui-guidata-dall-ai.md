@@ -23,7 +23,8 @@ scheda aperta. Il passo 7 ordinario conserva la lettura dopo l’invio senza abi
 Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la continuità fra i turni
 e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
-su schermate simulate. Il confronto con il ciclo diretto di Mukade resta aperto. Restano da
+su schermate simulate. Il [ciclo MCP diretto](../../benchmarks/ui-vision/agent.md) ha superato
+quattro prove web con risposte programmate. Il confronto a parità di modello resta aperto. Restano da
 integrare nel passo 7 il cambio di lettore, il fronte MCP per la UI e la visione.
 
 [L1 · Visione d’insieme](esplorazione-ui-guidata-dall-ai/intake.md) →

@@ -155,6 +155,14 @@ la pagina sostituiva «Dark» con «Other» fra il controllo e il gesto. Il clic
 a «Other» (`swap`). Con il controllo di Daodan, `checked-swap` ha restituito `stale` e zero clic.
 Questa prova riguarda il web. Non dimostra lo stesso risultato sul desktop.
 
+## Controllo del ciclo MCP
+
+Nel [benchmark web](../../benchmarks/ui-vision/agent.md) Mukade ha completato quattro sessioni,
+ciascuna con una sola invocazione della CLI. Nelle due prove native sono bastati i riferimenti.
+Nelle altre due il simulatore ha chiesto un’immagine, anche quando il lettore vedeva «Annulla».
+Il simulatore conosceva le coordinate. I [risultati](../../benchmarks/ui-vision/agent-offline.jsonl)
+misurano il protocollo e la consegna del gesto. Resta da confrontare il ciclo diretto con Midscene a parità di modello.
+
 ## Confronto proposto
 
 1. **Stesse condizioni.** Ripetere i quattro casi con Midscene e con il ciclo diretto di Mukade.
