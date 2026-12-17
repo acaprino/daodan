@@ -251,6 +251,25 @@ def _runs():
     return re2.compile(BASE64_RUN, options)
 
 
+# A run of UTF-16 or UTF-32 text read as UTF-8: each character with one or three NULs after it (little endian) or
+# before it (big endian). A regular expression, as the layout of an encoding has no grammar. The NUL-terminated strings
+# of a binary are no such run, so they are never glued into one value.
+WIDE_RUN = r"(?:[^\x00]\x00{1,3}){8,}|(?:\x00{1,3}[^\x00]){8,}"
+
+
+@functools.cache
+def _wide():
+    options = re2.Options()
+    options.log_errors, options.max_mem = False, MEMORY
+    return re2.compile(WIDE_RUN, options)
+
+
+def wide_runs(text: str) -> list[tuple[int, int]]:
+    """The UTF-16 and UTF-32 runs of `text`, as `(start, end)` in characters (`secret_mask` scans each again without
+    its NULs, as TruffleHog's UTF-16 decoder does)."""
+    return [(run.start(), run.end()) for run in _wide().finditer(text)] if "\x00" in text else []
+
+
 def _decoded_runs(data: bytes):
     """Each run of base64 or of base64url in `data` whose bytes are UTF-8 text without control characters other than
     tab and line breaks (binary is no text, as gitleaks keeps only a printable decoded value): `(start, end, text)`,

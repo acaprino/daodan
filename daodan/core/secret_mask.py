@@ -15,7 +15,6 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
-import re
 from pathlib import Path
 
 from daodan.core.container import Gap
@@ -71,23 +70,15 @@ def _mask(text: str, ranges: list) -> str:
     return units.decode("utf-16-le")
 
 
-# A run of UTF-16 or UTF-32 text read as UTF-8: each character with one or three NULs after it (little endian) or
-# before it (big endian). A regular expression, as the layout of an encoding has no grammar. The NUL-terminated strings
-# of a binary are no such run, so they are never glued into one value.
-WIDE = re.compile(r"(?:[^\x00]\x00{1,3}){8,}|(?:\x00{1,3}[^\x00]){8,}")
-
-
 def _findings(body: str, name: str) -> list[engine.Finding]:
-    """The engine's findings in `body`, also inside its UTF-16 and UTF-32 runs. Read as UTF-8, as Daodan's readers
-    read every file, such text puts U+0000 beside each ASCII character, and no rule reads through it: each run is
-    scanned again without them, as TruffleHog's UTF-16 decoder keeps the characters whose other byte is zero
+    """The engine's findings in `body`, also inside its UTF-16 and UTF-32 runs (`engine.wide_runs`). Read as UTF-8, as
+    Daodan's readers read every file, such text puts U+0000 beside each ASCII character, and no rule reads through it:
+    each run is scanned again without them, as TruffleHog's UTF-16 decoder keeps the characters whose other byte is zero
     (`pkg/decoders/utf16.go`, `utf16ToUTF8`), and each finding masks the characters it spans in `body`."""
     scanner = _engine()
     findings = scanner.findings(body, name)
-    if "\x00" not in body:
-        return findings
-    for run in WIDE.finditer(body):
-        kept = [index for index in range(run.start(), run.end()) if body[index] != "\x00"]
+    for start, end in engine.wide_runs(body):
+        kept = [index for index in range(start, end) if body[index] != "\x00"]
         narrow = "".join(body[index] for index in kept)
         findings += [engine.Finding(found.rule, kept[found.start], kept[found.end - 1] + 1)
                      for found in scanner.findings(narrow, name)]

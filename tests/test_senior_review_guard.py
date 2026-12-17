@@ -10,6 +10,7 @@ binary files like any other and forbids those too large to check.
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -249,6 +250,25 @@ class ReviewGuardTest(unittest.TestCase):
         self.assertIn("late.py", grep(self.tree / "src/frontend") or "")
         (self.tree / "src/frontend/late.py").write_text("print('ok')\n", encoding="utf-8")
         self.assertIsNone(grep(self.tree / "src/frontend"))  # a clean file is checked live and allowed
+
+    def test_listing_what_a_grep_reads_runs_nothing_of_the_project(self):
+        """The guard starts ripgrep on the host to list the files a Grep reads (AGENTS.md, «Regola invalicabile»): a
+        ripgrep configuration that names a preprocessor of the project, run, leaves a mark; `--no-config` reads none."""
+        marks = self.root / "marks"
+        marks.mkdir()
+        tool = self.tree / "tools/pre"
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        tool.write_text(f"#!/bin/sh\ntouch {marks}/ran\ncat \"$1\"\n", encoding="utf-8")
+        tool.chmod(0o755)
+        config = self.tree / ".ripgreprc"
+        config.write_text(f"--pre={tool}\n--search-zip\n", encoding="utf-8")
+        (self.tree / "src/frontend/late.py").write_text("print('ok')\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"RIPGREP_CONFIG_PATH": str(config)}):
+            self.activate()
+            grep = {"tool_name": "Grep", "cwd": str(self.root),
+                    "tool_input": {"path": str(self.tree / "src/frontend"), "pattern": "ok"}}
+            self.assertIsNone(review_guard.evaluate(grep, env=self.env()))
+        self.assertEqual(list(marks.iterdir()), [])
 
     def test_a_large_binary_file_a_grep_skips_is_not_forbidden(self):
         from daodan.core import source_files
