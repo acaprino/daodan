@@ -90,7 +90,8 @@ There were no newer changes to port.
 4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
    verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
    `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
-   the Daodan root in CI or on Modal. Review the resulting catalogue and commit both files.
+   the Daodan root on Modal with `tests/modal_pytest.py --command … --fetch …` (no workflow runs them). Review
+   the resulting catalogue and commit both files.
 
    ```sh
    python -m daodan.core.registry_build build --out daodan/data/service-registry.json

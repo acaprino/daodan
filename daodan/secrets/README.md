@@ -102,11 +102,17 @@ have the same credential checks as private ones.
 ## Maintenance
 
 Use the repository's `secret-catalog` agent in Codex or Claude. Its [shared instructions](../../.claude/agents/secret-catalog.md)
-also work for a manual review. Work on a short branch from `develop`. Builds and tests run remotely.
+also work for a manual review. Work on a short branch from `develop`. Builds and tests run in GitHub Actions,
+the benchmarks with external tools on Modal; locally only when the owner asks in the same request. Codex loads the
+agent only in a trusted project and with the session's sandbox.
 
-1. On a new release and at least monthly, compare the pinned release, the next tag and upstream HEAD.
-   Follow the [per-source procedures](../../docs/upstream-gaps.md#following-secretlint-upstream). Record
-   the date, revisions, changes taken or deferred, license and evidence there. Review changes in inputs,
+1. On a new release and at least monthly, compare the pinned release, every newer tag and upstream HEAD.
+   `git ls-remote --tags --refs https://github.com/<owner>/<repo> | sed 's#.*refs/tags/##; s/-/~/' | sort -V | sed 's/~/-/'`
+   lists the tags with each pre-release before its release, as SemVer orders them (a plain `sort -V` puts `v2.0.0`
+   before `v2.0.0-rc.1`), and `git ls-remote https://github.com/<owner>/<repo> HEAD` gives HEAD; read a file at a tag from
+   `raw.githubusercontent.com`, the npm registry or the Go module proxy. Re-check each condition the register
+   sets, such as a release that was awaited. Follow the [per-source procedures](../../docs/upstream-gaps.md#following-secretlint-upstream).
+   Record the date, revisions, changes taken or deferred, license and evidence there. Review changes in inputs,
    scope and capture semantics even when the upstream ID stayed the same.
 2. Update the adapter's pin, URL and SHA-256 together. Check the [notices](../data/REGISTRY-NOTICES.md).
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
@@ -114,6 +120,9 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
    So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
    read what it does upstream, then take it in the reader or list it among the keys left to the tool.
+   A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
+   `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
+   and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
@@ -131,8 +140,8 @@ also work for a manual review. Work on a short branch from `develop`. Builds and
    `sh benchmarks/secret-detection/run.sh <private-work>` on Modal. Keep raw queues private.
 5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new
    `benchmarks/secret-detection/results/false-positives.json` from Actions. Check the clean comparison
-   on the final revision. Roll back pins, register, adapters, tests and generated data together.
-   A failed rebuild leaves the previous catalog intact.
+   on the final revision. Change and roll back pins, register, adapters, tests and generated data together:
+   a register ahead of its pins fails `check`. A failed rebuild leaves the previous catalog intact.
 
 ## Commands
 
@@ -142,6 +151,16 @@ In the CI checkout the following commands serve different purposes.
 python -m daodan.secrets build --report intake.json
 python -m daodan.secrets check
 python -m daodan.secrets classify .env .env.example
+```
+
+The [catalog workflow](../../.github/workflows/secret-catalog.yml) then runs the checks below. A local run,
+when the owner asks for one, runs all of them, not a subset.
+
+```sh
+python -I benchmarks/secret-detection/false_positives.py --check-settings
+python -I benchmarks/secret-detection/stack_coverage.py --out stack-coverage.json --csv stack-coverage.csv
+python -m pytest -q tests/test_secrets_*.py tests/test_codebase_map_secret_mask.py tests/test_codebase_map_context_packet.py \
+  tests/test_senior_review_guard.py tests/test_senior_review_html.py tests/test_codebase_map_pipeline_tree.py
 ```
 
 `build` also accepts repeated `--catalogue FILE` arguments for previously downloaded inputs.

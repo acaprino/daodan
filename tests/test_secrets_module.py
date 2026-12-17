@@ -487,7 +487,8 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
                                    "gitleaks": [], "daodan": [sample]}, register)
     assert built["sources"] == patterns.SOURCES and built["placeholders"] == placeholders
     assert [v["from"] for v in built["rules"]["seen.token"]] == [[seen["name"]], [titus["name"]]]
-    with pytest.raises(ValueError, match="betterleaks 1.10.1 has no rule absent"):
+    pinned = re.escape(f"betterleaks {patterns.SOURCES['betterleaks']['version']}")  # the message names the pin
+    with pytest.raises(ValueError, match=f"{pinned} has no rule absent"):
         patterns.entries(dict(register, betterleaks={"except": {"absent": "a harm"}}), "betterleaks", rules)
     # a part of another rule that is a secret itself is taken when the register names it, and only such a rule
     parts = {"except": {}, "components": ["sentry-org"]}

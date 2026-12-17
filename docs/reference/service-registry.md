@@ -34,18 +34,22 @@ which, for whoever maintains the file, and the built registry does not carry it.
 
 Use the local `stack-catalog` agent in Codex or Claude. The
 [shared brief](../../.claude/agents/stack-catalog.md) covers a manual review too.
-Work on a short branch from `develop`. Run build and test commands on GitHub Actions or Modal.
+Work on a short branch from `develop`. Run build and test commands on GitHub Actions or Modal; locally only when
+the owner asks in the same request.
 
 1. On each release and at least monthly, compare upstream changes against the pins above. Review
    removals, renames, license changes and collisions. Record the date, old and new revisions and decisions
    in [the upstream register](../upstream-gaps.md#updating-the-stack-recognizer-from-specfy).
 2. For detection, follow [the Specfy update protocol](../upstream-gaps.md#updating-the-stack-recognizer-from-specfy)
-   or [add a custom rule](../../stack-analyzer/CONTRIBUTING.md#add-a-rule). Keep the stable `tech` ID and
-   test a positive, a nearby negative and the reported location. Review step 9 dependency coverage and
-   hand any credential formats to [secret-catalog](../../daodan/secrets/README.md#maintenance).
+   or [add a custom rule](../../stack-analyzer/CONTRIBUTING.md#add-a-rule). Keep the stable `tech` ID, also
+   when upstream renames it: a changed or removed ID is the owner's decision. Test a positive, a nearby
+   negative and the reported location. Vitest snapshots edited by hand are confirmed by the CI run. Review
+   step 9 dependency coverage and hand each credential type to [secret-catalog](../../daodan/secrets/README.md#maintenance)
+   with the tech ID, its official source and the contexts where the value appears.
    Review the [credential probes](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
-   for each new or renamed technology ID. Update the explicit review groups or add a direct fixture.
-   CI compares the shipped CLI, the registry and the reviewed IDs. Leave missing evidence in `pending`.
+   for each new or renamed technology ID. Update the explicit review groups or add a direct fixture in the
+   pull request that ships the archive with the ID: CI compares the shipped CLI, the registry and the reviewed
+   IDs, and fails on an ID the shipped CLI lacks. Leave missing evidence in `pending`.
 3. For descriptive metadata, change the relevant pin in `registry_build.py` or author a record in
    `registry-additions.json`. Check the `cncf` name or `rune` slug where names differ. Review marks and
    terms in [the notices](../../daodan/data/REGISTRY-NOTICES.md). Use `add-mark` or `add-package-mark`
