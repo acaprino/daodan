@@ -827,6 +827,24 @@ catalogue before and 85.25 s after. In `tests/test_secrets_adversarial.py` the n
 now keep both tokens joined by `:`, `[`, `{`, `#` or `@`; `|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash and a
 no-break space stay a known gap, with its row in `docs/upstream-gaps.md`.
 
+### A value without a digit at a named setting, 17 December 2026
+
+**Question.** `configured_literal` (`daodan/secrets/checks.py`) keeps the value of a named setting only when it holds
+a digit and a letter. A random value without a digit stays in clear: about 3 % of 20-character base64url keys and
+0.36 % of 32-character base62 ones (the review's ENG-10). Gitleaks's and Betterleaks's `generic-api-key` drop it too
+(`^[a-zA-Z_.-]+$`), but they read any name, while at a named setting a secret is expected. Can such a value be kept
+without masking words?
+
+**Decision rule**, written on 17 December 2026 before the measure:
+
+31. (B1-engine) `configured_literal` keeps a value with a letter and no digit when its Shannon entropy is above 3.5
+    bits per character, the floor of Gitleaks's and Betterleaks's `generic-api-key`; every other exclusion stays, and
+    a short chosen value (`changethis`) stays as written, since the shapes read 20 characters at least. It is taken
+    when, against the check without the change: the 80 corpus projects show no further `not_secret` (rule 9) and
+    every further finding is listed with its label; the negatives masked change only by placeholders, sample keys or
+    secrets of another shape (rule 22); `false_positives.py --check-settings` and the Stack Analyzer probes pass as
+    before. Otherwise the digit test stays, and a value without a digit stays a known gap with its test.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
