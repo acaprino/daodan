@@ -172,7 +172,7 @@ no host is allowed. The proxy is described in
 |---|---|---|---|
 | `daodan formats check` | none | Checks the file-format register, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
 | `daodan formats build` | `--gem FILE` (downloads the pinned github-linguist gem): a local `.gem`, verified by SHA-256 | Rebuilds `linguist-catalog.json`, then runs `check` | as `check` |
-| `daodan secrets check` | none | Checks classification, source pins, register, catalog integrity and compilation offline. Reports the number of Daodan secret identities | 0 or 1 on error |
+| `daodan secrets check` | none | Checks classification, source pins, register, catalog integrity and compilation offline, and writes Daodan's own variants and the overrides again from the register. Reports the number of Daodan secret identities and names the workflow that rebuilds the variants of the pinned catalogues | 0 or 1 on error |
 | `daodan secrets build` | `--catalogue FILE` repeatable, `--report FILE` optional | Builds the [canonical secret catalog](../../daodan/secrets/README.md#maintenance) from verified upstream inputs and custom rules. The optional report lists skipped candidates and upstream placeholders | 0 or 1 on error |
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
 | `daodan secrets` | no subcommand | Prints the help on standard error | 2 |

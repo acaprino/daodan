@@ -42,7 +42,10 @@ variants for each ID. Identical matchers share a variant with multiple origins i
 capture, path, keyword, check, line scope or resumption point keeps a separate variant. Matches of
 the same ID on the same interval yield one finding. All intervals across all IDs contribute to the mask.
 `sources` records versions and file digests. The register digest and catalog checksum detect stale inputs
-and accidental edits. The independent rebuild in Actions checks the source translations.
+and accidental edits. A hand edit that writes the checksum again is found offline in Daodan's own variants and
+the overrides, which `check` writes again from the register. A variant read from a pinned catalogue needs that
+file: the rebuild in the [catalog workflow](../../.github/workflows/secret-catalog.yml) compares it on each pull
+request into `develop`. A direct push to `develop` is not rebuilt.
 
 ### Intake
 
@@ -166,6 +169,8 @@ python -m pytest -q tests/test_secrets_*.py tests/test_codebase_map_secret_mask.
 `build` also accepts repeated `--catalogue FILE` arguments for previously downloaded inputs.
 Every file must match a pin. Missing inputs are downloaded over HTTPS with an 8 MiB limit per file.
 `check` works offline and validates classification, register, identities, provenance, checksum and compilation.
+It writes Daodan's own variants and the overrides again from the register, and its last line names the workflow
+that compares the variants of the pinned catalogues.
 `classify` prints a JSON object keyed by the paths given. The same commands are available under `daodan secrets`.
 
 ## Data files
@@ -178,7 +183,8 @@ The secret register and runtime catalog are described [above](#secret-rules).
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
 form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
-`build` joins, `check` on a file `build` would not write and `build` when the download fails. On Modal,
+`build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again) and
+`build` when the download fails. On Modal,
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the
 catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,
