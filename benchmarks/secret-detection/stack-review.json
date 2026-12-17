@@ -1,8 +1,8 @@
 {
   "account": {
-    "alibaba.secret-key": ["aliyun-oss"],
-    "atlassian.api-token": ["atlassian.confluence", "atlassian.jira", "jira-software"],
-    "aws.secret-access-key": [
+    "alibabacloud/ALIBABA_CLOUD_ACCESS_KEY_SECRET": ["aliyun-oss"],
+    "atlassian/ATLASSIAN_API_TOKEN": ["atlassian.confluence", "atlassian.jira", "jira-software"],
+    "aws/AWS_SECRET_ACCESS_KEY": [
       "aws.amplifyhosting", "aws.apigateway", "aws.athena", "aws.cloudformation", "aws.cloudfront",
       "aws.cloudsearch", "aws.cloudwatch", "aws.codebuild", "aws.codepipeline", "aws.cognito", "aws.comprehend",
       "aws.documentdb", "aws.dynamodb", "aws.ebs", "aws.ec2", "aws.ecr", "aws.ecs", "aws.efs", "aws.eks",
@@ -12,20 +12,17 @@
       "aws.sfn", "aws.sns", "aws.sqs", "aws.timestream", "aws.transcribe", "aws.translate", "awscdk", "boto3",
       "tigris"
     ],
-    "azure.ad-client-secret": [
+    "azure.storage/AZURE_STORAGE_ACCOUNT_KEY": ["azure.blobstorage"],
+    "azure/AZURE_CLIENT_SECRET": [
       "azure.aks", "azure.applicationinsights", "azure.appservice", "azure.containerapps", "azure.cosmosdb",
       "azure.documentintelligence", "azure.functions", "azure.keyvault", "azure.maps", "azure.staticwebapps",
       "microsoft", "microsoft-entra-oauth", "microsoft.oauth", "microsoft.onedrive", "microsoft.outlook"
     ],
-    "azure.storage-account-key": ["azure.blobstorage"],
-    "cloudflare.api-token": ["cloudflare.pages", "cloudflare.r2", "cloudflare.workers"],
-    "deno.account-token": ["deno"],
-    "discord.client-secret": ["discord.oauth"],
-    "django.secret-key": ["django-channels", "django-rest-framework", "wagtail"],
-    "gcp.api-key": ["gcp.maps"],
-    "github.oauth": ["github.oauth"],
-    "github.pat": ["dependabot", "github.codeql", "github.pages"],
-    "google.oauth-access-token": [
+    "cloudflare/TOKEN/cloudflare.api-token": ["cloudflare.pages", "cloudflare.r2", "cloudflare.workers"],
+    "denodeploy/DENO_DEPLOY_TOKEN": ["deno"],
+    "discord/DISCORD_CLIENT_SECRET": ["discord.oauth"],
+    "django/settings.py/django.secret-key": ["django-channels", "django-rest-framework", "wagtail"],
+    "gcp/GOOGLE_OAUTH_ACCESS_TOKEN": [
       "firebase", "firebase.firestore", "firebase.functions", "gcp.aiplatform", "gcp.appengine",
       "gcp.artifactregistry", "gcp.bigquery", "gcp.bigtable", "gcp.cloudbuild", "gcp.cloudrun",
       "gcp.containerregistry", "gcp.dataflow", "gcp.dataproc", "gcp.datastore", "gcp.dialogflow", "gcp.dns",
@@ -35,21 +32,24 @@
       "google.analytics", "google.calendar", "google.chat", "google.docs", "google.drive", "google.forms",
       "google.gmail", "google.keep", "google.meet", "google.sheets", "google.slides", "google.tasks", "youtube"
     ],
-    "grafana.service-account-token": ["grafana.lgtm"],
-    "langchain.langsmith-personal-access-token": ["langchain", "langchain4j"],
-    "npm.token": ["pnpm"],
-    "opsgenie.api-key": ["atlassian.opsgenie"],
-    "ovh.application-secret": [
+    "gcp/TOKEN/gcp.api-key": ["gcp.maps"],
+    "github/TOKEN/github.oauth": ["github.oauth"],
+    "github/TOKEN/github.pat": ["dependabot", "github.codeql", "github.pages"],
+    "grafana/GRAFANA_TOKEN": ["grafana.lgtm"],
+    "langchain-corporate/LANGSMITH_API_KEY": ["langchain", "langchain4j"],
+    "npm/app/.npmrc/npm.token": ["pnpm"],
+    "opsgenie/OPSGENIE_API_KEY": ["atlassian.opsgenie"],
+    "ovh/OVH_APPLICATION_SECRET": [
       "ovh.database", "ovh.dedicated", "ovh.kubernetes", "ovh.storage", "ovh.vps"
     ],
-    "perplexity.api-key": ["perplexity"],
-    "scaleway.secret-key": [
+    "perplexityai/PERPLEXITY_API_KEY": ["perplexity"],
+    "scaleway/SCW_SECRET_KEY": [
       "scaleway.container", "scaleway.database", "scaleway.documentdb", "scaleway.elasticmetal",
       "scaleway.function", "scaleway.kubernetes", "scaleway.mq", "scaleway.secretmanager", "scaleway.storage"
     ],
-    "supabase.project-api-key": ["supabase.auth", "supabase.functions", "supabase.storage"],
-    "twitch.api-token": ["twitch.oauth"],
-    "vercel.personal-access-token": ["vercel.edge", "vercel.functions"]
+    "supabase/SUPABASE_SECRET_KEY": ["supabase.auth", "supabase.functions", "supabase.storage"],
+    "twitch/TWITCH_ACCESS_TOKEN": ["twitch.oauth"],
+    "vercel/TOKEN/vercel.personal-access-token": ["vercel.edge", "vercel.functions"]
   },
   "consumer": {
     "app": ["apachetika"],
@@ -155,23 +155,120 @@
     ]
   },
   "known_misses": [
-    "airbyte/AIRBYTE_CLIENT_SECRET", "apache_airflow/AIRFLOW__CORE__FERNET_KEY",
-    "betterauth/BETTER_AUTH_SECRET", "bugsnag/BUGSNAG_API_KEY", "cloudflare.turnstile/TURNSTILE_SECRET_KEY",
-    "consul/CONSUL_HTTP_TOKEN", "datocms/DATOCMS_API_TOKEN", "django/settings.py", "droneci/DRONE_TOKEN",
-    "elasticsearch/ELASTIC_PASSWORD", "fastapi-cloud/FASTAPI_CLOUD_TOKEN", "fastlane/FASTLANE_PASSWORD",
-    "flask/config.py", "friendly-captcha/FRIENDLY_CAPTCHA_API_KEY", "ghost/GHOST_ADMIN_API_KEY",
-    "gitguardian/GITGUARDIAN_API_KEY", "gradle/build.gradle/gradle.credentials", "grafana/GF_SECURITY_ADMIN_PASSWORD",
-    "hcaptcha/HEXPM_HCAPTCHA_SECRET", "heremaps/HERE_API_KEY", "influxdb/INFLUXDB_TOKEN",
-    "jupyter/JUPYTER_TOKEN", "keycloak/KC_BOOTSTRAP_ADMIN_PASSWORD", "laravel/APP_KEY",
-    "mailchannels/NEXT_PRIVATE_MAILCHANNELS_API_KEY", "mailjet/MJ_APIKEY_PRIVATE", "maven/settings.xml",
-    "meilisearch/MEILI_MASTER_KEY", "minio/MINIO_ROOT_PASSWORD", "mysql/MYSQL_ROOT_PASSWORD",
-    "neo4j/NEO4J_AUTH", "nextcloud/NEXTCLOUD_ADMIN_PASSWORD", "nextjs/NEXT_SERVER_ACTIONS_ENCRYPTION_KEY",
-    "pagerduty/PAGERDUTY_API_KEY", "phoenix/SECRET_KEY_BASE", "postgresql/POSTGRES_PASSWORD",
-    "pusher/PUSHER_APP_SECRET", "rabbitmq/RABBITMQ_DEFAULT_PASS", "rails/RAILS_MASTER_KEY",
-    "rails/SECRET_KEY_BASE", "rollbar/ROLLBAR_ACCESS_TOKEN", "sanity/SANITY_API_TOKEN",
-    "snowflake/SNOWFLAKE_PAT", "strapi/ADMIN_JWT_SECRET", "supabase/JWT_SECRET", "symfony/APP_SECRET",
-    "twilio/TWILIO_AUTH_TOKEN", "typesense/TYPESENSE_API_KEY", "woocommerce/WOOCOMMERCE_CONSUMER_SECRET",
-    "wordpress/WORDPRESS_DB_PASSWORD"
+    "adonisjs/APP_KEY",
+    "adyen/ADYEN_API_KEY",
+    "airbyte/AIRBYTE_CLIENT_SECRET",
+    "akamai/AKAMAI_CLIENT_SECRET",
+    "apache_airflow/AIRFLOW__CORE__FERNET_KEY",
+    "appsignal/APPSIGNAL_PUSH_API_KEY",
+    "atlasgo/ATLAS_TOKEN",
+    "azure.ci/AZURE_DEVOPS_EXT_PAT",
+    "backblaze/B2_APPLICATION_KEY",
+    "betterauth/BETTER_AUTH_SECRET",
+    "betterstack/LOGTAIL_SOURCE_TOKEN",
+    "binance/BINANCE_API_SECRET",
+    "blackfire/BLACKFIRE_SERVER_TOKEN",
+    "bugsnag/BUGSNAG_API_KEY",
+    "cargo/CARGO_REGISTRY_TOKEN",
+    "chromatic/CHROMATIC_PROJECT_TOKEN",
+    "cloudbees.codeship/CODESHIP_API_KEY",
+    "cloudflare.turnstile/TURNSTILE_SECRET_KEY",
+    "consul/CONSUL_HTTP_TOKEN",
+    "crowdin/CROWDIN_PERSONAL_TOKEN",
+    "datocms/DATOCMS_API_TOKEN",
+    "dbt/DBT_CLOUD_API_KEY",
+    "deepl/DEEPL_AUTH_KEY",
+    "depotdev/DEPOT_TOKEN",
+    "directus/ADMIN_PASSWORD",
+    "django/settings.py",
+    "droneci/DRONE_TOKEN",
+    "elasticsearch/ELASTIC_PASSWORD",
+    "fastapi-cloud/FASTAPI_CLOUD_TOKEN",
+    "fastlane/FASTLANE_PASSWORD",
+    "flask/config.py",
+    "friendly-captcha/FRIENDLY_CAPTCHA_API_KEY",
+    "ghost/GHOST_ADMIN_API_KEY",
+    "giphy/GIPHY_API_KEY",
+    "gitguardian/GITGUARDIAN_API_KEY",
+    "gradle/build.gradle/gradle.credentials",
+    "grafana/GF_SECURITY_ADMIN_PASSWORD",
+    "graylog/GRAYLOG_PASSWORD_SECRET",
+    "hcaptcha/HEXPM_HCAPTCHA_SECRET",
+    "healthchecksio/SECRET_KEY",
+    "helm/HELM_REPO_PASSWORD",
+    "heremaps/HERE_API_KEY",
+    "honeybadger/HONEYBADGER_API_KEY",
+    "hyperdx/HYPERDX_API_KEY",
+    "immich/DB_PASSWORD",
+    "influxdb/INFLUXDB_TOKEN",
+    "instana/INSTANA_AGENT_KEY",
+    "jupyter/JUPYTER_TOKEN",
+    "k6/K6_CLOUD_TOKEN",
+    "kaggle/KAGGLE_KEY",
+    "keycloak/KC_BOOTSTRAP_ADMIN_PASSWORD",
+    "kibana/ELASTICSEARCH_PASSWORD",
+    "laravel/APP_KEY",
+    "logstash/LOGSTASH_KEYSTORE_PASS",
+    "mailchannels/NEXT_PRIVATE_MAILCHANNELS_API_KEY",
+    "mailjet/MJ_APIKEY_PRIVATE",
+    "mailtrap/MAILTRAP_API_TOKEN",
+    "matomo/MATOMO_DATABASE_PASSWORD",
+    "maven/settings.xml",
+    "meilisearch/MEILI_MASTER_KEY",
+    "memcached/MEMCACHED_PASSWORD",
+    "metabase/MB_ENCRYPTION_SECRET_KEY",
+    "minio/MINIO_ROOT_PASSWORD",
+    "mixpanel/MIXPANEL_API_SECRET",
+    "mlflow/MLFLOW_TRACKING_PASSWORD",
+    "mongoexpress/ME_CONFIG_BASICAUTH_PASSWORD",
+    "mysql/MYSQL_ROOT_PASSWORD",
+    "neo4j/NEO4J_AUTH",
+    "nextcloud/NEXTCLOUD_ADMIN_PASSWORD",
+    "nextjs/NEXT_SERVER_ACTIONS_ENCRYPTION_KEY",
+    "nhost/NHOST_ADMIN_SECRET",
+    "nomad/NOMAD_TOKEN",
+    "nxcloud/NX_CLOUD_ACCESS_TOKEN",
+    "openldap/LDAP_ADMIN_PASSWORD",
+    "openstack.swift/OS_PASSWORD",
+    "pact/PACT_BROKER_TOKEN",
+    "pagerduty/PAGERDUTY_API_KEY",
+    "papertrail/PAPERTRAIL_API_TOKEN",
+    "payloadcms/PAYLOAD_SECRET",
+    "percy/PERCY_TOKEN",
+    "phoenix/SECRET_KEY_BASE",
+    "pingdom/PINGDOM_API_TOKEN",
+    "platformsh/PLATFORMSH_CLI_TOKEN",
+    "poetry/POETRY_HTTP_BASIC_PRIVATE_PASSWORD",
+    "postgresql/POSTGRES_PASSWORD",
+    "pushbullet/PUSHBULLET_ACCESS_TOKEN",
+    "pusher/PUSHER_APP_SECRET",
+    "rabbitmq/RABBITMQ_DEFAULT_PASS",
+    "rails/RAILS_MASTER_KEY",
+    "rails/SECRET_KEY_BASE",
+    "renovate/RENOVATE_TOKEN",
+    "rollbar/ROLLBAR_ACCESS_TOKEN",
+    "sanity/SANITY_API_TOKEN",
+    "scoutapm/SCOUT_KEY",
+    "shopify.hydrogen/PRIVATE_STOREFRONT_API_TOKEN",
+    "snowflake/SNOWFLAKE_PAT",
+    "sparkpost/SPARKPOST_API_KEY",
+    "splunk/SPLUNK_PASSWORD",
+    "spring-boot/SPRING_DATASOURCE_PASSWORD",
+    "spring-cloud-config/SPRING_CLOUD_CONFIG_PASSWORD",
+    "spring-security/SPRING_SECURITY_USER_PASSWORD",
+    "strapi/ADMIN_JWT_SECRET",
+    "stytch/STYTCH_SECRET",
+    "supabase/JWT_SECRET",
+    "supertokens/SUPERTOKENS_API_KEY",
+    "symfony/APP_SECRET",
+    "twilio/TWILIO_AUTH_TOKEN",
+    "typesense/TYPESENSE_API_KEY",
+    "upstash.qstash/QSTASH_TOKEN",
+    "uv/UV_PUBLISH_PASSWORD",
+    "vercel.blob/BLOB_READ_WRITE_TOKEN",
+    "woocommerce/WOOCOMMERCE_CONSUMER_SECRET",
+    "wordpress/WORDPRESS_DB_PASSWORD",
+    "yarn/YARN_NPM_AUTH_TOKEN"
   ],
   "known_other_rules": {
     "paystack/PAYSTACK_SECRET_KEY": ["stripe.access-token"]
@@ -242,10 +339,18 @@
     "ui": ["gradio", "mapkit"]
   },
   "protocol": {
-    "connection-string.password.odbc-braced": [
+    "mongodb/URL": ["railway.mongodb"],
+    "mysql/URL": [
+      "azure.mariadb", "azure.mysql", "mariadb", "oceanbase", "percona", "railway.mysql", "tidb"
+    ],
+    "postgresql/URL": [
+      "azure.postgres", "cockroachdb", "cratedb", "postgrest", "questdb", "railway.postgres", "replit.postgres",
+      "supabase.postgres", "timescaledb", "vercel.postgres"
+    ],
+    "protocol/DSN": [
       "apache_hive", "apache_spark", "azure.sql", "microsoft-sql-server", "mssql", "oracledatabase", "teradata"
     ],
-    "curl.auth-header": [
+    "protocol/example.sh/curl.auth-header": [
       "activeloop", "adobe.analytics", "alby", "apideck", "app-store", "apple", "apple.signin", "beehiiv",
       "bitwarden", "bluesky", "braintrust", "browseruse", "calcom", "calendly", "camunda", "codesandbox",
       "commercetools", "composio", "conekta", "crawl4ai", "docusign", "dodo-payments", "expodev", "expojs",
@@ -256,22 +361,14 @@
       "revenuecat", "simpleanalytics", "smartthings", "tmdb", "todoist", "twentycrm", "unsplash", "useautumn",
       "vimeo", "webex", "webflow", "whatsapp", "wikipedia", "withorb", "yousign", "zoom", "zuora"
     ],
-    "http.basic-auth": [
+    "protocol/request.http/http.basic-auth": [
       "aircall", "apache_couchdb", "apache_solr", "atlassian.bitbucketpipelines", "braintree", "caddy",
       "campaign-monitor", "chargebee", "chartmogul", "clicksend", "concourseci", "etcd", "haproxy", "httpd",
       "klarna", "nginx", "opensearch", "pip", "pipenv", "prestashop", "prometheus", "servicenow", "simplefin",
       "telegraf", "traefik", "trino", "upstash", "victoriametrics"
     ],
-    "mongodb": ["railway.mongodb"],
-    "mysql": [
-      "azure.mariadb", "azure.mysql", "mariadb", "oceanbase", "percona", "railway.mysql", "tidb"
-    ],
-    "postgresql": [
-      "azure.postgres", "cockroachdb", "cratedb", "postgrest", "questdb", "railway.postgres", "replit.postgres",
-      "supabase.postgres", "timescaledb", "vercel.postgres"
-    ],
-    "rabbitmq.credential": ["spring-amqp"],
-    "redis.uri-connection-string": [
+    "rabbitmq/AMQP_URL": ["spring-amqp"],
+    "redis/REDIS_URL": [
       "azure.redis", "bullmq", "celery", "railway.redis", "rq", "scaleway.redis", "valkey", "vercel.kv"
     ]
   }

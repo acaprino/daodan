@@ -10,8 +10,9 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from stack_fixtures import probes  # noqa: E402
 
@@ -26,8 +27,8 @@ def inventory() -> dict[str, dict]:
     registry = json.loads((ROOT / "daodan/data/service-registry.json").read_text(encoding="utf-8"))
     if registry["versions"]["stack-analyser"] != stack_analyser.VERSION:
         raise ValueError("refresh service-registry.json for the bundled Stack Analyzer")
-    technologies = {row["id"] for row in registry["entries"] if "stack-analyser" in row["from"]}
-    if not technologies or technologies != inventory.keys() or len(inventory) != len(rules):
+    technologies = [row["id"] for row in registry["entries"] if "stack-analyser" in row["from"]]
+    if not inventory or set(technologies) != inventory.keys() or len(inventory) != len(rules) or len(technologies) != len(rules):
         raise ValueError("the bundled Stack Analyzer and the service registry disagree on technology IDs")
     return inventory
 
@@ -53,18 +54,17 @@ def controls(tech: str, rule: dict) -> dict:
     env = rule.get("dotenv", [])
     namespace = next((key for key in env if key.endswith("_")), tech.upper().replace(".", "_").replace("-", "_") + "_")
     key = namespace + "API_KEY"
-    placeholder = "".join(name + "=${DEMO_TOKEN}\n" for name in env if not name.endswith("_"))
+    placeholder = "".join((name + "TOKEN" if name.endswith("_") else name) + "=${DEMO_TOKEN}\n" for name in env)
     opaque = check(".env", key + "=", hashlib.sha256(tech.encode()).hexdigest()[:32])
     return {"public_kept": secret_mask.masked(public, "signals.txt")["text"] == public,
             "placeholder_kept": opaque["placeholder_kept"] and secret_mask.masked(placeholder, ".env")["text"] == placeholder,
             "variable": key, "opaque_masked": opaque["exact_mask"] and opaque["exact_span"], "hits": opaque["hits"]}
 
 
-def evaluate(fixtures, review: dict) -> tuple[dict, dict, dict, list[str]]:
+def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     """One result per context. A known miss must stay a complete miss until reviewed."""
     direct = collections.defaultdict(list)
     cases = {}
-    shared = collections.defaultdict(list)
     errors = []
     for tech, identity, name, prefix, value, *suffix in fixtures:
         result = check(name, prefix, value, *suffix, identity=identity)
@@ -77,8 +77,6 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, dict, list[str]]:
             raise ValueError(f"duplicate probe {key}")
         if tech:
             direct[tech].append(key)
-        if identity:
-            shared[tech if identity == "database.connection-string" else identity].append(key)
         result["variable"] = variable
         result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
         cases[key] = result
@@ -91,10 +89,10 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, dict, list[str]]:
     other = {key: case["exact_rules"] for key, case in cases.items() if case["passed"] and not case["id"]}
     if other != review["known_other_rules"]:
         errors.append("review changed attribution of settings without a dedicated rule")
-    return cases, shared, direct, errors
+    return cases, direct, errors
 
 
-def classify(technologies: dict, cases: dict, shared: dict, direct: dict, review: dict) -> dict:
+def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dict:
     rows = {}
     for tech, keys in direct.items():
         passed = sum(cases[k]["passed"] for k in keys)
@@ -111,9 +109,9 @@ def classify(technologies: dict, cases: dict, shared: dict, direct: dict, review
         for group, ids in review[scope].items():
             keys = []
             if scope in ("account", "protocol"):
-                keys = shared.get(group, [])
-                if len(keys) != 1 or not cases[keys[0]]["passed"]:
-                    raise ValueError(f"missing, ambiguous or failing shared credential {group}")
+                if group not in cases or not cases[group]["passed"] or not cases[group]["id"]:
+                    raise ValueError(f"missing or failing shared credential {group}")
+                keys = [group]
             for tech in ids:
                 if tech in rows:
                     raise ValueError(f"multiple classifications for {tech}")
@@ -130,8 +128,8 @@ def classify(technologies: dict, cases: dict, shared: dict, direct: dict, review
 def measure() -> dict:
     technologies = inventory()
     review = json.loads(Path(__file__).with_name("stack-review.json").read_text(encoding="utf-8"))
-    cases, shared, direct, errors = evaluate(probes(), review)
-    rows = classify(technologies, cases, shared, direct, review)
+    cases, direct, errors = evaluate(probes(), review)
+    rows = classify(technologies, cases, direct, review)
     for tech, rule in technologies.items():
         control = controls(tech, rule)
         if not control["public_kept"] or not control["placeholder_kept"]:
