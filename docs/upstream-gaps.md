@@ -107,6 +107,26 @@ The separate fork and its releases were removed on 15 December 2026.
 [v0.0.3](https://github.com/acaprino/daodan/blob/v0.0.3/daodan/core/stack_analyser.py) can no longer download
 the recognizer on first use. For a fresh installation, use a Daodan build that includes `daodan/data/stack-analyzer.tgz`.
 
+## Maintaining the Daodan secret catalog
+
+The [secret-catalog agent](../.claude/agents/secret-catalog.md) follows the
+[shared maintenance procedure](../daodan/secrets/README.md#maintenance) for every source and custom rule.
+Source-specific notes below supplement it. Every admitted origin needs an explicit identity. Record
+reviewed upstream revisions separately from changes to the runtime catalog.
+
+## Following Gitleaks upstream
+
+On each release and monthly compare [Gitleaks](https://github.com/gitleaks/gitleaks) tags and HEAD,
+especially `config/gitleaks.toml`, the capture policy and license. Update `GITLEAKS` and
+`SOURCES["gitleaks"]` together. Review matching IDs against Betterleaks. Compare actual matchers,
+keyword selection, paths and masks before adding an origin to `identities`. Reassess divergent candidates
+from the Actions intake report on the benchmark. Keep the second-opinion tool pin in `measure.py` aligned.
+
+**Initial intake on 17 December 2026.** The pinned v8.30.1 TOML supplies 222 candidates. Of those, 62 share
+an approved matcher, 155 await comparison, four have measured exclusions and one is path-only.
+TruffleHog contributes detector-level evidence through the benchmark with verification disabled.
+Use provider documentation and synthetic cases for any independent implementation.
+
 ## Following Secretlint upstream
 
 Daodan reads Secretlint's rules from its npm package `@secretlint/core` at a pinned release (`SOURCES["secretlint"]` in
@@ -163,14 +183,13 @@ released.
 1. **Compare Betterleaks releases and `main`** on each [new release](https://github.com/betterleaks/betterleaks/releases)
    and at least monthly. Fetch `config/betterleaks.toml` at the new tag and at `main`, and compare it with the pinned
    one: new rules, removed rules, and changed `regex`, `keywords`, `skipReport` or `filter`, and the catalogue's own
-   `filter`, whose placeholders the engine runs on every rule (`patterns._placeholders` refuses a filter of another
+   `filter`, whose placeholders inform the reviewed Daodan policy (`patterns._placeholders` refuses a filter of another
    form: read it and adapt the reader). Also read
    `detect/detect.go`, whose choice of the secret among the groups the engine follows (`secretGroup`, else the
    first group that is not empty, `take: "first"` in `daodan/secrets/engine.py`). Record the date, tag, commit and what was taken or skipped
    here.
 2. **Move to a release** by setting the version, the address and the sha256 of `SOURCES["betterleaks"]` (the sha256
-   of the raw `config/betterleaks.toml` at the tag) and running `daodan secrets build`, on a short branch from `develop`. Every new rule, and every rule whose
-   expression or keywords changed, enters with the build; the measure runs again with
+   of the raw `config/betterleaks.toml` at the tag) and running `daodan secrets build`, on a short branch from `develop`. Map new rules and inspect changed expressions or keywords. Repeat the measure with
    `benchmarks/secret-detection/run.sh` on Modal, and a rule with a harm goes under `except`. A rule under `except`
    that the release no longer has makes `build` fail: remove it from `except`.
 3. **Verify** with `daodan secrets check` (all of `secret-patterns.json` but which Betterleaks rules it holds and
