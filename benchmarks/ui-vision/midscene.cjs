@@ -1,8 +1,5 @@
 'use strict';
 // A synthetic probe only. No HTTP model server, provider key, shared display or project.
-const { createInterface } = require('node:readline');
-const { spawn } = require('node:child_process');
-const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const [, , mode, , test, goal] = process.argv;
@@ -124,23 +121,12 @@ async function web({ page, session, input }) {
 }
 
 async function desktop() {
-  // The host supplies a private xvfb-run cookie directory. Never attach to a user's desktop.
-  assert(process.env.XAUTHORITY?.startsWith(path.join(process.env.HOME, 'xvfb-run.')));
   const mixed = mode === 'tk-mixed';
-  const window = spawn(process.argv[6], ['-I', '-B', path.join(__dirname, 'midscene_probe.py'),
-    mixed ? '--tk-mixed' : '--tk-window'],
-    { stdio: ['pipe', 'pipe', 'ignore'] });
-  const lines = createInterface({ input: window.stdout })[Symbol.asyncIterator]();
-  const input = createInterface({ input: process.stdin });
-  try {
-    const rects = JSON.parse((await lines.next()).value);
+  const { withWindow } = require('./desktop.cjs');
+  const result = await withWindow(mixed ? 'tk-mixed' : 'tk-window', async ({ input, observe, rects }) => {
     const { ComputerDevice, ComputerAgent } = require('@midscene/computer');
     const inside = ([x, y]) => rects.some(
       ([left, top, w, h]) => x >= left && y >= top && x < left + w && y < top + h);
-    async function observe() {
-      window.stdin.write('observe\n');
-      return JSON.parse((await lines.next()).value);
-    }
     class MixedDevice extends ComputerDevice {
       actionSpace() { return adapter.actions(super.actionSpace(), deny); }
     }
@@ -157,9 +143,9 @@ async function desktop() {
       stats.agent = 'done';
     } catch { stats.agent = signal.aborted ? 'refused' : 'failed'; }
     finally { await agent.destroy(); }
-    window.stdin.end('read\n');
-    write({ ...stats, ...JSON.parse((await lines.next()).value) });
-  } finally { input.close(); window.kill(); }
+    return stats;
+  });
+  write(result);
 }
 
 (mode.startsWith('tk') ? desktop() : require('./session.cjs').run(web))

@@ -12,7 +12,7 @@ il benchmark invia l’obiettivo a Mukade.
 | Passaggio | Responsabile | Cosa conserva |
 | --- | --- | --- |
 | Avvio e invio | [`explore.cjs` · `explore`](../../../../daodan/core/dynamic/explore.cjs) e [`session.cjs` · `pilot.onArrival`](../../../../benchmarks/ui-vision/session.cjs) | La visita e la stessa scheda dopo l’invio. Il benchmark fornisce la funzione di consegna. |
-| Lettura | [`ui_buttons.cjs` · `attach`](../../../../daodan/core/dynamic/ui_buttons.cjs) e [`agent.cjs` · `drive`](../../../../benchmarks/ui-vision/agent.cjs) | I riferimenti Playwright e, se serve, il canvas originale. |
+| Lettura | [`ui_buttons.cjs` · `attach`](../../../../daodan/core/dynamic/ui_buttons.cjs) e [`agent.cjs` · `web`](../../../../benchmarks/ui-vision/agent.cjs) | I riferimenti Playwright e, se serve, il canvas originale. |
 | Autorizzazione | [`ui_agent.py` · `Session`](../../../../benchmarks/ui-vision/ui_agent.py) | Obiettivo, permessi, vista corrente, tentativi e limiti. |
 | Scambio con il motore | [`agent_probe.py` · `run_loop`, `ask`](../../../../benchmarks/ui-vision/agent_probe.py) e [`agent_mcp.py` · `serve`](../../../../benchmarks/ui-vision/agent_mcp.py) | Un server MCP temporaneo e una singola invocazione di Mukade per il compito. |
 | Verifica | [`ui_guided.py` · `matches`](../../../../benchmarks/ui-vision/ui_guided.py) e [`agent_probe.py` · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Gli eventi osservati, l’esito visibile e la traccia degli strumenti da confrontare. |
@@ -34,6 +34,15 @@ La tabella abbrevia gli ID e le chiamate, mantenendo le etichette della
 Il simulatore risponde `DONE`. La risposta finale non consuma un’altra chiamata a uno strumento.
 Il benchmark raccoglie gli eventi, controlla la chiusura delle visite e [assegna il risultato](verifica.md).
 Le coordinate della tabella appartengono solo alla pagina sintetica.
+
+## Lo stesso obiettivo su Tkinter
+
+In `tk-partial` Daodan apre una finestra di prova su uno schermo privato. Il lettore Tk
+trova Reports e Weekly. Alla terza schermata vede solo Cancel. Il [driver comune](../../../../benchmarks/ui-vision/agent_driver.cjs)
+accetta la richiesta di un ritaglio da 240 × 100 pixel. L’[adattatore desktop](adattatore.md#finestre-python)
+traduce il punto nel sistema di coordinate della finestra e verifica il callback di Save.
+La sessione conserva lo stesso obiettivo e gli stessi limiti. Al posto delle visite del browser
+il valutatore controlla quali lettori hanno agito e se la finestra si è chiusa.
 
 ## Che cosa ricorda la sessione
 

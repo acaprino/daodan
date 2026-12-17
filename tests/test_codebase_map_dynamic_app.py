@@ -1546,7 +1546,7 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
 PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
 const control = (role, name, path) => ({ role, name, actions: ['click'], path });
 const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
-  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('push button', 'Quit', [0, 0, 3]),
+  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('button', 'Quit', [0, 0, 3]),
   control('check box', 'Remember', [0, 0, 4])] };
 const app = { ended: null }, marks = [];
 const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }

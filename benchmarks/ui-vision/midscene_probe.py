@@ -9,78 +9,9 @@ import tempfile
 from pathlib import Path
 from time import monotonic
 
-
-def tk_window(mixed):
-    import tkinter as tk
-
-    window = tk.Tk()
-    window.overrideredirect(True)
-    window.geometry("640x420+0+0")
-    selected = tk.StringVar(value="Choose appearance")
-    events = []
-
-    def choose(label):
-        events.append({"label": label})
-        if not mixed:
-            selected.set(label + " mode enabled")
-            return
-        for child in window.winfo_children():
-            child.destroy()
-        if len(events) == 1:
-            canvas = tk.Canvas(window, width=640, height=420, highlightthickness=0, bg="white")
-            canvas.pack()
-            canvas.create_text(320, 38, font=("sans", 22), text=label + " frequency")
-            for name, (x, y, w, h) in zip(("Daily", "Monthly", "Weekly"), rects):
-                canvas.create_rectangle(x, y, x + w, y + h, fill="#204980", tags=name)
-                canvas.create_text(x + w // 2, y + h // 2, text=name, font=("sans", 22), fill="white", tags=name)
-                canvas.tag_bind(name, "<ButtonRelease-1>", lambda _, text=name: choose(text))
-        elif len(events) == 2:
-            buttons(label + " " + events[0]["label"], ("Cancel", "Save"))
-        else:
-            buttons(selected.get() + (" saved" if label == "Save" else " cancelled"), ())
-
-    def buttons(title, labels):
-        selected.set(title)
-        tk.Label(window, textvariable=selected, font=("sans", 22)).pack(pady=60)
-        for label in labels:
-            button = tk.Button(window, text=label, font=("sans", 22), command=lambda name=label: choose(name))
-            button.pack(side="left", expand=True, ipadx=18 if mixed else 40, ipady=20)
-
-    if mixed:
-        rects = [[130, 80 + 105 * i, 380, 80] for i in range(3)]
-        buttons("Subscription settings", ("News", "Reports", "Offers"))
-    else:
-        buttons(selected.get(), ("Light", "Dark"))
-    window.update()
-    if not mixed:
-        rects = [[b.winfo_rootx(), b.winfo_rooty(), b.winfo_width(), b.winfo_height()]
-                 for b in window.winfo_children() if isinstance(b, tk.Button)]
-    print(json.dumps(rects), flush=True)
-
-    def observe(*_):
-        if sys.stdin.readline().strip() != "observe":
-            window.quit()
-            return
-        # The synthetic fixture supplies a visible heading and a separate event counter for verification.
-        title = next((selected.get() for b in window.winfo_children() if isinstance(b, tk.Label)
-                      and b.winfo_viewable()), None)
-        print(json.dumps({"title": title, "count": len(events)}), flush=True)
-
-    window.tk.createfilehandler(sys.stdin, tk.READABLE, observe)
-    window.after(240_000, window.quit)
-    window.mainloop()
-    expected = "Weekly Reports saved" if mixed else "Dark mode enabled"
-    print(json.dumps({"events": events, "confirmed": selected.get() == expected}), flush=True)
-    window.destroy()
-
-
-if __name__ == "__main__" and sys.argv[1:] in (["--tk-window"], ["--tk-mixed"]):
-    tk_window(sys.argv[1] == "--tk-mixed")
-    sys.exit()
-
-import ui_guided  # noqa: E402
-import ui_vision  # noqa: E402
-from daodan.core.llm_orchestrator import mask_prompt  # noqa: E402
+import ui_guided
+import ui_vision
+from daodan.core.llm_orchestrator import mask_prompt
 
 OFFLINE = ("allow", "deny", "swap", "checked", "checked-swap")
 SUBSCRIBE = ["Reports", "Weekly", "Save"]
@@ -175,7 +106,7 @@ async def probe(case, test, profile=None, binary=None):
         mode = "reports" if case == "reports-native" else case
         goal = ui_guided.GOALS["theme" if case in ("theme", "tk", "tk-visual") else "reports"]
         cmd = ["node", str(Path(__file__).with_name("midscene.cjs").resolve()), mode, json.dumps(ui_guided.ALLOWED),
-               test, goal, sys.executable]
+               test, goal]
         if case == "tk-mixed":
             if "GI_TYPELIB_PATH" in os.environ:
                 env["GI_TYPELIB_PATH"] = os.environ["GI_TYPELIB_PATH"]

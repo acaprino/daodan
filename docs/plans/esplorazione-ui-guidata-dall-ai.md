@@ -24,8 +24,9 @@ Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la conti
 e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
 su schermate simulate. Il [ciclo MCP diretto](../../benchmarks/ui-vision/agent.md) ha superato
-quattro prove web con risposte programmate. Il confronto a parità di modello resta aperto. Restano da
-integrare nel passo 7 il cambio di lettore, il fronte MCP per la UI e la visione.
+nove prove offline su Chromium, Tkinter e GTK. Nelle cinque prove con il prompt aggiornato e
+Sonnet tramite Mukade ha scelto anche un controllo disegnato accanto a uno nativo. Resta da
+verificare in Kiri il collegamento al recorder del passo 7 e la protezione dei pixel delle app reali.
 
 [L1 · Visione d’insieme](esplorazione-ui-guidata-dall-ai/intake.md) →
 [L2 · Scelte per progetto](esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto) →

@@ -6,8 +6,9 @@
 si ferma prima dell’obiettivo, l’agente può proseguire nella stessa finestra. La sessione
 decide quali azioni offrire, l’adattatore esegue il gesto e Daodan ne verifica l’effetto.
 
-> **Dove funziona oggi.** Il [benchmark web](../../../../benchmarks/ui-vision/agent.md) usa
-> il Model Context Protocol (MCP) per offrire gli strumenti a Mukade. Nel passo 7 ordinario
+> **Dove funziona oggi.** Il [benchmark web e desktop](../../../../benchmarks/ui-vision/agent.md)
+> usa il Model Context Protocol (MCP) per offrire a Mukade gli stessi strumenti su Chromium,
+> Tkinter e GTK. Nel passo 7 ordinario
 > la guida automatica resta disattivata anche con un modello configurato.
 > Il codice dei progetti analizzati gira soltanto in Kiri.
 
@@ -37,10 +38,10 @@ flowchart TD
     I -->|Consegna incerta| X
 ```
 
-Nella [prova registrata](../../../../benchmarks/ui-vision/agent-offline.jsonl) sono serviti
-**tre clic e un’immagine**. Chromium, Playwright e Mukade erano reali. Il simulatore conosceva
-la posizione di «Salva». Resta da misurare se il modello configurato riconosce da solo
-la lacuna e trova il pulsante quando cambia posizione.
+Nelle [prove con il modello configurato](../../../../benchmarks/ui-vision/agent.md#live-results)
+sono serviti **tre clic e un’immagine** sia su Chromium sia su Tkinter. In un’altra finestra Tk
+era disegnata solo la scelta della frequenza. Dopo aver premuto «Weekly» per punto, l’agente
+è tornato ai riferimenti nativi per «Save». Le posizioni erano fisse.
 
 ## Guida alla lettura
 
@@ -51,7 +52,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | --- | --- |
 | Quando interviene l’agente e chi possiede la scheda | [1 · La sessione, dal form alla conferma](sessione.md) |
 | Che cosa riceve il modello e quali richieste può fare | [2 · Contratto MCP e permessi](contratto-mcp.md) |
-| Come Playwright verifica il destinatario del gesto | [3 · Adattatore e controlli prima del clic](adattatore.md) |
+| Come verificare il destinatario del gesto sul web e sul desktop | [3 · Adattatori e controlli prima del clic](adattatore.md) |
 | Quando una prova passa e come indagare un arresto | [4 · Risultati e diagnosi](verifica.md) |
 
 ## Dove siamo
@@ -62,7 +63,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | [Esplorazione ordinaria](../../steps/07-run-and-observe.md) | Al passo 7 può leggere la scheda dopo l’invio di un form. Sul desktop usa i [lettori della finestra](../desktop-windows.md). |
 | [Prototipo testuale](../../../../benchmarks/ui-vision/session.md) | Il modello sceglie un pulsante alla volta tramite Mukade, con gli strumenti disabilitati. |
 | [Confronto con Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers) | Un pianificatore alterna controlli e immagini in prove separate su web e Tkinter. |
-| [Nucleo MCP diretto](../../../../benchmarks/ui-vision/ui_agent.py) | Una sessione espone strumenti nativi e visivi nello stesso ciclo. Quattro scenari web verificati con risposte programmate. |
+| [Nucleo MCP diretto](../../../../benchmarks/ui-vision/ui_agent.py) | Una sessione espone strumenti nativi e visivi nello stesso ciclo. Nove casi sintetici offline e cinque prove riuscite con il prompt aggiornato e Sonnet via Mukade. |
 
 Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene e Agent TARS](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md).
 Il [piano UI](../../../plans/esplorazione-ui-guidata-dall-ai.md) descrive anche le estensioni future.

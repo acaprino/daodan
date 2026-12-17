@@ -1,4 +1,4 @@
-"""One real Mukade tool loop per synthetic browser task. No project, arbitrary URL or OCR."""
+"""One real Mukade tool loop per synthetic task. No project, arbitrary URL or OCR."""
 import asyncio
 import base64
 import json
@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Event
 from time import monotonic
 
+import agent_adapters
 import ui_guided
 import ui_vision
 from daodan.core import engines
@@ -20,7 +21,7 @@ from ui_agent import SYSTEM, Observation, Session
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 import llm_gateway  # noqa: E402
 
-CASES = ("theme", "reports", "web-mixed", "web-partial")
+CASES = agent_adapters.CASES
 
 
 def ask(session, url, profile, binary, cancelled=lambda: False):
@@ -61,17 +62,26 @@ async def run_loop(session, profile, binary):
             raise
 
 
-def tool_result(reply, session, profile):
-    """Check the wire trace independently of what the page did."""
+def protocol_error(reply, session, profile):
+    """Report only a fixed cause. The model's prose and raw tool arguments stay private."""
+    if not reply:
+        return "missing_reply"
+    if reply.get("schema") != "mukade.ask/1" or reply.get("ok") is not True:
+        return "invalid_reply"
+    if reply.get("truncated") is not False:
+        return "truncated"
+    if profile is not None and reply.get("endpoint") != profile:
+        return "wrong_endpoint"
     calls = reply.get("tool_calls")
-    return (reply.get("schema") == "mukade.ask/1" and reply.get("ok") is True
-            and reply.get("truncated") is False and isinstance(reply.get("text"), str)
-            and reply["text"].strip() in ("DONE", "STOP")
-            and (profile is None or reply.get("endpoint") == profile)
-            and type(reply.get("tool_rounds")) is int and isinstance(calls, list) and bool(calls)
-            and len(calls) == reply["tool_rounds"] == len(session.calls)
-            and all(isinstance(c, dict) and c.get("server") == "daodan" and c.get("name") == name
-                    and c.get("is_error") is False for c, name in zip(calls, session.calls)))
+    if (type(reply.get("tool_rounds")) is not int or not isinstance(calls, list) or not calls
+            or not len(calls) == reply["tool_rounds"] == len(session.calls)):
+        return "round_count"
+    if not all(isinstance(c, dict) and c.get("server") == "daodan" and c.get("name") == name
+               and c.get("is_error") is False for c, name in zip(calls, session.calls)):
+        return "tool_trace"
+    if not isinstance(reply.get("text"), str) or reply["text"].strip() not in ("DONE", "STOP"):
+        return "final_text"
+    return None
 
 
 def verdict(session, reply, protocol_ok, evidence_ok, vision, failure=None):
@@ -106,8 +116,8 @@ def decode_crop(response, remaining):
 async def run_case(case, profile, binary):
     if case not in CASES:
         raise ValueError("Unknown synthetic task")
-    vision = case in ("web-mixed", "web-partial")
-    goal = ui_guided.GOALS["theme" if case == "theme" else "reports"]
+    vision = "visual" in CASES[case]
+    goal = ui_guided.GOALS["theme" if case in agent_adapters.THEME else "reports"]
     evidence, reply = {}, {}
 
     async def adapter(command):
@@ -123,7 +133,7 @@ async def run_case(case, profile, binary):
     failure = None
     phase = "observation_failed"
     try:
-        async with ui_guided.visit(case, "agent.cjs") as exchange:
+        async with agent_adapters.visit(case) as exchange:
             first = Observation.model_validate(await exchange(None))
             phase = "engine_failed"
             reply = await run_loop(session, profile, binary)
@@ -134,16 +144,16 @@ async def run_case(case, profile, binary):
         evidence = {}
     if not isinstance(evidence, dict):
         evidence = {}
-    labels = [step["button"] for step in session.steps]
-    expected = ["Dark"] if case == "theme" else ["Reports", "Weekly", "Save"]
-    matched = labels == expected and ui_guided.matches(evidence, labels)
-    valid = tool_result(reply, session, profile)
+    matched, details = agent_adapters.evaluate(case, evidence, session.steps)
+    error = protocol_error(reply, session, profile)
+    valid = error is None
     status = verdict(session, reply, valid, matched, vision, failure)
-    submissions, events = evidence.get("submissions"), evidence.get("events")
+    events = evidence.get("events")
+    if error and reply:
+        details["protocol_error"] = error
     return {"case": case, "profile": profile or "scripted", "status": status, "steps": session.steps,
             "tools": session.calls, "bytes": session.image_bytes, "protocol_ok": valid, "evidence_ok": matched,
-            "submissions": submissions if type(submissions) is int else None,
-            "events": len(events) if isinstance(events, list) else None,
+            **details, "events": len(events) if isinstance(events, list) else None,
             "passed": status == "confirmed"}
 
 

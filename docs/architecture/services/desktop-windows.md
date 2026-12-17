@@ -79,7 +79,9 @@ checks before use (`app.WINDOW_READING`); the reader that read a window is the o
   or with `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1`, which the start is given (`display.ACCESSIBLE`).
 - **Which controls are pressed.** Those whose press is their use: buttons, check boxes, radio buttons, menu items,
   tabs, links (`WINDOW_ROLES`, in the bus's role names; the Tk reader gives its controls the same names). A field
-  that asks a value and a list's row are read and not pressed.
+  that asks a value and a list's row are read and not pressed. Daodan accepts both `push button` and
+  `button` and preserves the exact role for the second check. The [GTK 3 benchmark](../../../benchmarks/ui-vision/agent.md)
+  observed `button` with libatspi 2.56.2.
 - **A control that changed.** Before a press the reader finds the control again at its path, with its role and
   name; one that is no longer there is not pressed (`not_found_again`).
 - **A window that holds the pointer.** In Tk a modal dialog or a posted menu holds the application's grab, and a

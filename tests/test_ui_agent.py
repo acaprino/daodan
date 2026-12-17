@@ -316,7 +316,7 @@ def test_mcp_keeps_the_original_argument_set_and_blocks_an_extra_field():
 @pytest.mark.parametrize("failure,expected", [
     ("lost_trace", "engine_failed"), ("truncated", "protocol_error"), ("batch", "protocol_error"),
     ("stop", "stopped"), ("missing_events", "evidence_mismatch"), ("untrusted", "evidence_mismatch"),
-    ("wrong_count", "evidence_mismatch"), ("lost_evidence", "evidence_missing"),
+    ("wrong_count", "evidence_mismatch"), ("lost_evidence", "evidence_missing"), ("prose", "protocol_error"),
 ])
 def test_final_status_requires_browser_and_mukade_agreement(monkeypatch, failure, expected):
     view = {**PARTIAL, "buttons": ["Dark"]}
@@ -341,14 +341,17 @@ def test_final_status_requires_browser_and_mukade_agreement(monkeypatch, failure
         assert session.status == "confirmed"
         if failure == "lost_trace":
             return {}
+        answer = {"stop": "STOP", "prose": "DONE private reply"}.get(failure, "DONE")
         return {"schema": "mukade.ask/1", "ok": True, "truncated": failure == "truncated",
-                "text": "STOP" if failure == "stop" else "DONE", "tool_rounds": 1 if failure == "batch" else 2,
+                "text": answer, "tool_rounds": 1 if failure == "batch" else 2,
                 "tool_calls": [{"name": t, "server": "daodan", "is_error": False} for t in session.calls]}
 
     monkeypatch.setattr(ui_guided, "visit", visit)
     monkeypatch.setattr(agent_probe, "run_loop", fake_loop)
     result = asyncio.run(agent_probe.run_case("theme", None, None))
     assert result["status"] == expected and not result["passed"]
+    if failure == "prose":
+        assert result["protocol_error"] == "final_text" and "private reply" not in json.dumps(result)
 
 
 def test_bad_initial_observation_never_starts_mukade(monkeypatch):
@@ -411,3 +414,108 @@ def test_cancelling_the_loop_stops_the_cli_worker(monkeypatch):
 
     monkeypatch.setattr(agent_probe, "ask", ask)
     asyncio.run(cancel())
+
+
+def require_window(case):
+    import shutil
+
+    if not all(shutil.which(name) for name in ("node", "xvfb-run", "dbus-run-session")):
+        pytest.skip("requires a private Xvfb and D-Bus session")
+    if case in ("tk-visual", "tk-partial", "tk-mixed") and not os.environ.get("MIDSCENE_NODE_MODULES"):
+        pytest.skip("requires the local ComputerDevice and sharp")
+
+
+@pytest.mark.parametrize("case,route", [
+    ("tk-window", ["tk"]), ("gtk-theme", ["atspi"]), ("tk-mixed", ["tk", "visual", "tk"]),
+    ("tk-partial", ["tk", "tk", "visual"]), ("tk-visual", ["visual"]),
+])
+def test_one_mukade_session_against_a_private_window(case, route, monkeypatch):
+    require_window(case)
+    if not os.environ.get("DAODAN_MUKADE"):
+        pytest.skip("requires the pinned Mukade and mukade-chat")
+    monkeypatch.delenv("DAODAN_PLAYWRIGHT", raising=False)
+    if "visual" not in route:
+        monkeypatch.delenv("MIDSCENE_NODE_MODULES", raising=False)
+    result = asyncio.run(agent_probe.run_case(case, *agent_probe.settings("--offline")))
+    assert result["passed"] and result["profile"] == "scripted"
+    assert result["readers"] == route and result["events"] == len(route)
+    assert [s["via"] for s in result["steps"]] == ["point" if r == "visual" else "ref" for r in route]
+    assert result["tools"].count("ui_screenshot") == route.count("visual")
+    assert (result["bytes"] > 0) == ("visual" in route)
+    assert not any(key in json.dumps(result) for key in ["submissions", "snapshot_id", "image_id", "base64", "prompt"])
+
+
+@pytest.mark.parametrize("case,fault,status", [
+    ("tk-window", "replace", "stale"), ("tk-visual", "repaint", "stale"), ("tk-visual", "miss", "denied"),
+    ("tk-window", "capture", "denied"), ("tk-visual", "old", "stale"), ("tk-visual", "focus", "blocked"),
+])
+def test_window_refuses_before_dispatch_and_consumes_the_view(case, fault, status):
+    import agent_adapters
+
+    require_window(case)
+
+    async def probe():
+        async with agent_adapters.window(case, fault) as exchange:
+            view = await exchange(None)
+            command = {"snapshot_id": view["snapshot_id"], "ref": "r1"}
+            if fault == "capture":
+                command = {"snapshot_id": view["snapshot_id"], "capture": True}
+            elif case == "tk-visual":
+                crop = await exchange({"snapshot_id": view["snapshot_id"], "capture": True})
+                command = {"snapshot_id": crop["view"]["snapshot_id"],
+                           "image_id": "expired" if fault == "old" else crop["image_id"],
+                           "x": 480, "y": 2 if fault == "miss" else 290}
+            assert await exchange(command) == {"status": status}
+            assert await exchange(command) == {"status": "stale"}
+            evidence = await exchange(False)
+            assert evidence == {"readers": [], "events": [], "confirmed": False, "closed": True}
+
+    asyncio.run(probe())
+
+
+@pytest.mark.parametrize("bad", [
+    {"closed": 1}, {"confirmed": 1}, {"readers": ["atspi"]}, {"events": [{"label": "Light"}]},
+    {"events": [{"label": "Dark"}] * 2}, {"events": []},
+])
+def test_window_requires_the_expected_reader_and_one_callback_after_closure(bad):
+    import agent_adapters
+
+    proof = {"closed": True, "confirmed": True, "readers": ["tk"], "events": [{"label": "Dark"}]}
+    assert agent_adapters.matches("tk-window", proof, ["Dark"])
+    assert not agent_adapters.matches("tk-window", {**proof, **bad}, ["Dark"])
+
+
+def test_desktop_child_never_inherits_a_display_or_provider_credentials(monkeypatch):
+    import agent_adapters
+
+    for key in ("DAODAN_API_KEY", "OPENROUTER_API_KEY", "DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS"):
+        monkeypatch.setenv(key, "private-value")
+    proc = Mock(returncode=0, wait=AsyncMock())
+    create = AsyncMock(return_value=proc)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", create)
+
+    async def open_window():
+        async with agent_adapters.window("tk-window"):
+            pass
+        with pytest.raises(ValueError):
+            async with agent_adapters.window("unknown"):
+                pass
+
+    asyncio.run(open_window())
+    create.assert_awaited_once()
+    assert create.call_args.args[0] == "xvfb-run" and "dbus-run-session" in create.call_args.args
+    assert "private-value" not in str(create.call_args)
+    assert "NODE_PATH" not in create.call_args.kwargs["env"]
+    proc.stdin.close.assert_called_once()
+    proc.wait.assert_awaited_once()
+
+
+def test_receipts_must_use_the_expected_route_and_hide_unknown_reader_names():
+    import agent_adapters
+
+    proof = {"closed": True, "confirmed": True, "readers": ["tk"], "events": [{"label": "Dark"}]}
+    steps = [{"button": "Dark", "via": "point"}]
+    assert not agent_adapters.evaluate("tk-window", proof, steps)[0]
+    assert not agent_adapters.evaluate("tk-visual", proof, steps)[0]
+    result = agent_adapters.evaluate("tk-visual", {**proof, "readers": ["private-name"]}, steps)
+    assert result == (False, {"readers": None})

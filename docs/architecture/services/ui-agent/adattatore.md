@@ -1,10 +1,11 @@
-# 3 · Adattatore Playwright
+# 3 · Adattatori web e desktop
 
 [← Contratto MCP](contratto-mcp.md) · [Agente UI](README.md) · [Risultati e diagnosi →](verifica.md)
 
-**Chi sa quale elemento premere?** Playwright conserva nella scheda i riferimenti agli
-elementi. La sessione espone al modello nomi temporanei come `r1`. Per un controllo disegnato,
-l’adattatore conserva invece l’elemento canvas originale e il ritaglio da cui proviene il punto.
+**Chi sa quale elemento premere?** Ogni adattatore conserva i riferimenti della propria GUI.
+La sessione espone al modello nomi temporanei come `r1`. Il [driver comune](../../../../benchmarks/ui-vision/agent_driver.cjs)
+chiede all’adattatore di leggere (`observe`), premere un riferimento (`press`), catturare
+un’area (`capture`) o premere un punto (`point`). Consuma la vista a ogni richiesta.
 
 ## Dalla scheda alla sessione
 
@@ -20,7 +21,7 @@ e la disponibilità del canvas. Il processo Python convalida i campi con lo sche
 | `heading`, `message` | Titolo fino a 256 caratteri e messaggio visibile fino a 1.024 | Testo mascherato. Il messaggio predefinito è vuoto. |
 | `buttons` | Fino a 30 nomi, ciascuno da 1 a 160 caratteri | La sessione costruisce una mappa dei riferimenti ancora ammessi. |
 | `capture`, `point` | Capacità del lettore nella vista, entrambe disattivate per impostazione predefinita | Concorrono a determinare `actions` insieme ai permessi della sessione. |
-| `confirmed` | Il verificatore della pagina ha controllato lo stato dell’app e il messaggio visibile | Resta interno. Alla conferma la vista offre zero azioni. |
+| `confirmed` | Il verificatore della GUI ha rilevato la conferma visibile | Resta interno. Alla conferma la vista offre zero azioni. |
 
 Il [collegamento Python–Node](../../../../benchmarks/ui-vision/ui_guided.py) scambia una riga JSON
 alla volta. `exchange(None)` legge la prima riga già prodotta dal driver. Il benchmark la
@@ -57,6 +58,26 @@ La seconda cattura serve al confronto locale. **Una sola immagine passa a Mukade
 Resta possibile un cambiamento fra l’ultimo controllo e la consegna. Per questo la verifica
 continua anche dopo il clic.
 
+## Finestre Python
+
+Il [processo desktop](../../../../benchmarks/ui-vision/agent_adapters.py) crea uno schermo
+Xvfb e un bus D-Bus privati. Riceve un ambiente minimo senza chiavi del modello, display o
+profilo della persona. La [finestra di prova](../../../../benchmarks/ui-vision/desktop_fixture.py)
+fornisce titolo visibile, identità, fuoco, area autorizzata ed eventi. Queste informazioni
+permettono di verificare le prove anche dove il lettore nativo vede solo parte della finestra.
+
+| Vista | Come agisce l’[adattatore desktop](../../../../benchmarks/ui-vision/agent_desktop.cjs) |
+| --- | --- |
+| Tkinter o GTK con pulsanti | [`readWindow`](../../../../daodan/core/dynamic/app.cjs) prova Tk e, in assenza di controlli, AT-SPI. Prima del gesto confronta la lettura completa. `pressWindow` riceve un solo controllo e ne ricontrolla percorso, ruolo e nome con il lettore originale. |
+| Canvas Tk con o senza altri pulsanti | La finestra indica un rettangolo. La presenza di Cancel lascia disponibile il ritaglio. Un clic per punto vale solo dentro un elemento disegnato ammesso. La lettura successiva riprova il percorso nativo. |
+| Lettori disabilitati in `tk-visual` | La finestra occupa tutto lo schermo privato. Il modello sceglie fra Light e Dark dai pixel. Il banco di prova fornisce ancora titolo e conferma visibile. |
+
+Per la parte visiva il driver usa solo `ComputerDevice` di Midscene. Acquisisce il PNG,
+ritaglia con `sharp` e traduce le coordinate locali in coordinate dello schermo. Prima del
+gesto confronta identità, fuoco, geometria e pixel e verifica il widget sotto il punto.
+Dopo il gesto richiede un solo callback e, per un punto, le coordinate effettive.
+L’IA passa sempre da Mukade.
+
 ## Che cosa torna alla sessione
 
 Dopo un gesto il driver restituisce `status`, l’eventuale `hit` e la nuova `view`. Per un
@@ -67,9 +88,10 @@ Una risposta tardiva sullo stesso canale non può attestare la chiusura.
 
 ## Se lavori su un altro lettore
 
-Il nucleo MCP diretto è stato provato sul web. Per il desktop parti dai [lettori esistenti](../desktop-windows.md)
-e dal [contratto proposto degli adattatori](../../../plans/esplorazione-ui-guidata-dall-ai.md#interfaccia-interna).
-Le prove con Tkinter appartengono al [confronto Midscene](../../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
+Parti dai [lettori esistenti](../desktop-windows.md) e dal
+[contratto proposto degli adattatori](../../../plans/esplorazione-ui-guidata-dall-ai.md#interfaccia-interna).
+Tieni separati il controllo della consegna e la prova delle funzioni chiamate nel progetto.
+Il [contatore di callback](../../../../benchmarks/ui-vision/desktop.cjs) prova solo il primo.
 
 Per valutare un nuovo lettore ripeti il caso «Salva» con tutti i pulsanti nativi, con il solo
 «Annulla» nativo e con entrambi i comandi disegnati. Verifica anche il rifiuto dopo un cambio
