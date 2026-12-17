@@ -62,9 +62,13 @@ def _dotenv_rule(rule: dict) -> dict:
     if any("?" in glob or "[" in glob for glob in ENV_PATTERNS):
         raise ValueError("review the dotenv path patterns")
     paths = "|".join(re.escape(glob).replace(r"\*", r"[^/\\]*") for glob in ENV_PATTERNS)
-    if not _strings(rule.get("keywords")) or any(not key.isidentifier() or not key.isascii() for key in rule["keywords"]):
+    names = rule.get("keywords")
+    if (not _strings(names) or len(set(names)) != len(names)
+            or any(not key.isidentifier() or not key.isascii() for key in names)):
         raise ValueError("dotenv keywords must be literal setting names")
-    keys = "|".join(rule["keywords"])
+    if rule.get("secretGroup") != 2 or not rule.get("regex"):
+        raise ValueError("dotenv rules require a value expression and secretGroup 2")
+    keys = "|".join(names)
     expression = (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*"
                   rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""")
     return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": "configured_literal"}

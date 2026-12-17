@@ -70,13 +70,14 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     direct = collections.defaultdict(list)
     cases = {}
     errors = []
-    for tech, identity, name, prefix, value, *suffix in fixtures:
-        result = check(name, prefix, value, *suffix, identity=identity)
+    for tech, identity, name, prefix, value, *extra in fixtures:
+        suffix, label = (extra + [""] * (2 - len(extra)))
+        result = check(name, prefix, value, suffix, identity=identity)
         variable = prefix.partition("=")[0] if name == ".env" else None
         context = variable or name
         if identity and (not variable or variable == "TOKEN"):
             context += "/" + identity
-        key = f"{tech or 'protocol'}/{context}"
+        key = f"{tech or 'protocol'}/{label or context}"
         if key in cases:
             raise ValueError(f"duplicate probe {key}")
         if tech:
@@ -106,6 +107,8 @@ def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dic
             status = "partial"
         elif any(not cases[k]["id"] for k in keys):
             status = "other_rule"
+        elif all(cases[k]["id"].startswith("dotenv.") for k in keys):
+            status = "setting"
         else:
             status = "direct"
         rows[tech] = {"status": status, "cases": keys}

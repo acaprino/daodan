@@ -75,3 +75,65 @@ def test_a_mobile_key_is_not_this_rule_s_and_the_catalogues_mask_it_after_the_pr
 def test_adjacent_keys_share_the_separator(scanner):
     text = SDK + "," + SDK
     assert masked(scanner, text) == [("launchdarkly.sdk-key", SDK)] * 2
+
+
+def _literal(label: str) -> str:
+    return hashlib.sha256(label.encode()).hexdigest()[:32]
+
+
+@pytest.mark.parametrize("path", [".env", "web/.env.local", "web/.env.template", "qa/server.env", ".flaskenv"])
+def test_scoped_settings_mask_whole_literals_only(path):
+    from daodan.core import secret_mask
+
+    password, secret = _literal("db"), _literal("signing")
+    text = (f"# é\r\nexport POSTGRES_PASSWORD = '{password}'  # rotate\r\n"
+            f'JWT_SECRET="{secret}"\nMYSQL_ROOT_PASSWORD={password}')
+    checked = secret_mask.masked(text, path)
+    assert checked["text"] == text.replace(password, "*" * len(password)).replace(secret, "*" * len(secret))
+    assert checked["kinds"] == ["dotenv.password", "dotenv.signing-secret"]
+    assert secret_mask.read_by_name(path)
+
+
+@pytest.mark.parametrize("name", ["", "notes.md", "env.py", "file.env.json", ".env/README", "en.json"])
+def test_literal_settings_require_an_environment_file(scanner, name):
+    assert not masked(scanner, "POSTGRES_PASSWORD=" + _literal("elsewhere"), name)
+
+
+@pytest.mark.parametrize("value", [
+    "changethis", "DATABASE_PASSWORD", "false", "this_is_a_password_for_tests", "0" * 24, "a" * 32,
+    "${DATABASE_PASSWORD_123}", "${{ secrets.DB_PASSWORD }}", "{{ vault.database_password }}",
+    "process.env.DATABASE_PASSWORD_123", "your_password_goes_here_1234", "example-not-a-secret-1234",
+    "/etc/secrets/2026/password", "'unterminated" + _literal("open"), _literal("close") + '"',
+    "'" + _literal("mismatch") + '"', _literal("reference") + "${SUFFIX}", _literal("space") + " extra",
+])
+def test_scoped_literal_negatives(scanner, value):
+    assert not masked(scanner, "POSTGRES_PASSWORD=" + value, ".env.example")
+
+
+@pytest.mark.parametrize("key", [
+    "DB_PASSWORD_FILE", "OTHER_POSTGRES_PASSWORD", "POSTGRES_PASSWORD_BACKUP", "DB_USER",
+    "DATABASE_ID", "GIT_COMMIT", "SOME_API_KEY", "# DB_PASSWORD", "password",
+])
+def test_a_long_identifier_or_comment_is_not_a_credential_setting(scanner, key):
+    assert not masked(scanner, key + "=" + _literal("id"), ".env")
+
+
+@pytest.mark.parametrize("name, prefix, suffix, identity", [
+    ("api/settings.py", "SECRET_KEY = '", "'", "django.secret-key"),
+    ("app/config.py", 'SECRET_KEY = "', '"', "flask.secret-key"),
+    (".m2/settings.xml", "<password>", "</password>", "maven.server-password"),
+    ("app/build.gradle.kts", 'credentials { password = "', '" }', "gradle.credentials"),
+])
+def test_configuration_literals_are_path_scoped(scanner, name, prefix, suffix, identity):
+    token = _literal(name)
+    text = prefix + token + suffix
+    assert (identity, token) in masked(scanner, text, name)
+    assert not masked(scanner, text, "en.json")
+    assert not masked(scanner, prefix + "${SOME_PASSWORD}" + suffix, name)
+
+
+def test_duplicate_named_settings_and_invalid_names_are_not_admitted():
+    entry = dict(id="sample", dotenv=True, regex="[A-Za-z0-9]{32}", secretGroup=2)
+    for keys in (["KEY|OTHER"], ["nested.name"], [], ["KEY", "KEY"]):
+        with pytest.raises(ValueError, match="literal setting names"):
+            patterns.engine_rule(dict(entry, keywords=keys), "daodan")
