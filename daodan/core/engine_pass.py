@@ -17,12 +17,14 @@ import sys
 import tempfile
 import threading
 import time
+from dataclasses import replace
 from datetime import datetime, timezone
 from functools import cache
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
 
-from daodan.core import engine_tools
+from daodan.core import analyzer_strategy, engine_tools
 from daodan.core.snapshot_store import logical_digest, open_snapshot
 from daodan.core.engine_tools import free_memory, node_environment
 from daodan.core.edge_store import default_edge_store, read_edge_store
@@ -417,7 +419,25 @@ class EngineSpec(NamedTuple):
     @property
     def min_free(self) -> int:
         """The free memory the stage starts with: its adapter's `MIN_FREE`."""
-        return importlib.import_module(f"daodan.core.indexers.{self.indexer}").MIN_FREE
+        return self.strategy.descriptor.min_free
+
+    @property
+    def strategy(self) -> analyzer_strategy.CodeGraphStrategy:
+        return analyzer_strategy.adapter_for(self.indexer)
+
+    @property
+    def descriptor(self) -> analyzer_strategy.AnalyzerDescriptor:
+        d = self.strategy.descriptor
+        if (d.name, d.emits_languages, d.policy.required) == (self.name, self.languages, self.needs_container):
+            return d
+        reads = tuple(dict.fromkeys((*self.languages, *d.snapshot_languages)))
+        return replace(d, name=self.name, emits_languages=self.languages, reads_languages=reads,
+                       policy=replace(d.policy, required=self.needs_container))
+
+    @classmethod
+    def of(cls, strategy: analyzer_strategy.CodeGraphStrategy) -> EngineSpec:
+        d = strategy.descriptor
+        return cls(d.name, d.emits_languages, d.parser, d.install or INDEXER_INSTALL, d.indexer, d.policy.required)
 
 
 @cache
@@ -426,17 +446,9 @@ def adapter_fingerprint(indexer: str) -> str:
     adapters = SCRIPT_DIR / "indexers"
     files = {SCRIPT_DIR / "code_graph.py", *(SCRIPT_DIR / "preparation").glob("*.py"), SCRIPT_DIR / "engine_tools.py",
              adapters / "runtime.py", adapters / f"{indexer}.py", *adapters.glob(f"{indexer}_*.*")}
-    # The adapters also ship helpers outside their own filename prefix.
-    if indexer in ("java", "kotlin", "csharp"):
-        files.add(adapters / "jvm.py")
-    if indexer == "kotlin":
-        files.add(adapters / "KotlinAsk.kt")
-    if indexer == "csharp":
-        files.add(adapters / "clang.py")
-    if indexer in ("typescript", "css"):
-        files.update((adapters / "typescript.py", adapters / "components.py", adapters / "components.cjs"))
-    if indexer == "css":
-        files.update((SCRIPT_DIR / "languages" / "stylesheet.py", *adapters.joinpath("css_engines").glob("*.json")))
+    files.add(SCRIPT_DIR / "analyzer_strategy.py")
+    for pattern in analyzer_strategy.adapter_for(indexer).descriptor.helpers:
+        files.update(SCRIPT_DIR.glob(pattern))
     digest = hashlib.sha256()
     for path in sorted(files):
         digest.update(path.relative_to(SCRIPT_DIR).as_posix().encode() + b"\0")
@@ -446,14 +458,13 @@ def adapter_fingerprint(indexer: str) -> str:
 
 def from_source(language: str, entry: dict) -> bool:
     """An older index stays readable, but is reused only with the exact engine pin and the adapter that wrote it."""
-    from daodan.core import analyzer_strategy
     spec = ENGINE_LANGUAGES.get(language)
     if spec is None or entry.get("adapter_digest") != adapter_fingerprint(spec.indexer):
         return False
     indexer = entry.get("indexer")
     if not isinstance(indexer, dict):
         return False
-    version = analyzer_strategy.adapter_for(spec.indexer).expected_version(indexer)
+    version = spec.strategy.expected_version(indexer)
     return version is not None and indexer.get("version") == version and entry.get("engine") == f"{spec.name}@{version}"
 
 
@@ -473,8 +484,7 @@ def configured_languages(manifest: Path, entries: dict) -> dict:
         spec = ENGINE_LANGUAGES.get(language)
         if spec is not None and spec not in expected:
             try:
-                module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
-                options, _, resolutions = _model_options(spec, module, record)
+                options, _, resolutions = _model_options(spec, spec.strategy, record)
                 expected[spec] = _key(options | resolutions)
             except (ImportError, ValueError, TypeError, KeyError):
                 expected[spec] = None
@@ -712,25 +722,29 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
 def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:
     from daodan.core import code_graph
     from daodan.core import premap
-    module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
+    strategy = spec.strategy
     # The pre-map first: an indexer takes the project's structure from it and looks for no manifest itself.
     from daodan.core import preparation
     record = premap.ensure(Path(manifest))
-    options, declared, resolutions = _model_options(spec, module, record)
+    options, declared, resolutions = _model_options(spec, strategy, record)
     options_digest = _key(options | resolutions)
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a
     # container reaches, as a CI does.
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
-    with code_graph.Snapshot(manifest) as snap:
-        if hasattr(module, "READS"):
-            options["files"] = sorted(rel for rel in snap.checkout.values() if Path(rel).suffix.lower() in module.READS)
-        inputs = _inputs(spec, record, snap, options | resolutions)
-    cache = Path(manifest).parent / INDEX_CACHE / spec.name
-    result = _cached(cache, _key(inputs))
     import contextlib
     from daodan.core import sandbox_factory
+    cache = Path(manifest).parent / INDEX_CACHE / spec.name
     with contextlib.ExitStack() as stack:
+        snap = stack.enter_context(code_graph.Snapshot(manifest))
+        options.update(strategy.snapshot_options(snap))
+        inputs = _inputs(spec, record, snap, options | resolutions)
+        result = _cached(cache, _key(inputs))
+        cached = result is not None
+        if not cached:
+            # Release the reader during the build. Verify the sources again afterwards.
+            stack.close()
+            snap = None
         if result is None and spec.needs_container:
             from daodan.core import container
             if options.get("roots") or options.get("units") or options.get("docker") or options.get("files"):  # preflight BEFORE acquiring engine
@@ -743,13 +757,18 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                 if options.get("roots") or options.get("units") or options.get("files"):  # with nothing to build, the indexer says that
                     return {"available": False, "engine": spec.name,
                             "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
-        work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
-        stack.callback(shutil.rmtree, work, True)
+        work = None
         if result is None:
-            result = module.index(Path(project_root), work, **options)
-            _keep(cache, inputs, result, work)
+            directory = tempfile.TemporaryDirectory(prefix=f"daodan-{spec.name}-", ignore_cleanup_errors=True)
+            work = Path(stack.enter_context(directory))
+            try:
+                result = strategy.index(Path(project_root), work, **options)
+            except (ValueError, OSError) as error:  # an adapter may decode its index before the graph reads it
+                return {"available": False, "engine": spec.name, "reason": str(error)}
+        if not isinstance(result, dict) or not isinstance(result.get("indexer", {}), dict):
+            return {"available": False, "engine": spec.name, "reason": "invalid index result"}
         indexer = result.get("indexer") or {}
-        incomplete = _incomplete_restore(result)
+        incomplete = _incomplete_reason(result)
         # The entry names the source: rust-analyzer is also an engine, and scip-java indexes Kotlin too.
         resolver = f"{spec.name}@{indexer.get('version')}"
         gaps = [*(result.get("gaps") or ()), *_not_indexed(result, options.get("roots"))]
@@ -757,44 +776,19 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         gaps = {"gaps": gaps} if gaps else {}
         if result.get("state"):
             # an indexer with no unit of the pre-map (`no_unit`) has the cause of the build model that gave none
-            cause = _model_cause(module, record) if result.get("no_unit") else None
+            cause = _model_cause(strategy, record) if result.get("no_unit") else None
             reason, install = (cause["detail"], cause.get("remedy") or result.get("install")) if cause else (
                 result.get("reason"), result.get("install"))
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": reason,
                     **({"install": install} if result["state"] == "unavailable" and install else {}), **gaps}
-        built, rows = {}, {}
         try:
-            with code_graph.Snapshot(manifest) as snap:
-                if result.get("graph"):
-                    rows[result["graph"]["language"]] = (*module.rows(result["graph"], resolver), indexer)
-                else:
-                    index = code_graph.Index(snap.root)
-                    for path, prefix in result["indexes"]:
-                        index.load(Path(path), prefix)
-                    hops, traversal, _prepared = code_graph.adapter_traversal(module, index, snap)
-                    static = module.static(index) if hasattr(module, "static") else None
-                    # Kotlin's `missing` and `refine` also read the compile tasks its run brought back.
-                    extra = (module.tasks(result.get("configs")),) if hasattr(module, "tasks") else ()
-                    # and its `refine` the Kotlin Analysis API's answers of the same run.
-                    asked = (module.answers(result.get("answers")),) if hasattr(module, "answers") else ()
-                    refine = (lambda read, graph: module.refine(read, graph, *extra, *asked)) \
-                        if hasattr(module, "refine") else None
-                    for language in spec.languages:
-                        rels = sorted(snap.checkout[rel] for rel in snap.inventory
-                                      if snap.languages.get(rel) == language and rel in snap.checkout)
-                        if not rels:
-                            continue
-                        absent = [rel for rel in rels if rel not in index.documents]
-                        reasons = module.missing(index, absent, *extra) if hasattr(module, "missing") and absent \
-                            else {}
-                        built[language] = code_graph.build(index, snap, language, hops, indexer, reasons, traversal,
-                                                           static, refine=refine)
+            with (contextlib.nullcontext(snap) if cached else code_graph.Snapshot(manifest)) as snap:
+                batch = strategy.build(result, snap, resolver, languages=spec.languages)
+                built, rows, quiet = batch.built, batch.rows, batch.quiet
                 # An index that holds none of a language's files proves nothing of it; when the adapter says
                 # nothing failed for any of them (`nothing_failed`: no build compiles one), it is `unavailable`.
                 failed = {language: _none_indexed(language, graph["files"])
                           for language, (graph, _references) in built.items() if not graph["files"]["indexed"]}
-                quiet = {language for language in failed if hasattr(module, "nothing_failed") and all(
-                    module.nothing_failed(item["reason"]) for item in built[language][0]["files"]["missing"])}
                 built = {language: made for language, made in built.items() if language not in failed}
                 if built or rows or not failed:
                     code_graph.write_store(snap, out or default_edge_store(manifest), built, resolver, rows,
@@ -804,6 +798,9 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         if failed and not (built or rows):
             return {"available": False, "engine": resolver, "indexer": indexer, "reason": "; ".join(failed.values()),
                     **({"install": "none: no build compiles these files"} if set(failed) <= quiet else {}), **gaps}
+        # A failed decode, a stale snapshot or a rejected store must never publish an index.
+        if work and not failed and not any(gap.get("kind") == "build_not_indexed" for gap in gaps.get("gaps", ())):
+            _keep(cache, inputs, result, work)
         status = {"state": "partial", "reason": incomplete} if incomplete else {"state": "fresh"}
         states = {**{language: status for language in {**built, **rows}},
                   **{language: {"state": "unavailable" if language in quiet else "failed", "reason": reason}
@@ -820,10 +817,17 @@ INDEX_CACHE = "index-cache"
 MODEL_GAPS = ("model_not_run", "model_failed", "source_failed", "source_unavailable", "model_unit_missing")
 
 
+def _strategy(value) -> analyzer_strategy.CodeGraphStrategy:
+    """Compatibility for callers supplying an installed module to the model helpers."""
+    if isinstance(value, ModuleType):
+        return analyzer_strategy.adapter_for(value.__name__.rsplit(".", 1)[-1])
+    return value
+
+
 def _model_cause(module, record: dict) -> dict | None:
     """The pre-map's gap for a build model the indexer takes its folders from (`MODELS`): where the model did not
     run or failed, an indexer with no unit to build has that cause, not a project that declares no build."""
-    models = set(getattr(module, "MODELS", ()))
+    models = set(_strategy(module).descriptor.models)
     return next((gap for gap in record.get("gaps", ()) if gap.get("kind") in MODEL_GAPS
                  and str(gap.get("source", "")).partition("@")[0] in models), None)
 
@@ -834,11 +838,12 @@ def _model_options(spec: EngineSpec, module, record: dict) -> tuple[dict, dict, 
     An unchanged manifest can resolve differently. The build tool still selects its own inputs in the container.
     """
     from daodan.core import preparation
-    options = module.structure(record) if hasattr(module, "structure") else {}
+    strategy = _strategy(module)
+    options = strategy.structure(record)
     declared = preparation.declared(record)
     if spec.needs_container:
         options["declared"] = declared
-    models = getattr(module, "MODELS", ())
+    models = strategy.descriptor.models
     graphs = [graph for graph in record.get("package_graphs") or ()
               if isinstance(graph, dict) and isinstance(graph.get("sources"), (list, tuple))
               and any(isinstance(source, str) and source.partition("@")[0] in models for source in graph["sources"])]
@@ -859,19 +864,23 @@ def _inputs(spec: EngineSpec, record: dict, snap, options: dict) -> dict:
                     if item.get("declared_in"))
     declared.update(item["path"] for item in record.get("command_files", ()) if item.get("path"))
     declared.update(rel for rel in hashes if is_build_file(Path(rel).name))
+    descriptor = spec.descriptor
+    if descriptor.configs:
+        declared.update(rel for rel in hashes if any(Path(rel).match(pattern) for pattern in descriptor.configs))
     for unit in record.get("units", ()):
         config = unit.get("config") or {}
         declared.update(config.get("tsconfig") or ())
         declared.update(config.get("references") or ())
     build_files = sorted({rel if rel in hashes else rel.partition("#")[0] for rel in declared})
-    from daodan.core import analyzer_strategy
-    reads = set(analyzer_strategy.adapter_for(spec.indexer).descriptor.reads_languages)
+    reads = set(descriptor.reads_languages)
     # Adapter options contain sets of roots. Normalize those before storing or comparing a cache key.
     normalized = json.loads(json.dumps(options, default=sorted))
+    # A pass may read files of languages which never trigger that pass (TSX class names for CSS).
+    supplied = {snap.rel[name] for name in normalized.get("files") or () if name in snap.rel}
     return {"adapter": adapter_fingerprint(spec.indexer), "declared": [[rel, hashes.get(rel)] for rel in build_files],
             "options": normalized,
-            "files": {snap.checkout[rel]: digests.get(rel) for rel, language in snap.languages.items()
-                      if language in reads and rel in snap.checkout}}
+            "files": {name: digests.get(rel) for rel, name in snap.checkout.items()
+                      if snap.languages.get(rel) in reads or rel in supplied}}
 
 
 def _key(inputs: dict | list) -> str:
@@ -896,20 +905,40 @@ def _moved(value, old: str, new: str, found: set | None = None):
     return value
 
 
-def _incomplete_restore(result: dict) -> str | None:
-    """Keep the evidence of a partial restore, but let the next pass try the environment again."""
+def _incomplete_reason(result: dict) -> str | None:
+    """Keep usable evidence but let the next pass retry a failed restore or checker."""
     return next((gap.get("detail") or gap["kind"] for gap in result.get("gaps") or ()
-                 if gap.get("kind") in ("restore_failed", "vcs_not_installed", "approval_required", "host_denied")), None)
+                 if gap.get("kind") in ("restore_failed", "vcs_not_installed", "approval_required", "host_denied",
+                                        "checker_not_run")), None)
 
 
 def _cached(cache: Path, key: str) -> dict | None:
     """The kept contract when its inputs are these (`key`), its files in the cache, else None."""
     try:
         inputs = json.loads((cache / "inputs.json").read_text(encoding="utf-8"))
-        kept = _moved(json.loads((cache / "result.json").read_text(encoding="utf-8")), "{cache}", str(cache / "files"))
-    except (OSError, ValueError):
+        if _key(inputs) != key:
+            return None
+        files = cache / "files"
+        checksums = json.loads((cache / "checksums.json").read_text(encoding="utf-8"))
+        result = (cache / "result.json").read_bytes()
+        if not isinstance(checksums, dict) or hashlib.sha256(result).hexdigest() != checksums.get("result"):
+            return None
+        kept = _moved(json.loads(result), "{cache}", str(files))
+        if not isinstance(kept, dict) or not (kept.get("indexes") or kept.get("graph")) or _incomplete_reason(kept):
+            return None
+        artifacts = checksums.get("files")
+        if not isinstance(artifacts, dict):
+            return None
+        root = files.resolve()
+        for rel, expected in artifacts.items():
+            path = files / rel
+            if not path.resolve().is_relative_to(root) or engine_tools._sha256(path) != expected:
+                return None
+        if any(not Path(path).is_file() for path, _ in kept.get("indexes", ())):
+            return None
+        return kept
+    except (OSError, ValueError, TypeError):
         return None
-    return kept if _key(inputs) == key and not _incomplete_restore(kept) else None
 
 
 def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
@@ -919,7 +948,7 @@ def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
     which it does not split per unit, so a changed unit runs the language again. A contract that waited on the user's
     answer about a host (`approval_required`, `host_denied`) is not kept: the next analysis runs again with the answer
     (`egress`). Keeping is best effort: the stage goes on without."""
-    if result.get("state") or not (result.get("indexes") or result.get("graph")) or _incomplete_restore(result):
+    if result.get("state") or not (result.get("indexes") or result.get("graph")) or _incomplete_reason(result):
         return
     files, generation = cache / "files", _key(inputs)[:12]
     held, made, temp = set(), set(), None
@@ -932,14 +961,19 @@ def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
         sources = [(base, prefix, item) for base, prefix, found in ((files, "", held), (work, generation, made))
                    for path in found for item in (Path(path), *(Path(path).parent.glob(
                        f"{glob.escape(Path(path).stem)}.*") if Path(path).is_file() else ()))]
-        for base, prefix, source in sources:
+        for base, prefix, source in dict.fromkeys(sources):
             target = temp / "files" / prefix / source.relative_to(base)
             target.parent.mkdir(parents=True, exist_ok=True)
             if source.is_dir():
                 shutil.copytree(source, target, dirs_exist_ok=True)
             elif source.is_file():
                 shutil.copy2(source, target)
-        (temp / "result.json").write_text(text, encoding="utf-8")
+        artifacts = {path.relative_to(temp / "files").as_posix(): engine_tools._sha256(path)
+                     for path in (temp / "files").rglob("*") if path.is_file()}
+        encoded = text.encode("utf-8")
+        checksums = {"result": hashlib.sha256(encoded).hexdigest(), "files": artifacts}
+        (temp / "checksums.json").write_text(json.dumps(checksums, sort_keys=True), encoding="utf-8")
+        (temp / "result.json").write_bytes(encoded)
         (temp / "inputs.json").write_text(json.dumps(inputs, sort_keys=True), encoding="utf-8")
         shutil.rmtree(cache, ignore_errors=True)
         temp.rename(cache)
@@ -1195,9 +1229,6 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
 
 
 # The analyzers (docs/architecture/steps/05-link-calls.md, «Analyzers»), each from its adapter's own declaration.
-ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES),
-                           getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
-                           analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)
-                for analyzer in importlib.import_module("daodan.core.indexers").analyzers())
+ENGINES = tuple(EngineSpec.of(strategy) for strategy in analyzer_strategy.strategies())
 # Each language's engine: the first entry that lists it.
 ENGINE_LANGUAGES = {language: spec for spec in reversed(ENGINES) for language in spec.languages}

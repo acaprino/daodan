@@ -22,10 +22,11 @@ between a language and its build tools, and between a framework and its language
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import sys
 from pathlib import Path
+
+from daodan.core import languages
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -48,15 +49,14 @@ def declared() -> dict:
     from daodan.core import dynamic
     from daodan.core import engine_tools
     from daodan.core import entry_points
-    from daodan.core import indexers
-    from daodan.core import languages
+    from daodan.core import analyzer_strategy
     from daodan.core import premap
     from daodan.core import preparation
     from daodan.core import registry_build
     from daodan.core import secret_mask
     from daodan.core import stack_analyser
     from daodan.core.dynamic import app as dynamic_app, callgrind
-    from daodan.core.indexers import components, jvm, python as scip_python, runtime
+    from daodan.core.indexers import components, python as scip_python, runtime
     from daodan.formats import catalog as format_catalog, detection as detect, register as file_formats
     sources = (*premap.SOURCES, *entry_points.SOURCES)
     reader_paths = set(registry_build.READERS.values())
@@ -66,20 +66,19 @@ def declared() -> dict:
     )
     versions = {source.NAME: str(source.VERSION) for source in sources if _is_release(str(source.VERSION))}
     analyzers = []
-    for analyzer in indexers.analyzers():
-        module = analyzer.__name__.rsplit(".", 1)[-1]
-        analyzers.append({"module": module, "name": analyzer.NAME, "languages": list(analyzer.LANGUAGES), "container": analyzer.NEEDS_CONTAINER})
-        version = getattr(analyzer, "VERSION", None) or {"java": jvm.VERSION, "kotlin": jvm.VERSION,
-                                                         "rust": engine_tools.RUST_ANALYZER_RELEASE}.get(module)
+    for strategy in analyzer_strategy.strategies():
+        d = strategy.descriptor
+        analyzers.append({"module": d.indexer, "name": d.name, "languages": list(d.emits_languages),
+                          "container": d.policy.required})
+        version = d.release or strategy.version()
         if version:
-            versions[analyzer.NAME] = str(version)
+            versions[d.name] = str(version)
     observers = [{"module": observer.__name__.rsplit(".", 1)[-1], "name": observer.NAME, "languages": list(observer.LANGUAGES)}
                  for observer in dynamic.observers()]
     for observer in observers:
         if "callgrind" in observer["name"]:
             versions[observer["name"]] = "Valgrind " + callgrind.VALGRIND_VERSION
-    readers = {language: importlib.import_module("daodan.core.languages." + module).__name__.removeprefix("daodan.core.").replace(".", "/") + ".py"
-               for language, module in READERS.items()}
+    readers = {language: f"languages/{module}.py" for language, module in READERS.items()}
     read = [{"id": language, "extensions": [e for e, l in file_formats.SOURCES.items() if l == language], "reader_module": readers[language]}
             for language in languages.SUPPORTED_LANGUAGES if language in readers]
     mise = next((part for part in preparation.MISE[0].split("/") if part.startswith("v") and _is_release(part)), None)
@@ -94,10 +93,7 @@ def declared() -> dict:
             "rules": sorted({rule.id for group in detect.RULES.values() for rule in group}), "versions": versions}
 
 
-# The module of `languages/` that reads each language.
-READERS = {"python": "python", "java": "java", "javascript": "javascript", "typescript": "typescript", "sql": "sql", "plsql": "plsql",
-           "rust": "rust", "go": "go", "css": "stylesheet", "kotlin": "kotlin", "csharp": "csharp", "vue": "sfc", "svelte": "sfc",
-           "astro": "sfc", "markup": "markup", "c": "cfamily", "cpp": "cfamily"}
+READERS = {name: entry[0] for name, entry in languages.READERS.items()}
 
 
 def tree(decl: dict) -> dict:

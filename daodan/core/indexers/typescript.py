@@ -143,6 +143,10 @@ NODE_OPTIONS=--max-old-space-size={{heap}} {T}/node/bin/node {UNBOUND} {WORK}\
 exit "$indexed"
 '''
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
+READS = (*SUFFIXES, *components.SUFFIXES)
+CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
+ADAPTER_FILES = ("indexers/components.py", "indexers/components.cjs")
+MODELS = ("npm", "pnpm", "yarn", "bun")
 WORKSPACES = {"npm", "pnpm", "yarn", "lerna", "nx"}  # the pre-map's workspace tools whose members are packages
 GRAMMARS = {".ts": "typescript", ".mts": "typescript", ".cts": "typescript", ".tsx": "tsx", ".js": "javascript",
             ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript"}
@@ -411,14 +415,26 @@ def _tsconfig(project: Path, target: Path, files: list[str], base: str | None = 
     return config.get("extends")
 
 
-def _extending(project_dir: Path):
+def snapshot_options(files) -> dict:
+    return {"tsconfigs": sorted(rel for rel in files if Path(rel).match("tsconfig*.json"))}
+
+
+def _project_files(project_dir: Path):
+    """Standalone discovery only. Prune dependency folders before walking them."""
+    for folder, dirs, names in project_dir.walk():
+        dirs[:] = [name for name in dirs if name not in ("node_modules", ".git")]
+        for name in names:
+            yield folder / name
+
+
+def _extending(project_dir: Path, tsconfigs: list[str] | None = None):
     """Each tsconfig of the project outside `node_modules` with each file it extends: `(its path, the folder that
     holds it, the extended file from the project's root, the command that generates that one or None)`."""
     from daodan.core.premap import tsc
-    for config in sorted(project_dir.rglob("tsconfig*.json")):
+    configs = (project_dir / name for name in tsconfigs) if tsconfigs is not None else (
+        path for path in _project_files(project_dir) if path.match("tsconfig*.json"))
+    for config in sorted(configs):
         here = config.relative_to(project_dir).as_posix()
-        if "node_modules" in here.split("/"):
-            continue
         extends, _ = tsc.tsconfig_info(config.read_text(encoding="utf-8", errors="replace"))
         folder = posixpath.dirname(here) or "."
         for target in extends:
@@ -440,16 +456,20 @@ def generator(folder: str, command: str) -> str:
             f" {{ grep -Ei 'error' {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-GENERATE-END; }} >&2")
 
 
-def _not_generated(project_dir: Path, said: str, ran=frozenset()) -> list[dict]:
+def _not_generated(project_dir: Path, said: str, ran, extensions) -> list[dict]:
     """A `config_not_generated` gap for each file a tsconfig of the project extends that TypeScript could not read
     in the run (`said`, its output: TS5083): a file the framework generates (`GENERATORS`) that the preparation's
     run of its command in that folder (`ran`) did not write, or that no lifecycle script of the package runs,
     with the scripts that do, or else a file no install step wrote."""
+    unread = dict.fromkeys(UNREAD.findall(said))
+    if not unread:
+        return []
+    by_file = collections.defaultdict(list)
+    for here, folder, extended, command in extensions:
+        by_file[extended].append((here, folder, command))
     gaps = []
-    for rel in dict.fromkeys(UNREAD.findall(said)):
-        for here, folder, extended, command in _extending(project_dir):
-            if extended != rel:
-                continue
+    for rel in unread:
+        for here, folder, command in by_file[rel]:
             if command and folder in ran:
                 gaps.append({"kind": "config_not_generated", "path": here, "file": rel,
                              "detail": f"{here} extends {rel}, which `{command}` did not write in the preparation"})
@@ -576,7 +596,7 @@ def _runs(out_dir: Path, cause: str | None) -> list[dict]:
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsconfig: str | None = None, *,
           roots: set[str], paths=(), members: dict | None = None, toolchains=(), refused=(), engine=None,
-          memory: int = MIN_FREE, declared: dict | None = None) -> dict:
+          memory: int = MIN_FREE, declared: dict | None = None, tsconfigs: list[str] | None = None) -> dict:
     """The scip-typescript index of `project_dir` for `files` (default: every JS/TS file outside
     `node_modules`), `tsconfig` the configuration a root without one extends, `roots` the folders of its packages,
     `paths` the aliases of its units, `members` the folders of the packages reached by name and `toolchains` the
@@ -608,18 +628,17 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     known = versions.npm_major(bundled if use_bundled else pin)
     major = str(known) if known is not None else """$(node -p 'process.versions.node.split(".")[0]')"""
     types = " ".join(["python3", TYPES, WORK, major, TYPES_DIR, *(shlex.quote(root or ".") for root in sorted(roots))])
-    found = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
-                   if path.suffix in (*SUFFIXES, *components.SUFFIXES)
-                   and "node_modules" not in path.relative_to(project_dir).parts)
     if files is None:
-        files = [rel for rel in found if rel.endswith(SUFFIXES)]
-    parts = components.listed(project_dir, [rel for rel in found if rel.endswith(tuple(components.SUFFIXES))])
+        files = sorted(path.relative_to(project_dir).as_posix() for path in _project_files(project_dir)
+                       if path.suffix.lower() in READS)
+    parts = components.listed(project_dir, files)
     plan_file = work_dir / "components.json"
     plan_file.write_text(json.dumps(parts), encoding="utf-8")
     config = work_dir / "tsconfig.generated.json"
-    extends = _tsconfig(project_dir, config, [*(rel for rel in files if rel.endswith(SUFFIXES)),
+    extends = _tsconfig(project_dir, config, [*(rel for rel in files if rel.lower().endswith(SUFFIXES)),
                                               *components.include(parts)], tsconfig, aliases)
-    generators = sorted({(folder, command) for _here, folder, _file, command in _extending(project_dir) if command})
+    extensions = list(_extending(project_dir, tsconfigs))
+    generators = sorted({(folder, command) for _here, folder, _file, command in extensions if command})
     restore_lines, shared = node_preparation.options(restored, stated, (declared or {}).get("hosts", ()))
     prepare = PREPARE.format(node="\n".join(preparation.setup(["node"])["lines"]), install=INSTALL,
                              chains="\n".join(chains["lines"]),
@@ -665,9 +684,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
         if any(command.startswith(error["manager"] + " ") for _f, command in generators)}
     log = out_dir / "execute.log"
     gaps += _not_generated(project_dir, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else "",
-                           ran)
+                           ran, extensions=extensions)
     output = work_dir / "scip-typescript-0.scip"
-    if (out_dir / "out/index.scip").is_file():
+    if result["state"] == "done" and result.get("exit_code") == 0 and (out_dir / "out/index.scip").is_file():
         os.replace(out_dir / "out/index.scip", output)
     if (out_dir / "out/unbound.jsonl").is_file():  # beside its index, where `unanswered` reads it
         os.replace(out_dir / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))

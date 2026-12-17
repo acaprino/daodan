@@ -31,6 +31,18 @@ and nobody knows which one holds. The contract gives each fact one owner and a f
    Without a container the step records a gap with its cause.
 7. **What could not be done is written down** as a [gap](../concepts/gaps.md) with cause and remedy.
 
+## Internal API
+
+The [analysis service playbook](../architecture/analysis-playbook.md) describes the executable interface.
+`pipeline.REGISTRY` orders the nine services and checks their dependencies. `Step.INPUTS` includes the
+optional inputs named in `Step.OPTIONAL`. `Step.PRODUCTS` defines the named outputs and their projections.
+The local `SnapshotContext` and `Context` give each service access to its records and trusted capabilities.
+
+`analysis.Session` uses the same services for Python and JSON calls. Its `daodan/analysis/v1` messages
+carry session-bound references and typed summaries. The host chooses the execution policy before the first
+call. `python -B -m daodan analysis` prints the JSON Schemas for the calls and replies, plus the separate
+evidence and answer schemas for delegated AI tasks.
+
 ## The nine steps
 
 The step ids are stable: code, events, the journal and the App use them (`pipeline.IDS`). The numbers 1 to 9 give the

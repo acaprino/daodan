@@ -34,7 +34,7 @@ of the catalog. The catalog also exports the contracts of `daodan/review/contrac
 | Deep roster | `DEEP_ROSTER` | A branch review of a changeset at `deep` rigor: requested, or forced by a changed public interface, a sensitive path, a changed manifest or contract file, or a changed symbol with at least `DEEP_CALLERS` callers |
 | Kind roster | `KIND_ROSTER` | The fixed set of a plan, a specification or a document under a branch review |
 | Signal | `SIGNAL_ROLE` | Added to a branch roster at any rigor when the named signal is present. A content signal is a pattern matched on the changed lines or a changed path (`SIGNAL_PATTERNS`, `SIGNAL_PATHS`) |
-| Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language's suffix |
+| Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language’s suffix or is a TypeScript compiler configuration |
 | Technology | `TECHNOLOGY_ROLE` | Added for a changeset when the map recognizes that technology in the build unit of a changed file |
 | Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
 | Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker`, which is not an identity of the catalog |
@@ -166,7 +166,7 @@ of a branch review picks them from their mandates
 
 | Role | Owns | Included in | Own trigger |
 |---|---|---|---|
-| `typescript-auditor` | Places where the TypeScript types stop describing the runtime value | standalone | Language `typescript` (`.ts`, `.tsx`) |
+| `typescript-auditor` | Places where the TypeScript types stop describing the runtime value | standalone | Language `typescript` (`.ts`, `.tsx`, `.mts`, `.cts`, `tsconfig*.json`) |
 | `python-auditor` | Python evaluation and control-flow semantics that give a wrong result: defaults, binding, short-circuit, return and exception paths | standalone | Language `python` (`.py`, `.pyi`) |
 | `stripe-auditor` | Stripe integration code that loses, duplicates or trusts a payment event | standalone | Signal `stripe`; technology `stripe`, dropped when the map proves that no changed file and no one-hop neighbour imports it |
 | `tauri-ipc-auditor` | Tauri IPC paths on which a compromised webview reaches the host | `tauri-auditor` | none |

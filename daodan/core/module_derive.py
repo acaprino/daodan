@@ -194,10 +194,14 @@ def _call_edges(store, symbol_owner: dict[str, dict[str, list[str]]], file_owner
     with semantic_reader(store) as db:
         install_edge_view(db, store)
         index = _ImpactIndex(db)
-        for file, line, target in db.execute(
-                "SELECT file,l0,target_id FROM effective_references WHERE kind='call' AND resolution='resolved' "
-                "ORDER BY file,l0,c0,l1,c1,id"):
-            caller = index.enclosing(file, line)
+        # Observations can supply several destinations for one call. Union by reference and declaration
+        # keeps a static and an observed witness of the same end from counting twice.
+        for file, line, caller_id, target in db.execute(
+                "WITH ends AS (SELECT id,target_id FROM effective_references WHERE kind='call' AND resolution='resolved' "
+                "UNION SELECT id,target_id FROM effective_observations) "
+                "SELECT r.file,r.l0,r.caller,e.target_id FROM effective_references r JOIN ends e ON e.id=r.id "
+                "WHERE r.kind='call' ORDER BY r.file,r.l0,r.c0,r.l1,r.c1,r.id,e.target_id"):
+            caller = index.caller(caller_id, file, line)
             callee = index.symbol_for_declaration(target) if target else None
             if caller is None or callee is None:
                 continue
@@ -622,7 +626,7 @@ def _module_edges(store, inventory: _Inventory, modules: list[dict], units: list
         _build_edges(inventory, modules, units, build_by_key, edges)
     if symbols:  # `imports` and `calls` join what `parse` reads to the modules: they are `connect`'s, not `scan`'s
         _import_edges(store, file_owner, symbol_owner, edges)
-    if symbols and (symbol_owner or any(m["provenance"] not in PHYSICAL for m in modules)):
+    if symbols and (symbol_owner or len(modules) > 1):
         try:
             for call in _call_edges(store, symbol_owner, file_owner):
                 edges.add("calls", call["source"], call["target"], edges.status(call["source"], call["target"]),

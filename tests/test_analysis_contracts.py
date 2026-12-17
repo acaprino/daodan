@@ -1,0 +1,305 @@
+"""Contract tests with temporary sources and recorded responses. No tool or project is started."""
+from __future__ import annotations
+
+import json
+from types import SimpleNamespace
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from daodan.core import analysis, analyzer_strategy, delegated_tasks, dynamic, entry_points, languages, pipeline, premap
+from daodan.core.analysis_services import NativeSource, StaticSource, observer_registry
+from daodan.core.languages.base import LanguageAdapter
+from daodan.core.pipeline import plan
+from daodan.core.pipeline.contracts import VERSION, Product, Registry, Step
+
+
+def test_the_catalog_describes_every_producer_and_is_detached_from_the_registry():
+    catalog = json.loads(json.dumps(analysis.contracts()))
+    assert catalog["schema"] == VERSION
+    assert tuple(catalog["steps"]) == pipeline.IDS
+    produced = {"target"}
+    for step in pipeline.REGISTRY.steps:
+        contract = catalog["steps"][step.NAME]
+        for field in ("input", "output"):
+            Draft202012Validator.check_schema(contract[field])
+        assert set(contract["tasks"]).issubset(catalog["tasks"])
+        inputs = contract["input"]["properties"]["inputs"]
+        assert set(inputs["properties"]) == set(step.INPUTS) <= produced
+        assert set(inputs["required"]) == set(step.INPUTS) - set(step.OPTIONAL)
+        assert tuple(step.PRODUCTS) == step.OUTPUTS
+        produced.update(step.OUTPUTS)
+    assert [name for name, service in catalog["steps"].items() if service["discovery"]] == [
+        "list_files", "read_code", "recognize_stack", "find_modules", "find_entry_points", "check_dependencies"]
+    assert catalog["tasks"].keys() == delegated_tasks.TASKS.keys()
+    for task in catalog["tasks"].values():
+        for schema in [task["input"], task["output"], *task["auxiliary"].values()]:
+            Draft202012Validator.check_schema(schema)
+    original = analysis.contracts()
+    original["steps"]["list_files"]["input"]["properties"].clear()
+    original["tasks"]["hosts"]["input"].clear()
+    assert analysis.contracts() == catalog
+
+
+def test_incompatible_services_are_rejected_before_an_analysis():
+    class Unsafe(pipeline.ReadCode):
+        EXECUTES = "container"
+
+    class Reinterpreted(pipeline.ReadCode):
+        PRODUCTS = {"snapshot": Product({"files": {"type": "string"}}, lambda _: {})}
+
+    with pytest.raises(TypeError):
+        Registry((Step,))
+    with pytest.raises(ValueError, match="missing producers"):
+        Registry((pipeline.ReadCode,))
+    with pytest.raises(ValueError, match="duplicate"):
+        Registry((pipeline.ListFiles, pipeline.ListFiles))
+    with pytest.raises(ValueError, match="duplicate"):
+        pipeline.REGISTRY.replacing(pipeline.ReadCode, pipeline.ReadCode)
+    for service in (Unsafe, Reinterpreted):
+        with pytest.raises(ValueError, match="incompatible"):
+            pipeline.REGISTRY.replacing(service)
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    root = tmp_path / "source-private"
+    root.mkdir()
+    (root / "inside.py").write_text("def example():\n    return 42\n")
+    return root, tmp_path / "out" / "manifest.sqlite"
+
+
+def test_invalid_replayed_and_foreign_requests_never_advance_the_session(checkout):
+    root, manifest = checkout
+    session = analysis.Session(root, manifest)
+    with session, analysis.Session(root, manifest.with_name("other.sqlite")) as other:
+        request = session.request()
+        for bad in (other.request(), {**request, "run_commands": "chosen"},
+                    {**request, "step": "read_code"}, {**request, "schema": "unknown"},
+                    {**request, "inputs": {"target": {"ref": "a" * 32, "path": str(root)}}}):
+            with pytest.raises(ValueError):
+                session.invoke(bad)
+            assert session.request() == request and not session.reports
+        inventory = session.run_next()["outputs"]["inventory"]
+        assert inventory["files"] == 1
+        with pytest.raises(ValueError):
+            session.invoke(request)
+        altered = session.request()
+        altered["inputs"]["inventory"]["files"] = 2
+        with pytest.raises(ValueError):
+            session.invoke(altered)
+        assert session.request()["inputs"]["inventory"] == inventory
+        assert not manifest.exists()
+        assert session.run_next()["outputs"]["snapshot"]["files"] == 1
+    assert list(manifest.parent.iterdir()) == [manifest]
+    with pytest.raises(RuntimeError):
+        session.request()
+    with pytest.raises(RuntimeError):
+        with other:
+            pass
+
+
+def _services(calls, **overrides):
+    """Stand-ins for services after the reading. No native program, container or provider is needed."""
+    reports = {
+        "recognize_stack": {"technologies": 1, "path": "private-record"},
+        "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "hosts_ready": True, "ui_ready": True},
+        "link_calls": {"available": False, "languages": {}},
+        "find_entry_points": {"gaps": 0},
+        "run_and_observe": {"requested": False, "skipped": "disabled", "commands_ready": False},
+        "assemble_graph": {"assembly": {"state": "partial", "gaps": ["private-record"]}},
+        "check_dependencies": {"checked": 0, "findings": 0},
+        **overrides,
+    }
+
+    def replace(step):
+        def run(context):
+            calls.append(step.NAME)
+            assert context.run_commands == "none"
+            if step is pipeline.AssembleGraph:
+                assert context.results["link_calls"]["available"] is False
+            report = reports[step.NAME]
+            if isinstance(report, Exception):
+                raise report
+            return report
+        return type("Recorded", (step,), {"run": staticmethod(run), "fresh": staticmethod(lambda context: None)})
+
+    return pipeline.REGISTRY.replacing(*(replace(step) for step in pipeline.STEPS))
+
+
+def test_programmatic_and_json_calls_share_order_history_and_partial_results(checkout):
+    calls, states = [], {}
+    registry = _services(calls)
+    with analysis.Session(*checkout, registry=registry, fast_scan=True) as session:
+        while (request := session.request()) is not None:
+            if request["step"] == "run_and_observe":
+                assert request["inputs"]["edges"]["available"] is False
+            reply = session.invoke(json.loads(json.dumps(request))) if len(states) % 2 else session.run_next()
+            assert "private" not in json.dumps([request, reply])
+            Draft202012Validator(registry.contract(request["step"])["output"]).validate(reply)
+            states[reply["step"]] = reply["state"]
+        assert tuple(states) == pipeline.IDS
+        assert calls == list(pipeline.IDS[2:])
+        assert list(states.values()) == ["done"] * 4 + ["partial", "done", "skipped", "partial", "done"]
+        assert session.reports["recognize_stack"]["path"] == "private-record"
+        with pytest.raises(ValueError):
+            session.run_next()
+
+
+@pytest.mark.parametrize("discovery,failed,expected", [
+    (True, "recognize_stack", ["recognize_stack", "find_modules", "find_entry_points", "check_dependencies"]),
+    (False, "link_calls", ["recognize_stack", "find_modules", "link_calls", "find_entry_points"]),
+    (False, "assemble_graph", list(pipeline.IDS[2:])),
+])
+def test_failure_continuation_is_scoped_to_the_plan(checkout, discovery, failed, expected):
+    calls = []
+    registry = _services(calls, **{failed: RuntimeError("private diagnostic")})
+    with analysis.Session(*checkout, registry=registry, discovery_only=discovery, fast_scan=True) as session:
+        while (request := session.request()) is not None:
+            if failed == "recognize_stack" and request["step"] == "find_modules":
+                assert "stack" not in request["inputs"]
+            reply = session.run_next()
+            if request["step"] == failed:
+                assert reply["state"] == "failed" and reply["outputs"] == {}
+                assert "private" not in json.dumps(reply)
+        assert calls == expected
+        assert "private diagnostic" in session.reports[failed]["failed"]
+
+
+def test_an_invalid_report_cannot_publish_an_artifact(checkout):
+    registry = _services([], find_modules={"modules": -1, "units": 0, "gaps": 0})
+    with analysis.Session(*checkout, registry=registry, fast_scan=True) as session:
+        for _ in range(4):
+            reply = session.run_next()
+        assert reply["step"] == "find_modules" and reply["state"] == "failed"
+        assert not reply["outputs"] and session.request() is None
+
+
+def test_installed_components_implement_their_interfaces_and_route_a_mixed_project():
+    assert all(isinstance(languages.get_adapter(language), LanguageAdapter) for language in languages.READERS)
+    assert all(isinstance(source, (StaticSource, NativeSource)) for source in (*premap.SOURCES, *entry_points.SOURCES))
+    strategies = analyzer_strategy.strategies()
+    assert all(isinstance(service, analyzer_strategy.CodeGraphStrategy) for service in strategies)
+    observers = list(observer_registry(dynamic.observers()).values())
+    with pytest.raises(ValueError, match="duplicate"):
+        observer_registry([observers[0], observers[0]])
+    with pytest.raises(TypeError):
+        observer_registry([SimpleNamespace(NAME="missing")])
+    nodes = plan.plan([("x.py", {"language": "python"}), ("x.vue", {"language": "vue"})])["nodes"]
+    assert {node["adapter"] for node in nodes if node["step"] == "link_calls"} == {
+        "scip-python", "scip-typescript", "stylesheet"}
+    assert [node["on"]["languages"] for node in nodes if node["step"] == "run_and_observe"] == [["python"]]
+
+
+def test_native_tool_without_a_runner_is_a_gap_and_static_walk_is_available():
+    class Source:
+        NAME, VERSION, RANK = "testing", "1", "model"
+
+        @staticmethod
+        def commands(context):
+            return [{"tool": "native", "argv": ["native", "--report"]}]
+
+        @staticmethod
+        def read(context, commands, results):
+            assert [r["returncode"] for r in results] == [0]
+            return {"facts": {}}
+
+    status, result, gaps = premap._run(Source, None, None)
+    assert status["state"] == "not_run" and result is None and gaps[0]["kind"] == "model_not_run"
+    status, result, gaps = premap._run(Source, None, lambda commands: [{"returncode": 0}])
+    assert status["state"] == "ran" and not gaps
+    reader = SimpleNamespace(NAME="reader", VERSION="1", RANK="file", run=lambda ctx: {"facts": {}})
+    assert premap._run(reader, None, None)[0]["state"] == "ran"
+
+
+@pytest.mark.parametrize("task", ["commands", "hosts", "runnable"])
+def test_invalid_evidence_never_reaches_a_model(task):
+    from importlib import import_module
+    service = import_module(delegated_tasks.TASKS[task]).TASK
+    engine = SimpleNamespace(NAME="fake", run=lambda *a, **kw: pytest.fail("unexpected provider call"))
+    result = delegated_tasks.run(service, {"private": "do not echo"}, engine)
+    assert result["state"] == "failed" and result["gaps"][0]["kind"] == "box_input_malformed"
+    assert "do not echo" not in json.dumps(result)
+    with pytest.raises(ValueError):
+        delegated_tasks.first(service, {})
+
+
+def test_stepwise_calls_use_the_installed_services_and_keep_the_final_verdict(checkout, monkeypatch):
+    from daodan.core import resolve_edges, stack_analyser
+    from daodan.core.container import Gap
+
+    def missing(*args, **kwargs):
+        raise Gap("fixture", "use a recorded result")
+
+    monkeypatch.setattr(stack_analyser, "cli", missing)
+    monkeypatch.setattr(stack_analyser, "node", missing)
+    monkeypatch.setattr(resolve_edges, "run_pass", lambda *args, **kwargs: {
+        "pass": True, "languages": {"python": {"state": "unavailable"}}, "available": False})
+    for key in ("DAODAN_TASK", "DAODAN_TASK_HOSTS", "DAODAN_TASK_COMMANDS"):
+        monkeypatch.delenv(key, raising=False)
+
+    seen, replies = [], {}
+    with analysis.Session(*checkout, fast_scan=True, listeners=[seen.append]) as session:
+        while session.request() is not None:
+            reply = session.run_next()
+            replies[reply["step"]] = reply
+        assert tuple(replies) == pipeline.IDS
+        assert not {k: v["failed"] for k, v in session.reports.items() if "failed" in v}
+        assert session.reports["link_calls"]["pipeline_complete"] is True
+        assert replies["run_and_observe"]["state"] == "skipped"
+        assert replies["assemble_graph"]["outputs"]["graph"]["verdict"] == "partial"
+        assert len([e for e in seen if e["kind"] == "graph.ready"]) == 1
+
+
+def test_a_known_blocking_failure_stops_even_a_normally_recoverable_step(checkout):
+    registry = _services([], recognize_stack=pipeline.StepFailed("unreadable store", "refresh"))
+    with analysis.Session(*checkout, registry=registry, fast_scan=True) as session:
+        for _ in range(3):
+            reply = session.run_next()
+        assert reply["state"] == "failed"
+        assert session.request() is None
+
+
+def test_the_index_cache_tracks_all_languages_of_the_selected_stage(checkout):
+    from daodan.core import code_graph, engine_pass, snapshot
+
+    root, manifest = checkout
+    (root / "helper.js").write_text("export const answer = 42;")
+    snapshot.read_project(root, manifest)
+    python = next(spec for spec in engine_pass.ENGINES if spec.name == "scip-python")
+    with code_graph.Snapshot(manifest) as store:
+        first = engine_pass._inputs(python, {}, store, {})
+        both = engine_pass._inputs(python._replace(languages=("python", "javascript")), {}, store, {})
+    assert set(first["files"]) == {"inside.py"}
+    assert set(both["files"]) == {"inside.py", "helper.js"}
+
+
+def test_a_new_language_can_specialize_the_graph_strategy_without_changing_the_engine(monkeypatch):
+    import sys
+    from daodan.core import engine_pass
+
+    class Example(analyzer_strategy.ModuleIndexerAdapter):
+        def build(self, result, snapshot, resolver, *, languages):
+            assert languages == ("example",)
+            return analyzer_strategy.GraphBatch({}, {}, frozenset(languages))
+
+    class Unsafe(Example):
+        @property
+        def descriptor(self):
+            from dataclasses import replace
+            return replace(super().descriptor, policy=analyzer_strategy.ContainerPolicy(required=False))
+
+    example = SimpleNamespace(STRATEGY=Example, NAME="example-index", LANGUAGES=("example",), UNIT_KINDS=(),
+                              NEEDS_CONTAINER=True, MIN_FREE=1, index=lambda *args: {})
+    monkeypatch.setitem(sys.modules, "daodan.core.indexers.example", example)
+    try:
+        strategy = analyzer_strategy.adapter_for("example")
+        spec = engine_pass.EngineSpec.of(strategy)
+        assert spec.strategy is strategy
+        assert spec.strategy.build({}, None, spec.name, languages=spec.languages).quiet == {"example"}
+        example.STRATEGY = Unsafe
+        analyzer_strategy.adapter_for.cache_clear()
+        with pytest.raises(ValueError, match="conflicts"):
+            analyzer_strategy.adapter_for("example")
+    finally:
+        analyzer_strategy.adapter_for.cache_clear()

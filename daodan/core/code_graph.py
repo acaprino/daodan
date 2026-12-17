@@ -284,6 +284,18 @@ class Occurrence(NamedTuple):
     enclosing: tuple | None  # a definition's enclosing range, when the indexer writes one
 
 
+def read_index(path: Path):
+    """Decode a SCIP file for the graph or the component position mapper."""
+    from google.protobuf.message import DecodeError
+    from daodan.core import scip_pb2
+
+    path = Path(path)
+    try:
+        return scip_pb2.Index.FromString(path.read_bytes())
+    except (DecodeError, OSError) as error:
+        raise ValueError(f"cannot read SCIP index {path.name}: {error}") from error
+
+
 class Index:
     """Every document, occurrence and SymbolInformation of one or more SCIP files, by checkout-relative path."""
 
@@ -308,13 +320,18 @@ class Index:
 
     def load(self, path: Path, prefix: str = "") -> None:
         """The documents, occurrences and SymbolInformation of one SCIP file."""
-        from daodan.core import scip_pb2  # protobuf: only reading an index needs it
-        self.sources.append((Path(path), prefix))
-        index = scip_pb2.Index()
-        index.ParseFromString(Path(path).read_bytes())
+        index = read_index(path)
         _unknown(self.unknown, "index", index)
         if index.HasField("metadata"):
             self.tools.append((index.metadata.tool_info.name, index.metadata.tool_info.version))
+        # A run inside a module may still emit checkout-relative documents. Use the SCIP root when
+        # available. Otherwise prefer the run's directory over an unrelated root file of the same name.
+        if prefix and index.metadata.project_root:
+            from urllib.parse import unquote, urlsplit
+            base = unquote(urlsplit(index.metadata.project_root).path).rstrip("/")
+            if base in ("/work", self.root.resolve().as_posix().rstrip("/")):
+                prefix = ""
+        self.sources.append((Path(path), prefix))
         for document in index.documents:
             self._document(document, prefix)
         for information in index.external_symbols:
@@ -326,7 +343,7 @@ class Index:
         if not rel:
             return
         # A run in a module directory may name its documents from that directory or from the checkout.
-        if prefix and not (self.root / rel).is_file():
+        if prefix and ((self.root / prefix / rel).is_file() or not (self.root / rel).is_file()):
             rel = f"{prefix}/{rel}"
         self.repeated[rel] += 1
         self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
@@ -645,9 +662,30 @@ class Traversal:
         return stated if isinstance(stated, dict) else package(key)
 
     def ends(self, key: str) -> list[End]:
-        return self._ends(key)[0]
+        if key in self.memo:
+            return self.memo[key]
+        # Iterative depth-first search. Each suspended frame retains the adapter's ordering and the
+        # ancestor dependencies used to scope cyclic answers. Unwind even when a classifier fails.
+        frames = [self._ends(key)]
+        answer = None
+        try:
+            while frames:
+                try:
+                    child = frames[-1].send(answer)
+                except StopIteration as done:
+                    frames.pop()
+                    answer = done.value
+                else:
+                    frames.append(self._ends(child))
+                    answer = None
+            return answer[0]
+        finally:
+            if frames:
+                self.active.clear()
+                self._scoped_memo.clear()
+                self._scoped_owners.clear()
 
-    def _ends(self, key: str) -> tuple[list[End], frozenset[int]]:
+    def _ends(self, key: str):
         """`(ends, ancestor_depths)` — results depending on any active strict ancestor are stored only in
         `_scoped_memo` and evicted when their deepest ancestor pops, preventing both cycle-memoization poisoning
         and exponential blowup on reconvergent diamonds inside cycles."""
@@ -685,7 +723,7 @@ class Traversal:
             defined = {item.key for item in here if item.definition}
             same = sorted({item.key for item in here if self.same_range.get((key, item.key), item.key not in defined)})
             for other in same:
-                sub_ends, sub_deps = self._ends(other)
+                sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
                 found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in sub_ends]
             aliased = aliased or bool(same)
@@ -695,7 +733,7 @@ class Traversal:
                     continue
                 aliased = True
                 if isinstance(target, str):
-                    sub_ends, sub_deps = self._ends(target)
+                    sub_ends, sub_deps = yield target
                     deps.update(sub_deps)
                     found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in sub_ends]
                 else:
@@ -712,7 +750,7 @@ class Traversal:
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
-                sub_ends, sub_deps = self._ends(other)
+                sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
                 found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in sub_ends
                           if end.cls in CALLABLE]
@@ -921,7 +959,7 @@ def adapter_traversal(module, index: Index, snapshot: Snapshot) -> tuple[dict, T
     module defines it, then its hops, and the traversal with its `same_range`, `classify` and `unanswered`, each
     when the module defines it. Returns the hops, the traversal and what `prepare` reported (None without it)."""
     from daodan.core.analyzer_strategy import TraversalHooks
-    hooks = TraversalHooks.from_module(module)
+    hooks = module if isinstance(module, TraversalHooks) else TraversalHooks.from_module(module)
     prepared = hooks.prepare(index, snapshot) if hooks.prepare is not None else None
     hops = hooks.hops(index) if hooks.hops is not None else {}
     options = {name: hook(index) for name, hook in (
@@ -946,9 +984,9 @@ def _enclosing(occurrences: list[Occurrence]) -> dict[int, str]:
             cursor += 1
         while stack and stack[-1][1] <= here:
             stack.pop()
-        holders = [span for span in stack if span[0] <= here < span[1]]
-        if holders:
-            out[i] = holders[-1][2]
+        # Sweep line: every open range starts before here. The last unexpired one wins even for overlaps.
+        if stack:
+            out[i] = stack[-1][2]
     return out
 
 

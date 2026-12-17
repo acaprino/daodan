@@ -330,12 +330,12 @@ def _module_candidates(candidate: str, importer: str) -> list[str]:
     """Ordered file forms for this importer's language."""
     suffix = Path(importer).suffix.lower()
     if suffix == ".py":
-        return [candidate + ".py", candidate + "/__init__.py"]
-    if suffix in {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".svelte", ".astro"}:
+        return [candidate + "/__init__.py", candidate + ".py"]
+    if suffix in _SCRIPT_SUFFIXES:
         extensions = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte")
         paths = [candidate]
         # TS source commonly imports the JavaScript path emitted by its build.
-        if suffix in {".ts", ".tsx", ".vue", ".svelte", ".astro"}:
+        if suffix in {".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".astro"}:
             for emitted, source in ((".js", ".ts"), (".jsx", ".tsx"), (".mjs", ".mts"), (".cjs", ".cts")):
                 if candidate.endswith(emitted):
                     paths.insert(0, candidate[:-len(emitted)] + source)
@@ -402,7 +402,7 @@ def resolved_imports(manifest: dict, config: dict | None = None, *,
     return dict(iter_resolved_imports(manifest, config, include_self=include_self))
 
 
-_SCRIPT_SUFFIXES = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".svelte", ".astro"}
+_SCRIPT_SUFFIXES = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte", ".astro"}
 
 
 class _ImportResolver:
@@ -739,14 +739,14 @@ def _path_candidates(module: str, importer: str, aliases: dict[str, list[str]] |
     if module.startswith("."):
         base = importer.rsplit("/", 1)[0] if "/" in importer else ""
         joined = os.path.normpath(os.path.join(base, module)).replace(os.sep, "/")
-        candidates.append(joined)
-        candidates += [joined + ext for ext in _MODULE_EXTENSIONS]
-        candidates += [f"{joined}/{name}" for name in _PACKAGE_FILES]
-        return candidates
+        return _module_candidates(joined, importer)
     for spec in _expand_alias(module, aliases) + [module]:
+        suffix = Path(importer).suffix.lower()
+        if suffix in _SCRIPT_SUFFIXES or suffix == ".py":
+            candidates += _module_candidates(spec.replace(".", "/") if suffix == ".py" else spec, importer)
+            continue
         if "/" in spec:
-            candidates += [spec] + [spec + ext for ext in _MODULE_EXTENSIONS]
-            candidates += [f"{spec}/{name}" for name in _PACKAGE_FILES]
+            candidates += _module_candidates(spec, importer)
         dotted = spec.replace(".", "/")
         candidates += [dotted + ext for ext in _MODULE_EXTENSIONS]
         candidates += [f"{dotted}/{name}" for name in _PACKAGE_FILES]
@@ -770,7 +770,7 @@ def resolve_module(
         return _rust_target(module, importer, known)
     for candidate in _path_candidates(module, importer, aliases):
         hit = (candidate if _known(candidate, known) else None)
-        if not module.startswith(".") and not importer.lower().endswith((".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")):
+        if not module.startswith(".") and Path(importer).suffix.lower() not in _SCRIPT_SUFFIXES:
             hit = _lookup(candidate, known, importer)
         if hit:
             return hit

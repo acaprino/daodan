@@ -13,6 +13,7 @@ from daodan.core import edge_store
 from daodan.core import edge_view
 from daodan.core import engine_pass
 from daodan.core import flows
+from daodan.core import module_derive
 from daodan.core import modules
 from daodan.core import snapshot
 from daodan.core import source_reader
@@ -46,6 +47,9 @@ def test_polymorphic_call_keeps_its_observed_ends_in_both_directions(tmp_path):
                 for name, confidence in counts]
         code_graph.write_observed(snap, out, "python", rows, {"resolver": resolver})
         expected = {(targets[name], confidence) for name, confidence in counts}
+        owners = {"dispatch.py": ["sender"], "handlers.py": ["receivers"]}
+        calls = module_derive._call_edges(snap.store, {}, owners)
+        assert sorted(c["callee"] for c in calls) == ["handlers.py::first", "handlers.py::second"]
         for seed in ("dispatch.py", "handlers.py"):
             call, = source_reader.graph_packet(snap.store, [seed], 1, 30)["calls"]
             assert {(end["target_id"], end["confidence"]) for end in edge_view.call_ends(call)} == expected

@@ -282,7 +282,8 @@ def _unbound(side: Path, maps: dict, sources: dict) -> None:
                 kept.append(text)
                 continue
             component, entry = maps[row[0]]
-            lines.setdefault(row[0], segments(entry, sources[component]))
+            if row[0] not in lines:
+                lines[row[0]] = segments(entry, sources[component])
             found = place(lines[row[0]].get(row[1] - 1, []), row[2])
         except (ValueError, IndexError, TypeError):  # a line the pass cut short says nothing
             continue
@@ -300,11 +301,12 @@ def rewrite(index: Path, report: Path, project_dir: Path) -> dict:
     data = json.loads(Path(report).read_text(encoding="utf-8"))
     maps = {entry["generated"]: (rel, entry["map"]) for rel, entry in data.get("components", {}).items()
             if entry.get("generated")}
-    sources = {rel: (Path(project_dir) / rel).read_text(encoding="utf-8", errors="replace")
+    # Volar counts both characters of CRLF in its UTF-16 offsets.
+    sources = {rel: (Path(project_dir) / rel).read_bytes().decode("utf-8", errors="replace")
                for rel, _entry in maps.values()}
     if maps and Path(index).is_file():
-        from daodan.core import scip_pb2
-        parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
+        from daodan.core import code_graph
+        parsed = code_graph.read_index(index)
         for document in parsed.documents:
             _rewrite_document(document, maps, sources)
         Path(index).write_bytes(parsed.SerializeToString())

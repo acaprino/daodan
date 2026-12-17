@@ -80,7 +80,7 @@ mai. I segreti di un caso stanno in `secrets.json`, mai nel file `.daodan`.
 
 ## Un solo aspetto per tutta la suite (la regola del proprietario, 2026-11-23)
 
-Ogni app della suite (Daodan, Xiox, Shinatama, Mukade, Muro e le altre su Sigrid) ha lo stesso aspetto e lo stesso
+Ogni app della suite (Daodan, Xiox, Mukade, Muro e le altre su Sigrid) ha lo stesso aspetto e lo stesso
 comportamento: le stesse superfici, ombre, spaziature, tipografia e movimento, e lo stesso componente per lo stesso
 bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l'icona.
 

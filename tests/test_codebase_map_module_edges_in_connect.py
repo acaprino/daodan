@@ -2,8 +2,7 @@
 
 They join files `parse` reads to the modules `scan` establishes (`docs/specs/pipeline-contract.md`, «The nine steps»), so `scan` writes the modules and the edges that need no
 symbol (`declares`, `contains`, `uses`), reading none, and the first reader of the whole graph (`modules.ensure_graph`, which
-every reader and the `union` step call) adds `imports` and `calls` in a second write of the same `modules.json`. The graph
-every reader gets is the one of before.
+every reader and the `union` step call) adds `imports` and `calls` in a second write of the same `modules.json`. The completed graph includes calls between physical modules, even without logical ones.
 """
 from __future__ import annotations
 
@@ -27,8 +26,8 @@ FILES = {
     "libs/b/package.json": '{"name":"@acme/b"}', "libs/b/project.json": '{"name":"b"}',
     "libs/b/index.ts": "export function b() {\n  return 1;\n}\n",
 }
-# Scan and the edges in one pass: the standalone Nx project `a` declares and imports `b`. The npm names wait for npm.
-BEFORE = {"imports": [["a", "b"]], "declares": [["a", "b"]], "calls": [], "contains": [], "uses": []}
+# The standalone Nx project `a` declares, imports and calls `b`. The npm names wait for npm.
+EXPECTED = {"imports": [["a", "b"]], "declares": [["a", "b"]], "calls": [["a", "b"]], "contains": [], "uses": []}
 
 
 def _kinds(graph: dict) -> set[str]:
@@ -38,7 +37,7 @@ def _kinds(graph: dict) -> set[str]:
 def _relations(graph: dict) -> dict:
     names = {module["id"]: module["name"] for module in graph["modules"]}
     return {kind: sorted([names.get(e["source"], e["source"]), names.get(e["target"], e["target"])]
-                         for e in graph["edges"] if e["kind"] == kind) for kind in BEFORE}
+                         for e in graph["edges"] if e["kind"] == kind) for kind in EXPECTED}
 
 
 def test_scan_writes_the_modules_reading_no_symbol_and_the_graph_readers_get_is_the_whole_one(tmp_path):
@@ -53,8 +52,8 @@ def test_scan_writes_the_modules_reading_no_symbol_and_the_graph_readers_get_is_
     assert not {"imports", "calls"} & _kinds(scanned) and "declares" in _kinds(scanned)
 
     whole = modules.load_graph(Path(modules.ensure_graph(manifest)["graph"]))
-    assert _relations(whole) == BEFORE
-    assert whole["coverage"]["edges"] == {kind: len(pairs) for kind, pairs in BEFORE.items()}
+    assert _relations(whole) == EXPECTED
+    assert whole["coverage"]["edges"] == {kind: len(pairs) for kind, pairs in EXPECTED.items()}
 
 
 def test_the_union_step_leaves_the_whole_graph(tmp_path):
@@ -67,8 +66,8 @@ def test_the_union_step_leaves_the_whole_graph(tmp_path):
     assert "imports" in _kinds(graph)
 
 
-# A call the names alone do not decide (two `run`), which an analyzer's index ends in `b`; the declared module is
-# there because `calls` are derived only beside a module of members (`module_derive._module_edges`).
+# A call the names alone do not decide (two `run`), which an analyzer's index ends in `b`.
+# The declared module must not change the physical call edges.
 PROVEN = {
     "codebase-modules.json": json.dumps({"schema": modules.DECLARED_SCHEMA, "modules": [
         {"name": "Runner", "kind": "component", "responsibility": "Run", "members": ["libs/b/index.ts::run"],

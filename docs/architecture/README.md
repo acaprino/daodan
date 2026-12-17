@@ -31,8 +31,10 @@ caller (command line, MCP server, App)
      9 check_dependencies  host                      security.json
 ```
 
-`list_files` and `read_code` are not classes of `pipeline.STEPS`: `snapshot.read_project` runs them first, and the
-snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the nine ids in order.
+The [analysis service playbook](analysis-playbook.md) explains how to add a language, replace a service and
+call the same API from Python or an AI tool. `pipeline.REGISTRY` holds all nine `Step` classes in order and
+defines `pipeline.IDS`. `snapshot.read_project` runs `list_files` and `read_code`. Their snapshot supplies
+`pipeline.INPUTS` to the seven services in `pipeline.STEPS`.
 
 A caller may select a range of steps. Snapshot discovery runs steps 3, 4 and 6 and then 9
 (`pipeline.run(discovery_only=True)`). The detached [engine pass](../concepts/glossary.md)
@@ -92,7 +94,7 @@ The linked section gives the details.
 | `find_modules` | One owner per fact: a build tool is recognized by `recognize_stack` | Only the pre-map sources that `build-tools.json` names are gated by the stack. The others (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) look for their own files on every project | [04](steps/04-find-modules.md#contract-departures) |
 | `find_modules` | A step knows no model engine | `ui_context.ensure` resolves its own engine inside the step (`ui_context._runtime_engine`) | [04](steps/04-find-modules.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
 | `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/06-find-entry-points.md#contract-departures) |
-| `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key (`flows._links_reader_digest`) hashes a list of code files that leaves out `link_strategies.py`, which `link_facts` calls | [08](steps/08-assemble-graph.md#contract-departures) |
+| `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key includes the link readers and strategies (`flows._links_reader_digest`) | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | Registries are data: a new entry is a row, not a branch in the code | Tauri is named in the link code: `link_strategies.IpcCommandAdapter`, and the `tauri_event` branch of `flows.link_facts` | [08](steps/08-assemble-graph.md#contract-departures) |
 | `link_calls`, `find_entry_points` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/06-find-entry-points.md#contract-departures) · [06](steps/05-link-calls.md#contract-departures) |
 | `run_and_observe` | A step knows no model engine; a `proposto` command runs only once confirmed | The step resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |

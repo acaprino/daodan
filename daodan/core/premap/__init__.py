@@ -32,6 +32,7 @@ import time
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
 
 from daodan.core import confinement  # noqa: E402
+from daodan.core.analysis_services import CommandRunner, NativeSource, StaticSource
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import module_derive  # noqa: E402
 from daodan.core import modules  # noqa: E402
@@ -417,25 +418,24 @@ def _run_facts(record: dict, context: Context, reported: list[dict]) -> list[dic
 
 
 def _analyzers() -> list:
-    """The analyzers' declarations (`indexers.analyzers`), loaded through the pass: an adapter imports it back."""
-    from daodan.core import engine_pass  # noqa: F401
-    from daodan.core import indexers
-    return indexers.analyzers()
+    """The same declarations as the scheduler, loaded lazily to avoid an import cycle."""
+    from daodan.core import engine_pass
+    return [spec.descriptor for spec in engine_pass.ENGINES]
 
 
 def indexed_by() -> dict[str, frozenset]:
     """The unit kinds able to index each language, in Linguist's spelling: the ones its analyzer declares
     (`LANGUAGES`, `UNIT_KINDS`). An analyzer that takes no unit reads the snapshot's files wherever they are, and a
     language no analyzer lists has no row: its gap is `no_analyzer`."""
-    return {suffix_table.NAMES.get(language, language): frozenset(analyzer.UNIT_KINDS)
-            for analyzer in _analyzers() if analyzer.UNIT_KINDS for language in analyzer.LANGUAGES}
+    return {suffix_table.NAMES.get(language, language): frozenset(analyzer.unit_kinds)
+            for analyzer in _analyzers() if analyzer.unit_kinds for language in analyzer.emits_languages}
 
 
 def _unlisted(unread: dict) -> list[dict]:
     """Each programming language among the files the snapshot does not read, counted by Linguist's name and type
     (`unread`, from the names alone), that no analyzer lists: its code is in no graph. A suffix several languages list
     (`candidates`) is a gap when all are programming and none is listed, as the files may be any of them."""
-    listed = {name for analyzer in _analyzers() for language in analyzer.LANGUAGES
+    listed = {name for analyzer in _analyzers() for language in analyzer.emits_languages
               for name in (suffix_table.NAMES.get(language, language), *ALSO.get(language, ()))}
     counted = []
     for name, item in sorted(unread.items()):
@@ -632,12 +632,12 @@ def _takes(runner, name: str) -> bool:
         return False
 
 
-def _run(source, context: Context, runner, toolchains=(), refused=(),
+def _run(source: NativeSource | StaticSource, context: Context, runner: CommandRunner | None, toolchains=(), refused=(),
          identity: dict = IDENTITY) -> tuple[dict, dict | None, list[dict]]:
     started = time.monotonic()
     status = {"source": label(source), "rank": source.RANK}
     try:
-        if hasattr(source, "commands"):
+        if isinstance(source, NativeSource):
             commands = source.commands(context)
             if commands:  # the tools that run them (the one `egress.asking` names) and the phases they run in, for the plan
                 status.update(tools=sorted({command["tool"] for command in commands}),
@@ -671,8 +671,10 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
                 result = source.read(context, commands, [{k: v for k, v in r.items() if k != "gaps"} for r in results])
                 if prepared:
                     result = {**(result or {"facts": {}}), "gaps": [*prepared, *((result or {}).get("gaps") or ())]}
-        else:
+        elif isinstance(source, StaticSource):
             result = source.run(context)
+        else:
+            raise TypeError("expected run(context) or commands(context) and read(context, commands, results)")
         stated = set((result or {}).get("facts") or {}) - set(identity)
         if stated:  # structure only: a library a unit uses is resolved by its analyzer's build tool
             raise ValueError(f"no facet {', '.join(sorted(stated))} in the record")

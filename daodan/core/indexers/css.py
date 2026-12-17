@@ -135,16 +135,14 @@ def _read_json(path: Path) -> dict:
     return loaded if isinstance(loaded, dict) else {}
 
 
-def _package_name(spec: str) -> str:
-    """The npm package name of `spec`, keeping `@scope/name` intact for scoped packages."""
-    parts = spec.split("/")
-    return "/".join(parts[:2]) if spec.startswith("@") and len(parts) >= 2 else parts[0]
-
-
 # The files the graph reads, or lists as missing with the reason.
 SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
 MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), True
+MODELS = ("npm", "pnpm", "yarn", "bun")
+CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
+ADAPTER_FILES = ("indexers/typescript.py", "indexers/components.py", "indexers/components.cjs",
+                 "languages/stylesheet.py", "indexers/css_engines/*.json")
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
@@ -154,6 +152,11 @@ CSS_ENGINES_DIR = "/daodan/state/css-engines"
 HEAP_MB = 6144
 NODE_OPTIONS = f"--max-old-space-size={HEAP_MB}"
 TIMEOUT = 3600
+
+
+def expected_version(indexer: dict) -> str | None:
+    versions = indexer.get("versions")
+    return hashlib.sha256(versions.encode()).hexdigest()[:12] if isinstance(versions, str) and versions else None
 
 
 def _resources(project: Path) -> dict:
@@ -206,7 +209,7 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
     versions = built["indexer"]["version"]
     gaps = [*list(getattr(runner, "gaps", ())), *list(getattr(tailwind, "gaps", ()))]
     return {"graph": built, "indexer": {**built["indexer"], "versions": versions,
-                                        "version": hashlib.sha256(versions.encode("utf-8")).hexdigest()[:12]},
+                                        "version": expected_version({"versions": versions})},
             **({"gaps": gaps} if gaps else {})}
 
 
@@ -2695,7 +2698,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                 targets = [(rel, ())]
             else:
                 pkg = _package_name(spec)
-                folder = _package(project_dir, base, pkg)
+                folder = _package(project_dir, base, pkg) if pkg else None
                 if folder is not None:
                     meta = _read_json(folder / "package.json")
                     node(spec, "module", None, None, {"manager": "npm", "package": pkg, "version": meta.get("version")})

@@ -232,7 +232,10 @@ def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
     return {"modules": kept}, gaps
 
 
-TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check)
+_ROW = {"type": "object", "required": ["unit", "id"],
+        "properties": {"id": {"type": "string"}, "unit": {"type": "string"}}}
+INPUT_SCHEMA = commands._object(schema={"const": INPUT}, modules={"type": "array", "items": _ROW})
+TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check, input_schema=INPUT_SCHEMA)
 BOX = TASK  # former Python API
 
 

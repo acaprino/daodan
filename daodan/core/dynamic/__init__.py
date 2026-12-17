@@ -99,6 +99,7 @@ from itertools import groupby
 from pathlib import Path
 
 from daodan.core import script_discovery
+from daodan.core.analysis_services import Observer, observer_registry
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -510,7 +511,7 @@ def arguments(argv: list[str], runner: str) -> list[str]:
     return list(argv[len(runner.split()):])
 
 
-def observers() -> list:
+def observers() -> list[Observer]:
     """Every module of this package that declares itself an observer, by its entry's name."""
     return _modules()
 
@@ -526,7 +527,7 @@ def _modules() -> list:
     return sorted(found, key=lambda module: module.NAME)
 
 
-def resolver(observer) -> str:
+def resolver(observer: Observer) -> str:
     """The resolver of an observer's rows, named as an analyzer's: the recorder and its version."""
     return f"{observer.NAME}@{observer.VERSION}"
 
@@ -613,7 +614,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
         if not real:
             counts["mocked"] += 1
             continue
-        ends = list({(end["verdict"], end["symbol"], tuple(end["chain"])): end
+        ends = list({(end["verdict"], end["target_id"], end["symbol"], tuple(end["chain"])): end
                      for end in (_end(snapshot, callee, observer.external) for callee in real)}.values())
         counts["joined"] += 1
         targets = {row["target_id"] for row in proven[identity] if row["verdict"] == "project-callable"}
@@ -1316,7 +1317,7 @@ def _control_counts(tests: list[dict]) -> list[dict]:
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
 
 
-def _observe_tests(module, root, project, planned, services, context, output, engine):
+def _observe_tests(module: Observer, root, project, planned, services, context, output, engine):
     from daodan.core import container, egress
 
     said = container.Said([], [], [])
@@ -1432,7 +1433,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
             if gap["kind"] == "no-observer" and gap["language"] in graphs:
                 say(gap["detail"], {key: gap[key] for key in ("kind", "language", "detail")}, language=gap["language"])
                 left([gap["language"]], "no-observer", "no observer runs this language's tests")
-        by_entry = {module.NAME: module for module in observers()}
+        by_entry = observer_registry(observers())
         waiting = [node for node in layout["nodes"] if node["step"] == STEP]
         for number, node in enumerate(waiting):
             module = by_entry[node["adapter"]]

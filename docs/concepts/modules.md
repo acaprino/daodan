@@ -257,7 +257,7 @@ pipeline does not apply that selection yet.
 | `declares` | a build unit → the build unit it depends on | a dependency in the manifest that resolves to one unit of the project, by path or by name within the family; a dependency between two units of the pre-map |
 | `contains` | a workspace → its member | the workspace's member pattern |
 | `imports` | a module → the module that owns the imported file or symbol | resolved imports of the snapshot |
-| `calls` | a module → the module that owns the called symbol | resolved calls, read only where the graph has a declared or proposed module |
+| `calls` | a module → the module that owns the called symbol | resolved and observed calls between physical units or between responsibility modules, deduplicated by reference and target |
 | `uses` | a module → an external module | the evidence lines of the external module |
 
 An edge never joins the physical level to the logical one, except `uses`, which reaches an external module from

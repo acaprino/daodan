@@ -38,7 +38,7 @@ def _write_files(root: Path, mapping: dict[str, str]) -> None:
         target.write_text(content, encoding="utf-8")
 
 
-def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, dict[str, int]]:
+def _build_bank_of_anthos_style_run(tmp_path: Path, *, extra_client: str = "") -> tuple[Path, Path, Path, dict[str, int]]:
     """Build a minimal multi-service repository mirroring `map-model.md`, «Following a flow across groups»
     (Kubernetes standard vs monolith)."""
     project = tmp_path / "bank-style"
@@ -96,7 +96,7 @@ def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, d
             'BAL_ADDR = os.environ.get("BALANCES_API_ADDR")\n'
             "\n"
             "def payment(amount):\n"
-            '    return http.post("/transactions", amount)\n'
+            '    return http.post("/transactions", amount)\n' + extra_client
         ),
         "src/ledger/ledgerwriter/ledgerwriter.py": (
             "import os\n"
@@ -176,6 +176,15 @@ def _build_bank_of_anthos_style_run(tmp_path: Path) -> tuple[Path, Path, Path, d
         "frontend_call": 6,
     }
     return project, run_dir, manifest, lines
+
+
+def test_multiple_profile_edges_never_mask_a_missing_route(tmp_path):
+    extra = '\ndef missing(value):\n    return http.post("/no-handler", value)\n'
+    _, _, manifest, _ = _build_bank_of_anthos_style_run(tmp_path, extra_client=extra)
+    links = flows.cached_links(manifest, flows.load_rules(manifest.with_name("flow-rules.json")))
+    assert len([e for e in links["edges"] if e.get("route")]) == 4
+    assert (links["routes"]["called"], links["routes"]["linked"]) == (3, 2)
+    assert any("/no-handler" in gap["reason"] for gap in links["gaps"])
 
 
 @pytest.mark.usefixtures("secretlint_token")

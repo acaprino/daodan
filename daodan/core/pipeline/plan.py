@@ -56,23 +56,14 @@ def stored(store) -> list[tuple[str, dict]]:
 
 
 def _analyzers() -> list:
-    """The resolvers as the pass holds them (`engine_pass.ENGINES`), each with its adapter's declaration."""
-    import importlib
-    import types
+    """Use the same descriptors as the stage, including any pass-local engine overrides."""
     from daodan.core import engine_pass
-    found = []
-    for spec in engine_pass.ENGINES:
-        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
-        found.append(types.SimpleNamespace(
-            NAME=spec.name, LANGUAGES=spec.languages, VERSION=getattr(module, "VERSION", None),
-            UNIT_KINDS=module.UNIT_KINDS, NEEDS_CONTAINER=spec.needs_container,
-            SNAPSHOT_LANGUAGES=getattr(module, "SNAPSHOT_LANGUAGES", ())))
-    return found
+    return [spec.descriptor for spec in engine_pass.ENGINES]
 
 
 def _owner(language: str):
     """The analyzer that resolves `language`: the first that lists it."""
-    return next((analyzer for analyzer in _analyzers() if language in analyzer.LANGUAGES), None)
+    return next((analyzer for analyzer in _analyzers() if language in analyzer.emits_languages), None)
 
 
 def need(node: dict, language: str) -> str | None:
@@ -82,7 +73,7 @@ def need(node: dict, language: str) -> str | None:
         needed = node_of({"language": language})
     else:
         owner = _owner(language)
-        needed = f"{LINK_CALLS}:{owner.NAME}" if owner else None
+        needed = f"{LINK_CALLS}:{owner.name}" if owner else None
     return needed if needed in node["needs"] else None
 
 
@@ -137,6 +128,7 @@ def plan(rows) -> dict:
     """The nodes and gaps for `rows`."""
     from daodan.core import dynamic
     from daodan.core.semantic_store import READ
+    from daodan.core.analysis_services import observer_registry
     files, statuses, held = _tally(rows)
     read = {language for language, found in statuses.items() if found & set(READ)}
     languages = sorted(language for language in files if language)
@@ -144,35 +136,35 @@ def plan(rows) -> dict:
     analyzers = _analyzers()
     owner: dict = {}
     for analyzer in analyzers:  # a language's resolver is the first analyzer that lists it
-        for language in analyzer.LANGUAGES:
+        for language in analyzer.emits_languages:
             owner.setdefault(language, analyzer)
     planned = set(languages)
     for analyzer in analyzers:  # a graph built from other languages' files is planned when the snapshot holds one
-        if held & set(analyzer.SNAPSHOT_LANGUAGES):
-            planned.update(analyzer.LANGUAGES)
+        if held & set(analyzer.snapshot_languages):
+            planned.update(analyzer.emits_languages)
     resolved = []
     for analyzer in analyzers:
-        mine = [language for language in analyzer.LANGUAGES if language in planned and owner[language] is analyzer]
+        mine = [language for language in analyzer.emits_languages if language in planned and owner[language] is analyzer]
         if not mine:
             continue
-        sources = sorted(language for language in analyzer.SNAPSHOT_LANGUAGES if files[language])
+        sources = sorted(language for language in analyzer.snapshot_languages if files[language])
         # A graph of other languages' files reads them with its own parsers: no reading node of the snapshot is its need.
-        needs = [] if analyzer.SNAPSHOT_LANGUAGES else [node_of({"language": language}) for language in mine
+        needs = [] if analyzer.snapshot_languages else [node_of({"language": language}) for language in mine
                                                         if files[language]]
-        nodes.append(_node(LINK_CALLS, analyzer.NAME, analyzer.VERSION,
+        nodes.append(_node(LINK_CALLS, analyzer.name, analyzer.release,
                            {"languages": mine, "files": sum(files[language] for language in {*mine, *sources}),
-                            "unit_kinds": sorted(analyzer.UNIT_KINDS)}, bool(analyzer.NEEDS_CONTAINER), needs))
+                            "unit_kinds": sorted(analyzer.unit_kinds)}, bool(analyzer.policy.required), needs))
         resolved += mine
     watched = set()
-    for observer in dynamic.observers():
+    for observer in observer_registry(dynamic.observers()).values():
         mine = sorted(language for language in observer.LANGUAGES if language in resolved)
         watched.update(observer.LANGUAGES)
         if mine:
             nodes.append(_node(RUN_AND_OBSERVE, observer.NAME, getattr(observer, "VERSION", None),
                                {"languages": mine, "files": sum(files[language] for language in mine)}, True,
-                               sorted({f"{LINK_CALLS}:{owner[language].NAME}" for language in mine})))
+                               sorted({f"{LINK_CALLS}:{owner[language].name}" for language in mine})))
     gaps = []
-    served = {language for analyzer in analyzers for language in analyzer.SNAPSHOT_LANGUAGES}
+    served = {language for analyzer in analyzers for language in analyzer.snapshot_languages}
     for language in languages:  # a graph of other languages' files serves one whose files it reads no code of
         if language not in owner and (language not in served or language in read):
             gaps.append({"kind": "no-analyzer", "language": language, "files": files[language], "detail":
@@ -542,8 +534,8 @@ def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) ->
     listed = ({"state": "failed", "cause": unreadable, "remedy": "write the snapshot again"} if unreadable else
               {"state": "pending" if header is None else "done"})
     read = {"state": "done" if header is not None and header.get("reading") != "not-started" else "pending"}
-    steps = [{"id": "list_files", **listed, "executes": "no", "stops": True},
-             {"id": READ_CODE, **read, "executes": "no", "stops": True}]
+    steps = [{"id": step.NAME, **status, "executes": step.EXECUTES, "stops": step.WITHOUT is None}
+             for step, status in zip(pipeline.REGISTRY.steps[:2], (listed, read), strict=True)]
     last, begun = {}, {}
     for number, event in enumerate(recorded):
         if str(event.get("kind")).startswith("step."):

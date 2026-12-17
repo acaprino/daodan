@@ -1076,5 +1076,14 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     return out
 
 
-TASK = delegated_tasks.Task(commands.NAME, VERSION, OUTPUT, asked, check)
+_UNIT = {"type": "object", "required": ["prefix", "text", "module"],
+         "properties": {"prefix": {"type": "integer", "minimum": 0}, "text": {"type": "string"},
+                        "module": {"type": "object", "required": ["root"], "properties": {"root": {"type": "string"}}}}}
+INPUT_SCHEMA = commands._object(
+    modules={"type": "object", "additionalProperties": _UNIT}, evidence_partial=commands._null({"type": "string"}),
+    base=commands._null(commands._object(revision=commands._null({"type": "string"}))),
+    ci_steps={"type": "array", "items": commands._object(declared_in={"type": "string"})},
+    services={"type": "array", "items": commands._object(name={"type": "string"})})
+INPUT_SCHEMA["required"] = ["modules"]
+TASK = delegated_tasks.Task(commands.NAME, VERSION, OUTPUT, asked, check, input_schema=INPUT_SCHEMA)
 BOX = TASK  # former Python API

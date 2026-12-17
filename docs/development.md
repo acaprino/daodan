@@ -3,6 +3,10 @@
 How a change to Daodan is checked, released and tested. The rules themselves are the owner's, in
 [`AGENTS.md`](../AGENTS.md); this page describes the workflows and files that carry them.
 
+For a new language, native tool, recorder or graph service, follow the
+[analysis service playbook](architecture/analysis-playbook.md). It covers adapter selection, data contracts,
+the Python API, AI calls and conformance tests.
+
 ## Nothing is built on the developer's machine
 
 No build, lint or test that needs a build runs locally: no `cargo`, `tsc`, bundler, `npm run build` or `npm test`.

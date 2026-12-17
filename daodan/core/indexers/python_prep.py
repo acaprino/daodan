@@ -22,6 +22,7 @@ import tomllib
 from pathlib import Path
 
 from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
 
 
 def _poetry_locked(lock_path: Path) -> list[str] | None:
@@ -45,7 +46,7 @@ def _poetry_locked(lock_path: Path) -> list[str] | None:
         if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
             continue
         source = package.get("source", {})
-        if not isinstance(source, dict) or source.get("type") in ("directory", "file", "url", "git"):
+        if source:  # Includes private registries. A public index cannot stand in for the locked source.
             continue
         markers = package.get("markers")
         if isinstance(markers, dict):  # A group without a marker installs the package unconditionally.
@@ -87,7 +88,7 @@ def _uv_env() -> dict[str, str]:
 
 
 def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str],
-                           requirements=(), uv_options=("--no-config",)) -> list[str]:
+                           requirements=(), uv_options=("--no-config",), poetry=None) -> list[str]:
     """Combine pip's parsed requirements with registry dependencies from pyproject and the locks."""
     lines = list(requirements)
     pyproject_dirs = {Path(rel).parent for rel in manifests if Path(rel).name == "pyproject.toml"}
@@ -125,17 +126,17 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
                         for values in table.values():
                             if isinstance(values, list):
                                 exported.extend(v for v in values if isinstance(v, str))
-                poetry = (data.get("tool") or {}).get("poetry") or {}
-                tables = [
-                    poetry.get("dependencies"),
-                    poetry.get("dev-dependencies"),
-                    *((group or {}).get("dependencies") for group in (poetry.get("group") or {}).values()
-                      if isinstance(group, dict)),
-                ]
-                exported.extend(
-                    pkg for table in tables if isinstance(table, dict) for pkg in table
-                    if isinstance(pkg, str) and pkg.lower() != "python"
-                )
+                selected = (poetry or {}).get(rel, {})
+                if selected:
+                    # Poetry can qualify a project dependency with a local path or a private source.
+                    for line in exported:
+                        try:
+                            name = canonicalize_name(Requirement(line).name)
+                        except InvalidRequirement:
+                            continue
+                        if name not in selected or selected[name]:
+                            lines.append(line)
+                    exported = [line for group in selected.values() for line in group]
             lines.extend(exported)
         elif path.name == "poetry.lock":
             if Path(rel).parent not in pyproject_dirs:
@@ -223,10 +224,11 @@ def prepare(
     out_meta: Path,
     python_version: str = "",
     requirements=(),
+    poetry=None,
 ) -> dict:
     """Create the container wheel-only venv and write `out_env` and `out_meta`."""
     env = _uv_env()
-    requirements = _declared_requirements(work_dir, manifests, uv, env, requirements)
+    requirements = _declared_requirements(work_dir, manifests, uv, env, requirements, poetry=poetry)
     failed: list[dict[str, str]] = []
     python_unavailable: str | None = None
 
