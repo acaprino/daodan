@@ -73,11 +73,14 @@ conserva l’identità del bersaglio. Un cambio di finestra richiede una nuova l
 1. [Playwright](../../../../benchmarks/ui-vision/agent.cjs) legge la scheda lasciata dallo script.
 2. [La sessione](../../../../benchmarks/ui-vision/ui_agent.py) conserva obiettivo, azioni già provate,
    ultimo effetto e budget. Offre i riferimenti correnti e valuta separatamente cattura, invio e clic per punto.
-3. [Il server MCP](../../../../benchmarks/ui-vision/agent_probe.py) presenta gli strumenti a Mukade.
-   Ogni chiamata restituisce l’osservazione aggiornata. Un gesto consuma la vista prima dell’invio.
-4. [La prova](../../../../benchmarks/ui-vision/agent-offline.jsonl) richiede che gli eventi e la conferma
-   visibile concordino. Nel caso `web-partial` è bastata una sola immagine. Se il canvas cambia,
-   [il test](../../../../tests/test_ui_agent.py) verifica che il clic venga rifiutato.
+3. [Il server MCP](../../../../benchmarks/ui-vision/agent_mcp.py) presenta gli strumenti a Mukade.
+   La sessione usa gli stessi schemi per controllare i parametri originali. Se un campo è
+   estraneo, rifiuta l’intero comando. Ogni gesto consuma la vista prima dell’invio.
+4. [Il benchmark](../../../../benchmarks/ui-vision/agent_probe.py) assegna `confirmed` solo se
+   la traccia di Mukade, gli eventi del browser e la conferma visibile concordano.
+   Nel [caso web-partial](../../../../benchmarks/ui-vision/agent-offline.jsonl) è bastata una sola immagine.
+   Se il canvas cambia o viene sostituito da una copia identica, [il test](../../../../tests/test_ui_agent.py)
+   verifica che il clic venga rifiutato.
 
 Il simulatore conosceva la posizione di «Salva». La [prossima prova](../../../research/prompt-ui-tools.md#confronto-proposto)
 misura se il modello configurato riconosce la lacuna da solo e trova il pulsante quando cambia posizione.

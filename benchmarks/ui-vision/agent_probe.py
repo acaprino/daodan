@@ -3,18 +3,19 @@ import asyncio
 import base64
 import json
 import os
-import secrets
-import socket
 import struct
 import sys
 import tempfile
 from pathlib import Path
+from threading import Event
+from time import monotonic
 
 import ui_guided
 import ui_vision
 from daodan.core import engines
+from daodan.core.json_snapshot import DECODER
 from daodan.core.llm_orchestrator import mask_prompt
-from ui_agent import SYSTEM, Session
+from ui_agent import SYSTEM, Observation, Session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 import llm_gateway  # noqa: E402
@@ -22,47 +23,10 @@ import llm_gateway  # noqa: E402
 CASES = ("theme", "reports", "web-mixed", "web-partial")
 
 
-def application(session, path):
-    from mcp.server import MCPServer
-    from mcp.server.mcpserver import Image
-    from pydantic import StrictInt
-
-    server = MCPServer("daodan", log_level="WARNING")
-
-    async def dispatch(name, **args):
-        data, png = await session.call(name, **args)
-        text = json.dumps(data, ensure_ascii=False)
-        return [text, Image(data=png, format="png")] if png else text
-
-    @server.tool()
-    async def ui_snapshot():
-        """Read the initial view once. Each subsequent tool returns the new view."""
-        return await dispatch("ui_snapshot")
-
-    @server.tool()
-    async def ui_click(snapshot_id: str, ref: str):
-        """Press one button offered in the current view."""
-        return await dispatch("ui_click", snapshot_id=snapshot_id, ref=ref)
-
-    if session.vision:
-        @server.tool()
-        async def ui_screenshot(snapshot_id: str):
-            """Request a fresh crop when offered. This invalidates the previous view."""
-            return await dispatch("ui_screenshot", snapshot_id=snapshot_id)
-
-    if session.point:
-        @server.tool()
-        async def ui_click_point(snapshot_id: str, image_id: str, x: StrictInt, y: StrictInt):
-            """Press once inside the current crop at pixel (x,y) from the top left."""
-            return await dispatch("ui_click_point", snapshot_id=snapshot_id, image_id=image_id, x=x, y=y)
-
-    return server.streamable_http_app(streamable_http_path=path, json_response=True, stateless_http=True)
-
-
-def ask(session, url, profile, binary):
-    # MukadeRemote.run deliberately has no vision switch. Grant this probe a single bounded crop.
+def ask(session, url, profile, binary, cancelled=lambda: False):
+    # MukadeRemote.run deliberately has no vision switch. Only this invocation can receive pixels.
     with tempfile.TemporaryDirectory() as home:
-        if profile:
+        if profile is not None:
             env = ui_vision.model_env(llm_gateway.profile_config(profile)["key_env"], home)
             target = ["--endpoint", profile]
         else:
@@ -73,51 +37,70 @@ def ask(session, url, profile, binary):
         argv = [env["DAODAN_MUKADE"], "ask", "remote", "-", "--json", "--ephemeral", *target,
                 "--system", SYSTEM, "--mcp", json.dumps(server), "--max-tool-rounds", str(session.limit),
                 "--timeout", str(ui_vision.SECONDS)]
-        if session.vision:
+        if "ui_screenshot" in session.commands:
             argv.extend(["--vision", "--max-vision-bytes", str(ui_vision.LIMIT)])
         state, code, reply, _ = engines._run_tool_json(
-            argv, stdin_text=mask_prompt(session.goal), env=env, timeout=ui_vision.SECONDS + 15, mukade_dirs=True)
-        if state != "done" or code != 0 or not reply:
-            return {}
-        return reply
+            argv, stdin_text=mask_prompt(session.goal), env=env, timeout=ui_vision.SECONDS, mukade_dirs=True,
+            cancelled=lambda: cancelled() or monotonic() >= session.end)
+        return reply if state == "done" and code == 0 and isinstance(reply, dict) else {}
 
 
 async def run_loop(session, profile, binary):
-    import uvicorn
+    from agent_mcp import serve
 
-    path = "/" + secrets.token_urlsafe(24)
-    app = application(session, path + "/mcp")
-    if not profile:
-        from scripted import respond
-        app.add_route(path + "/v1/chat/completions", respond, methods=["POST"])
-    config = uvicorn.Config(app, log_config=None, log_level="critical", access_log=False, ws="none")
-    server = uvicorn.Server(config)
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        url = f"http://127.0.0.1:{sock.getsockname()[1]}{path}"
-        task = asyncio.create_task(server.serve(sockets=[sock]))
+    async with serve(session, scripted=profile is None) as url:
+        # Cancelling to_thread alone leaves Mukade and its child running until the CLI timeout.
+        stop = Event()
+        worker = asyncio.create_task(asyncio.to_thread(ask, session, url, profile, binary, stop.is_set))
         try:
-            async with asyncio.timeout(10):
-                while not server.started:
-                    if task.done():
-                        raise RuntimeError("MCP startup failed")
-                    await asyncio.sleep(.01)
-            return await asyncio.to_thread(ask, session, url, profile, binary)
-        finally:
-            server.should_exit = True
-            await task
+            return await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            session.cancel()
+            stop.set()
+            await worker
+            raise
 
 
 def tool_result(reply, session, profile):
+    """Check the wire trace independently of what the page did."""
     calls = reply.get("tool_calls")
     return (reply.get("schema") == "mukade.ask/1" and reply.get("ok") is True
             and reply.get("truncated") is False and isinstance(reply.get("text"), str)
-            and reply["text"].strip() == "DONE"
-            and (not profile or reply.get("endpoint") == profile)
-            and isinstance(calls, list) and len(calls) == reply.get("tool_rounds") == len(session.calls)
+            and reply["text"].strip() in ("DONE", "STOP")
+            and (profile is None or reply.get("endpoint") == profile)
+            and type(reply.get("tool_rounds")) is int and isinstance(calls, list) and bool(calls)
+            and len(calls) == reply["tool_rounds"] == len(session.calls)
             and all(isinstance(c, dict) and c.get("server") == "daodan" and c.get("name") == name
-                    and c.get("is_error") is False
-                    for c, name in zip(calls, session.calls)))
+                    and c.get("is_error") is False for c, name in zip(calls, session.calls)))
+
+
+def verdict(session, reply, protocol_ok, evidence_ok, vision, failure=None):
+    if session.status not in ("active", "confirmed"):
+        return session.status
+    if failure:
+        return failure
+    if not protocol_ok:
+        return "engine_failed" if not reply else "protocol_error"
+    if reply["text"].strip() == "STOP":
+        return "stopped"
+    if session.status != "confirmed":
+        return "unconfirmed"
+    if not evidence_ok:
+        return "evidence_mismatch"
+    if session.calls.count("ui_screenshot") != int(vision) or bool(session.image_bytes) != vision:
+        return "capture_mismatch"
+    return "confirmed"
+
+
+def decode_crop(response, remaining):
+    encoded = response.get("png")
+    if not isinstance(encoded, str):
+        raise ValueError("Missing capture")
+    png = base64.b64decode(encoded, validate=True)
+    if (len(png) > remaining or len(png) < 24 or not png.startswith(b"\x89PNG\r\n\x1a\n")
+            or struct.unpack_from(">II", png, 16) != (response.get("width"), response.get("height"))):
+        raise ValueError("Invalid capture")
+    return {**response, "png": png}
 
 
 async def run_case(case, profile, binary):
@@ -125,36 +108,43 @@ async def run_case(case, profile, binary):
         raise ValueError("Unknown synthetic task")
     vision = case in ("web-mixed", "web-partial")
     goal = ui_guided.GOALS["theme" if case == "theme" else "reports"]
-    async with ui_guided.visit(case, "agent.cjs") as exchange:
-        first = await exchange(None)
-        sent = 0
+    evidence, reply = {}, {}
 
-        async def adapter(command):
-            nonlocal sent
-            response = first if command is None else await exchange(command)
-            if isinstance(response, dict) and "png" in response:
-                png = base64.b64decode(response["png"], validate=True)
-                sent += len(png)
-                if (sent > ui_vision.LIMIT or len(png) < 24 or not png.startswith(b"\x89PNG\r\n\x1a\n")
-                        or struct.unpack_from(">II", png, 16) != (response.get("width"), response.get("height"))):
-                    raise ValueError("Invalid capture")
-                response["png"] = png
-            return response
+    async def adapter(command):
+        if command is None:
+            return first
+        response = await exchange(command)
+        if command.get("capture") and isinstance(response, dict) and response.get("status") == "captured":
+            return decode_crop(response, ui_vision.LIMIT - session.image_bytes)
+        return response
 
-        session = Session(adapter, goal=goal, allowed=ui_guided.ALLOWED, capture=vision, share_pixels=vision, point=vision)
-        reply = await run_loop(session, profile, binary)
-        evidence = await exchange(False)
+    session = Session(adapter, goal=goal, allowed=ui_guided.ALLOWED, capture=vision, share_pixels=vision,
+                      point=vision, seconds=ui_vision.SECONDS)
+    failure = None
+    phase = "observation_failed"
+    try:
+        async with ui_guided.visit(case, "agent.cjs") as exchange:
+            first = Observation.model_validate(await exchange(None))
+            phase = "engine_failed"
+            reply = await run_loop(session, profile, binary)
+            phase = "evidence_missing"
+            evidence = await exchange(False)
+    except (OSError, EOFError, ValueError, RuntimeError):
+        failure = phase
+        evidence = {}
+    if not isinstance(evidence, dict):
+        evidence = {}
     labels = [step["button"] for step in session.steps]
     expected = ["Dark"] if case == "theme" else ["Reports", "Weekly", "Save"]
     matched = labels == expected and ui_guided.matches(evidence, labels)
     valid = tool_result(reply, session, profile)
-    if session.status == "active":
-        session.stop("unconfirmed" if valid else "stopped" if reply.get("text") == "STOP" else "engine_failed")
-    return {"case": case, "profile": profile or "scripted", "status": session.status, "steps": session.steps,
-            "tools": session.calls, "bytes": sent, "protocol_ok": valid, "evidence_ok": matched,
-            "submissions": evidence.get("submissions"), "events": len(evidence.get("events", [])),
-            "passed": valid and matched and session.status == "confirmed"
-            and session.calls.count("ui_screenshot") == int(vision)}
+    status = verdict(session, reply, valid, matched, vision, failure)
+    submissions, events = evidence.get("submissions"), evidence.get("events")
+    return {"case": case, "profile": profile or "scripted", "status": status, "steps": session.steps,
+            "tools": session.calls, "bytes": session.image_bytes, "protocol_ok": valid, "evidence_ok": matched,
+            "submissions": submissions if type(submissions) is int else None,
+            "events": len(events) if isinstance(events, list) else None,
+            "passed": status == "confirmed"}
 
 
 def settings(mode):
@@ -164,7 +154,10 @@ def settings(mode):
             raise SystemExit("Use the pinned Mukade release")
         return None, binary
     if mode == "--configured":
-        chosen = json.loads(os.environ.get("DAODAN_UI_ENGINE") or "{}")
+        try:
+            chosen = DECODER.decode(os.environ.get("DAODAN_UI_ENGINE") or "{}")
+        except (ValueError, RecursionError):
+            raise SystemExit("Invalid DAODAN_UI_ENGINE") from None
         if (isinstance(chosen, dict) and set(chosen) == {"engine", "endpoint"} and chosen["engine"] == "remote"
                 and chosen["endpoint"] in ui_vision.LOCAL_PROFILES.values()):
             return chosen["endpoint"], ui_vision.local_settings(chosen["endpoint"])[0]

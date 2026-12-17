@@ -87,6 +87,14 @@ def test_a_revoked_capture_never_leaves_the_host():
     call(agent, "ui_snapshot")
     _, png = call(agent, "ui_screenshot", snapshot_id="s1")
     assert agent.status == "denied" and png is None
+    assert agent.image_bytes == 0
+
+
+def test_capture_of_a_different_screen_is_not_forwarded():
+    agent = session(PARTIAL, {**FRAME, "view": {**FRAME["view"], "heading": "Another screen"}})
+    call(agent, "ui_snapshot")
+    _, png = call(agent, "ui_screenshot", snapshot_id="s1")
+    assert agent.status == "stale" and png is None and agent.image_bytes == 0
 
 
 def test_no_repeat_point_on_an_unchanged_screen():
@@ -107,6 +115,30 @@ def test_cancellation_during_dispatch_leaves_the_outcome_unknown():
         call(agent, "ui_click", **CLICK)
     call(agent, "ui_snapshot")
     assert agent.status == "unknown" and agent.adapter.await_count == 2
+
+
+def test_late_click_confirmation_cannot_reopen_a_cancelled_session():
+    async def dispatch():
+        started = asyncio.Event()
+        finish = asyncio.Event()
+
+        async def adapter(command):
+            if command is None:
+                return PARTIAL
+            started.set()
+            await finish.wait()
+            return {"status": "executed", "hit": "Cancel", "view": {**FRAME["view"], "confirmed": True}}
+
+        agent = ui_agent.Session(adapter, goal="Cancel", allowed=("Cancel",))
+        await agent.call("ui_snapshot")
+        task = asyncio.create_task(agent.call("ui_click", **CLICK))
+        await asyncio.wait_for(started.wait(), 2)
+        agent.cancel()
+        finish.set()
+        result, _ = await task
+        assert result["status"] == agent.status == "unknown" and not agent.steps
+
+    asyncio.run(dispatch())
 
 
 @pytest.mark.parametrize("response,reason", [
@@ -188,6 +220,9 @@ def test_no_implicit_model_or_fallback(monkeypatch):
         monkeypatch.setenv("DAODAN_UI_ENGINE", json.dumps(choice))
         with pytest.raises(SystemExit):
             agent_probe.settings("--configured")
+    monkeypatch.setenv("DAODAN_UI_ENGINE", '{"engine":"remote","endpoint":"a","endpoint":"janura-fast"}')
+    with pytest.raises(SystemExit, match="Invalid DAODAN_UI_ENGINE"):
+        agent_probe.settings("--configured")
 
 
 @pytest.mark.parametrize("vision", [True, False])
@@ -216,11 +251,12 @@ def require_browser():
         pytest.skip("requires Playwright Core and Chromium")
 
 
-def test_repaint_after_capture_prevents_point_delivery():
+@pytest.mark.parametrize("change", ["repaint", "replace"])
+def test_changed_canvas_after_capture_prevents_point_delivery(change):
     require_browser()
 
-    async def repaint():
-        async with ui_guided.visit("web-partial", "agent.cjs", "repaint") as exchange:
+    async def change_canvas():
+        async with ui_guided.visit("web-partial", "agent.cjs", change) as exchange:
             view = await exchange(None)
             for label in ("Reports", "Weekly"):
                 ref = "r" + str(view["buttons"].index(label))
@@ -235,7 +271,7 @@ def test_repaint_after_capture_prevents_point_delivery():
             assert not evidence["confirmed"]
             assert [e["label"] for e in evidence["events"]] == ["Reports", "Weekly"]
 
-    asyncio.run(repaint())
+    asyncio.run(change_canvas())
 
 
 @pytest.mark.parametrize("case,route", [
@@ -252,3 +288,126 @@ def test_one_mukade_session_against_a_scripted_endpoint(case, route):
     assert [step["via"] for step in result["steps"]] == route
     assert (result["bytes"] > 0) == ("point" in route)
     assert not any(key in json.dumps(result) for key in ["snapshot_id", "image_id", "base64", "prompt"])
+
+
+def test_mcp_keeps_the_original_argument_set_and_blocks_an_extra_field():
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    from agent_mcp import serve
+
+    agent = session(PARTIAL, share_pixels=False)
+
+    async def invoke():
+        async with serve(agent, scripted=False) as url:
+            async with streamable_http_client(url + "/mcp") as streams, ClientSession(*streams) as client:
+                await client.initialize()
+                tools = (await client.list_tools()).tools
+                assert {t.name for t in tools} == {"ui_snapshot", "ui_click"}
+                assert all(t.input_schema["additionalProperties"] is False for t in tools)
+                await client.call_tool("ui_snapshot", {})
+                result = await client.call_tool("ui_click", {**CLICK, "selector": "body"})
+                assert json.loads(result.content[0].text)["status"] == "denied"
+
+    asyncio.run(invoke())
+    agent.adapter.assert_awaited_once_with(None)
+
+
+@pytest.mark.parametrize("failure,expected", [
+    ("lost_trace", "engine_failed"), ("truncated", "protocol_error"), ("batch", "protocol_error"),
+    ("stop", "stopped"), ("missing_events", "evidence_mismatch"), ("untrusted", "evidence_mismatch"),
+    ("wrong_count", "evidence_mismatch"), ("lost_evidence", "evidence_missing"),
+])
+def test_final_status_requires_browser_and_mukade_agreement(monkeypatch, failure, expected):
+    view = {**PARTIAL, "buttons": ["Dark"]}
+    after = {**view, "snapshot_id": "s2", "buttons": [], "message": "Dark mode enabled", "confirmed": True}
+    evidence = {"submissions": 1, "scripted": 1, "confirmed": True, "visits": {"opened": 2, "closed": 2},
+                "events": [{"label": "Dark", "trusted": True}]}
+    if failure == "untrusted":
+        evidence["events"][0]["trusted"] = 1  # Python normally accepts 1 == True.
+    if failure == "missing_events":
+        evidence["events"] = None
+    if failure == "wrong_count":
+        evidence["submissions"] = True
+
+    @asynccontextmanager
+    async def visit(*_):
+        yield AsyncMock(side_effect=[view, {"status": "executed", "hit": "Dark", "view": after},
+                                     EOFError() if failure == "lost_evidence" else evidence])
+
+    async def fake_loop(session, *_):
+        await session.call("ui_snapshot")
+        await session.call("ui_click", **CLICK)
+        assert session.status == "confirmed"
+        if failure == "lost_trace":
+            return {}
+        return {"schema": "mukade.ask/1", "ok": True, "truncated": failure == "truncated",
+                "text": "STOP" if failure == "stop" else "DONE", "tool_rounds": 1 if failure == "batch" else 2,
+                "tool_calls": [{"name": t, "server": "daodan", "is_error": False} for t in session.calls]}
+
+    monkeypatch.setattr(ui_guided, "visit", visit)
+    monkeypatch.setattr(agent_probe, "run_loop", fake_loop)
+    result = asyncio.run(agent_probe.run_case("theme", None, None))
+    assert result["status"] == expected and not result["passed"]
+
+
+def test_bad_initial_observation_never_starts_mukade(monkeypatch):
+    @asynccontextmanager
+    async def visit(*_):
+        yield AsyncMock(return_value={**PARTIAL, "confirmed": 1})
+
+    loop = AsyncMock()
+    monkeypatch.setattr(ui_guided, "visit", visit)
+    monkeypatch.setattr(agent_probe, "run_loop", loop)
+    result = asyncio.run(agent_probe.run_case("theme", None, None))
+    loop.assert_not_awaited()
+    assert result["status"] == "observation_failed" and not result["passed"]
+
+
+def test_late_browser_reply_cannot_be_read_as_closure_evidence(monkeypatch):
+    proc = Mock()
+    proc.stdin.drain = AsyncMock()
+    proc.stdout.readline = AsyncMock(side_effect=[TimeoutError(), b'{"confirmed":true}\n'])
+
+    @asynccontextmanager
+    async def browser(*args, **kwargs):
+        yield proc
+
+    async def run():
+        async with ui_guided.visit("theme") as exchange:
+            with pytest.raises(TimeoutError):
+                await exchange(CLICK)
+            with pytest.raises(EOFError):
+                await exchange(CLICK)
+            assert await exchange(False) == {}
+
+    monkeypatch.setattr(ui_guided.ui_click, "browser", browser)
+    asyncio.run(run())
+    proc.stdin.write.assert_called_once()
+    proc.stdout.readline.assert_awaited_once()
+
+
+def test_cancelling_the_loop_stops_the_cli_worker(monkeypatch):
+    from threading import Event
+
+    started, stopped = Event(), Event()
+
+    def ask(session, url, profile, binary, cancelled):
+        started.set()
+        for _ in range(100):
+            if cancelled():
+                stopped.set()
+                return {}
+            stopped.wait(.02)
+        raise AssertionError("CLI was left running")
+
+    async def cancel():
+        task = asyncio.create_task(agent_probe.run_loop(session(), None, None))
+        assert await asyncio.to_thread(started.wait, 5)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert stopped.is_set()
+
+    monkeypatch.setattr(agent_probe, "ask", ask)
+    asyncio.run(cancel())

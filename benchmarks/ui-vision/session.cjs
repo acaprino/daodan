@@ -54,6 +54,7 @@ function fixture(mode) {
     });
     canvas.addEventListener('click', event => {
       const { offsetX: x, offsetY: y } = event;
+      state.lastPoint = { x, y };
       const i = labels.findIndex((_, i) => x >= 130 && x < 510 && y >= 10 + 105 * i && y < 90 + 105 * i);
       if (i >= 0) select(labels[i], event);
     });
@@ -88,8 +89,9 @@ async function confirmed(page) {
   const status = page.getByRole('status');
   if (state.submissions !== 1 || !await status.isVisible()) return false;
   const text = await status.innerText();
-  if (['reports', 'web-mixed', 'web-partial'].includes(mode)) return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
-    && text === 'Weekly Reports saved';
+  if (['reports', 'web-mixed', 'web-partial'].includes(mode)) {
+    return state.saved && state.item === 'Reports' && state.cadence === 'Weekly' && text === 'Weekly Reports saved';
+  }
   return state.theme === 'Dark' && text === 'Dark mode enabled';
 }
 
