@@ -25,7 +25,7 @@ No model is asked.
 
 ```sh
 python benchmarks/box-context/reach.py <work> --out benchmarks/box-context/results/reach-nodes.json
-modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/native --jobs 3 --out benchmarks/box-context/results/run7-native-compose.json" --fetch benchmarks/box-context/results/run7-native-compose.json
+modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/native --out benchmarks/box-context/results/run7-native-compose.json" --fetch benchmarks/box-context/results/run7-native-compose.json
 modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/control --control --out benchmarks/box-context/results/run7-control.json" --fetch benchmarks/box-context/results/run7-control.json
 ```
 

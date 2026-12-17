@@ -17,7 +17,7 @@ closes holes the static steps left and proves which functions a control of the i
 |---|---|
 | **Step ID** | `run_and_observe` (`RunAndObserve` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `RunAndObserve.INPUTS`: `snapshot`, `premap` (`tests`, `starts`, `builds`, `targets`, `services`, `ci_steps`), `technologies`, `modules`, `entry_points`, `edges` (`engine-edges.sqlite`); the commands the person and the assistant stated (`commands.py`) and `ui.json`; the mode `run_commands` (`dynamic.RUN_COMMANDS`: `none`, `preselected`, `chosen`) |
-| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
+| **Writes** | `commands-box.json`, the record of the `commands` task (version 6, a stub until an engine is set for it); the `imports` and `calls` edges of `modules.json` when they are missing (`script_discovery.assist` calls `modules.ensure_graph` before the `commands` task, so in a full run this step writes them first: [Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)); `dynamic-runs/offered.json` and `dynamic-runs/base.json` (the base plan) at every run. When it runs something: observed edges in `engine-edges.sqlite` (`code_graph.write_observed`), each observer's record under `dynamic-runs/<observer>/`, the Dockerfile test stages in `dynamic-runs/stages/stages.json`, the explored controls in `observed-controls.json` |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container.run_in_container`) |
 | **Failure** | Non-fatal (`WITHOUT = "the graph is the static one; run the analysis again"`) |
 | **Default** | `chosen` uses the local selection, or the preselection when no choice exists. An empty selection stays empty. With `none`, the step lists alternatives and ends `step.skipped` without starting a container. [Decision and amendment](../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md) |
@@ -85,7 +85,12 @@ no call site
 2. **Plan** (`dynamic.run`). Each observer whose languages have a fresh graph in the store plans from the pre-map
    merged with the stated commands and the proposals of the `commands` task and of `ui.json`
    (`script_discovery.proposed`). The alternatives are written to `dynamic-runs/offered.json`, with the app's
-   starts and the Dockerfile stages. `dynamic.command_slots` separates independent suites that an observer
+   starts and the Dockerfile stages. Beside them, `dynamic-runs/base.json` (`dynamic.base`, `dynamic.base_of`) is the
+   base plan: what each slot preselects from the project's declarations alone, never a command the person stated or a
+   proposal, as the items of a plan of the model (`module_commands.item`): a declared test has the words of its FOUND
+   fact, not the observer's; each test comes after the CI steps its job runs first and each start that needs a build
+   after that build. Its `revision` is the identity of the whole plan, places included. Stating, choosing or a new
+   answer of the model leaves it as it is. `dynamic.command_slots` separates independent suites that an observer
    plans together in one folder with the same runner. The App uses the resulting `suite` on each additional
    declaration to keep selections and local variable values separate.
    - The sources of a command, in order (`dynamic.SOURCES`): `user`, `assistant`, `ci`, `project`, `convention`.
@@ -168,7 +173,7 @@ ones in `ACTIVE` and records a gap for the others.
 - **No interface:** when `ui.json` ran, a folder with no UI target and no stated surface is not explored, and
   Chromium is not installed when no planned start needs it.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
-  of the process group it started. It checks declared and printed ports as well as ports
+  of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports
   the reason under `not_ready`. Image starts have a separate Kiri service lifecycle.
 - **Addresses in the exploration report.** `explore.cjs` uses the full URL for navigation,

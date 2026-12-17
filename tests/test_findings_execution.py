@@ -146,9 +146,6 @@ def gaps(run, root: str) -> list[dict]:
     return [gap for gap in run["seen"]["gaps"] if gap.get("path") == path]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "A server that answers 500 on `/` is `not_ready` after 90 s and its healthy pages are never explored: readiness "
-    "asks for a healthy root, not a process that serves (F5, R3-5)"))
 def test_real_kiri_a_server_that_answers_500_on_the_root_is_ready_and_its_healthy_page_is_explored(run):
     """`npm start` serves 500 on `/` (a backend or an external API out of reach) and a healthy page with a button on
     `/ok`, the seed. Correct: the process answers HTTP on the checked listener, so it is `ready`, and `/ok` is explored

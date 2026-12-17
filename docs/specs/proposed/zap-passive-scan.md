@@ -23,7 +23,7 @@ On reopening a project the technical record list and the map validate the
 citations to an invalid report and signals incomplete coverage. This check
 cannot establish the authenticity of a file received from another person.
 
-For verified web commands, the driver checks that the started process group owns
+For verified web commands, the driver checks that the started processes own
 the selected listener before probing it. A port in a log cannot authorise a
 neighbouring service. This check covers startup only. Image starts and service
 authorisations for the visit still require a separate isolation decision.

@@ -212,23 +212,29 @@ def is_command(words: list[str]) -> bool:
     return words[:2] == ["docker", "compose"] or words[:1] == ["docker-compose"]
 
 
-def _started(words: list[str]) -> list[str] | None:
-    """A simple command's words from Docker Compose's own on (`docker compose …`, `docker-compose …`), where they
-    start it: as their program past `WRAPPERS` and `env`, the options and variables after one, and the one value
-    after its last option (`sudo -u root docker compose`); or past Docker's own global options
-    (`docker --context x compose`). None for any other command, `command -v docker-compose` among them."""
-    if words[:1] == ["command"] and words[1:2] in (["-v"], ["-V"]):
-        return None  # a lookup of the program, not a run
+def programs(words: list[str]) -> tuple[int, ...]:
+    """Where the program a simple command runs may stand among its words: past `WRAPPERS` and `env`, the options and
+    variables after one, and the one value after its last option (`sudo -u root make`), which no word says is one."""
     at = 0
     while at < len(words) and (words[at] in (*WRAPPERS, "env") or at and (words[at].startswith("-")
                                                                         or _assignment(words[at]))):
         at += 1
-    if words[at:at + 1] == ["docker"]:
-        rest = words[at + 1:]
+    return (at, at + 1) if at and words[at - 1].startswith("-") else (at,)
+
+
+def _started(words: list[str]) -> list[str] | None:
+    """A simple command's words from Docker Compose's own on (`docker compose …`, `docker-compose …`), where they
+    start it: as their program (`programs`); or past Docker's own global options (`docker --context x compose`). None
+    for any other command, `command -v docker-compose` among them."""
+    if words[:1] == ["command"] and words[1:2] in (["-v"], ["-V"]):
+        return None  # a lookup of the program, not a run
+    starts = programs(words)
+    if words[starts[0]:starts[0] + 1] == ["docker"]:
+        rest = words[starts[0] + 1:]
         if rest[:1] == ["compose"] or rest[:1] and rest[0].startswith("-") and "compose" in rest[1:]:
             return ["docker", *rest[rest.index("compose"):]]
         return None
-    for start in (at, at + 1) if at and words[at - 1].startswith("-") else (at,):
+    for start in starts:
         if is_command(words[start:]):
             return words[start:]
     return None
