@@ -36,9 +36,8 @@ included.
   (`profile_flows.load_profiles`).
 - **The join is a shared cache.** The join [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps)
   gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json`, which any reader may write first
-  (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it. The cache key
-  (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which
-  `link_facts` calls, so a change there does not invalidate the cache.
+  (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`). The step counts it. The reader
+  digest covers both `link_types.py` and `link_strategies.py`.
 - **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework
   named in the code of the links ([Connection points](../../concepts/flows-and-links.md#connection-points)).
   `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself
@@ -54,7 +53,9 @@ included.
 
 1. **Complete the module graph** (`modules.ensure_graph`). A structure-only graph, as Step 4 leaves it, gets its
    `imports` edges from the resolved imports between files of different modules and its `calls` edges from the
-   resolved calls of the edge view (`module_derive._import_edges`, `_call_edges`). The call is not the step's alone:
+   resolved and observed calls of the edge view (`module_derive._import_edges`, `_call_edges`), even for a
+   physical-only graph. The caller's declaration ID distinguishes functions on one line. The same
+   reference and target count once when both static and observed evidence exist. Other readers share this step:
    the `commands` task of Step 7, `flows.cached_links`, `visual`, `system_map`, `system_brief` and `mcp_service`
    make it too, and the first one completes the file. The edge kinds are defined in
    [Modules](../../concepts/modules.md).
@@ -80,9 +81,9 @@ included.
    - An edge that exists through a rule of `flow-rules.json`, or through a classification a model supplied, carries
      `rule: true`: the map reads its generators from it
      ([Candidate and proven links](../../concepts/flows-and-links.md#candidate-and-proven-links)).
-   - The step keeps the four counts and one gap for the calls linked to no route (`called - linked`). `linked`
-     counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in
-     `flow-links.json`.
+   - `linked` counts answered calls before profile expansion and edge deduplication. Two calls on the
+     same line count twice even if the display shows one edge. One call dispatched to two profiles counts
+     once. The gap count is `called - linked`. The per-call details stay in `flow-links.json`.
 5. **Give the verdict.** `failed` when the module graph is not fresh; `partial` when a gap of the step remains or
    Step 7 reported `ui_gaps`; else `ready`. When observation was switched off, Step 8 skips its coverage checks.
    The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
@@ -114,6 +115,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `module-graph-unavailable` | The module graph is not fresh after `ensure_graph`; the verdict is `failed` |
 | `stage-failed` | A step before this one returned `failed` |
 | `no-graph` | An analyzer lists the language and the store holds no fresh graph of it; the gap carries the stage's state and reason |
+| `files-unread` | The snapshot could only read part of a file or could not read it at all. The assembly is partial even when the index is fresh. |
 | `files-missing` | Files of a language are not in its index; the gap counts them with the three commonest reasons |
 | `unreadable-language-report` | A language's coverage could not be read |
 | `no-analyzer` | The snapshot holds files of a language no analyzer lists |

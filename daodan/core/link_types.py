@@ -28,9 +28,11 @@ class LinkType(NamedTuple):
 def join(link_type: LinkType, asking: list[dict], offering: list[dict]) -> list[tuple[dict, list[dict]]]:
     """Each asking point (a dict with a `key`) with the offering points it meets best: one is a link,
     several an uncertain link, none a single side."""
+    candidates = _route_candidates(offering) if link_type is REST and asking else None
     out = []
     for point in asking:
-        met = [(m, o) for o in offering if (m := link_type.meet(point["key"], o["key"])) is not None]
+        possible = candidates(point["key"]) if candidates else offering
+        met = [(m, o) for o in possible if (m := link_type.meet(point["key"], o["key"])) is not None]
         best = max((m for m, _ in met), default=None)
         out.append((point, [o for m, o in met if m == best]))
     return out
@@ -120,6 +122,44 @@ def _segment_grade(asked: str, offered: str) -> int | None:
 
 ANY_SERVICE = "*"  # the service of an offered route no rule names (the tool that declares it does not know it): it meets any
 ANY_METHOD = "*"  # the method of a declared route whose tool names no HTTP method: meets any when no explicit method does
+
+
+def _route_candidates(offering: list[dict]):
+    """Inverted index of route segments. Only a literal in the request can safely exclude offers.
+    Keep the smallest such posting list plus its parameter alternatives, in original order.
+    _rest_meet still decides all matches, grades and ties, including service and method wildcards.
+    """
+    postings = {}
+    for number, item in enumerate(offering):
+        service, method, path = item["key"]
+        parts = path.strip("/").split("/")
+        group = (service, method, len(parts))
+        postings.setdefault(group, []).append(number)
+        for i, part in enumerate(parts):
+            postings.setdefault((*group, i, part), []).append(number)
+
+    def candidates(key):
+        service, method, path = key
+        parts = path.strip("/").split("/")
+        found = []
+        for target in dict.fromkeys((service, ANY_SERVICE)):
+            for verb in dict.fromkeys((method, ANY_METHOD)):
+                group = (target, verb, len(parts))
+                best, wild = postings.get(group, ()), ()
+                for i, part in enumerate(parts):
+                    if not best and not wild:
+                        break
+                    if "{}" in part:
+                        continue
+                    exact = postings.get((*group, i, part), ())
+                    params = postings.get((*group, i, "{}"), ())
+                    if len(exact) + len(params) < len(best) + len(wild):
+                        best, wild = exact, params
+                found.extend(best)
+                found.extend(wild)
+        return (offering[i] for i in sorted(found))
+
+    return candidates
 
 
 def _rest_meet(asked: tuple, offered: tuple) -> tuple | None:

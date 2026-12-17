@@ -236,11 +236,36 @@ def python_manifests(project_root: Path, names) -> list[str]:
     found = []
     for name in names:
         base = PurePosixPath(name).name
-        if base in ("pyproject.toml", "uv.lock", "setup.cfg", "setup.py") or (
+        if base in ("pyproject.toml", "uv.lock", "poetry.lock", "setup.cfg", "setup.py") or (
                 is_requirements(name) and base.endswith(".txt")):
             if (project_root / name).is_file():
                 found.append(name)
     return sorted(found)
+
+
+def _poetry_requirements(data: dict) -> dict[str, list[str]]:
+    """Convert registry constraints with Poetry's own parser before staging the wheel-only container.
+    A non-registry source must never fall back to a public package with the same name.
+    """
+    from packaging.utils import canonicalize_name
+    from daodan.core.python_manifests import poetry_tables
+    result = {}
+    for _, table in poetry_tables(data):
+        for name, entries in table.items():
+            if name.lower() == "python":
+                continue
+            lines = result.setdefault(canonicalize_name(name), [])
+            for entry in entries if isinstance(entries, list) else [entries]:
+                if isinstance(entry, dict) and entry.keys() & {"path", "file", "git", "url", "source"}:
+                    continue
+                if not isinstance(entry, (str, dict)):
+                    continue
+                from poetry.core.factory import Factory
+                try:
+                    lines.append(Factory.create_dependency(name, entry).to_pep_508())
+                except (ValueError, TypeError, AttributeError):
+                    continue  # An invalid constraint is never an unconstrained dependency.
+    return result
 
 
 def python_inputs(
@@ -256,13 +281,23 @@ def python_inputs(
     the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`): nothing of setup.py runs, and a computed
     value gives nothing. When `unreadable` is passed, files that fail to read or parse are recorded as `(rel, detail)`."""
     import configparser
+    import tomllib
     from daodan.core import confinement, python_manifests as declared
     from daodan.core.premap import requirements
-    paths, lines = [], set()
+    paths, lines, poetry = [], set(), {}
     for rel in manifests:
         base = PurePosixPath(rel).name
         if base not in ("setup.cfg", "setup.py") and not rel.endswith(".txt"):
             paths.append(rel)
+            if base == "pyproject.toml":
+                try:
+                    path = confinement.safe_subpath(project_root, rel)
+                    selected = _poetry_requirements(tomllib.loads(path.read_text(encoding="utf-8-sig")))
+                    if selected:
+                        poetry[rel] = selected
+                except (OSError, ValueError, confinement.ConfinementError) as error:
+                    if unreadable is not None:
+                        unreadable.append((rel, f"{type(error).__name__}: {error}"))
         elif parsed is not None and rel in parsed:
             lines.update(parsed[rel])
         else:
@@ -281,7 +316,7 @@ def python_inputs(
                     unreadable.append((rel, f"{type(error).__name__}: {error}"))
                 continue
             lines.update(item for items in groups if isinstance(items, list) for item in items if isinstance(item, str))
-    return {"manifests": paths, "requirements": sorted(lines)}
+    return {"manifests": paths, "requirements": sorted(lines), **({"poetry": poetry} if poetry else {})}
 
 
 def _declared_requirements(project_root: Path, manifests: list[str], uv: str) -> list[str]:

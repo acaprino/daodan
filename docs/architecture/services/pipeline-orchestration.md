@@ -15,6 +15,9 @@ command line show.
 
 | Module | Role |
 |---|---|
+| [`daodan/core/analysis.py`](../../../daodan/core/analysis.py) | Stepwise calls through `Session` and the schema catalog. See the [service playbook](../analysis-playbook.md). |
+| [`daodan/core/pipeline/contracts.py`](../../../daodan/core/pipeline/contracts.py) | `Step`, `Product`, `SnapshotContext` and `Registry` for all nine services |
+| [`daodan/core/analysis_services.py`](../../../daodan/core/analysis_services.py) | Static and native fact sources, command runners and observers |
 | [`daodan/core/pipeline/__init__.py`](../../../daodan/core/pipeline/__init__.py) | The runner: `STEPS`, `IDS`, `Context`, `StepFailed`, `run`, `_fresh`, `follow`, `runtime` |
 | [`daodan/core/pipeline/plan.py`](../../../daodan/core/pipeline/plan.py) | The adapter graph (`plan`, `parse_nodes`, `need`, `blocked`) and the shared plan (`current`) |
 | [`daodan/core/pipeline/events.py`](../../../daodan/core/pipeline/events.py) | The event bus and its journal (`Bus`, `read`, `close_open`, `JOURNAL`) |
@@ -68,8 +71,8 @@ the code meets it.
 2. Builds the `Context`: the journal's `Bus`, the listeners, and the container runner `_runner(manifest)` for steps 4
    and 6. The runner asks `container.find_engine` once per analysis; when there is none, every model source gets the
    same `container.Gap`.
-3. For each step of the chosen slice, asks `_fresh(step, context)`. Only `RecognizeStack`, `FindModules` and
-   `FindEntryPoints` define `fresh`; a record that cannot be read (`OSError`, `ValueError`, `KeyError`) is not fresh.
+3. For each step of the chosen slice, calls `prepare` then `_fresh(step, context)`. Only `RecognizeStack`,
+   `FindModules` and `FindEntryPoints` override `fresh`. A record that cannot be read (`OSError`, `ValueError`, `KeyError`) is stale.
 4. Otherwise emits `step.started`, calls `step.run(context)` and stores the result in `context.results` under the
    step's name. A result that says `skipped` ends with `step.skipped`, with that cause and its remedy.
 5. Applies the failure policy. `StepFailed` ends the run with the result `{failed, remedy}`. Any other exception is

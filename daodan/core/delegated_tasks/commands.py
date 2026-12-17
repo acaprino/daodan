@@ -695,7 +695,18 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     return {**output, "commands": kept}, gaps
 
 
-TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check)
+_TEXT = {"type": "string"}
+_MODULE = _object(name=_TEXT, root=_TEXT, manifest=_null(_TEXT), tool=_TEXT,
+                  tools={"type": "array", "items": _TEXT})
+_MODULE["required"] = ["name", "root"]
+_FILES = {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+INPUT_SCHEMA = _object(
+    schema={"const": INPUT}, modules={"type": "array", "items": _MODULE},
+    entries={"type": "object"}, found={"type": "object"},
+    evidence={"type": "object", "additionalProperties": _FILES}, evidence_partial=_null(_TEXT),
+    calls={"type": "object"}, gui_imports={"type": "object"})
+INPUT_SCHEMA["required"] = ["schema", "modules", "entries", "found", "evidence"]
+TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check, input_schema=INPUT_SCHEMA, auxiliary={"pick": PICKED})
 BOX = TASK  # former Python API
 
 

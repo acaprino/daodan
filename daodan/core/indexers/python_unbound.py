@@ -10,9 +10,11 @@ code runs.
 from __future__ import annotations
 
 import ast
+from contextlib import contextmanager
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -46,6 +48,19 @@ def members(source: str) -> list[tuple[int, int]]:
     return sorted(found)
 
 
+@contextmanager
+def _deadline():
+    """One timeout per window, even while the server sends unrelated notifications."""
+    if not hasattr(signal, "alarm"):
+        yield
+        return
+    signal.alarm(120)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+
+
 class Server:
     """Pyright's language server over stdio, answering its configuration with `settings`."""
 
@@ -53,10 +68,14 @@ class Server:
         self.process = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=subprocess.DEVNULL)
         self.settings, self.counter = settings, 0
-        self.ask("initialize", {"processId": os.getpid(), "rootUri": root.as_uri(), "capabilities": {},
-                                "workspaceFolders": [{"uri": root.as_uri(), "name": root.name}]})
-        self.tell("initialized", {})
-        self.tell("workspace/didChangeConfiguration", {"settings": settings})
+        try:
+            self.request("initialize", [{"processId": os.getpid(), "rootUri": root.as_uri(), "capabilities": {},
+                                         "workspaceFolders": [{"uri": root.as_uri(), "name": root.name}]}])
+            self.tell("initialized", {})
+            self.tell("workspace/didChangeConfiguration", {"settings": settings})
+        except BaseException:
+            self.close()
+            raise
 
     def _send(self, message: dict) -> None:
         body = json.dumps({"jsonrpc": "2.0", **message}).encode("utf-8")
@@ -74,27 +93,41 @@ class Server:
                 break
             if header.lower().startswith("content-length:"):
                 length = int(header.split(":", 1)[1])
-        return json.loads(self.process.stdout.read(length))
+        data = self.process.stdout.read(length)
+        return json.loads(data)
 
+    @_deadline()
     def tell(self, method: str, params: dict) -> None:
         self._send({"method": method, "params": params})
 
-    def ask(self, method: str, params: dict):
-        self.counter += 1
-        ident = self.counter
-        self._send({"id": ident, "method": method, "params": params})
-        while True:
+    @_deadline()
+    def request(self, method: str, params: list[dict]) -> list:
+        """Pipeline a bounded window of requests. The server may answer them in any order."""
+        first = self.counter + 1
+        for item in params:
+            self.counter += 1
+            self._send({"id": self.counter, "method": method, "params": item})
+        results = {}
+        while len(results) < len(params):
             message = self._receive()
             if "method" in message and "id" in message:  # the server's own request: its configuration, or none
                 items = (message.get("params") or {}).get("items") or []
                 result = [self.settings.get(item.get("section")) for item in items] \
                     if message["method"] == "workspace/configuration" else None
                 self._send({"id": message["id"], "result": result})
-            elif message.get("id") == ident:
-                return message.get("result")
+            elif isinstance(ident := message.get("id"), int) and first <= ident <= self.counter:
+                results[ident] = message.get("result")
+        return [results[i] for i in range(first, self.counter + 1)]
 
     def close(self) -> None:
         self.process.kill()
+        self.process.wait()
+        self.process.stdin.close()
+        self.process.stdout.close()
+
+
+def _timeout(*_args):
+    raise TimeoutError("Pyright did not answer the checker in time")
 
 
 def main(node: str, langserver: str, folder: str, python: str) -> None:
@@ -119,13 +152,15 @@ def main(node: str, langserver: str, folder: str, python: str) -> None:
                 server.tell("textDocument/didOpen", {"textDocument": {"uri": uri, "languageId": "python",
                                                                       "version": 1, "text": source}})
                 lines = []
-                for line, column in sites:
-                    answer = server.ask("textDocument/hover", {"textDocument": {"uri": uri},
-                                                              "position": {"line": line - 1, "character": column}})
-                    contents = (answer or {}).get("contents") or {}
-                    found = kind(contents.get("value") if isinstance(contents, dict) else str(contents))
-                    if found:
-                        lines.append(json.dumps([rel, line, column, *found]))
+                for offset in range(0, len(sites), 16):
+                    group = sites[offset:offset + 16]
+                    requests = [{"textDocument": {"uri": uri}, "position": {"line": line - 1, "character": column}}
+                                for line, column in group]
+                    for (line, column), answer in zip(group, server.request("textDocument/hover", requests)):
+                        contents = (answer or {}).get("contents") or {}
+                        found = kind(contents.get("value") if isinstance(contents, dict) else str(contents))
+                        if found:
+                            lines.append(json.dumps([rel, line, column, *found]))
                 server.tell("textDocument/didClose", {"textDocument": {"uri": uri}})
                 if lines:
                     sys.stdout.write("\n".join(lines) + "\n")
@@ -134,4 +169,7 @@ def main(node: str, langserver: str, folder: str, python: str) -> None:
 
 
 if __name__ == "__main__":
+    # The standalone checker runs in the Linux container. A stalled transport leaves the SCIP index
+    # usable and is reported as checker_not_run by the enclosing script.
+    signal.signal(signal.SIGALRM, _timeout)
     main(*sys.argv[1:5])

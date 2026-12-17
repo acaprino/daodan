@@ -2,7 +2,7 @@
 name: typescript-auditor
 description: >
   Finds places where the TypeScript types stop describing the runtime value.
-  TRIGGER WHEN: the change touches TS/TSX, type declarations, casts, non-null assertions, generics, module or compiler configuration.
+  TRIGGER WHEN: the change touches .ts, .tsx, .mts, .cts, tsconfig*.json, type declarations, casts, non-null assertions, generics, module or compiler configuration.
   DO NOT TRIGGER WHEN: the defect is a runtime logic error the types already reject, or the file is plain JavaScript without declarations.
 model: inherit
 tools: Read, Write, Glob, Grep, Bash

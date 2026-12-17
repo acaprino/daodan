@@ -45,7 +45,14 @@ does not answer counts as answered `lexical`. A store that would break the invar
 For both freshness checks, `engine_pass._model_options` includes a digest of the pre-map's `package_graphs`
 from the sources named in the analyzer's `MODELS`. For example, resolving the same Python requirement to
 a newer version invalidates the Python edges and cached index. A change to Cargo's graph alone leaves them
-valid. The analyzer still prepares its own environment for the selected target.
+valid. The TypeScript and stylesheet stages also track the Node dependency graphs. The cache key covers
+all files supplied to an adapter, including TSX files whose class names feed the stylesheet graph. It includes
+`pyrightconfig.json` for Python and compiler configuration files for the web analyzers. The languages that
+trigger a stage can therefore be a subset of its inputs.
+
+A cache hit requires matching SHA-256 checksums for the stored artifacts, including Python's generated
+Pyright configuration and distribution file inventory when available. Missing or damaged files cause a
+cache miss. Entries written before checksums were introduced are rebuilt on first use.
 
 ### Contract departures
 
@@ -99,8 +106,9 @@ runs in Daodan's container, never on the host.
      «not started», with `MEMORY_REMEDY`. The stages already done stay in the store.
 3. **One stage** (`index_stage`). The adapter takes the project's structure from the pre-map (`module.structure`).
    Before an indexer that builds starts, every host the project declares passes `egress.preflight`; then the stage
-   acquires the container engine, runs `module.index`, and keeps the result in `index-cache/`. A result with an
-   `approval_required` or `host_denied` gap is never kept.
+   acquires the container engine and runs `module.index`. Both TypeScript and Python require a successful
+   exit and a readable index. The stage publishes the cache only after the graph passes validation and the
+   store is written. Incomplete restores, denied hosts and failed units are retried.
 4. **Build the graph** (`code_graph.build`), the same for every language:
    - The sites are the calls and reads of `sem_references`.
    - `Traversal` follows the definitions the index states, the adapter's `hops()` and `is_implementation` links,
@@ -118,13 +126,18 @@ runs in Daodan's container, never on the host.
 What each adapter adds:
 
 - **Python**: a wheel-only virtualenv built in the container with pinned `uv` (`--only-binary :all:`, `.pth` import
-  lines and `sitecustomize` removed), then `scip-python`; Pyright's diagnostics name the cause of `Any` and
+  lines and `sitecustomize` removed), then `scip-python`. Without a lock, Poetry Core converts registry
+  constraints to PEP 508. Local, VCS and custom-source dependencies stay out of public registry requests.
+  Pyright checks up to 16 member positions in flight, matching responses by request ID. A batch that
+  exceeds 120 seconds stops the checker. The stage retains usable SCIP edges, marks `checker_not_run`
+  and retries on the next pass. Diagnostics explain `Any` and
   `Unknown` holes
   ([Install Python environments with pinned uv, and never run pip](../../adr/2026-11-28-install-python-environments-with-pinned-uv-and-never-run-pip.md)).
 - **Stylesheets**: the pinned Node parsers of `css_engines/` run in one container session (`SandboxSession`), which
-  the project's Tailwind shares. The adapter gives the store's rows itself, with no SCIP index.
+  the project's Tailwind shares. An unresolved local plugin produces a hole. The adapter writes store rows directly.
 - **TypeScript, JavaScript, Vue, Svelte**: `.vue` files are translated with `@vue/language-core` before the indexer;
-  `scip-typescript` reads `.svelte` through `svelte2tsx`; `typescript_unbound.js` names the cause of `any` holes
+  Vue source maps preserve the original UTF-16 offsets across CRLF line breaks.
+  `scip-typescript` reads `.svelte` through `svelte2tsx`. `typescript_unbound.js` names the cause of `any` holes
   ([Lay out Yarn Plug'n'Play projects in node_modules only for the index](../../adr/2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md)).
 - **Java, Kotlin**: the JDK the build declares; an index made after raising its level says so in a `build_edited`
   gap. Kotlin adds `KotlinAsk.kt`, which asks the Kotlin Analysis API

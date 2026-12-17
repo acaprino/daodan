@@ -83,7 +83,11 @@ def check(data: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
     return {"proposals": proposals}, gaps
 
 
-TASK = delegated_tasks.Task(NAME, 1, OUTPUT, asked, check, private=True)
+_SITE = {"type": "object", "required": ["basis", "tech", "host", "path", "line"],
+         "properties": {**{key: {"type": "string"} for key in ("basis", "tech", "host", "path")},
+                        "line": {"type": "integer"}}}
+INPUT_SCHEMA = commands._object(sites={"type": "array", "items": _SITE})
+TASK = delegated_tasks.Task(NAME, 1, OUTPUT, asked, check, private=True, input_schema=INPUT_SCHEMA)
 
 
 def path(manifest: Path) -> Path:

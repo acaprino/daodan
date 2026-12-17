@@ -735,5 +735,10 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     return {"commands": list(joined.values()), "gaps": list(gaps_by_unit.values())}, gaps
 
 
-TASK = delegated_tasks.Task(commands.NAME, 6, OUTPUT, asked, check)
+_UNIT = {"type": "object", "required": ["prefix", "text"],
+         "properties": {"prefix": {"type": "integer", "minimum": 0}, "text": {"type": "string"}}}
+INPUT_SCHEMA = commands._object(modules={"type": "object", "additionalProperties": _UNIT},
+                                evidence_partial=commands._null({"type": "string"}))
+INPUT_SCHEMA["required"] = ["modules"]
+TASK = delegated_tasks.Task(commands.NAME, 6, OUTPUT, asked, check, input_schema=INPUT_SCHEMA)
 BOX = TASK  # former Python API

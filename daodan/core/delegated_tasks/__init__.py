@@ -17,6 +17,7 @@ import os
 import sys
 import tempfile
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,22 @@ class Task:
     asked: Callable[[dict, Callable[[str, dict, str], dict | None], Any], dict | None]
     check: Callable[[dict, dict, Any], tuple[dict, list[dict]]]
     private: bool = False  # verified snapshots only, with no free-form provider diagnostics
+    input_schema: dict | None = None
+    auxiliary: dict | None = None
+
+    def accepts(self, given: dict) -> bool:
+        from jsonschema import Draft202012Validator
+        return isinstance(given, dict) and (self.input_schema is None or
+                                           Draft202012Validator(self.input_schema).is_valid(given))
+
+    def contract(self) -> dict:
+        """Local evidence in, provider's answer per call out. The checked record can enrich or drop items."""
+        return deepcopy({"version": self.version, "private": self.private, "input": self.input_schema,
+                         "output": self.schema, "auxiliary": self.auxiliary or {}})
+
+
+def contracts() -> dict:
+    return {name: importlib.import_module(module).TASK.contract() for name, module in TASKS.items()}
 
 
 def gap(kind: str, detail: str, remedy: str | None = None) -> dict:
@@ -150,6 +167,8 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         return _record(task, engine, "stub", gaps=[gap(
             "box_engine_unavailable", f"no engine answers the task {task.name}",
             f"set {ENV}{task.name.upper()} or {ENV_EVERY}: an engine's JSON setting")])
+    if not task.accepts(given):
+        return _record(task, engine, "failed", gaps=[gap("box_input_malformed", f"invalid input for {task.name}")])
     failed: list[dict] = []  # a call's gaps: calls may run side by side, and a list takes each whole
     down: list[bool] = []  # the provider failed a call twice (`unreachable`): no further call is sent
 
@@ -209,6 +228,8 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
 
 def first(task: Task, given: dict, project=None) -> list[str]:
     """The texts `task` sends before any answer, nothing asked: what its first calls cost."""
+    if not task.accepts(given):
+        raise ValueError(f"invalid input for {task.name}")
     sent: list[str] = []
     task.asked(given, lambda system, schema, text: sent.append(text), project)
     return sent

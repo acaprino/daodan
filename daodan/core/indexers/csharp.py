@@ -116,6 +116,8 @@ LISTED = re.compile(r'"([^"]+\.(?:cs|vb)proj)"')  # the projects a solution list
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True
+INDEX_VERSION = BUILD
+ADAPTER_FILES = ("indexers/jvm.py", "indexers/clang.py")
 MODELS = ("dotnet",)  # the pre-map source of UNIT_KINDS
 
 

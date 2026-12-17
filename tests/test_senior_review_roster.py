@@ -116,6 +116,12 @@ class RigorTest(unittest.TestCase):
         self.assertEqual(other["signals"]["technologies"], [])
         self.assertIn("technologies record is not of the candidate snapshot", " ".join(other["gaps"]))
 
+    def test_typescript_includes_both_module_kinds_and_compiler_settings(self):
+        for name in ("app.ts", "app.mts", "app.cts", "tsconfig.json", "tsconfig.base.json"):
+            with self.subTest(name=name):
+                roster = compute(diff_of("web/" + name), rigor="deep")
+                self.assertIn("senior-review:typescript-auditor", roster["roster"])
+
     def test_python_and_stripe_add_their_specialists(self):
         python = compute(diff_of("app/orders/pricing.py"))
         self.assertEqual(python["roster"], review_roster.STANDARD_ROSTER + ["senior-review:python-auditor"])

@@ -51,7 +51,7 @@ for `uv run --script` and refuses an older interpreter in main().
 from __future__ import annotations
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import copy
 import hashlib
 import json
@@ -464,11 +464,32 @@ def _checked_options(format: str, extra_metadata: dict | None) -> dict:
 
 def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=None,
                  parse_results: dict | None = None, extra_metadata: dict | None = None,
-                 progress=None) -> dict:
+                 progress=None, registry=None) -> dict:
     """Read the project into a snapshot, in two writes, the file inventory and then its reading; progress may cancel either.
 
     The inventory is staged beside `out` and removed at the end; only the reading publishes `out`.
     """
+    from daodan.core import pipeline
+    registry = pipeline.REGISTRY if registry is None else registry
+    with staged_read(target, out, format=format, previous=previous, parse_results=parse_results,
+                     extra_metadata=extra_metadata, progress=progress) as context:
+        for step in registry.steps[:2]:
+            result = step.checked(step.run(context))
+        return result
+
+
+def read_staged(context) -> dict:
+    """The reading has one writer, for both uninterrupted and stepwise analysis."""
+    return write_reading(context.inventory, context.manifest, format=context.format,
+                         previous=context.previous, parse_results=context.parse_results,
+                         extra_metadata=context.extra_metadata, progress=context.progress,
+                         _captured=context.captured)
+
+
+@contextmanager
+def staged_read(target, out, *, format="sqlite", previous=None, parse_results=None,
+                extra_metadata=None, progress=None):
+    """Own the bounded capture and temporary inventory until the reading ends."""
     from daodan.core.snapshot_store import _plain
     _checked_options(format, extra_metadata)
     out = Path(out)
@@ -486,9 +507,10 @@ def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=No
             total += len(data)
 
     try:
-        write_inventory(target, inventory, parse_results=parse_results, progress=progress, capture=capture)
-        return write_reading(inventory, out, format=format, previous=previous, parse_results=parse_results,
-                             extra_metadata=extra_metadata, progress=progress, _captured=captured)
+        from daodan.core import pipeline
+        yield pipeline.SnapshotContext(target, inventory, out, format=format, previous=previous,
+                                       parse_results=parse_results, extra_metadata=extra_metadata,
+                                       progress=progress, capture=capture, captured=captured)
     finally:
         inventory.unlink(missing_ok=True)
         Path(str(inventory) + "-journal").unlink(missing_ok=True)

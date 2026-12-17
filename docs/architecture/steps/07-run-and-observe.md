@@ -107,7 +107,9 @@ no call site
    A run's tests end in one state of `dynamic.TESTS`: `ran`, `timeout` (exit 124, or 137 at the limit), `killed`
    (137 before it), `not_started`, `no_tests`.
 5. **Join** (`dynamic.join`). Each observed call is placed on the snapshot's reference at the same position and
-   saved by `code_graph.write_observed` with confidence `observed`. A language's outcome is `observed`, or why not:
+   saved by `code_graph.write_observed` with confidence `observed`. Project destinations retain their
+   declaration IDs during deduplication, including same-named lambdas at different positions in one file.
+   A language's outcome is `observed`, or why not:
    `no-observer`, `no-static-graph`, `not-run`, `unavailable`, `failed`, `not-observed`.
 6. **Stage tests** (`dynamic._stage_tests`, `runner.stage_tests`): a Dockerfile stage the CI builds by name is built
    with BuildKit, and its `RUN` instructions are the check

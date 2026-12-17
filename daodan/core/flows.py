@@ -1372,6 +1372,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
                       **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}})
     route_edges: list[dict] = []
+    # Count answered requests before expanding profiles and collapsing equivalent presentation edges.
+    linked_calls = 0
     for call, found in join(REST, route_calls, routes_offered):
         if len(found) > 1 and declared_profiles:
             caller_file = call["site"].rsplit(":", 1)[0]
@@ -1379,6 +1381,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 call, found, declared_profiles, modules_of, caller_literals.get(caller_file, frozenset())
             )
             if prof_edges:
+                linked_calls += 1
                 offers = {offer["site"]: offer for offer in found}
                 route_edges.extend({**edge, **_by_rule(call, offers[edge["offered"]])} for edge in prof_edges)
                 continue
@@ -1389,6 +1392,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
                          "offered": sorted(o["site"] for o in found), **_by_rule(call, *found)} if found else gap)
             continue
+        linked_calls += 1
         route_edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
                             "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
                             **({"spec": True} if found[0].get("spec") else {}), **_by_rule(call, found[0])})
@@ -1452,7 +1456,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
-                       "linked": sum(1 for e in unique.values() if e.get("route") and e.get("origin") != "osservato"),
+                       "linked": linked_calls,
                        "observed": sum(1 for e in unique.values() if e.get("route") and e.get("observed"))},
             "external": [{"id": m["id"], "name": m["name"], "status": m["status"],
                           **({"in_tests": in_tests[m["id"]]} if m["id"] in in_tests else {})} for m in external],
@@ -1490,7 +1494,7 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
                  SCRIPT_DIR / "entry_points" / "desktop.py", SCRIPT_DIR / "script_discovery" / "launchers.py",
                  SCRIPT_DIR / "stack_recognition.py", SCRIPT_DIR.parent / "data" / "service-registry.json",
-                 SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py",
+                 SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py", SCRIPT_DIR / "link_strategies.py",
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",

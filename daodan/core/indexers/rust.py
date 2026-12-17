@@ -34,6 +34,7 @@ from pathlib import Path, PurePosixPath
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
 

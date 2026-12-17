@@ -84,6 +84,7 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
 MODELS = ("uv", "uv-pip", "poetry")
+CONFIG_FILES = ("pyrightconfig.json",)
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
@@ -125,6 +126,7 @@ code=$?
 echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
 if [ -f {STATE}/env-meta.json ]; then
   cp {STATE}/env-meta.json {OUT}/env-meta.json || true
+  cp {STATE}/environment.json {OUT}/environment.json || exit 70
 fi
 if [ $code -eq 0 ] && [ -f {T}/npm/lib/node_modules/pyright/langserver.index.js ]; then
   "$PY" -I -S {IN}/python_unbound.py {T}/node/bin/node \
@@ -222,12 +224,16 @@ def _implementations(index, rel: str, ordered: list, by_line: dict) -> list:
     return out
 
 
+def _sidecars(path: Path) -> dict[str, Path]:
+    number = path.stem.rsplit("-", 1)[-1]
+    return {"environment": path.with_name(f"scip-python-environment-{number}.json"),
+            "config": path.with_name(f"pyrightconfig-{number}.json"), "unbound": path.with_suffix(".unbound.jsonl")}
+
+
 def _beside(path: Path, what: str):
     """What a run left beside its index `scip-python-<n>.scip`: the environment scip-python was told
     (`environment`), the Pyright configuration it read (`config`), the checker's lines (`unbound`); None without."""
-    number = path.stem.rsplit("-", 1)[-1]
-    side = {"environment": path.with_name(f"scip-python-environment-{number}.json"),
-            "config": path.with_name(f"pyrightconfig-{number}.json"), "unbound": path.with_suffix(".unbound.jsonl")}[what]
+    side = _sidecars(path)[what]
     try:
         text = side.read_text(encoding="utf-8")
     except OSError:
@@ -355,6 +361,7 @@ def _annotation(index, rel: str, occurrence) -> bool:
 
 def hops(index) -> dict:
     """Hops `{key: [(target key, tag)]}` for what scip-python leaves implicit; see the module's docstring."""
+    import bisect
     import builtins
     out = collections.defaultdict(list)
     for key, defined in _rooted(index).items():
@@ -363,12 +370,14 @@ def hops(index) -> dict:
                    for key in (o.key,) if " builtins/" in key), None)
     for rel, occurrences in index.documents.items():
         ordered = sorted(occurrences, key=lambda o: (o.line, o.start))
+        decorators = [(d.line, d.start) for d in ordered
+                      if d.key.endswith(" builtins/classmethod#") and not d.definition]
         methods = {}  # method key -> [its class, decorated classmethod, first parameter]
         for o in ordered:
             if o.definition and o.enclosing and METHOD.search(o.key):
                 start, head = (o.line, o.start), (o.enclosing[0], o.enclosing[1])
-                decorated = any(d.key.endswith(" builtins/classmethod#") and not d.definition
-                                and head <= (d.line, d.start) < start for d in ordered)
+                at = bisect.bisect_left(decorators, head)
+                decorated = at < len(decorators) and decorators[at] < start
                 methods[o.key] = [o.key[:o.key.rindex("#") + 1], decorated, None]
         for o in ordered:
             owner = o.key.rsplit("(", 1)[0] if o.key.endswith(")") else None
@@ -435,7 +444,7 @@ def _manifests(project: Path) -> list[str]:
         directories[:] = [name for name in directories if not name.startswith(".")
                           and name not in ("node_modules", "__pycache__")]
         here = Path(current).relative_to(project)
-        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock", "setup.cfg", "setup.py")
+        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock", "poetry.lock", "setup.cfg", "setup.py")
                   or (name.endswith(".txt") and is_requirements((here / name).as_posix()))]
     return sorted(names)
 
@@ -606,6 +615,9 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
     outcome = runtime.outcome("scip-python", VERSION, runs)
+    # Preserve the classifier inputs with the index when the work directory is removed.
+    outcome["sidecars"] = [str(file) for path, _ in outcome["indexes"]
+                           for file in _sidecars(Path(path)).values() if file.is_file()]
     installed = {run["prefix"] or ".": run["packages"] for run in runs if run.get("packages")}
     if installed:
         outcome["indexer"]["installed_packages"] = installed
@@ -779,6 +791,8 @@ def _boxed(
         os.replace(out / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))
 
     gaps: list[dict] = list(unread_gaps)
+    if (out / "out/environment.json").is_file():
+        os.replace(out / "out/environment.json", work_dir / f"scip-python-environment-{number}.json")
     meta_file = out / "out/env-meta.json"
     meta: dict = {}
     if meta_file.is_file():

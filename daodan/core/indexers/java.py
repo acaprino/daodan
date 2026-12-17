@@ -34,6 +34,8 @@ from daodan.core.indexers import jvm
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-java", ("java",), jvm.BUILD_KINDS, True
 MODELS = jvm.MODELS
+INDEX_VERSION = jvm.VERSION
+ADAPTER_FILES = ("indexers/jvm.py",)
 MIN_FREE = 2 * 2**30  # the container's memory: 1,360 MB for all its processes on javapoet (13 November 2026)
 OLDEST_JDK = 17  # the oldest javac scip-java's compiler plugin runs on (0.12.4 still ran on 8 and 11)
 

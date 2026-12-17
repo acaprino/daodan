@@ -74,3 +74,18 @@ def test_the_check_sees_a_name_and_skips_a_field():
     source = ("def bad(row):\n    from entry_points import noir\n    return row.get('kind') == 'rotta' and row['reader'] == 'Noir'\n")
     hit = words(ast.parse(source)) & forbidden()
     assert hit == {"noir"}
+
+
+def test_indexed_rest_join_preserves_all_best_matches_in_order():
+    """Compare to exhaustive scoring across wildcards, duplicates, loose parameters and ties."""
+    from itertools import product
+    from daodan.core.link_types import REST, join
+
+    paths = ("/", "/x/a", "/x/b", "/x/{}", "/{}/a", "/x/pre-{}", "/x/pre-1", "/x", "/x/a/b")
+    offers = [{"key": key, "id": i} for i, key in enumerate(product(("api", "*"), ("GET", "*"), paths))]
+    offers.append({"key": ("api", "GET", "/x/a"), "id": -1})
+    asks = [{"key": key} for key in product(("api", "other"), ("GET", "POST"), (*paths, "//public.org/x/a"))]
+    for ask, actual in join(REST, asks, offers):
+        scores = [REST.meet(ask["key"], offer["key"]) for offer in offers]
+        best = max((value for value in scores if value is not None), default=None)
+        assert actual == [o for o, score in zip(offers, scores) if score is not None and score == best]
