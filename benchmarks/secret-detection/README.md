@@ -735,6 +735,32 @@ The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved
 same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
 (not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
 
+### Betterleaks 2.0.3 and two translations, 17 December 2026
+
+**Question.** Betterleaks 2.0 is released (v2.0.3, 16 December 2026; `main` is 8 commits ahead, unreleased): what does
+the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, which can a faithful translation keep?
+
+**Decision rules**, written on 17 December 2026 before the measure:
+
+27. (C1-betterleaks2) Betterleaks moves to 2.0.3, its `valueGroup` read as its scanner takes the value (`config/rule.go`,
+    `captureSpan` in `scan/spans.go`). Its new rules that it reports are pending rules: one whose credential an
+    identity already holds joins it under rule 23; one of a new credential gets an identity of its own and is taken
+    under rule 7. Either goes under `except` with its harm when it masks a `not_secret` on the corpus (rule 9), a
+    negative example the catalog leaves that is no placeholder, sample key or secret of another shape (rules 10, 22),
+    or when the engine and Betterleaks 2.0.3 find different values (rule 8); the changed expressions are held to the
+    same. Of the 8 rules 2.0.3 removes, an identity keeps its other origins; one left with none keeps a rule of another
+    catalogue that the register left out because Betterleaks's covered it, decided again by rules 23 and 24, or else
+    is retired. Rule 26 holds for 2.0's unique tokens. Against the catalog of 1.10.1 the move then adds no `not_secret`
+    on the corpus, no negative but those of rule 10, passes the Stack Analyzer probes and the scoped settings as before,
+    and takes less than 10 % more time on the corpus (interleaved); otherwise the owner chooses, with the cost.
+28. (C1-betterleaks2) `translate.re2` writes a construct it refused only where the written expression finds what the
+    catalogue's engine finds: a group name regexp2 (Titus) lets stand twice, renamed in its repeats when they stand in
+    different alternatives of one alternation outside any repetition (at most one takes part in a match) and the
+    secret is not taken by that name; a class with a negated class inside a negated one or beside another
+    (`[^\S\n]`), written as its members, which RE2's ASCII classes keep finite. A rule so written is then decided as
+    any rule of its catalogue (rules 8, 9, 17, 22 and 24). A lookaround and a count past 1000 stay refused, listed in
+    the intake report by construct.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
