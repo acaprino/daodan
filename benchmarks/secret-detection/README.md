@@ -806,6 +806,49 @@ configuration leaves are placeholders (`kingfisher.contentful.1`, `.discord.1`, 
 16 December 2026. `np.generic.3` is out in both: by rule 9 in the report (its `not_secret`, harlequin's
 `${PGPASSWORD}`, is a reference the placeholders keep, as rule 24 foresaw) and by rule 27 in the register.
 
+### Provider formats of the review, 17 December 2026
+
+**Question.** The review found documented formats that the catalog reads only near the provider's name or in some
+file forms (SEC-ADV-05: Plaid, Airtable, Algolia and Mailchimp), Dynatrace tokens other than `dt0c01` that no rule
+reads (COV-12), ADO.NET and ODBC passwords masked only up to their first `$`, `%`, `*` or `{` (COV-06), a Box rule
+that takes any name ending in `box` (COV-09), and 14 `not_secret` values masked by 7 rules on the 25 projects of its
+extra corpus (CORP-05). Which of these does Daodan fix, and at what cost?
+
+**Decision rules**, written on 17 December 2026 before their measures. The candidates of rule 29 come from a sweep
+made first (each rule the register leaves out, alone against the oracle), so for them rule 29 is no blind test.
+
+29. (D2-providers) Rule 17 reads the oracle's documented formats too. A Titus rule left out by rule 17 is taken when,
+    alone with the catalog's placeholders, it masks wholly a format of the adversarial oracle
+    (`tests/secret_formats.py`, each format with its provider's page) in a context where the shipped catalog leaves
+    it or leaves it in part, and: it masks no `not_secret` on the 80 projects or on the 25 of the review's extra
+    corpus, and what it adds there is labelled; every negative example it adds (`false_positives.py`) is listed and
+    judged (rule 10); the oracle's cases of other formats gain no over-mask, extra or wrong label; the scoped settings
+    and the probes pass as before. Dynatrace's token (a prefix such as `dt0s01`, a public part of 24 characters and a
+    secret of 64, [Dynatrace's token format](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/access-tokens#token-format))
+    enters the oracle first, so that Titus's `np.dynatrace.1` is weighed by the same rule.
+30. (D2-providers) Box: Betterleaks's `box-api-access-token` goes under `except` and Daodan's `box-api-access-token`
+    takes its place under `box.api-access-token`. It is Betterleaks's expression with the boundary that Betterleaks
+    2.0.3 writes before `dropbox` (`(?:\b|_)`) written before `box`, and nothing else changed. It is taken when,
+    against the shipped catalog, on both corpora it masks nothing the upstream rule leaves and loses no labelled
+    `provider_token`, the Box probe and the scoped settings pass, and it masks no negative example the upstream rule
+    leaves. The deviation stays a row of `docs/upstream-gaps.md`.
+31. (D2-providers) Connection strings: Titus's `kingfisher.dotnet.connstring.1` goes under `except` and Daodan's
+    `connection-string-password` takes its place under `dotnet.connection-string`. It reads a password where the
+    [connection string syntax](https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/connection-string-syntax)
+    puts one: a `Password` or `Pwd` keyword in a pair of its own, after `Data Source` or `Server`, the pairs ended by
+    `;`. It takes the value whole, past `$`, `%`, `*` and `{`, to the `;`, quote or space that ends it. A value that
+    starts with one of those four characters (a reference: `$env:…`, `%…%`, `{…}`) is left, as Titus's rule leaves it.
+    It is taken when, against the shipped catalog: on both corpora it loses no labelled `provider_token` or
+    `chosen_secret` and what it adds is labelled and holds no `not_secret`; it masks no negative example the shipped
+    catalog leaves; the code forms of rule 27 stay unmasked; the scoped settings and the probes pass as before.
+32. (D2-providers) Rule 9 reads the 25 extra projects too, for the 7 rules that mask a `not_secret` there (CORP-05).
+    A rule whose `not_secret` is code (an identifier, a variable, an interpolation) is narrowed by rules 30 and 31,
+    or goes under `except` when its identity keeps without it every labelled `provider_token` of both corpora, every
+    oracle case and every probe; otherwise it stays, and its harm is a row of `docs/upstream-gaps.md`. A `not_secret`
+    inside opaque data (a run of an image's base64, a package's integrity digest) or a public value written in a
+    secret's own shape (a reCAPTCHA site key) hides no text that a reader of Daodan uses (rule 4): the rule stays, with
+    that reason written here.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
