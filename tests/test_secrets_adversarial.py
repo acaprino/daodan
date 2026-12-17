@@ -44,9 +44,9 @@ NAMED = {"env", "env-double-quotes", "env-single-quotes", "env-export", "env-exp
          "dockerfile-arg", "compose-list", "compose-map", "k8s-stringdata", "terraform", "github-actions"}
 
 BOUNDARY = ("Betterleaks's token rules end a token at a quote, a space, `;`, an escaped line break, the end and, since "
-            "rule 26 widened the generator's suffix (`patterns.SUFFIXES`), at `<>&,)]}`: another character after it "
-            "(`|`, `:`, `(`, `[`, `{`, `#`, `!`, `?`, `@`, `*`, `%`, `$`, `^`, a backslash, a no-break space) loses "
-            "the token")
+            "rules 26 and 30 widened the generator's suffix (`patterns.SUFFIXES`), at `<>&,)]}` and `:[{#@`: another "
+            "character after it (`|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash, a no-break space) loses the "
+            "token; rule 30 left `(` out, since Vault's `s.` token then reads method calls of minified code")
 MISSING = "no rule of the catalogue reads the provider's documented format"
 CONTEXT_BOUND = ("the catalogue's rule needs the provider's name nearby, though the documented format carries a prefix "
                  "or a suffix of its own")
@@ -203,7 +203,7 @@ def test_the_oracle_covers_sixty_formats_in_twelve_contexts_each():
 # Adjacent values. Delimiters that are part of some token alphabet (`-`, `_`, `.`, `+`, `/`, `=`, `~`) are left out.
 DELIMITERS = (",", ";", " ", "\t", "|", "\n", "\r\n", ":", "&", '"', "'", "`", "\\", "(", ")", "<", ">", "[", "]", "{",
               "}", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0")
-ENDS_AT_QUOTE_OR_SPACE = {"|", ":", "\\", "(", "[", "{", "#", "!", "?", "@", "*", "%", "$", "^", "\u00a0"}
+ENDS_AT_QUOTE_OR_SPACE = {"|", "\\", "(", "!", "?", "*", "%", "$", "^", "\u00a0"}
 ADJACENT_KNOWN = {
     **{name: (BOUNDARY, ENDS_AT_QUOTE_OR_SPACE) for name in (
         "pulumi-access-token", "square-access-token", "shippo-live-token", "sendgrid-api-key",

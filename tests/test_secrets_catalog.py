@@ -335,9 +335,9 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
 
 
 def test_every_generated_token_ends_at_markup():
-    """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
-    by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
-    fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    """Rules 26 and 30: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix
+    widened by `<>&,)]}` and `:[{#@`; its name-bound rules keep it. A pin whose generator writes another suffix leaves
+    the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
     from daodan.secrets import translate
 
     narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
@@ -350,7 +350,9 @@ def test_every_generated_token_ends_at_markup():
 
 
 @pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
-                                           ("{k: ", "}"), ("<", ">")])
+                                           ("{k: ", "}"), ("<", ">"), ("curl -u ", ": https://api.example.com"),
+                                           ("", "@example.com"), ("?token=", "#top"), ("", "[1]"),
+                                           ("", "{}")])
 def test_a_generated_token_closed_by_markup_is_masked_exactly(scanner, before, after):
     from daodan.core import secret_mask
 

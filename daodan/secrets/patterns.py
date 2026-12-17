@@ -60,13 +60,14 @@ RULE_KEYS = {
 
 # Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
 # a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
-# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}` or `>` is then lost:
-# rule 26 of the benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no
-# prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
+# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}`, `>`, `:` (a URL's user,
+# `curl -u`), `[`, `{`, `#` or `@` is then lost: rules 26 and 30 of the benchmark widen its suffix by those characters
+# (`|` and `(` stay out: Vault's `s.` token then reads minified code). The name-bound form keeps it, since its value
+# has no prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
 # fails `test_every_generated_token_ends_at_markup`.
 UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
-SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
-            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}:\[{#@]|\\[nr]|$)"""),
+            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}:\[{#@]|\\[nr]|$)""")}
 
 
 def _reviewed_keys(source: str, rules: list[dict]) -> list[dict]:

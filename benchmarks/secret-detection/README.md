@@ -815,6 +815,18 @@ failed on `|`, in minified bundles). Which of the others can close a token too?
     before, and the time on the corpus does not change measurably. A character left out stays a known gap in
     `tests/test_secrets_adversarial.py` and in `docs/upstream-gaps.md`.
 
+**Result of rule 30**: `:`, `[`, `{`, `#` and `@` taken, `(` not. With the six characters, the 588 findings of the 80
+projects stay and 7 are added: 6 `not_secret` closed by `(`, Vault's legacy `s.` token on a camel-case method call of
+a minified bundle (three in each Yarn release of `actual` and `electron-fiddle`, as rule 25 found with `||`), and 1
+closed by `:`, `hoppscotch`'s Stripe placeholder of line 253 again (the same value, so the same labelled group).
+`[`, `{`, `#` and `@` add nothing. The negatives masked stay the same 291 examples with the same values. Without `(`:
+the 588 stay and the placeholder is added; on the 25 projects of the extra corpus the 366 findings stay, none added.
+126 variants of the catalogue end with the widened suffix (125 of Betterleaks's, 1 of Gitleaks's). The probes pass 387
+of 387 and the scoped settings 8,175 checks. Paired on each of the 79,773 files, the engine took 85.12 s with the
+catalogue before and 85.25 s after. In `tests/test_secrets_adversarial.py` the nine token formats of `ADJACENT_KNOWN`
+now keep both tokens joined by `:`, `[`, `{`, `#` or `@`; `|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash and a
+no-break space stay a known gap, with its row in `docs/upstream-gaps.md`.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
