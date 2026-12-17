@@ -62,15 +62,17 @@ from daodan.core.tree_scope import DEPENDENCY_DIRS
 
 from . import css_astro, css_csstree, css_less, css_sass, css_stylus, css_svelte, css_tailwind, css_typescript, css_vue
 
-from .css_contracts import ItemParser
+from .css_contracts import ItemParser, ParserRegistry
 
 LANGUAGE = "stylesheet"  # the label of the graph and of every store row, whatever file holds the site
-STYLESHEETS = (".css", ".scss", ".sass", ".less", ".pcss", ".postcss", ".styl", ".stylus")
 MARKUP = (".html", ".htm", ".ejs")
-COMPONENTS = {suffix: module for module in (css_vue, css_svelte, css_astro) for suffix in module.SUFFIXES}
-SHEETS = {"css": css_csstree, "scss": css_sass, "less": css_less, "stylus": css_stylus}
-BLOCK_DIALECTS = {suffix[1:]: dialect for dialect, parser in SHEETS.items() for suffix in parser.SUFFIXES}
-ITEM_PARSERS = (*SHEETS.values(), *COMPONENTS.values())
+REGISTRY = ParserRegistry(
+    sheets={"css": css_csstree, "scss": css_sass, "less": css_less, "stylus": css_stylus},
+    components=(css_vue, css_svelte, css_astro),
+)
+STYLESHEETS = REGISTRY.stylesheets
+COMPONENTS = REGISTRY.component_files
+ITEM_PARSERS = REGISTRY.items
 PARSERS = tuple(parser.SCRIPT.stem for parser in (*ITEM_PARSERS, css_typescript, css_tailwind))
 # Stylesheet and markup files no reader here takes, and why: listed in `files.missing`, never dropped. Every
 # markup suffix of the snapshot is read or here; a suffix the snapshot does not hold reaches a direct run only (`walk`).
@@ -86,7 +88,7 @@ VERSIONED_RE = re.compile(r"^(.+?)[-_@]v?(\d+\.\d+(?:\.\d+)?)$")  # a path segme
 CDN_RES = ((re.compile(r"^https?://cdn\.jsdelivr\.net/npm/((?:@[^/@]+/)?[^/@]+)@([^/]+)/"), "npm"),
            (re.compile(r"^https?://unpkg\.com/((?:@[^/@]+/)?[^/@]+)@([^/]+)/"), "npm"),
            (re.compile(r"^https?://cdnjs\.cloudflare\.com/ajax/libs/([^/]+)/([^/]+)/"), "cdnjs"))
-MODULE_RE = re.compile(r"\.module\.(?:css|scss|sass|less|styl|pcss)$", re.I)
+MODULE_SUFFIXES = tuple(".module" + suffix for suffix in STYLESHEETS)
 # `@value brand: #0af;` and `@value brand, accent as a from "./colors.module.css";` (CSS Modules values).
 VALUE_RE = re.compile(r"^\s*(?P<names>[^:]+?)\s+from\s+(['\"])(?P<origin>[^'\"]+)\2\s*$|^\s*(?P<name>[\w-]+)\s*:")
 CUSTOM_SELECTOR_RE = re.compile(r":--[\w-]+")
@@ -114,7 +116,7 @@ TAG_RE = re.compile(r"<%.*?%>|\{\{.*?\}\}|\{%.*?%\}", re.S)  # EJS, and `{{ }}` 
 CUSTOM_MEDIA_RE = re.compile(r"\(\s*(--[\w-]+)\s*\)")
 SCOPE_RE = re.compile(r"^@scope\s*(?:\((?P<root>[^)]*)\))?\s*(?:to\s*\((?P<limit>[^)]*)\))?", re.I)
 INCLUDE_RE = re.compile(r"<%[-=_]?\s*include\s*(?:\(\s*(['\"])(?P<call>[^'\"]+)\1|(?P<bare>[\w./-]+))")
-SCRIPT_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro")
+SCRIPT_SUFFIXES = css_typescript.SUFFIXES + tuple(COMPONENTS)
 # Arcs whose target styles a page only where the page loads its sheet (compile-time ones excluded).
 LOADED_KINDS = {"class", "id", "custom-property", "keyframes", "font-face", "container"}
 COMPILE_TIME = {"@apply", "@extend", ":extend", "composes", "safelist", "@source inline"}
@@ -143,7 +145,7 @@ def _read_json(path: Path) -> dict:
 
 
 # The files the graph reads, or lists as missing with the reason.
-SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
+SUFFIXES = tuple(REGISTRY.by_suffix) + MARKUP + css_typescript.SUFFIXES + tuple(UNREAD)
 MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), True
 MODELS = ("npm", "pnpm", "yarn", "bun")
@@ -477,7 +479,7 @@ def _items(parser: ItemParser, files: list[str], *, words: bool = False) -> list
             continue
         item = {"key": rel, "path": rel}
         if words:
-            item["words"] = bool(MODULE_RE.search(rel))
+            item["words"] = rel.lower().endswith(MODULE_SUFFIXES)
         if parser is css_sass:
             item["syntax"] = "sass" if rel.lower().endswith(".sass") else "scss"
         items.append(item)
@@ -497,19 +499,20 @@ def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None,
     project_dir = Path(project_dir).resolve()
     files = walk(project_dir) if files is None else files
     own = parse(project_dir, files)
+    grouped = REGISTRY.group(files)
     batch: list[ParserCall] = []
     if isinstance(runner, BatchParserRunner):
-        for parser in ITEM_PARSERS:
-            items = _items(parser, files, words=parser is css_csstree)
+        for parser in REGISTRY.items:
+            items = _items(parser, grouped[parser.SCRIPT], words=parser is css_csstree)
             if parser is css_csstree:
                 items.extend(_embedded(own["styles"]))
             if items:
                 batch.append((parser.SCRIPT, {"items": items}))
     initial = _batched_runner(runner, batch)
-    sheets = [engine_sheets(initial, parser, dialect, project_dir, files, words=dialect == "css",
+    sheets = [engine_sheets(initial, parser, dialect, project_dir, grouped[parser.SCRIPT], words=dialect == "css",
                             styles=own["styles"] if dialect == "css" else ())
-              for dialect, parser in SHEETS.items()]
-    components = component_files(initial, project_dir, files)
+              for dialect, parser in REGISTRY.sheets.items()]
+    components = component_files(initial, project_dir, files, grouped=grouped)
     def _refused_on_host(script, _payload):
         return None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "", "state": "failed",
                       "reason": f"{Path(script).name} runs only in a container"}
@@ -607,13 +610,15 @@ def _package_name(spec: str) -> str | None:
         else parts[0]
 
 
-def component_files(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
+def component_files(runner: ParserRunner, project_dir: Path, files: list[str], *, grouped=None) -> dict:
     """Vue, Svelte and Astro files through their own compilers: their style blocks read by the reader of each block's
     dialect (scoped to the component, or a CSS Module of it), their class and id sites, `$style.x` members, `v-bind()`
     to the script binding it reads, and the scoped rules of a Vue parent on its child's root element."""
     records, missing, indexers, found = [], {}, [], {}
-    for engine in COMPONENTS.values():
-        items = _items(engine, files)
+    if grouped is None:
+        grouped = REGISTRY.group(files)
+    for engine in REGISTRY.components:
+        items = _items(engine, grouped[engine.SCRIPT])
         result = engine.index(runner, items)
         indexers.append(result["indexer"])
         for item in items:
@@ -623,7 +628,7 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str]) -
             else:
                 found[item["key"]] = data
     # Process embedded preprocessor blocks before plain CSS, preserving the order of the indexer reports.
-    blocks = {dialect: [] for dialect in SHEETS if dialect != "css"}
+    blocks = {dialect: [] for dialect in REGISTRY.sheets if dialect != "css"}
     blocks["css"] = []
     owners = {}
     for rel, data in found.items():
@@ -634,7 +639,7 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str]) -
             offset, lang = block["line"] - 1, block["lang"]
             key = f"{rel}#{index_}"
             owners[key] = (rel, offset, scope)
-            dialect = BLOCK_DIALECTS.get(lang)
+            dialect = REGISTRY.dialects.get(lang)
             if dialect is None:
                 missing[rel] = f"partly read: a style block in {lang} at line {block['line']} has no reader"
             else:
@@ -673,7 +678,7 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str]) -
             records.append({"t": "member", "file": rel, "line": member["line"], "spec": None, "name": member["name"],
                             "scope": scope})
         for item in data.get("imports", ()):
-            if re.search(r"\.(css|scss|sass|less|styl|stylus|pcss|postcss)(\?.*)?$", item["spec"], re.I):
+            if item["spec"].partition("?")[0].lower().endswith(STYLESHEETS):
                 records.append({"t": "import", "file": rel, "line": item["line"], "spec": item["spec"]})
             else:
                 records.append({"t": "module", "file": rel, "line": item["line"], "spec": item["spec"], "to": None})
@@ -703,10 +708,10 @@ def component_files(runner: ParserRunner, project_dir: Path, files: list[str]) -
         if record.get("root"):
             record["scopes"] += [[f"scoped:{parent}", ["child-root"]] for parent in sorted(parents_of[record["file"]])]
     style_runner = _batched_runner(
-        runner, [(SHEETS[dialect].SCRIPT, {"items": items}) for dialect, items in blocks.items() if items]
+        runner, [(REGISTRY.sheets[dialect].SCRIPT, {"items": items}) for dialect, items in blocks.items() if items]
     )
     for dialect, items in blocks.items():
-        parsed = SHEETS[dialect].index(style_runner, items)
+        parsed = REGISTRY.sheets[dialect].index(style_runner, items)
         if items:
             indexers.append(parsed["indexer"])
         for item in items:
@@ -737,7 +742,7 @@ def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, projec
             missing[rel] = f"not parsed: {sheet['error']}"[:200]
             continue
         try:
-            records += tree_records(rel, sheet["tree"], dialect, module=rel if MODULE_RE.search(rel) else None)
+            records += tree_records(rel, sheet["tree"], dialect, module=rel if rel.lower().endswith(MODULE_SUFFIXES) else None)
         except RecursionError:  # nested deeper than the walk's stack: that file only
             missing[rel] = "not parsed: nested too deep to walk"
             continue
@@ -804,7 +809,7 @@ def _sheet(rel: str, text: str, dialect: str, offset: int = 0, inline: bool = Fa
         dialect,
         on_statement=lambda statement, start, end, parent: statements.append((statement, start + offset, parent)),
     )
-    module = scope or (rel if MODULE_RE.search(rel) else None)
+    module = scope or (rel if rel.lower().endswith(MODULE_SUFFIXES) else None)
     out, owner, parents, local, layers = [], {}, {}, collections.defaultdict(dict), []
 
     def visit(nodes, parent, current):
@@ -2095,7 +2100,7 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     """The component file an import binds `name` to: the module itself, or, through a barrel
     (`export { default as Name } from "./Name/index.vue"`), the file the barrel re-exports."""
     target = _module_file(project_dir, importer, spec, None, in_snapshot)
-    if target is None or target.endswith((".vue", ".svelte", ".astro")):
+    if target is None or target.endswith(tuple(COMPONENTS)):
         return target
     try:
         text = (project_dir / target).read_text(encoding="utf-8")

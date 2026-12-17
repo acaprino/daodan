@@ -23,28 +23,36 @@ ALLOWED = ("Auto", "Cancel", "Daily", "Dark", "Light", "Monthly", "News", "Offer
 @asynccontextmanager
 async def visit(case, driver="session.cjs", *options):
     async with ui_click.browser(case, json.dumps(ALLOWED), *options, driver=driver) as proc:
-        ready = True
+        yield channel(proc)
 
-        async def exchange(command):
-            nonlocal ready
-            # Lines have no request ID. After a lost reply the next line cannot prove closure.
-            if not ready:
-                if command is False:
-                    return {}
-                raise EOFError("UI channel is no longer synchronized")
-            ready = False
-            async with asyncio.timeout(30):
-                if command is not None:
-                    proc.stdin.write(json.dumps(command).encode() + b"\n")
-                    await proc.stdin.drain()
+
+def channel(proc, *, registry=False):
+    """Single outstanding request on a private UI worker's JSON lines pipe."""
+    ready = True
+
+    async def exchange(command):
+        nonlocal ready
+        # Lines have no request ID. After a lost reply the next line cannot prove closure.
+        if not ready:
+            if command is False:
+                return {}
+            raise EOFError("UI channel is no longer synchronized")
+        ready = False
+        async with asyncio.timeout(30):
+            if command is not None:
+                proc.stdin.write(json.dumps(command).encode() + b"\n")
+                await proc.stdin.drain()
+            line = await proc.stdout.readline()
+            # The private accessibility registry inherits the worker's stdout.
+            if registry and line == b"SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry\n":
                 line = await proc.stdout.readline()
-            if not line.endswith(b"\n"):
-                raise EOFError("Missing complete UI reply")
-            reply = DECODER.decode(line.decode("utf-8"))
-            ready = command is not False
-            return reply
+        if not line.endswith(b"\n"):
+            raise EOFError("Missing complete UI reply")
+        reply = DECODER.decode(line.decode("utf-8"))
+        ready = command is not False
+        return reply
 
-        yield exchange
+    return exchange
 
 
 def matches(evidence, labels):

@@ -31,7 +31,9 @@ const WINDOW_READERS = { atspi: 'window_reader.py', tk: 'window_tk.py' };
 // The roles whose press is the control's use, the ones `explore.cjs` presses on a page (`PRESS`), in the names
 // libatspi gives them (`atspi_role_get_name`). A field that asks a value, a list's row and the window's frame are read
 // and not pressed.
-const WINDOW_ROLES = new Set(['push button', 'toggle button', 'check box', 'radio button', 'menu item', 'check menu item',
+// libatspi reports the button role as 'button' or 'push button'. Preserve its spelling for the identity check.
+const WINDOW_BUTTONS = Object.freeze(['button', 'push button']);
+const WINDOW_ROLES = new Set([...WINDOW_BUTTONS, 'toggle button', 'check box', 'radio button', 'menu item', 'check menu item',
   'radio menu item', 'page tab', 'link']);
 const WINDOW_LIMITS = { presses: 40, seconds: 240, settle: 400 }; // `seconds` is within `app.WINDOW_PRESS`, the launcher's
 
@@ -509,4 +511,4 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) (process.env.DAODAN_SERVE ? serve : run)(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow, readWindow };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, appEnv, PRINTED, makeRecorder, serve, pressWindow, readWindow, WINDOW_BUTTONS };

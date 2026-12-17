@@ -621,12 +621,48 @@ class Snapshot:
         return self.functions.get(rel, {}).get((line, column))
 
 
+class _Hop:
+    """A shared chain suffix inside Traversal. Tuple concatenation copies every remaining hop."""
+
+    __slots__ = ("tag", "tail", "_hash")
+
+    def __init__(self, tag: str, tail: tuple | _Hop):
+        self.tag, self.tail = tag, tail
+        self._hash = hash((tag, tail))
+
+    def __hash__(self):
+        return self._hash
+
+    def __eq__(self, other):
+        # Equivalent paths from independent branches must still deduplicate, even at arbitrary depth.
+        left, right = self, other
+        while isinstance(left, _Hop) and isinstance(right, _Hop):
+            if left is right:
+                return True
+            if left.tag != right.tag:
+                return False
+            left, right = left.tail, right.tail
+        return isinstance(left, tuple) and isinstance(right, tuple) and left == right
+
+    def __iter__(self):
+        node = self
+        while isinstance(node, _Hop):
+            yield node.tag
+            node = node.tail
+        yield from node
+
+
+def _prepend(tag: str, tail: tuple | _Hop) -> tuple | _Hop:
+    # Single hops also originate at literal targets and rebindings. Keep one canonical representation.
+    return _Hop(tag, tail) if tail else (tag,)
+
+
 class End(NamedTuple):
     cls: str  # project-callable, project-value, external, namespace, dead-end
     key: str  # the symbol the chain ends at
     target: str | None  # the snapshot's declaration, for a project-callable end
     detail: str  # a value's kind, an external's package, a dead end's reason
-    chain: tuple = ()  # hop kinds, in order
+    chain: tuple | _Hop = ()  # hop kinds, in order. Only internal memo entries use linked suffixes.
     binding: str | None = None  # a project value: the snapshot's binding declaration, when the index names it once
 
 
@@ -662,8 +698,12 @@ class Traversal:
         return stated if isinstance(stated, dict) else package(key)
 
     def ends(self, key: str) -> list[End]:
-        if key in self.memo:
-            return self.memo[key]
+        found = self.memo.get(key)
+        if found is None:
+            found = self._traverse(key)
+        return [end._replace(chain=tuple(end.chain)) if isinstance(end.chain, _Hop) else end for end in found]
+
+    def _traverse(self, key: str) -> list[End]:
         # Iterative depth-first search. Each suspended frame retains the adapter's ordering and the
         # ancestor dependencies used to scope cyclic answers. Unwind even when a classifier fails.
         frames = [self._ends(key)]
@@ -725,7 +765,7 @@ class Traversal:
             for other in same:
                 sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in sub_ends]
+                found += [end._replace(chain=_prepend("same-range", end.chain), binding=None) for end in sub_ends]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
             for target, tag in self.hops.get(key, ()):
@@ -735,7 +775,7 @@ class Traversal:
                 if isinstance(target, str):
                     sub_ends, sub_deps = yield target
                     deps.update(sub_deps)
-                    found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in sub_ends]
+                    found += [end._replace(chain=_prepend(tag, end.chain), binding=None) for end in sub_ends]
                 else:
                     rel, line, column = target
                     identity = self.snapshot.function_at(self.snapshot.rel.get(rel, rel), line, column)
@@ -752,7 +792,7 @@ class Traversal:
             for other in sorted(index.implementers.get(key, ())):
                 sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in sub_ends
+                found += [end._replace(chain=_prepend("implementation", end.chain), binding=None) for end in sub_ends
                           if end.cls in CALLABLE]
         self.active.pop(key, None)
         for evicted in self._scoped_owners.pop(depth, ()):

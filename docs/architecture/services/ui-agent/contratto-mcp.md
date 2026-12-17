@@ -4,7 +4,7 @@
 
 **Quali scelte ha il modello quando vede solo «Annulla»?** Il catalogo MCP descrive gli
 strumenti della sessione. Il campo `actions` della vista corrente indica quali sono utilizzabili
-adesso. La sessione controlla entrambe le condizioni prima di contattare Playwright.
+adesso. La sessione controlla entrambe le condizioni prima di contattare l’adattatore.
 
 Questa pagina descrive il [benchmark diretto](../../../../benchmarks/ui-vision/agent_probe.py).
 Gli strumenti `ui_*` vivono su un server temporaneo all’indirizzo locale `127.0.0.1`, con
@@ -17,11 +17,12 @@ Il [prompt di sistema `SYSTEM`](../../../../benchmarks/ui-vision/ui_agent.py) è
 percorsi nativo e visivo. Chiede al motore di leggere la prima vista, proporre una mossa alla
 volta, trattare i contenuti dell’app come dati e preferire un riferimento corrente quando
 identifica il controllo utile. Se manca quel controllo può chiedere una cattura autorizzata.
-Conclude con `DONE` quando vede l’effetto o `STOP` quando manca una via sicura.
+Conclude con una sola parola, `DONE` quando vede l’effetto o `STOP` quando manca una via
+sicura. Testo aggiuntivo o formattazione invalidano la risposta finale.
 
 Mukade riceve l’obiettivo come testo separato. I risultati degli strumenti riportano l’obiettivo,
 la vista aggiornata, il budget residuo e, dopo un gesto verificato, `previous`. La sequenza
-attesa dal valutatore, gli eventi del browser e il campo interno `confirmed` restano privati.
+attesa dal valutatore, la traccia degli eventi e il campo interno `confirmed` restano privati.
 
 ## Strumenti disponibili
 
@@ -44,9 +45,9 @@ abbia ricevuto solo la lettura iniziale.
 
 ## Esempio di scambio
 
-Dopo il clic su Weekly, il blocco di testo MCP contiene questo JSON. Gli ID sono abbreviati.
-Il formato con `buttons` e `actions` è quello del codice attuale. Il [turno proposto per più
-piattaforme](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) usa esempi illustrativi.
+Dopo il clic su Weekly in `web-partial`, il blocco di testo MCP contiene questo JSON.
+Gli ID sono abbreviati. Confrontalo con [lo stesso turno su Tkinter](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md#tre-viste-dello-stesso-compito).
+Cambiano il titolo e le dimensioni del ritaglio. I campi e gli strumenti rimangono gli stessi.
 
 ```json
 {
@@ -90,7 +91,7 @@ un turno. L’ultimo gesto verificato resta Weekly fino alla consegna del clic s
 | --- | --- |
 | 8 chiamate e 120 secondi | La lettura iniziale e le catture contano. Il benchmark verifica una chiamata per turno di Mukade. |
 | 20.000 caratteri | Massimo per singola vista JSON dopo la mascheratura del testo. La cronologia complessiva può essere più lunga. |
-| 128 KiB di PNG | Limite cumulativo prima della codifica Base64. Il benchmark abilita le immagini solo per `web-mixed` e `web-partial`. |
+| 128 KiB di PNG | Limite cumulativo prima della codifica Base64. Le immagini sono abilitate nei casi `mixed`, `partial` e `tk-visual`. |
 
 Con `--offline`, Mukade dialoga con il [simulatore locale](../../../../benchmarks/ui-vision/scripted.py).
 Con `--configured` servono l’abilitazione esplicita `DAODAN_LIVE_LLM=1`, il profilo remoto in
@@ -99,7 +100,7 @@ Con `--configured` servono l’abilitazione esplicita `DAODAN_LIVE_LLM=1`, il pr
 può comportare costi. Gli harness locali restano da verificare.
 
 Ogni richiesta di IA, immagini incluse, passa da Mukade. Nessun OCR esterno interviene.
-La mascheratura riguarda il testo. I pixel provengono esclusivamente da canvas sintetici
-predisposti per la prova. Per una finestra reale resta da risolvere la protezione dei pixel.
+La mascheratura riguarda il testo. I pixel provengono dai canvas sintetici o, in `tk-visual`,
+dall’unica finestra di prova sullo schermo privato. Per le app reali resta da risolvere la protezione dei pixel.
 
 [← Sessione](sessione.md) · [↑ Agente UI](README.md) · **[Come si verifica il bersaglio →](adattatore.md)**

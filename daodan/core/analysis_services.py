@@ -151,6 +151,11 @@ def check_facts(result: FactResult | None, facets: dict) -> None:
     for name, rows in facts.items():
         if not isinstance(rows, (list, tuple)) or not all(isinstance(row, dict) for row in rows):
             raise TypeError(f"invalid {name} rows")
+        for row in rows:
+            if "sources" in row or "_from" in row or "conflicts" in row:
+                raise ValueError(f"{name}: reserved join field")
+            if "config" in row and not isinstance(row["config"], dict):
+                raise TypeError(f"{name}: invalid config")
     for paths in covers.values():
         if not isinstance(paths, (tuple, list, set)) or not all(isinstance(path, str) for path in paths):
             raise TypeError("invalid covered paths")

@@ -62,29 +62,38 @@ to see which implementations the project needs. A plan alone grants no permissio
 - **Reading.** Use `script_text` for embedded scripts, preserving byte positions. C and C++ share a
   `contexts` provider so a header change can invalidate dependent files before reuse. `parse_context`
   consumes the resulting per-file data. Python opts into `retryable` and `reread` for syntax that needs a
-  newer interpreter. A reader can return a `file_level_reason` when precise symbol spans would mislead.
+  newer interpreter. Use the same resolved path for a file and its supplied parse. Preserve the virtual
+  paths of embedded scripts. A reader can return a `file_level_reason` when precise symbol spans would mislead.
 - **Facts.** Each source implements exactly one of the static and native interfaces. A `NativeCommand`
   identifies the tool and argument vector. The runner returns a `CommandResult` per request.
   The pre-map reads static facts first and retains registration order to break ties within a rank.
-  A malformed report produces a gap for its source. Entry sources declare `ENTRY_KIND` as `scanner`,
+  Validate the fields the join needs inside the source boundary. Units require a `kind` and a `root`,
+  packages an `ecosystem` and a `name`. The join owns `sources`, `_from` and `conflicts`. A malformed
+  report produces a `source_failed` gap and the other sources continue. Entry sources declare `ENTRY_KIND` as `scanner`,
   `route` or `template` and implement `from_record`.
 - **Freshness.** Keep implementation revisions in `VERSION`, extra tool identities in `CACHE_KEYS` and
   stack-dependent evidence in `stack_inputs(stack)`. The cache key includes source order, rank and
   execution mode. Existing pre-map and entry records refresh once when upgrading to these keys.
 - **Static graphs.** The indexer hands an `IndexResult` to the strategy. A language appears in at most one
   of `GraphBatch.built` and `GraphBatch.rows`, and must belong to this stage. Only a built language can be
-  marked quiet. The engine validates ownership before publication.
+  marked quiet. The engine validates ownership before publication. Traversal keeps shared suffixes in
+  memory and returns ordered tuples through `Traversal.ends`. Consumers should use that method.
 - **Native parsers.** `ParserRunner` takes an installed script and a JSON payload, returning parsed data
   and execution details. `BatchParserRunner.ask` returns one such pair per call in order. The stylesheet
   analyzer lists its parsers under `link_calls`. For a new dialect implement
-  [`ItemParser`](../../daodan/core/indexers/css_contracts.py) and register it in `css.SHEETS`.
-  The same reader handles files and embedded blocks. The TypeScript program and Tailwind utility lookup
+  [`ItemParser`](../../daodan/core/indexers/css_contracts.py) and register it once in `css.REGISTRY`.
+  Use `sheets` for a dialect and `components` for a component compiler. Declare all extension aliases in
+  the parser's `SUFFIXES`. The registry rejects collisions and groups files by script. Sheet aliases also
+  select the dialect of embedded blocks. The TypeScript program and Tailwind utility lookup
   have separate result types and use the same runner. A short batch fails before any replay.
 - **Runtime evidence.** An `ObservationPlan` lists runs with their roots and runners, plus gaps with a kind
   and detail. A bad plan fails that observer before execution. Preserve the difference between
   `Observation` and `ObservationFailure`. Named build stages produce a `StageResult` with one outcome per
   selected stage. Application exploration produces an `AppResult` with the starts, gaps and number kept.
-  Window startup sites use the recorder declared in `dynamic.app.STARTUP_OBSERVER`.
+  Window startup sites use the recorder declared in `dynamic.app.STARTUP_OBSERVER`. A failed observer plan
+  contributes `not_planned` to the requested work. Only languages with observed evidence count in
+  `observed.languages`. Control calls share a lookup per language and keep each press's destinations
+  separate. Exploration reuse depends on the control recorder, its implementation and the graph producers.
 
 ### Add a language
 
@@ -129,7 +138,9 @@ Report a known blocking failure with `StepFailed(cause, remedy)`. Preserve inter
 - `NAME` is a stable ID. `INPUTS` names earlier products. `OPTIONAL` allows absent evidence.
 - `PRODUCTS` maps each output name to a `Product(fields, project)`. The fields are JSON Schemas.
   Project a small summary of the local report, or return `None` for absent evidence. The registry derives
-  `OUTPUTS` and the input schemas of consumers from these declarations.
+  `OUTPUTS` and the input schemas of consumers from these declarations. Keep projections pure.
+  `Step.checked` validates each projection before accepting a report from `run` or `fresh`. A malformed
+  cache entry triggers a new run. Only the session assigns references to the validated outputs.
 - `EXECUTES` declares whether project code can run in Daodan's container. `DISCOVERY` selects the reduced
   plan, including both snapshot services. `TASKS` lists optional delegated tasks by name. `WITHOUT` gives
   a remedy for a recoverable failure. `AFTER_FAILURE` identifies an

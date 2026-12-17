@@ -3,7 +3,7 @@
 [← Adattatore](adattatore.md) · [Agente UI](README.md) · [Riprodurre la prova →](../../../../benchmarks/ui-vision/agent.md#reproduce)
 
 **Il modello ha risposto `DONE`. È bastato?** Solo il [verdetto del benchmark](../../../../benchmarks/ui-vision/agent_probe.py)
-stabilisce se la prova è riuscita. Controlla la conversazione con Mukade, gli eventi del browser,
+stabilisce se la prova è riuscita. Controlla la conversazione con Mukade, gli eventi della GUI,
 l’effetto visibile e il numero di immagini. Nel rapporto finale `passed` vale `true` solo con
 `status` uguale a `confirmed`.
 
@@ -33,12 +33,15 @@ con le righe separate per leggibilità.
 ```
 
 - **`steps` e `events`** permettono di confrontare le azioni riconosciute dalla sessione
-  con il numero di scelte registrate dalla pagina. `changed` confronta lo [stato nativo](sessione.md#che-cosa-ricorda-la-sessione).
+  con il numero di scelte registrate dalla GUI. `changed` confronta lo [stato nativo](sessione.md#che-cosa-ricorda-la-sessione).
+- **`readers`** sostituisce `submissions` sul desktop. In `tk-mixed` vale
+  `["tk", "visual", "tk"]`. Registra chi ha eseguito ciascun gesto.
 - **`tools` e `bytes`** spiegano perché cinque chiamate producono tre clic. La prima lettura
   e la cattura non premono nulla. I byte misurano il PNG fornito a MCP prima della codifica Base64.
 - **`profile: scripted`** identifica il simulatore. Conosceva il punto da proporre e ha richiesto
   la presenza di un PNG prima di usarlo. La prova verifica il trasporto dell’immagine e la
-  consegna del gesto. La capacità di un modello di trovare il bersaglio resta da misurare.
+  consegna del gesto. Le [prove con Sonnet](../../../../benchmarks/ui-vision/agent.md#live-results)
+  misurano separatamente la scelta del bersaglio.
 
 Il rapporto omette screenshot, coordinate, riferimenti, prompt e risposte grezze.
 Per ricostruire il passaggio dalla vista al clic, usa gli [esempi di messaggi MCP](contratto-mcp.md#esempio-di-scambio).
@@ -47,14 +50,14 @@ Per ricostruire il passaggio dalla vista al clic, usa gli [esempi di messaggi MC
 
 | Controllo | Per superarlo |
 | --- | --- |
-| [Sessione · `_receipt` e `_observe`](../../../../benchmarks/ui-vision/ui_agent.py) | L’evento deve raggiungere un bersaglio ammesso. La pagina deve attestare l’obiettivo. Nella prova dei report, scelta salvata e testo visibile «Weekly Reports saved» devono concordare. |
-| [`protocol_ok` · `tool_result`](../../../../benchmarks/ui-vision/agent_probe.py) | Risposta Mukade valida, integra e del profilo atteso. La sequenza degli strumenti deve coincidere con quella della sessione, con una chiamata per turno e nessun errore MCP. Sia `DONE` sia `STOP` sono risposte valide. |
-| [`evidence_ok` · `matches`](../../../../benchmarks/ui-vision/ui_guided.py) | Un invio, una pressione dello script, due visite aperte e chiuse. La sequenza deve essere esattamente Dark oppure Reports → Weekly → Save, secondo il caso. Ogni evento deve provenire dal browser e la pagina deve confermare l’effetto. |
-| [Esito finale · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Oltre alle verifiche precedenti servono `DONE`, zero immagini per `theme` e `reports`, una per `web-mixed` e `web-partial`. |
+| [Sessione · `_receipt` e `_observe`](../../../../benchmarks/ui-vision/ui_agent.py) | L’evento deve raggiungere un bersaglio ammesso. La GUI deve attestare l’obiettivo, per esempio mostrando «Weekly Reports saved». |
+| [`protocol_ok` · `protocol_error`](../../../../benchmarks/ui-vision/agent_probe.py) | Risposta Mukade valida, integra e del profilo atteso. La sequenza degli strumenti deve coincidere con quella della sessione, con una chiamata per turno e nessun errore MCP. Sia `DONE` sia `STOP` sono risposte valide. |
+| [`evidence_ok` · `evaluate`](../../../../benchmarks/ui-vision/agent_adapters.py) | Dark oppure Reports → Weekly → Save, con il percorso atteso. Sul web servono un invio, una pressione dello script, due visite chiuse ed eventi attendibili. Sul desktop servono i lettori attesi, un callback per scelta e la chiusura della finestra. |
+| [Esito finale · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Oltre alle verifiche precedenti servono `DONE`, zero immagini per le prove native e una per quelle con un clic per punto. |
 
 Le due visite sono quella iniziale e quella in cui lo script invia il form.
-L’agente prosegue nella scheda della seconda visita. La conferma è limitata alla pagina
-sintetica. Per attribuire un clic a una funzione del progetto occorrono le prove del
+L’agente prosegue nella scheda della seconda visita. La conferma è limitata alle GUI
+sintetiche. Per attribuire un clic a una funzione del progetto occorrono le prove del
 [recorder del passo 7](../../steps/07-run-and-observe.md).
 
 ## Se la prova si ferma
@@ -73,7 +76,7 @@ su un errore successivo di chiusura o sulla risposta finale del motore.
 | `unknown`, `event_mismatch` | La consegna è incerta oppure l’evento non corrisponde. Evita un secondo clic, anche per coordinate. |
 | `observation_failed`, `mask_unavailable`, `context_limit` | Verifica la lettura, la validazione della vista, la mascheratura e i [limiti](contratto-mcp.md#limiti-e-motore). |
 | `no_action`, `no_progress`, `budget` | Controlla le azioni residue, le ripetizioni dello stato, i turni e il tempo. |
-| `engine_failed`, `protocol_error` | Verifica l’avvio di Mukade e la risposta della CLI. Una risposta troncata o più chiamate nello stesso turno impediscono il successo. |
+| `engine_failed`, `protocol_error` | Verifica l’avvio di Mukade e la risposta della CLI. Se presente, il campo `protocol_error` precisa la causa. `final_text` segnala che manca la singola parola richiesta. |
 | `stopped`, `unconfirmed` | Il motore ha scelto `STOP`, oppure ha risposto `DONE` senza conferma della sessione. |
 | `evidence_missing`, `evidence_mismatch`, `capture_mismatch` | Controlla la chiusura, gli eventi attesi e la quantità di immagini prevista dal caso. |
 

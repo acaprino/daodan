@@ -15,8 +15,9 @@ SYSTEM = (
     "when a button fits. If the needed control is missing, even when other buttons exist, request "
     "ui_screenshot only if offered. Use ui_click_point only for a clearly visible target in that "
     "latest crop, in integer pixels from its top left. Use the new observation after each call. "
-    "Never replay a gesture. Reply DONE only when the visible result proves the goal. "
-    "If blocked, uncertain or out of actions, reply STOP."
+    "Never replay a gesture. For each turn send only one tool call or one final word. "
+    "When the visible result proves the goal, output exactly DONE. If blocked, uncertain or "
+    "out of actions without proof, output exactly STOP. No other text, punctuation or Markdown."
 )
 
 

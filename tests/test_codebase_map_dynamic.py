@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -1148,6 +1149,74 @@ def test_a_malformed_plan_fails_only_that_observer_before_execution(tmp_path):
     broken.observe.assert_not_called()
     assert result["languages"]["python"]["state"] == "failed"
     assert "invalid observation runs" in gaps(seen, "observer-failed")[0]["detail"]
+
+
+@pytest.mark.parametrize("count", [2, 100])
+def test_pressed_controls_share_one_snapshot_scan_without_sharing_destinations(tmp_path, count):
+    from daodan.core.dynamic import app
+
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    controls = [{"state": "pressed", "server_sites": [GET if i % 2 else PUT]} for i in range(count)]
+    queries = []
+    with code_graph.Snapshot(manifest) as snapshot:
+        snapshot.connection.set_trace_callback(queries.append)
+        with mock.patch.object(code_graph, "Snapshot", return_value=nullcontext(snapshot)):
+            app._join_control_calls(manifest, [{"controls": controls}], "pyproject.toml", "python")
+    assert sum("SELECT id, caller FROM sem_references" in query for query in queries) == 1
+    assert sum("FROM sem_references r JOIN sem_coverage" in query for query in queries) == 1
+    for i, control in enumerate(controls):
+        [edge] = control["joined"]
+        assert edge["callee_name"] == ("lib.py::get" if i % 2 else "lib.py::put")
+
+
+def test_node_controls_join_each_language_once_and_keep_different_ends_at_the_same_position(tmp_path):
+    from daodan.core.dynamic import app
+
+    source = "function first() {}\nfunction second() {}\nfunction use(fn) { fn(); }\n"
+    _, manifest = write_project(tmp_path, {"a.js": source, "b.ts": source})
+    controls, expected = [], []
+    for i in range(100):
+        rel = ("a.js", "b.ts")[i % 2]
+        line = i // 2 % 2
+        name = ("first", "second")[line]
+        end = {**frame(name, line), "file": rel}
+        site = {"file": rel, "line": 2, "column": 19, "name": "fn", "callees": [end]}
+        controls.append({"state": "pressed", "server_sites": [site]})
+        expected.append(f"{rel}::{name}")
+    queries = []
+    with code_graph.Snapshot(manifest) as snapshot:
+        snapshot.connection.set_trace_callback(queries.append)
+        with mock.patch.object(code_graph, "Snapshot", return_value=nullcontext(snapshot)):
+            app._join_control_calls(manifest, [{"controls": controls}], "package.json", "node")
+    assert sum("SELECT id, caller FROM sem_references" in query for query in queries) == 1
+    assert sum("FROM sem_references r JOIN sem_coverage" in query for query in queries) == 2
+    assert [[edge["callee_name"] for edge in control["joined"]] for control in controls] == [[name] for name in expected]
+
+
+def test_one_failed_plan_and_one_observed_language_are_partial(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
+    store = static_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _ = rx.read_edge_store(store, snap.store)
+        binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
+        rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
+    good = fake({"state": "ran", "sites": [GET], "runs": [
+        {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}], "gaps": []})
+    broken = fake({}, "dynamic-fake-javascript")
+    broken.LANGUAGES = ("javascript",)
+    broken.plan = lambda *args: {"runs": [{}], "gaps": []}
+    with mock.patch.object(dynamic, "observers", return_value=[good, broken]):
+        result, seen, _ = step(manifest)
+    assert result["outcome"] == "partial"
+    assert result["languages"]["python"]["state"] == "observed"
+    assert result["languages"]["javascript"]["state"] == "failed"
+    assert {"analyzer": broken.NAME, "root": ".", "state": "not_planned", "outcome": "none"} in result["work"]
+    assert gaps(seen, "observer-failed")
+    views = {}
+    pipeline.RunAndObserve.checked(result, views=views)
+    state, outputs = views["run_and_observe"]
+    assert state == "partial" and outputs["observed"] == {"languages": 1}
 
 
 def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):

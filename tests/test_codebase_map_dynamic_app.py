@@ -1546,7 +1546,7 @@ def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_pa
 PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
 const control = (role, name, path) => ({ role, name, actions: ['click'], path });
 const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
-  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('push button', 'Quit', [0, 0, 3]),
+  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('button', 'Quit', [0, 0, 3]),
   control('check box', 'Remember', [0, 0, 4])] };
 const app = { ended: null }, marks = [];
 const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }
@@ -2705,6 +2705,31 @@ def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_an
     assert again["reused"] is True and [gap["kind"] for gap in again["gaps"]] == ["explore_cap"]  # the gaps are said again
     assert later.get("reused") is None and (tmp_path / observed_entries.FILE).is_file()
     assert calls[0]["explore"] is True
+
+
+@pytest.mark.parametrize("change", ["observer", "implementation", "adapter_digest", "options_digest"])
+def test_exploration_reuses_only_the_same_observer_and_graph(tmp_path, monkeypatch, change):
+    from daodan.core.dynamic import execution_cache, javascript
+
+    calls = []
+    monkeypatch.setattr(app, "observe", explorer(calls))
+    graphs = {"javascript": {"engine": "test", "state": "fresh", "adapter_digest": "1", "options_digest": "a"}}
+    record = {"starts": [start(".", "dev")], "builds": []}
+
+    def explore():
+        return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", graphs=graphs)
+
+    assert explore()["kept"] == 1
+    graphs["javascript"]["coverage"] = {"observed": {"edges": 1}}
+    assert explore()["reused"]
+    if change == "observer":
+        monkeypatch.setattr(javascript, "VERSION", "changed")
+    elif change == "implementation":
+        monkeypatch.setattr(execution_cache, "recorder_fingerprint", lambda module: "changed")
+    else:
+        graphs["javascript"][change] = "changed"
+    assert not explore().get("reused") and len(calls) == 2
+    assert explore()["reused"]
 
 
 def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):

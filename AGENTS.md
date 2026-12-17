@@ -8,6 +8,13 @@ Il codice del progetto analizzato gira solo nel container di Daodan, mai sull'ho
 
 Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan usa il più possibile il materiale ufficiale di quello: il suo parser, il suo compilatore, il suo controllore dei tipi, il suo comando. Prima di scrivere un lettore o una regola si cerca lo strumento ufficiale e lo si prova nel container. Una regola scritta a mano sulla forma di un caso (un `if` per un componente, per un modo di scrivere un gestore, per una libreria) non entra: vale per il progetto su cui è nata, e ogni progetto diverso è manutenzione e una regressione possibile. Un lettore scritto a mano resta solo dove nessuno strumento ufficiale dà il dato, con scritto accanto quale è stato valutato e perché non si presta.
 
+## Analisi del sorgente e costruzione dei grafi
+
+Prima di creare o modificare qualsiasi componente della pipeline, **leggi e segui il
+[playbook dei servizi di analisi](docs/architecture/analysis-playbook.md)**. La regola vale anche per nuovi
+linguaggi, servizi, adapter e agenti AI. Per ogni passo usa le interfacce e i meccanismi di registrazione
+previsti e rispetta i contratti di input e output sia nelle chiamate programmatiche sia negli scambi con l’AI.
+
 ## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
 
 «Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.

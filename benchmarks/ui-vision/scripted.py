@@ -20,7 +20,12 @@ def choose(messages):
     images = [p for m in messages if isinstance(m.get("content"), list) for p in m["content"]
               if p["type"] == "image_url" and p["image_url"]["url"].startswith("data:image/png;base64,")]
     if "ui_click_point" in view["actions"] and len(images) == 1:
-        return "ui_click_point", {**current, "image_id": view["image_id"], "x": 320, "y": 50 if view["buttons"] else 260}
+        x, y = 320, 50 if view["buttons"] else 260
+        if view["height"] == 420:
+            x, y = (480, 290) if view["heading"] == "Choose appearance" else (320, 330)
+        elif view["width"] == 240:
+            x, y = 120, 50
+        return "ui_click_point", {**current, "image_id": view["image_id"], "x": x, "y": y}
     return "STOP", {}
 
 

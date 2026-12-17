@@ -96,24 +96,18 @@ function browser(page, session, stats, allowCanvas) {
 }
 
 function desktop(device, observe, inside, allowed, native) {
-  const { readWindow, pressWindow } = require('../../daodan/core/dynamic/app.cjs');
+  const { nativeReading, invoke } = require('./desktop.cjs');
   const { convertBase64ImageToJpeg } = require('@midscene/shared/img');
   const frame = async () => convertBase64ImageToJpeg(await device.screenshotBase64());
   return readers(async () => {
-    const reading = native ? await readWindow(1) : null;
+    const reading = native ? await nativeReading() : null;
     const { title, count } = await observe();
-    if (native) assert(reading.apps === 1 && !reading.cut);
     const buttons = native ? reading.controls.map(c => c.name) : [];
     assert(buttons.every(name => allowed.includes(name)));
     if (native && (buttons.length || title)) return {
       reader: reading.by || 'atspi', title, buttons,
       async press(i) {
-        // Only the fixture callback count is available here. No project recorder runs in the probe.
-        const marks = [];
-        const recorder = { async mark() { marks.push((await observe()).count); return { ok: true, sites: [] }; } };
-        const report = await pressWindow({ ...reading, controls: [reading.controls[i]] }, recorder, {}, title);
-        assert(report.totals.pressed === 1);
-        assert.deepEqual(marks, [count, count + 1]);
+        await invoke(reading, reading.controls[i], observe, { title, count });
       },
     };
     // Only the synthetic canvas or the fixture with readers disabled permits visual input.
@@ -124,8 +118,8 @@ function desktop(device, observe, inside, allowed, native) {
       async canTap(point) {
         if (!inside(point) || (await observe()).count !== count) return false;
         if (native) {
-          const fresh = await readWindow(1);
-          if (fresh.apps !== 1 || fresh.cut || fresh.roles.Canvas !== 1 || fresh.controls.length) return false;
+          const fresh = await nativeReading();
+          if (fresh.roles.Canvas !== 1 || fresh.controls.length) return false;
         } else if (count) return false;
         return await frame() === image;
       },

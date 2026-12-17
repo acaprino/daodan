@@ -11,8 +11,9 @@ Plan every test command and application start the project declares. Unless disab
 in Daodan's container under an exact call recorder, and start and explore the picked apps, so that what really ran
 closes holes the static steps left and proves which functions a control of the interface reaches.
 
-The [UI agent guide](../services/ui-agent/README.md) follows a click from the scripted visit into
-the guided prototype. Model-driven actions currently run only in the UI benchmarks.
+The [UI agent guide](../services/ui-agent/README.md) follows a click on Chromium, Tkinter and GTK.
+Model-driven actions currently run only in the UI benchmarks. The [integration plan](../../plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
+describes the recorder evidence needed to connect those gestures to project code in Kiri.
 
 ## Contract
 
@@ -214,11 +215,13 @@ ones in `ACTIVE` and records a gap for the others.
   to press those controls. No cookies or live references are copied. The controls add no presses or handler
   evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
   unverified.
-- **Guided visits in the synthetic benchmark.** A library pilot can supply `onArrival` to keep that tab
-  open after the scripted measurement closes. The [guided session](../../../benchmarks/ui-vision/session.md)
-  accepts one proposed button from the selected Mukade engine. Playwright checks the current reference,
-  dispatches the click and reads the page again. The session keeps the browser event and the goal check
-  separate from the scripted press. No standard launcher installs this callback.
+- **Guided visits in synthetic benchmarks.** A library pilot can supply `onArrival` to keep the same
+  tab open after the scripted measurement closes. The [text session](../../../benchmarks/ui-vision/session.md)
+  accepts one button at a time. The [MCP agent](../../../benchmarks/ui-vision/agent.md) can also request
+  a crop and propose a point when the required button is missing. With native desktop readers enabled,
+  it calls `readWindow` again after each action and passes one selected control to `pressWindow`. The test window
+  counts callbacks in place of a project recorder. These runs establish UI effects only. Standard
+  launchers install neither the guided callback nor the agent's MCP server.
 - **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
   `applicazione` (application) and `schermata` (screen) nodes, and a press that navigated into an `attiva`
   (activates) relation between two screens (`visual._ui_nodes`,

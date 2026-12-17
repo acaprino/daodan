@@ -1,9 +1,9 @@
 # Quali parti degli agenti UI servono al passo 7?
 
-[← L3 · Un turno guidato](../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) · [L4 · Ricerca](README.md#index-by-component) · [Benchmark →](../../benchmarks/ui-vision/midscene.md)
+[← L3 · Un turno guidato](../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) · [L4 · Ricerca](README.md#index-by-component) · [Benchmark diretto →](../../benchmarks/ui-vision/agent.md)
 
-Questa nota del **17 dicembre 2026** informa la proposta per la [sessione UI](../../daodan/core/dynamic/ui_session.py)
-del [passo 7](../architecture/steps/07-run-and-observe.md). L’[ADR sui due passaggi](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
+Questa nota del **17 dicembre 2026** documenta le scelte del [nucleo dell’agente](../../benchmarks/ui-vision/ui_agent.py)
+e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L’[ADR sui due passaggi](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
 è proposto. Il [piano](../plans/esplorazione-ui-guidata-dall-ai.md) aggiunge il cambio di lettore e la possibilità di chiedere immagini.
 
 **Come leggere le schede.** «Fonte» descrive il progetto alla revisione indicata. «Intake» indica la parte utile
@@ -20,7 +20,7 @@ descrive i passi senza vincolarli agli ID. L’[ActorAgent](https://github.com/a
 riceve obiettivo e passo corrente, poi sceglie gli strumenti. Il [clic standard](https://github.com/alumnium-hq/alumnium/blob/a625b3b6c0dcec8663f5c503309beb9821d5680b/packages/typescript/core/src/tools/ClickTool.ts)
 richiede l’ID di un elemento.
 
-**Intake · idea da provare.** Separare nel prompt il risultato desiderato dal prossimo gesto.
+**Intake · idea adottata nel benchmark.** Il [prompt](../../benchmarks/ui-vision/ui_agent.py) separa il risultato desiderato dal prossimo gesto.
 «Scegli la frequenza» può restare valido dopo un ridisegno. Il riferimento a «Settimanale» va risolto
 di nuovo. Tenere un solo decisore e far validare alla sessione una mossa alla volta. Lasciare aperta
 la scelta sul riuso del pacchetto completo, che richiederebbe un collegamento verificato a Mukade.
@@ -40,7 +40,12 @@ documenta `defineAction` e raccomanda Midscene Connect per i nuovi dispositivi.
 conserva il ciclo di pianificazione. [Il nostro adattatore](../../benchmarks/ui-vision/readers.cjs)
 aggiunge `PressRef` per i controlli nativi e limita `Tap` alle immagini autorizzate. Il [ponte Python](../../benchmarks/ui-vision/midscene_probe.py)
 porta i messaggi a Mukade. La prova usa l’SDK nella sessione già aperta. Midscene Connect resta da valutare.
-Anche senza inviare pixel, l’SDK continua a catturare localmente lo schermo.
+In questa prova il pianificatore continua a catturare localmente lo schermo anche nei turni nativi.
+
+Nel [ciclo MCP diretto](../../benchmarks/ui-vision/agent_desktop.cjs), invece, il driver carica
+`ComputerDevice` alla prima richiesta di immagine. Usa `screenshotBase64()` e
+`inputPrimitives.pointer.tap()`. Il pianificatore rimane quello della sessione con Mukade.
+Per un gesto nativo bastano i [lettori del passo 7](../architecture/services/desktop-windows.md#readers).
 
 **Verifica.** Conservare questo caso come confronto per la cronologia e il cambio di lettore.
 Il solo controllo prima del clic non lega le coordinate all’elemento fino alla consegna.
@@ -53,10 +58,10 @@ distingue la schermata controllabile da altre immagini. Le [regole per il browse
 dipendono dalle capacità disponibili. La [strategia ibrida](https://github.com/bytedance/UI-TARS-desktop/blob/3ac2cb8d946d78d5ff92ad17b318eaafa18c178c/multimodal/agent-tars/core/src/environments/local/browser/browser-control-strategies/browser-hybrid-strategy.ts)
 registra sia strumenti DOM sia un agente visivo, lasciando aperta la gestione dei conflitti.
 
-**Intake · idea da provare.** Mantenere istruzioni comuni e aggiungere soltanto le capacità
-della vista. Daodan lega la cattura alla finestra e sceglie l’esecutore. Restano fuori l’agente
-visivo separato, la shell, la valutazione di codice e i selettori liberi. L’estensione a Tk è una
-proposta di Daodan. La strategia studiata opera sul browser.
+**Intake · idea adottata nel benchmark.** La [sessione](../../benchmarks/ui-vision/ui_agent.py)
+mantiene istruzioni comuni e offre le azioni della vista. Daodan lega la cattura alla finestra
+e sceglie l’esecutore. Restano fuori l’agente visivo separato, la shell, la valutazione di codice
+e i selettori liberi. Daodan ha provato su Tkinter la strategia studiata per il browser.
 
 **Verifica.** Offrire lo stesso controllo sia come riferimento sia nell’immagine. Richiedere
 un solo evento sul bersaglio. Un’immagine incorporata nella pagina, un punto riferito a un’altra
@@ -104,11 +109,11 @@ gestisce più turni di strumenti. Con [visione esplicita](https://github.com/aca
 il modello riceve le immagini del turno corrente. La cronologia successiva conserva il testo
 e le chiamate. L’abilitazione vale per tutti i server MCP della richiesta.
 
-**Intake · canale in uso, ciclo diretto da confrontare.** Ogni richiesta di AI passa da Mukade
-con l’harness locale o l’API selezionata in Daodan. Per il confronto diretto esporre soltanto il
-fronte MCP della sessione UI. Il [benchmark visivo](../../benchmarks/ui-vision/ui_vision.py) abilita
-un singolo giro per acquisire un’immagine. [`MukadeRemote`](../../daodan/core/engines.py) nel prodotto
-non abilita la visione. La sessione conserva permessi, prove e budget fra richieste.
+**Intake · canale in uso.** Ogni richiesta di IA passa da Mukade. La [prova di lettura](../../benchmarks/ui-vision/ui_vision.py)
+abilita un singolo giro per acquisire un’immagine. Il [ciclo diretto](../../benchmarks/ui-vision/agent_probe.py)
+espone il solo [server MCP della sessione](../../benchmarks/ui-vision/agent_mcp.py) e usa
+`ask remote` per più turni nella stessa invocazione. Nel prodotto [`MukadeRemote`](../../daodan/core/engines.py)
+mantiene la visione disattivata. Il trasporto di immagini con gli harness locali resta da verificare.
 
 **Verifica.** Distinguere le richieste a Mukade dalle chiamate al provider. Verificare strumenti
 e immagini insieme sul motore scelto. Se il percorso non le supporta, conservare la via testuale
@@ -146,9 +151,9 @@ Nei primi tre casi «Reports → Weekly → Save» ha generato tre eventi. L’u
 leggeva la conferma. Nel quarto caso si attivava il tema scuro. I testi inviati variavano
 da 23.329 a 26.135 caratteri, oltre i 20.000 proposti per la ripresa. Nei casi misti la vista
 intermedia non offriva alcun pulsante nativo. Il titolo Tk proveniva dalla finestra di prova.
-Oggi [`readers.cjs`](../../benchmarks/ui-vision/readers.cjs) sceglie la via nativa se trova
-anche un solo pulsante. Occorre provare la richiesta di immagine quando manca il controllo
-utile e misurare i gestori raggiunti su progetti reali.
+L’adattatore [`readers.cjs`](../../benchmarks/ui-vision/readers.cjs) del confronto Midscene
+sceglie la via nativa se trova anche un solo pulsante. Il ciclo diretto permette di chiedere
+un ritaglio anche in questa situazione.
 
 **Perché tenere il controllo del clic.** Nella [prova senza modello](../../benchmarks/ui-vision/midscene-results.jsonl)
 la pagina sostituiva «Dark» con «Other» fra il controllo e il gesto. Il clic standard è arrivato
@@ -157,19 +162,35 @@ Questa prova riguarda il web. Non dimostra lo stesso risultato sul desktop.
 
 ## Controllo del ciclo MCP
 
-Nel [benchmark web](../../benchmarks/ui-vision/agent.md) Mukade ha completato quattro sessioni,
-ciascuna con una sola invocazione della CLI. Nelle due prove native sono bastati i riferimenti.
-Nelle altre due il simulatore ha chiesto un’immagine, anche quando il lettore vedeva «Annulla».
-Il simulatore conosceva le coordinate. I [risultati](../../benchmarks/ui-vision/agent-offline.jsonl)
-misurano il protocollo e la consegna del gesto. Resta da confrontare il ciclo diretto con Midscene a parità di modello.
+Il [benchmark diretto](../../benchmarks/ui-vision/agent.md) usa un’unica invocazione di Mukade
+per compito. I [nove casi offline](../../benchmarks/ui-vision/agent-offline.jsonl) sono riusciti
+su Chromium, Tk e GTK. Il simulatore conosce le coordinate. Questa prova misura il protocollo
+e la consegna del gesto.
+
+Nelle [otto prove con Sonnet](../../benchmarks/ui-vision/agent-openrouter.jsonl), le prime due
+hanno prodotto gli eventi attesi ma fallito la verifica del protocollo. Una terza prova web
+ha isolato `final_text`. Il prompt aggiornato richiede una sola parola alla fine, `DONE` o
+`STOP`. A parità di controllo sulla risposta, le cinque prove successive sono riuscite.
+
+| Domanda | Riscontro con il prompt aggiornato | Limite |
+| --- | --- | --- |
+| Se il lettore vede Cancel, il modello cerca ancora Save? | Sì, sia sul web sia su Tk. Tre gesti, cinque chiamate MCP e un solo PNG per caso. | Posizioni fisse e area di cattura predisposta. |
+| Dopo un clic su un canvas può tornare ai riferimenti? | In `tk-mixed` Tk ha premuto Reports, il dispositivo ha premuto Weekly e Tk ha premuto Save. | Una finestra. Rimane aperto il cambio di finestra. |
+| Può usare GTK senza una cattura? | In `gtk-theme` AT-SPI ha premuto Dark. Zero byte di immagini. | GTK 3 su Linux. Non dimostra copertura di ogni toolkit Python. |
+| Può scegliere senza riferimenti? | In `tk-visual` ha scelto Dark dai pixel. | La finestra sintetica fornisce ancora titolo e conferma. La prova Midscene richiedeva anche un’immagine finale. |
+
+Una chiamata alla CLI può generare più richieste al provider. I conteggi dei turni non
+misurano il costo. I [controlli negativi](../../tests/test_ui_agent.py) comprendono perdita
+del fuoco e ridisegno dopo la cattura. L’attribuzione dei gesti a funzioni reali resta da
+provare [in Kiri](../plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7).
 
 ## Confronto proposto
 
-1. **Stesse condizioni.** Ripetere i quattro casi con Midscene e con il ciclo diretto di Mukade.
+1. **Stesse condizioni.** Ripetere i [quattro casi del confronto Midscene](#misure-di-daodan) con entrambi i cicli.
    Fissare obiettivo, profilo, stato iniziale, limiti e verifica esterna. Tenere nascosti percorso
    atteso ed eventi. Aggiungere una variante del prompt alla volta per isolare il contributo di
    Alumnium e Agent TARS. Valutare un driver nuovo in una prova distinta.
-2. **Caso discriminante.** Sulla stessa vista mostrare «Annulla» nativo e «Salva» su canvas.
+2. **Caso discriminante.** Ripetere il caso «Annulla» nativo e «Salva» su canvas con entrambi i cicli.
    Cambiare posizione fra corse. Richiedere una sola immagine della vista, un solo evento su
    «Salva», nessuno su «Annulla» e ritorno alla lettura nativa della conferma. Ripetere sul web
    e su Tk. Con «Salva» nativo richiedere zero immagini inviate.
