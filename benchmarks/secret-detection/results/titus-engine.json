@@ -18,7 +18,7 @@
     }
    },
    "seconds": {
-    "engine": 2.3
+    "engine": 2.4
    },
    "slowest": {}
   },
@@ -36,7 +36,7 @@
     }
    },
    "seconds": {
-    "engine": 0.76
+    "engine": 0.6
    },
    "slowest": {}
   },
@@ -52,7 +52,7 @@
     }
    },
    "seconds": {
-    "engine": 0.83
+    "engine": 0.84
    },
    "slowest": {}
   },
@@ -114,7 +114,7 @@
     }
    },
    "seconds": {
-    "engine": 1.23
+    "engine": 1.07
    },
    "slowest": {}
   },
@@ -142,7 +142,7 @@
     }
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.16
    },
    "slowest": {}
   },
@@ -162,7 +162,7 @@
     }
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -174,7 +174,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -190,7 +190,7 @@
     }
    },
    "seconds": {
-    "engine": 5.69
+    "engine": 4.84
    },
    "slowest": {}
   },
@@ -202,7 +202,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.24
    },
    "slowest": {}
   },
@@ -214,7 +214,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.06
    },
    "slowest": {}
   },
@@ -226,7 +226,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -238,7 +238,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.22
    },
    "slowest": {}
   },
@@ -254,7 +254,7 @@
     }
    },
    "seconds": {
-    "engine": 0.48
+    "engine": 0.5
    },
    "slowest": {}
   },
@@ -266,7 +266,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.47
+    "engine": 0.43
    },
    "slowest": {}
   },
@@ -278,7 +278,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.95
+    "engine": 0.78
    },
    "slowest": {}
   },
@@ -312,7 +312,7 @@
     }
    },
    "seconds": {
-    "engine": 2.39
+    "engine": 2.05
    },
    "slowest": {}
   },
@@ -328,7 +328,7 @@
     }
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.16
    },
    "slowest": {}
   },
@@ -358,7 +358,7 @@
     }
    },
    "seconds": {
-    "engine": 1.2
+    "engine": 1.1
    },
    "slowest": {}
   },
@@ -370,7 +370,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -382,7 +382,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -394,7 +394,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -406,7 +406,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.74
+    "engine": 0.64
    },
    "slowest": {}
   },
@@ -418,7 +418,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.25
+    "engine": 0.24
    },
    "slowest": {}
   },
@@ -434,7 +434,7 @@
     }
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -446,7 +446,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.48
+    "engine": 0.46
    },
    "slowest": {}
   },
@@ -489,7 +489,7 @@
     }
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.11
    },
    "slowest": {}
   },
@@ -501,7 +501,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -519,7 +519,7 @@
     }
    },
    "seconds": {
-    "engine": 1.0
+    "engine": 0.91
    },
    "slowest": {}
   },
@@ -571,7 +571,7 @@
     }
    },
    "seconds": {
-    "engine": 1.72
+    "engine": 1.64
    },
    "slowest": {}
   },
@@ -583,7 +583,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -595,7 +595,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.39
+    "engine": 1.36
    },
    "slowest": {}
   },
@@ -607,7 +607,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -623,7 +623,7 @@
     }
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -641,7 +641,7 @@
     }
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -661,7 +661,7 @@
     }
    },
    "seconds": {
-    "engine": 2.12
+    "engine": 1.83
    },
    "slowest": {}
   },
@@ -673,7 +673,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -693,7 +693,7 @@
     }
    },
    "seconds": {
-    "engine": 0.29
+    "engine": 0.22
    },
    "slowest": {}
   },
@@ -705,7 +705,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.25
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -729,7 +729,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.07
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -741,7 +741,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.74
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -753,7 +753,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.72
+    "engine": 0.59
    },
    "slowest": {}
   },
@@ -765,7 +765,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.9
+    "engine": 1.23
    },
    "slowest": {}
   },
@@ -797,7 +797,7 @@
     }
    },
    "seconds": {
-    "engine": 0.33
+    "engine": 0.25
    },
    "slowest": {}
   },
@@ -809,7 +809,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -829,7 +829,7 @@
     }
    },
    "seconds": {
-    "engine": 2.13
+    "engine": 1.94
    },
    "slowest": {}
   },
@@ -849,7 +849,7 @@
     }
    },
    "seconds": {
-    "engine": 0.18
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -865,7 +865,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -877,7 +877,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.42
+    "engine": 1.35
    },
    "slowest": {}
   },
@@ -895,7 +895,7 @@
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.19
    },
    "slowest": {}
   },
@@ -915,7 +915,7 @@
     }
    },
    "seconds": {
-    "engine": 8.45
+    "engine": 8.28
    },
    "slowest": {}
   },
@@ -935,7 +935,7 @@
     }
    },
    "seconds": {
-    "engine": 5.31
+    "engine": 4.86
    },
    "slowest": {}
   },
@@ -947,7 +947,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.54
+    "engine": 0.45
    },
    "slowest": {}
   },
@@ -977,7 +977,7 @@
     }
    },
    "seconds": {
-    "engine": 1.94
+    "engine": 1.66
    },
    "slowest": {}
   },
@@ -995,7 +995,7 @@
     }
    },
    "seconds": {
-    "engine": 0.18
+    "engine": 0.17
    },
    "slowest": {}
   },
@@ -1007,7 +1007,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.71
+    "engine": 0.75
    },
    "slowest": {}
   },
@@ -1035,7 +1035,7 @@
     }
    },
    "seconds": {
-    "engine": 1.03
+    "engine": 0.94
    },
    "slowest": {}
   },
@@ -1047,7 +1047,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -1071,7 +1071,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.35
+    "engine": 0.3
    },
    "slowest": {}
   },
@@ -1083,7 +1083,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.13
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -1095,7 +1095,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.99
+    "engine": 0.98
    },
    "slowest": {}
   },
@@ -1177,7 +1177,7 @@
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -1197,7 +1197,7 @@
     }
    },
    "seconds": {
-    "engine": 3.78
+    "engine": 3.7
    },
    "slowest": {}
   },
@@ -1225,7 +1225,7 @@
     }
    },
    "seconds": {
-    "engine": 1.07
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -1249,7 +1249,7 @@
     }
    },
    "seconds": {
-    "engine": 6.09
+    "engine": 7.37
    },
    "slowest": {}
   },
@@ -1261,7 +1261,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -1283,7 +1283,7 @@
     }
    },
    "seconds": {
-    "engine": 0.86
+    "engine": 0.78
    },
    "slowest": {}
   },
@@ -1295,7 +1295,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.21
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -2243,7 +2243,7 @@
     }
    },
    "seconds": {
-    "engine": 0.52
+    "engine": 0.62
    },
    "slowest": {}
   },
@@ -2273,7 +2273,7 @@
     }
    },
    "seconds": {
-    "engine": 1.97
+    "engine": 2.05
    },
    "slowest": {}
   },
@@ -2310,7 +2310,7 @@
     }
    },
    "seconds": {
-    "engine": 1.12
+    "engine": 1.09
    },
    "slowest": {}
   },
@@ -2328,7 +2328,7 @@
     }
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -2340,7 +2340,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -2352,7 +2352,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 7.61
+    "engine": 7.53
    },
    "slowest": {}
   },
@@ -2376,12 +2376,12 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.08
    },
    "slowest": {}
   }
  },
- "compiled_seconds": 0.12,
+ "compiled_seconds": 0.1,
  "new": [
   "kingfisher.privkey.1",
   "kingfisher.privkey.2",

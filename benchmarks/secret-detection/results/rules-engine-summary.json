@@ -2,8 +2,8 @@
  "betterleaks": "1.10.1",
  "decisions": {
   "out: masks a not_secret (9)": 6,
-  "out: the engines differ (8)": 2,
-  "taken (7, 10, 18)": 419
+  "out: the engines differ (8)": 23,
+  "taken (7, 10, 18)": 398
  },
  "refused": 1,
  "rules": {
@@ -162,9 +162,24 @@
    "token_projects": []
   },
   "anthropic-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/001/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/001/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -577,9 +592,38 @@
    "token_projects": []
   },
   "cloudflare-api-key.2": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 4,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/009/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "commas/010/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/009/links.md",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/010/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -887,25 +931,70 @@
    "token_projects": []
   },
   "digitalocean-access-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/017/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/017/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
   },
   "digitalocean-pat": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/016/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/016/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
   },
   "digitalocean-refresh-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/018/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/018/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -967,9 +1056,24 @@
    "token_projects": []
   },
   "dockerhub-personal-access-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/019/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/019/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -1263,11 +1367,19 @@
    "token_projects": []
   },
   "gcp-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 1,
+   "differs_first": [
+    [
+     "kotlinconf",
+     "app/iosApp/iosApp/GoogleService-Info.plist",
+     6,
+     "rules",
+     1
+    ]
+   ],
    "findings": {
-    "provider_token": 2
+    "provider_token": 3
    },
    "not_secret": [],
    "token_projects": [
@@ -1423,12 +1535,12 @@
    "differs": 0,
    "differs_first": [],
    "findings": {
-    "chosen_secret": 3,
+    "chosen_secret": 5,
     "chosen_secret+canary": 18,
     "not_secret": 12,
-    "placeholder": 12,
+    "placeholder": 21,
     "placeholder+canary": 14,
-    "unlabelled": 19
+    "unlabelled": 8
    },
    "not_secret": [
     [
@@ -1560,12 +1672,12 @@
     ]
    ],
    "findings": {
-    "chosen_secret": 87,
+    "chosen_secret": 88,
     "chosen_secret+canary": 7,
     "not_secret": 48,
-    "placeholder": 15,
+    "placeholder": 22,
     "placeholder+canary": 5,
-    "unlabelled": 2561
+    "unlabelled": 2553
    },
    "not_secret": [
     [
@@ -1843,17 +1955,47 @@
    "token_projects": []
   },
   "grafana-cloud-api-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/030/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/030/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
   },
   "grafana-service-account-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/031/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/031/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -1867,9 +2009,24 @@
    "token_projects": []
   },
   "groq-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/032/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/032/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -1947,9 +2104,24 @@
    "token_projects": []
   },
   "huggingface-access-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/036/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/036/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -2536,9 +2708,24 @@
    "token_projects": []
   },
   "notion-api-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/038/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/038/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -2650,9 +2837,24 @@
    "token_projects": []
   },
   "openai-api-key": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/042/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/042/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -2903,9 +3105,24 @@
    ]
   },
   "postman-api-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/043/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/043/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -3069,9 +3286,24 @@
    "token_projects": []
   },
   "rubygems-api-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/046/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/046/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -3149,9 +3381,24 @@
    "token_projects": []
   },
   "sendgrid-api-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/047/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/047/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -3181,9 +3428,24 @@
    "token_projects": []
   },
   "sentry-user-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/049/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/049/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -3425,9 +3687,73 @@
    "token_projects": []
   },
   "stripe-access-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 9,
+   "differs_first": [
+    [
+     "hoppscotch",
+     "packages/hoppscotch-common/src/components/http/Authorization.vue",
+     145,
+     "rules",
+     2
+    ],
+    [
+     "seeded",
+     "commas/054/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "commas/055/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "commas/056/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "commas/057/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/054/links.md",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/055/links.md",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/056/links.md",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/057/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {
     "placeholder": 4,
     "placeholder+canary": 1
@@ -3638,17 +3964,47 @@
    "token_projects": []
   },
   "vault-batch-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/034/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/034/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
   },
   "vault-service-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/033/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/033/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {
     "provider_token": 1
    },
@@ -3674,9 +4030,24 @@
    "token_projects": []
   },
   "vercel-app-access-token": {
-   "decision": "taken (7, 10, 18)",
-   "differs": 0,
-   "differs_first": [],
+   "decision": "out: the engines differ (8)",
+   "differs": 2,
+   "differs_first": [
+    [
+     "seeded",
+     "commas/068/data.csv",
+     1,
+     "rules",
+     1
+    ],
+    [
+     "seeded",
+     "url_query/068/links.md",
+     1,
+     "rules",
+     1
+    ]
+   ],
    "findings": {},
    "not_secret": [],
    "token_projects": []
@@ -3891,7 +4262,7 @@
   }
  },
  "seconds": {
-  "engine": 41.50000000000001
+  "engine": 36.29999999999999
  },
  "taken": 427,
  "unlabelled": 0,

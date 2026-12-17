@@ -392,6 +392,9 @@
  "axum:examples/low-level-native-tls/self_signed_certs/key.pem:1:d8cd8da0586ef9de": {
   "label": "provider_token"
  },
+ "axum:examples/low-level-native-tls/self_signed_certs/key.pem:2:3b97143965260f86": {
+  "label": "provider_token"
+ },
  "axum:examples/low-level-native-tls/self_signed_certs/key.pem:2:79c1bab0ceed98e6": {
   "label": "provider_token"
  },
@@ -1454,6 +1457,9 @@
  "mediamtx:internal/auth/manager_test.go:48:d1977d75fcfcd12b": {
   "label": "provider_token"
  },
+ "mediamtx:internal/auth/manager_test.go:49:0e96a50656f645d9": {
+  "label": "provider_token"
+ },
  "mediamtx:internal/auth/manager_test.go:49:485fccd8dc4cefd2": {
   "label": "provider_token"
  },
@@ -1488,6 +1494,9 @@
   "label": "provider_token"
  },
  "mediamtx:internal/test/tls_cert.go:81:448b3992af6e5a13": {
+  "label": "provider_token"
+ },
+ "mediamtx:internal/test/tls_cert.go:81:4f0f334c633526ef": {
   "label": "provider_token"
  },
  "mediamtx:mediamtx.yml:478:d74ff0ee8da3b980": {
@@ -1904,6 +1913,9 @@
  "plausible:config/.env.dev:37:e6195ef7bc304919": {
   "label": "chosen_secret"
  },
+ "plausible:config/.env.dev:6:528c6e93cb9c16d2": {
+  "label": "chosen_secret"
+ },
  "plausible:config/.env.dev:7:ef29a224ebd382a8": {
   "label": "chosen_secret"
  },
@@ -1977,6 +1989,9 @@
   "label": "chosen_secret"
  },
  "postal:docker/ci-config/signing.key:1:f76c10575428b7db": {
+  "label": "provider_token"
+ },
+ "postal:docker/ci-config/signing.key:2:b30487f2d05dd3fe": {
   "label": "provider_token"
  },
  "postal:docker/ci-config/signing.key:2:e17bde169b9e41f6": {
@@ -2546,6 +2561,9 @@
  "uptime-kuma:test/backend-test/test-monitor-beat.ts:35:8c8b12126c99a46f": {
   "label": "provider_token"
  },
+ "uptime-kuma:test/backend-test/test-monitor-beat.ts:35:dccfaf068f06bbfb": {
+  "label": "provider_token"
+ },
  "uptime-kuma:test/e2e/specs/disable-auth.spec.js:5:791b0b910a5f6019": {
   "label": "chosen_secret"
  },
@@ -2553,6 +2571,9 @@
   "label": "provider_token"
  },
  "uptime-kuma:test/manual-test-radius-tls/certs/redis.key:2:1baa634ca137d1ee": {
+  "label": "provider_token"
+ },
+ "uptime-kuma:test/manual-test-radius-tls/certs/redis.key:2:2d3e951a6cdf4751": {
   "label": "provider_token"
  },
  "uptime-kuma:test/test-dashboard-performance.mts:13:91289b62dab6cc70": {
