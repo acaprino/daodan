@@ -100,6 +100,49 @@ def test_second_opinion_intake_counts_missing_providers_by_project_without_value
     assert counts["missed_by_canary"] == 3 and counts["missed_by_daodan"] == 2
 
 
+def test_the_corpus_report_counts_a_secret_masked_whole_apart_from_one_found(tmp_path, monkeypatch):
+    """ENG-9: a group with a finding of Daodan's is found (detection); it is masked whole only when every place each
+    member's value is written comes out of `secret_mask.masked` masked. A value in a binary file is neither."""
+    import hashlib
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "benchmarks" / "secret-detection" / "report.py"
+    spec = importlib.util.spec_from_file_location("secret_report_masking", path)
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    monkeypatch.setattr(report, "HERE", tmp_path)
+    found, other, apart = ("ghp" + "_" + chars * 9 for chars in ("a1B2", "c3D4", "e5F6"))
+    word = "abcdefghijklmnopqrst"  # no rule masks it: Daodan's finding below spans part of it and masks nothing
+    project = tmp_path / "synthetic" / "project"
+    project.mkdir(parents=True)
+    (project / "app.env").write_text(f"GITHUB_TOKEN={found}\ncolour = \"{word}\"\nDEPLOY_TOKEN={other}\n",
+                                     encoding="utf-8")
+    (project / "blob.bin").write_bytes(b"\0" + apart.encode())
+
+    def item(file, line, value):
+        return {"file": file, "line": line, "rule": "synthetic", "value": value,
+                "sha256": hashlib.sha256(value.encode()).hexdigest()[:16]}
+
+    raw = {"daodan": [item("app.env", 1, found), item("app.env", 2, word[:8])],
+           "gitleaks": [item("app.env", 2, word), item("blob.bin", 1, apart)],
+           "trufflehog": [item("app.env", 1, found), item("app.env", 3, other)]}
+    (tmp_path / "synthetic" / "secrets.json").write_text(json.dumps(raw), encoding="utf-8")
+    keys = [f"synthetic:{one['file']}:{one['line']}:{one['sha256']}"
+            for one in (raw["daodan"][0], raw["daodan"][1], raw["trufflehog"][1], raw["gitleaks"][1])]
+    labels = {key: {"label": "provider_token"} for key in keys}
+    (tmp_path / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
+    summary = tmp_path / "summary.json"
+    monkeypatch.setattr(sys, "argv", ["report.py", str(tmp_path), "--out", str(summary)])
+    assert report.main() == 0
+    result = json.loads(summary.read_text())
+    counts = result["by_label"]["provider_token"]
+    assert counts["found_by_daodan"] == 2 and counts["missed_by_daodan"] == 2
+    assert counts["masked_whole_by_daodan"] == 2 and counts["not_in_text"] == 1
+    assert result["found_not_masked_whole"] == {"provider_token": [[keys[1], "gitleaks", 20, 20]], "chosen_secret": []}
+
+
 def test_failed_intake_preserves_the_shipped_file(tmp_path, monkeypatch):
     target = tmp_path / "secret-patterns.json"
     target.write_bytes(b"previous")

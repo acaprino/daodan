@@ -42,6 +42,16 @@ by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.
 value is written in the repository: the results hold the hash, its length and the rule. Two findings are the same
 secret when the hash matches, or when the file and the line match.
 
+**Found and masked.** `report.py` counts two things for each label. `found_by_<scanner>` (the scanner's column in the
+tables below) is detection: the scanner has a finding in the group, however little of the value it spans.
+`masked_whole_by_daodan` is masking: every place each finding's value is written in its file comes out of
+`secret_mask.masked` masked, line breaks aside (a mask keeps them), with or without a finding of Daodan's in the group.
+It is strict: a second opinion's value that takes a setting name or a key block's armour along with the secret is not
+masked whole when Daodan masks the secret alone. `found_not_masked_whole` lists each `provider_token` and
+`chosen_secret` Daodan finds and does not mask whole, with the units its worst value keeps in the clear and its length,
+for a reader to check. A group none of whose values is written in a text file (a binary key store, a value a scanner
+decoded) is `not_in_text`, and neither count measures it. The tables up to 17 December 2026 count detection only.
+
 **Labels.** Every finding of `daodan` and `canary`, and every finding of a second opinion that `daodan` lacks, gets
 one label, read in the project at its line (`labels.json`):
 
