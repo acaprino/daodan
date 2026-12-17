@@ -26,7 +26,9 @@ including examples. Kiri uses placeholders in private files unless a command has
 The Python [engine](engine.py) loads one offline [Daodan catalog](../data/secret-patterns.json).
 It searches for keywords with Aho-Corasick, then runs the matching RE2 expressions and their local checks.
 Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
-units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure.
+units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure; it is read once per process,
+so each later text is the same `Gap` without compiling it again. Any other failure of the engine is a `Gap` too, and a
+check that raises (Python's `json` refuses a nesting that JavaScript's `JSON.parse` reads) keeps its match masked.
 
 The hand-maintained [register](data/secret-rules.json) uses schema `daodan/secret-rules/v3`. Its
 `identities` map each credential type to the origins that recognize it. For example, `github.pat`
@@ -56,6 +58,10 @@ Source adapters in [patterns.py](patterns.py) translate candidates as data. A sk
 unsupported expression, measured exclusion or pending Gitleaks comparison appears in the intake report.
 Source-specific `except` entries record measured harm. `overrides` are reviewed masking decisions.
 For example, taking the entire credential URI protects the password even when an optional port participates.
+A capture that holds only literal markers, or one inside a repetition (it keeps one iteration), is never the
+credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` and `microsoft-teams-webhook` do
+(`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
+masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
 Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
 the target label only for an identical start and end. Adjacent values, nested matches and every
 masked position are preserved. Targets must exist and cannot themselves have a preference. The
@@ -80,8 +86,10 @@ For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.
 document different environment names for database passwords. Both use `dotenv.password`.
 
 The default `configured_literal` check requires letters and digits, paired quotes when present, and
-rejects common references and repeated placeholder payloads. The expression sets the length and
-alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
+rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64
+([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-4)) writes 63 as `/`, so one `openssl rand -base64` value
+in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. The expression sets
+the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
 Ordinary prose matching that shape in a seed setting can be masked. A short password, a multiline

@@ -70,3 +70,36 @@ def test_many_keywords_on_a_single_line_preserve_all_matches_and_next_line():
     text = ("key=" * 10000) + "key=AB12\nkey=CD34"
     scanner = Engine([Rule("fixture.key", r"key=([A-Z0-9]{4})", take=1, keywords=("key=",), line=True)])
     assert [text[f.start:f.end] for f in scanner.findings(text)] == ["AB12", "CD34"]
+
+
+def test_a_check_that_cannot_decide_keeps_the_match_masked(monkeypatch):
+    """A check that raises (Python's `json` refuses a value nested deeper than its recursion limit, which
+    JavaScript's `JSON.parse` reads) neither drops the secret nor escapes the engine."""
+    from daodan.secrets import checks
+
+    def undecided(match):
+        raise RecursionError("too deep")
+
+    monkeypatch.setitem(checks.CHECKS, "fixture_undecided", undecided)
+    scanner = Engine([Rule("t:key", r"key=(\w{8})", 1, check="fixture_undecided")])
+    assert [(f.start, f.end) for f in scanner.findings("key=abcd1234")] == [(4, 12)]
+
+
+@pytest.mark.parametrize("check, line", [
+    # base64 of a JSON object nested 50000 times: Secretlint's `1password` and `sentry` checks parse it
+    ("onepassword", lambda b64: "OP_TOKEN=" + "op" + "s_" + b64('{"a":' + "[" * 50000 + "]" * 50000 + "}") + "\n"),
+    ("sentry_organization", lambda b64: "SENTRY=" + "sntr" + "ys_" + b64("[" * 50000) + "_" + "a1B2c3D4e5" * 4 + "a1B\n"),
+])
+def test_a_deeply_nested_payload_is_masked_not_a_crash(check, line):
+    import base64
+
+    from daodan.secrets import catalog
+
+    text = line(lambda value: base64.b64encode(value.encode()).decode())
+    found = catalog.scanner().findings(text, ".env")
+    assert (text.index("=") + 1, len(text) - 1) in {(f.start, f.end) for f in found}  # the whole token
+
+
+def test_a_rule_of_lines_without_keywords_is_refused():
+    with pytest.raises(Refused, match="needs keywords"):
+        Engine([Rule("t:line", r"key=(\w+)", 1, line=True)])

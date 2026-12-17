@@ -213,3 +213,13 @@ def test_header_rules_mask_only_the_value(scanner, prefix, identity):
     assert secret_mask.masked(text, "request.http")["text"] == text.replace(value, "*" * len(value))
     for candidate in ("X-" + text, prefix + "${DEMO_TOKEN}", prefix + "short", prefix + value + " extra"):
         assert not masked(scanner, candidate, "request.http")
+
+
+@pytest.mark.parametrize("key", ["JWT_SECRET", "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY", "DB_PASSWORD", "INFLUXDB_TOKEN"])
+def test_a_base64_value_that_starts_with_a_slash_is_masked(scanner, key):
+    """RFC 4648 writes 63 as `/`: one `openssl rand -base64` value in 64 starts with it."""
+    import base64
+
+    digest = (hashlib.sha512 if key == "INFLUXDB_TOKEN" else hashlib.sha256)(key.encode()).digest()  # 86 or 43
+    value = "/" + base64.b64encode(digest).decode()[1:]
+    assert [text for _rule, text in masked(scanner, f"{key}={value}\n", ".env")] == [value]

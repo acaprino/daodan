@@ -225,6 +225,8 @@ def configured_literal(match: Match) -> bool:
 
     With quotes the captures are opening quote, value and closing quote. A delimited value such as
     a Maven server password has one capture. Exclude plain words, numeric IDs and common references.
+    A leading `/` is no reference: base64 (RFC 4648) writes `/` for 63, so one random value in 64 starts with it,
+    and the placeholder policy already leaves the absolute paths of common folders alone.
     """
     if match.match.re.groups == 3:
         if match.group(0) != match.group(2):
@@ -233,7 +235,7 @@ def configured_literal(match: Match) -> bool:
     else:
         value = match.text
     if not value or value.lower().startswith(("your_", "your-", "replace_", "replace-", "example_", "example-",
-                                               "process.env.", "os.environ.", "secrets.", "env.", "file:", "/")):
+                                               "process.env.", "os.environ.", "secrets.", "env.", "file:")):
         return False
     # A fixed token prefix can supply the only letters in a placeholder such as cs_ plus forty zeros.
     if EXAMPLE_MARKER.search(value):

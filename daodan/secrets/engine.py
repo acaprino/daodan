@@ -91,6 +91,8 @@ def _compiled(rule: Rule) -> _Compiled:
         take = next((number for number, name in names.items() if name == take), None)
     if rule.behind is not None and take in TAKES:
         raise Refused(f"{rule.name}: resumed matches need an explicit group")
+    if rule.line and not rule.keywords:  # its keywords choose its lines: without them it never runs
+        raise Refused(f"{rule.name}: a rule of lines needs keywords")
     if take is None or isinstance(take, int) and not 0 <= take <= pattern.groups:
         raise Refused(f"{rule.name}: no group {rule.take}")
     if rule.check == "configured_literal" and (path is None or (pattern.groups, take) not in ((1, 1), (3, 2))):
@@ -184,13 +186,22 @@ def _windows(compiled: _Compiled, data: bytes, lowered: bytes):
         yield start, data[start:len(data) if end < 0 else end + 1]
 
 
+def _passes(check, match: checks.Match) -> bool:
+    """Whether a match passes its rule's check. A check that cannot decide (Python's `json` refuses a value nested
+    deeper than its recursion limit, which JavaScript's `JSON.parse` reads) keeps the match: it is masked."""
+    try:
+        return bool(check(match))
+    except Exception:  # noqa: BLE001 - any failure of a check keeps the secret masked, never lets it out
+        return True
+
+
 def spans_of(compiled: _Compiled, data: bytes, lowered: bytes, name: str) -> list[tuple[int, int]]:
     """The secrets one rule finds in `data` (the text's UTF-8 bytes; `lowered`, them in ASCII lower case), which
     comes under the file name `name`: their spans in bytes, each passed by the rule's check."""
     check, spans = checks.CHECKS.get(compiled.rule.check), []
     for offset, window in _windows(compiled, data, lowered):
         for match, (start, end) in _matches(compiled, window):
-            if end > start and (check is None or check(checks.Match(match, start, end, name))):
+            if end > start and (check is None or _passes(check, checks.Match(match, start, end, name))):
                 spans.append((offset + start, offset + end))
     return spans
 

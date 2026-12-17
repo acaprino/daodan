@@ -461,3 +461,72 @@ def test_full_path_selects_nested_config_during_review(tmp_path):
     assert "livekit.api-secret" in reason and token not in reason
     page = review_html.render([{"file": ".livekit/cli-config.yaml", "line": 1}], [], root=tmp_path)
     assert "*" * len(token) in page and token not in page
+
+
+@pytest.mark.parametrize("error", [RecursionError("deep"), IndexError("no such group"), MemoryError()])
+def test_any_failure_of_the_engine_is_a_gap_and_no_text(monkeypatch, error):
+    """A caller handles `Gap` (the review hook blocks the Read with it): no other exception may leave `masked`."""
+    class Failing:
+        @staticmethod
+        def findings(text, name=""):
+            raise error
+
+    monkeypatch.setattr(secret_mask, "_engine", Failing)
+    with pytest.raises(container.Gap, match="secret check failed"):
+        secret_mask.masked("private diagnostic", "a.py")
+    with pytest.raises(container.Gap):
+        secret_mask.scan_texts([("a.py", "private diagnostic")])
+    assert secret_mask.tool_result({"text": "private diagnostic"})["status"] == "withheld"
+
+
+def test_a_damaged_catalog_is_read_once_and_every_text_is_a_gap(tmp_path, monkeypatch):
+    from daodan.secrets import catalog
+
+    data = json.loads(catalog.RULES.read_text(encoding="utf-8"))
+    last = sorted(data["rules"])[-1]
+    data["rules"][last][-1]["expression"] = "(unclosed"
+    body = {key: value for key, value in data.items() if key != "sha256"}
+    path = tmp_path / "secret-patterns.json"
+    path.write_text(json.dumps({**body, "sha256": catalog.digest(body)}), encoding="utf-8")
+    loads = []
+    real = catalog.scanner
+    monkeypatch.setattr(catalog, "scanner", lambda *args, **kwargs: loads.append(1) or real(*args, **kwargs))
+    secret_mask._engine.cache_clear()
+    monkeypatch.setattr(secret_mask, "RULES", path)
+    try:
+        for _ in range(3):
+            with pytest.raises(container.Gap, match="secret rules could not be loaded"):
+                secret_mask.masked(KEY, "a.py")
+            with pytest.raises(container.Gap, match="secret rules could not be loaded"):
+                secret_mask.read_by_name("main.tf")
+        assert loads == [1]
+    finally:
+        secret_mask._engine.cache_clear()
+
+
+def test_the_review_hook_blocks_a_read_whose_check_parses_a_deeply_nested_json(tmp_path):
+    """Python's `json` refuses the nesting that Secretlint's `gcp` check parses: the file is still checked."""
+    from daodan.core import review_guard
+
+    body = "\n".join(["MII" + "Qk7x" * 15 + "a"] + ["Zm9v" * 16] * 20)
+    key = "-----BEGIN " + "PRIVATE KEY-----\n" + body + "\n-----END " + "PRIVATE KEY-----\n"
+    path = tmp_path / "service.json"
+    path.write_text('{"type": "service_account", "private_key_id": "' + "ab12" * 10 + '", "x": '
+                    + "[" * 200000 + "]" * 200000 + "}\n" + key, encoding="utf-8")
+    reason = review_guard._scan_read_live(str(path), path)
+    assert reason and reason.startswith("Blocked Read") and body not in reason
+
+
+def test_a_planted_payload_does_not_leave_a_review_without_its_guard(tmp_path):
+    """`review_guard write` scans the whole tree at once: a check that raises on one file (a 1Password token whose
+    base64 wraps a JSON nested past Python's recursion limit) must neither stop the scan nor unflag the others."""
+    import base64
+
+    from daodan.core import review_guard
+
+    (tmp_path / ".env").write_text(f"GITHUB_TOKEN={KEY}\n", encoding="utf-8")
+    payload = base64.b64encode(('{"a":' + "[" * 50000 + "]" * 50000 + "}").encode()).decode()
+    (tmp_path / "planted.txt").write_text("OP_TOKEN=" + "op" + "s_" + payload + "\n", encoding="utf-8")
+    policy = review_guard.write_policy(tmp_path / ".team-review" / "guard.json", tmp_path, [tmp_path / ".team-review"])
+    assert policy["secretlint"]["status"] == "scanned"
+    assert sorted(policy["forbidden_paths"]) == [".env", "planted.txt"]

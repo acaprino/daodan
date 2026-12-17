@@ -24,13 +24,26 @@ RULES = catalog.RULES  # the engine's rules, written by `daodan secrets build` f
 VERSION = catalog.SCHEMA
 
 
+class _Unavailable:
+    """The rules that could not be loaded: each check is a `Gap`. The catalog is read once in this process, so a
+    damaged one is not compiled again for every text (up to half a second each)."""
+
+    def __init__(self, reason: str) -> None:
+        self.reason = reason
+
+    def findings(self, *_args, **_kwargs):
+        raise Gap(f"Daodan's secret rules could not be loaded: {self.reason}", "run `daodan secrets build`")
+
+    by_name = findings
+
+
 @functools.cache
-def _engine() -> engine.Engine:
-    """Daodan's engine with its rules (`RULES`), compiled once in this process."""
+def _engine() -> engine.Engine | _Unavailable:
+    """Daodan's engine with its rules (`RULES`), compiled once in this process, or why it could not be."""
     try:
         return catalog.scanner(RULES)
-    except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
-        raise Gap(f"Daodan's secret rules could not be loaded: {error}", "run `daodan secrets build`") from error
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:  # `engine.Refused` is a ValueError
+        return _Unavailable(str(error))
 
 
 def _units(text: str, offsets: set[int]) -> dict[int, int]:
@@ -68,7 +81,9 @@ def masked(text: str, name: str) -> dict:
         findings = _engine().findings(body, name.replace("\\", "/"))
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
-    except ValueError:
+    except Gap:
+        raise
+    except Exception:  # noqa: BLE001 - any failure is a Gap: a caller that handles Gap never lets the text out
         # A scanner diagnostic can quote the source in a shared review.
         raise Gap(f"The secret check failed on {name}", "check the source encoding and match ranges") from None
     found = len({(finding.start, finding.end) for finding in findings})  # two rules on one secret: one secret
