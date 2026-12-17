@@ -25,7 +25,9 @@ including examples. Kiri uses placeholders in private files unless a command has
 
 The Python [engine](engine.py) loads one offline [Daodan catalog](../data/secret-patterns.json).
 It searches for keywords with Aho-Corasick, then runs the matching RE2 expressions and their local checks.
-Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
+The catalog that masks also decodes each run of base64 that is text and reads it with the same rules, two levels
+deep: a secret in a Kubernetes Secret's `data` is masked at the base64 that encodes it. The diagnostics by origin
+read the text only. Each finding has a stable Daodan ID and a character range. [The mask](../core/secret_mask.py) replaces UTF-16
 units with asterisks and keeps line breaks. A corrupt or empty catalog stops disclosure; it is read once per process,
 so each later text is the same `Gap` without compiling it again. Any other failure of the engine is a `Gap` too, and a
 check that raises (Python's `json` refuses a nesting that JavaScript's `JSON.parse` reads) keeps its match masked.

@@ -86,7 +86,9 @@ def masked(text: str, name: str) -> dict:
     except Exception:  # noqa: BLE001 - any failure is a Gap: a caller that handles Gap never lets the text out
         # A scanner diagnostic can quote the source in a shared review.
         raise Gap(f"The secret check failed on {name}", "check the source encoding and match ranges") from None
-    found = len({(finding.start, finding.end) for finding in findings})  # two rules on one secret: one secret
+    found, reach = 0, -1  # ranges that overlap are one secret: two rules, or a secret and the base64 that holds it
+    for start, end in sorted((finding.start, finding.end) for finding in findings):
+        found, reach = found + (start >= reach), max(reach, end)
     return {"text": text, "found": found, "kinds": sorted({finding.rule for finding in findings})}
 
 

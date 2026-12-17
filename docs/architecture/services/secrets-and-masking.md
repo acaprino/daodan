@@ -218,7 +218,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | Hole | Severity | Where | Smallest fix |
 |---|---|---|---|
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
-| Measured misses of the rules Daodan runs: a Google API key followed by `<` (a property list), a GitLab token right after an escaped `\n`, a PEM key encoded in base64 | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
+| Measured misses of the rules Daodan runs: a token that Betterleaks's rules end at a quote, a space or `;` followed by `<` or `&` (a Google API key in a property list, an XML element, a URL query; `tests/test_secrets_adversarial.py`), a GitLab token right after an escaped `\n` | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
 | The text scanner skips binary PKCS#12 key stores. Gitleaks reports three by file type in the corpus. | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies) | handle binary files separately at the disclosure boundary |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |
 | An example can contain an unrecognised password that reaches the plan or a prompt | medium | `secret_mask.read_env`, `dynamic._example_files` | keep real credentials out of examples |

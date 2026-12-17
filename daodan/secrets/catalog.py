@@ -62,8 +62,9 @@ def compile_catalog(data: dict, *, by_origin: bool = False) -> engine.Engine:
     policy = data["placeholders"]
     if not all(strings(policy[key], empty=True) for key in ("matches", "contains")):
         raise ValueError("invalid placeholders")
+    # The catalogue that masks decodes base64; the diagnostics by origin measure each source's own rules on the text.
     return engine.Engine(rules(data, by_origin=by_origin),
-                         engine.Placeholders(tuple(policy["matches"]), tuple(policy["contains"])))
+                         engine.Placeholders(tuple(policy["matches"]), tuple(policy["contains"])), decode=not by_origin)
 
 
 def scanner(path: Path = RULES, *, by_origin: bool = False) -> engine.Engine:
