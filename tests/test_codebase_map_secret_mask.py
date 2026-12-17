@@ -450,6 +450,33 @@ def test_npmrc_is_scanned_under_its_own_name_in_a_tool_result():
     assert result["files"][0]["blocks"][0]["source"] == "2: " + line.replace(token, "*" * len(token)) + "\n"
 
 
+def test_the_nul_terminated_strings_of_a_binary_are_never_glued_into_one_secret():
+    """Only runs of UTF-16 or UTF-32 text are read without their NULs: two strings of a binary are two values."""
+    binary = "\x7fELF\x02\x01\x00" + KEY[:20] + "\x00" + KEY[20:] + "\x00\x00"
+    assert secret_mask.masked(binary, "lib/app.so")["found"] == 0
+    wide = "\x7fELF\x00".encode() + f"token={KEY}".encode("utf-16-le") + b"\x00\x00"
+    checked = secret_mask.masked(wide.decode("utf-8", "replace"), "lib/app.so")
+    assert checked["found"] == 1 and KEY not in checked["text"].replace("\x00", "")
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-be", "utf-32"])
+def test_a_utf16_or_utf32_file_read_as_utf8_is_masked_in_what_the_model_and_the_review_get(tmp_path, encoding):
+    """Read as UTF-8, as every reader of a file does, such a text has U+0000 beside each ASCII character."""
+    from daodan.core import review_html, source_reader
+    from read_manifest import read_manifest
+
+    (tmp_path / "deploy.ps1").write_bytes(f"$Token = '{KEY}'\r\nWrite-Host $Token\r\n".encode(encoding))
+    text = (tmp_path / "deploy.ps1").read_bytes().decode("utf-8", "replace")
+    checked = secret_mask.masked(text, "deploy.ps1")
+    assert checked["found"] == 1 and checked["kinds"] == ["github.pat"] and len(checked["text"]) == len(text)
+    assert KEY not in checked["text"].replace("\x00", "")
+    request = [{"path": "deploy.ps1", "full_file": True}]
+    packet = secret_mask.tool_result(source_reader.read_packet(read_manifest(tmp_path), request))
+    assert packet["masked_secrets"] == 1 and KEY not in json.dumps(packet).replace("\\u0000", "")
+    page = review_html.render([{"file": "deploy.ps1", "line": 1}], [], root=tmp_path)
+    assert KEY not in page.replace("\x00", "")
+
+
 def test_full_path_selects_nested_config_during_review(tmp_path):
     from daodan.core import review_guard, review_html
 

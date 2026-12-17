@@ -225,9 +225,9 @@ class MapServiceTests(unittest.TestCase):
         recipient = {'id': 'host', 'available_tokens': 100000, 'reserve_tokens': 1000,
                      'max_chars': 100000, 'max_evaluations': 200}
         original = source_reader.read_packet
-        def bounded(store, requests):
+        def bounded(store, requests, **options):  # also `mask_named`, which the context packet passes
             self.assertTrue(all(r['path'].startswith('src/') for r in requests))
-            return original(store, requests)
+            return original(store, requests, **options)
         with mock.patch.object(source_reader, 'read_packet', side_effect=bounded):
             result = service.context('subproject', request, recipient)
         self.assertEqual(result['status'], 'ready')

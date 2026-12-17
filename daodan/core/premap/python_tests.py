@@ -27,10 +27,10 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import python_manifests
-from daodan.core.build_units import normalize_pypi_name
+from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, requirements, shell
 
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v4", "reader"  # v4: a parse error by its line, never its text
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
@@ -179,7 +179,7 @@ def run(context: FactContext) -> FactResult | None:
                          if declared and requirements.is_requirements(rel) else None)
         except (ValueError, configparser.Error) as error:
             gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
-                         "detail": str(error), "remedy": "Check the test configuration syntax."})
+                         "detail": parse_error(error), "remedy": "Check the test configuration syntax."})
             continue
         args = None
         if name == "tox.ini" or name in make.MAKEFILES:
@@ -187,7 +187,8 @@ def run(context: FactContext) -> FactResult | None:
                 args = _unittest(rel, text)
             except (ValueError, configparser.Error, LookupError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
-                             "detail": str(error), "remedy": "Check the command syntax and use literal arguments."})
+                             "detail": parse_error(error),
+                             "remedy": "Check the command syntax and use literal arguments."})
         root = requirements._home(rel) if requirements.is_requirements(rel) else _folder(rel)
         if named:
             listed.setdefault(root, named)
