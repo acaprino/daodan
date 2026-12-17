@@ -35,6 +35,14 @@ FILTER = '''(matchesAny(finding["secret"], [
 ]))'''
 
 
+def test_scoped_negatives_exercise_the_rule_and_never_report_the_value():
+    false_positives.check_settings([("fixture", "reference", "POSTGRES_PASSWORD=${DB_PASSWORD}")])
+    value = hashlib.sha256(b"synthetic configuration example").hexdigest()
+    with pytest.raises(ValueError, match="fixture:literal under .env") as refused:
+        false_positives.check_settings([("fixture", "literal", "POSTGRES_PASSWORD=" + value)])
+    assert value not in str(refused.value)
+
+
 def _catalogue(program: str) -> bytes:
     return ("filter = '''" + program + "'''\n").encode("utf-8")
 

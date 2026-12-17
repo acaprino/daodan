@@ -44,7 +44,8 @@ class Rule:
     secret its lookbehind takes: the next match is looked for from the secret's end, stepped back by those, as
     JavaScript's `g` looks from the end of the match it gives (the secret); without it, from the match's end, as Go's
     and Rust's `FindAll` do. `line`: it runs on each line that holds one of its keywords, alone, as Secretlint's
-    patterns of scope `line`. `check`: a check of `daodan.secrets.checks` that a match must pass, by name."""
+    patterns of scope `line`. `check`: a check of `daodan.secrets.checks` that a match must pass, by name.
+    `prefer_over` identifies a less specific rule for the very same interval, when both report it."""
 
     name: str
     expression: str
@@ -54,6 +55,7 @@ class Rule:
     behind: int | None = None
     line: bool = False
     check: str | None = None
+    prefer_over: str | None = None
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,10 @@ def _compiled(rule: Rule) -> _Compiled:
         raise Refused(f"{rule.name}: resumed matches need an explicit group")
     if take is None or isinstance(take, int) and not 0 <= take <= pattern.groups:
         raise Refused(f"{rule.name}: no group {rule.take}")
+    if rule.check == "configured_literal" and (path is None or (pattern.groups, take) not in ((1, 1), (3, 2))):
+        raise Refused(f"{rule.name}: configured literals need a file scope and a single value with optional quote groups")
+    if rule.check == "mnemonic" and (path is None or (pattern.groups, take) != (3, 2)):
+        raise Refused(f"{rule.name}: mnemonic needs a file scope and a value between quote groups")
     # After a match JavaScript looks again from `lastIndex`, and its lookbehind there reads the character before it.
     # The lookbehind is written `(?:\A|[^…])` (`translate._edge`): searched from offset 0, RE2 takes `\A` and a
     # secret already found, never the character it should read. Past the first match the text's start is no context.
@@ -225,6 +231,13 @@ class Engine:
         except re2.error as error:
             raise Refused(f"placeholders: RE2 does not read them: {error}") from error
         self.rules = [_compiled(rule) for rule in rules]
+        # A winner cannot itself be displaced. This also rejects self-references and cycles.
+        names = {c.rule.name for c in self.rules}
+        winners = {c.rule.name for c in self.rules if c.rule.prefer_over is not None}
+        for item in self.rules:
+            target = item.rule.prefer_over
+            if target is not None and (not isinstance(target, str) or target not in names or target in winners):
+                raise Refused(f"{item.rule.name}: invalid attribution target {target}")
         for compiled in self.rules:
             if compiled.rule.check is not None and compiled.rule.check not in checks.CHECKS:
                 raise Refused(f"{compiled.rule.name}: no check {compiled.rule.check}")
@@ -255,10 +268,16 @@ class Engine:
         """The secrets of `text`, which comes under the file name `name`, in the order of the rules and of the text."""
         data = text.encode("utf-8", "surrogatepass")
         lowered = data.lower()  # ASCII only, so its offsets are the text's
-        spans = [(compiled.rule.name, start, end) for compiled in self._candidates(text, name)
-                 for start, end in spans_of(compiled, data, lowered, name)]
+        spans, displaced = {}, set()
+        for compiled in self._candidates(text, name):
+            for start, end in spans_of(compiled, data, lowered, name):
+                spans[compiled.rule.name, start, end] = None
+                if compiled.rule.prefer_over:
+                    displaced.add((compiled.rule.prefer_over, start, end))
+        for key in displaced:
+            spans.pop(key, None)
         if self._placeholder is not None:
             spans = [span for span in spans
                      if not self._placeholder(data[span[1]:span[2]].decode("utf-8", "surrogatepass"))]
         characters = _characters(data, {offset for _rule, start, end in spans for offset in (start, end)})
-        return [Finding(rule, characters[start], characters[end]) for rule, start, end in dict.fromkeys(spans)]
+        return [Finding(rule, characters[start], characters[end]) for rule, start, end in spans]

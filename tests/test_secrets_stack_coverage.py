@@ -93,6 +93,17 @@ def test_incidental_match_is_reported_separately_from_intended_coverage(audit):
     assert rows["demo"]["status"] == "other_rule"
 
 
+def test_additional_labels_need_review_even_with_the_expected_id_and_mask(audit):
+    fixture = next(row for row in audit.probes() if row[0] == "monday")
+    plan = review()
+    cases, _, errors = audit.evaluate([fixture], plan)
+    key, = cases
+    assert cases[key]["passed"] and errors
+    plan["known_other_rules"][key] = ["jwt.token"]
+    assert not audit.evaluate([fixture], plan)[2]
+    assert audit.evaluate([], plan)[2]
+
+
 def test_repeated_or_renamed_bundled_ids_cannot_pass_as_the_registry(audit, monkeypatch):
     entries = json.loads((audit.ROOT / "daodan/data/service-registry.json").read_text(encoding="utf-8"))["entries"]
     ids = [{"tech": row["id"]} for row in entries if "stack-analyser" in row["from"]]

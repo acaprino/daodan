@@ -50,6 +50,9 @@ def rules(data: dict, *, by_origin: bool = False) -> list[engine.Rule]:
                     and ("line" not in fields or fields["line"] is True)):
                 raise ValueError(f"{name}: invalid detection variant")
             fields["keywords"] = tuple(fields["keywords"])
+            if by_origin:
+                # Intake diagnostics measure each source independently, before attribution.
+                fields.pop("prefer_over", None)
             for label in origins if by_origin else [name]:
                 result.append(engine.Rule(name=label, **fields))
     return result

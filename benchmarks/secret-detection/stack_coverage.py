@@ -38,7 +38,8 @@ def check(path: str, prefix: str, value: str, suffix: str = "", identity: str | 
     """Never include samples, variables' values or matched text in the report."""
     sample = prefix + value + suffix + "\n"
     mask = secret_mask.masked(sample, path)
-    expected = prefix + "*" * len(value) + suffix + "\n"  # the substituted values are ASCII
+    # Fixtures are ASCII. The production mask preserves the line breaks inside a multiline secret.
+    expected = prefix + "\n".join("*" * len(line) for line in value.split("\n")) + suffix + "\n"
     interval = (len(prefix), len(prefix) + len(value))
     exact = sorted({hit.rule for hit in secret_mask._engine().findings(sample, path)
                     if (hit.start, hit.end) == interval})
@@ -65,24 +66,29 @@ def controls(tech: str, rule: dict) -> dict:
             "variable": key, "opaque_masked": opaque["exact_mask"] and opaque["exact_span"], "hits": opaque["hits"]}
 
 
+def run_case(tech, identity, name, prefix, value, suffix="", label=""):
+    """Keep the original case key when a previously unassigned example gains a canonical ID."""
+    result = check(name, prefix, value, suffix, identity=identity)
+    variable = prefix.partition("=")[0] if name == ".env" else None
+    context = variable or name
+    if identity and (not variable or variable == "TOKEN"):
+        context += "/" + identity
+    result["variable"] = variable
+    result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
+    return tech, f"{tech or 'protocol'}/{label or context}", result
+
+
 def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     """One result per context. A known miss must stay a complete miss until reviewed."""
     direct = collections.defaultdict(list)
     cases = {}
     errors = []
-    for tech, identity, name, prefix, value, *suffix in fixtures:
-        result = check(name, prefix, value, *suffix, identity=identity)
-        variable = prefix.partition("=")[0] if name == ".env" else None
-        context = variable or name
-        if identity and (not variable or variable == "TOKEN"):
-            context += "/" + identity
-        key = f"{tech or 'protocol'}/{context}"
+    for fixture in fixtures:
+        tech, key, result = run_case(*fixture)
         if key in cases:
             raise ValueError(f"duplicate probe {key}")
         if tech:
             direct[tech].append(key)
-        result["variable"] = variable
-        result["passed"] = result["exact_span"] and result["exact_mask"] and result["placeholder_kept"]
         cases[key] = result
         if not result["placeholder_kept"] or (not result["passed"] and result["hits"]):
             errors.append(f"unexpected interval, identity or placeholder change for {key}")
@@ -90,9 +96,12 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     gaps = {key for key, case in cases.items() if not case["passed"]}
     for key in sorted(gaps ^ set(review["known_misses"])):
         errors.append(f"review changed result for {key}")
-    other = {key: case["exact_rules"] for key, case in cases.items() if case["passed"] and not case["id"]}
-    if other != review["known_other_rules"]:
-        errors.append("review changed attribution of settings without a dedicated rule")
+    # A correct full mask can still introduce a wrong provider or an additional partial match.
+    other = {key: sorted(set(case["hits"]) - {case["id"]}) for key, case in cases.items() if case["passed"]}
+    other = {key: ids for key, ids in other.items() if ids}
+    for key in sorted(other.keys() | review["known_other_rules"].keys()):
+        if other.get(key) != review["known_other_rules"].get(key):
+            errors.append(f"review changed additional rules for {key}")
     return cases, direct, errors
 
 
@@ -106,6 +115,8 @@ def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dic
             status = "partial"
         elif any(not cases[k]["id"] for k in keys):
             status = "other_rule"
+        elif all(cases[k]["id"].startswith("dotenv.") for k in keys):
+            status = "setting"
         else:
             status = "direct"
         rows[tech] = {"status": status, "cases": keys}
