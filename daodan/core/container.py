@@ -1075,9 +1075,12 @@ def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
 
 
 class RunOutput(NamedTuple):
-    """What a run keeps of its text, set for every run: each text is checked before it is kept (`_checked_output`),
-    as a token can come from elsewhere than a `.env` file. A `private` run also holds values that `hide` replaces
-    first: its log waits in `scratch` until the phase ends, and a log cut at its limit is withheld whole."""
+    """What a run keeps of its text, set for every run. What it says is checked before it is kept or shown
+    (`_checked_output`), as a token can come from elsewhere than a `.env` file: its rows (`mask_row`), its phases'
+    logs, its result and gaps. A `private` run also holds values that `hide` replaces first: its log waits in
+    `scratch` until the phase ends, a log cut at its limit is withheld whole, and the files it brings back are checked
+    too (`scrubbed`). Another run brings them back as printed: they are what Daodan's readers parse (a CI's database
+    URL its tests then get), and what the readers state leaves for a model through its own check."""
     scratch: Path
     values: dict[str, dict[str, str]]
     hide: Callable[[str], str] | None
@@ -1123,7 +1126,7 @@ def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[d
 def public_requests(rows: list[dict]) -> list[dict]:
     """An approval names an actual destination. Never persist one containing a private value or approve a label."""
     active = RUN_OUTPUT.get()
-    if not active or not rows:
+    if not active or not active.private or not rows:  # a host and a port: only a private value can be one
         return rows
     checked = _checked_output(rows, active.hide, active.gaps)
     if checked is None:
@@ -1137,11 +1140,8 @@ def public_requests(rows: list[dict]) -> list[dict]:
 
 def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[str, dict[str, str]],
              root) -> tuple[list[str], list[dict]]:
-    """Check staged text and decoded JSON together. Never patch a binary that contains a private value. With no value
-    to replace (`hide` is None) the check only masks, character for character: any text file is then masked in place
-    and a malformed JSON file is checked as text, so a run with no private value loses no output for its content."""
+    """Check staged text and decoded JSON together. Never patch a binary that contains a private value."""
     labels = _labels(values)
-    in_place = hide is None
     gaps, pending, contents = [], [], []
 
     def flush() -> None:
@@ -1155,8 +1155,6 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
                 if value != contents[index]:
                     path.unlink()
                     gaps.append({"kind": "output_withheld", "detail": "Cannot safely edit this output format."})
-                continue
-            if value == contents[index]:  # nothing to replace: the file stays as the run wrote it
                 continue
             text = json.dumps(value, ensure_ascii=False) + "\n" if document else value
             path.write_bytes(text.encode())
@@ -1185,20 +1183,14 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
         try:
             text = json.loads(data) if document else data.decode("utf-8-sig", "replace" if editable else "strict")
         except (ValueError, RecursionError):
-            if not document:
-                continue
-            if not in_place:
+            if document:
                 path.unlink()
                 gaps.append({"kind": "output_withheld", "detail": "Cannot verify malformed JSON."})
-                continue
-            try:
-                text, document = data.decode("utf-8-sig"), False
-            except ValueError:
-                continue
+            continue
         if pending and size + len(data) > LOG_CAP:
             flush()
             size = 0
-        pending.append((path, document, editable or in_place))
+        pending.append((path, document, editable))
         contents.append(text)
         size += len(data)
     if pending:
@@ -1720,10 +1712,13 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                     raise RuntimeError(f"output {path} holds {total} bytes, over the {budget} the run may still "
                                        "bring back")
                 active = RUN_OUTPUT.get()
-                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=active.scratch if active else out_dir))
+                # A private run's files wait in its scratch until checked. Another run's are what Daodan's readers
+                # parse (`RunOutput`): they come back as printed.
+                private = bool(active and active.private)
+                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=active.scratch if private else out_dir))
                 try:
                     unpack(bundle, members, fresh, path)
-                    if active:
+                    if private:
                         names = [entry.name for entry in members]
                         # A single file has already matched the exact name Daodan requested.
                         if not single_file and _checked_output(names, active.hide, active.gaps) != names:
@@ -2890,9 +2885,11 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
     copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
-    hold each value's name before they run (`dotenv_copy`), so what they print is kept as printed (`blind`). With
-    `values`, for Daodan's helper alone, which runs no code of the project (`daodan-dockerfile`), the true values
-    lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
+    hold each value's name before they run (`dotenv_copy`), so the streams they print come back as printed (`blind`),
+    for the readers that parse them; the run's logs, record and result are checked as every run's are (`RunOutput`),
+    and a source's gaps where the pre-map keeps them (`premap._run`). With `values`, for Daodan's helper alone, which
+    runs no code of the project (`daodan-dockerfile`), the true values lie beside the copy (`DOTENV_VALUES`), and a run
+    that holds such values checks its streams too, as a private run does."""
     for item in commands:
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
         inside = target == WORKDIR or target.startswith(WORKDIR + "/")

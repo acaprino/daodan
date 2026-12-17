@@ -143,7 +143,8 @@ Symbols are in `container.py` unless another module is named.
     `prepare`, `generate`, `steps`, `dotenv`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine,
     limits, duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. The row omits the environment.
     For every run, [output checks](secrets-and-masking.md#how-daodan-checks-a-runs-output) cover the command,
-    image, failure messages, the log and staged files before publication; a private run replaces its values first.
+    image, failure messages and the log before publication. A private run replaces its values first and checks its
+    staged files too; another run brings them back as printed, for the readers that parse them.
     The phase starts reporting immediately. A private run's log text reaches progress listeners only after the
     check; another run's chunks reach them as they come, and `module_runtime.Progress` keeps only Daodan's marks.
     Before asking about a refused or held connection, Daodan checks the destination. If displaying it

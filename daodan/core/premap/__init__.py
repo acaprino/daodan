@@ -540,6 +540,29 @@ def _inputs(digest, root, sources, stack=None) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+WORDS = ("detail", "cause", "remedy")  # what a gap says, where a command's output or a file's text can be quoted
+
+
+def _said(gaps: list[dict], status: dict) -> list[dict]:
+    """`gaps`, and `status`'s `reason`, with each secret the check finds masked, in one check before the record keeps
+    them (`secret_mask.tool_result`): a source's words can quote what its commands printed, which a run with no
+    private value brings back as printed for the readers (`container.RunOutput`), or what a file holds. The facts stay
+    as the source states them. When the check cannot read them, each of those words is withheld."""
+    words = [[gap.get(key) for key in WORDS] for gap in gaps]
+    reason = status.get("reason")
+    if not reason and not any(word for row in words for word in row):
+        return gaps
+    from daodan.core import secret_mask  # it imports the container module, whose runner imports this package
+    checked = secret_mask.tool_result({"words": words, "reason": reason})
+    if "words" not in checked:
+        checked = {"words": [[word and secret_mask.UNAVAILABLE for word in row] for row in words],
+                   "reason": reason and secret_mask.UNAVAILABLE}
+    if reason:
+        status["reason"] = checked["reason"]
+    return [{**gap, **{key: word for key, word in zip(WORDS, row) if key in gap}}
+            for gap, row in zip(gaps, checked["words"])]
+
+
 def _failed(status: dict, error: Exception) -> dict:
     if hasattr(error, "install"):  # runtime.Unavailable's contract
         status.update(state="unavailable", reason=error.reason, install=error.install)
@@ -637,7 +660,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
     except Exception as error:  # an adapter's every failure is the source's gap, never the pre-map's end
         gap = _failed(status, error)
         status["seconds"] = round(time.monotonic() - started, 3)
-        return status, None, [gap]
+        return status, None, _said([gap], status)
     status.update(state="not_needed" if result is None else "ran", seconds=round(time.monotonic() - started, 3))
     if result is None:
         return status, None, []
@@ -646,7 +669,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
     name = status["source"]
     return (status, {"source": name, "rank": source.RANK, "facts": result.get("facts") or {},
                      "covers": result.get("covers") or {}},
-            [{**gap, "source": name} for gap in result.get("gaps") or []])
+            _said([{**gap, "source": name} for gap in result.get("gaps") or []], status))
 
 
 def _chosen(sources, tools) -> tuple:

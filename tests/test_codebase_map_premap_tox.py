@@ -126,6 +126,37 @@ def test_tox_read_says_an_unreadable_config_output_by_its_line_never_its_text(tm
         assert gap["detail"] == f"tox config output: invalid INI on line {line}"
 
 
+def test_a_failed_tox_config_s_words_are_checked_where_the_pre_map_keeps_them(tmp_path):
+    """`tox config` prints the resolved `set_env`, and a run with no private value brings its streams back as printed
+    for the readers (`container.RunOutput`): the end of what it said when it failed reaches the gap, which the pre-map
+    checks before it keeps it (`premap._run`), as every source's words and failure."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("tox-config-failed")
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+    said = f"ERROR: set_env TOKEN={token} could not be resolved\n"
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "py313\n", "stderr": "", "root": str(tmp_path)},
+                {"returncode": 1, "stdout": "", "stderr": said, "root": str(tmp_path)}]
+
+    status, _, gaps = premap._run(premap.tox, ctx, runner)
+    [gap] = gaps
+    assert token not in repr((status, gaps))
+    assert (gap["kind"], gap["cause"], gap["source"]) == ("model_failed", "tox config failed", premap.label(premap.tox))
+    assert gap["detail"].startswith("tox config failed (status 1): ERROR: set_env TOKEN=")
+    assert gap["detail"].endswith(" could not be resolved") and len(gap["detail"]) == len(
+        f"tox config failed (status 1): {said.strip()}")
+
+    def failing(commands):
+        raise RuntimeError(f"the tox setup failed: {said}")
+
+    status, _, [gap] = premap._run(premap.tox, ctx, failing)
+    assert token not in repr((status, gap))
+    assert (status["state"], gap["kind"]) == ("failed", "source_failed")
+    assert status["reason"].startswith("RuntimeError: the tox setup failed: ERROR: set_env TOKEN=")
+
+
 def test_dynamic_python_plans_and_scripts_tox_runs():
     # Standalone tox entry runs directly with --notest in prepare and pass_env in execute.
     record = {
