@@ -21,15 +21,15 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 PATH = DATA_DIR / "secret-rules.json"
 SCHEMA = "daodan/secret-rules/v3"
 GITLEAKS = "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/config/gitleaks.toml"
-BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v1.10.1/config"
+BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v2.0.3/config"
 KINGFISHER = "https://raw.githubusercontent.com/mongodb/kingfisher/v2.22.0/crates/kingfisher-rules/generated/rules"
 # Titus's rules are 321 files: its module as the Go module proxy keeps it, which never changes for a version.
 TITUS = "https://proxy.golang.org/github.com/praetorian-inc/titus/@v/v1.3.1.zip"
 # The catalogues, in the order their rules are written: each at one version, read from files checked by their sha256.
 SOURCES = {
     "secretlint": {"version": secretlint.VERSION, "files": {secretlint.URL: secretlint.SHA256}},
-    "betterleaks": {"version": "1.10.1", "files": {
-        f"{BETTERLEAKS}/betterleaks.toml": "3489c5044d3a6e5abfd17a381e9de188b6f4fdee49f7f44bae89e2f8932464fa"}},
+    "betterleaks": {"version": "2.0.3", "files": {
+        f"{BETTERLEAKS}/betterleaks.toml": "6c675adc3afd513c5a2b613d3ad6a20784a823809a2c0bc750d2c05d03c3d6de"}},
     "gitleaks": {"version": "8.30.1", "files": {
         GITLEAKS: "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf"}},
     "kingfisher": {"version": "2.22.0", "files": {
@@ -46,8 +46,9 @@ MAX_BYTES = 8 * 1024 * 1024  # upper bound on a downloaded catalogue file (4.6 M
 # change that can move the secret: Betterleaks 2.0 writes `valueGroup` where 1.x wrote `secretGroup`, and a reader that
 # skipped it would mask the key name of `sonar-api-token`. `build` stops until the reader is reviewed.
 RULE_KEYS = {
-    "betterleaks": ({"id", "regex", "keywords", "secretGroup", "path", "skipReport"},
-                    {"description", "confidence", "specificity", "filter", "validate", "components"}),
+    "betterleaks": ({"id", "regex", "keywords", "valueGroup", "path", "skipReport"},
+                    {"description", "confidence", "specificity", "filter", "validate", "components", "analyze",
+                     "revoke", "tags"}),
     "gitleaks": ({"id", "regex", "keywords", "secretGroup", "path"}, {"description", "entropy", "allowlists"}),
     "kingfisher": ({"id", "pattern", "path", "visible", "betterleaks_secret_group"},
                    {"name", "confidence", "examples", "negative_examples", "references", "min_entropy",
@@ -58,14 +59,15 @@ RULE_KEYS = {
                "confidence", "pattern_requirements", "validation", "description", "depends_on_rule", "validator"}),
 }
 
-# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
-# a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
-# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}` or `>` is then lost:
-# rule 26 of the benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no
-# prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
-# fails `test_every_generated_token_ends_at_markup`.
+# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (Betterleaks 2.0's
+# `internal/rulebuilder/regex.go`, Gitleaks's `cmd/generate/config/utils/generate.go`): a quote, a space, `;` (and `)`
+# since Betterleaks 2.0), an escaped line break or the end. A unique token (`uniqueTokenRegex`: `\b(` and the secret
+# before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `]`, `}` or `>` is then lost: rule 26 of the
+# benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no prefix of its
+# own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix fails
+# `test_every_generated_token_ends_at_markup`.
 UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
-SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
             "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
 
 
@@ -148,7 +150,11 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
 
 
 def _betterleaks(files: list[bytes]) -> list[dict]:
-    return _reviewed_keys("betterleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
+    """Betterleaks's rules, the secret as its scanner takes a match's value: `valueGroup` (`config/rule.go`), the group
+    it names when above 0, which leaves no value when it does not take part; else the first group that matched with
+    some text, else the whole match (`captureSpan` in `scan/spans.go`: `take: "first"`)."""
+    rules = _reviewed_keys("betterleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
+    return [{**rule, "take": rule["valueGroup"]} if rule.get("valueGroup") else rule for rule in rules]
 
 
 def _gitleaks(files: list[bytes]) -> list[dict]:

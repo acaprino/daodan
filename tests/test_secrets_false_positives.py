@@ -4,9 +4,10 @@
 
 - placeholders: Betterleaks's catalogue filter, read from its catalogue and run on every rule's secret
   (`engine.Placeholders`, `patterns._placeholders`; the owner's decision of 16 December 2026, «Solo i segnaposto»);
-- the catalogues' own negative examples (Kingfisher's and Titus's `negative_examples`, Betterleaks's `fps`): what the
-  engine masks in them is the list `benchmarks/secret-detection/results/false-positives.json` holds, each with its
-  cause, and a change of that list fails here. That test downloads the catalogues, so it runs on Modal.
+- the catalogues' own negative examples (Kingfisher's and Titus's `negative_examples`, Betterleaks's tests that expect
+  no finding): what the engine masks in them is the list `benchmarks/secret-detection/results/false-positives.json`
+  holds, each with its cause, and a change of that list fails here. That test downloads the catalogues, so it runs on
+  Modal.
 """
 from __future__ import annotations
 
@@ -95,19 +96,31 @@ def test_the_engine_uses_the_reviewed_placeholders(scanner):
     assert scanner.findings("GITHUB_TOKEN=ghp_" + "x" * 36, ".env") != []
 
 
-def test_go_examples_are_read_from_their_literals_and_the_built_ones_are_counted():
+def test_betterleaks_tests_are_read_from_their_literals_and_the_built_ones_are_counted():
+    """Betterleaks 2.0 writes a rule's examples as its tests (`rules/*.go`): those that expect no finding are its
+    negatives, with the path a test gives; a test whose text the Go code builds is counted, not read."""
     source = b'''package rules
-func R() {
-    tps := []string{"t"}
-    fps := []string{
-        "ghp_xxxx",
-        `raw\\n`,
-        "esc\\"aped",
-        utils.GenerateSampleSecret("x", "y"),
-        "a" + "b",
-    }
-}'''
-    assert false_positives._go_strings(source, b"fps") == (["ghp_xxxx", "raw\\n", 'esc"aped'], 2)
+var _ = rulebuilder.Add(config.Rule{
+    ID: "r",
+    Tests: []config.RuleTest{
+        rulebuilder.Match("tp", `key = "abc"`, "abc"),
+        rulebuilder.NoMatch("fp", "ghp_xxxx"),
+        rulebuilder.NoMatchComponent("part", `raw\\n`),
+        rulebuilder.MatchComponent("part", "id=x", "x"),
+        rulebuilder.NoMatch("built", "a" + "b"),
+        pairOf("built", "c"),
+        {Name: "file", Input: "esc\\"aped", Attributes: map[string]string{"path": "a/nx.json"},
+            Expect: []config.ExpectedFinding{}},
+        {Name: "two", Input: "k=v w=u", Expect: []config.ExpectedFinding{{Secret: "v"}, {Secret: "u"}}},
+    },
+})
+var _ = helper("h", rulebuilder.NoMatch("fp", "s=1"), config.RuleTest{Input: "t=2", Expect: []config.ExpectedFinding{}})
+'''
+    read, built = false_positives._go_tests(source)
+    assert sorted(read, key=repr) == sorted([
+        ('key = "abc"', ["abc"], None), ("ghp_xxxx", [], None), ("raw\\n", [], None), ("id=x", ["x"], None),
+        ('esc"aped', [], "a/nx.json"), ("k=v w=u", ["v", "u"], None), ("s=1", [], None), ("t=2", [], None)], key=repr)
+    assert built == 2
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="downloads the catalogues: Modal (tests/modal_pytest.py)")

@@ -490,15 +490,16 @@ lookbehind. Which rules does a harm in this engine, and does the configuration s
 
 **Conversion.** `patterns.engine_rule`: the expression and the path as RE2 reads them (`translate.re2`: the tree of
 Python's parser written back without `(?x)`, with regexp2's `^` and `$` as `(?m:^)` and `(?m:$)`, a count over 1000
-open), the keywords as for Secretlint, and the secret as the tool takes it: Betterleaks's `secretGroup`, else its
-first group that matched; Kingfisher's group as `patterns` reads it; Titus's `secret_group`, else its `SecretCapture`
+open), the keywords as for Secretlint, and the secret as the tool takes it: Betterleaks's `valueGroup` (`secretGroup`
+before 2.0), else its first group that matched with some text, else the whole match; Kingfisher's group as `patterns` reads it; Titus's `secret_group`, else its `SecretCapture`
 on the groups that took part in each match (`take: titus`), so no Titus rule is refused for that any more. Refused,
 with the reason: a lookaround and a repetition RE2 does not read.
 
 **Measure.** `measure_rules.py`, for each catalogue: the engine with every rule `engine_rule` writes, each
 alone in its findings, on the corpus, the seeded values and the catalogue's examples, timed per rule and file, beside
 the bare tool's findings of the measure above (`<source>_bare`); a rule that was not in that measure (one
-`convert` refused) runs now in the bare tool too.
+`convert` refused) runs now in the bare tool too, and so does every rule when that measure is of another version of
+the catalogue (Betterleaks 2.0.3, with its `filesystem` command, since 17 December 2026).
 
 ```sh
 python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
@@ -580,8 +581,10 @@ to be measured again with them.
 text a catalogue gives as no secret?
 
 **Measure.** `false_positives.py`: every negative example of the pinned catalogues (Kingfisher's and Titus's
-`negative_examples`, Betterleaks's `fps`, written in Go beside each rule in its module, `cmd/generate/config/rules`,
-read with tree-sitter's Go grammar; 348 that the Go code builds are not read), each alone in the engine with all its
+`negative_examples`; Betterleaks's tests that expect no finding, written in Go beside each rule in its module,
+`rules/`: `rulebuilder.NoMatch`, `NoMatchComponent` and a `config.RuleTest` whose `Expect` is empty, read with
+tree-sitter's Go grammar, each under the path its test gives; 107 that the Go code builds are not read; before
+17 December 2026, 1.10.1's `fps` of `cmd/generate/config/rules`, 348 built), each alone in the engine with all its
 rules. Its result names each masked example, the rules, the sha256 of what they mask and the cause: `own`, a rule of
 the same catalogue, which drops the value with a filter of its own the engine does not run; `other`, only rules of
 the other catalogues.

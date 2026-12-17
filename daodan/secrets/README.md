@@ -118,8 +118,9 @@ agent only in a trusted project and with the session's sandbox.
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
    unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
-   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
-   read what it does upstream, then take it in the reader or list it among the keys left to the tool.
+   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 1.x's `secretGroup`,
+   which 2.0 replaced by `valueGroup`): read what it does upstream, then take it in the reader or list it among the
+   keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
    and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
