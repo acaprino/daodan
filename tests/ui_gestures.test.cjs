@@ -97,3 +97,45 @@ for (const fault of ['replace', 'lost', 'double']) {
     assert.equal(entry.server_sites, undefined);
   });
 }
+
+test('a guided press starts at the current page after a previous navigation',
+  { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 }, async t => {
+    const fs = require('node:fs'), path = require('node:path');
+    const { browserPilot, explore } = require('../daodan/core/dynamic/explore.cjs');
+    const out = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'guided-'));
+    t.after(() => fs.rmSync(out, { recursive: true, force: true }));
+    const address = 'http://ui.invalid';
+    const routes = {
+      '/': '<form action="/home" method="post"><input type="password"><button>Start</button></form>',
+      '/home': '<a href="/past">History</a>',
+      '/past': '<input type="checkbox" aria-label="Select all">',
+    };
+    const pilot = await browserPilot();
+    const visit = pilot.visit;
+    pilot.visit = async () => {
+      const tab = await visit();
+      await tab.context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        return url.origin === address && Object.hasOwn(routes, url.pathname)
+          ? route.fulfill({ contentType: 'text/html', body: routes[url.pathname] }) : route.abort();
+      });
+      return tab;
+    };
+    pilot.onArrival = async (page, origin, measure) => {
+      for (const [role, name] of [['link', 'History'], ['checkbox', 'Select all']]) {
+        await measure({ role, name, occurrence: 0 }, async () => {
+          await page.getByRole(role, { name }).click({ timeout: 2000 });
+          return true;
+        });
+      }
+    };
+    await explore({ address }, out, 'guided', [], pilot);
+    const report = JSON.parse(fs.readFileSync(path.join(out, 'explore-guided.json'), 'utf8'));
+    assert.equal(report.totals.pressed, 3);
+    const form = report.pages[0].controls.find(c => c.name === 'Start');
+    const [link, checkbox] = form.revealed;
+    assert.equal(form.navigated, address + '/home');
+    assert.equal(link.navigated, address + '/past');
+    assert.equal(checkbox.navigated, undefined);
+    assert.deepEqual(checkbox.opened_by, ['Start', 'History']);
+  });

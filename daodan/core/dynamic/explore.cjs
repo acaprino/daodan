@@ -672,7 +672,9 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
                     revealedUsed += 1;
                     const child = { role, name, occurrence, opened_by: [...opened], state: 'failed', reason: 'unverified' };
                     (entry.revealed ||= []).push(child);
-                    if (!await measure(child, landed, dispatch, true)) return false;
+                    // A previous guided press may already have left the form's arrival page.
+                    const from = where(page.url(), origin);
+                    if (!from || !await measure(child, from, dispatch, true)) return false;
                     delete child.reason;
                     opened.push(name);
                     return true;
