@@ -38,6 +38,19 @@ invalid capture or an MCP tool failure stop the test. The product never switches
 The manual Modal workflow accepts `run=vision` with a separate `allow_openrouter` switch, off by default.
 Run and result notices contain no screenshot, code or provider text.
 
+### Local Linux run on explicit request
+
+Only for this synthetic fixture. Use the pinned Mukade binary (`DAODAN_MUKADE`), Node, Playwright Core
+1.64.1 (`DAODAN_PLAYWRIGHT` points to the package directory), its Chromium headless shell and the Python
+dependencies of Daodan. Set `PLAYWRIGHT_BROWSERS_PATH` for a nonstandard browser cache. Supply
+`DAODAN_API_KEY` through the vault. The browser and MCP tool run without the provider key.
+The profile `janura-fast` selects `janura-qwen` in the checked-in endpoint configuration.
+The local command never calls another profile.
+
+```sh
+DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura
+```
+
 ## Decision rule
 
 Score each profile separately. A pass requires successful completion on the requested profile, one round,
@@ -46,10 +59,12 @@ outer whitespace. Reject a truncated response. The command exits unsuccessfully 
 
 ## Result
 
-No live measurement yet. On 17 December 2026, 18 local checks passed on Linux with Python 3.13.5 and
-MCP SDK 2.3.0. The [17 offline tests](../../tests/test_ui_vision_benchmark.py) used a simulated CLI and a
-synthetic PNG. The stdio client received exactly one image block, no text or structured data, and an error
-on a second request. The remaining check parsed the Modal driver. No browser, Modal worker or model ran.
+On 17 December 2026, 20 offline checks passed on Linux with Python 3.13.5 and MCP SDK 2.3.0.
+The [19 offline tests](../../tests/test_ui_vision_benchmark.py) include a simulated CLI and the local
+opt-in and profile restrictions. The remaining check parsed the Modal driver. A separate local capture
+with Playwright Core 1.64.1 and Chromium headless shell 1248 returned one 540 × 160 PNG. The MCP client
+received the same bytes and a second request failed as intended. The Modal workspace spend limit blocked
+its run before capture. The model's recognition remains unmeasured.
 
 ```sh
 python -B -m pytest --noconftest -p no:cacheprovider tests/test_ui_vision_benchmark.py \

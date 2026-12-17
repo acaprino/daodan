@@ -1,6 +1,7 @@
 """One synthetic screenshot, one MCP tool, one Mukade ask per explicitly authorized profile."""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -13,6 +14,17 @@ PROMPT = ("Call ui_screenshot exactly once. Read the six digits in the image fro
 PRIMARY = "janura-fast"
 ALTERNATE = "openrouter-sonnet"
 MODEL_FAILURES = {"timeout", "provider_error", "no_call", "unreadable", "mismatch", "truncated"}
+
+
+def capture(playwright: str) -> tuple[str, bytes]:
+    """Run only the synthetic canvas, with neither credentials nor a user browser profile."""
+    with tempfile.TemporaryDirectory() as home:
+        env = {"HOME": home, "PATH": os.environ["PATH"], "DAODAN_PLAYWRIGHT": playwright,
+               "PLAYWRIGHT_BROWSERS_PATH": os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+               or str(Path.home() / ".cache/ms-playwright")}
+        result = subprocess.run(["node", str(Path(__file__).with_name("canvas.cjs"))], check=True,
+                                stdout=subprocess.PIPE, timeout=60, env=env)
+    return result.stdout[:6].decode("ascii"), result.stdout[6:]
 
 
 def serve():
@@ -36,7 +48,7 @@ def serve():
     server.run(transport="stdio")
 
 
-def read(png: bytes, profile: str) -> tuple[str, str]:
+def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade") -> tuple[str, str]:
     """The reader gets no expected answer. Never log the prompt, reply, image or raw diagnostics."""
     import llm_gateway
     from daodan.core import engines
@@ -51,8 +63,10 @@ def read(png: bytes, profile: str) -> tuple[str, str]:
         frame = root / "screen.png"
         frame.write_bytes(png)
         # Keep the second key out of Mukade and both keys out of the MCP subprocess.
-        env = llm_gateway.mukade_env(environment={key: os.environ[key], "PATH": os.defpath, "HOME": folder},
-                                    data_dir=root / "config", mukade_path="/opt/mukade/mukade")
+        network = {name: os.environ[name] for name in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy",
+                                                       "SSL_CERT_FILE", "SSL_CERT_DIR") if name in os.environ}
+        env = llm_gateway.mukade_env(environment={key: os.environ[key], "PATH": os.defpath, "HOME": folder, **network},
+                                    data_dir=root / "config", mukade_path=mukade_path)
         server = {"name": "daodan", "command": "/usr/bin/env", "cwd": folder,
                   "args": ["-i", sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--stdio"]}
         # MukadeRemote.run intentionally has no image permission. Use Daodan's CLI runner for
@@ -115,7 +129,30 @@ def measure(expected: str, png: bytes, reader, *, allow_openrouter: bool) -> lis
     return results
 
 
+def local_janura():
+    """One explicitly requested Linux run. The local path has no alternate provider."""
+    from functools import partial
+
+    root = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(root / "tests"), str(root)]
+    import llm_gateway
+
+    if not llm_gateway.live_enabled():
+        raise SystemExit("Set DAODAN_LIVE_LLM=1 and provide DAODAN_API_KEY")
+    binary = llm_gateway.ensure_mukade()
+    if "v" + llm_gateway._verify_mukade_binary(binary) != llm_gateway.MUKADE_TAG:
+        raise SystemExit("Use the pinned Mukade release")
+    expected, png = capture(os.environ["DAODAN_PLAYWRIGHT"])
+    result, = measure(expected, png, partial(read, mukade_path=binary), allow_openrouter=False)
+    print(json.dumps({**result, "model": llm_gateway.profile_config(PRIMARY)["model"]}), flush=True)
+    if result["status"] != "pass":
+        raise SystemExit(1)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] != ["--stdio"]:
-        raise SystemExit("Use modal run benchmarks/ui-vision/modal_vision.py")
-    serve()
+    if sys.argv[1:] == ["--stdio"]:
+        serve()
+    elif sys.argv[1:] == ["--local-janura"]:
+        local_janura()
+    else:
+        raise SystemExit("Use modal run benchmarks/ui-vision/modal_vision.py or --local-janura")

@@ -1,7 +1,6 @@
 """DAODAN_LIVE_LLM=1 modal run benchmarks/ui-vision/modal_vision.py"""
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -23,10 +22,10 @@ app = modal.App("daodan-ui-vision")
 @app.function(image=browser, cpu=2, memory=2048, timeout=90, block_network=True)
 def capture() -> tuple[str, bytes]:
     # The test image already carries Daodan's Playwright, Chromium and benchmarks. No model secret.
-    result = subprocess.run(["node", REMOTE + "/canvas.cjs"], check=True, stdout=subprocess.PIPE, timeout=60,
-                            env={"PATH": os.environ["PATH"], "HOME": os.environ["HOME"],
-                                 "DAODAN_PLAYWRIGHT": "/opt/playwright/node_modules/playwright-core"})
-    return result.stdout[:6].decode("ascii"), result.stdout[6:]
+    sys.path.insert(0, REMOTE)
+    import ui_vision
+
+    return ui_vision.capture("/opt/playwright/node_modules/playwright-core")
 
 
 @app.function(image=reader, cpu=2, memory=2048, timeout=180, secrets=[modal.Secret.from_name("daodan-llm")])

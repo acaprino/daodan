@@ -2,6 +2,8 @@
 import asyncio
 import base64
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -118,3 +120,40 @@ def test_a_separate_opt_in_allows_only_a_second_attempt_after_model_failure():
 def test_bad_capture_stops_before_reading(png):
     with pytest.raises(ValueError, match="Invalid canvas"):
         probe.measure(EXPECTED, png, lambda *_: pytest.fail("unexpected call"), allow_openrouter=True)
+
+
+def test_synthetic_browser_has_no_provider_environment(monkeypatch):
+    def run(argv, *, env, **kwargs):
+        assert argv[0] == "node" and Path(argv[1]).name == "canvas.cjs"
+        assert set(env) == {"HOME", "PATH", "DAODAN_PLAYWRIGHT", "PLAYWRIGHT_BROWSERS_PATH"}
+        assert env["HOME"] != os.environ["HOME"] and env["DAODAN_PLAYWRIGHT"] == "/opt/pw"
+        return subprocess.CompletedProcess(argv, 0, stdout=EXPECTED.encode() + PNG)
+
+    monkeypatch.setenv("HOME", "/home/test")
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setattr(subprocess, "run", run)
+    assert probe.capture("/opt/pw") == (EXPECTED, PNG)
+
+
+def test_local_probe_requires_opt_in_and_stays_on_janura(monkeypatch):
+    import llm_gateway
+
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("DAODAN_LIVE_LLM", "0")
+    with pytest.raises(SystemExit, match="DAODAN_LIVE_LLM"):
+        probe.local_janura()
+    monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
+    monkeypatch.setenv("DAODAN_PLAYWRIGHT", "/opt/pw")
+    monkeypatch.setattr(llm_gateway, "ensure_mukade", lambda: "/opt/test/mukade")
+    monkeypatch.setattr(llm_gateway, "_verify_mukade_binary", lambda binary: engines.MUKADE_VERSION)
+    monkeypatch.setattr(probe, "capture", lambda _: (EXPECTED, PNG))
+    calls = []
+
+    def timeout(png, profile, *, mukade_path):
+        calls.append((profile, mukade_path))
+        return "timeout", ""
+
+    monkeypatch.setattr(probe, "read", timeout)
+    with pytest.raises(SystemExit) as failed:
+        probe.local_janura()
+    assert failed.value.code == 1 and calls == [(probe.PRIMARY, "/opt/test/mukade")]
