@@ -92,7 +92,8 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
 
     # Step 2: Parse structure
     try:
-        structure = parse_content(content, file_path)
+        # A supplied parse and its snapshot entry must name the same file.
+        structure = parse_content(content, file_path.resolve())
     except (SyntaxError, ValueError) as e:
         classification = classify_from_content(content, str(file_path))
         return {

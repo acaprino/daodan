@@ -36,14 +36,21 @@ def recorder_fingerprint(module: str) -> str:
     return digest.hexdigest()
 
 
+def observer_inputs(observer) -> tuple:
+    return observer.NAME, observer.VERSION, recorder_fingerprint(getattr(observer, "__name__", ""))
+
+
+def graph_inputs(graphs: dict, languages) -> list:
+    """Only graph producers and their options. Observations written by this run cannot invalidate it."""
+    return [(language, graphs[language]["engine"], graphs[language].get("version"),
+             graphs[language].get("adapter_digest"), graphs[language].get("options_digest"),
+             graphs[language].get("state"), (graphs[language].get("indexer") or {}).get("installed_packages"))
+            for language in languages]
+
+
 def key(binding: dict, graphs: dict, languages: list[str], observer, plan: dict) -> str:
     inputs = [binding["manifest_digest"], binding["parser_fingerprint"], binding["resolver_version"],
-              observer.NAME, observer.VERSION, recorder_fingerprint(getattr(observer, "__name__", "")),
-              [(language, graphs[language]["engine"], graphs[language].get("version"),
-                graphs[language].get("adapter_digest"), graphs[language].get("options_digest"),
-                graphs[language].get("state"), (graphs[language].get("indexer") or {}).get("installed_packages"))
-               for language in languages],
-              plan]
+              *observer_inputs(observer), graph_inputs(graphs, languages), plan]
     return hashlib.sha256(json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 

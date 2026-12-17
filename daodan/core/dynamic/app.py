@@ -931,9 +931,13 @@ def startup(folder: Path, digest: str, answered: dict[str, list[dict]]) -> list[
 
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
     """Place each pressed control's recorded server interval sites (`server_sites`) onto snapshot references via
-    `dynamic.join`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
+    `dynamic.control_calls`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
     from daodan.core import code_graph, dynamic, engine_pass, observed_entries, resolve_edges
     if not Path(manifest).is_file():
+        return pages
+    controls = [control for page in pages for control in observed_entries._walk(page.get("controls") or [])
+                if control.get("state") == "pressed"]
+    if not controls:
         return pages
     observer = control_observers(dynamic.observers()).get(family_name)
     rel_folder = posixpath.dirname(str(declared_in or "").partition("#")[0])
@@ -964,60 +968,47 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                     found = [d for d in decls_by_file.get(rel, ()) if abs(d[1] - line) <= 1]
                 return min(found, key=lambda d: (d[2] - d[1], abs(d[1] - line)))[0] if found else None
 
-            for page in pages:
-                for control in observed_entries._walk(page.get("controls") or []):
-                    if control.get("state") != "pressed":
-                        continue
-                    joined: dict[tuple, dict] = {}
-                    if observer and (norm := observer.control_sites(control)):
-                        for language in observer.LANGUAGES:
-                            rows, _facts = dynamic.join(snapshot, language, norm, edges, observer)
-                            for row in rows:
-                                caller = row["caller"] or f"{row['file']}::<module>"
-                                callee = row["target_id"] or row["symbol"]
-                                item = {
-                                    "caller": caller, "callee": callee,
-                                    **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
-                                    **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
-                                    "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
-                                    "verdict": row["verdict"], "resolver": row["resolver"],
-                                }
-                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
-                    caught = control.get("handler") or {}
-                    handler_id = decl_at(
-                        caught.get("source") or caught.get("url"),
-                        (caught.get("start") or {}).get("line") or caught.get("line"),
-                    )
+            server = dynamic.control_calls(snapshot, observer, controls) if observer else {}
+            by_caller = {}
+            for edge in edges:
+                if edge.get("reference_id") is not None and edge.get("caller"):
+                    by_caller.setdefault(edge["caller"], []).append(edge)
+            for number, control in enumerate(controls):
+                rows = server.get(number, [])
+                caught = control.get("handler") or {}
+                handler_id = decl_at(
+                    caught.get("source") or caught.get("url"),
+                    (caught.get("start") or {}).get("line") or caught.get("line"),
+                )
+                if handler_id:
+                    control["handler_id"] = handler_id
+                if edges and (control.get("calls") or handler_id):
+                    ran_ids = {
+                        d for call in control.get("calls") or ()
+                        if (d := decl_at(call.get("source"), call.get("line")))
+                    }
                     if handler_id:
-                        control["handler_id"] = handler_id
-                    if edges and (control.get("calls") or handler_id):
-                        ran_ids = {
-                            d for call in control.get("calls") or ()
-                            if (d := decl_at(call.get("source"), call.get("line")))
-                        }
-                        if handler_id:
-                            ran_ids.add(handler_id)
-                        for edge in edges:
-                            ref = edge.get("reference_id")
-                            caller = edge.get("caller")
-                            target = edge.get("target_id")
-                            if ref is None or caller not in ran_ids:
-                                continue
-                            if (target and target in ran_ids) or edge.get("verdict") == "external":
-                                callee = target or edge.get("symbol") or ""
-                                item = {
-                                    "caller": caller, "callee": callee,
-                                    **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
-                                    **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
-                                    "reference_id": ref, "file": edge["file"], "line": edge["l0"],
-                                    "verdict": edge["verdict"], "resolver": edge["resolver"],
-                                }
-                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
-                    if joined:
-                        control["joined"] = sorted(
-                            joined.values(),
-                            key=lambda item: (item["file"], item["line"], item["reference_id"], item["callee"]),
-                        )
+                        ran_ids.add(handler_id)
+                    for caller in sorted(ran_ids):
+                        for edge in by_caller.get(caller, ()):
+                            if edge.get("target_id") in ran_ids or edge.get("verdict") == "external":
+                                rows.append(edge)
+                joined = {}
+                for row in rows:
+                    caller = row["caller"] or f"{row['file']}::<module>"
+                    callee = row.get("target_id") or row.get("symbol") or ""
+                    item = {
+                        "caller": caller, "callee": callee,
+                        **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
+                        **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
+                        "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
+                        "verdict": row["verdict"], "resolver": row["resolver"],
+                    }
+                    joined.setdefault((caller, callee, item["reference_id"]), item)
+                if joined:
+                    control["joined"] = sorted(
+                        joined.values(), key=lambda item: (item["file"], item["line"], item["reference_id"], item["callee"])
+                    )
     except (OSError, ValueError, sqlite3.Error):
         return pages
     return pages
@@ -1105,9 +1096,10 @@ def explore(
     picked: list[dict] | None = None,
     choices: list[dict] | None = None,
     report=None,
+    graphs: dict | None = None,
 ) -> AppResult:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
-    from daodan.core import commands, observed_entries, technologies, ui_context
+    from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
     from daodan.core.dynamic import execution_cache
 
     planned = plan(
@@ -1137,13 +1129,21 @@ def explore(
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
     digest = observed_entries.exploration_digest(digest, record_)
+    families = {one.get("family", "node") for one in planned["apps"]}
+    controls = [(family, observer.LANGUAGES, execution_cache.observer_inputs(observer))
+                for family, observer in sorted(control_observers(dynamic.observers()).items()) if family in families]
+    # Standalone callers have no open snapshot. Never reuse joined pages against an unknown edge store.
+    if graphs is None and not edge_store.default_edge_store(manifest).is_file():
+        graphs = {}
+    graph_key = execution_cache.graph_inputs(graphs, sorted(graphs)) if graphs is not None else None
     key = hashlib.sha256(
-        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, commands.memory_gb(str(Path(project).resolve()))],
+        json.dumps([digest, planned, drivers.hexdigest(), controls, graph_key, secret_hashes,
+                    commands.memory_gb(str(Path(project).resolve()))],
                    sort_keys=True).encode()
     ).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
-        if choices is None and kept["key"] == key and planned["apps"]:
+        if choices is None and graph_key is not None and kept["key"] == key and planned["apps"]:
             return {**kept["result"], "reused": True}
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -1152,7 +1152,8 @@ def explore(
     if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
         seen["sites"] = startup(folder, digest, seen["sites"])
     seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
-    if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
+    if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
+            and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
     return seen

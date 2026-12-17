@@ -166,13 +166,71 @@ def test_failure_continuation_is_scoped_to_the_plan(checkout, discovery, failed,
         assert "private diagnostic" in session.reports[failed]["failed"]
 
 
-def test_an_invalid_report_cannot_publish_an_artifact(checkout):
+@pytest.mark.parametrize("batch", [False, True])
+def test_an_invalid_report_cannot_publish_an_artifact(checkout, batch):
+    seen = []
     registry = _services([], find_modules={"modules": -1, "units": 0, "gaps": 0})
+    if batch:
+        with pytest.raises(ValueError, match="analysis contract"):
+            pipeline.run(checkout[1], listeners=[seen.append], registry=registry, fast_scan=True, run_commands="none")
+    else:
+        with analysis.Session(*checkout, registry=registry, fast_scan=True, listeners=[seen.append]) as session:
+            for _ in range(4):
+                reply = session.run_next()
+            assert reply["step"] == "find_modules" and reply["state"] == "failed"
+            assert not reply["outputs"] and session.request() is None
+    assert [e["kind"] for e in seen if e["step"] == "find_modules" and e["kind"].startswith("step.")] == [
+        "step.started", "step.failed"]
+
+
+def test_invalid_cached_projection_is_recomputed_before_publication(checkout):
+    calls = []
+    registry = _services(calls)
+    registry.require("recognize_stack").fresh = staticmethod(lambda _: {"technologies": -1})
     with analysis.Session(*checkout, registry=registry, fast_scan=True) as session:
-        for _ in range(4):
+        for _ in range(3):
             reply = session.run_next()
-        assert reply["step"] == "find_modules" and reply["state"] == "failed"
-        assert not reply["outputs"] and session.request() is None
+        assert calls == ["recognize_stack"]
+        assert reply["outputs"]["stack"]["technologies"] == 1
+
+
+@pytest.mark.parametrize("filename,source", [
+    ("main.py", "def target(): pass\ndef caller(): target()\n"),
+    ("main.ts", "export function target() {}\nexport function caller() { target() }\n"),
+])
+def test_relative_and_absolute_files_publish_the_same_semantics(tmp_path, monkeypatch, filename, source):
+    from pathlib import Path
+    from daodan.core.analyze_file import analyze_single_file
+
+    monkeypatch.chdir(tmp_path)
+    path = Path("src") / filename
+    path.parent.mkdir()
+    path.write_text(source)
+    relative = analyze_single_file(path, project_root=Path("."), find_usages=True)
+    absolute = analyze_single_file(path.resolve(), project_root=tmp_path, find_usages=True)
+    assert relative["semantic_analysis"]["counts"]["declarations"] == 2
+    assert relative["semantic_analysis"]["counts"]["callsites"] == 1
+    for key in ("semantic_analysis", "dependency_graph", "usages"):
+        assert relative[key] == absolute[key]
+
+
+@pytest.mark.parametrize("bad", [{"units": [{}]}, {"units": [{"kind": "python-project", "root": []}]},
+                                 {"packages": [{"name": "x"}]}, {"command_files": [{"path": "x", "nodes": [{}]}]},
+                                 {"units": [{"kind": "python-project", "root": ".", "registries": [{}]}]}])
+def test_malformed_facts_fail_only_their_source(checkout, bad):
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
+
+    def reader(name, facts):
+        return SimpleNamespace(NAME=name, VERSION="1", RANK="reader", run=lambda ctx: {"facts": facts})
+
+    root, manifest = checkout
+    snapshot.read_project(root, manifest)
+    good = reader("valid", {"units": [{"root": ".", "kind": "python-project"}]})
+    with open_snapshot(manifest) as store:
+        result = premap.derive(manifest, store, sources=(reader("bad", bad), good))
+    assert [unit["sources"] for unit in result["units"]] == [["valid@1"]]
+    assert [gap["source"] for gap in result["gaps"] if gap["kind"] == "source_failed"] == ["bad@1"]
 
 
 def test_installed_components_implement_their_interfaces_and_route_a_mixed_project():
@@ -419,11 +477,44 @@ def test_every_stylesheet_parser_uses_the_same_runner_and_is_listed():
 
     for parser in css.ITEM_PARSERS:
         assert isinstance(parser, ItemParser)
+        assert set(parser.SUFFIXES) <= set(css.READS)
         report = parser.index(lambda *args: pytest.fail("nothing to parse"), [])
         assert report["indexer"] is None
         assert report["components" if parser in css.COMPONENTS.values() else "sheets"] == {}
     engines = analysis.components()["link_calls"]["services"]
     assert next(item["parsers"] for item in engines if item["name"] == css.NAME) == list(css.PARSERS)
+
+
+def test_new_dialect_and_component_aliases_are_routed_once(tmp_path, monkeypatch):
+    from daodan.core.indexers import css
+    from daodan.core.indexers.css_contracts import ParserRegistry
+
+    calls = []
+
+    def components(runner, items):
+        calls.append([item["path"] for item in items])
+        return {"indexer": None, "components": {item["key"]: {
+            "blocks": [{"lang": "alt", "line": 1, "text": ".example {}"}], "classes": []} for item in items}}
+
+    def sheets(runner, items):
+        calls.append([item["key"] for item in items])
+        return {"indexer": None, "sheets": {item["key"]: {"tree": []} for item in items}}
+
+    component = SimpleNamespace(SCRIPT=tmp_path / "widget.js", SUFFIXES=(".widget", ".view"), index=components)
+    sheet = SimpleNamespace(SCRIPT=tmp_path / "sheet.js", SUFFIXES=(".sheet", ".alt"), index=sheets)
+    registry = ParserRegistry({"css": css.css_csstree, "sheet": sheet}, (component,))
+    monkeypatch.setattr(css, "REGISTRY", registry)
+    files = ["a.widget", "b.VIEW", "c.sheet", "d.alt"]
+    assert registry.dialects["alt"] == "sheet"
+    assert registry.stylesheets == (*css.css_csstree.SUFFIXES, ".sheet", ".alt")
+    graph = css.run(tmp_path, lambda *args: pytest.fail("unexpected native call"), files)
+    assert graph["files"] == {"snapshot": 4, "indexed": 4, "missing": []}
+    assert calls == [["c.sheet", "d.alt"], ["a.widget", "b.VIEW"], ["a.widget#0", "b.VIEW#0"]]
+    with pytest.raises(ValueError, match="duplicate"):
+        ParserRegistry({"sheet": sheet}, (component, component))
+    with pytest.raises(ValueError, match="extension"):
+        ParserRegistry({"sheet": sheet}, (SimpleNamespace(SCRIPT=tmp_path / "other.js", SUFFIXES=(".alt",),
+                                                          index=components),))
 
 
 def test_native_parser_batches_preserve_duplicates_and_never_repeat_incomplete_work():

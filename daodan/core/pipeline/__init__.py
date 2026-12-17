@@ -83,6 +83,7 @@ class Context:
     run_commands: str | None = None  # what `run_and_observe` runs (`dynamic.RUN_COMMANDS`): None, `dynamic.DEFAULT`
     results: dict = field(default_factory=dict)  # each step's result by its name, for the steps after it
     stopped: bool = False  # StepFailed blocks consumers even when the owner can recover from ordinary errors
+    views: dict[str, tuple[str, dict]] = field(default_factory=dict)
 
 
 def _inventory_only(manifest: Path) -> bool:
@@ -397,7 +398,8 @@ class RunAndObserve(Step[Context]):
     OPTIONAL = ("technologies", "entry_points")
     PRODUCTS = {
         "commands_box": Product({}, lambda r: {} if r.get("commands_ready") else None),
-        "observed": Product({"languages": COUNT}, lambda r: {"languages": len(r["languages"])}
+        "observed": Product({"languages": COUNT}, lambda r: {
+            "languages": sum(item["state"] == "observed" for item in r["languages"].values())}
                             if r.get("requested") else None),
     }
     WITHOUT = "the graph is the static one; run the analysis again"  # what a run observes is added to that graph
@@ -785,17 +787,19 @@ def _run_steps(context: Context, chosen: tuple) -> None:
     results, bus = context.results, context.bus
     run_commands = context.run_commands
     for step in chosen:
+        context.views.pop(step.NAME, None)
         decision = {"requested": run_commands != "none"} if step.NAME == RunAndObserve.NAME else {}
         failed = None
         try:
             step.prepare(context)
             if (done := _fresh(step, context)) is not None:
-                bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME, outputs=list(step.OUTPUTS),
+                bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME,
+                         outputs=list(context.views[step.NAME][1]),
                          reason="inputs unchanged")
                 results[step.NAME] = done
                 continue
             bus.emit("step.started", step.NAME, step=step.NAME, inputs=list(step.INPUTS), **decision)
-            results[step.NAME] = step.checked(step.run(context))
+            results[step.NAME] = step.checked(step.run(context), views=context.views)
         except StepFailed as failure:
             bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
                      remedy=failure.remedy)
@@ -820,15 +824,16 @@ def _run_steps(context: Context, chosen: tuple) -> None:
                      remedy="run the analysis again: this step did not end")
             raise
         said = results[step.NAME]
+        outputs = list(context.views[step.NAME][1]) if step.NAME in context.views else []
         if step.NAME == RunAndObserve.NAME:
             decision.update({key: said[key] for key in ("requested", "outcome", "work") if key in said})
             if failed and decision["requested"]:
                 decision["outcome"] = "none"
         if isinstance(said, dict) and said.get("skipped"):  # it ran nothing, and says why
-            bus.emit("step.skipped", f"{step.NAME}: {said['skipped']}", step=step.NAME, outputs=list(step.OUTPUTS),
+            bus.emit("step.skipped", f"{step.NAME}: {said['skipped']}", step=step.NAME, outputs=outputs,
                      cause=said["skipped"], **decision, **({"remedy": said["remedy"]} if said.get("remedy") else {}))
             continue
-        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS), **decision,
+        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=outputs, **decision,
                  **({"failed": failed} if failed else {}))
 
 
@@ -846,8 +851,8 @@ def _fresh(step, context: Context) -> dict | None:
     `fresh`). Steps 8 and 9 run whenever selected. The runtime view reads the last assembly from the journal."""
     try:
         result = step.fresh(context)
-        return step.checked(result) if result is not None else None
-    except (OSError, ValueError, KeyError):
+        return step.checked(result, views=context.views) if result is not None else None
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 

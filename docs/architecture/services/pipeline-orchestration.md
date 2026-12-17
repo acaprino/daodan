@@ -72,9 +72,11 @@ the code meets it.
    and 6. The runner asks `container.find_engine` once per analysis; when there is none, every model source gets the
    same `container.Gap`.
 3. For each step of the chosen slice, calls `prepare` then `_fresh(step, context)`. Only `RecognizeStack`,
-   `FindModules` and `FindEntryPoints` override `fresh`. A record that cannot be read (`OSError`, `ValueError`, `KeyError`) is stale.
-4. Otherwise emits `step.started`, calls `step.run(context)` and stores the result in `context.results` under the
-   step's name. A result that says `skipped` ends with `step.skipped`, with that cause and its remedy.
+   `FindModules` and `FindEntryPoints` override `fresh`. An unreadable record or a cached projection
+   that fails validation is stale.
+4. Otherwise emits `step.started` and calls `step.run(context)`. Both paths use `Step.checked` before
+   accepting the report in `context.results`. The journal lists the products present in the validated
+   view in `context.views`. A result that says `skipped` ends with `step.skipped`, with that cause and its remedy.
 5. Applies the failure policy. `StepFailed` ends the run with the result `{failed, remedy}`. Any other exception is
    re-raised after `step.failed` when the step's `WITHOUT` is `None`; otherwise it is logged as an error with
    `WITHOUT` as remedy, the result is `{failed}`, and `step.finished` carries `failed`.
