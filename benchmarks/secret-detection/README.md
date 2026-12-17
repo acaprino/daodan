@@ -773,6 +773,21 @@ and before the measure:
     allocations during `secret_mask.masked` (as rule 28 measures it) is lower on the second log of rule 28 and no
     higher on the first log of rule 28 and on the four texts of rule 27 (c).
 
+### Tokens closed by `:`, `(`, `[`, `{`, `#` or `@`, 17 December 2026
+
+**Question.** Rule 26 left a unique token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like unmasked (rule 25
+failed on `|`, in minified bundles). Which of the others can close a token too?
+
+**Decision rule**, written on 17 December 2026 before the measure:
+
+30. (B1-engine) The suffix of the generator's unique tokens (rule 26) is widened by `:`, `(`, `[`, `{`, `#` and `@`,
+    which follow a token in a URL's user and path, a call, an index, a literal or a comment. Each character is taken
+    when the findings it adds on the 80 corpus projects (a finding is added by the character after its secret) hold no
+    `not_secret`, and the negative examples it adds to those masked (rule 22) are placeholders, sample keys or secrets
+    of another shape (rule 10); with the characters taken, the Stack Analyzer probes and the scoped settings pass as
+    before, and the time on the corpus does not change measurably. A character left out stays a known gap in
+    `tests/test_secrets_adversarial.py` and in `docs/upstream-gaps.md`.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
