@@ -1,4 +1,4 @@
-"""One synthetic screenshot, one MCP tool, one Mukade ask per explicitly authorized profile."""
+"""One synthetic screenshot, one MCP tool and an optional control with pixels withheld."""
 import json
 import os
 import subprocess
@@ -13,6 +13,7 @@ PROMPT = ("Call ui_screenshot exactly once. Read the six digits in the image fro
           "Reply only with the six digits. If you cannot see them, reply UNKNOWN.")
 PRIMARY = "janura-fast"
 ALTERNATE = "openrouter-sonnet"
+LOCAL_PROFILES = {"--local-janura": PRIMARY, "--local-openrouter": ALTERNATE}
 MODEL_FAILURES = {"timeout", "provider_error", "no_call", "unreadable", "mismatch", "truncated"}
 
 
@@ -120,43 +121,45 @@ def read(png: bytes, profile: str, *, mukade_path="/opt/mukade/mukade", vision=T
     return "answered", answer
 
 
-def measure(expected: str, png: bytes, reader, *, allow_openrouter: bool) -> list[dict]:
+def measure(expected: str, png: bytes, reader, *, first: str = PRIMARY, allow_openrouter: bool = False) -> list[dict]:
     """Compare outside the reader. A failure of the infrastructure is not a model result."""
     if not (len(expected) == 6 and expected.isascii() and expected.isdigit()
             and png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) <= LIMIT):
         raise ValueError("Invalid canvas capture")
     results = []
-    for profile in (PRIMARY, ALTERNATE):
+    profiles = (PRIMARY, ALTERNATE) if first == PRIMARY and allow_openrouter else (first,)
+    for profile in profiles:
         start = monotonic()
         status, answer = reader(png, profile)
         if status == "answered":
             status = "pass" if answer == expected else "mismatch"
         results.append({"profile": profile, "status": status, "bytes": len(png),
                         "seconds": round(monotonic() - start, 2)})
-        if not allow_openrouter or status not in MODEL_FAILURES:
+        if status not in MODEL_FAILURES:
             break
     return results
 
 
-def local_janura(*, control=False):
-    """One explicitly requested Linux run. The local path has no alternate provider."""
+def local_probe(profile: str, *, control=False):
+    """One explicitly selected Linux profile, with no automatic provider switch."""
     from functools import partial
 
     root = Path(__file__).resolve().parents[2]
     sys.path[:0] = [str(root / "tests"), str(root)]
     import llm_gateway
 
-    if not llm_gateway.live_enabled():
-        raise SystemExit("Set DAODAN_LIVE_LLM=1 and provide DAODAN_API_KEY")
+    config = llm_gateway.profile_config(profile)
+    if not llm_gateway.live_enabled(key_env=config["key_env"]):
+        raise SystemExit(f"Set DAODAN_LIVE_LLM=1 and provide {config['key_env']}")
     binary = llm_gateway.ensure_mukade()
     if "v" + llm_gateway._verify_mukade_binary(binary) != llm_gateway.MUKADE_TAG:
         raise SystemExit("Use the pinned Mukade release")
     expected, png = capture(os.environ["DAODAN_PLAYWRIGHT"])
     passed = True
     for vision in ([False, True] if control else [True]):
-        evidence = {"vision": vision, "model": llm_gateway.profile_config(PRIMARY)["model"]}
+        evidence = {"vision": vision, "model": config["model"]}
         reader = partial(read, mukade_path=binary, vision=vision, evidence=evidence)
-        result, = measure(expected, png, reader, allow_openrouter=False)
+        result, = measure(expected, png, reader, first=profile)
         if not vision and result["status"] == "pass":
             result["status"] = "unexpected_control_match"
         passed &= result["status"] == "pass" if vision else result["status"] in ("unreadable", "mismatch")
@@ -168,7 +171,7 @@ def local_janura(*, control=False):
 if __name__ == "__main__":
     if sys.argv[1:] == ["--stdio"]:
         serve()
-    elif sys.argv[1:] in (["--local-janura"], ["--local-janura", "--control"]):
-        local_janura(control="--control" in sys.argv)
+    elif len(sys.argv) > 1 and sys.argv[1] in LOCAL_PROFILES and sys.argv[2:] in ([], ["--control"]):
+        local_probe(LOCAL_PROFILES[sys.argv[1]], control="--control" in sys.argv)
     else:
-        raise SystemExit("Use modal run benchmarks/ui-vision/modal_vision.py or --local-janura")
+        raise SystemExit("Select --local-janura or --local-openrouter, optionally followed by --control")

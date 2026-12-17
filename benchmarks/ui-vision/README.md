@@ -42,17 +42,26 @@ Run and result notices contain no screenshot, code or provider text.
 
 Only for this synthetic fixture. Use the pinned Mukade binary (`DAODAN_MUKADE`), Node, Playwright Core
 1.64.1 (`DAODAN_PLAYWRIGHT` points to the package directory), its Chromium headless shell and the Python
-dependencies of Daodan. Set `PLAYWRIGHT_BROWSERS_PATH` for a nonstandard browser cache. Supply
-`DAODAN_API_KEY` through the vault. The browser and MCP tool run without the provider key.
-The profile `janura-fast` selects `janura-qwen` in the checked-in endpoint configuration.
-The local command never calls another profile.
+dependencies of Daodan. Set `PLAYWRIGHT_BROWSERS_PATH` for a nonstandard browser cache.
+Choose one command. Only Mukade receives the selected key. The browser and MCP tool receive neither key.
+
+For a paid run through `openrouter-sonnet`, supply `OPENROUTER_API_KEY` through the environment.
+This command skips Janura entirely.
+
+```sh
+DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter
+```
+
+For `janura-fast` (`janura-qwen`), supply `DAODAN_API_KEY` through the environment.
+This command stays on Janura even if the request fails.
 
 ```sh
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-janura
 ```
 
-Append `--control` for two independent asks on one freshly captured frame. Both use the same tool,
-prompt and profile. The first omits `--vision` and its byte budget, so Mukade withholds the pixels.
+Append `--control` for two independent asks on one freshly captured frame. Both asks can incur charges.
+They use the same tool, prompt and profile. The first omits `--vision` and its byte budget, so Mukade
+withholds the pixels.
 The second enables Vision. The tool must consume the PNG in each ask. Only a mismatch or unreadable
 answer counts as a valid negative control. A correct answer without pixels invalidates the comparison.
 
@@ -64,14 +73,14 @@ outer whitespace. Reject a truncated response. The command exits unsuccessfully 
 
 ## Result
 
-On 17 December 2026, 21 offline checks passed on Linux with Python 3.13.5 and MCP SDK 2.3.0.
-The [20 offline tests](../../tests/test_ui_vision_benchmark.py) include a simulated CLI and the local
-opt-in and profile restrictions. The remaining check parsed the Modal driver. A separate local capture
+On 17 December 2026, 23 offline checks passed on Linux with Python 3.13.5 and MCP SDK 2.3.0.
+The [22 offline tests](../../tests/test_ui_vision_benchmark.py) cover the MCP tool, simulated CLI replies,
+live opt-in and key isolation for both profiles. The remaining check parsed the Modal driver. A separate local capture
 with Playwright Core 1.64.1 and Chromium headless shell 1248 returned one 540 × 160 PNG. The MCP client
 received the same bytes and a second request failed as intended. The Modal workspace spend limit blocked
 its run before capture.
 
-The local paired run used Mukade 0.1.8 on Linux, `janura-qwen` through the `janura-fast` profile
+The local Janura pair used Mukade 0.1.8 on Linux, `janura-qwen` through the `janura-fast` profile
 and one 8,738-byte PNG. Results are in [paired.jsonl](paired.jsonl).
 
 | Pixels forwarded by Mukade | MCP screenshot | Provider outcome | Seconds |

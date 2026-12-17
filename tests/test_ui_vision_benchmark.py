@@ -135,13 +135,23 @@ def test_synthetic_browser_has_no_provider_environment(monkeypatch):
     assert probe.capture("/opt/pw") == (EXPECTED, PNG)
 
 
-def test_local_probe_requires_opt_in_and_stays_on_janura(monkeypatch):
+@pytest.mark.parametrize("selected,key,other", [
+    (probe.PRIMARY, "DAODAN_API_KEY", "OPENROUTER_API_KEY"),
+    (probe.ALTERNATE, "OPENROUTER_API_KEY", "DAODAN_API_KEY"),
+])
+def test_local_probe_requires_opt_in_and_stays_on_selected_profile(monkeypatch, selected, key, other):
     import llm_gateway
 
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv(other, "unrelated")
+    monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
+    with pytest.raises(SystemExit, match=key):
+        probe.local_probe(selected)
+    monkeypatch.delenv(other)
+    monkeypatch.setenv(key, "test")
     monkeypatch.setenv("DAODAN_LIVE_LLM", "0")
     with pytest.raises(SystemExit, match="DAODAN_LIVE_LLM"):
-        probe.local_janura()
+        probe.local_probe(selected)
     monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
     monkeypatch.setenv("DAODAN_PLAYWRIGHT", "/opt/pw")
     monkeypatch.setattr(llm_gateway, "ensure_mukade", lambda: "/opt/test/mukade")
@@ -156,20 +166,24 @@ def test_local_probe_requires_opt_in_and_stays_on_janura(monkeypatch):
 
     monkeypatch.setattr(probe, "read", timeout)
     with pytest.raises(SystemExit) as failed:
-        probe.local_janura()
-    assert failed.value.code == 1 and calls == [(probe.PRIMARY, "/opt/test/mukade")]
+        probe.local_probe(selected)
+    assert failed.value.code == 1 and calls == [(selected, "/opt/test/mukade")]
 
 
-def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(monkeypatch, capsys):
+@pytest.fixture
+def single_frame(monkeypatch):
     import llm_gateway
 
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
     monkeypatch.setenv("DAODAN_LIVE_LLM", "1")
     monkeypatch.setenv("DAODAN_PLAYWRIGHT", "/opt/pw")
     monkeypatch.setattr(llm_gateway, "ensure_mukade", lambda: "/opt/test/mukade")
     monkeypatch.setattr(llm_gateway, "_verify_mukade_binary", lambda binary: engines.MUKADE_VERSION)
     frames = iter([(EXPECTED, PNG)])
     monkeypatch.setattr(probe, "capture", lambda _: next(frames))
+
+
+def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(monkeypatch, capsys, single_frame):
+    monkeypatch.setenv("DAODAN_API_KEY", "test")
 
     def fake_cli(argv, **kwargs):
         frame = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
@@ -186,7 +200,7 @@ def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(mon
 
     monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
     with pytest.raises(SystemExit) as failed:
-        probe.local_janura(control=True)
+        probe.local_probe(probe.PRIMARY, control=True)
     assert failed.value.code == 1
     output = capsys.readouterr().out
     assert "private" not in output and "UNKNOWN" not in output and EXPECTED not in output
@@ -194,3 +208,26 @@ def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(mon
     assert control["vision"] is False and control["status"] == "unreadable"
     assert live["vision"] is True and live["status"] == "provider_error" and live["http"] == 400
     assert control["screenshot_ok"] and live["screenshot_ok"]
+
+
+def test_openrouter_pair_uses_only_its_own_key_and_profile(monkeypatch, capsys, single_frame):
+    monkeypatch.setenv("DAODAN_API_KEY", "unrelated")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "selected")
+
+    def fake_cli(argv, *, env, **kwargs):
+        assert env["OPENROUTER_API_KEY"] == "selected" and "DAODAN_API_KEY" not in env
+        assert argv[argv.index("--endpoint") + 1] == probe.ALTERNATE
+        frame = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
+        assert frame.read_bytes() == PNG
+        frame.unlink()
+        return "done", 0, {"schema": "mukade.ask/1", "endpoint": probe.ALTERNATE, "ok": True,
+                           "tool_calls": [CALL], "tool_rounds": 1, "truncated": False,
+                           "text": EXPECTED if "--vision" in argv else "UNKNOWN"}, ""
+
+    monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
+    probe.local_probe(probe.ALTERNATE, control=True)
+    output = capsys.readouterr().out
+    assert EXPECTED not in output and "selected" not in output and "unrelated" not in output
+    control, live = map(json.loads, output.splitlines())
+    assert control["profile"] == live["profile"] == probe.ALTERNATE
+    assert control["status"] == "unreadable" and live["status"] == "pass"
