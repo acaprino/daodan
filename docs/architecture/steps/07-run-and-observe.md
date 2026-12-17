@@ -209,6 +209,11 @@ ones in `ACTIVE` and records a gap for the others.
   to press those controls. No cookies or live references are copied. The controls add no presses or handler
   evidence. `login_not_passed` still describes clean visits. An arrival without a visible login leaves access
   unverified.
+- **Guided visits in the synthetic benchmark.** A library pilot can supply `onArrival` to keep that tab
+  open after the scripted measurement closes. The [guided session](../../../benchmarks/ui-vision/session.md)
+  accepts one proposed button from the selected Mukade engine. Playwright checks the current reference,
+  dispatches the click and reads the page again. The session keeps the browser event and the goal check
+  separate from the scripted press. No standard launcher installs this callback.
 - **In the map:** the envelope turns `ui.json` targets and the explored pages into `dispositivo` (device),
   `applicazione` (application) and `schermata` (screen) nodes, and a press that navigated into an `attiva`
   (activates) relation between two screens (`visual._ui_nodes`,

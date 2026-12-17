@@ -12,6 +12,10 @@ Immagina che Playwright prema «Salva» in una pagina web e si apra un dialogo n
 
 Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8), che supporta gli screenshot MCP su `ask remote`. L’invio delle immagini resta disattivato. Il contratto qui sotto è una **proposta**. Restano da integrare e provare il cambio di lettore, il fronte MCP per la UI e la visione in Daodan.
 
+La [prova di sessione guidata](../../benchmarks/ui-vision/session.md) collega il giro scritto a Mukade
+su due pagine simulate. La sessione propone al modello i pulsanti ammessi e verifica ogni clic nella
+scheda aperta. Il passo 7 ordinario conserva la lettura dopo l’invio senza abilitare la guida del modello.
+
 ## Architettura
 
 ```mermaid

@@ -52,6 +52,13 @@ def serve():
     server.run(transport="stdio")
 
 
+def model_env(key: str, folder: str):
+    """Keep the other key and the user's home out of the selected Mukade process."""
+    network = {name: os.environ[name] for name in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy",
+                                                   "SSL_CERT_FILE", "SSL_CERT_DIR") if name in os.environ}
+    return {key: os.environ[key], "PATH": os.defpath, "HOME": folder, **network}
+
+
 def ask(png: bytes, profile: str, prompt: str, *, mukade_path="/opt/mukade/mukade",
         vision=True, evidence=None) -> tuple[str, str]:
     """The reader gets no expected answer. Never log the prompt, reply, image or raw diagnostics."""
@@ -68,9 +75,7 @@ def ask(png: bytes, profile: str, prompt: str, *, mukade_path="/opt/mukade/mukad
         frame = root / "screen.png"
         frame.write_bytes(png)
         # Keep the second key out of Mukade and both keys out of the MCP subprocess.
-        network = {name: os.environ[name] for name in ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy",
-                                                       "SSL_CERT_FILE", "SSL_CERT_DIR") if name in os.environ}
-        env = llm_gateway.mukade_env(environment={key: os.environ[key], "PATH": os.defpath, "HOME": folder, **network},
+        env = llm_gateway.mukade_env(environment=model_env(key, folder),
                                     data_dir=root / "config", mukade_path=mukade_path)
         server = {"name": "daodan", "command": "/usr/bin/env", "cwd": folder,
                   "args": ["-i", sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--stdio"]}

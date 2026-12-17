@@ -336,7 +336,11 @@ def _ask_outcome(state: str, code: int | None, payload: dict | None, stderr: str
             text = raw_text or ""
             if text:
                 say("text", text=text)
-            return _outcome("done", text, payload.get("session_id"))
+            outcome = _outcome("done", text, payload.get("session_id"))
+            # A complete-looking JSON prefix cannot authorize a UI action if Mukade cut the answer.
+            if payload.get("truncated"):
+                outcome["truncated"] = True
+            return outcome
         err = (payload.get("error") or {}).get("message") if isinstance(payload.get("error"), dict) else None
         return _outcome("failed", cause=err or stderr or f"mukade exited with code {code}")
     return _outcome("failed", cause=stderr or f"mukade exited with code {code}")

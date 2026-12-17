@@ -1,0 +1,109 @@
+'use strict';
+// A synthetic page in the real explorer. The browser has no network and the page has no model key.
+const { chromium } = require(process.env.DAODAN_PLAYWRIGHT);
+const { createInterface } = require('node:readline');
+const fs = require('node:fs');
+const { explore } = require('../../daodan/core/dynamic/explore.cjs');
+const { attach } = require('../../daodan/core/dynamic/ui_buttons.cjs');
+
+const mode = process.argv[2];
+const settings = JSON.parse(process.argv[3]);
+const send = data => process.stdout.write(JSON.stringify(data) + '\n');
+
+function fixture(mode) {
+  const state = window.fixture = { submissions: 0, events: [], theme: '', item: '', cadence: '', saved: false };
+  function draw(title, labels) {
+    document.body.replaceChildren();
+    const h = document.createElement('h1');
+    h.textContent = title;
+    document.body.append(h);
+    for (const label of labels) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.disabled = label === 'Unavailable';
+      document.body.append(button);
+    }
+  }
+  function finish(message) {
+    draw('Settings', []);
+    const output = document.createElement('output');
+    output.textContent = message;
+    document.body.append(output);
+  }
+  document.addEventListener('submit', event => {
+    event.preventDefault();
+    state.submissions++;
+    if (mode === 'reports') draw('Subscription settings', ['News', 'Reports', 'Offers']);
+    else draw('Appearance', ['Light', 'Dark', 'Unavailable', 'Remove account', 'Auto', 'Auto']);
+  });
+  document.addEventListener('click', event => {
+    if (event.target.type !== 'button') return;
+    const label = event.target.textContent;
+    state.events.push({ label, trusted: event.isTrusted });
+    if (mode === 'inert') return;
+    if (mode !== 'reports') {
+      state.theme = label;
+      finish(label + ' mode enabled');
+    } else if (!state.item) {
+      state.item = label;
+      draw(label + ' frequency', ['Daily', 'Monthly', 'Weekly']);
+    } else if (!state.cadence) {
+      state.cadence = label;
+      draw(state.item + ' · ' + label, ['Cancel', 'Save']);
+    } else if (label === 'Save') {
+      state.saved = true;
+      finish(state.cadence + ' ' + state.item + ' saved');
+    }
+  });
+}
+
+async function confirmed(page) {
+  const state = await page.evaluate(() => window.fixture);
+  const status = page.getByRole('status');
+  if (state.submissions !== 1 || !await status.isVisible()) return false;
+  const text = await status.innerText();
+  if (mode === 'reports') return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
+    && text === 'Weekly Reports saved';
+  return state.theme === 'Dark' && text === 'Dark mode enabled';
+}
+
+async function run() {
+  const input = createInterface({ input: process.stdin });
+  const browser = await chromium.launch();
+  const address = 'http://ui.invalid/';
+  let result;
+  const pilot = {
+    close: () => browser.close(),
+    async visit() {
+      const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+      await context.route('**/*', route => route.request().url() === address ? route.fulfill({
+        contentType: 'text/html',
+        body: '<form><input type="password" aria-label="Test password" required><button>Start</button></form>',
+      }) : route.abort());
+      await context.addInitScript(fixture, mode);
+      return { context, page: await context.newPage(), close: () => context.close(), counted: true };
+    },
+    async onArrival(page, origin) {
+      const session = attach(page, origin, new Set(settings), confirmed);
+      try {
+        send(await session.observe());
+        for await (const line of input) {
+          const command = JSON.parse(line);
+          if (!command) break;
+          if (mode === 'replace') await page.evaluate(() => { document.body.innerHTML = document.body.innerHTML; });
+          send(await session.act(command));
+        }
+        const { submissions, events } = await page.evaluate(() => window.fixture);
+        result = { submissions, events, confirmed: await confirmed(page) };
+      } finally { session.close(); }
+    },
+  };
+  try {
+    await explore({ address }, process.env.HOME, 'session', [], pilot);
+    const report = JSON.parse(fs.readFileSync(process.env.HOME + '/explore-session.json', 'utf8'));
+    send({ ...result, scripted: report.totals.pressed, visits: report.visits });
+  } finally { input.close(); }
+}
+
+run().catch(() => { console.error('Synthetic UI session failed'); process.exitCode = 1; });

@@ -3,6 +3,8 @@
 The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
 The [navigation experiment](navigation.md) tests three consecutive actions and a final confirmation
 using a fresh screenshot after each click.
+The [guided session](session.md) continues a scripted visit in the same tab. It uses accessible
+buttons and an independent goal check to decide when to stop.
 
 ## Question
 

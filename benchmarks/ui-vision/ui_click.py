@@ -82,10 +82,10 @@ async def read_frame(proc):
 
 
 @asynccontextmanager
-async def browser(mode: str):
+async def browser(mode: str, *args, driver="canvas.cjs"):
     with tempfile.TemporaryDirectory() as home:
         proc = await asyncio.create_subprocess_exec(
-            "node", str(Path(__file__).with_name("canvas.cjs")), mode,
+            "node", str(Path(__file__).with_name(driver)), mode, *args,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2 * ui_vision.LIMIT,
             env=ui_vision.browser_env(os.environ["DAODAN_PLAYWRIGHT"], home),
         )

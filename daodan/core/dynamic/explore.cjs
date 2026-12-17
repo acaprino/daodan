@@ -642,8 +642,18 @@ async function explorePages({ out, name, seeds, pilot, recorder, api, origin, st
             // Neither a fresh GET nor replaying the form for each new control is a safe observation.
             if (landed && !there?.protocol) {
               const arrival = await observeArrival(tab, origin, landed).catch(() => null);
-              if (arrival) entry.arrival = arrival;
-              else gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
+              if (arrival) {
+                entry.arrival = arrival;
+                // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
+                // with this callback. Keep later events out of the form's exchanges and its successful press.
+                if (!arrival.login && pilot.onArrival) {
+                  tab.count(entry);
+                  loaded = false;
+                  try { await pilot.onArrival(page, origin); }
+                  catch { gaps.push({ kind: 'explore_page_failed', path: arrival.url,
+                    detail: 'The guided visit stopped after the form press.' }); }
+                }
+              } else gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
                 detail: 'The page changed or could not be read after the password form press. The press was not repeated.' });
             }
             return;
