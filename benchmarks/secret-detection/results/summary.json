@@ -4,7 +4,7 @@
    "canary": 25,
    "daodan": 41,
    "gitleaks": 76,
-   "missed_by_canary": 72,
+   "missed_by_canary": 88,
    "missed_by_daodan": 72,
    "trufflehog": 28
   },
@@ -20,7 +20,7 @@
    "canary": 31,
    "daodan": 74,
    "gitleaks": 66,
-   "missed_by_canary": 60,
+   "missed_by_canary": 105,
    "missed_by_daodan": 62,
    "trufflehog": 43
   },
@@ -28,7 +28,7 @@
    "canary": 14,
    "daodan": 35,
    "gitleaks": 24,
-   "missed_by_canary": 5,
+   "missed_by_canary": 26,
    "missed_by_daodan": 5,
    "trufflehog": 19
   }

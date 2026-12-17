@@ -1,17 +1,12 @@
-"""Daodan's own engine for the secret rules (`daodan.secrets.engine`): it runs each rule as its catalogue wrote it.
+"""Daodan's Python engine for the canonical secret catalog.
 
-The rules of Betterleaks, Kingfisher and Titus are data: an RE2 expression, the group that holds the secret, the
-keywords a text must hold for the rule to run, and the paths it reads. The owner's decision of 16 December 2026:
-Daodan runs them in an engine of its own, as `daodan.formats` reads Linguist's catalogue with Daodan's code, rather than
-in Secretlint's pattern rule, which masks the whole match of a JavaScript expression and so needed each rule's context
-written as a lookbehind (slow in JavaScriptCore). Here a rule runs in RE2 itself, the engine Betterleaks compiles its
-rules with: the match is the rule's own, and the secret is the group its tool takes (`Rule.take`).
+The catalog supplies an RE2 expression, capture policy, optional path and checks, and prefilter keywords for
+each variant. All variants of the same credential share its name. Duplicate intervals of one identity collapse.
 
 How: the keywords of every rule go in one Aho-Corasick automaton, which finds in one pass over the lower-cased text
 which rules can match (`Engine.findings`); each of those runs over the UTF-8 bytes of the text, and the secret's
 offsets in bytes become offsets in characters for the mask. A rule without keywords runs on every text. A secret that
-is a placeholder (`Placeholders`: Betterleaks's catalogue filter, the owner's decision of 16 December 2026) is no
-finding, whichever rule found it.
+matches Daodan's placeholder policy is ignored across all variants.
 
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
 (`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking.
@@ -92,6 +87,8 @@ def _compiled(rule: Rule) -> _Compiled:
     take = rule.take
     if isinstance(take, str) and take not in TAKES:
         take = next((number for number, name in names.items() if name == take), None)
+    if rule.behind is not None and take in TAKES:
+        raise Refused(f"{rule.name}: resumed matches need an explicit group")
     if take is None or isinstance(take, int) and not 0 <= take <= pattern.groups:
         raise Refused(f"{rule.name}: no group {rule.take}")
     # After a match JavaScript looks again from `lastIndex`, and its lookbehind there reads the character before it.
@@ -171,7 +168,11 @@ def _windows(compiled: _Compiled, data: bytes, lowered: bytes):
         found = lowered.find(word)
         while found >= 0:
             starts.add(data.rfind(b"\n", 0, found) + 1)
-            found = lowered.find(word, found + 1)
+            # One scan per matching line. A repeated keyword in a long bundle needs no further reverse search.
+            end = lowered.find(b"\n", found)
+            if end < 0:
+                break
+            found = lowered.find(word, end + 1)
     for start in sorted(starts):
         end = data.find(b"\n", start)
         yield start, data[start:len(data) if end < 0 else end + 1]
@@ -199,9 +200,7 @@ def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
 
 @dataclass(frozen=True)
 class Placeholders:
-    """What stands in the place of a secret and is none (`${DB_PASSWORD}`, `{{ token }}`, `xxxx`), as Betterleaks's
-    catalogue filter reads it (`internal/exprruntime/bindings_filter.go`): a value one of `matches` finds anywhere in
-    it, the expressions joined as `(?:a)|(?:b)`, or that holds one of `contains`, case ignored."""
+    """Daodan's reviewed policy. Expressions match complete values. Literal fragments ignore case."""
     matches: tuple[str, ...] = ()
     contains: tuple[str, ...] = ()
 
@@ -213,7 +212,7 @@ class Placeholders:
         contains = tuple(term.lower() for term in self.contains)
         if joined is None and not contains:
             return None
-        return lambda value: (joined is not None and joined.search(value) is not None) or any(
+        return lambda value: (joined is not None and joined.fullmatch(value) is not None) or any(
             term in value.lower() for term in contains)
 
 

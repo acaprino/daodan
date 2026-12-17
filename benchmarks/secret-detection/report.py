@@ -60,11 +60,13 @@ def main() -> int:
     parser.add_argument("work", type=Path)
     parser.add_argument("--queue", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--intake", type=Path, help="provider-token gaps by detector and number of projects")
     arguments = parser.parse_args()
     labels_file = HERE / "labels.json"
     labels = json.loads(labels_file.read_text()) if labels_file.is_file() else {}
     queue, counts, unlabelled = [], collections.Counter(), 0
     by_case: dict[str, collections.Counter] = {}
+    gaps = collections.defaultdict(set)
     for raw_file in sorted(arguments.work.glob("*/secrets.json")):
         case = raw_file.parent.name
         project = raw_file.parent / "project"
@@ -84,9 +86,15 @@ def main() -> int:
                 counts[(label, scanner)] += 1
             if "daodan" not in group["scanners"]:
                 counts[(label, "missed_by_daodan")] += 1
-                if "canary" not in group["scanners"]:
-                    counts[(label, "missed_by_canary")] += 1
+                if label == "provider_token":
+                    for detector in group["rules"]:
+                        gaps[detector].add(case)
+            if "canary" not in group["scanners"]:
+                counts[(label, "missed_by_canary")] += 1
             by_case.setdefault(case, collections.Counter())[label] += 1
+    if arguments.intake:
+        candidates = {name: len(cases) for name, cases in sorted(gaps.items())}
+        arguments.intake.write_text(json.dumps(candidates, indent=1) + "\n", encoding="utf-8")
     if arguments.queue:
         arguments.queue.write_text("".join(json.dumps(item) + "\n" for item in queue), encoding="utf-8")
     table = {label: {column: counts[(label, column)]

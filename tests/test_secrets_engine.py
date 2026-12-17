@@ -64,3 +64,9 @@ def test_a_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     if rule.name == "t:look":
         with pytest.raises(translate.Refused, match="lookaround"):
             translate.re2(rule.expression)
+
+
+def test_many_keywords_on_a_single_line_preserve_all_matches_and_next_line():
+    text = ("key=" * 10000) + "key=AB12\nkey=CD34"
+    scanner = Engine([Rule("fixture.key", r"key=([A-Z0-9]{4})", take=1, keywords=("key=",), line=True)])
+    assert [text[f.start:f.end] for f in scanner.findings(text)] == ["AB12", "CD34"]

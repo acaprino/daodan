@@ -6,7 +6,7 @@ work=${1:?usage: sh benchmarks/secret-detection/run.sh <work>}
 here=benchmarks/secret-detection
 python -I "$here/measure.py" "$work" --out "$here/results/corpus.json"
 python -I "$here/seeded.py" "$work" --out "$here/results/seeded.json"
-python -I "$here/report.py" "$work" --queue "$work/queue.jsonl" --out "$here/results/summary.json"
+python -I "$here/report.py" "$work" --intake "$work/intake.json" --queue "$work/queue.jsonl" --out "$here/results/summary.json"
 python -I "$here/measure_rules.py" "$work" --seeded "$work/seeded" --out "$here/results/rules-engine.json"
 python -I "$here/measure_rules.py" "$work" --report --queue "$work/rules-queue.jsonl" --out "$here/results/rules-engine-summary.json"
 python -I "$here/measure_rules.py" "$work" --source kingfisher --seeded "$work/seeded" --out "$here/results/kingfisher-engine.json"

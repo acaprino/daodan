@@ -14,7 +14,7 @@ import tempfile
 import tomllib
 
 from . import catalog, engine, secretlint, translate
-from .catalog import RULES, scanner, strings as _strings
+from .catalog import RULES, scanner as scanner, strings as _strings
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 PATH = DATA_DIR / "secret-rules.json"
@@ -228,23 +228,22 @@ def rules_of(written: Iterable[dict]) -> list[engine.Rule]:
 
 
 def _validate(register: dict) -> None:
-    problems = []
     for key, kind in (("secretlint", str), ("patterns", dict)):
         value = register.get(key)
         if not isinstance(value, list) or not all(isinstance(item, kind) and item for item in value):
-            problems.append(f"{PATH.name}: `{key}` must be a list of {kind.__name__}")
-    for pattern in register.get("patterns", []) if not problems else ():
+            raise ValueError(f"{PATH.name}: `{key}` must be a list of {kind.__name__}")
+    for pattern in register["patterns"]:
         if not (all(isinstance(pattern.get(key), str) and pattern[key] for key in ("id", "regex", "source"))
                 and _strings(pattern.get("keywords"))):
-            problems.append(f"{PATH.name}: each of `patterns` must hold `id`, `regex`, `keywords` and `source`")
+            raise ValueError(f"{PATH.name}: each of `patterns` must hold `id`, `regex`, `keywords` and `source`")
     for source in (name for name in SOURCES if name not in ("secretlint", "daodan")):
         left_out = register[source].get("except") if isinstance(register.get(source), dict) else None
         if not isinstance(left_out, dict) or not all(isinstance(why, str) and why for why in left_out.values()):
-            problems.append(f"{PATH.name}: `{source}` must hold `except`, each rule id with the harm that keeps it out")
+            raise ValueError(f"{PATH.name}: `{source}` must hold `except`, each rule id with the harm that keeps it out")
         elif "components" in register[source] and not _strings(register[source]["components"]):
-            problems.append(f"{PATH.name}: `{source}.components` must be a list of rule ids")
-    if problems:
-        raise ValueError(problems[0])
+            raise ValueError(f"{PATH.name}: `{source}.components` must be a list of rule ids")
+    if not isinstance(register["identities"], dict) or not register["identities"]:
+        raise ValueError("the catalog needs identities")
     if not register["secretlint"]:
         raise ValueError("secretlint names no rule")
     origins = set()
@@ -308,6 +307,8 @@ def _verify(data: dict, register: dict) -> None:
 def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
     """Validate the complete candidate set before replacing the shipped catalog."""
     fetched = list(fetched)
+    if report and report.resolve() in {RULES.resolve(), PATH.resolve()}:
+        raise ValueError("choose a separate file for the intake report")
     pinned = {sha256 for source in SOURCES.values() for sha256 in source["files"].values()}
     for path in fetched:
         if hashlib.sha256(path.read_bytes()).hexdigest() not in pinned:
@@ -315,10 +316,15 @@ def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
     register = load()
     _validate(register)
     skipped = {}
-    taken = {source: entries(register, source, catalogue(source, fetched), report=skipped) for source in SOURCES}
+    taken = {}
+    for source in SOURCES:
+        raw = files(source, fetched)
+        taken[source] = entries(register, source, READERS[source](raw), report=skipped)
+        if source == "betterleaks" and report:
+            upstream = _placeholders(raw[0])
     if report:
-        report.write_text(json.dumps({"skipped": skipped, "upstream_placeholders":
-                                      _placeholders(files("betterleaks", fetched)[0])}, indent=1) + "\n", encoding="utf-8")
+        intake = {"skipped": skipped, "upstream_placeholders": upstream}
+        report.write_text(json.dumps(intake, indent=1) + "\n", encoding="utf-8")
     data = engine_rules(taken, register)
     _verify(data, register)
     with tempfile.TemporaryDirectory(dir=RULES.parent) as temp:

@@ -73,3 +73,39 @@ def test_the_port_and_the_private_key_header_are_not_the_secret(scanner):
     block = ("-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,01234567\n\n"
              + "Q9wV2mZ8" * 6 + "\n-----END RSA PRIVATE KEY-----")
     assert engine.Finding("private-key.pem", 0, len(block)) in scanner.findings(block)
+
+
+def test_second_opinion_intake_counts_missing_providers_by_project_without_values(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "benchmarks" / "secret-detection" / "report.py"
+    spec = importlib.util.spec_from_file_location("secret_report", path)
+    report = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(report)
+    monkeypatch.setattr(report, "HERE", tmp_path)
+    case = tmp_path / "synthetic"
+    case.mkdir()
+    raw = {"trufflehog": [{"file": "a", "line": line, "rule": "Example", "sha256": str(line)} for line in (1, 2)],
+           "daodan": [{"file": "a", "line": 3, "rule": "fixture.key", "sha256": "3"}]}
+    labels = {f"synthetic:a:{line}:{line}": {"label": "provider_token"} for line in (1, 2, 3)}
+    (case / "secrets.json").write_text(json.dumps(raw), encoding="utf-8")
+    (tmp_path / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
+    intake, summary = tmp_path / "intake.json", tmp_path / "summary.json"
+    monkeypatch.setattr(sys, "argv", ["report.py", str(tmp_path), "--intake", str(intake), "--out", str(summary)])
+    assert report.main() == 0
+    assert json.loads(intake.read_text()) == {"trufflehog:Example": 1}
+    counts = json.loads(summary.read_text())["by_label"]["provider_token"]
+    assert counts["missed_by_canary"] == 3 and counts["missed_by_daodan"] == 2
+
+
+def test_failed_intake_preserves_the_shipped_file(tmp_path, monkeypatch):
+    target = tmp_path / "secret-patterns.json"
+    target.write_bytes(b"previous")
+    monkeypatch.setattr(patterns, "RULES", target)
+    monkeypatch.setattr(patterns, "files", lambda *_: [])
+    monkeypatch.setattr(patterns, "READERS", {name: lambda _: [] for name in patterns.SOURCES})
+    with pytest.raises(ValueError):
+        patterns.build()
+    assert target.read_bytes() == b"previous"

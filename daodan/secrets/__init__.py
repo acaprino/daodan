@@ -12,10 +12,9 @@ the map, a model's context or the container's copy for its name: not one that sp
 in a text is masked where the text leaves for a model (`daodan.core.secret_mask`), for what the rules know: the
 shapes of tokens and keys of the rules Daodan turns on, not a password a project chose
 (`POSTGRES_PASSWORD=changethis`), which goes as the project wrote it. The catalogue of secret file names, the entropy
-check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. Which
-rules run is this module's too (`patterns`, the owner's decisions of 15 and 16 December 2026): Secretlint's,
-Betterleaks's, Kingfisher's and Titus's, taken as pinned data and run by Daodan's own engine (`engine`), as
-`daodan.formats` reads Linguist's catalogue with Daodan's code; Secretlint's checks are ported (`secretlint`).
+check on `*secret*` names, the content scanner and the `forbidden` mark that stood here are gone with that rule. The runtime
+loads one Daodan catalog (`catalog`). The development adapters (`patterns`) read pinned upstream data and
+Daodan's own patterns. The engine executes only the approved variants.
 
 What stays is which files are environment files (`env_secret` vs `env_example`), for what the container does with
 their values (a placeholder in the copy, a mask in what the run keeps, `daodan.core.container`): built from Linguist's
@@ -30,7 +29,7 @@ Evaluated ready-made libraries/tools:
 
 CLI:
     daodan secrets check
-    daodan secrets build [--catalogue FILE ...]
+    daodan secrets build [--catalogue FILE ...] [--report FILE]
     daodan secrets classify <path> [<path> ...]
 """
 from __future__ import annotations
@@ -238,7 +237,7 @@ def main(
     if args.command == "build":
         try:
             patterns.build(args.catalogue, report=args.report)
-        except (OSError, ValueError, http.client.HTTPException) as error:  # what the download raises after its retries
+        except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException) as error:  # what the download raises after its retries
             print(f"daodan secrets build: {error}", file=err)
             return 1
     if args.command in ("check", "build"):

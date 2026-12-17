@@ -1,11 +1,5 @@
-"""The secrets in a text that leaves this machine or goes to a model, found by Daodan's engine and masked.
-
-Daodan's engine (`daodan.secrets.engine`, in this process) runs the rules of `daodan/data/secret-patterns.json`:
-Secretlint's built-in rules, the recommended preset and the canary rules, read from Secretlint's source with their
-checks ported (`daodan.secrets.secretlint`), and the rules of Betterleaks, Kingfisher and Titus but those a harm
-measured in `benchmarks/secret-detection` keeps out. Nothing of the project is read but the text, and no program
-starts: Secretlint's executable masked until 16 December 2026 (the owner's decision), when its rules moved into the
-engine. A project's comments cannot turn a rule off: the engine reads no `secretlint-disable`.
+"""The secrets in a text that leaves this machine or goes to a model, found by Daodan's Python engine loads a single offline catalog (daodan/data/secret-patterns.json). Findings identify
+credentials by Daodan ID. No project configuration, disable comment, subprocess or provider verification participates.
 
 A rule can read only some files (its `path`: Terraform's, `nuget.config`, a `.json` key of Google Cloud), and the
 engine tells by the name a text comes under. So a text of several files (a tool result, a batch) is not enough for
@@ -29,7 +23,7 @@ VERSION = catalog.SCHEMA
 
 @functools.cache
 def _engine() -> engine.Engine:
-    """Daodan's engine with its rules (`RULES`), compiled once in this process (0.3 s for 818 rules)."""
+    """Daodan's engine with its rules (`RULES`), compiled once in this process."""
     try:
         return catalog.scanner(RULES)
     except (OSError, ValueError, KeyError, TypeError) as error:  # `engine.Refused` is a ValueError
