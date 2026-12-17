@@ -758,3 +758,11 @@ a WooCommerce placeholder with a repeated suffix. After the fix the scoped rules
 8,175 checks. These are repeated contexts of the same upstream examples.
 The [80-project run](https://github.com/acaprino/daodan/actions/runs/50034734174) stopped at the Modal
 workspace spending limit before measurement. The real-project impact remains unverified.
+
+### Attribution and remaining technologies
+
+Keep the original 318 cases and the exact masked intervals. For explicitly named Paystack, Clerk and
+WorkOS settings require only the more specific provider at that interval. Keep the same value under
+Stripe on another line and preserve the original source detections for diagnostics. Revisit the 201
+pending IDs against the recognized role, authentication mechanism and published settings. Count
+opaque settings, shared protocols and consumer roles separately. Keep every unresolved ID visible.

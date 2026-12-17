@@ -319,7 +319,7 @@ def probes():
         ("mailchannels", "dotenv.api-key", "NEXT_PRIVATE_MAILCHANNELS_API_KEY", h),
         ("mailjet", "dotenv.private-key", "MJ_APIKEY_PRIVATE", h[:32]),
         ("nextcloud", "dotenv.password", "NEXTCLOUD_ADMIN_PASSWORD", h[:24]),
-        ("paystack", None, "PAYSTACK_SECRET_KEY", "sk_test_" + h[:40]),
+        ("paystack", "paystack.secret-key", "PAYSTACK_SECRET_KEY", "sk_test_" + h[:40]),
         ("rollbar", "dotenv.access-token", "ROLLBAR_ACCESS_TOKEN", h[:32]),
         ("sanity", "dotenv.access-token", "SANITY_API_TOKEN", "sk" + long[:78]),
         ("typesense", "dotenv.api-key", "TYPESENSE_API_KEY", h[:32]),

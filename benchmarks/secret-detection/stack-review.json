@@ -155,9 +155,7 @@
     ]
   },
   "known_misses": [],
-  "known_other_rules": {
-    "paystack/PAYSTACK_SECRET_KEY": ["stripe.access-token"]
-  },
+  "known_other_rules": {},
   "pending": {
     "analytics": [
       "databuddy", "datafast", "hotjar", "koalaanalytics", "logsnag", "vercel.analytics"

@@ -132,3 +132,50 @@ def test_intake_diff_lists_retired_and_changed_origins_even_when_the_matcher_is_
     old = {"keep": [], "drop": [], "change": [{"from": ["a:key"]}]}
     new = {"keep": [], "add": [], "change": [{"from": ["b:key"]}]}
     assert patterns._changes(old, new) == {"added": ["add"], "removed": ["drop"], "changed": ["change"]}
+
+
+def test_attribution_only_replaces_the_same_interval_and_ignores_rule_order():
+    specific = engine.Rule("named", r"key=(abcd)", 1, prefer_over="generic")
+    generic = engine.Rule("generic", r"abcd|bc", 0)
+    nested = engine.Rule("nested", r"bc", 0)
+    for order in ([specific, generic, nested], [generic, nested, specific]):
+        result = engine.Engine(order).findings("key=abcd abcd")
+        assert set(result) == {engine.Finding("named", 4, 8), engine.Finding("generic", 9, 13),
+                               engine.Finding("nested", 5, 7), engine.Finding("nested", 10, 12)}
+
+
+def test_preference_cannot_remove_all_labels_or_point_to_unknown_ids():
+    rule = engine.Rule("one", r"abc", prefer_over="two")
+    for rules in ([rule], [rule, engine.Rule("two", r"abc", prefer_over="one")],
+                  [engine.Rule("one", r"abc", prefer_over="one")]):
+        with pytest.raises(engine.Refused, match="attribution target"):
+            engine.Engine(rules)
+
+
+@pytest.mark.parametrize("key, expected, mode, start, size", [
+    ("PAYSTACK_SECRET_KEY", "paystack.secret-key", "test", "", 40),
+    ("PAYSTACK_SECRET_KEY", "paystack.secret-key", "live", "", 40),
+    ("CLERK_SECRET_KEY", "clerk.secret-key", "test", "", 32),
+    ("WORKOS_API_KEY", "workos.production-api-key", "live", "a2V5Xz", 69),
+])
+def test_named_keys_keep_only_the_specific_provider_on_the_same_span(scanner, key, expected, mode, start, size):
+    import hashlib
+
+    from daodan.core import secret_mask
+
+    value = "sk_" + mode + "_" + start + hashlib.sha512(key.encode()).hexdigest()[:size]
+    prefix = f'π\n{key}="'
+    text = prefix + value + '"\nSTRIPE_SECRET_KEY=' + value
+    assert set(scanner.findings(text, ".env")) == {
+        engine.Finding(expected, len(prefix), len(prefix) + len(value)),
+        engine.Finding("stripe.access-token", len(text) - len(value), len(text))}
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(value, "*" * len(value))
+    raw = catalog.scanner(by_origin=True).findings(prefix + value + '"', ".env")
+    assert any(hit.rule.startswith("secretlint:stripe") for hit in raw)
+
+
+def test_paystack_needs_specific_context_and_a_secret_key(scanner):
+    for name in ("OTHER_PAYSTACK_SECRET_KEY", "PAYSTACK_SECRET_KEY_BACKUP", "API_KEY", "STRIPE_SECRET_KEY"):
+        assert not any(hit.rule == "paystack.secret-key" for hit in scanner.findings(name + "=sk_live_" + "b1" * 20))
+    for value in ("pk_test_" + "b1" * 20, "${PAYSTACK_SECRET_KEY}", "sk_test_" + "f" * 41):
+        assert not any(hit.rule == "paystack.secret-key" for hit in scanner.findings("PAYSTACK_SECRET_KEY=" + value))
