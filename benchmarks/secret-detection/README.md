@@ -741,7 +741,8 @@ same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 p
 not hold on Titus's own examples (SEC-ADV-06) and a rule 17 that reads only those examples while rule 24 says it reads
 the corpus (CORP-02). Which of these rules does Daodan take?
 
-**Decision rules**, written on 17 December 2026 before their measures:
+**Decision rules**, written on 17 December 2026 before their measures. For SEC-ADV-06's four rules, rule 28 came after
+a diagnosis on Titus's examples, with and without the placeholders: for those four it is no blind test.
 
 27. (D1-exclusions) The owner's choice of 17 December 2026 (the review's proposal, «fix all»): rule 10 holds for the
     three rules rule 22 left to the owner, Kingfisher's `connection-string.password.double-quoted`, Titus's
@@ -771,16 +772,22 @@ ones, each rule alone with the placeholders against the shipped catalog; no prov
 Gitleaks's `flyio-access-token` is taken under `flyio.access-token`: it finds nothing on either corpus, adds no negative
 of `false_positives.py` and masks none of the code forms; of its own negatives (Gitleaks's `fps`, read from its module
 with tree-sitter, which `false_positives.py` does not read) it masks `fo1_` and 43 `x`, a placeholder. Titus's
-`np.generic.3` is taken under `generic.username-and-password`: on the 80 projects it adds 3 `chosen_secret` (the test
-passwords of gotify and harlequin, one of them in two files) and 1 `placeholder` (`password = 'password'` in a sample
-script of teslamate's documentation, labelled here: the label `not_secret` its value has elsewhere is a psql variable
-the rule does not find); on the extra corpus 1 placeholder (`password="password"` of a Spring Security sample's
-`tomcat-users.xml`, judged here); of the negatives it adds `titus:np.generic.4#1`, the sample password
-`open_sesame`. Kingfisher's `connection-string.password.double-quoted` stays out: it finds nothing on either corpus and
-adds no negative, but it masks five of the code forms, a C# and a PHP concatenation (`" + password + "`,
-`" . $pw . "`), a Python and a Ruby interpolation (`{pw}`, `#{pw}`) and a PowerShell variable (`$Password`), the harm
-that keeps `single-quoted` out. The masked negatives go from 291 to 292, the scoped settings pass 8,175 checks and the
-probes 387 of 387, as before; the catalog keeps its 693 identities, with 875 variants instead of 873.
+`np.generic.3` stays out. What it adds is no harm: on the 80 projects 3 `chosen_secret` (the test passwords of gotify
+and harlequin, one of them in two files) and 1 `placeholder` (`password = 'password'` in a sample script of teslamate's
+documentation, labelled here: the label `not_secret` its value has elsewhere is a psql variable the rule does not
+find); on the extra corpus 1 placeholder (`password="password"` of a Spring Security sample's `tomcat-users.xml`,
+judged here); of the negatives `titus:np.generic.4#1`, the sample password `open_sesame`. But it takes any 5 to 30
+characters between quotes after a quoted user name, and there it masks code forms the catalog leaves, written in its
+own shape (`user = "admin"`, then `password = "…"`, or the same in single quotes): an interpolation (`#{pw}`), two
+format verbs (`{password}`, `%(password)s`), a command substitution (`$(cat /run/secrets/db)`), an ERB tag, a call
+(`getpass()`) and the text of a form (`Password`, `At least 8 characters`). Recorded as taken at first, it went back
+under `except` the same day, when the stage's review measured these forms. Kingfisher's
+`connection-string.password.double-quoted` stays out: it finds nothing on either corpus, and of the negatives it adds
+two of its own, the placeholders `[REDACTED]` and `YOUR_PASSWORD_HERE` (no harm), but it masks five of the code forms,
+a C# and a PHP concatenation (`" + password + "`, `" . $pw . "`), a Python and a Ruby interpolation (`{pw}`,
+`#{pw}`) and a PowerShell variable (`$Password`), the harm that keeps `single-quoted` out. The masked negatives stay
+291, the scoped settings pass 8,175 checks and the probes 387 of 387, as before; the catalog keeps its 693 identities,
+with 874 variants instead of 873.
 
 **Result of rule 28** (`measure_rules.py --source titus` and `--report` again on the 80 projects, `seeded` and the
 examples; the results stay out of the repository until the integration runs `run.sh`). Rule 17 leaves out 187 rules
@@ -792,12 +799,12 @@ example secret of each that the configuration leaves holds the alphabet, which t
 would not mask it either (`np.gitlab.4`, `kingfisher.mergify.1` and `kingfisher.readme.1`: 2 secrets, 1 placeholder,
 the other masked; `kingfisher.planetscale.1`: 1 secret, a placeholder). Read as values without the placeholders, as
 rule 17 was, the configuration masked 1 of 2, 1 of 2, 1 of 2 and 0 of 1: the review's finding. The register and the
-report differ on 12 rules: 10 the register takes stay (rule 28), `np.google.5`, `kingfisher.microsoftteamswebhook.1`
+report differ on 11 rules: 10 the register takes stay (rule 28), `np.google.5`, `kingfisher.microsoftteamswebhook.1`
 and `np.sourcegraph.1`, whose example secrets the configuration masks, and 7 whose only example secrets the
 configuration leaves are placeholders (`kingfisher.contentful.1`, `.discord.1`, `.discord.2`, `.kickbox.1`, `.lark.1`,
 `.optimizely.1`, `np.twitter.4`); `kingfisher.launchdarkly.2`, taken by the report, stays out by the owner's decision of
-16 December 2026; `np.generic.3`, out by rule 9 in the report (its `not_secret`, harlequin's `${PGPASSWORD}`, is a
-reference the placeholders keep, as rule 24 foresaw), is taken by rule 27.
+16 December 2026. `np.generic.3` is out in both: by rule 9 in the report (its `not_secret`, harlequin's
+`${PGPASSWORD}`, is a reference the placeholders keep, as rule 24 foresaw) and by rule 27 in the register.
 
 ## Stack Analyzer credential probes
 

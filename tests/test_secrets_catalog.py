@@ -352,16 +352,17 @@ def test_a_bare_flyio_token_is_masked(scanner, token):
     assert engine.Finding("flyio.access-token", start, start + len(token)) in scanner.findings(text, "deploy.sh")
 
 
-def test_a_password_after_a_quoted_user_name_is_masked(scanner):
-    """Rule 27: Titus's `np.generic.3`, taken by the owner's choice of 17 December 2026 (rule 10), masks the password
-    written after a quoted user name; the placeholders keep a reference to a variable there."""
-    password = _hex("synthetic password", 20)
-    text = f'username = "deploy"\npassword = "{password}"\n'
-    start = text.index(password)
-    found = scanner.findings(text, "settings.py")
-    assert engine.Finding("generic.username-and-password", start, start + len(password)) in found
-    kept = 'username = "deploy"\npassword = "${DB_PASSWORD}"\n'
-    assert not [hit for hit in scanner.findings(kept, "settings.py") if hit.rule == "generic.username-and-password"]
+@pytest.mark.parametrize("name, value", [
+    ("db.rb", "#{pw}"), ("db.py", "{password}"), ("db.py", "%(password)s"), ("deploy.sh", "$(cat /run/secrets/db)"),
+    ("database.yml.erb", "<%= ENV[pw] %>"), ("db.py", "getpass()"), ("form.ts", "Password"),
+    ("form.ts", "At least 8 characters"), ("db.py", "${DB_PASSWORD}"),
+])
+def test_code_and_text_after_a_quoted_user_name_are_left_alone(scanner, name, value):
+    """Rule 27: Titus's `np.generic.3` stays out. After a quoted user name it reads any 5 to 30 characters between
+    quotes as the password: an interpolation, a format verb, a command, a call or the text of a form, a mask of code
+    being a `not_secret` (rule 9). The test passwords and the sample password it would add are no harm (rule 10)."""
+    for text in (f'user = "admin"\npassword = "{value}"\n', f"username = 'admin'\npassword = '{value}'\n"):
+        assert scanner.findings(text, name) == [], text
 
 
 @pytest.mark.parametrize("name, text", [

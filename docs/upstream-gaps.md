@@ -323,10 +323,11 @@ gives it, but on the corpus it alone masks a labelled Google API key closed by `
 `GoogleService-Info.plist`); rule 24 of the
 [benchmark](../benchmarks/secret-detection/README.md#pending-rules-and-exclusions-17-december-2026) has rule 17 read
 the corpus too. `np.youtube.1` stays out: there it masks only the same
-key. `np.generic.3` is taken by rule 27 of the
+key. `np.generic.3` stays out by rule 27 of the
 [benchmark](../benchmarks/secret-detection/README.md#the-exclusions-measured-again-17-december-2026): the harms it was
-left out for no longer reproduce, and the test passwords and the sample password of Titus's negatives it adds are no
-harm (rule 10). Measured again with rule 28, rule 17 leaves `np.google.5` out (Betterleaks's `gcp-api-key` masks
+left out for no longer reproduce, and the test passwords and the sample password of Titus's negatives it would add are
+no harm (rule 10), but after a quoted user name it masks code and the text of a form between quotes (`#{pw}`,
+`%(password)s`, `getpass()`, `Password`). Measured again with rule 28, rule 17 leaves `np.google.5` out (Betterleaks's `gcp-api-key` masks
 kotlinconf's key since rule 26), and it stays: it ends a key at any character a key does not hold.
 
 1. **Compare Titus releases** on each [new release](https://github.com/praetorian-inc/titus/releases) and at least
