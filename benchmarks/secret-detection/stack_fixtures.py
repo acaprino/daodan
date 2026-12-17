@@ -268,7 +268,7 @@ def probes():
         ("apache_cassandra", "dotenv.password", "CASSANDRA_PASSWORD", h[:24]),
         ("appwrite", "dotenv.api-key", "APPWRITE_API_KEY", long[:120]),
         ("atlassian.trello", "dotenv.access-token", "TRELLO_TOKEN", h),
-        ("browerbase", "dotenv.api-key", "BROWSERBASE_API_KEY", h[:36]),
+        ("browerbase", "browserbase.api-key", "BROWSERBASE_API_KEY", "bb_live_" + h[:36]),
         ("browserless", "dotenv.access-token", "BROWSERLESS_TOKEN", h[:32]),
         ("builtwithfern", "dotenv.access-token", "FERN_TOKEN", h[:40]),
         ("bunq", "dotenv.api-key", "BUNQ_API_KEY", h),

@@ -216,6 +216,10 @@ def gcp_service_account(match: Match) -> bool:
     return isinstance(key, str) and GCP_PRIVATE_KEY.search(key) is not None
 
 
+# Placeholder words can follow a provider prefix in the captured token.
+EXAMPLE_MARKER = re.compile(r"(?:^|[_-])your[_-](?:api[_-])?(?:key|token|password)[_-]here(?:[_-]|$)", re.I)
+
+
 def configured_literal(match: Match) -> bool:
     """Keep long literal tokens at explicit credential settings. RE2 cannot pair quotes by backreference.
 
@@ -232,6 +236,8 @@ def configured_literal(match: Match) -> bool:
                                                "process.env.", "os.environ.", "secrets.", "env.", "file:", "/")):
         return False
     # A fixed token prefix can supply the only letters in a placeholder such as cs_ plus forty zeros.
+    if EXAMPLE_MARKER.search(value):
+        return False
     payload = value.rsplit("_", 1)[-1]
     if len(payload) >= 20 and len(set(payload.lower())) == 1:
         return False
