@@ -20,16 +20,16 @@ its rules, upstream, without a second rule in Daodan?
 
 ## Method
 
-Nothing of a project runs: the three scanners only read its tracked files.
+The scanners read tracked files without running project code. Keep the projects, binaries, raw
+findings and label queues in a private working directory outside the checkout.
 
 **Corpus.** Every third project of `examples/` in alphabetical order, 80 of 238, chosen before any measure and kept
 by name (`CASES` in `measure.py`). Each is fetched at the commit of its `source.json`, as `box-context/cases.py` does.
 
 **Scanners**, each at a pinned release checked by its sha256 (`TOOLS` in `measure.py`):
 
-- Secretlint 14.1.0, the release `secret_mask` pins, with Daodan's configuration: what Daodan masks (`daodan`). The
-  first run, before the move to 14.1.0, ran 14.0.1 with the recommended preset, Daodan's configuration then: since the
-  move that configuration names the canary rules, which 14.0.1 does not load;
+- Daodan's Python engine with the bundled [canonical catalog](#canonical-catalog) (`daodan`).
+  Earlier runs used Secretlint 14.0.1 with the recommended preset and then 14.1.0.
 - Secretlint 14.1.0 with the canary preset, which holds the recommended rules and the new ones (`canary`);
 - gitleaks 8.30.1 (`gitleaks dir`) and TruffleHog 3.100.1 (`trufflehog filesystem --no-verification`): second
   opinions in this measure. Betterleaks 1.10.1, which continues gitleaks, is the source of rules of the next one
@@ -74,12 +74,11 @@ there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
 [Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
 the later steps read the raw findings in `<work>`.
-The measure that holds a result runs it on Modal, in one container, through the workflow `modal.yml` with
-`run: secrets` (`gh workflow run modal.yml --ref <branch> -f run=secrets`), which hands back the ten files of
-`results/` as the artifact `secret-detection`. With Modal's keys in the shell, the same run is
-`modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch` followed by the
-ten paths, separated by commas. A finding with no label is counted as unlabelled; its line stays in the container,
-so it is labelled from a local run.
+The default benchmark workflow is `gh workflow run modal.yml --ref <branch> -f run=secrets`.
+It returns the result files in the `secret-detection` artifact. For a local run explicitly requested
+by the owner, use a disposable checkout and `sh benchmarks/secret-detection/run.sh <work>` with
+an absolute private path. Record the environment, commit, file count and errors with the results.
+A finding with no label is counted as unlabelled. Its line stays in the private working directory.
 
 ## Decision rule
 
@@ -496,14 +495,14 @@ first group that matched; Kingfisher's group as `patterns` reads it; Titus's `se
 on the groups that took part in each match (`take: titus`), so no Titus rule is refused for that any more. Refused,
 with the reason: a lookaround and a repetition RE2 does not read.
 
-**Measure.** `measure_rules.py --engine`, for each catalogue: the engine with every rule `engine_rule` writes, each
+**Measure.** `measure_rules.py`, for each catalogue: the engine with every rule `engine_rule` writes, each
 alone in its findings, on the corpus, the seeded values and the catalogue's examples, timed per rule and file, beside
 the bare tool's findings of the measure above (`<source>_bare`); a rule that was not in that measure (one
 `convert` refused) runs now in the bare tool too.
 
 ```sh
-python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --engine --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
-python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --engine --report --queue <work>/<stem>-engine-queue.jsonl --out benchmarks/secret-detection/results/<stem>-engine-summary.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
+python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --report --queue <work>/<stem>-engine-queue.jsonl --out benchmarks/secret-detection/results/<stem>-engine-summary.json
 ```
 
 **Decision rule**, written on 16 December 2026 before this measure. Rules 7 to 17 hold, with the engine in the place
@@ -629,7 +628,7 @@ The [secret catalog workflow](../../.github/workflows/secret-catalog.yml) rebuil
 It replays the upstream negatives and retains detector-level attribution in the historical comparison by
 expanding the origins of each shipped variant. Only this diagnostic view reports upstream names. The
 application and the timing benchmark run the deduplicated catalog with the reviewed placeholder policy.
-The full corpus, executable comparisons and label queue stay on Modal.
+Keep the full corpus and label queue private to the benchmark environment.
 
 On 17 December 2026 the [rebuild](https://github.com/acaprino/daodan/actions/runs/50027512857)
 produced 674 identities and 821 variants. The same 288 of 1,635 negatives were masked. Two examples
@@ -679,7 +678,7 @@ deployment frequency or exhaustive support.
 | `other_rule` | The value was protected, with attribution still open. |
 | `account` | A reviewed shared credential or parent framework setting passed. |
 | `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command. |
-| `consumer` | The recognized component plays a local or library role. No independent issuer format was assigned. |
+| `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
 | `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
 The scopes are disjoint. Each shared reference points to a single passing case. Count distinct cases
@@ -700,7 +699,8 @@ A consumer can still handle an application secret.
    [PostgreSQL URIs](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
    and [HTTP Basic](https://www.rfc-editor.org/rfc/rfc7617). Group `consumer` and `pending` by CLI type.
 3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`.
-   Inspect any `known_other_rules` separately. An unexpected hit, a changed identity, a partial mask,
+   List every additional label under `known_other_rules`, including nested matches. A label appearing
+   or disappearing requires review even when the expected ID still masks the full value. A partial mask,
    a masked placeholder or a newly passing gap requires review. Remove a resolved gap and pin the
    expected ID in the fixture. Never update expectations automatically from scanner output.
 4. For new rules follow [catalog maintenance](../../daodan/secrets/README.md#maintenance) and the
@@ -757,12 +757,83 @@ under `.env`, `settings.py`, `config.py`, `build.gradle` and `settings.xml`. The
 a WooCommerce placeholder with a repeated suffix. After the fix the scoped rules made zero hits in
 8,175 checks. These are repeated contexts of the same upstream examples.
 The [80-project run](https://github.com/acaprino/daodan/actions/runs/50034734174) stopped at the Modal
-workspace spending limit before measurement. The real-project impact remains unverified.
+workspace spending limit before measurement. The local comparison below uses the later catalog.
 
 ### Attribution and remaining technologies
 
-Keep the original 318 cases and the exact masked intervals. For explicitly named Paystack, Clerk and
-WorkOS settings require only the more specific provider at that interval. Keep the same value under
+Keep the original 318 cases and the exact masked intervals. For explicitly named Paystack, Clerk,
+Magic and WorkOS settings require only the more specific provider at that interval. Keep the same value under
 Stripe on another line and preserve the original source detections for diagnostics. Revisit the 201
 pending IDs against the recognized role, authentication mechanism and published settings. Count
 opaque settings, shared protocols and consumer roles separately. Keep every unresolved ID visible.
+
+The [17 December run](https://github.com/acaprino/daodan/actions/runs/50038380550) keeps all original
+paths and intervals. All 385 distinct cases, including 67 new ones, pass with the intended ID, full
+mask and unchanged placeholder. All 1,330 public-signal and placeholder controls pass.
+
+| Evidence | Of the original 201 pending IDs | All IDs |
+| --- | ---: | ---: |
+| Technology-specific case | 8 | 214 |
+| Named dotenv settings only | 47 | 136 |
+| Shared credential or parent setting | 6 | 163 |
+| Shared protocol or format | 95 | 230 |
+| Consumer role | 43 | 585 |
+| Further evidence needed | 2 | 2 |
+
+These are catalog IDs. Stack Analyzer lists [Fabric](../../stack-analyzer/src/rules/cms/fabric.ts)
+and [Vialink](../../stack-analyzer/src/rules/saas/vialink.ts) as
+[catalog-only entries](../../stack-analyzer/src/rules/quality.test.ts). Neither provides a host,
+package or setting to establish the intended product. Keep them pending until a recognition signal
+or reliable product reference identifies the credential. The CLI spelling `browerbase` is intentional
+in the mapping to Browserbase. Other catalog-only IDs with a known product can have a credential
+example even when the CLI has no direct detector for the product.
+
+Shared evidence includes headers in a curl command, a JWT, a PEM private key, registry auth and
+the shape of an English mnemonic at a named setting. For example,
+[CTFd](https://github.com/CTFd/CTFd/blob/0cead44aa696f0e72eea19072ad269e60781dafc/CTFd/auth.py)
+uses Bearer authentication with Major League Cyber. The mnemonic example represents a format used by
+[Atuin](https://github.com/atuinsh/atuin/blob/a08aeb714e3945ce5db8bdcf42799f6f6674acaa/crates/atuin/src/command/client/account/login.rs),
+[IOTA](https://github.com/iotaledger/iota/blob/9c010675c83ae696aee4cf93156445072a03bfd5/docs/content/developer/iota-sdk/how-tos/accounts-and-addresses/create-mnemonic.mdx),
+[Polkadot](https://github.com/polkadot-js/docs/blob/473a7fb2dc850b7076588c7032f7065fb46449ed/docs/util-crypto/examples/create-mnemonic.md)
+and [Solana](https://github.com/solana-foundation/solana-com/blob/5fb06120b562c4525a6d757f8b81d7227a86deb8/apps/docs/content/cookbook/wallets/restore-from-mnemonic.mdx).
+The one synthetic fixture uses non-dictionary words. It gives no evidence about other languages,
+base64 keys or wallet files.
+
+The 693 identities have 870 variants. Named settings now disambiguate Paystack, Clerk, WorkOS and
+Magic from Stripe, the Upstash Kafka password from Redis and the Yandex API key from X. Fifteen
+cases retain reviewed additional labels, including JWT matches and a partial Contentful match.
+The separate opaque experiment protected 68 values. Box still matches unrelated variable names
+containing `BOX`, including TypeBox and Mapbox. Treat those hits as diagnostics only.
+The upstream negative report is unchanged. The additional replay caught a prefixed Browserbase
+placeholder during development. After the fix the scoped rules made zero hits in 8,175 checks.
+
+### Local corpus comparison on 17 December 2026
+
+The [Modal retry](https://github.com/acaprino/daodan/actions/runs/50038367467) also stopped before
+measurement. At the owner's request the full comparison ran locally on Linux with Python 3.12.
+The [aggregate report](results/stack-settings.json) compares `d7005b213` on develop with `aad5c1de0`
+on the same 80 pinned projects and 98,177 tracked files. No scanned project code ran. The private
+working directory held the raw outputs. No provider verification was enabled.
+
+To reproduce, use the commands in [Method](#method), run `measure.daodan` on the same tracked
+files from the baseline checkout and compare the per-project lists by file, line, length, value
+fingerprint and rule. Use the same three external scanner outputs and labels for both group counts.
+The local run processed 21 projects in sequence and the other 59 in three disjoint batches.
+All projects completed. The two revisions produced the same 575 findings in the same order.
+The 67 new synthetic cases extend the set of checked contexts. This corpus shows no change in recall.
+
+| Label | Groups | Found by Daodan on both revisions |
+| --- | ---: | ---: |
+| Provider credential | 40 | 35 |
+| Chosen secret | 114 | 42 |
+| Placeholder | 137 | 75 |
+| Non-secret | 159 | 0 |
+
+Five provider groups remain open. Three are binary PKCS#12 stores reported by file type.
+One is a base64 key block in Kubernetes YAML and one is a Google API key next to markup in a
+property list. All groups have labels. The Betterleaks, Kingfisher and Titus comparisons retained
+the same intake decisions. The 71 seeded values in twelve contexts reproduced the previous report.
+The [Secretlint comparison](compare_secretlint.py) matched all 193 snapshot inputs by rule and
+UTF-16 interval, and all 138 corpus findings by file, rule and value across 80 projects.
+The configured engine took 141.3 s across the corpus plus 0.95 s to compile. It took 1.121 s on
+the 3 MB bundle. Other scans were running during timing, so these numbers apply to this run only.

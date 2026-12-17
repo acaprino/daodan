@@ -122,6 +122,17 @@ a different variable or path does not replace the scoped variant. Retire a local
 the replacement passes its cases, including placeholders and adjacent settings. Roll back the
 register, generated file, local checks and benchmark expectations together.
 
+**17 December 2026, attribution and additional formats.** Keep the Titus `kingfisher.paystack.1`
+exclusion. Its bare token pattern also fits Stripe. Daodan uses an explicit
+[Paystack](https://paystack.com/docs/api/authentication/) setting. Review that context and the
+Clerk, WorkOS and Magic variants against Stripe on each refresh. Check the Upstash Kafka password
+against the Redis matcher and the Yandex API key against the X matcher. The
+[`prefer_over` policy](../daodan/secrets/README.md#intake) only affects identical spans.
+Inspect both origins before retiring a preference. Preserve the Browserbase placeholder regression
+when revisiting Kingfisher's filter. New settings, HTTP headers and the mnemonic shape are original
+patterns. The [matrix](../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies)
+tracks the credential forms and open evidence. Source versions and exclusions stayed fixed.
+
 ## Following Gitleaks upstream
 
 On each release and monthly compare [Gitleaks](https://github.com/gitleaks/gitleaks) tags and HEAD,

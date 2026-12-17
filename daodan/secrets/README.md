@@ -56,6 +56,11 @@ Source adapters in [patterns.py](patterns.py) translate candidates as data. A sk
 unsupported expression, measured exclusion or pending Gitleaks comparison appears in the intake report.
 Source-specific `except` entries record measured harm. `overrides` are reviewed masking decisions.
 For example, taking the entire credential URI protects the password even when an optional port participates.
+Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
+the target label only for an identical start and end. Adjacent values, nested matches and every
+masked position are preserved. Targets must exist and cannot themselves have a preference. The
+`by_origin=True` diagnostics keep both matches for upstream comparison. Test the same value in
+both settings and record every remaining additional label in the credential review.
 The `placeholders` policy applies across sources. Expressions match complete values, including standalone
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
 suppression comments and network validators have no authority over masking.
@@ -74,11 +79,15 @@ The spelling of a setting alone does not establish a provider or guarantee a par
 For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.docker.com/_/postgres)
 document different environment names for database passwords. Both use `dotenv.password`.
 
-The `configured_literal` check requires letters and digits, paired quotes when present, and rejects
-common references and repeated placeholder payloads. These rules select long, single-line literals
-from an explicit alphabet. A short password, a multiline value, a value with unsupported punctuation,
-or one outside the reviewed path and assignment can still be missed. Never rely on this check to
-classify an environment file as safe. Example files have the same credential checks as private ones.
+The default `configured_literal` check requires letters and digits, paired quotes when present, and
+rejects common references and repeated placeholder payloads. The expression sets the length and
+alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
+words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
+It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
+Ordinary prose matching that shape in a seed setting can be masked. A short password, a multiline
+value, a value with unsupported punctuation or one outside the reviewed path and assignment can
+still be missed. Never rely on this check to classify an environment file as safe. Example files
+have the same credential checks as private ones.
 
 ## Maintenance
 
