@@ -311,6 +311,15 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     approval and the correction, runs five of them: normcap, healthchecks, paperless-ngx, alacritty, lldap; it goes
     on only if the model's plan does at least as well as the base plan with no regression.
   - Network requests are answered once per analysis (`approve_network`, `by: flag`).
+  - For this pilot the owner authorized OpenRouter. The small model is `qwen/qwen3.5-9b` and the large one
+    `qwen/qwen3.5-27b`, each with a 262144-token context and a 16384-token output limit. The paid schema check
+    is `modal run tests/modal_live_llm.py --args "tests/live_pilot.py -m live_llm -v"`.
+    Dispatch `modal.yml` with `run=pilot` for all 45 cases at the dispatched commit and the five revisions in
+    `examples/*/source.json`. Three repetitions each run the base plan and both planners without correction,
+    with verification enabled. At most three groups run at once, with three project VMs and one reader per group.
+    Each `kiri-pilot-<profile>-<repetition>` artifact holds the raw shard and its own report. The shard records
+    the base revision, goals before selection (base and added starts and suites by content ID) and
+    `kiri_seconds` spent running the project VM commands, excluding queue and model time.
   - If the rule passes, with an engine the App offers the model's plan by default and the hand-written binding rules
     of `premap/renovate.py` shrink to what the base plan needs. If it does not, the task stays off and the part that
     does not pay is removed.

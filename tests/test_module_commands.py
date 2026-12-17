@@ -1016,6 +1016,12 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     assert [(call["module"], call["round"]) for call in (system, first, follow_up)] == [
         ("", 1), ("web", 1), ("web", 1)]
     assert all(call["sent_chars"] > 0 for call in (selection, system, first, follow_up))
+    frozen = modal_corpus._pilot_goals(base)
+    goals = modal_corpus._pilot_goals(base, corpus_ran)
+    assert frozen["base"] == goals["base"] == [one for one in base["plan"] if one["type"] in ("start", "test")]
+    assert not frozen["added"]
+    assert any(one["argv"] == ["npx", "vite", "preview", "--port", "4173"] for one in goals["added"])
+    assert all(one["type"] in ("start", "test") for one in goals["added"])
     merged, picked, approved, choices = modal_corpus._planned_run(record, corpus_ran, base)
     assert len(approved) == 1 and all(choice["by"] == "flag" for choice in choices)
     planned_apps = app.plan(merged, picked=picked, choices=choices, verify=True)["apps"]
@@ -1049,6 +1055,18 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     assert report["rilevamento_llm"]["comandi_llm"] == 4
     assert report["rilevamento_llm"]["citazioni_scartate"] == 1
     assert report["rilevamento_llm"]["progetti_con_proposta_avviata"] == 1
+
+
+def test_pilot_never_credits_a_base_rerun_to_a_missing_or_stale_model(monkeypatch):
+    import pytest
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks" / "module-runtime"))
+    import modal_corpus
+
+    base = {"revision": "new", "plan": [module_commands.item("test", ".", runner="pytest", argv=["pytest"])]}
+    for model in ({"state": "failed"}, {"state": "ran", "output": {"base": "old", "modules": {}}}):
+        with pytest.raises(ValueError, match="base revision"):
+            modal_corpus._pilot_goals(base, model)
 
 
 def test_pilot_selects_only_offered_steps_and_keeps_the_defaults_of_each_suite(tmp_path, monkeypatch):

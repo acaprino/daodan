@@ -174,6 +174,21 @@ def _reviewed_starts(native: dict, answer: dict, references: list[dict]):
     return record, list(held.values()), approved
 
 
+def _pilot_goals(base: dict, model: dict | None = None) -> dict:
+    """Freeze starts and suites before selection. A replacement cannot erase the original goal."""
+    initial = {one["id"]: one for one in base["plan"] if one["type"] in ("start", "test")}
+    added = {}
+    if model is not None:
+        output = model.get("output") or {}
+        if model.get("state") != "ran" or output.get("base") != base["revision"]:
+            raise ValueError("the planner did not return a plan for this base revision")
+        for module in output["modules"].values():
+            for one in module["plan"]:
+                if one["type"] in ("start", "test") and one["id"] not in initial:
+                    added.setdefault(one["id"], one)
+    return {"revision": base["revision"], "base": list(initial.values()), "added": list(added.values())}
+
+
 def _planned_run(native: dict, answer: dict, base: dict | None):
     """Adapt a v9 model plan (`module_commands`) to `record`, selected starts and `by: 'flag'` choices for Kiri (Pilot P
     and F5 of `docs/plans/avvio-guidato-dal-modello.md`)."""
@@ -227,6 +242,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     started = time.monotonic()
     phase = "checkout"
     network = []
+    pilot = {}
 
     def enter(name: str) -> None:
         """The next phase, after the answers `--dangerously-allow-all-hosts` gave in the one that ends
@@ -269,11 +285,14 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     linked = {**linked, "toolkit_rows": _toolkit_rows(manifest)}
                     if explore():
                         linked["handlers"] = window_handlers.measure(manifest)
-                if mode == "discovery":
+                if mode in ("discovery", "baseline"):
                     from daodan.core import modules
-                    from daodan.core.delegated_tasks import commands, module_commands, runnable
                     enter("discovery_input")
                     graph = modules.sync_with_premap(manifest, record)
+                if mode == "baseline":
+                    pilot["goals"] = _pilot_goals(dynamic.base_for(manifest, record))
+                if mode == "discovery":
+                    from daodan.core.delegated_tasks import commands, module_commands, runnable
                     if planner():
                         base = dynamic.base_for(manifest, record)
                         with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base) as (given, _):
@@ -309,6 +328,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             finally:
                 enter(phase)  # before the analysis's answers end with it
         return {
+            **pilot,
             "state": result["state"], "cause": result.get("cause"), "seconds": round(time.monotonic() - started, 1),
             "network_decisions": network, **({"link_calls": linked} if linked is not None else {}),
             "modules": [{"root": unit["root"], "kind": unit["kind"], "name": unit.get("name")} for unit in record["units"]],
@@ -324,7 +344,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
         cause = f"{type(error).__name__}: {error}"
         if isinstance(error, subprocess.CalledProcessError) and error.stderr:
             cause = error.stderr.decode("utf-8", errors="replace").strip()
-        return {"state": "blocked", "phase": phase, "network_decisions": network, "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
+        return {**pilot, "state": "blocked", "phase": phase, "network_decisions": network,
+                "cause": cause[-1200:], "seconds": round(time.monotonic() - started, 1)}
 
 
 def _model_starts(discovery: dict) -> int:
@@ -404,11 +425,14 @@ else:
 
         try:
             combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
+            pilot = os.environ.get("KIRI_PILOT_REPEAT")
             # Include time queued behind other readers. The workflow itself expires after 350 minutes.
             limit = min(345 * 60, (2 + peers) * LIMIT + 120) if combined else LIMIT + 60
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
-            phase = entering("handler_audit" if audit else "discovery" if combined else "native")
+            phase = entering("handler_audit" if audit else "discovery" if combined else "baseline" if pilot else "native")
+            active = time.monotonic()
             result = _invoke(box, source, phase, audit)
+            elapsed = time.monotonic() - active
             if combined and result.get("state") == "prepared":
                 progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains", "network_decisions")}
                 phase = entering("waiting_for_model")
@@ -428,13 +452,20 @@ else:
                         model = {"state": "failed", "gaps": [{"kind": "inference_failed",
                                  "detail": f"{type(error).__name__}: {error}"[:400]}]}
                 progress.update(discovery=model, selected_proposals=[])
+                if pilot:
+                    progress["goals"] = _pilot_goals(result["base"], model)
                 catalog = json.loads((catalogue(REPO)[name] / "commands.json").read_text())
                 references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
+                active = time.monotonic()
                 result = _invoke(box, source, phase, {"model": model, "references": references,
                                                       "base": result.get("base")})
+                elapsed += time.monotonic() - active
                 result["network_decisions"] = progress["network_decisions"] + result.get("network_decisions", [])
+            if pilot:
+                # Time inside the project VM, without the reader queue or OpenRouter inference.
+                progress["kiri_seconds"] = round(elapsed, 1)
             return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
             return {**progress, "state": "blocked", "phase": phase, "cause": f"{type(error).__name__}: {error}"[:1000],
@@ -491,7 +522,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
-                    "planner": planner(),
+                    "planner": planner(), **({"repetition": int(rep)} if (rep := os.getenv("KIRI_PILOT_REPEAT")) else {}),
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
                     "verify": verify(), "explore": explore(), "projects": rows}
             tmp = target.with_suffix(".tmp")
@@ -514,5 +545,9 @@ else:
                 print("KIRI_CASE " + json.dumps({"project": name, **brief(rows[name])}, ensure_ascii=False), flush=True)
         if len(rows) != len(selected):
             raise SystemExit("the shard did not return every requested case")
+        if os.environ.get("KIRI_PILOT_REPEAT"):
+            missing = [name for name, row in rows.items() if "goals" not in row or "apps" not in row]
+            if missing:
+                raise SystemExit(f"incomplete pilot cases: {', '.join(missing)}")
         if any(rows[name]["state"] != "reviewed" for name in audits):
             raise SystemExit("could not review every recorded site")
