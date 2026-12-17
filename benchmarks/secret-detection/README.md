@@ -754,6 +754,15 @@ the same places in less time, and can the mask hold less than its 9 to 10 times 
     that changes any output, or brings no gain under (b) or (c), is not taken. The time per decodable run (the review's
     85,000 runs in 3.5 MB) is reported, not a condition.
 
+**Decision rule**, written on 17 December 2026 after a probe showed that a text with a credential still peaks at four
+times its size under rule 27, and before the measure:
+
+28. (B1-engine) The offsets of the findings are converted (`engine._characters`, `secret_mask._units`) with no copy of
+    a text whose characters are all ASCII, where an offset in bytes, in characters and in UTF-16 units is the same.
+    Taken when rule 27 (a) holds with it, and the peak of Python's allocations during `secret_mask.masked` (tracemalloc,
+    each in a fresh process) is lower on an 8 MB log of `perf.py` with one synthetic GitHub token in its middle, and no
+    higher on the same log with an `é` on its first line.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
