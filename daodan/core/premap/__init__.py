@@ -536,7 +536,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 
 def _inputs(digest, root, sources, stack=None) -> str:
     value = [digest, root, source_inputs(sources, stack), SCHEMA, "package-used-in-v3", "model-gaps-v8",
-             "compose-dotenv-v3", "checked-rows-v1"]
+             "compose-dotenv-v3", "checked-rows-v1", "checked-gap-words-v1"]  # the last: `_said`
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
