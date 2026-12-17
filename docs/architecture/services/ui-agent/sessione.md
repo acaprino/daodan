@@ -1,0 +1,71 @@
+# 1 · Dal form alla conferma
+
+[← Agente UI](README.md) · [L3 · Architettura](../../README.md#services) · [Contratto MCP →](contratto-mcp.md)
+
+**Quando entra in gioco Mukade?** Nel caso `web-partial`,
+Daodan avvia Chromium con una pagina sintetica senza rete. Lo script invia il form
+una volta. Playwright legge la scheda risultante. Solo dopo aver convalidato questa lettura
+il benchmark invia l’obiettivo a Mukade.
+
+## Chi tiene aperta la pagina
+
+| Passaggio | Responsabile | Cosa conserva |
+| --- | --- | --- |
+| Avvio e invio | [`explore.cjs` · `explore`](../../../../daodan/core/dynamic/explore.cjs) e [`session.cjs` · `pilot.onArrival`](../../../../benchmarks/ui-vision/session.cjs) | La visita e la stessa scheda dopo l’invio. Il benchmark fornisce la funzione di consegna. |
+| Lettura | [`ui_buttons.cjs` · `attach`](../../../../daodan/core/dynamic/ui_buttons.cjs) e [`agent.cjs` · `drive`](../../../../benchmarks/ui-vision/agent.cjs) | I riferimenti Playwright e, se serve, il canvas originale. |
+| Autorizzazione | [`ui_agent.py` · `Session`](../../../../benchmarks/ui-vision/ui_agent.py) | Obiettivo, permessi, vista corrente, tentativi e limiti. |
+| Scambio con il motore | [`agent_probe.py` · `run_loop`, `ask`](../../../../benchmarks/ui-vision/agent_probe.py) e [`agent_mcp.py` · `serve`](../../../../benchmarks/ui-vision/agent_mcp.py) | Un server MCP temporaneo e una singola invocazione di Mukade per il compito. |
+| Verifica | [`ui_guided.py` · `matches`](../../../../benchmarks/ui-vision/ui_guided.py) e [`agent_probe.py` · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Gli eventi osservati, l’esito visibile e la traccia degli strumenti da confrontare. |
+
+## Cinque richieste, tre clic
+
+Con l’obiettivo `Save a weekly subscription to reports.` la prima scelta riguarda l’argomento.
+La tabella abbrevia gli ID e le chiamate, mantenendo le etichette della
+[pagina di prova](../../../../benchmarks/ui-vision/session.cjs).
+
+| Turno | Richiesta tramite Mukade | Risultato restituito | Chiamate rimaste |
+| --- | --- | --- | ---: |
+| 1 | `ui_snapshot` | La prima lettura già pronta, `s1`. I pulsanti sono News, Reports e Offers. | 7 |
+| 2 | `ui_click(s1, r1)` | Dopo Reports, `s2` offre Daily, Monthly e Weekly. | 6 |
+| 3 | `ui_click(s2, r2)` | Dopo Weekly, `s3` mostra il titolo «Reports · Weekly». Il solo pulsante nativo è Cancel. | 5 |
+| 4 | `ui_screenshot(s3)` | La vista `s4` contiene ancora Cancel. Un blocco immagine separato mostra Save. Nessun clic. | 4 |
+| 5 | `ui_click_point(s4, i1, 320, 50)` | Playwright rilegge la pagina. La vista `s5` riporta «Weekly Reports saved» e nessuna azione. | 3 |
+
+Il simulatore risponde `DONE`. La risposta finale non consuma un’altra chiamata a uno strumento.
+Il benchmark raccoglie gli eventi, controlla la chiusura delle visite e [assegna il risultato](verifica.md).
+Le coordinate della tabella appartengono solo alla pagina sintetica.
+
+## Che cosa ricorda la sessione
+
+**Una vista vale per una sola richiesta.** Ogni osservazione ha un nuovo `snapshot_id`.
+Anche la sola cattura fa scadere la vista precedente. La sessione serializza le richieste e
+consuma la vista prima di contattare il driver. Due richieste concorrenti sullo stesso ID
+possono produrre al massimo un gesto.
+
+**Lo stato serve a riconoscere una ripetizione.** La sessione confronta titolo, messaggio e
+nomi dei pulsanti ordinati. Cambiare solo ID o ordine dei pulsanti lascia invariato lo stato.
+Un pulsante già raggiunto in quello stato viene escluso. Dopo un clic per punto la sessione
+esclude una nuova cattura nello stesso stato. Due gesti consecutivi senza cambiamento portano
+a `no_progress`. L’arresto può arrivare prima se si esauriscono le azioni.
+
+Il confronto considera il testo e i controlli nativi. Una modifica dei soli pixel può lasciare
+`changed` a `false`. Il [controllo del canvas](adattatore.md#prima-di-premere-un-punto)
+avviene separatamente, subito prima del gesto.
+
+## Contratto del prototipo testuale
+
+Il [primo esperimento](../../../../benchmarks/ui-vision/session.md) condivide la consegna della
+scheda e il lettore di pulsanti. In [`ui_session.py`](../../../../daodan/core/dynamic/ui_session.py),
+`guide(adapter, engine, goal=..., allowed=...)` invia una vista mascherata per volta. Il modello
+restituisce solo `snapshot_id` e `ref`. Con `ref: null` chiede di fermarsi.
+
+Nella [traccia testuale](../../../../benchmarks/ui-vision/openrouter-session.jsonl),
+`executed` indica che il driver ha completato il comando e `verified` attesta la consegna
+del clic. I [test del prototipo](../../../../tests/test_ui_guided.py) includono un pulsante
+sostituito e la perdita della risposta dopo l’invio.
+
+Nel ciclo MCP diretto ogni strumento restituisce la vista successiva. Mukade può quindi gestire
+più scambi con il motore nella stessa invocazione. La sessione di Daodan continua a decidere
+se ciascuna azione è ammessa.
+
+[← Agente UI](README.md) · **[Leggi i messaggi scambiati con Mukade →](contratto-mcp.md)**

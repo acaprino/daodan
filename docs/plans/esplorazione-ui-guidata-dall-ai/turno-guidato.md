@@ -13,6 +13,8 @@ Gli identificativi e i punti sono illustrativi.
 Nel [benchmark web](../../../benchmarks/ui-vision/agent.md) lo script si ferma dopo l’invio
 del form. Anche «Report» e «Settimanale» passano per gli strumenti MCP. Le risposte programmate
 verificano il percorso fino a «Salva». La prova con il modello e quella su Tk restano aperte.
+Per vedere i campi usati oggi, segui [lo scambio MCP del benchmark](../../architecture/services/ui-agent/contratto-mcp.md#esempio-di-scambio).
+In questa versione una vista scaduta [ferma la sessione](../../architecture/services/ui-agent/verifica.md#se-la-prova-si-ferma).
 
 ## Il prompt comune
 

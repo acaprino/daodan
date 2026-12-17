@@ -1,0 +1,97 @@
+# 4 · Risultati e diagnosi
+
+[← Adattatore](adattatore.md) · [Agente UI](README.md) · [Riprodurre la prova →](../../../../benchmarks/ui-vision/agent.md#reproduce)
+
+**Il modello ha risposto `DONE`. È bastato?** Solo il [verdetto del benchmark](../../../../benchmarks/ui-vision/agent_probe.py)
+stabilisce se la prova è riuscita. Controlla la conversazione con Mukade, gli eventi del browser,
+l’effetto visibile e il numero di immagini. Nel rapporto finale `passed` vale `true` solo con
+`status` uguale a `confirmed`.
+
+## Leggere una prova
+
+Questo è il [risultato registrato per `web-partial`](../../../../benchmarks/ui-vision/agent-offline.jsonl),
+con le righe separate per leggibilità.
+
+```json
+{
+  "case": "web-partial",
+  "profile": "scripted",
+  "status": "confirmed",
+  "steps": [
+    {"button": "Reports", "via": "ref", "changed": true},
+    {"button": "Weekly", "via": "ref", "changed": true},
+    {"button": "Save", "via": "point", "changed": true}
+  ],
+  "tools": ["ui_snapshot", "ui_click", "ui_click", "ui_screenshot", "ui_click_point"],
+  "bytes": 3890,
+  "protocol_ok": true,
+  "evidence_ok": true,
+  "submissions": 1,
+  "events": 3,
+  "passed": true
+}
+```
+
+- **`steps` e `events`** permettono di confrontare le azioni riconosciute dalla sessione
+  con il numero di scelte registrate dalla pagina. `changed` confronta lo [stato nativo](sessione.md#che-cosa-ricorda-la-sessione).
+- **`tools` e `bytes`** spiegano perché cinque chiamate producono tre clic. La prima lettura
+  e la cattura non premono nulla. I byte misurano il PNG fornito a MCP prima della codifica Base64.
+- **`profile: scripted`** identifica il simulatore. Conosceva il punto da proporre e ha richiesto
+  la presenza di un PNG prima di usarlo. La prova verifica il trasporto dell’immagine e la
+  consegna del gesto. La capacità di un modello di trovare il bersaglio resta da misurare.
+
+Il rapporto omette screenshot, coordinate, riferimenti, prompt e risposte grezze.
+Per ricostruire il passaggio dalla vista al clic, usa gli [esempi di messaggi MCP](contratto-mcp.md#esempio-di-scambio).
+
+## Chi conferma cosa
+
+| Controllo | Per superarlo |
+| --- | --- |
+| [Sessione · `_receipt` e `_observe`](../../../../benchmarks/ui-vision/ui_agent.py) | L’evento deve raggiungere un bersaglio ammesso. La pagina deve attestare l’obiettivo. Nella prova dei report, scelta salvata e testo visibile «Weekly Reports saved» devono concordare. |
+| [`protocol_ok` · `tool_result`](../../../../benchmarks/ui-vision/agent_probe.py) | Risposta Mukade valida, integra e del profilo atteso. La sequenza degli strumenti deve coincidere con quella della sessione, con una chiamata per turno e nessun errore MCP. Sia `DONE` sia `STOP` sono risposte valide. |
+| [`evidence_ok` · `matches`](../../../../benchmarks/ui-vision/ui_guided.py) | Un invio, una pressione dello script, due visite aperte e chiuse. La sequenza deve essere esattamente Dark oppure Reports → Weekly → Save, secondo il caso. Ogni evento deve provenire dal browser e la pagina deve confermare l’effetto. |
+| [Esito finale · `verdict`](../../../../benchmarks/ui-vision/agent_probe.py) | Oltre alle verifiche precedenti servono `DONE`, zero immagini per `theme` e `reports`, una per `web-mixed` e `web-partial`. |
+
+Le due visite sono quella iniziale e quella in cui lo script invia il form.
+L’agente prosegue nella scheda della seconda visita. La conferma è limitata alla pagina
+sintetica. Per attribuire un clic a una funzione del progetto occorrono le prove del
+[recorder del passo 7](../../steps/07-run-and-observe.md).
+
+## Se la prova si ferma
+
+**Esempio.** La pagina mostra «Weekly Reports saved», ma la risposta di Mukade è troncata.
+In questo caso `evidence_ok` può essere vero e `protocol_ok` falso. Il risultato è
+`protocol_error`. Prima di ripetere una prova, verifica se l’azione ha già avuto effetto.
+
+Cerca prima `status`. Una causa specifica della sessione, per esempio `stale`, ha precedenza
+su un errore successivo di chiusura o sulla risposta finale del motore.
+
+| Esito | Dove guardare |
+| --- | --- |
+| `denied` | Controlla lo schema, i permessi e le azioni della vista. Un campo in più invalida il comando. |
+| `stale`, `blocked` | Controlla gli ID e l’identità dell’elemento. Il driver può aver rilevato una vista cambiata o un ostacolo prima del gesto. |
+| `unknown`, `event_mismatch` | La consegna è incerta oppure l’evento non corrisponde. Evita un secondo clic, anche per coordinate. |
+| `observation_failed`, `mask_unavailable`, `context_limit` | Verifica la lettura, la validazione della vista, la mascheratura e i [limiti](contratto-mcp.md#limiti-e-motore). |
+| `no_action`, `no_progress`, `budget` | Controlla le azioni residue, le ripetizioni dello stato, i turni e il tempo. |
+| `engine_failed`, `protocol_error` | Verifica l’avvio di Mukade e la risposta della CLI. Una risposta troncata o più chiamate nello stesso turno impediscono il successo. |
+| `stopped`, `unconfirmed` | Il motore ha scelto `STOP`, oppure ha risposto `DONE` senza conferma della sessione. |
+| `evidence_missing`, `evidence_mismatch`, `capture_mismatch` | Controlla la chiusura, gli eventi attesi e la quantità di immagini prevista dal caso. |
+
+Se il chiamante annulla la prova, il processo di Mukade viene fermato e la cancellazione
+si propaga al chiamante. La sessione conserva `unknown` per un gesto in corso. Può quindi
+mancare la riga JSON finale.
+
+## Riprodurre il caso
+
+Con i [prerequisiti del benchmark](../../../../benchmarks/ui-vision/agent.md#reproduce) e
+l’autorizzazione ai test locali, dalla radice del repository esegui il caso sintetico.
+
+```sh
+python -B benchmarks/ui-vision/agent_probe.py --offline web-partial
+```
+
+Per confronto, sostituisci `web-partial` con `reports`. Il percorso atteso resta lo stesso.
+Save diventa un pulsante nativo e `bytes` scende a zero. Nei [test di regressione](../../../../tests/test_ui_agent.py)
+trovi anche il canvas sostituito, i parametri estranei, la consegna incerta e il falso successo.
+
+[← Adattatore](adattatore.md) · [↑ Agente UI](README.md) · [Prossimo confronto con Midscene →](../../../research/prompt-ui-tools.md#confronto-proposto)

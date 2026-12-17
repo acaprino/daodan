@@ -1,6 +1,6 @@
 # The UI agent in a single Mukade session
 
-[UI experiments](README.md) · [Session handoff](session.md) · [Midscene baseline](midscene.md)
+[UI experiments](README.md) · [Agent architecture](../../docs/architecture/services/ui-agent/README.md) · [Session handoff](session.md) · [Midscene baseline](midscene.md)
 
 Can one agent request an image when the native reader still has some controls, then return to
 native evidence? The offline run tests the protocol and the browser. The scripted endpoint
@@ -50,6 +50,9 @@ cannot establish safety for arbitrary content or eliminate a change between the 
 and delivery.
 
 ## Reading the result
+
+For a complete record and the first check to make for each failure, see the
+[diagnostic guide](../../docs/architecture/services/ui-agent/verifica.md).
 
 Only `status: confirmed` passes. `protocol_ok` checks the Mukade trace, including a valid
 `STOP` response. `evidence_ok` checks the recorded browser events and visible effect. A valid

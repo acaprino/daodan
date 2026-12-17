@@ -77,7 +77,7 @@ Start with the [architecture index](architecture/README.md). Follow all nine ste
 
 - **Run an analysis.** [Orchestration](architecture/services/pipeline-orchestration.md) ·
   [Container and egress](architecture/services/container-and-egress.md) · [Secrets and masking](architecture/services/secrets-and-masking.md) ·
-  [Desktop windows](architecture/services/desktop-windows.md)
+  [Desktop windows](architecture/services/desktop-windows.md) · [UI agent prototype](architecture/services/ui-agent/README.md)
 - **Understand the graph.** [Algorithms and tree walks](architecture/algorithms.md) ·
   [Views and project file](architecture/services/views-and-project-file.md) · [Arrows through hidden nodes](architecture/services/hidden-node-projection.md)
 - **Inspect the results.** [AI touchpoints](architecture/services/ai-touchpoints.md) ·
@@ -118,8 +118,10 @@ and [which other connection points were studied](research/flow-connection-points
 **UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
 from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) to
 [one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
-The [source notes](research/prompt-ui-tools.md) distinguish proposals from the
-[Midscene experiments](../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
+For the implemented prototype, follow [one session](architecture/services/ui-agent/sessione.md)
+through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and
+[read the verdict](architecture/services/ui-agent/verifica.md). The [source notes](research/prompt-ui-tools.md)
+cover the separate [Midscene experiments](../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
 
 ## Roadmap
 
