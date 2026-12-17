@@ -2,8 +2,9 @@
 
 Pinned: every finding has an index entry and an anchored article, ordered by
 severity; each finding opens with its plain example; a missing field reads `unknown`; an unplaced field is kept; text from a
-record is escaped; `--root` adds the cited source line and never reads outside
-the root, never shows a credential file, masks the secrets Secretlint finds and shows no line it could not check; an input without a findings list fails; a final report adds its degraded
+record is escaped, and masked where the secret check finds a secret, or `Not shown` when it cannot read it; `--root` adds the
+cited source line and never reads outside the root, shows an environment file like any other, masks the secrets the check
+finds and shows no line it could not check; an input without a findings list fails; a final report adds its degraded
 dimensions, filtered count and coverage, a reviewer result is marked unverified, and a
 single gap is never split into characters.
 """
@@ -69,14 +70,16 @@ class RenderTests(unittest.TestCase):
             findings = [{**HIGH, "file": path.name, "line": line} for line in (1, 2)]
             with mock.patch.object(secret_mask, "masked", wraps=secret_mask.masked) as scan:
                 page = review_html.render(findings, [], root=root)
-                scan.assert_called_once_with("before\nsecond\n", path.name)
+            # One scan of the cited file for both citations (the records' texts have their own, `checked_records`).
+            self.assertEqual([call for call in scan.call_args_list if call.args[1] == path.name],
+                             [mock.call("before\nsecond\n", path.name)])
             self.assertIn("<mark>   1  before</mark>", page)
             self.assertIn("<mark>   2  second</mark>", page)
             path.write_text("after\nsecond\n", encoding="utf-8")
             self.assertIn("<mark>   1  after</mark>", review_html.render(findings, [], root=root))
             with mock.patch.object(secret_mask, "_engine", side_effect=Gap("offline", "retry")) as failed:
                 page = review_html.render(findings, [], root=root)
-            failed.assert_called_once()
+            self.assertEqual(failed.call_count, 2)  # the records' scan, then one failed scan for both citations
             self.assertEqual(page.count("Not shown: offline"), 2)
             self.assertNotIn("<mark>", page)
 
@@ -97,6 +100,33 @@ class RenderTests(unittest.TestCase):
                 unchecked = review_html.render([{**HIGH, "file": "signing.py", "line": 2}], [], root=root)
             self.assertNotIn(key, unchecked)
             self.assertIn("Not shown: no secret rules here", unchecked)
+
+    def test_the_reviewer_s_texts_and_the_gaps_never_carry_a_secret_into_the_page(self):
+        """A reviewer quotes what it read (its evidence, its fix) and a tool's gap can quote a line: the page is a file a
+        person shares, so each text goes through the secret check, as the cited lines do."""
+        from secret_formats import BY_NAME
+
+        token = BY_NAME["github-classic-pat"].value("review-page")  # built at run time, never operative
+        quoted = {**HIGH, "file": f"keys/{token}.txt", "title": f"hard-coded {token}", "example": f"Anna reads {token}",
+                  "evidence": f"app.py:1 TOKEN = '{token}'", "counterevidence_checked": [f"no rotation of {token}"],
+                  "fix": f"rotate {token}", "lens_votes": {"quote": token}}
+        page = review_html.render([quoted, LOW], [f"gap quoting {token}", f"coverage: {token}"])
+        self.assertNotIn(token, page)
+        self.assertGreaterEqual(page.count("*" * len(token)), 10)
+        self.assertIn("Anna reads " + "*" * len(token), page)
+        self.assertIn("low premise", page)  # a text without a secret is shown as written
+        self.assertIn("2 findings (1 High, 1 Low) · 2 gaps", page)
+        with self.subTest("a field name that holds a secret"):
+            page = review_html.render([{**LOW, token: "named by the secret"}], [])
+            self.assertNotIn(token, page)
+            self.assertIn(review_html.NOT_SHOWN, page)
+        with self.subTest("the check cannot read the records"):
+            with mock.patch.object(secret_mask, "_engine", side_effect=Gap("no secret rules here", "build them")):
+                page = review_html.render([quoted], [f"gap quoting {token}"])
+            self.assertNotIn(token, page)
+            self.assertNotIn("Anna reads", page)
+            self.assertIn(f"<h3>Premise</h3><p>{review_html.NOT_SHOWN}</p>", page)
+            self.assertIn("F-01 · High", page)  # the page still lists the finding, by its severity
 
 
 class CommandTests(unittest.TestCase):

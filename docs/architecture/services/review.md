@@ -185,8 +185,11 @@ linked worktree shares the ledger of its main checkout (`checkout_home`).
 `render` reads `retained_findings` of a final report, or `findings` of a reviewer result, with their gaps, and
 writes one standalone HTML page: an index by finding and by file, each finding ordered by severity, file and line,
 the coverage gaps, and a block the reader pastes back with the fixes accepted or rejected. It adds no finding and
-no judgement; an absent field is shown as `unknown`. With `--root` it shows the cited line and two lines around it,
-masked by the secret check. A page built from reviewer results says that it precedes verification.
+no judgement; an absent field is shown as `unknown`. Every text of the records, the reviewer's fields and the gaps,
+goes through the secret check once for the page. With `--root` it shows the cited line and two lines around it,
+masked by the secret check under the file's own name; an environment file is shown like any other, so a short chosen
+value goes as the project wrote it (the owner's rule of 10 December 2026). A text the check cannot read is
+`Not shown`. A page built from reviewer results says that it precedes verification.
 
 ### `doc_review.py`
 
