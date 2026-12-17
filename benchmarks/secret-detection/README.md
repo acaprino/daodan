@@ -773,6 +773,33 @@ and before the measure:
     allocations during `secret_mask.masked` (as rule 28 measures it) is lower on the second log of rule 28 and no
     higher on the first log of rule 28 and on the four texts of rule 27 (c).
 
+**Result of rules 27, 28 and 29**, all taken, measured on 17 December 2026 in a cloud container that other jobs
+shared:
+
+- (a) On 133,953 texts the sha256 of `Engine.findings` and of `secret_mask.masked` are the same before and after:
+  the 98,177 tracked files of the 80 projects (the 79,773 text files, and the binary ones as the review hook reads them)
+  and 35,776 oracle texts (each of the 4,472 pairs of a format and a context, alone, after an astral character, after
+  an `é`, with a lone surrogate, after a BOM, and in base64, base64url and base64 twice).
+- (b) `measure_rules.py --times`: 113.6 and 109.5 s before, 90.3 and 88.3 s after, 20 % less. Of the 4.3 million
+  runs of base64 the corpus holds, those whose first digit cannot begin text are no longer matched, and those of a
+  length one more than a multiple of four are not decoded; the 2 million left are still decoded one by one: 92.8 s
+  with the decoding, 81.0 s without, run one after the other. The first match of each rule, searched once
+  (`spans_of`), saves 0.9 s of 56.4 on the 1.1 million rule runs, paired file by file. The review's 86,267 decodable
+  runs in 3.6 MB take 1.61 s instead of 2.04, 19 µs a run, as each decoded text is read again by the rules; its one run
+  of 4.7 MB 1.04 s instead of 1.20.
+- (c) Peak RSS, each in a fresh process: the 50 MB log 497.8 MB before, 220.0 after (writing the text peaks there,
+  before `masked`), the 10 MB bundle 176.0 and 134.6, the 2.9 MB line of keywords 122.8 and 122.2, the 5 MB of lines
+  135.3 and 109.5. Python's allocations during `masked` alone (tracemalloc): 350 and 50 MB, 70 and 20, 19.2 and 6.0,
+  35 and 6.0. Each part lowers them, measured with the others in place: the keywords looked for before the UTF-8 copy
+  and the lower-case bytes made only for a rule of lines (the log 155 MB without it), the mask written in the text's
+  own characters (250 MB without it), the text lowered for pyahocorasick a piece at a time (250 MB without it).
+- Rule 28: on the 8 MB log with a token, 24 MB without the ASCII path and 16 with it (56 before); with an `é`, 104 and
+  104. Rule 29: on the log with an `é`, 104 MB before it and 28 after (120 before all three); the others no higher
+  (16 and 16, 55 and 50, 20 and 20, 7.7 and 6.0, 10 and 6.0).
+
+A text that holds `Σ` is still lowered whole, 14 times its size; the 2 million runs that can begin text are still
+decoded one by one.
+
 ### Tokens closed by `:`, `(`, `[`, `{`, `#` or `@`, 17 December 2026
 
 **Question.** Rule 26 left a unique token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like unmasked (rule 25
