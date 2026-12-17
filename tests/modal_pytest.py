@@ -106,8 +106,8 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("npm install --prefix /opt/components-vue2 --no-audit --no-fund --ignore-scripts "
                        + " ".join(COMPONENTS_VUE2))
          .pip_install("pytest", "pytest-xdist", "pytest-split==0.11.0", "uv==0.11.28", "mcp>=2.0.0,<3",
-                      "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
-                      "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
+                      "hypothesis==6.177.1", "networkx>=3.4,<4", "tree-sitter==0.26.0",
+                      "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
                       "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0",
                       "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43",
                       "google-re2==1.1.20261208", "pyahocorasick==2.3.1",
