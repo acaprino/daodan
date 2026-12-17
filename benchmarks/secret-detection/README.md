@@ -669,9 +669,9 @@ generated from its expression (`hypothesis.from_regex`, derandomized) and checke
 Betterleaks's value ends at `\b` and leaves a trailing `=` or `-`; 154 rules go under `except`. Titus's
 `np.google.5` is taken (a Google API key closed by `<` in kotlinconf's `GoogleService-Info.plist`, labelled
 `provider_token`), `np.youtube.1` stays out (only the same key), Kingfisher's
-`connection-string.password.single-quoted` is taken (no negative, no corpus hit, its own example). Kingfisher's
+`connection-string.password.single-quoted` stays out (it masks code and references between single quotes). Kingfisher's
 `connection-string.password.double-quoted` and Titus's `np.generic.3` go to the owner (two placeholders; one sample
-password of the negatives). The catalog has 694 identities and 873 variants. The same 288 of 1,635 negatives are
+password of the negatives). The catalog then had 693 identities and 872 variants. The same 288 of 1,635 negatives are
 masked, with the same values: 16 Betterleaks `gcp.go` examples (Google's sample keys) also list `titus:np.google.5`.
 The scoped settings pass 8,175 checks and the Stack Analyzer probes 385 of 385. On the corpus the 575 findings are
 unchanged and one is added, the kotlinconf key. The catalog took 67.1 and 67.9 s on the 79,773 files before and

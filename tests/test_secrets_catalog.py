@@ -332,14 +332,3 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
     found = [hit for hit in scanner.findings(text, ".env") if hit.rule == "authress.service-client-access-key"]
     assert engine.Finding("authress.service-client-access-key", 14, 14 + len(key)) in found
     assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
-
-
-def test_a_single_quoted_password_in_a_connection_string_is_masked_and_a_variable_is_kept(scanner):
-    """Kingfisher's `connection-string.password.single-quoted` was left out for `${DB_PASSWORD}`, which the
-    placeholders keep since 16 December; it masks no negative example of the catalogues."""
-    password, quote = "Q9w" + _hex("connection string password", 9), "'"
-    text = "Server=db.internal;Database=app;User Id=app;Password=" + quote + password + quote + ";"
-    start = text.index(password)
-    assert engine.Finding("connection-string.password.single-quoted", start, start + len(password)) in scanner.findings(
-        text, "appsettings.json")
-    assert scanner.findings(text.replace(password, "${DB_PASSWORD}"), "appsettings.json") == []

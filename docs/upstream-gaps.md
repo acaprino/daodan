@@ -268,9 +268,9 @@ own executable is the reference.
 
 **Upstream review, 17 December 2026.** v2.22.0 is still the latest release; at `main` (`a4f0ac25`) `kingfisher.yml`
 and `veles.yml` are unchanged (only `betterleaks.yml`, which Daodan does not read, differs). Apache-2.0, with a
-`NOTICE` that names Betterleaks and Veles as sources of the catalogue. Taken: `connection-string.password.single-quoted`,
-left out for `${DB_PASSWORD}`, which the placeholders keep since 16 December; it masks no negative example and no
-corpus value. `connection-string.password.double-quoted` stays out as the owner's choice: it still masks two of
+`NOTICE` that names Betterleaks and Veles as sources of the catalogue. `connection-string.password.single-quoted` stays out:
+the placeholders keep `${DB_PASSWORD}` since 16 December, but it still masks code and references between single
+quotes (`'$Password'`, a C# or PHP concatenation). `connection-string.password.double-quoted` stays out as the owner's choice: it still masks two of
 Kingfisher's placeholders (`[REDACTED]`, `YOUR_PASSWORD_HERE`), which rule 10 counts as no harm and the named-settings
 review as a new mask.
 
