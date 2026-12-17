@@ -49,7 +49,7 @@ and accidental edits. The independent rebuild in Actions checks the source trans
 | Input | Data and review boundary |
 |---|---|
 | Secretlint | [Port](secretlint.py) reads pinned TypeScript with tree-sitter. Compare each changed file with its `PORTS` digest and [local checks](checks.py). Pattern numbers after `#` start at 1 in the selected port. Review the split by prefix when a pattern covers several credentials. |
-| Betterleaks | TOML, including the reviewed standalone `components`. Compare its filter with our policy using the intake report. |
+| Betterleaks | TOML, including the reviewed standalone `components`. A part that a measured harm keeps out is under `except` alone: the register refuses a part named in both. Compare its filter with our policy using the intake report. |
 | Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
 | Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
 | Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |

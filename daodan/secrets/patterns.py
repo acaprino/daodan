@@ -319,6 +319,9 @@ def _validate(register: dict) -> None:
             raise ValueError(f"{PATH.name}: `{source}` must hold `except`, each rule id with the harm that keeps it out")
         elif "components" in register[source] and not _strings(register[source]["components"]):
             raise ValueError(f"{PATH.name}: `{source}.components` must be a list of rule ids")
+        both = sorted(set(register[source].get("components", ())) & set(left_out))
+        if both:  # a part is taken (`components`) or left out with its harm (`except`), never both
+            raise ValueError(f"{PATH.name}: `{source}` names {both[0]} both under `components` and under `except`")
     if not isinstance(register["identities"], dict) or not register["identities"]:
         raise ValueError("the catalog needs identities")
     if not register["secretlint"]:

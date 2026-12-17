@@ -72,8 +72,11 @@ def _named(source: str) -> str:
 
 def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[str]]:
     """The rules `entries` takes with nothing left out, the reason of each refused one, and those the catalogue
-    never reports alone that the register does not name as secrets (`components`)."""
-    components = patterns.load()[source].get("components", [])
+    never reports alone that the register does not name as secrets (`components`, or `except` for a part a harm
+    keeps out: it is measured again as the other rules left out are)."""
+    block = patterns.load()[source]
+    parts = {rule["id"] for rule in rules if rule.get("skipReport")}
+    components = [*block.get("components", []), *sorted(parts & set(block.get("except", {})))]
     taken = patterns.entries({source: {"except": {}, "components": components}}, source, rules)
     names = {entry["name"] for entry in taken}
     refused, unreported = {}, []

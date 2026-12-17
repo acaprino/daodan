@@ -539,6 +539,22 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
         patterns.build([other])
 
 
+def test_a_part_of_a_rule_is_taken_or_left_out_never_both():
+    """`components` takes a part of another rule that is a secret itself, `except` leaves a rule out with its harm: a
+    part named in both lists is refused, so the intake reports it under one reason (INTAKE-10)."""
+    from daodan.secrets import patterns
+
+    register = patterns.load()
+    patterns._validate(register)
+    for source in ("betterleaks", "gitleaks", "kingfisher", "titus"):
+        assert not set(register[source].get("components", ())) & set(register[source]["except"]), source
+    named = register["betterleaks"]["components"][0]
+    both = dict(register, betterleaks={**register["betterleaks"],
+                                       "except": {**register["betterleaks"]["except"], named: "a harm"}})
+    with pytest.raises(ValueError, match=f"`betterleaks` names {named} both under `components` and under `except`"):
+        patterns._validate(both)
+
+
 def test_build_says_in_one_line_when_the_catalogue_cannot_be_fetched(monkeypatch):
     import http.client
     from daodan.formats import catalog
