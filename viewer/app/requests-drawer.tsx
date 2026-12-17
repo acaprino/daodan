@@ -3,7 +3,7 @@
 // (`main.tsx`), never takes the focus, and what is answered goes.
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { useNotices, useWindow } from '@acaprino/imago';
+import { useNotices, useWindow } from '@acaprino/sigrid/shell';
 import { Badge, Button, Card, Cluster, Column, Icon, Section, Switch, Text } from '@acaprino/sigrid/primitives';
 import { ItemList, ItemRow, PermissionRequest, SettingRow } from '@acaprino/sigrid/components';
 import { List } from '../src/listed.tsx';

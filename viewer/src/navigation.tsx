@@ -1,5 +1,5 @@
 // The sidebar of the map: the flows are its places (the whole map, or one flow), the visible nodes and open groups its things.
-import type { SidebarState } from '@acaprino/imago';
+import type { SidebarState } from '@acaprino/sigrid/shell';
 import { Button, Count, Icon, Text } from '@acaprino/sigrid/primitives';
 import { ItemRow } from '@acaprino/sigrid/components';
 import { NavItem, Sidebar, SidebarGroup, SidebarRow, useAppShell } from '@acaprino/sigrid/layout';

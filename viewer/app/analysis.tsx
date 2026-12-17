@@ -1,7 +1,7 @@
 // The analysis: a path of steps, «Repository» and then the steps of the plan, the whole of it in sight, and one step on the screen at a
 // time.
 import { useEffect, useRef, useState } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Cell, Column, ScrollArea } from '@acaprino/sigrid/primitives';
 import { Steps } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';

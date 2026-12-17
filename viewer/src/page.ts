@@ -1,6 +1,6 @@
 // The app both pages are, for Imago's shell: Daodan's accent, its Italian, and the keys its choices are kept under. The pages
 // have one origin, so each follows the choice made on the other.
-import { defineApp } from '@acaprino/imago';
+import { defineApp } from '@acaprino/sigrid/shell';
 import { WORDS } from './words.ts';
 
 export const DAODAN = defineApp({

@@ -32,7 +32,7 @@ fails when any did.
 
 | Job | Runner | Prepare | Checks |
 | --- | --- | --- | --- |
-| `linux` | `ubuntu-latest` | `npm ci` in `viewer/` and a Python environment with pytest, NetworkX and the dependencies in [`verify.json`](../.github/verify.json) | Viewer type checks, tests, `sigrid-check` on `src`, `app`, `start` and `pipeline`, and `imago-check`. Python checks cover module taxonomy, the reference corpus, security and versions, excluding `security_integration`. |
+| `linux` | `ubuntu-latest` | `npm ci` in `viewer/` and a Python environment with pytest, NetworkX and the dependencies in [`verify.json`](../.github/verify.json) | Viewer type checks, tests, and `sigrid-check` on `src`, `app`, `start` and `pipeline`. Python checks cover module taxonomy, the reference corpus, security and versions, excluding `security_integration`. |
 | `windows` | `windows-latest` (the default) | Creates `apps\desktop\start` | In `apps\desktop\src-tauri`: `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` |
 
 Verify stays small on purpose: the Python suites that need real tools run on Modal, and builds and browser tests run
@@ -143,8 +143,8 @@ Tests that call a real model are opt-in and go through Mukade, the suite's model
 
 ## Suite update
 
-[`suite.yml`](../.github/workflows/suite.yml) keeps the pins of Sigrid (the suite's design system) and Imago (the
-suite's application shell) at their latest releases. It runs every day, on demand (`gh workflow run suite.yml`) and on
+[`suite.yml`](../.github/workflows/suite.yml) keeps the pins of Sigrid (the suite's design system and desktop
+application shell) at its latest release. It runs every day, on demand (`gh workflow run suite.yml`) and on
 a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`](../.github/suite.json), it:
 
 1. moves the pins in `viewer/package.json`, `viewer/package-lock.json` and the `Cargo.toml` and `Cargo.lock` of

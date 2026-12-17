@@ -1,8 +1,8 @@
-# The update shared by the apps of the suite: the same file in Imago, Mukade, Xiox, Muro, Daodan and Chrysalis. It moves
-# the pins of Sigrid and Imago to their latest releases on develop (.github/scripts/suite.mjs says how), runs what
+# The update shared by the apps of the suite: the same file in Mukade, Xiox, Daodan and Chrysalis. It moves
+# the pins of Sigrid to the latest release on develop (.github/scripts/suite.mjs says how), runs what
 # .github/suite.json names under "after" when they changed (the build of committed pages, where a repository keeps them),
 # and then the checks of develop it names under "verify": a push made by this workflow starts no workflow by itself.
-# It runs every day, and on demand (gh workflow run suite.yml). A release of Sigrid or Imago can also start it, with a
+# It runs every day, and on demand (gh workflow run suite.yml). A release of Sigrid can also start it, with a
 # repository_dispatch of type suite-release. GitHub runs a schedule and a dispatch only from the file on main: it works once
 # a release has brought it there.
 name: Suite update
@@ -126,7 +126,7 @@ jobs:
           git diff --cached --stat
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qm 'chore(deps): take the latest releases of Sigrid and Imago'
+          git commit -qm 'chore(deps): take the latest release of Sigrid'
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:develop
       - name: Check develop
         env:

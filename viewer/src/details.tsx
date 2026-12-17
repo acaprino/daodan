@@ -1,5 +1,5 @@
 // The details in the inspector: the chosen node or open group, else the active flow, else the project's summary.
-import { ScreenBoundary } from '@acaprino/imago';
+import { ScreenBoundary } from '@acaprino/sigrid/shell';
 import { Button, Cluster, Column, Heading, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { Inspector } from '@acaprino/sigrid/layout';

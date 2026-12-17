@@ -4,8 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ComponentType, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { FieldDefaults } from '@acaprino/sigrid/components';
-import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/imago';
-import type { AppView } from '@acaprino/imago';
+import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/sigrid/shell';
+import type { AppView } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Cluster, Column, Heading, Icon, Progress, Spacer, Text } from '@acaprino/sigrid/primitives';
 import { Inspector, ToolbarButton } from '@acaprino/sigrid/layout';

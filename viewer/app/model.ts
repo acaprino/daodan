@@ -1,6 +1,6 @@
 // The App's model: its state, what it asks the server and what it keeps in the browser. It draws nothing: the page reads
 // `snapshot()`, which is one object until something changes, and calls the functions below.
-import type { Notify } from '@acaprino/imago';
+import type { Notify } from '@acaprino/sigrid/shell';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
 import { reconcileProfile } from '../src/profiles.ts';

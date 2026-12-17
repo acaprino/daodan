@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { Notify } from '@acaprino/imago';
+import type { Notify } from '@acaprino/sigrid/shell';
 import { commandList, NONE } from '../app/commands.ts';
 import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';

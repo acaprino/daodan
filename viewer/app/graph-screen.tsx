@@ -1,7 +1,7 @@
 // The graph of the code: its filters, the canvas with its groups opened in place, and the details of the one chosen in the inspector.
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Cell, Cluster, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Popover, PopoverContent, PopoverTrigger, Progress, ScrollArea, Section, Select, Separator, Switch, Text } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';

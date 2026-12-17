@@ -100,23 +100,22 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 - È l'app ad adeguarsi al design system, mai il contrario. Sigrid cambia solo quando manca davvero un componente o una
   primitiva che serve a una funzione: allora si aggiunge a Sigrid, generico, per tutte le app. L'aspetto che Daodan
   aveva prima non è mai un motivo per cambiare Sigrid.
-- La base dell'app è Imago, la shell della suite in stile Xiox (finestra, barra del titolo, cornice, comandi, palette, tema,
-  notifiche), costruita con Sigrid; i componenti sono di Sigrid. L'app porta solo le sue schermate, composte con i componenti di
-  Sigrid, e non ha una cornice, una finestra o un look propri. Ciò che manca alla shell si aggiunge a Imago, ciò che manca a un
-  componente a Sigrid.
+- La base dell'app è la shell desktop di Sigrid (`@acaprino/sigrid/shell` e `tauri-plugin-sigrid` con `features = ["shell"]`:
+  finestra, barra del titolo, cornice, comandi, palette, tema, notifiche), costruita con Sigrid; i componenti sono di Sigrid. L'app porta
+  solo le sue schermate, composte con i componenti di Sigrid, e non ha una cornice, una finestra o un look propri. Ciò che manca alla shell
+  o a un componente si aggiunge a Sigrid.
 
 ## Interfaccia (viewer/)
 
-- Prima di lavorare sull'interfaccia leggi `viewer/node_modules/@acaprino/imago/docs/design-file.md` (dopo `npm ci`) e i file che richiama.
-- La cornice delle due pagine è la shell di Imago: l'app è definita una volta (`defineApp` in `viewer/src/page.ts`: accento, parole italiane, chiavi delle scelte), ogni pagina la avvia con `startApp` e riempie le regioni di `AppWindow` (viste, stato, barra laterale, inspector, azioni, piede). Barra del titolo, palette, tema, notifiche (`useNotify`), finestra (`useWindow`), fuoco (`useFocusKept`) e pulsante della barra laterale sono della shell: nessuna pagina li disegna (`test/shell.test.ts`).
+- La cornice delle pagine è la shell desktop di Sigrid (`@acaprino/sigrid/shell`): l'app è definita una volta (`defineApp` in `viewer/src/page.ts`: accento, parole italiane, chiavi delle scelte), ogni pagina la avvia con `startApp` e riempie le regioni di `AppWindow` (viste, stato, barra laterale, inspector, azioni, piede). Barra del titolo, palette, tema, notifiche (`useNotify`), finestra (`useWindow`), fuoco (`useFocusKept`) e pulsante della barra laterale sono della shell: nessuna pagina li disegna (`test/shell.test.ts`).
 - In una finestra propria l'App e la mappa si danno il cambio nella stessa finestra; in un browser la mappa si apre in un'altra scheda.
 - Prima di lavorare sull'interfaccia leggi l'`AGENTS.md` di Sigrid (`viewer/node_modules/@acaprino/sigrid/AGENTS.md`, dopo `npm ci`; nella versione di `viewer/package.json`) e i file che richiama: il catalogo dei componenti, `DESIGN.md`, `docs/patterns.md`.
 - Componi solo i componenti di Sigrid, nelle schermate di `viewer/src` (la mappa) e `viewer/app` (l'App): nessuna classe, nessuno stile, nessun foglio di stile, nessun controllo tuo («Un solo aspetto per tutta la suite»). La logica sta in moduli senza interfaccia, con i loro test.
 - Segnala i conflitti e lascia esplicite le scelte aperte.
-- `sigrid-check`, con la regola `own-class`, è pulito su `src` e su `app` (`npx --no sigrid-check src`, `npx --no sigrid-check app`, una cartella per volta). `imago-check` (`npx --no imago-check`, da `viewer/`) è pulito: li esegue Verify (`.github/verify.json`).
-- Una release di Sigrid o di Imago arriva in `develop` con `.github/workflows/suite.yml` (lo stesso file in Imago, Mukade,
-  Xiox, Muro, Daodan e Chrysalis, con `.github/scripts/suite.mjs`): ogni giorno, o con `gh workflow run suite.yml`, porta
-  i pin all'ultima release (gli indirizzi dei tarball e le loro voci nei lockfile, il tag di `imago-shell` e il suo commit),
+- `sigrid-check`, con la regola `own-class`, è pulito su `src`, `app`, `start` e `pipeline` (`npx --no sigrid-check src`, una cartella per volta): li esegue Verify (`.github/verify.json`).
+- Una release di Sigrid arriva in `develop` con `.github/workflows/suite.yml` (lo stesso file in Mukade,
+  Xiox, Daodan e Chrysalis, con `.github/scripts/suite.mjs`): ogni giorno, o con `gh workflow run suite.yml`, porta
+  i pin all'ultima release (l'indirizzo del tarball e la sua voce nel lockfile, il tag di `tauri-plugin-sigrid` e il suo commit),
   ricostruisce le pagine committate del viewer (`after` di
   `.github/suite.json`), porta tutto in `develop` con un commit e avvia i controlli che lo stesso file nomina (`verify`). Un lockfile non si aggiorna mai con un'installazione sul computer del proprietario.
 
@@ -131,7 +130,7 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 
 - «In develop i test devono essere minimi, sia in termini di tempo che di risorse che di soldi, di costo.» Verify
   (`.github/verify.json`) ha due job:
-  - `linux` (Ubuntu): in `viewer/` typecheck, `npm test`, `sigrid-check` e `imago-check`; i test di `tests/references/`;
+  - `linux` (Ubuntu): in `viewer/` typecheck, `npm test` e `sigrid-check`; i test di `tests/references/`;
   - `windows`: solo `cargo fmt --check` e `cargo clippy` della finestra (`apps/desktop/src-tauri`), che su Linux non si
     compila. Niente test, build, Python privato o smoke.
 - I controlli pesanti non girano su develop. La release (`.github/workflows/release.yml`) costruisce su Ubuntu la wheel
