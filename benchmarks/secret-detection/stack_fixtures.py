@@ -237,9 +237,83 @@ def probes():
     yield None, "http.basic-auth", "request.http", "Authorization: Basic ", basic
     yield None, "curl.auth-header", "example.sh", 'curl -H "Authorization: Bearer ', h, '" https://api.invalid/'
     yield None, "connection-string.password.odbc-braced", ".env", "DSN=warehouse;PWD={", h[:20], "};"
+    # Shared formats only. Each label names a different transport on the wire.
+    for label, field in (
+        ("api-key", "Api-Key: "),
+        ("x-api-key", "X-API-Key: "),
+        ("x-auth-token", "X-Auth-Token: "),
+        ("token", "Token: "),
+        ("auth-token", "Authorization: Token "),
+        ("authorization", "Authorization: "),
+        ("emby-token", "X-Emby-Token: "),
+        ("joomla-token", "X-Joomla-Token: "),
+    ):
+        yield None, "curl.auth-header", "example.sh", 'curl -H "' + field, h, '" https://api.invalid/', "curl-" + label
+    yield None, "jwt.token", "request.http", "Authorization: Bearer ", jwt, "", "jwt"
+    pem = "-----BEGIN PRIVATE KEY-----\nMI" + long[:126] + "\n-----END PRIVATE KEY-----"
+    yield None, "private-key.pem", "client.pem", "", pem, "", "pem"
+    registry = '{"auths":{"registry.invalid":{"auth":"'
+    yield None, "docker.registry-credentials", "auth.json", registry, basic, '"}}}', "registry"
+    # The upstream Ansible capture begins with the separator. Newlines survive the mask.
+    yield "ansible", "ansible.vault-encrypted-secret", "vault.yml", "$ANSIBLE_VAULT;1.1;AES256", "\n" + long[:80]
+    yield "microstrategy", "microstrategy.auth-token", "request.http", "X-MSTR-AuthToken: ", h[:32]
+    yield "internet-archive", "internet-archive.s3-secret", "request.http", "Authorization: LOW " + h[:16] + ":", h[:16]
+
 
     # Explicit setting identities for opaque values do not assert provider-specific token shapes.
     for tech, identity, setting, value in (
+        ("aftership", "dotenv.api-key", "AFTERSHIP_API_KEY", h[:32]),
+        ("agora", "dotenv.client-secret", "AGORA_APP_CERTIFICATE", h[:32]),
+        ("algorand", "dotenv.access-token", "ALGOD_TOKEN", h),
+        ("apache_cassandra", "dotenv.password", "CASSANDRA_PASSWORD", h[:24]),
+        ("appwrite", "dotenv.api-key", "APPWRITE_API_KEY", long[:120]),
+        ("atlassian.trello", "dotenv.access-token", "TRELLO_TOKEN", h),
+        ("browerbase", "dotenv.api-key", "BROWSERBASE_API_KEY", h[:36]),
+        ("browserless", "dotenv.access-token", "BROWSERLESS_TOKEN", h[:32]),
+        ("builtwithfern", "dotenv.access-token", "FERN_TOKEN", h[:40]),
+        ("bunq", "dotenv.api-key", "BUNQ_API_KEY", h),
+        ("chromadb", "dotenv.api-key", "CHROMA_API_KEY", h[:40]),
+        ("contentstack", "dotenv.access-token", "CONTENTSTACK_MANAGEMENT_TOKEN", h[:40]),
+        ("d-wave-systems", "dotenv.access-token", "DWAVE_API_TOKEN", "DEV-" + h[:40]),
+        ("dapr", "dotenv.access-token", "DAPR_API_TOKEN", h[:32]),
+        ("databuddy", "dotenv.api-key", "DATABUDDY_API_KEY", h[:32]),
+        ("datadome", "dotenv.private-key", "DATADOME_SERVER_SIDE_KEY", h[:32]),
+        ("deepsource", "dotenv.access-token", "DEEPSOURCE_ACCESS_TOKEN", h[:40]),
+        ("evernote", "dotenv.client-secret", "EVERNOTE_CONSUMER_SECRET", h[:32]),
+        ("gatling", "dotenv.access-token", "GATLING_ENTERPRISE_API_TOKEN", h[:32]),
+        ("huawei-obs", "dotenv.private-key", "HUAWEICLOUD_SECRET_KEY", h[:40]),
+        ("ifttt", "dotenv.private-key", "IFTTT_WEBHOOK_KEY", h[:32]),
+        ("keeper", "dotenv.private-key", "KSM_CONFIG", long[:248]),
+        ("laravel-nightwatch", "dotenv.access-token", "NIGHTWATCH_TOKEN", h),
+        ("lastfm", "dotenv.client-secret", "LASTFM_API_SECRET", h[:32]),
+        ("magic", "magic.secret-key", "MAGIC_SECRET_KEY", "sk_live_" + h[:36]),
+        ("maptiler", "dotenv.api-key", "MAPTILER_API_KEY", h[:20]),
+        ("meilisearchcloud", "dotenv.api-key", "MEILISEARCH_API_KEY", h),
+        ("milvusdb", "dotenv.access-token", "MILVUS_TOKEN", h[:40]),
+        ("mix", "dotenv.api-key", "HEX_API_KEY", h[:32]),
+        ("omdb", "omdb.api-key", "OMDB_API_KEY", h[:8]),
+        ("opencage", "dotenv.api-key", "OPENCAGE_API_KEY", h[:32]),
+        ("pagertree", "dotenv.api-key", "PAGERTREE_API_KEY", h[:32]),
+        ("pushover", "dotenv.access-token", "PUSHOVER_API_TOKEN", h[:30]),
+        ("relativeci", "dotenv.private-key", "RELATIVE_CI_KEY", h[:32]),
+        ("replit.database", "replit.database-url", "REPLIT_DB_URL", "https://kv.replit.com/v0/" + h),
+        ("rethinkdb", "dotenv.password", "RETHINKDB_PASSWORD", h[:24]),
+        ("roboflow", "dotenv.api-key", "ROBOFLOW_API_KEY", h[:32]),
+        ("rocket", "dotenv.signing-secret", "ROCKET_SECRET_KEY", h[:43] + "="),
+        ("shortcut", "dotenv.access-token", "SHORTCUT_API_TOKEN", guid),
+        ("signoz", "dotenv.api-key", "SIGNOZ_API_KEY", h[:32]),
+        ("splitio", "dotenv.api-key", "SPLIT_API_KEY", h[:32]),
+        ("sqreen", "dotenv.access-token", "SQREEN_TOKEN", h[:40]),
+        ("storyblok", "dotenv.access-token", "STORYBLOK_OAUTH_TOKEN", h[:40]),
+        ("swiftype", "dotenv.api-key", "SWIFTYPE_API_KEY", h[:32]),
+        ("tencent-cos", "dotenv.private-key", "COS_SECRET_KEY", h[:32]),
+        ("tencentcloud", "dotenv.private-key", "TENCENTCLOUD_SECRET_KEY", h[:32]),
+        ("ticketmaster", "dotenv.api-key", "TICKETMASTER_API_KEY", h[:32]),
+        ("typesensecloud", "dotenv.api-key", "TYPESENSE_CLOUD_API_KEY", h[:32]),
+        ("upstash.kafka", "dotenv.password", "UPSTASH_KAFKA_REST_PASSWORD", h[:32]),
+        ("veriff", "dotenv.client-secret", "VERIFF_SHARED_SECRET", h[:32]),
+        ("what3words", "dotenv.api-key", "WHAT3WORDS_API_KEY", h[:24]),
+        ("wolframalpha", "wolframalpha.app-id", "WOLFRAM_ALPHA_APPID", h[:6].upper() + "-" + h[-10:].upper()),
         ("adonisjs", "dotenv.encryption-key", "APP_KEY", h[:32]),
         ("adyen", "dotenv.api-key", "ADYEN_API_KEY", h),
         ("akamai", "dotenv.client-secret", "AKAMAI_CLIENT_SECRET", h[:44]),

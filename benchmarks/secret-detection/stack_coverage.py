@@ -38,7 +38,8 @@ def check(path: str, prefix: str, value: str, suffix: str = "", identity: str | 
     """Never include samples, variables' values or matched text in the report."""
     sample = prefix + value + suffix + "\n"
     mask = secret_mask.masked(sample, path)
-    expected = prefix + "*" * len(value) + suffix + "\n"  # the substituted values are ASCII
+    # Fixtures are ASCII. The production mask preserves the line breaks inside a multiline secret.
+    expected = prefix + "\n".join("*" * len(line) for line in value.split("\n")) + suffix + "\n"
     interval = (len(prefix), len(prefix) + len(value))
     exact = sorted({hit.rule for hit in secret_mask._engine().findings(sample, path)
                     if (hit.start, hit.end) == interval})
