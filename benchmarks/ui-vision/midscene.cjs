@@ -21,12 +21,12 @@ Socket.prototype.connect = function (...args) {
 };
 console.log = console.info = console.warn = () => {};
 
-function options(input, authorize) {
+function options(input, authorize, adapter) {
   const lines = input[Symbol.asyncIterator]();
   const controller = new AbortController();
   const deny = () => { controller.abort(); throw new Error('refused'); };
   async function create(body) {
-    if (test !== 'live' || body.stream || controller.signal.aborted || ++stats.requests > 8) deny();
+    if (!['live', 'readers'].includes(test) || body.stream || controller.signal.aborted || ++stats.requests > 8) deny();
     // Keep Midscene's own prompt and action history. Only the current screenshot crosses as an MCP image.
     let image;
     const messages = body.messages.map(({ role, content }) => {
@@ -40,12 +40,13 @@ function options(input, authorize) {
       return { role, content: text.join('\n') };
     });
     if (!image) deny();
-    write({ messages, image });
+    write(adapter ? await adapter.capture(messages, stats.requests) : { messages, image });
     const answer = JSON.parse((await lines.next()).value);
     if (!answer) deny();
     return { choices: [{ message: { role: 'assistant', content: answer }, finish_reason: 'stop' }] };
   }
   return {
+    deny,
     signal: controller.signal,
     settings: {
       cache: false, generateReport: false, autoPrintReportMsg: false, replanningCycleLimit: 8,
@@ -57,12 +58,14 @@ function options(input, authorize) {
       createOpenAIClient: async () => ({ chat: { completions: { create } } }),
       async beforeInvokeAction(name, param) {
         const point = param?.locate?.center;
-        const ok = name === 'Tap' && Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
-          && !controller.signal.aborted && stats.before.length < 8 && await authorize(point);
+        const valid = name === 'Tap' && Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
+        const ok = !controller.signal.aborted && stats.before.length < 8 &&
+          (adapter ? (valid || name === 'PressRef') && await adapter.authorize(name, param)
+            : valid && await authorize(point));
         stats.before.push(ok ? 'allowed' : 'denied');
         if (!ok) deny();
       },
-      async afterInvokeAction(name) { stats.after.push(name === 'Tap' ? 'tap' : 'other'); },
+      async afterInvokeAction(name) { stats.after.push(name === 'Tap' ? 'tap' : 'press'); },
     },
   };
 }
@@ -72,9 +75,10 @@ async function web({ page, session, input }) {
   const { Agent } = require('@midscene/core/agent');
   const doc = await page.evaluateHandle(() => document);
   const same = () => doc.evaluate(old => old === document);
-  let view = await session.observe(), choice;
+  const adapter = test === 'readers' && require('./readers.cjs').browser(page, session, stats, mode === 'web-mixed');
+  let view = adapter ? null : await session.observe(), choice;
   stats.dispatch = [];
-  const { settings, signal } = options(input, async point => {
+  const { settings, signal, deny } = options(input, async point => {
     if (!view || !await same()) return false;
     const name = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.textContent, point);
     if (!view.buttons.includes(name) || test === 'deny') return false;
@@ -88,10 +92,11 @@ async function web({ page, session, input }) {
       });
     }
     return true;
-  });
+  }, adapter);
   // Alternative to a pre-click hook alone. Keep the planner but expose only Daodan's checked click.
   class CheckedPage extends PlaywrightWebPage {
     actionSpace() {
+      if (adapter) return adapter.actions(super.actionSpace(), deny);
       const tap = super.actionSpace().find(a => a.name === 'Tap');
       assert(tap);
       return [{ ...tap, call: async () => {
@@ -104,11 +109,11 @@ async function web({ page, session, input }) {
       } }];
     }
   }
-  const agent = test.startsWith('checked') || test === 'live'
+  const agent = test.startsWith('checked') || test === 'live' || adapter
     ? new Agent(new CheckedPage(page, settings), settings)
     : new PlaywrightPageAgent(page, { ...settings, forceSameTabNavigation: false, forceChromeSelectRendering: false });
   try {
-    if (test === 'live') await agent.act(goal, { abortSignal: signal });
+    if (test === 'live' || adapter) await agent.act(goal, { abortSignal: signal });
     else await agent.tap('Dark', { xpath: "//button[.='Dark']" });
     stats.agent = 'done';
   } catch { stats.agent = signal.aborted ? 'refused' : 'failed'; }
@@ -121,16 +126,28 @@ async function web({ page, session, input }) {
 async function desktop() {
   // The host supplies a private xvfb-run cookie directory. Never attach to a user's desktop.
   assert(process.env.XAUTHORITY?.startsWith(path.join(process.env.HOME, 'xvfb-run.')));
-  const window = spawn(process.argv[6], ['-I', '-B', path.join(__dirname, 'midscene_probe.py'), '--tk-window'],
+  const mixed = mode === 'tk-mixed';
+  const window = spawn(process.argv[6], ['-I', '-B', path.join(__dirname, 'midscene_probe.py'),
+    mixed ? '--tk-mixed' : '--tk-window'],
     { stdio: ['pipe', 'pipe', 'ignore'] });
   const lines = createInterface({ input: window.stdout })[Symbol.asyncIterator]();
   const input = createInterface({ input: process.stdin });
   try {
     const rects = JSON.parse((await lines.next()).value);
     const { ComputerDevice, ComputerAgent } = require('@midscene/computer');
-    const device = new ComputerDevice();
-    const { settings, signal } = options(input, async ([x, y]) => rects.some(
-      ([left, top, w, h]) => x >= left && y >= top && x < left + w && y < top + h));
+    const inside = ([x, y]) => rects.some(
+      ([left, top, w, h]) => x >= left && y >= top && x < left + w && y < top + h);
+    async function observe() {
+      window.stdin.write('observe\n');
+      return JSON.parse((await lines.next()).value);
+    }
+    class MixedDevice extends ComputerDevice {
+      actionSpace() { return adapter.actions(super.actionSpace(), deny); }
+    }
+    const device = test === 'readers' ? new MixedDevice() : new ComputerDevice();
+    const adapter = test === 'readers' &&
+      require('./readers.cjs').desktop(device, observe, inside, JSON.parse(process.argv[3]), mixed);
+    const { settings, signal, deny } = options(input, inside, adapter);
     device.beforeInvokeAction = settings.beforeInvokeAction;
     device.afterInvokeAction = settings.afterInvokeAction;
     await device.connect();
@@ -145,5 +162,5 @@ async function desktop() {
   } finally { input.close(); window.kill(); }
 }
 
-(mode === 'tk' ? desktop() : require('./session.cjs').run(web))
+(mode.startsWith('tk') ? desktop() : require('./session.cjs').run(web))
   .catch(() => { write({ ...stats, agent: 'driver_error' }); process.exitCode = 1; });

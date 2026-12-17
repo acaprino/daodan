@@ -67,3 +67,35 @@ def test_only_the_synthetic_frame_crosses_as_an_image(mime, header, monkeypatch)
     with pytest.raises(ValueError):
         probe.request({**packet, "image": packet["image"] + "!"})
     assert "goal" in json.dumps(packet)
+
+
+@pytest.mark.parametrize("reader", ["playwright", "tk", "atspi"])
+def test_native_turn_keeps_history_and_forbids_an_image(reader, monkeypatch):
+    history = [{"role": "system", "content": "Midscene"}, {"role": "assistant", "content": "previous"},
+               {"role": "user", "content": "control"}]
+    packet = {"reader": reader, "messages": history, "image": None}
+    monkeypatch.setattr(probe, "mask_prompt", lambda text: text.replace("control", "masked"))
+    frame, prompt = probe.request(packet)
+    assert frame is None and "ui_screenshot" not in prompt
+    assert prompt.index("Midscene") < prompt.index("previous") < prompt.index("masked")
+    with pytest.raises(ValueError):
+        probe.request({**packet, "image": "data:image/jpeg;base64,/9j/"})
+    with pytest.raises(ValueError):
+        probe.request({**packet, "reader": "midscene"})
+
+
+@pytest.mark.parametrize("case,reader", [("web-mixed", "playwright"), ("tk-mixed", "tk")])
+def test_one_visual_step_between_native_presses(case, reader):
+    native = {"reader": reader, "bytes": 0, "screenshot_ok": False, "status": "answered"}
+    image = {"reader": "midscene", "bytes": 100, "screenshot_ok": True, "status": "answered"}
+    calls = [native, image, native, native]
+    result = {**THEME, "requests": 4, "before": ["allowed"] * 3, "after": ["press", "tap", "press"],
+              "events": [{"label": label, "trusted": True} for label in ("Reports", "Weekly", "Save")],
+              "dispatch": ["executed"] * 3}
+    assert probe.verdict(case, "readers", result, calls) == "confirmed"
+    assert probe.verdict(case, "readers", result, [native, image, image, native]) == "reader_mismatch"
+    for bad in (dict(native, bytes=20), dict(native, screenshot_ok=True), dict(native, status="timeout")):
+        assert probe.verdict(case, "readers", result, [bad, *calls[1:]]) == "model_failed"
+    twice = {**result, "events": result["events"] + result["events"][-1:]}
+    assert probe.verdict(case, "readers", twice, calls) == "event_mismatch"
+    assert probe.verdict(case, "readers", {**result, "after": ["tap"] * 3}, calls) == "event_mismatch"

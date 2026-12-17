@@ -12,6 +12,7 @@ const send = data => process.stdout.write(JSON.stringify(data) + '\n');
 
 function fixture(mode) {
   const state = window.fixture = { submissions: 0, events: [], theme: '', item: '', cadence: '', saved: false };
+  const reports = mode === 'reports' || mode === 'web-mixed';
   function draw(title, labels) {
     document.body.replaceChildren();
     const h = document.createElement('h1');
@@ -34,20 +35,40 @@ function fixture(mode) {
   document.addEventListener('submit', event => {
     event.preventDefault();
     state.submissions++;
-    if (mode === 'reports') draw('Subscription settings', ['News', 'Reports', 'Offers']);
+    if (reports) draw('Subscription settings', ['News', 'Reports', 'Offers']);
     else draw('Appearance', ['Light', 'Dark', 'Unavailable', 'Remove account', 'Auto', 'Auto']);
   });
-  document.addEventListener('click', event => {
-    if (event.target.type !== 'button') return;
-    const label = event.target.textContent;
+  function frequency(labels) {
+    draw(state.item + ' frequency', mode === 'web-mixed' ? [] : labels);
+    if (mode !== 'web-mixed') return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 340;
+    document.body.append(canvas);
+    const ctx = canvas.getContext('2d');
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center';
+    labels.forEach((name, i) => {
+      ctx.fillStyle = '#204980';
+      ctx.fillRect(130, 10 + i * 105, 380, 80);
+      ctx.fillStyle = 'white';
+      ctx.fillText(name, 320, 60 + i * 105);
+    });
+    canvas.addEventListener('click', event => {
+      const { offsetX: x, offsetY: y } = event;
+      const i = labels.findIndex((_, i) => x >= 130 && x < 510 && y >= 10 + 105 * i && y < 90 + 105 * i);
+      if (i >= 0) select(labels[i], event);
+    });
+  }
+  function select(label, event) {
     state.events.push({ label, trusted: event.isTrusted });
     if (mode === 'inert') return;
-    if (mode !== 'reports') {
+    if (!reports) {
       state.theme = label;
       finish(label + ' mode enabled');
     } else if (!state.item) {
       state.item = label;
-      draw(label + ' frequency', ['Daily', 'Monthly', 'Weekly']);
+      frequency(['Daily', 'Monthly', 'Weekly']);
     } else if (!state.cadence) {
       state.cadence = label;
       draw(state.item + ' · ' + label, ['Cancel', 'Save']);
@@ -55,6 +76,9 @@ function fixture(mode) {
       state.saved = true;
       finish(state.cadence + ' ' + state.item + ' saved');
     }
+  }
+  document.addEventListener('click', event => {
+    if (event.target.type === 'button') select(event.target.textContent, event);
   });
 }
 
@@ -63,7 +87,7 @@ async function confirmed(page) {
   const status = page.getByRole('status');
   if (state.submissions !== 1 || !await status.isVisible()) return false;
   const text = await status.innerText();
-  if (mode === 'reports') return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
+  if (mode === 'reports' || mode === 'web-mixed') return state.saved && state.item === 'Reports' && state.cadence === 'Weekly'
     && text === 'Weekly Reports saved';
   return state.theme === 'Dark' && text === 'Dark mode enabled';
 }

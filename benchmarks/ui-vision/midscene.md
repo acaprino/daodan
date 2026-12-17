@@ -17,6 +17,10 @@ source. Use the same offline Chromium, scripted form, goals and independent chec
    a wrong target or a missing event cannot pass. Record failures as well as successes.
 4. A separate native smoke test may use a synthetic Python Tk window on a private virtual X display.
    Never access the operator's display. Score it independently from the web cases.
+5. In the reader comparison, require one agent and one `act(goal)` per task. Check the sequence
+   of readers, calls, delivered events and final state. A native turn must send zero image bytes.
+   The mixed cases must send just one image, use the visual action once, and resume native control.
+   With readers disabled, require vision for both the action and final observation.
 
 Do not recommend replacing the current executor if a denied or stale target can receive a click.
 Only a test on the named fixture counts. Do not generalize to other toolkits or real applications.
@@ -53,22 +57,60 @@ and six asks, including the final screenshots. Its web prompts ranged from 23,78
 characters, above the proposed 20,000-character budget. These are separate runs of small tasks.
 Times include startup and network latency. An ask can include multiple provider requests.
 
+## One planner with multiple readers
+
+The [four additional runs](midscene-readers.jsonl) used Midscene's planning prompt, action
+history, XML response format and completion check throughout each session. The same goal,
+`Save a weekly subscription to reports.`, drove the first three runs. The last goal was
+`Enable dark mode.` The model received no route or expected action count.
+
+| Fixture | Action sequence | Images sent / Mukade asks | Wall time | Goal |
+| --- | --- | ---: | ---: | --- |
+| Web, native controls | Playwright → Playwright → Playwright | 0 / 4 | 18.41 s | Confirmed |
+| Web, frequency on canvas | Playwright → Midscene → Playwright | 1 / 4 | 20.80 s | Confirmed |
+| Tkinter, frequency on canvas | Tk → Midscene → Tk | 1 / 4 | 21.00 s | Confirmed |
+| Tkinter, native readers disabled | Midscene | 2 / 2 | 12.50 s | Confirmed |
+
+Each subscription delivered exactly three events, Reports → Weekly → Save. The fourth ask
+checked the visible confirmation. All 14 asks went through Mukade using `openrouter-sonnet`.
+The Node monitor recorded zero direct attempts. The worker still takes local screenshots
+for Midscene. Only four images crossed the worker pipe, each consumed once via MCP. Native
+calls used `MukadeRemote` with tools disabled. The prompts remained large at 23,329 to 26,135
+characters even with images omitted. These are single runs on fixed fixtures.
+
+The [adapter](readers.cjs) appends the current observation as data to the SDK's messages.
+It registers one shared Midscene action, `PressRef`, alongside `Tap`. The action description
+explains when to use a current reference. On visual turns the host also asks for the MCP
+image. Platform details and observations change between turns. There is no separate planner
+prompt per toolkit.
+
+- Playwright uses the explorer's existing page and checks the selected reference at dispatch.
+  Tk uses Daodan's `readWindow` and `pressWindow`. The fixture supplies the visible label and
+  counts callbacks independently. This records no project call tree.
+- The synthetic canvas exposes no native buttons. The adapter checks the current frame and
+  allowed area before letting Midscene tap. The next turn tries native controls again. With
+  native readers disabled, both observations are visual. A refusal, stale reference or lost
+  acknowledgement stops the action. It cannot authorize a second attempt by coordinates.
+- These cases cover buttons and one isolated canvas per mixed fixture. A native reader that
+  returns some controls while missing others on the same screen remains untested. The visual
+  checks cannot eliminate a race between the last check and delivery on a changing desktop.
+
 ## How it works
 
 - [The worker](midscene.cjs) uses the [Playwright SDK](https://midscenejs.com/sdk/playwright)
   and [Computer SDK](https://midscenejs.com/sdk/desktop). The first three controls use
-  `PlaywrightPageAgent.tap` with a fixed XPath. The checked controls and live web runs expose
-  a single `Tap` action on a subclass of `PlaywrightWebPage`. Daodan turns the proposed point into
-  a reference from its current view and checks the accessibility snapshot before dispatch.
+  `PlaywrightPageAgent.tap` with a fixed XPath. In the original comparison, the checked controls
+  and live web runs expose a single `Tap` action on a subclass of `PlaywrightWebPage`. Daodan turns
+  the proposed point into a reference and checks the accessibility snapshot before dispatch.
   The live planner receives the original task alone, with no route or expected action count.
 - [The host](midscene_probe.py) gives the worker a temporary home without provider credentials.
   Midscene's `createOpenAIClient` sends its messages and latest screenshot over a pipe. The host
   masks the text and passes the image once via `ui_screenshot` to Mukade 0.1.8 using
   `openrouter-sonnet` (`anthropic/claude-sonnet-5.5`). Midscene requires a model family for
   coordinate parsing. The `gpt-5` setting supplies its pixel bounding-box convention only.
-  All eight asks consumed one MCP image each. The Node socket monitor saw zero TCP attempts.
+  All eight original asks consumed one MCP image each. The Node socket monitor saw zero TCP attempts.
   This monitor is diagnostic and supplies no security boundary.
-- Tk ran on a dedicated 640 × 420 virtual display. The agent saw screenshots and could tap
+- The original Tk case ran on a private 640 × 420 virtual display. The agent saw screenshots and could tap
   inside the two synthetic buttons. The test read the Tk callback and confirmation text.
   It did not use AT-SPI or OCR. This checks one static Tk window only. There was no desktop
   replacement test, focus change, modal dialog, other toolkit or real application.
@@ -84,20 +126,27 @@ python -B -m pytest --noconftest -p no:cacheprovider tests/test_midscene_probe.p
 web=$(mktemp -d)
 npm install --prefix "$web" --ignore-scripts --save-exact @midscene/web@1.20.1 playwright@1.64.1 @playwright/test@1.64.1
 export MIDSCENE_NODE_MODULES="$web/node_modules"
+NODE_PATH="$MIDSCENE_NODE_MODULES" node --test benchmarks/ui-vision/readers.test.cjs
 python -B benchmarks/ui-vision/midscene_probe.py --offline
 ```
 
 For explicitly authorized local live runs with `DAODAN_LIVE_LLM=1`, the pinned Mukade binary
 and the selected endpoint key, use one command per task. The Tk case also requires Tkinter,
 `xvfb-run`, Xvfb, xauth, xrandr, and ImageMagick on Linux. Only the child on the virtual display
-opens a window.
+opens a window. The mixed Tk case also uses `dbus-run-session`, `at-spi2-core`, `gir1.2-atspi-2.0`
+and the system Python with Tk and PyGObject.
 
 ```sh
 python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter theme
 python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter reports
+python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter reports-native
+python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter web-mixed
 desktop=$(mktemp -d)
 npm install --prefix "$desktop" --ignore-scripts --save-exact @midscene/computer@1.20.1
-MIDSCENE_NODE_MODULES="$desktop/node_modules" python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter tk
+export MIDSCENE_NODE_MODULES="$desktop/node_modules"
+python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter tk
+python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter tk-mixed
+python -B benchmarks/ui-vision/midscene_probe.py --local-openrouter tk-visual
 ```
 
 The probe also accepts `--local-janura` explicitly. No provider switch is automatic. No real

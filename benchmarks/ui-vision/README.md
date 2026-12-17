@@ -7,6 +7,8 @@ The [guided session](session.md) continues a scripted visit in the same tab. It 
 buttons and an independent goal check to decide when to stop.
 The [Midscene comparison](midscene.md) runs its planner on those pages and a separate Tk window.
 It tests a pre-click refusal and a target that changes after approval.
+The [reader comparison](midscene.md#one-planner-with-multiple-readers) keeps the agent and its
+prompt template across native and visual turns. Both mixed tasks needed just one image each.
 
 ## Question
 
