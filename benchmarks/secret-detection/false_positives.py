@@ -110,8 +110,25 @@ def measure(found: list[tuple[str, str, str]]) -> list[dict]:
     return masked
 
 
-def result(fetched: list[Path]) -> dict:
+def check_settings(found: list[tuple[str, str, str]]) -> None:
+    """Replay the same texts where the scoped rules actually apply. Keep all raw examples private."""
+    paths = (".env", "settings.py", "config.py", "build.gradle", "settings.xml")
+    scoped = {rule.name for rule in patterns.rules(by_origin=True) if rule.check == "configured_literal"}
+    scanner = patterns.scanner(by_origin=True)
+    if not scoped:
+        raise ValueError("no scoped credential rules to check")
+    for index, (source, rule, text) in enumerate(found):
+        for path in paths:
+            hits = {hit.rule for hit in scanner.findings(text, path)} & scoped
+            if hits:
+                raise ValueError(f"review negative #{index} {source}:{rule} under {path} with {sorted(hits)}")
+    print(f"Scoped credential negatives passed {len(found) * len(paths)} checks across {len(paths)} paths")
+
+
+def result(fetched: list[Path], *, settings: bool = False) -> dict:
     found, skipped = negatives(fetched)
+    if settings:
+        check_settings(found)
     masked = measure(found)
     return {"examples": dict(collections.Counter(source for source, _, _ in found)), "built_by_go_code": skipped,
             "masked": dict(collections.Counter(item["example"].split(":", 1)[0] for item in masked)),
@@ -122,8 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--catalogue", action="append", type=Path, default=[])
     parser.add_argument("--out", type=Path, default=RESULT)
+    parser.add_argument("--check-settings", action="store_true", help="also replay negatives under configuration paths")
     arguments = parser.parse_args(argv)
-    measured = result(arguments.catalogue)
+    measured = result(arguments.catalogue, settings=arguments.check_settings)
     arguments.out.write_text(json.dumps(measured, indent=1) + "\n", encoding="utf-8")
     print({key: measured[key] for key in ("examples", "built_by_go_code", "masked", "causes")})
     return 0
