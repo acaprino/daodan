@@ -17,17 +17,20 @@ La pianificazione generale del 19 novembre 2026 segue qui sotto. Distingue ciò 
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [piano T2–T3](plans/refactoring.md), [architettura tecnica](architecture/README.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso / prova sui benchmark | [piano T2–T3](plans/refactoring.md) |
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [piano T3](plans/refactoring.md) |
-| Esplorazione guidata delle UI nel passo 7 | Midscene provato su web e Tkinter simulati. Da confrontare con il ciclo MCP diretto di Mukade su schermate leggibili solo in parte. | [Piano UI](plans/esplorazione-ui-guidata-dall-ai.md) · [Intake per progetto](plans/esplorazione-ui-guidata-dall-ai/intake.md) · [Prove](research/prompt-ui-tools.md#misure-di-daodan) |
+| Esplorazione guidata delle UI nel passo 7 | Nel benchmark un solo agente usa Playwright, Tk, AT-SPI e immagini tramite Mukade. Sonnet ha raggiunto «Salva» anche quando il lettore vedeva solo «Annulla». Restano da provare il recorder in Kiri e la protezione dei pixel. Guida disattivata nelle analisi ordinarie. | [Agente UI](architecture/services/ui-agent/README.md) · [Prove](research/prompt-ui-tools.md#controllo-del-ciclo-mcp) · [Integrazione](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7) |
 | Riconoscimento statico delle interfacce, `builds` e `starts` risolti con `toolchains` | Proposto (priorità immediata) | [piano T3](plans/refactoring.md) |
-| Esecuzione dinamica delle interfacce `web` e `webview` (Electron, Tauri, Wails) | Proposto (subito dopo il riconoscimento) | [architettura](specs/architettura.md), [piano T3](plans/refactoring.md) |
+| Esecuzione dinamica delle interfacce `web` e `webview` | In uso con Playwright per Chromium ed Electron e con WebKitGTK per Tauri. | [Superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces) |
 | ZAP come proxy passivo in Kiri nella VM Linux | Acquisizione disabilitata. Daodan legge le evidenze salvate. Verificati recupero della VM su casi sintetici, copie dei file previsti, query mascherate in errori e log, file del driver malformati, puntatori delle evidenze, conteggio degli scambi per visita e consegna al solo revisore del gestore. Il percorso isolato è collegato nel launcher per ogni app web, immagine o processo: in Kiri su Modal Flask ed Express, con e senza un servizio, arrivano a copertura completa con le funzioni lato server intatte, il canary non trova nulla e quattro guasti indotti non danno mai un'analisi pulita. Restano aperti la scelta nell'App e in MCP, le autorizzazioni dei servizi, i percorsi sensibili e il testo libero nei rapporti e il confronto sul campione di Z0 | [Specifica](specs/proposed/zap-passive-scan.md), [piano di implementazione](plans/zap-passive-scan.md) |
 | Accessi e credenziali per ogni adattatore: prima la via del progetto (sessione dai test Playwright, ambiente della CI), poi le lacune `login_not_passed` e `secret_not_given`, infine una finestra nell'App | Proposto, fuori dal piano attivo; nel piano il riconoscimento web (`T3.B.38`), non provato su Modal | [accessi e credenziali](specs/2026-11-29-accessi-e-credenziali.md) |
-| Esecuzione dinamica di desktop Linux, Android e Windows nativo (emulatori/VM in container) | Pianificato in `T4.A`, dopo `T3.C` (oggi lacuna dichiarata) | [piano T4](plans/refactoring.md), sezione seguente |
+| Desktop Linux, Android e Windows nativo | Desktop Linux attivo sugli avvii compatibili. La disponibilità dei controlli dipende dal toolkit. Android e Windows restano differiti. | [Lettori desktop](architecture/services/desktop-windows.md#readers) · [Piattaforme future](plans/esplorazione-ui-guidata-dall-ai.md#il-ponte-su-ogni-piattaforma) |
 | Mappa del sistema a fine di ogni analisi, con il giro del modello sui resti | In uso: l'App, a fine passaggio, trova i legami e chiede la mappa al modello (`app._follow`); il plugin manda `system-mapper` a fine analisi | [piano T4](plans/refactoring.md) |
 
 ## Sequenza per le interfacce e l'avvio dei programmi
 
-### Fase 1 — Riconoscimento statico di interfacce, `builds` e `starts` (prossimo passo)
+Le fasi seguono il piano originario del 19 novembre. Per sapere quali interfacce Daodan
+può avviare oggi, consulta le [superfici attive del passo 7](architecture/steps/07-run-and-observe.md#active-surfaces).
+
+### Fase 1 — Riconoscimento statico di interfacce, `builds` e `starts`
 
 Zero esecuzione di codice del progetto; verificato sui 180 progetti di `benchmarks/project-model` su Modal:
 
@@ -41,13 +44,18 @@ Zero esecuzione di codice del progetto; verificato sui 180 progetti di `benchmar
 2. **Corsa `web`:** avvio del modulo tramite `builds` + `starts` nel pod dietro il firewall di Daodan (servizi CI accanto; `T1.F.3`) e navigazione delle pagine d'ingresso con **Playwright + Chromium headless** forniti da Daodan nel container, unendo gli scambi browser-server e le catene registrate.
 3. **Corsa `webview` (Electron, Tauri, Wails):** avvio sotto `Xvfb` nel container Linux e collegamento dello stesso pilota browser alla webview dell'app (CDP per Electron, WebDriver per Tauri/Wails), osservando insieme vista web e processo nativo del guscio.
 
-### Fase 3 — Piattaforme differite ed emulatori nel container (futuro, su consenso utente)
+### Fase 3 — Desktop Linux e piattaforme differite
 
-Finché questa fase non è implementata, i moduli con superficie `desktop`, `windows` o `android` (quando non dispongono anche di una superficie `web` eseguibile in Fase 2) sono riconosciuti nello stack ma riportano nel passo dinamico la lacuna `ui_execution_deferred:<surface>`. Quando verranno attivati, nessun emulatore o runtime dell'host verrà mai usato: tutto verrà scaricato nel magazzino di Daodan ed eseguito **dentro il container** dietro approvazione esplicita dell'utente per download, licenze e spazio disco.
+Il passo 7 distingue una piattaforma differita (`ui_execution_deferred:<surface>`) da una
+finestra aperta senza controlli utilizzabili (`window_not_explored`). Gli scenari Android e
+Windows qui sotto sono ipotesi. La scelta di un ambiente isolato per gli eseguibili Windows
+resta [aperta](plans/esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio).
 
-1. **Desktop Linux (`surface: "desktop"` — PyQt, PySide, Tkinter, GTK, Kivy, Flet, Avalonia, Uno Platform, JavaFX):**
-   - Esecuzione sotto `Xvfb` o compositor Wayland headless nel container Linux con i registratori di linguaggio esistenti (`python_record.py`, agente JVM, rewriter `.NET`), già sufficiente a tracciare l'avvio e la costruzione delle finestre.
-   - Costruzione di un pilota leggero basato su AT-SPI / introspezione del toolkit per esercitare azioni utente sui controlli (fino ad allora lacuna `ui_driver_not_implemented`).
+1. **Desktop Linux** (`surface: "desktop"`). Daodan avvia la finestra su uno schermo privato in Kiri.
+   Il lettore Tk usa le API del toolkit. AT-SPI può leggere i controlli pubblicati da GTK e Qt.
+   Il giro ordinario usa la prima lettura e, con il recorder Python, misura le pressioni richieste.
+   La rilettura dopo ogni gesto e il clic guidato da un’immagine sono stati provati su
+   [finestre sintetiche](../benchmarks/ui-vision/agent.md#live-results).
 2. **Android (`surface: "android"` — Android SDK, React Native, Expo, Flutter/MAUI Android):**
    - Priorità ai target `web` o `desktop` Linux quando il modulo multipiattaforma (Flutter, Expo, Compose) li dichiara già, a costo zero emulatori.
    - Per i moduli solo-Android: su approvazione esplicita dell'utente (termini Android SDK + ~4 GB di download), riuso di `cmdline-tools` e `sdkmanager` già presenti in `daodan/core/preparation.py` per scaricare `emulator` e una system image headless (`-no-window -no-audio`) dentro il container/VM di Daodan. Richiede `/dev/kvm` esposto dal motore (Linux nativo, WSL 2 con nested virtualization attiva o VM Sandbox di Modal); dove `/dev/kvm` manca resta la lacuna dichiarata `kvm_unavailable`.

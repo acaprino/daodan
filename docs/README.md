@@ -118,10 +118,13 @@ and [which other connection points were studied](research/flow-connection-points
 **UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
 from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) to
 [one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
-For the implemented prototype, follow [one session](architecture/services/ui-agent/sessione.md)
+For the implemented benchmark, follow [one session](architecture/services/ui-agent/sessione.md)
 through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and
-[read the verdict](architecture/services/ui-agent/verifica.md). The [source notes](research/prompt-ui-tools.md)
-cover the separate [Midscene experiments](../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers).
+[web and desktop adapters](architecture/services/ui-agent/adattatore.md). Compare the
+[live results](../benchmarks/ui-vision/agent.md#live-results) with the
+[separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan).
+The [next step in Kiri](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
+is to connect each verified gesture to the recorded calls.
 
 ## Roadmap
 

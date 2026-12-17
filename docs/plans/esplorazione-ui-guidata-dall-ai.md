@@ -1,6 +1,6 @@
 # Esplorazione delle UI guidata dall'AI: proposta e punti aperti
 
-Proposta aggiornata il **17 dicembre 2026** su [develop dopo la PR 72](https://github.com/acaprino/daodan/commit/e21ede8dac6d31888b02f5c04988b150923fee60) · [Roadmap generale](../roadmap.md)
+Proposta aggiornata il **17 dicembre 2026** · [Base della proposta dopo la PR 72](https://github.com/acaprino/daodan/commit/e21ede8dac6d31888b02f5c04988b150923fee60) · [Prove degli adattatori](../../benchmarks/ui-vision/agent.md) · [Roadmap generale](../roadmap.md)
 
 ## In breve
 
@@ -12,9 +12,13 @@ Immagina che Playwright prema «Salva» in una pagina web e si apra un dialogo n
 
 Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 0.1.8](https://github.com/acaprino/mukade/releases/tag/v0.1.8), che supporta gli screenshot MCP su `ask remote`. Nel prodotto l’invio delle immagini resta disattivato. Il contratto qui sotto è una **proposta**.
 
-La [prova di sessione guidata](../../benchmarks/ui-vision/session.md) collega il giro scritto a Mukade
-su due pagine simulate. La sessione propone al modello i pulsanti ammessi e verifica ogni clic nella
-scheda aperta. Il passo 7 ordinario conserva la lettura dopo l’invio senza abilitare la guida del modello.
+| Dove | Cosa funziona oggi |
+| --- | --- |
+| [Passo 7 ordinario](../architecture/steps/07-run-and-observe.md#active-surfaces) | Daodan esplora le pagine e può leggere la scheda dopo l’invio di un form. Sul desktop Linux usa Tk e AT-SPI. La guida tramite modello rimane disattivata. |
+| [Sessione testuale](../../benchmarks/ui-vision/session.md) | Lo script invia il form. Il modello propone un pulsante per volta nella stessa scheda e Playwright verifica ogni clic. |
+| [Agente MCP diretto](../../benchmarks/ui-vision/agent.md#live-results) | Su GUI sintetiche il modello sceglie fra riferimento e immagine. Lo stesso prompt ha funzionato su Chromium, Tkinter e GTK 3. |
+
+Il [prossimo confronto in Kiri](#dal-benchmark-al-passo-7) riguarda le prove che permettono di risalire dal gesto al codice.
 
 ### L0 · Cosa prendiamo dagli altri agenti
 
@@ -24,9 +28,9 @@ Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la conti
 e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
 su schermate simulate. Il [ciclo MCP diretto](../../benchmarks/ui-vision/agent.md) ha superato
-nove prove offline su Chromium, Tkinter e GTK. Nelle cinque prove con il prompt aggiornato e
-Sonnet tramite Mukade ha scelto anche un controllo disegnato accanto a uno nativo. Resta da
-verificare in Kiri il collegamento al recorder del passo 7 e la protezione dei pixel delle app reali.
+nove prove offline. Dopo tre tentativi respinti dal controllo del protocollo, Sonnet tramite
+Mukade ha completato cinque prove con il prompt aggiornato. In due di queste ha trovato
+«Salva» disegnato accanto ad «Annulla» nativo.
 
 [L1 · Visione d’insieme](esplorazione-ui-guidata-dall-ai/intake.md) →
 [L2 · Scelte per progetto](esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto) →
@@ -54,7 +58,23 @@ flowchart TD
   S -->|fine o limite| G["Risultati verificati e lacune"]
 ```
 
-Il [passo 7](../architecture/steps/07-run-and-observe.md) rispetta la selezione locale. Con `run_commands=none` o una scelta vuota non avvia nulla. La sessione vive nel passo 7 sull’host, separata per ogni app e avvio. Il fronte MCP dura una domanda di Mukade. Chiuderlo lascia vivi la sessione, il browser e gli eventuali dialoghi. Il progetto e i driver girano nel [container di Daodan](../adr/2026-12-11-run-project-code-only-in-daodans-container.md). La chiave del modello resta fuori.
+Il [passo 7](../architecture/steps/07-run-and-observe.md) rispetta la selezione locale. Con `run_commands=none` o una scelta vuota non avvia nulla. Nel disegno proposto la sessione vive sull’host, separata per ogni app e avvio. Il fronte MCP dura una domanda di Mukade. Chiuderlo lascia vivi la sessione, il browser e gli eventuali dialoghi. Il progetto e i driver girano nel [container di Daodan](../adr/2026-12-11-run-project-code-only-in-daodans-container.md). La chiave del modello resta fuori.
+
+## Dal benchmark al passo 7
+
+**Quale funzione dell’app è stata eseguita in risposta al clic?** Oggi il benchmark controlla
+l’evento e l’effetto visibile con l’aiuto della GUI sintetica. Su Tk e GTK un contatore di callback
+sostituisce il recorder. Sul web l’intervallo di misura del form è già chiuso quando entra l’agente.
+
+| Passaggio da provare in Kiri | Cosa conservare | Prova di riuscita |
+| --- | --- | --- |
+| 1 · Consegnare la GUI aperta | Sul web [`pilot.onArrival`](../../daodan/core/dynamic/explore.cjs) riceve la scheda corrente. Sul desktop [`app.cjs`](../../daodan/core/dynamic/app.cjs) registra l’avvio e salva la prima lettura. | Un solo invio del form, nessuna visita di controllo. Sul desktop restano la marca di avvio e `window-<n>.json`. |
+| 2 · Misurare un gesto nativo | Riutilizzare i riferimenti di Playwright o dare a `pressWindow` il solo controllo selezionato. Aprire e chiudere un intervallo distinto per gesto. | Un clic produce un solo evento. Le chiamate successive rimangono separate da quelle del form o dell’avvio. Una risposta persa ferma la sequenza. |
+| 3 · Collegare le prove | [`app.py`](../../daodan/core/dynamic/app.py) convalida `explore-<n>.json`. Solo l’host calcola `joined` e `handler_id`. | Confrontare con il giro scritto. Una conferma visibile senza dati sufficienti del recorder conserva la lacuna di attribuzione. |
+| 4 · Valutare la visione | Provare separatamente i permessi di cattura, invio e clic. Prima della trasmissione identificare l’area ammessa e proteggere i pixel. | Nessun pixel privato in uscita. Se cambiano contenuto, fuoco o bersaglio, nessun clic. |
+
+Il primo confronto può quindi usare solo riferimenti nativi. Restano valide le
+[soglie sul corpus](#prima-misura-e-regole-scritte-prima) prima di cambiare il comportamento predefinito.
 
 ## Contratto degli adattatori UI
 
@@ -109,6 +129,9 @@ Il passaggio a un altro driver è ammesso prima dell’invio o durante una nuova
 
 ### Cosa vede il modello
 
+Questa sezione illustra la proposta estesa. Il [contratto già provato](../architecture/services/ui-agent/contratto-mcp.md#esempio-di-scambio)
+usa `heading`, `message`, `buttons` e una lista `actions`. Il lettore scelto resta interno.
+
 La sessione prepara una vista limitata e mascherata. `snapshot_id` è opaco e identifica una sola lettura. Internamente lega analisi, avvio, bersaglio, lettori e tabella dei riferimenti. L’identità del driver è esterna al dato nativo. Il testo della UI rimane un dato non fidato, anche quando sembra impartire istruzioni.
 
 Ogni risposta a una mossa distingue `status` (esito della mossa), `blocked` (eventuale causa che impedisce di proseguire) e la nuova vista, se leggibile. La vista contiene `snapshot_id`, `adapter`, `view` e `actions`. Le azioni per controllo sono associate al riferimento, quelle generali alla vista. In assenza di albero `view` può contenere la sola indicazione della disponibilità di un’immagine. Le cause sono brevi e mascherate. Nessun errore restituisce il messaggio grezzo del driver.
@@ -141,6 +164,11 @@ Ecco una vista web, una richiesta e la risposta nella stessa pagina, senza recor
 `executed` indica che il driver ha eseguito il comando. «Salvato» è un effetto visibile. Per attestare il salvataggio nel database o identificare un gestore servono prove proprie. Una seconda chiamata con `s7` viene rifiutata, anche se la pagina torna identica.
 
 ### Strumenti MCP proposti
+
+Nel [benchmark](../../benchmarks/ui-vision/ui_agent.py) sono disponibili quattro strumenti.
+`ui_snapshot` restituisce una sola volta la lettura iniziale. `ui_click`, `ui_screenshot` e
+`ui_click_point` restituiscono la nuova vista quando riescono. Un riferimento scaduto ferma
+la sessione. Il rinnovo dopo `stale` e gli altri verbi nella tabella sono estensioni proposte.
 
 A ogni domanda il fronte registra solo l’intersezione fra lista autorizzata e capacità disponibili, comprese le operazioni di sessione. La vista restringe ulteriormente le azioni per bersaglio. Ogni chiamata viene ricontrollata. Se nella nuova finestra serve un verbo assente, la sessione riapre il fronte alla prossima domanda. Una lista assente o vuota in modalità UI chiude l’accesso.
 
@@ -185,16 +213,21 @@ Nel percorso visivo sono esclusi inserimento di segreti, effetti esterni e azion
 
 | Bersaglio | Strumento da riusare o valutare | Limite attuale |
 | --- | --- | --- |
-| Web | Playwright MCP di `playwright-core` sul browser aperto da Daodan, più le misure di `explore.cjs` | Integrazione sullo stesso contesto da provare |
-| Tk e ttk | [Lettore Tk](../../daodan/core/dynamic/window_tk.py) con `send` e `invoke` | I pulsanti disegnati su canvas possono restare invisibili anche quando i menu sono leggibili. |
+| Web | [API Playwright](../../daodan/core/dynamic/ui_buttons.cjs) sulla scheda di `explore.cjs`. Il server MCP della prova è di Daodan. | Riuso della stessa scheda verificato su pagina sintetica. L’eventuale server Playwright MCP sullo stesso contesto resta da provare. |
+| Tk e ttk | [Lettore Tk](../../daodan/core/dynamic/window_tk.py) con `send` e `invoke` | I pulsanti disegnati possono sfuggire alla lettura. Il [caso misto](../../benchmarks/ui-vision/agent.md#live-results) ha alternato lettura nativa, immagine e di nuovo lettura nativa. |
 | Qt, GTK e altri toolkit Linux | [Lettore AT-SPI](../../daodan/core/dynamic/window_reader.py) se l’app pubblica controlli utilizzabili. Valutare le API ufficiali del toolkit per le lacune misurate. | Nel [corpus desktop](../../benchmarks/gui-python/README.md) 39 dei 44 gestori raggiunti passano da Tk. PyQt5 da wheel e Dear PyGui sono fra i casi senza albero utilizzabile. |
-| UI solo grafica | Cattura della finestra e, separatamente, input simulato con strumenti come PyAutoGUI su uno schermo privato compatibile | Percorso sperimentale. PyAutoGUI esegue input e catture, il modello interpreta l’immagine tramite Mukade. |
+| UI solo grafica | Sul desktop il [benchmark](../../benchmarks/ui-vision/agent_desktop.cjs) usa `ComputerDevice` di Midscene per cattura e input. Il modello interpreta l’immagine tramite Mukade. | In `tk-visual` i lettori sono disattivati. La finestra sintetica fornisce comunque titolo e conferma. La copertura di app arbitrarie resta da misurare. |
 | Windows, compresi `.exe` generici | Valutare UI Automation e Win32, anche tramite i due backend di pywinauto, per ciascuna finestra. Eventuale percorso visivo con gli stessi vincoli. | L’estensione non rivela il toolkit. Occorre un ambiente GUI isolato ammesso. Una VM Windows richiede una decisione del proprietario. Escluso il desktop dell’utente. |
 | Android | Valutare UI Automator tramite Appium o un ponte mobile mantenuto | Da verificare isolamento, emulatore, accesso a KVM e supporto agli input. |
 
 Un programma senza sorgenti né recorder può, in prospettiva, lasciare un percorso di schermate e azioni verificabili. Questo richiede un launcher autorizzato e un driver utilizzabile. Nel desktop attuale le pressioni dipendono dal recorder. Il contratto separa la capacità di navigare dalla capacità di associare una pressione al codice.
 
 ## Cosa resta di explore.cjs
+
+Il [percorso misurato](../../benchmarks/ui-vision/session.cjs) richiama `explore` come libreria.
+Passa la scheda già aperta al lettore Playwright e pubblica gli strumenti `ui_*` tramite il
+[server MCP Python di Daodan](../../benchmarks/ui-vision/agent_mcp.py). Il percorso seguente
+valuta separatamente il server MCP di Playwright.
 
 Prima scelta per il web da provare in Kiri. Un relay Node per avvio usa [`explore.cjs`](../../daodan/core/dynamic/explore.cjs) come libreria e ospita il server già incluso in `playwright-core` 1.64.1. `tools.createConnection(config, contextGetter)` riceve il contesto preparato da Daodan con `browser.isolated: false`. Un secondo contesto richiesto a `SimpleBrowser` fallisce. Per questa strada bastano le dipendenze esistenti. L’accesso interno a `lib/coreBundle` richiede una voce in [upstream-gaps](../upstream-gaps.md) e una prova legata a `app.PLAYWRIGHT` all’implementazione.
 
@@ -304,6 +337,10 @@ Se manca la visione, restano le letture strutturate e le azioni supportate. Il p
 
 ### Canali della sessione
 
+Il [benchmark attuale](../../benchmarks/ui-vision/agent_mcp.py) usa MCP via HTTP su `127.0.0.1`
+con porta e percorso temporanei. Python comunica con il driver Node tramite righe JSON.
+La tabella descrive la proposta per il confine fra host e Kiri.
+
 | Tratto | Scelta proposta | Stato da verificare |
 | --- | --- | --- |
 | Client MCP del percorso scelto → fronte Python | Server stdio effimero dedicato alla UI. `--ui-session` è da introdurre con registrazione separata e lista positiva. | Per `ask remote` Daodan passa oggi 24 giri e 900 s per domanda. La prova dei 40 giri è distinta dal limite di azioni per app. `_ask_outcome` non riporta il consumo aggregato di una domanda fallita. |
@@ -323,7 +360,13 @@ Queste opzioni riguardano `ask remote`. Senza `--vision` il modello riceve un se
 
 ### Prima prova visiva sul motore scelto
 
-Usare una schermata di prova con un’informazione casuale visibile soltanto nei pixel. Confrontare la risposta con il dato atteso tenuto fuori dal prompt e dal risultato testuale. Ripetere sullo stesso motore senza immagine come controllo. Nei [test di Mukade](https://github.com/acaprino/mukade/blob/v0.1.8/docs/verification/2026-12-16-mcp-vision.md) il trasporto ha consegnato 40 immagini su 40 per ciascuno dei tre protocolli nel controllo locale, mentre il riconoscimento delle cifre con i modelli reali è risultato variabile.
+Nella [prova delle sei cifre](../../benchmarks/ui-vision/README.md) il codice casuale compare solo
+nei pixel. Senza immagine nessuno dei due profili ha restituito una sequenza di sei cifre.
+Con l’immagine [`janura-fast`](../../benchmarks/ui-vision/paired.jsonl) ha ricevuto HTTP 400 dal
+provider e [`openrouter-sonnet`](../../benchmarks/ui-vision/openrouter-pair.jsonl) ha restituito
+le sei cifre esatte. Sono prove distinte, con profilo scelto esplicitamente. L’errore HTTP
+lascia aperta la capacità di lettura di Janura. I [test di trasporto di Mukade](https://github.com/acaprino/mukade/blob/v0.1.8/docs/verification/2026-12-16-mcp-vision.md)
+misurano separatamente la consegna delle immagini.
 
 Per la successiva prova di sola osservazione confrontare due casi del [corpus Python](../../benchmarks/gui-python/README.md). In `tap-adql-sandbox` (Dear PyGui) il lettore non ha esposto controlli. In `ctk-theme-builder` il lettore ha raggiunto i menu Tk, lasciando fuori i pulsanti disegnati. Verificare su schermate mascherate se il modello riconosce e localizza un controllo visibile sfuggito al lettore. Non fornire la risposta nel testo e non effettuare clic.
 

@@ -45,9 +45,9 @@ abbia ricevuto solo la lettura iniziale.
 
 ## Esempio di scambio
 
-Dopo il clic su Weekly, il blocco di testo MCP contiene questo JSON. Gli ID sono abbreviati.
-Il formato con `buttons` e `actions` è quello del codice attuale. Il [turno proposto per più
-piattaforme](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md) usa esempi illustrativi.
+Dopo il clic su Weekly in `web-partial`, il blocco di testo MCP contiene questo JSON.
+Gli ID sono abbreviati. Confrontalo con [lo stesso turno su Tkinter](../../../plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md#tre-viste-dello-stesso-compito).
+Cambiano il titolo e le dimensioni del ritaglio. I campi e gli strumenti rimangono gli stessi.
 
 ```json
 {
