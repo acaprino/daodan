@@ -22,10 +22,12 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core import preparation
+from daodan.core.build_units import parse_error
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
-CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
+# the second: a parse error said by its line, never its text (`build_units.parse_error`)
+CACHE_KEYS = ("locked-uv-and-tox-models-v4", "tox-parse-errors-by-line-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -158,7 +160,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             parser.read_string(cfg_res["stdout"])
         except configparser.Error as exc:
             gaps.append({"kind": "model_failed", "path": rel,
-                         "cause": "invalid tox output", "detail": f"tox config output was not valid INI: {exc}",
+                         "cause": "invalid tox output", "detail": f"tox config output: {parse_error(exc)}",
                          "remedy": "Check the tox config output in the container."})
             continue
 

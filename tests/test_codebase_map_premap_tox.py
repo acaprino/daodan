@@ -107,6 +107,25 @@ def test_tox_read_records_model_failed_gap(tmp_path):
     assert out["gaps"][0]["kind"] == "model_failed" and out["gaps"][0]["path"] == "tox.toml"
 
 
+def test_tox_read_says_an_unreadable_config_output_by_its_line_never_its_text(tmp_path):
+    """configparser quotes each line it cannot read, and `tox config` prints the resolved `set_env` and `commands`:
+    the gap says the line (`build_units.parse_error`), as the other parser-message sites do."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value("tox-config")
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    for stdout, line in ((f"[testenv:py313]\nset_env =\n  CI=1\n{token}\ncommands = pytest\n", 4),
+                         (f"{token}\n[testenv:py313]\ncommands = pytest\n", 1)):
+        results = [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                   {"returncode": 0, "stdout": stdout, "stderr": ""}]
+        out = premap.tox.read(ctx, cmds, results)
+        [gap] = out["gaps"]
+        assert token not in repr(out)
+        assert (gap["kind"], gap["cause"]) == ("model_failed", "invalid tox output")
+        assert gap["detail"] == f"tox config output: invalid INI on line {line}"
+
+
 def test_dynamic_python_plans_and_scripts_tox_runs():
     # Standalone tox entry runs directly with --notest in prepare and pass_env in execute.
     record = {

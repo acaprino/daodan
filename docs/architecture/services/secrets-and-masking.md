@@ -172,7 +172,8 @@ named assignments in environment files and specific Django, Flask, Maven and Gra
 need the original path, including directories. Context packets check such files before slicing the
 source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
 including nested files. `scan_texts` checks each text under its own name. Diagnostics that may quote
-input are withheld on failure.
+input are withheld on failure. A configparser or PyYAML error about a manifest, or about the configuration
+`tox config` prints, is said by its line number, never its text (`build_units.parse_error`).
 
 | Boundary | Guard | Where |
 |---|---|---|
