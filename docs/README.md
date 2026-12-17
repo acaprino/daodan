@@ -116,7 +116,8 @@ For the shop, see [why two ends need a shared key](adr/2026-11-27-join-flow-link
 and [which other connection points were studied](research/flow-connection-points.md).
 
 **UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
-from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) to
+from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) through
+[state-graph memory](plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) to
 [one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
 For the implemented benchmark, follow [one session](architecture/services/ui-agent/sessione.md)
 through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and

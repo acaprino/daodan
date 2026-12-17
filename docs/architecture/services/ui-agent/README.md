@@ -69,7 +69,8 @@ approfondisci anche il contratto MCP e l’adattatore.
 | [Registrazione in Kiri](../../../../benchmarks/ui-vision/step7.md) | Su Chromium e Tkinter, Daodan ha collegato tre clic nativi a tre funzioni Python distinte. La prova usa Mukade con risposte simulate. |
 | [ConvertX in Kiri](../../../../benchmarks/ui-vision/convertx.md) | Con il modello reale, da una a quattro funzioni osservate nel browser. Nascondendo il riferimento a «History» si ottiene lo stesso risultato con un ritaglio. Le chiamate del server Bun restano da verificare. |
 
-Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene e Agent TARS](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md).
+Per risalire alle scelte di progetto, leggi [cosa riprendiamo da Alumnium, Midscene, Agent TARS e FlowState](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md)
+e il [disegno rivisto della memoria e del grafo degli stati](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md).
 Il [piano UI](../../../plans/esplorazione-ui-guidata-dall-ai.md) descrive anche le estensioni future.
 
 [↑ Servizi](../../README.md#services) · **[Segui il caso «Salva» →](sessione.md)**

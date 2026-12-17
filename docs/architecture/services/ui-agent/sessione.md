@@ -63,7 +63,10 @@ sessione passa a `exhausted` con `actions: []`.
 
 Il confronto considera il testo e i controlli nativi. Una modifica dei soli pixel può lasciare
 `changed` a `false`. Il [controllo del canvas](adattatore.md#prima-di-premere-un-punto)
-avviene separatamente, subito prima del gesto.
+avviene separatamente, subito prima del gesto. Prima dell’integrazione nel passo 7, il
+[disegno rivisto della memoria](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md)
+estende questo schema piatto con un grafo degli stati, il campionamento delle famiglie ripetitive
+e la misura separata di novità della GUI e novità del codice eseguito.
 
 ## Contratto del prototipo testuale
 

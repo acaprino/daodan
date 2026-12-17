@@ -4,13 +4,13 @@
 
 Questa nota del **17 dicembre 2026** documenta le scelte del [nucleo dell’agente](../../benchmarks/ui-vision/ui_agent.py)
 e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L’[ADR sui due passaggi](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
-è proposto. Il [piano](../plans/esplorazione-ui-guidata-dall-ai.md) aggiunge il cambio di lettore e la possibilità di chiedere immagini.
+è proposto. Il [piano](../plans/esplorazione-ui-guidata-dall-ai.md) aggiunge il cambio di lettore, la possibilità di chiedere immagini e il [disegno rivisto della memoria e del grafo degli stati](../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md).
 
 **Come leggere le schede.** «Fonte» descrive il progetto alla revisione indicata. «Intake» indica la parte utile
 e chi se ne occuperebbe. «Verifica» indica come accettarla o scartarla. Le misure di Daodan sono in fondo.
 Questa nota introduce solo documentazione. Nessun prompt o sorgente di terzi è stato copiato nel prodotto.
 
-[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [Cua Driver](#cua-driver) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
+[Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
 
 ## Alumnium
 
@@ -83,6 +83,14 @@ la questione del [contesto condiviso via MCP](../plans/esplorazione-ui-guidata-d
 **Verifica.** Un solo invio del form. Stessa scheda e stesso contesto al passaggio
 del controllo. Nessun clic su un elemento sostituito. Verificare a parte che recorder e misure
 del traffico rimangano associati alla visita.
+
+## FlowState
+
+**Fonte ·** [9fe9ea5 · MIT](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/LICENSE) ([`AnujanKopu/wsm-browser-agent`](https://github.com/AnujanKopu/wsm-browser-agent)), sorgenti analizzati staticamente senza eseguirli. Il motore deterministico rappresenta l’interfaccia come grafo di stati e azioni riproducibili anziché come elenco di URL. [`engine/identity.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/identity.py) riconosce localmente uno stato già visitato senza chiamate al modello, combinando URL normalizzato, flag di modale aperta, hash dello scheletro strutturale e firma delle azioni disponibili, con ripiego fuzzy su SimHash del testo visibile e dHash dello screenshot. [`Frontier`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L224-L268) distribuisce le mosse tra percorsi radice distinti dando precedenza alla chiusura di modali, menu a tendina e passi di form aperti. [`engine/families.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/families.py) campiona elementi e rotte parametriche ripetitive prima di collassare i fratelli equivalenti; ogni controllo conserva un esito esplicito. Lo strato LLM è dichiarato ancora in sviluppo. Quando un’azione riconduce allo stesso stato della GUI, l’esploratore [scarta la transizione come `noop`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L1859-L1873).
+
+**Intake · disegno della memoria proposto.** Riusare le idee del motore deterministico nel [disegno della memoria della sessione UI](../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md), mantenendolo indipendente dalla superficie (web, desktop Python, futuro Windows): grafo degli stati per schermata, identità locale a zero token, `Frontier` bilanciata, campionamento delle famiglie ripetitive e registro completo dei controlli esplorati e inesplorati. **Dove Daodan diverge:** non scartare mai un auto-anello sullo stesso stato della GUI prima di verificare il codice eseguito nell’intervallo (`handler_id` e `joined`), dare priorità nella frontiera anche al codice statico ancora scoperto e collassare una famiglia come `duplicate` solo quando coincidono sia la struttura della GUI sia le funzioni eseguite dai campioni. Restano esclusi il server FastAPI, l’interfaccia web e l’integrazione LiteLLM di FlowState.
+
+**Verifica.** Provare su una stessa URL o finestra: (1) due stati distinti della GUI (apertura di menu/dialogo o cambio di selezione); (2) un clic a GUI invariata che esegue nuove funzioni registrate dal recorder, verificando che l’arco e le prove di codice restino nel grafo senza far scattare `no_progress`; (3) una lista o tabella ripetitiva, verificando il collasso in `duplicate` a parità di struttura e gestore e la conservazione del ramo quando un campione attiva funzioni diverse.
 
 ## Cua Driver
 

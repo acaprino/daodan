@@ -25,8 +25,10 @@ Il [prossimo confronto in Kiri](#dal-benchmark-al-passo-7) riguarda le prove che
 
 **[Guida del modulo Agente UI](../architecture/services/ui-agent/README.md)** · Segui un clic nel codice e leggi l’esito della sessione.
 
-Da Alumnium prendiamo la distinzione fra obiettivo e gesto, da Midscene la continuità fra i turni
-e da Agent TARS la scelta fra strumenti nativi e visivi. Daodan conserva la verifica dell’effetto.
+Da Alumnium prendiamo obiettivi e pianificazione, da Midscene la continuità della sessione,
+da Agent TARS l’alternanza fra strumenti nativi e visivi e da FlowState la memoria con grafo degli stati,
+famiglie di controlli e frontiera autonoma. Daodan aggiunge la correlazione con il codice eseguito,
+la misura separata di novità della GUI e novità del codice e la verifica della copertura.
 Abbiamo [provato Midscene](../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers)
 su schermate simulate. Il [ciclo MCP diretto](../../benchmarks/ui-vision/agent.md) ha superato
 nove prove offline. Dopo tre tentativi respinti dal controllo del protocollo, Sonnet tramite
@@ -35,6 +37,7 @@ Mukade ha completato cinque prove con il prompt aggiornato. In due di queste ha 
 
 [L1 · Visione d’insieme](esplorazione-ui-guidata-dall-ai/intake.md) →
 [L2 · Scelte per progetto](esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto) →
+[L3 · Memoria e grafo degli stati](esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) →
 [L3 · Prompt e azioni](esplorazione-ui-guidata-dall-ai/turno-guidato.md) →
 [L4 · Sorgenti, licenze e prove](../research/prompt-ui-tools.md)
 
@@ -247,10 +250,10 @@ Il giro scritto e quello pilotato condividono la misura attorno alla singola azi
 ## Il ciclo di esplorazione
 
 1. **Partenza.** Una porta o una finestra visibile segnala l’avvio. Il driver aspetta entro il limite una pagina o finestra verificabile, legge lo stato e prepara la prima vista. Una schermata iniziale transitoria può sparire.
-2. **Giro senza modello.** Daodan usa una traccia compatibile se disponibile e lo script dell’adattatore per le parti ancora da esplorare. Un replay parte da condizioni pulite. Anche lo script passa dal controllo della singola azione. Senza motore restano questi percorsi.
-3. **Passaggio facoltativo all’AI.** Per una lacuna affrontabile Daodan offre la vista attuale, gli obiettivi mancanti e il budget. Il modello propone una mossa. La sessione la controlla con le stesse regole. Se mancano dati può aprire una richiesta nell’App.
-4. **Riscontro.** Dopo ogni mossa Daodan restituisce al pilota lo stato aggiornato e le spunte dimostrate. La decisione di proseguire considera schermata, bersaglio, obiettivo e blocchi. Un URL già visto può contenere uno stato nuovo.
-5. **Fine.** Obiettivi completati, blocco senza uscita, due mosse consecutive senza progresso sullo stesso obiettivo o limite raggiunto. Restano risultati parziali e cause. Alla chiusura si revocano gli accessi e si eliminano i dati transitori.
+2. **Grafo degli stati e frontiera senza modello.** La sessione riconosce localmente lo stato della GUI a zero token, aggiorna il [grafo degli stati, le famiglie di controlli ripetitivi e la `Frontier`](esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) (ordinata per continuità locale, codice statico ancora inesplorato ed equità tra percorsi) ed esegue una traccia compatibile o i candidati deterministici. Anche questi passi attraversano il controllo della singola azione. Senza motore restano questi percorsi.
+3. **Passaggio facoltativo all’AI.** Quando il candidato prioritario della frontiera presenta una lacuna semantica o visiva affrontabile, Daodan offre la vista attuale, gli esiti già noti nello stato e il budget. Il modello propone una mossa tramite Mukade; la sessione la controlla con le stesse regole. Se mancano dati può aprire una richiesta nell’App.
+4. **Riscontro a doppia novità.** Dopo ogni mossa Daodan verifica sull’host sia la novità della GUI sia la novità del codice eseguito nell’intervallo (`handler_id` e `joined`). Un URL già visto può contenere uno stato nuovo, e un’azione che lascia invariata la GUI ma esegue nuove funzioni del progetto resta un arco valido nel grafo.
+5. **Fine.** Frontiera chiusa, blocco senza uscita, due mosse consecutive senza novità né nella GUI né nel codice sullo stesso ramo o limite raggiunto. Ogni controllo scoperto conserva un esito esplicito (`explored`, `pending`, `blocked`, `duplicate`, `no_visible_change`, `failed`), alimentando risultati parziali e lacune. Alla chiusura si revocano gli accessi e si eliminano i dati transitori.
 
 Per il primo confronto si adottano i limiti dell’[ADR proposto](../adr/2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md) per la parte guidata dal modello, 8 turni per lacuna e 40 azioni per app. Si contano separatamente letture, azioni, giri di strumenti, tempo e token. Riprese, rifiuti e chiamate fallite consumano i rispettivi budget. Nessuna nuova domanda azzera i contatori. Restano i limiti del launcher e del giro scritto.
 
@@ -489,3 +492,4 @@ La prima proposta è del 16 dicembre 2026. Il piano tiene conto della release di
 - [Mukade 0.1.8, harness e API](https://github.com/acaprino/mukade/blob/v0.1.8/docs/usage/ask-and-models.md), [immagini dagli strumenti MCP](https://github.com/acaprino/mukade/blob/v0.1.8/docs/usage/mcp-vision.md) e [misure di trasporto e riconoscimento](https://github.com/acaprino/mukade/blob/v0.1.8/docs/verification/2026-12-16-mcp-vision.md)
 - [Backend di pywinauto](https://pywinauto.readthedocs.io/en/latest/getting_started.html) e [PyAutoGUI](https://pyautogui.readthedocs.io/en/latest/)
 - [Esplorazione web e login](../../benchmarks/ui-flows-auth/README.md), [finestre Python](../../benchmarks/gui-python/README.md), [AT-SPI](../../benchmarks/gui-atspi/README.md) e [pilota ConvertX](https://github.com/acaprino/daodan/tree/83a6de54d6ab402e4a69d9fbeee0ba401101a94c/benchmarks/ui-probe)
+- [FlowState (`wsm-browser-agent` `9fe9ea5`, MIT)](https://github.com/AnujanKopu/wsm-browser-agent/tree/9fe9ea5b3e034807689f430628a46c70f08eca8c): [`identity.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/identity.py), [`Frontier` ed `explorer.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L224-L268) e [`families.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/families.py)

@@ -1,14 +1,15 @@
 # Da dove viene l’agente UI di Daodan
 
-[← L0 · Piano UI](../esplorazione-ui-guidata-dall-ai.md#in-breve) · [Guida alla lettura](../../README.md#decisions-research-measures) · [L2 · Scelte per progetto →](#l2--scelte-per-progetto)
+[← L0 · Piano UI](../esplorazione-ui-guidata-dall-ai.md#in-breve) · [Guida alla lettura](../../README.md#decisions-research-measures) · [L2 · Scelte per progetto](#l2--scelte-per-progetto) · [L3 · Memoria e stati →](memoria-e-stati.md)
 
 ## L1 · In breve
 
-**Una sessione per app, più lettori, un solo esecutore per azione.** Nel disegno per il passo 7
+**Una sessione per app, un grafo degli stati sull’host, più lettori e un solo esecutore per azione.** Nel disegno per il passo 7
 Daodan avvia l’app in Kiri.
-L’adattatore legge la schermata e prova il proprio script. Quando resta una lacuna, il modello
-configurato in Daodan può proporre la prossima mossa tramite Mukade. La sessione conserva
-l’obiettivo e le prove anche se cambia il lettore.
+L’adattatore osserva la schermata; la sessione riconosce localmente lo stato della GUI a zero token, aggiorna la memoria delle azioni
+e ordina la frontiera combinando percorsi aperti dell’interfaccia e codice del progetto ancora inesplorato. Quando serve una scelta semantica
+o visiva, il modello configurato in Daodan propone la prossima mossa tramite Mukade. La sessione conserva obiettivo, grafo degli stati
+e prove di codice anche se cambia il lettore o se l’URL resta invariato.
 
 > **Esempio.** Vogliamo salvare un abbonamento settimanale ai report. Il lettore vede «Annulla».
 > «Salva» è disegnato su un canvas. Se passassimo alla visione soltanto con un albero vuoto,
@@ -16,19 +17,21 @@ l’obiettivo e le prove anche se cambia il lettore.
 
 ```mermaid
 flowchart TD
-    A["Daodan avvia l’app"] --> B["L’adattatore legge la vista"]
-    B --> C{"Lo script può proseguire?"}
-    C -->|Sì| D["La sessione controlla una mossa"]
-    C -->|Lacuna affrontabile e AI abilitata| E["Mukade e modello configurato"]
+    A["Daodan avvia la GUI in Kiri"] --> B["L’adattatore osserva la vista"]
+    B --> G0["Grafo degli stati e memoria delle azioni<br/>(riconoscimento locale, zero token)"]
+    G0 --> P["Frontiera di esplorazione<br/>(percorsi GUI + codice inesplorato)"]
+    P -->|Passo deterministico disponibile| D["La sessione controlla una mossa"]
+    P -->|Lacuna semantica o visiva e AI abilitata| E["Mukade e modello configurato"]
     E -->|Riferimento corrente| D
     E -->|Manca il controllo| F["Daodan valuta la richiesta di immagine"]
     F -->|Immagine autorizzata e mascherata| E
     E -->|Punto su immagine corrente| D
-    D -->|Ammessa| G["Un adattatore esegue una volta"]
-    G --> H["Daodan verifica e registra l’effetto"]
-    H -->|Obiettivo ancora aperto| B
-    H -->|Concluso o incerto| I["Risultato e prove disponibili"]
-    C -->|Nessun percorso disponibile| I
+    D -->|Ammessa| G["Un adattatore esegue una volta tra due marche"]
+    G --> H["Daodan verifica novità della GUI e novità del codice"]
+    H --> U["Aggiornamento del grafo, delle famiglie e degli esiti"]
+    U -->|Frontiera aperta e budget residuo| B
+    U -->|Frontiera chiusa o limite| I["Grafo osservato, prove di codice e lacune"]
+    P -->|Nessun percorso disponibile| I
     D -->|Azione vietata| I
     F -->|Nessuna via sicura| I
 ```
@@ -45,30 +48,33 @@ La colonna «Stato» riguarda Daodan. I nomi portano ai sorgenti, alle licenze e
 
 | Progetto | Cosa prendiamo | Dove serve | Stato |
 | --- | --- | --- | --- |
-| [Alumnium](../../research/prompt-ui-tools.md#alumnium) | Distinguere il risultato desiderato dal singolo passo. | L’obiettivo resta salvare l’abbonamento mentre il modello sceglie la frequenza. | Presente nel [prompt](../../../benchmarks/ui-vision/ui_agent.py). Il contributo della singola idea resta da isolare. |
-| [Midscene](../../research/prompt-ui-tools.md#midscene) | Conservare la storia e rivalutare le azioni dopo ogni mossa. Riutilizzare le operazioni del dispositivo. | Nel ciclo diretto `ComputerDevice` cattura lo schermo privato e preme un punto. | Percorso Tk → punto → Tk riuscito. Il pianificatore Midscene resta in una [prova separata](../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers). |
-| [Agent TARS](../../research/prompt-ui-tools.md#agent-tars) | Offrire riferimenti e strumenti visivi nello stesso ciclo. | Il modello può chiedere una cattura anche se vede qualche controllo nativo. | Scelta verificata con Sonnet in `web-partial` e `tk-partial`. |
-| [Playwright e Playwright MCP](../../research/prompt-ui-tools.md#playwright-e-playwright-mcp) | Riutilizzare pagina, snapshot accessibile, riferimenti e azioni del browser. | L’esplorazione prosegue nella scheda che ha inviato il form. | Playwright in uso. MCP sullo stesso contesto da provare |
-| [Cua Driver](../../research/prompt-ui-tools.md#cua-driver) | Chiedere la struttura della finestra, l’immagine o entrambe. Legare il controllo alla vista che l’ha prodotto. | Su Linux valutare se raggiunge più controlli dei lettori di Daodan. Su Windows studiare UI Automation. | Driver da valutare |
+| [Alumnium](../../research/prompt-ui-tools.md#alumnium) | Obiettivi e pianificazione: distinguere il risultato desiderato dal singolo gesto. | L’obiettivo resta salvare l’abbonamento mentre il modello sceglie la frequenza. | Presente nel [prompt](../../../benchmarks/ui-vision/ui_agent.py). Il contributo della singola idea resta da isolare. |
+| [Midscene](../../research/prompt-ui-tools.md#midscene) | Continuità della sessione: conservare la storia, rivalutare le azioni dopo ogni mossa e riusare le operazioni del dispositivo. | Nel ciclo diretto `ComputerDevice` cattura lo schermo privato e preme un punto. | Percorso Tk → punto → Tk riuscito. Il pianificatore Midscene resta in una [prova separata](../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers). |
+| [Agent TARS](../../research/prompt-ui-tools.md#agent-tars) | Alternanza fra strumenti nativi e visivi nello stesso ciclo. | Il modello può chiedere una cattura anche se vede qualche controllo nativo. | Scelta verificata con Sonnet in `web-partial` e `tk-partial`. |
+| [Playwright e Playwright MCP](../../research/prompt-ui-tools.md#playwright-e-playwright-mcp) | Osservazione ed esecuzione web: pagina, snapshot accessibile, riferimenti e azioni del browser. | L’esplorazione prosegue nella scheda che ha inviato il form. | Playwright in uso. MCP sullo stesso contesto da provare. |
+| [FlowState](../../research/prompt-ui-tools.md#flowstate) | Memoria, grafo degli stati ed esplorazione autonoma: identità locale a zero token, `Frontier` bilanciata, famiglie di elementi ripetitivi ed esito per ogni controllo. | Più stati sulla stessa URL o finestra (menu, dialoghi, selezioni) e tabelle o liste con elementi ripetuti, applicabile anche a desktop Python e futuro Windows. | Sorgenti `9fe9ea5` (MIT) analizzati staticamente. Motore deterministico adottato nel [disegno della memoria](memoria-e-stati.md) prima dell’implementazione; strato LLM upstream in sviluppo. |
+| [Cua Driver](../../research/prompt-ui-tools.md#cua-driver) | Chiedere la struttura della finestra, l’immagine o entrambe. Legare il controllo alla vista che l’ha prodotto. | Su Linux valutare se raggiunge più controlli dei lettori di Daodan. Su Windows studiare UI Automation. | Driver da valutare. |
 | [Mukade](../../research/prompt-ui-tools.md#mukade) | Usare il motore scelto in Daodan e gli strumenti MCP autorizzati. | Un solo canale per testo e immagini, senza accesso generale al browser o al desktop. | `ask remote` verificato sul web e su finestre Python. Trasporto delle immagini con harness locali da verificare. |
 
 Tra le [alternative in riserva](../../research/prompt-ui-tools.md#alternative-tenute-in-riserva)
 ci sono AutoCua per le immagini annotate e OpenAdapt per la verifica del replay.
 
-### Cosa resta a Daodan
+### Cosa resta a Daodan (correlazione con il codice e verifica della copertura)
 
 - **Sessione e permessi.** Daodan decide quali operazioni esporre e separa i permessi di
   cattura, invio dell’immagine e clic. Nel benchmark la perdita del fuoco ferma la mossa.
   Il passaggio a una modale e il ritorno alla finestra iniziale restano da provare.
 - **Lettori e azioni.** Playwright, Tk e AT-SPI mantengono i loro riferimenti privati. Se due lettori
   mostrano «Salva», il nome da solo non identifica un bersaglio. Un dubbio ferma il gesto.
-- **Prova dell’effetto.** Daodan distingue «clic inviato», «conferma visibile» e «gestore osservato».
-  Per collegare il gesto al codice servono le prove del recorder.
+- **Prova dell’effetto e doppia novità (GUI e codice).** Daodan distingue «clic inviato», «conferma visibile» e «gestore osservato».
+  A differenza di FlowState, che scarta un’azione quando la GUI resta nello stesso stato, Daodan misura separatamente
+  la novità dell’interfaccia e le nuove funzioni del progetto eseguite nell’intervallo del recorder (`handler_id`, `joined`),
+  usa il codice ancora scoperto per ordinare la frontiera e collassa elementi ripetitivi solo se coincidono sia la vista sia le funzioni eseguite.
 
 Il [confronto fra i due cicli](../../research/prompt-ui-tools.md#confronto-proposto)
 richiede le stesse condizioni di partenza e la stessa verifica finale. I risultati attuali
 mostrano quali passaggi funzionano. I costi relativi e la copertura su progetti reali restano aperti.
 
-**[Segui «Salva» dalla lettura alla verifica →](turno-guidato.md)**
+**[Disegno della memoria e del grafo degli stati →](memoria-e-stati.md)** · **[Segui «Salva» dalla lettura alla verifica →](turno-guidato.md)**
 
 [← L1 · In breve](#l1--in-breve) · [Piano UI](../esplorazione-ui-guidata-dall-ai.md) · [L4 · Fonti e misure →](../../research/prompt-ui-tools.md)

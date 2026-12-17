@@ -1,6 +1,6 @@
 # Come scegliere «Salva» quando il lettore vede solo «Annulla»
 
-[← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [L3 · Contratto MCP](../../architecture/services/ui-agent/contratto-mcp.md) · [L4 · Fonti e misure →](../../research/prompt-ui-tools.md#controllo-del-ciclo-mcp)
+[← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [L3 · Memoria e stati](memoria-e-stati.md) · [L3 · Contratto MCP](../../architecture/services/ui-agent/contratto-mcp.md) · [L4 · Fonti e misure →](../../research/prompt-ui-tools.md#controllo-del-ciclo-mcp)
 
 **Daodan apre la GUI e l’adattatore legge la prima schermata.** Sul web lo script
 invia il form e consegna la stessa scheda a Playwright. Sul desktop Daodan avvia la finestra
@@ -128,4 +128,4 @@ Per le app reali restano da verificare la protezione dei pixel e il passaggio a 
 con ritorno alla finestra iniziale. Il [piano degli adattatori](../esplorazione-ui-guidata-dall-ai.md#contratto-degli-adattatori-ui)
 descrive queste estensioni.
 
-[← Scelte per progetto](intake.md#l2--scelte-per-progetto) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · **[Confronta le misure →](../../research/prompt-ui-tools.md#misure-di-daodan)**
+[← Memoria e stati](memoria-e-stati.md) · [↑ Piano UI](../esplorazione-ui-guidata-dall-ai.md) · **[Confronta le misure →](../../research/prompt-ui-tools.md#misure-di-daodan)**
