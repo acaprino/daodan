@@ -931,8 +931,7 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     record = commands._premap(manifest)
     graph = commands._graph(manifest)
     runnable_in = runnable.given(manifest, graph=graph, premap_record=record)
-    ids = {row["unit"]: row["id"] for row in runnable_in["modules"]}
-    assert set(ids) == {"api", "web"}
+    assert {row["unit"] for row in runnable_in["modules"]} == {"api", "web"}
 
     class FixtureEngine:
         NAME = "fixture"
@@ -943,9 +942,9 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
             prompt = task["prompt"]
             if task["schema"] == runnable.OUTPUT:
                 return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": [
-                    {"id": ids["api"], "category": "library", "kind": "library", "surfaces": [],
+                    {"unit": "api", "category": "module", "kind": "library", "surfaces": [],
                      "runnable": False, "description": "Shared library."},
-                    {"id": ids["web"], "category": "executable", "kind": "frontend_spa", "surfaces": ["web"],
+                    {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"],
                      "runnable": True, "description": "Web frontend."},
                 ]})}
             if "\nUNIT: the whole system\n" in prompt:
@@ -998,7 +997,11 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
         corpus_ran = corpus_reader.read(given, checked, engine, "deadbeef", deadline=10**9, clock=lambda: 0,
                                         runnable_given=runnable_in)
     assert corpus_ran["state"] == "ran" and set(corpus_ran["output"]["modules"]) == {"", "web"}
-    assert all(0 < call["sent_chars"] <= 135_000 for call in corpus_ran["gateway"]["calls"])
+    selection, system, first, follow_up = corpus_ran["gateway"]["calls"]
+    assert selection["task"] == "runnable" and "module" not in selection
+    assert [(call["module"], call["round"]) for call in (system, first, follow_up)] == [
+        ("", 1), ("web", 1), ("web", 1)]
+    assert all(call["sent_chars"] > 0 for call in (selection, system, first, follow_up))
     merged, picked, approved, choices = modal_corpus._planned_run(record, corpus_ran, base)
     assert len(approved) == 1 and all(choice["by"] == "flag" for choice in choices)
     planned_apps = app.plan(merged, picked=picked, choices=choices, verify=True)["apps"]
@@ -1023,7 +1026,65 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
         "daodan": "deadbeef", "shard": 0, "shards": 1, "automatic_approvals": True, "discovery": True,
         "planner": True, "projects": {"shop": row}}), encoding="utf-8")
     report = summarize.summary(tmp_path, inputs_dir, out_dir)
+    assert report["planner"] is True
+    assert report["max_caratteri_per_modulo_e_giro"] == max(
+        system["sent_chars"], first["sent_chars"] + follow_up["sent_chars"])
     assert report["esiti"] == {"pronti": 1}
     assert report["rilevamento_llm"]["comandi_llm"] == 4
     assert report["rilevamento_llm"]["citazioni_scartate"] == 1
     assert report["rilevamento_llm"]["progetti_con_proposta_avviata"] == 1
+
+
+def test_pilot_selects_only_offered_steps_and_keeps_each_suites_own_defaults(tmp_path, monkeypatch):
+    from daodan.core import container, dynamic
+    from daodan.core.dynamic import runner, rust
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus
+
+    def suite(root):
+        return {"root": root, "runner": rust.RUNNER, "argv": ["cargo", "test"], "declared_in": f"{root}/Cargo.toml"}
+
+    def step(root):
+        return {"tests": suite(root)["declared_in"], "cwd": ".", "declared_in": f"ci.yml#jobs.{root}.steps.1",
+                "run": f"make {root}"}
+
+    native = {"units": [{"kind": "cargo-crate", "root": root} for root in ("app", "lib", "extra")],
+              "starts": [{"root": "app", "argv": ["cargo", "run"], "declared_in": "app/Cargo.toml"}],
+              "tests": [suite("app"), suite("lib"), {**suite("lib"), "declared_in": "other"}],
+              "ci_steps": [step("app"), step("lib"), step("lib"),
+                           {**step("lib"), "declared_in": "other-install", "tests": "other"},
+                           {"declared_in": "optional", "optional": True, "cwd": "lib", "run": "make opt"}]}
+    base = {"revision": "base", "plan": []}
+    plan = [module_commands.item("packages", root, names=[package]) for root, package in (
+        (".", "make"), ("app", "libx11-dev"), ("lib", "libssl-dev"), ("extra", "libpq-dev"))]
+    plan.append(module_commands.item("test", "extra", runner=rust.RUNNER, argv=["cargo", "test", "--lib"]))
+    model = {"state": "ran", "output": {"base": "base", "modules": {"lib": {"plan": plan}}}}
+    record, picked, _, choices = modal_corpus._planned_run(native, model, base)
+    assert len(picked) == 1
+    setup = runner.beside(record, picked, choices=choices)
+    assert not setup["gaps"]
+    assert {s["declared_in"] for s in setup["steps"] if s.get("run")} == {step("app")["declared_in"]}
+    assert [s["packages"] for s in setup["steps"] if s.get("packages")] == [["libx11-dev"]]
+
+    seen = {}
+
+    def observe(project, planned, output, engine=None):
+        [run] = planned["runs"]
+        seen[run["root"]] = run["argv"], container.BESIDE.get()[2]
+        return {"state": "ran", "runs": [run], "sites": [], "gaps": []}
+
+    for root in ("app", "lib", "extra"):
+        (tmp_path / root / "tests").mkdir(parents=True)
+        (tmp_path / root / "tests/suite.rs").touch()
+    monkeypatch.setattr(dynamic, "observers", lambda: [rust])
+    monkeypatch.setattr(rust, "observe", observe)
+    apps = [{"root": "app", "tests": [{"path": "app/Cargo.toml", "state": "passed"}]}]
+    rows = modal_corpus._uncovered_tests(tmp_path, record, apps, tmp_path / "out", choices=choices)
+    assert len(rows) == 2 and all(row["state"] == "ran" for row in rows), rows
+    assert not any(gap["kind"] == "chosen_step_gone" for row in rows for gap in row["gaps"])
+    assert set(seen) == {"lib", "extra"}
+    assert [s["declared_in"] for s in seen["lib"][1] if s.get("run")] == [step("lib")["declared_in"]]
+    assert [s["packages"] for s in seen["lib"][1] if s.get("packages")] == [["libssl-dev"]]
+    assert seen["extra"][0] == ["cargo", "test", "--lib"]
+    assert [s["packages"] for s in seen["extra"][1]] == [["libpq-dev"]]

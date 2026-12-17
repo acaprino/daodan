@@ -24,6 +24,10 @@ on:
         description: "corpus: check native commands with the configured model, then run reference-matched proposals"
         type: boolean
         default: false
+      planner:
+        description: "corpus: enable discovery with the per-module planner and select its proposals by flag"
+        type: boolean
+        default: false
       corpus_run:
         description: "report only: GitHub Actions run ID of the corpus to download"
         type: string
@@ -318,7 +322,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
-          DISCOVERY: ${{ inputs.discovery }}
+          DISCOVERY: ${{ inputs.discovery || inputs.planner }}
           WIDE: ${{ inputs.wide }}
         run: |
           # Use the workflow's planner with the checkout whose tools will actually run.
@@ -341,13 +345,14 @@ jobs:
           ref: ${{ needs.corpus-plan.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        if: inputs.discovery
+        if: inputs.discovery || inputs.planner
         with:
           python-version: "3.13"
       - name: Run the shard in Modal
         env:
           ONLY: ${{ inputs.only }}
-          KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_CORPUS_LLM: ${{ (inputs.discovery || inputs.planner) && '1' || '0' }}
+          KIRI_PLANNER: ${{ inputs.planner && '1' || '0' }}
           KIRI_CORPUS_ENDPOINT: ${{ inputs.endpoint }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}

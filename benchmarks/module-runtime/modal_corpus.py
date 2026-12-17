@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from itertools import groupby
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -64,14 +65,17 @@ def cases(root: Path, only: str, shard: int, shards: int) -> list[tuple[str, dic
     return selected[shard::shards]
 
 
-def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path) -> list[dict]:
+def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path, choices=None) -> list[dict]:
     """Run the same declared/conventional suites as the observers for modules without an app verification."""
-    from daodan.core import confinement, dynamic, egress, preparation
+    from daodan.core import confinement, container, dynamic, preparation
+    from daodan.core.analysis_services import checked_plan
 
     covered = {row["path"] for app in apps for row in app.get("tests") or () if row["state"] != "not_run"}
     tested_roots = {app["root"] or "." for app in apps if app.get("tests")
                     and all(row["state"] != "not_run" for row in app["tests"])}
     files = preparation.perimeter_files(project)
+    tracked = container.tracked(project)
+    services = dynamic.services(record)
 
     def read(rel: str) -> str | None:
         try:
@@ -83,15 +87,21 @@ def _uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path
     results = []
     for adapter in dynamic.observers():
         try:
-            planned = adapter.plan(record, files, read)
-            planned["runs"] = [run for run in planned["runs"] if run.get("declared_in") not in covered
-                               and (run.get("root") or ".") not in tested_roots]
-            if not planned["runs"]:
-                continue
-            with egress.asking(adapter.NAME):
-                result = adapter.observe(project, planned, folder / adapter.NAME)
-            results.append({key: value for key, value in result.items()
-                            if key in ("state", "cause", "runs", "gaps")} | {"runner": adapter.NAME})
+            planned = checked_plan(adapter.plan(record, files, read))
+            runs = [run for run in planned["runs"] if run.get("declared_in") not in covered
+                    and dynamic.slot(run)[0] not in tested_roots]
+            # As in dynamic.run, only suites with the same environment and CI steps can share a container.
+            contexts = [dynamic._test_context(record, project, run, choices, {}, tracked) for run in runs]
+            for context, grouped in groupby(range(len(runs)), key=lambda i: contexts[i][0]):
+                indices = list(grouped)
+                batch = {**planned, "runs": [runs[i] for i in indices]}
+                output = folder / adapter.NAME / f"batch-{indices[0]}"
+                result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
+                                                       context, output, None)
+                gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),
+                        *result.get("gaps", ()), *dynamic._step_gaps(said.ci_steps)]
+                results.append({key: value for key, value in result.items()
+                                if key in ("state", "cause", "runs")} | {"runner": adapter.NAME, "gaps": gaps})
         except Exception as error:  # each adapter has its own outcome
             results.append({"runner": adapter.NAME, "state": "blocked", "cause": f"{type(error).__name__}: {error}"})
     return results
@@ -161,23 +171,20 @@ def _planned_run(native: dict, answer: dict, base: dict | None):
             taken.add(option["root"])
             approved.append(option)
             held[option["root"]] = option
-    steps_by_cwd: dict[str, list[str]] = {}
-    for step in record.get("ci_steps") or ():
-        if step.get("by") == "assistant" and step.get("declared_in"):
-            steps_by_cwd.setdefault(step.get("cwd") or ".", []).append(step["declared_in"])
-    choices = []
-    for start in held.values():
-        step_ids = [*steps_by_cwd.get(start["root"], ()), *(steps_by_cwd.get(".", ()) if start["root"] != "." else ())]
-        choices.append({"kind": "starts", "root": start["root"], "runner": None, "source": start["source"],
-                        "declared_in": start.get("declared_in"), "argv": start.get("argv"), "by": "flag",
-                        **({"ci_steps": step_ids} if step_ids else {})})
-    for test in record.get("tests") or ():
-        src = dynamic.source(test)
-        root, runner_name = dynamic.slot(test)
-        step_ids = [*steps_by_cwd.get(root, ()), *(steps_by_cwd.get(".", ()) if root != "." else ())]
-        choices.append({"kind": "tests", "root": root, "runner": runner_name, "source": src,
-                        "declared_in": test.get("declared_in"), "argv": test.get("argv"), "by": "flag",
-                        **({"ci_steps": step_ids} if step_ids else {})})
+
+    def choice(kind, entry):
+        root, runner = dynamic.slot(entry)
+        path = entry.get("declared_in")
+        # An explicit list replaces every default. Ask the same slot as runner.beside or dynamic._test_context:
+        # a root installation is not an offer for a child, and a suite may have its own binding in the same folder.
+        bundle = dynamic.variables_of(record, None, kind, root, runner, declared_in=path if kind == "tests" else None)
+        steps = [step["declared_in"] for step in bundle["ci_steps"]
+                 if step["preselected"] or step.get("by") == "assistant" and not step["other_folder"]]
+        return {"kind": kind, "root": root, "runner": runner, "source": dynamic.source(entry),
+                "declared_in": path, "argv": entry.get("argv"), "by": "flag", **({"ci_steps": steps} if steps else {})}
+
+    choices = [choice("starts", start) for start in held.values()]
+    choices.extend(choice("tests", test) for test in record.get("tests") or ())
     return record, list(held.values()), approved, choices
 
 
@@ -202,7 +209,8 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
     from real_build_tools import checkout_source
     import window_handlers
     from daodan.core import commands as kept
-    from daodan.core import container_runner, egress, node_preparation, premap, resolve_edges, snapshot, stack_recognition
+    from daodan.core import container_runner, dynamic, egress, node_preparation, premap, resolve_edges, snapshot
+    from daodan.core import stack_recognition
     from daodan.core.dynamic import app, runner
     from daodan.core.script_discovery import launchers
 
@@ -255,7 +263,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     if explore():
                         linked["handlers"] = window_handlers.measure(manifest)
                 if mode == "discovery":
-                    from daodan.core import dynamic, modules
+                    from daodan.core import modules
                     from daodan.core.delegated_tasks import commands, module_commands, runnable
                     enter("discovery_input")
                     graph = modules.sync_with_premap(manifest, record)
@@ -286,7 +294,9 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 with egress.asking("app"):
                     result = app.observe(project, planned, output / "apps")
                 enter("tests")
-                suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
+                # The older reference check approves starts alone. Only the planner also selects test proposals.
+                suites = _uncovered_tests(project, record if choices is not None else native, result["apps"],
+                                          output / "test-only", choices=choices)
                 with egress.asking("dockerfile-stages"):
                     stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
             finally:

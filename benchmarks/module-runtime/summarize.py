@@ -12,6 +12,29 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plan import catalogue  # noqa: E402
 
+PLANNER_BUDGET = 135_000  # Decision rule M, per module and round
+
+
+def _planner_peak(name: str, model: dict) -> int:
+    """Count the initial request, any further reading and retries together, even for an unanswered module."""
+    calls = (model.get("gateway") or {}).get("calls")
+    if calls is None and model.get("state") == "ran":
+        raise ValueError(f"{name}: no planner call measurements")
+    totals = Counter()
+    for call in calls or ():
+        if call.get("task") == "runnable":  # one selection across the project before planning
+            continue
+        module, turn = call.get("module"), call.get("round", 1)
+        chars, attempts = call.get("sent_chars"), call.get("attempts", 1)
+        if (not isinstance(module, str) or type(turn) is not int or turn < 1 or type(chars) is not int
+                or chars < 0 or type(attempts) is not int or attempts < 1):
+            raise ValueError(f"{name}: invalid planner call measurements")
+        totals[module, turn] += chars * attempts
+    for (module, turn), total in totals.items():
+        if total > PLANNER_BUDGET:
+            raise ValueError(f"{name}: module {module!r}, round {turn}: {total} characters exceed {PLANNER_BUDGET}")
+    return max(totals.values(), default=0)
+
 
 def _cell(value: str | None) -> str:
     value = value or ""
@@ -51,7 +74,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if extra := expected - sources.keys():
         raise ValueError(f"unknown cases: {', '.join(sorted(extra))}")
     rows, revisions, policies, memories = {}, set(), set(), set()
-    modes = set()
+    modes, planners, endpoints = set(), set(), set()
+    peak = 0
     overlaps = []
     for folder in (inputs, supplement):
         if folder is None:
@@ -62,6 +86,10 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             revisions.add(shard["daodan"])
             policies.add(shard.get("automatic_approvals"))
             memories.add(shard.get("memory_gb"))
+            planner = shard.get("planner", False)
+            planners.add(planner)
+            if planner:
+                endpoints.add(shard.get("endpoint", "janura-bench"))
             if "discovery" in shard:
                 modes.add(shard["discovery"])
             else:
@@ -70,6 +98,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 if name in seen or name not in expected or row["commit"] != sources[name]["commit"]:
                     raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched case {name}")
                 seen.add(name)
+                if planner:
+                    peak = max(peak, _planner_peak(name, row.get("discovery") or {}))
                 if name in rows:
                     overlaps.append(name)
                 else:
@@ -78,6 +108,12 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
         raise ValueError("the shards used different Daodan commits")
     if len(modes) > 1:
         raise ValueError("the shards used different command discovery modes")
+    if len(planners) > 1:
+        raise ValueError("the shards used different planner modes")
+    if len(endpoints) > 1:
+        raise ValueError("the shards used different planner endpoints")
+    if True in planners and False in modes:
+        raise ValueError("the planner requires command discovery")
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
     if len(memories) > 1:
@@ -194,6 +230,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
                              answers, retries, recovered, kept, uncited, _cell(unreachable)])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
+            "planner": True in planners,
+            **({"endpoint": next(iter(endpoints)), "max_caratteri_per_modulo_e_giro": peak} if endpoints else {}),
             **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),

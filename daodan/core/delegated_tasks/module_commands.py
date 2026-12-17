@@ -816,14 +816,20 @@ def _unit(unit: dict, ask, text) -> tuple[dict | None, list[str]]:
 
 
 def asked(given: dict, ask, project: commands.Project | None, *, workers: int = commands.WORKERS,
-          stopped=lambda: False) -> dict | None:
+          stopped=lambda: False, for_unit=lambda name, ask: ask) -> dict | None:
     """A unit's calls (`_unit`), `WORKERS` units side by side: each unit's answer by its name (`modules`), None where
-    calls were made and none was answered. `unread` is what the answers asked to read and were not given."""
+    calls were made and none was answered. `unread` is what the answers asked to read and were not given.
+    `for_unit` lets a caller meter both calls by unit without inferring the name from project text."""
     units = sorted(given["modules"].items())
     if project is None:
         return {"modules": {}, "unread": []}
+
+    def read(item):
+        name, unit = item
+        return (None, []) if stopped() else _unit(unit, for_unit(name, ask), project.text)
+
     with ThreadPoolExecutor(workers) as pool:
-        answers = list(pool.map(lambda item: (None, []) if stopped() else _unit(item[1], ask, project.text), units))
+        answers = list(pool.map(read, units))
     if units and all(answer is None for answer, _ in answers):
         return None
     return {"modules": {name: answer for (name, _), (answer, _notes) in zip(units, answers) if answer},
