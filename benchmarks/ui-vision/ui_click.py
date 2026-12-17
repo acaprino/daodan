@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 from time import monotonic
 
@@ -27,18 +28,21 @@ def point_of(text: str, width: int, height: int) -> list[int] | None:
     return None
 
 
+def ask_frame(png, profile, prompt, binary, vision=True):
+    start = monotonic()
+    result = {"vision": vision}
+    status, answer = ui_vision.ask(png, profile, prompt, mukade_path=binary, vision=vision, evidence=result)
+    result.update(status=status, seconds=round(monotonic() - start, 2))
+    return result, answer
+
+
 def locate(png: bytes, width: int, height: int, profile: str, binary) -> tuple[list[dict], list[int] | None]:
-    if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) > ui_vision.LIMIT:
-        raise ValueError("Invalid canvas capture")
     prompt = PROMPT.format(width=width, height=height)
     attempts = []
     for vision in (False, True):
-        start = monotonic()
-        result = {"vision": vision}
-        status, answer = ui_vision.ask(png, profile, prompt, mukade_path=binary, vision=vision, evidence=result)
-        result.update(status=status, seconds=round(monotonic() - start, 2))
+        result, answer = ask_frame(png, profile, prompt, binary, vision)
         attempts.append(result)
-        if status != "answered":
+        if result["status"] != "answered":
             return attempts, None
         if not vision:
             result["status"] = "no_point" if answer == "UNKNOWN" else "unexpected_control_answer"
@@ -49,39 +53,62 @@ def locate(png: bytes, width: int, height: int, profile: str, binary) -> tuple[l
     return attempts, point
 
 
-def verdict(point, outcome: dict) -> str:
-    presses = outcome["presses"]
-    if point is None:
-        return "no_click" if not presses and not outcome["saved"] else "unexpected_click"
+def check_press(point, presses: list, target: str) -> str:
     if len(presses) != 1 or presses[0]["trusted"] is not True:
         return "event_error"
     if presses[0]["at"] != point:
         return "shifted_click"
-    if presses[0]["hit"] != "Save":
+    if presses[0]["hit"] != target:
         return "wrong_button" if presses[0]["hit"] else "miss"
+    return "pressed"
+
+
+def verdict(point, outcome: dict) -> str:
+    presses = outcome["presses"]
+    if point is None:
+        return "no_click" if not presses and not outcome["saved"] else "unexpected_click"
+    status = check_press(point, presses, "Save")
+    if status != "pressed":
+        return status
     return "pass" if outcome["saved"] is True else "no_state_change"
 
 
-async def run(profile: str):
-    binary, model = ui_vision.local_settings(profile)
+async def read_frame(proc):
+    frame = json.loads(await asyncio.wait_for(proc.stdout.readline(), 60))
+    png = base64.b64decode(frame.pop("png"), validate=True)
+    if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) > ui_vision.LIMIT:
+        raise ValueError("Invalid canvas capture")
+    return frame, png
+
+
+@asynccontextmanager
+async def browser(mode: str):
     with tempfile.TemporaryDirectory() as home:
         proc = await asyncio.create_subprocess_exec(
-            "node", str(Path(__file__).with_name("canvas.cjs")), "--buttons",
+            "node", str(Path(__file__).with_name("canvas.cjs")), mode,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=2 * ui_vision.LIMIT,
             env=ui_vision.browser_env(os.environ["DAODAN_PLAYWRIGHT"], home),
         )
         try:
-            frame = json.loads(await asyncio.wait_for(proc.stdout.readline(), 60))
-            png = base64.b64decode(frame["png"], validate=True)
-            attempts, point = await asyncio.to_thread(locate, png, frame["width"], frame["height"], profile, binary)
-            raw, _ = await asyncio.wait_for(proc.communicate(json.dumps(point).encode()), 15)
+            yield proc
+            if proc.returncode is None:
+                proc.stdin.close()
+                await asyncio.wait_for(proc.wait(), 15)
             if proc.returncode:
                 raise RuntimeError("Canvas action failed")
-            outcome = json.loads(raw)
         finally:
             if proc.returncode is None:
                 proc.kill()
                 await proc.wait()
+
+
+async def run(profile: str):
+    binary, model = ui_vision.local_settings(profile)
+    async with browser("--buttons") as proc:
+        frame, png = await read_frame(proc)
+        attempts, point = await asyncio.to_thread(locate, png, frame["width"], frame["height"], profile, binary)
+        raw, _ = await asyncio.wait_for(proc.communicate(json.dumps(point).encode()), 15)
+        outcome = json.loads(raw)
     return {"profile": profile, "model": model, "bytes": len(png), "attempts": attempts,
             "point": point, **outcome, "status": verdict(point, outcome)}
 
