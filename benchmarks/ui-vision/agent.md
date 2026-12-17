@@ -13,14 +13,18 @@ The [live runs](#live-results) give the model the goal and only the permitted ob
    window](desktop_fixture.py) on a private X server and session bus. Both [web](agent.cjs)
    and [desktop](agent_desktop.cjs) use [one driver loop](agent_driver.cjs) and read the first
    view before Mukade starts.
-2. [The session](ui_agent.py) validates the initial observation before the first request to
-   Mukade and gives every run the same generic goal (`Explore the application, discover new
-   features, and avoid repeating actions already taken.`). It exposes all unique operable
-   controls reported on the active screen without a predetermined button whitelist or
-   external goal-completion flag, tracks `visited` screens and `history`, and prunes
-   already-attempted controls, self-links and exhausted routes. A native reference works only
-   with its current snapshot. A crop renews the snapshot and is withheld if the native state
-   changed during capture.
+2. [The session](ui_agent.py) coordinates MCP validation while delegating the in-memory state
+   graph, local exact/fuzzy fingerprints, incremental code-novelty tracking and sibling-family
+   sampling to [`ui_memory.py`](ui_memory.py) and deterministic `Frontier` scheduling and
+   verified idempotent replay to [`ui_planner.py`](ui_planner.py). Every run receives the same
+   generic goal (`Explore the application, discover new features, and avoid repeating actions
+   already taken.`). It exposes operable controls on the active screen without a predetermined
+   button whitelist or external goal-completion flag, tracks `state_id`, `visited` screens,
+   `history` and top `recommended` refs, and prunes already-attempted controls, self-links,
+   exhausted routes and collapsed sibling families (`duplicate` when backed by recorder proof,
+   `presumed_duplicate` when no recorder answered). A native reference works only with its
+   current snapshot. A crop renews the snapshot and is withheld if the native state changed
+   during capture.
 3. [The MCP transport](agent_mcp.py) uses the SDK on a temporary loopback URL. It publishes
    the session's schemas and passes the original arguments to the session. A surplus field
    rejects the whole action before the driver receives anything. One Mukade
