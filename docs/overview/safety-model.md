@@ -169,8 +169,8 @@ Daodan treats the two uses separately.
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
-- The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
-  on-disk journals and exported `.daodan` files lack a complete secret check.
+- The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported
+  `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).
