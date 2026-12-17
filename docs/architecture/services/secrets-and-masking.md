@@ -200,8 +200,8 @@ input are withheld on failure. A configparser or PyYAML error about a manifest, 
 | `source_reader` command line | masked, else exit `1` with `{status: withheld}` | `source_reader.main` |
 | Rendered and multi-directory Kubernetes ConfigMaps | compared before masking, then checked together per reader. A failed check withholds the maps and their line references and records a gap | `premap.profiles._result` |
 | Explorer entity addresses and observed screen paths | masked before display or use as screen references. A failed check withholds the affected addresses or observations | `visual.sanitize_address`, `visual._page_keys` |
-| Reads during a `senior-review` session | flagged files are blocked, not masked | `review_guard.evaluate`, `scan_target` |
-| Source lines cited in the review page | masked, with one scan per consecutive group of citations to the same file; an environment file is scanned like any other under its own name | `review_html.source_lines` |
+| Reads during a `senior-review` session | flagged files are blocked, not masked; a link is checked under its own name and the name of the file it leads to | `review_guard.evaluate`, `scan_target`, `_scan_read_live` |
+| Source lines cited in the review page | masked, with one scan per consecutive group of citations to the same file; an environment file is scanned like any other, under its own name and the name it is cited by (a link) | `review_html.source_lines` |
 | The review page's records: the reviewer's fields, other fields and the gaps | masked, one scan per page; a text the check cannot read is `Not shown` | `review_html.checked_records` |
 | Other text served by explorer HTTP routes | no response-wide scan | `visual.live_routes` |
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |

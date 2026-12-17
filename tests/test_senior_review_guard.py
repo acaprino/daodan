@@ -5,7 +5,8 @@ without manual `--forbid` flags; never writes secret contents into guard.json; c
 normal Reads stay fast while the live check catches modified/unscanned files and reads no `secretlint-disable`;
 fails closed on a secret check Gap and corrupt policy; blocks unexcluded ancestor Grep and out-of-scope Grep; confines
 Write/Edit to allowed review output roots and protects guard.json; allows normal Glob and scoped Grep; checks UTF-16 and
-binary files like any other and forbids those too large to check.
+binary files like any other and forbids those too large to check; checks a link under the name it is read by and the
+name of the file it leads to.
 """
 from __future__ import annotations
 
@@ -119,6 +120,31 @@ class ReviewGuardTest(unittest.TestCase):
         reason = review_guard.evaluate(ev, env=self.env())
         self.assertIsNotNone(reason)
         self.assertIn("secret check", reason)
+
+    def test_a_link_is_checked_under_the_name_it_is_read_by_and_the_name_of_the_file_it_is(self):
+        """A rule can read a file for its name (an environment file's named settings): a `.env` that is a link to
+        `settings.conf`, or the reverse, is checked live under both names, since no link is verified by its path."""
+        value = "".join(["chosen", "Passw0rd", "ForTheTestDb"])  # 26 characters, built at run time
+        named = engine.Engine([engine.Rule("daodan:test-env-setting", r"PASSWORD=(\w{20,})", take=1,
+                                           path=r"(^|/)\.env$")])
+        folder = self.tree / "links"
+        folder.mkdir()
+        with mock.patch.object(secret_mask, "_engine", return_value=named):
+            for real, link in (("settings.conf", ".env"), (".env", "settings.conf")):
+                with self.subTest(link=f"{link} -> {real}"):
+                    for path in folder.iterdir():
+                        path.unlink()
+                    (folder / real).write_text(f"DB_PASSWORD={value}\n", encoding="utf-8")
+                    (folder / link).symlink_to(real)
+                    self.activate()
+                    read = {"tool_name": "Read", "tool_input": {"file_path": str(folder / link)},
+                            "cwd": str(self.root)}
+                    self.assertIsNotNone(review_guard.evaluate(read, env=self.env()))
+            (folder / ".env").unlink()
+            self.activate()
+            plain = {"tool_name": "Read", "tool_input": {"file_path": str(folder / "settings.conf")},
+                     "cwd": str(self.root)}
+            self.assertIsNone(review_guard.evaluate(plain, env=self.env()))  # the rule reads only an `.env`
 
     def test_secretlint_gap_fails_closed_on_read_and_grep(self):
         with mock.patch.object(secret_mask, "masked", side_effect=Gap("secret rules missing", "run `daodan secrets build`")):

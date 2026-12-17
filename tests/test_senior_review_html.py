@@ -101,6 +101,27 @@ class RenderTests(unittest.TestCase):
             self.assertNotIn(key, unchecked)
             self.assertIn("Not shown: no secret rules here", unchecked)
 
+    def test_a_link_s_cited_lines_are_checked_under_its_name_and_the_name_of_the_file_it_is(self):
+        """A rule can read a file for its name (an environment file's named settings): a `.env` that is a link to
+        `settings.conf`, or the reverse, is checked under the name it is cited by and the name of the file it is."""
+        from secret_formats import ALNUM, Draw
+
+        draw = Draw("review-page-env-link")  # values built at run time, never operative
+        values = {"DB_PASSWORD": draw.chars(ALNUM, 24), "POSTGRES_PASSWORD": draw.chars(ALNUM, 24),
+                  "SECRET_KEY": draw.chars(ALNUM, 40)}
+        text = "".join(f"{name}={value}\n" for name, value in values.items())
+        self.assertEqual(secret_mask.masked(text, ".env")["found"], 3)  # the rules read these for the file's name
+        self.assertEqual(secret_mask.masked(text, "settings.conf")["found"], 0)
+        for real, link in (("settings.conf", ".env"), (".env", "settings.conf")):
+            with self.subTest(link=f"{link} -> {real}"), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / real).write_text(text, encoding="utf-8")
+                (root / link).symlink_to(real)
+                for number, value in enumerate(values.values(), 1):
+                    page = review_html.render([{**HIGH, "file": link, "line": number}], [], root=root)
+                    self.assertNotIn(value, page)
+                    self.assertIn("*" * len(value) + "</mark>", page)
+
     def test_the_reviewer_s_texts_and_the_gaps_never_carry_a_secret_into_the_page(self):
         """A reviewer quotes what it read (its evidence, its fix) and a tool's gap can quote a line: the page is a file a
         person shares, so each text goes through the secret check, as the cited lines do."""

@@ -85,15 +85,18 @@ def _findings(body: str, name: str) -> list[engine.Finding]:
     return findings
 
 
-def masked(text: str, name: str) -> dict:
+def masked(text: str, name: str, *also: str) -> dict:
     """`{text, found, kinds}`: the text with each secret the engine finds masked, how many ranges it masked, the
-    rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text."""
+    rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text. A file
+    known by other names too (`also`: a link and the file it names) is read under each, and what each finds is masked,
+    so a rule that reads a file for its name (`read_by_name`) reads it under any of them."""
     if not text.strip():
         return {"text": text, "found": 0, "kinds": []}
     bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
     body = text[len(bom):]
     try:
-        findings = _findings(body, name.replace("\\", "/"))
+        findings = [finding for each in dict.fromkeys((name, *also))
+                    for finding in _findings(body, each.replace("\\", "/"))]
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
     except Gap:

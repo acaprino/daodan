@@ -164,6 +164,8 @@ Daodan treats the two uses separately.
   destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when the secret check finds nothing. Only checked examples can supply source text.
+  The review page is the exception: it shows the lines a finding cites in any file, an environment file too, as the
+  project wrote them, with what the secret check finds masked under the file's name and the name it is cited by.
 - **When sending text.** The secret check masks recognised secrets in pipeline and App prompts, MCP results and
   errors, saved context packets and source reader output. If it cannot check a guarded text, Daodan withholds it.
 
@@ -172,6 +174,8 @@ Daodan treats the two uses separately.
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
+- The review page shows the environment-file lines a finding cites as the project wrote them, masked only by the
+  secret check: a short chosen password stays readable there.
 - A run with no private value keeps the files it brings back as printed. What Daodan's readers derive from them
   enters the map without a secret check, except the gaps the pre-map and the entry points keep.
 - The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported

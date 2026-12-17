@@ -165,6 +165,8 @@ The writable roots are the policy's `writable_roots`; for an isolated worker wit
 when it is one of Daodan's own packaged review files, or when its size and modification time equal those recorded
 by the scan (`_is_verified_clean`). No file is refused for its name
 ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
+A link is never known clean: the live check reads it under its own name and the name of the file it leads to, so the
+rules a name brings (an environment file's named settings) apply to a `.env` that leads to `settings.conf`.
 
 The start scan reads binary files too: ripgrep 14.1.0 answers `-l` and `-c` for a binary file a Grep names, so an
 unread binary would answer a pattern. In six corpus projects (17 December 2026, at `79866434`) the scan read 644 binary
@@ -193,9 +195,10 @@ writes one standalone HTML page: an index by finding and by file, each finding o
 the coverage gaps, and a block the reader pastes back with the fixes accepted or rejected. It adds no finding and
 no judgement; an absent field is shown as `unknown`. Every text of the records, the reviewer's fields and the gaps,
 goes through the secret check once for the page. With `--root` it shows the cited line and two lines around it,
-masked by the secret check under the file's own name; an environment file is shown like any other, so a short chosen
-value goes as the project wrote it (the owner's rule of 10 December 2026). A text the check cannot read is
-`Not shown`. A page built from reviewer results says that it precedes verification.
+masked by the secret check under the file's own name and the name it is cited by (a link, `.env` to `settings.conf`,
+or the reverse); an environment file is shown like any other, so a short chosen value goes as the project wrote it
+(the owner's rule of 10 December 2026). A text the check cannot read is `Not shown`. A page built from reviewer results
+says that it precedes verification.
 
 ### `doc_review.py`
 

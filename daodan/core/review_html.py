@@ -8,10 +8,11 @@ page has no place for is listed under "Other fields". With `--root` each finding
 also shows the cited source lines. The page is a file a person opens and may share, so what it shows goes through the
 secret check (`secret_mask`), as every text that leaves Daodan for a model does: the records' texts once for the page
 (a reviewer can quote a credential in its evidence or fix, a tool's gap can quote a line), and each cited file under its
-own name, an environment file like any other (no file is withheld for its name, the owner's rule of 10 December 2026,
-`daodan.secrets`: a short chosen value such as `PORT=8000` is shown as the project wrote it). A text the check cannot
-read is `Not shown`. Reviewer results precede verification, and the page says so. The page needs no server and no Daodan
-UI: the reader accepts or rejects each fix on it and pastes the reply block back.
+own name and the name it is cited by (a link), an environment file like any other (no file is withheld for its name, the
+owner's rule of 10 December 2026, `daodan.secrets`: a short chosen value such as `PORT=8000` is shown as the project
+wrote it, while the named settings mask a long one). A text the check cannot read is `Not shown`. Reviewer results
+precede verification, and the page says so. The page needs no server and no Daodan UI: the reader accepts or rejects
+each fix on it and pastes the reply block back.
 
 Usage:
 
@@ -22,6 +23,7 @@ Usage:
 import argparse
 import functools
 import json
+import posixpath
 import sys
 from html import escape
 from pathlib import Path
@@ -144,14 +146,16 @@ def checked_records(findings, gaps):
 
 
 def source_lines(root, finding, read_lines):
-    """The cited line and its neighbours as escaped HTML, or the reason the scan failed."""
+    """The cited line and its neighbours as escaped HTML, or the reason the scan failed. The file is checked under the
+    name it is cited by and under the name of the file it is (a link, `.env` to `settings.conf`, or the reverse), so the
+    rules a file's name brings apply whichever of the two that name is."""
     file, line = finding.get("file"), finding.get("line")
     if root is None or not isinstance(file, str) or not isinstance(line, int):
         return None
     path = (root / file).resolve()
     if not path.is_relative_to(root.resolve()) or not path.is_file():
         return None
-    lines = read_lines(path)
+    lines = read_lines(path, posixpath.normpath(file.replace("\\", "/")))
     if isinstance(lines, str):
         return escape(f"Not shown: {lines}")
     rows = []
@@ -203,10 +207,11 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
     # Adjacent findings share one scan (including a failure) for this page alone.
     @functools.lru_cache(maxsize=1)
-    def read_lines(path: Path) -> list[str] | str:
+    def read_lines(path: Path, cited: str) -> list[str] | str:
         source = path.read_text(encoding="utf-8", errors="replace")
+        real = path.relative_to(root.resolve()).as_posix()
         try:
-            return secret_mask.masked(source, path.relative_to(root.resolve()).as_posix())["text"].splitlines()
+            return secret_mask.masked(source, real, *{cited} - {real})["text"].splitlines()
         except Gap as gap:
             return gap.cause
 
