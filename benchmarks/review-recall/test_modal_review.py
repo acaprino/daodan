@@ -173,3 +173,43 @@ def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key
     assert "ANTHROPIC_BASE_URL=https://llm.example" in words and "ANTHROPIC_AUTH_TOKEN=secret" in words
     assert {f"ANTHROPIC_DEFAULT_{size}_MODEL=m" for size in ("OPUS", "SONNET", "HAIKU")} <= set(words)
     assert "CLAUDE_CODE_SUBAGENT_MODEL=m" in words and "CLAUDE_CODE_AUTO_COMPACT_WINDOW=131072" in words
+
+
+def test_a_jobs_files_the_ones_its_workers_read_and_the_ones_their_briefs_do_not_name_are_kept(tmp_path):
+    root = tmp_path / "project"
+    record = prepared(root, bound=True)
+    record["jobs"][0]["context_paths"] = ["app/shared.py"]
+    record["jobs"][0]["cut_links"] = [{"edge": ["app/1.py::start", "app/2.py::handle"], "type": "chiama"}]
+    brief = root / ".team-review/briefs/job-01.md"
+    brief.parent.mkdir(parents=True)
+    # The brief names job-01's file in full and its context from the root; `lib/app/2.py` is another file.
+    brief.write_text(f"Review {root}/app/1.py with `app/shared.py` as context. See also lib/app/2.py.", encoding="utf-8")
+    (root / "app").mkdir()
+    (root / "app/1.py").write_text("# calls app/2.py", encoding="utf-8")  # source the worker Read is no brief
+    events = [{"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": "w1", "name": "Agent", "input": {
+            "subagent_type": "senior-review:isolated-worker", "prompt": f"Your brief is the file {brief}."}},
+        {"type": "tool_use", "id": "w2", "name": "Agent", "input": {
+            "subagent_type": "senior-review:isolated-worker", "prompt": "Review app/2.py."}}]}}]
+    events += [{"type": "assistant", "parent_tool_use_id": worker, "message": {"content": [
+        {"type": "tool_use", "name": tool, "input": {"file_path": target}}]}} for worker, tool, target in (
+        ("w1", "Read", str(brief)), ("w1", "Read", str(root / "app/1.py")), ("w1", "Read", "/etc/hostname"),
+        ("w1", "Write", ".team-review/jobs/job-01.json"), ("w2", "Write", ".team-review/jobs/job-02.json"))]
+    path = tmp_path / "review.jsonl"
+    path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+    first, second = launcher.map_use(path, record)["jobs"]
+    assert (first["paths"], first["context"], first["cut_files"]) == (["app/1.py"], ["app/shared.py"], ["app/2.py"])
+    assert first["read"] == {"w1": [".team-review/briefs/job-01.md", "app/1.py"]}
+    assert first["unbriefed"] == {"w1": ["app/2.py"]}
+    assert (second["read"], second["unbriefed"]) == ({"w2": []}, {})
+    assert launcher.map_use(path, record)["brief_rate"] == 0.75  # 2 of job-01's 3 files, and job-02's one
+
+
+def test_the_pairs_of_files_are_those_an_edge_or_a_store_joins_once_each():
+    links = {"edges": [{"from": "web/api.ts::save", "to": "srv/orders.py::create", "type": "chiama"},
+                       {"from": "srv/orders.py::create", "to": "srv/orders.py::check", "type": "chiama"},
+                       {"from": "srv/orders.py::create", "to": "module:billing", "type": "usa"},
+                       {"from": "srv/orders.py::create", "to": "web/api.ts::save", "type": "attiva"}],
+             "stores": {"orders": {"writes": ["srv/orders.py::create"], "reads": ["srv/report.py::total", "srv/orders.py::check"]}}}
+    assert launcher.file_pairs(links) == [["srv/orders.py", "srv/report.py"], ["srv/orders.py", "web/api.ts"]]
+    assert launcher.file_pairs({}) == []

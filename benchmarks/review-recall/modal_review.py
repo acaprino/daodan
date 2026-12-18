@@ -17,8 +17,9 @@ map covers the whole repository; the review covers the case's `target` (`.` unle
 A run that is not the configuration it claims is `invalid` (README, `## Method`). The prepared review the bind wrote
 and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents, the ones
 its workers did not Read and the share of workers that read them all, then the files at the other end of each job's
-cut links and the share of them its workers Read (`map_use`), and the reasons a run is not what it claims
-(`not_as_claimed`).
+cut links and the share of them its workers Read, the files of each job's record its workers' briefs do not name
+and the files each worker Read (`map_use`), the pairs of files a link of the map joins (`linked`), and the reasons a
+run is not what it claims (`not_as_claimed`).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -32,6 +33,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -64,6 +66,7 @@ PLUGINS = ("codebase-map", "senior-review")
 TOKENS = ("inputTokens", "outputTokens", "cacheReadInputTokens", "cacheCreationInputTokens")
 PREPARED = "daodan/prepared-review/v1"  # composition.SCHEMA: the file `composition bind --out` writes
 MAX_PREPARED = 64 << 20  # bytes: a larger JSON file is not read looking for it
+MAX_BRIEF = 1 << 20  # bytes: a larger file a prompt names is not read as the worker's brief
 
 
 def checkout(project: Path, source: dict) -> None:
@@ -146,6 +149,41 @@ def prepared_review(folders: tuple[Path, ...], since: float) -> dict | None:
     return newest[1] if newest else None
 
 
+def file_pairs(links: dict) -> list[list[str]]:
+    """The pairs of different files a link joins (`flows.cached_links`): the two ends of an edge, and a store's
+    writers with its readers. An end that is no symbol of a file (a module) joins nothing."""
+    def files(symbols) -> set[str]:
+        return {symbol.split("::", 1)[0] for symbol in symbols if "::" in symbol}
+
+    pairs = {(a, b) for edge in links.get("edges") or () for a in files([edge["from"]]) for b in files([edge["to"]])}
+    pairs |= {(a, b) for store in (links.get("stores") or {}).values()
+              for a in files(store.get("writes") or ()) for b in files(store.get("reads") or ())}
+    return sorted([*pair] for pair in {tuple(sorted(pair)) for pair in pairs if pair[0] != pair[1]})
+
+
+def brief_text(prompt: str, read: list[str], record: set[str], root: Path) -> str:
+    """What a worker was told: its prompt, and the files the prompt names that the worker Read (a coordinator
+    writes a long brief to a file). A file of the job's own record is source, not brief. Paths in it are written
+    from the project's root."""
+    prefix = str(root) + os.sep
+    texts = [prompt]
+    for path in dict.fromkeys(read):
+        if path.removeprefix(prefix) in record or not (path in prompt or path.removeprefix(prefix) in prompt):
+            continue
+        try:
+            if os.path.isfile(path) and os.path.getsize(path) <= MAX_BRIEF:
+                texts.append(Path(path).read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            continue
+    return "\n".join(texts).replace(prefix, "")
+
+
+def names(text: str, file: str) -> bool:
+    """A brief is prose with no grammar to parse: a path is named where no character that continues a path
+    stands on either side of it."""
+    return re.search(r"(?<![\w./-])" + re.escape(file) + r"(?![\w/-])", text) is not None
+
+
 def map_use(stream: Path, prepared: dict | None) -> dict:
     """How the review's discovery workers used the map. A worker is a subagent, its events carrying the id of the
     call that started it (`parent_tool_use_id`); a discovery worker is one that wrote the result of a discovery job
@@ -156,7 +194,10 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     the other end of its `cut_links`; `cut_read_rate` is the share of them its workers Read, over every worker of a
     job that has some. A job's `agents` are the agents its workers ran on (`subagent_type` of the call that started
     each); `map_tools` says the bind gave some job the map's run to query (`map_run`), `map_queries` counts the
-    discovery workers' calls of a map tool and `uncertain_queries` those that asked for uncertain alternatives."""
+    discovery workers' calls of a map tool and `uncertain_queries` those that asked for uncertain alternatives.
+    A job's `paths` and `context` are its record's, `read` the project's files each of its workers Read, and
+    `unbriefed` the files of its record (paths, context and `cut_files`) a worker's brief does not name
+    (`brief_text`); `brief_rate` is the share of those files the briefs name, over every worker."""
     root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
 
     def where(path: str) -> str:
@@ -168,6 +209,7 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     reads: dict[str, list[str]] = {}
     writers: dict[str, set[str]] = {}
     agents: dict[str, str] = {}
+    prompts: dict[str, str] = {}
     queries: dict[str, list[bool]] = {}
     for event in stream_events(stream):
         worker, message = event.get("parent_tool_use_id"), event.get("message")
@@ -178,6 +220,7 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
                 continue
             if isinstance(arguments.get("subagent_type"), str) and part.get("id"):
                 agents[part["id"]] = arguments["subagent_type"]  # the call that starts a worker is the worker's id
+                prompts[part["id"]] = str(arguments.get("prompt") or "")
             if not worker:
                 continue
             if "__codebase_map_" in str(part.get("name")):
@@ -189,11 +232,11 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
                 reads.setdefault(worker, []).append(path)
             elif part.get("name") == "Write" and path in owner:
                 writers.setdefault(owner[path], set()).add(worker)
-    tree = where(".daodan/map") + os.sep
+    tree, prefix = where(".daodan/map") + os.sep, str(root) + os.sep
     discovery = {worker for ids in writers.values() for worker in ids}
     bound = (prepared or {}).get("map")
     rows = []
-    given = whole = ends = followed = 0
+    given = whole = ends = followed = recorded = briefed = 0
     for job in jobs:
         documents = [document["path"] for document in job.get("map") or () if isinstance(document, dict)]
         workers = sorted(writers.get(job["job_id"], ()))
@@ -211,7 +254,18 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
                       for worker in workers}
         ends += len(cut_files) * len(workers)
         followed += sum(len(cut_files) - len(missed) for missed in cut_unread.values())
+        context = [path for path in job.get("context_paths") or () if isinstance(path, str)]
+        record = {*job["paths"], *context, *cut_files}
+        told = {worker: brief_text(prompts.get(worker, ""), reads.get(worker, []), record, root) for worker in workers}
+        unbriefed = {worker: [file for file in sorted(record) if not names(text, file)]
+                     for worker, text in told.items()}
+        recorded += len(record) * len(workers)
+        briefed += sum(len(record) - len(missed) for missed in unbriefed.values())
         rows.append({"job_id": job["job_id"], "documents": documents, "workers": len(unread),
+                     "paths": job["paths"], "context": context,
+                     "read": {worker: sorted({path.removeprefix(prefix) for path in reads.get(worker, ())
+                                              if path.startswith(prefix)}) for worker in workers},
+                     "unbriefed": {worker: missed for worker, missed in unbriefed.items() if missed},
                      "map_run": job.get("map_run"), "agents": sorted({str(agents.get(worker)) for worker in workers}),
                      "unread": {worker: missed for worker, missed in unread.items() if missed},
                      "cut_files": cut_files,
@@ -219,6 +273,7 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     return {"prepared": prepared is not None,
             "flow_units": bool(((prepared or {}).get("coverage") or {}).get("flow_units")),
             "cut_read_rate": followed / ends if ends else None,
+            "brief_rate": briefed / recorded if recorded else None,
             "map_tools": any(job.get("map_run") for job in jobs),
             "map_queries": sum(len(queries.get(worker, ())) for worker in discovery),
             "uncertain_queries": sum(sum(queries.get(worker, ())) for worker in discovery),
@@ -228,6 +283,13 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
             "jobs": rows, "discovery_workers": len(discovery), "map_read_rate": whole / given if given else None,
             "worker_reads": sum(len(reads.get(worker, ())) for worker in discovery),
             "map_reads": sum(path.startswith(tree) for worker in discovery for path in reads.get(worker, ()))}
+
+
+def linked(manifest: Path) -> list[list[str]]:
+    """The pairs of files the run's links join, with the link rules the map session recorded or none."""
+    from daodan.core import flows
+    rules = manifest.with_name("flow-rules.json")
+    return file_pairs(flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else []))
 
 
 def as_claimed(configuration: str, use: dict) -> list[str]:
@@ -359,12 +421,18 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     prepared = prepared_review((project, Path("/tmp")), started) if len(sessions) == 2 else None
     use = map_use(WORK / "review.jsonl", prepared) if len(sessions) == 2 else None
     mismatch = as_claimed(configuration, use) if use else []
+    pairs = unlinked = None
+    if use:
+        try:
+            pairs = linked(manifest)
+        except Exception as error:  # noqa: BLE001 - a paid review is not lost to an account of the map's links
+            unlinked = repr(error)
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
             "state": "invalid" if not loaded else f"{failed['label']}_failed" if failed
             else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
             "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
             or "; ".join(mismatch) or None,
-            "map_use": use, "not_as_claimed": mismatch,
+            "map_use": use, "not_as_claimed": mismatch, "linked": pairs, "linked_error": unlinked,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,

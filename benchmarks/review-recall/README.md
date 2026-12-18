@@ -10,7 +10,8 @@ is measured. No case is bound yet.
 
 Given a repository at a pinned commit and a list of defects known to be in it, which the reviewers never see, how
 many of them does a Senior Review of the whole content find, and how much do the map's context, the flow units and
-the map's read-only queries each add?
+the map's read-only queries each add? And where a defect is missed, at which step did the map's evidence stop on its
+way to a reviewer?
 
 ## Component
 
@@ -28,7 +29,10 @@ the map's read-only queries each add?
 A case is a repository at a pinned commit and its known defects, in the format `score.py` documents. A case is kept
 outside this repository, which is public: a list of defects that the reviewers, or a model trained later, can read
 is no longer blind, and the defects of a private project are not published here. A defect is `confirmed` once it is
-checked against the project's own contract; an unconfirmed one is reported and stays out of recall.
+checked against the project's own contract; an unconfirmed one is reported and stays out of recall. A defect may
+carry `needs`: the files, from the repository's root, that a reviewer must see together to recognise it, checked by
+hand on the source. They are the defect's relevant part of the map, in its simplest form, and like the defects they
+never enter the VM.
 
 Each run is a review of the whole content (`full` basis) of the case's `target`, a folder of the repository that
 holds the code the known defects are in (the whole repository when the case names none), with the map of the whole
@@ -83,7 +87,7 @@ and is scored: `map_read_rate` is the share of the workers of the jobs that carr
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
 documents, the ones its workers did not read and `map_read_rate`, then the files at the other end of each job's cut
-links, the ones its workers did not read and `cut_read_rate`, the share read, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), and the reasons (`not_as_claimed`);
+links, the ones its workers did not read and `cut_read_rate`, the share read, each job's own files and context, the files each of its workers Read, the files of its record its workers' briefs do not name and `brief_rate`, the share named, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), the pairs of files a link of the run's map joins (`linked`, or `linked_error` when they could not be computed), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint PROFILE` with
@@ -109,9 +113,31 @@ It refuses a run whose `state` is not `reported`. It prints, for each run, the d
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
 defect, the findings for each `premise_provenance` (all `independent` in `source-only`), how many cite a line of a map
-document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `map_queries` and `uncertain_queries`; and for each configuration, in how many runs each
-defect was found, the medians and the range of recall. `map-docs` finding fewer of the defects the map did not name than `source-only` is the map anchoring the
+document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `brief_rate`, `map_queries` and `uncertain_queries`, and the cause of each missed defect that has `needs`; and for each configuration, in how many runs each
+defect was found, in how many each cause explains a miss of it, the medians and the range of recall. `map-docs` finding fewer of the defects the map did not name than `source-only` is the map anchoring the
 workers.
+
+### Why a defect was missed
+
+A confirmed defect with `needs` that a run did not find gets one cause: the step at which the map's evidence stopped
+on its way to a reviewer. `score.py` reads it from `run.json` alone, from the last step back, so the first row that
+holds is the cause:
+
+| Cause | What `run.json` shows | What failed |
+| --- | --- | --- |
+| `interpretation` | A discovery worker Read every file of `needs` | The reviewer saw the evidence and did not recognise the defect |
+| `use` | A job's record names them all (its paths, its context, the other ends of its cut links), the brief of a worker that delivered it names them all, and no worker Read them all | The reviewer had the evidence and did not consult it |
+| `delivery` | A job's record names them all, and no worker that delivered it had them all in its brief | The evidence was selected and did not reach a reviewer |
+| `selection` | No job's record names them all, and the map's links among them join them | The map has the relation and the jobs left it out |
+| `extraction` | No job's record names them all, and the map's links among them do not join them | The map does not have the relation |
+
+A worker's brief is its prompt and the files the prompt names that the worker Read: the coordinator writes a long
+brief to a file. A path counts as named where no character that continues a path stands on either side of it.
+`brief_rate` is the same check on every file of every job's record, whatever the defects: the share the briefs name.
+A defect in one file is joined by itself, so it is never an `extraction`. The links are the ones `flows.cached_links`
+gives for the run, with the link rules the map session recorded, and only links between two files of `needs` count: a
+file that stands between two of them belongs in `needs`. The cause is withheld for a run that does not keep these
+records (the runs before 18 December 2026) and, for the last two rows, when `linked` is missing.
 
 ## Decision rule
 
@@ -198,6 +224,10 @@ calls, none of a map document.
   the review measured.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
+- A cause is read from files: a worker that Read a file has not shown it read the lines that matter, so
+  `interpretation` also holds a reviewer that opened the files and looked elsewhere. `needs` is a judgement of the
+  case's author, as the defects are. The briefs have not been read in a run yet: `brief_rate` and the two causes that
+  rest on it are checked on hand-made data alone (`test_modal_review.py`).
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
   not measured by this benchmark.
 - Two cases decide a step; they do not say how the review does on other stacks.

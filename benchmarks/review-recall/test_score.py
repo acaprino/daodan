@@ -99,3 +99,52 @@ def test_the_share_of_workers_that_read_the_map_is_carried_and_its_median_needs_
     asked = [score.score(CASE, {**run("map-queries"), "map_use": {"map_queries": n, "uncertain_queries": 1}}, {}) for n in (2, 6)]
     assert (score.matrix(CASE, asked)["map-queries"]["map_queries"], score.matrix(CASE, asked)["map-queries"]["uncertain_queries"]) == (4, 1)
     assert cut[0]["map_queries"] is None and score.matrix(CASE, cut)["flow-groups"]["map_queries"] is None
+
+
+NEEDS = {**CASE, "defects": [{**CASE["defects"][0], "needs": ["srv/orders.py", "web/api.ts"]}, *CASE["defects"][1:]]}
+
+
+def job(paths, read=None, context=(), cut=(), unbriefed=None):
+    """A discovery job as the launcher keeps it: `read` is None when no worker delivered it."""
+    return {"paths": paths, "context": list(context), "cut_files": list(cut),
+            "read": {} if read is None else {"w": read}, "unbriefed": {"w": unbriefed} if unbriefed else {}}
+
+
+def missed(jobs, linked=(), case=NEEDS):
+    return score.score(case, {**run("flow-groups"), "map_use": {"jobs": jobs}, "linked": linked}, {})["causes"]
+
+
+def test_a_missed_defect_gets_the_cause_where_the_maps_evidence_stopped():
+    apart = [job(["srv/orders.py"], read=["srv/orders.py"]), job(["web/api.ts"], read=["web/api.ts"])]
+    assert missed(apart) == {"D1": "extraction"}
+    assert missed(apart, linked=[["srv/orders.py", "web/api.ts"]]) == {"D1": "selection"}
+    # A link to a third file joins nothing among the files the defect needs.
+    assert missed(apart, linked=[["srv/orders.py", "srv/x.py"], ["srv/x.py", "web/api.ts"]]) == {"D1": "extraction"}
+    held = dict(paths=["srv/orders.py"], cut=["web/api.ts"])
+    assert missed([job(**held)]) == {"D1": "delivery"}  # no worker delivered the job
+    assert missed([job(**held, read=["srv/orders.py"], unbriefed=["web/api.ts"])]) == {"D1": "delivery"}
+    assert missed([job(**held, read=["srv/orders.py"])]) == {"D1": "use"}
+    assert missed([job(**held, read=["srv/orders.py", "web/api.ts", "README.md"])]) == {"D1": "interpretation"}
+    # A worker that Read both on its own consulted them, whatever its job named.
+    assert missed([job(["srv/orders.py"], read=["srv/orders.py", "web/api.ts"])]) == {"D1": "interpretation"}
+    one = {**CASE, "defects": [{**CASE["defects"][0], "needs": ["srv/orders.py"]}]}
+    assert missed([job(["web/api.ts"], read=["web/api.ts"])], case=one) == {"D1": "selection"}
+
+
+def test_a_cause_is_withheld_without_needs_or_without_the_runs_record_and_bad_needs_are_refused():
+    assert missed([job(["srv/orders.py"], read=["srv/orders.py"])], case=CASE) == {}
+    assert score.score(NEEDS, {**run("flow-groups"), "map_use": {"jobs": [{"cut_files": []}]}}, {})["causes"] == {}
+    assert missed([job(["srv/orders.py"], read=["srv/orders.py"])], linked=None) == {}
+    found = score.score(NEEDS, {**run("flow-groups", "f1"), "map_use": {"jobs": [job(["a.py"], read=[])]}}, {"f1": "D1"})
+    assert found["causes"] == {}  # a found defect has no cause
+    with pytest.raises(ValueError, match="needs must be a list of files"):
+        score.score({**CASE, "defects": [{**CASE["defects"][0], "needs": "srv/orders.py"}]}, run("flow-groups"), {})
+
+
+def test_the_matrix_counts_the_causes_of_each_missed_defect_over_the_runs():
+    held = dict(paths=["srv/orders.py"], cut=["web/api.ts"])
+    rows = [score.score(NEEDS, {**run("flow-groups"), "map_use": {"jobs": [job(**held, read=read)], "brief_rate": rate},
+                                "linked": []}, {}) for read, rate in ((["srv/orders.py"], 0.5), (["srv/orders.py"], 1.0),
+                                                                     (["srv/orders.py", "web/api.ts"], 1.0))]
+    table = score.matrix(NEEDS, rows)["flow-groups"]
+    assert table["causes"] == {"D1": {"use": 2, "interpretation": 1}} and table["brief_rate"] == 1.0
