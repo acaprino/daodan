@@ -139,7 +139,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
 | `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints | |
-| `box_modules_unanswered` | `runnable.py` | units left without an answer | |
+| `box_modules_unanswered` | `runnable.py`, `commands.py`, `module_commands.py` | units left without an answer | none: the next run asks the task again |
 
 ### The UI model
 

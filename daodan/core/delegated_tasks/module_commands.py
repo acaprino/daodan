@@ -738,7 +738,7 @@ def _evidence(one: dict, text) -> list[str]:
     lines = []
     for cited in (one.get("evidence") or ())[:2]:
         if isinstance(cited, dict) and isinstance(cited.get("line"), int):
-            body = (text(cited.get("path")) or "").splitlines()
+            body = commands._lines(text(cited.get("path")) or "")
             if 0 < cited["line"] <= len(body):
                 said = body[cited["line"] - 1].strip()[:module_graph.LINE_CHARS]
                 lines.append(f"{cited['path']}:{cited['line']}| {said}")
@@ -777,7 +777,7 @@ def _planned(key: str, one: dict) -> str:
 
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None, include_system: bool = False,
-             skills: str = "both"):
+             skills: str = "both", rows=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""
@@ -793,7 +793,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
     none does): one that is a FOUND fact of the unit marks it `base`, any other is a line of BASE (`_placed`), which an
     item may name (`base:<i>`, `_based`); a gap names the items of a unit not asked, and a plan that is no list of
     items (`_made`) is not read. `given` has what `check`'s vocabulary reads beside the units: the base's `revision`,
-    the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services."""
+    the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services. `rows` are the runnable task's
+    (`runnable.given`) where the caller holds them, else read here."""
     from daodan.core import dynamic, technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
@@ -867,12 +868,13 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         ci["text"] += line
         head += len(ci["text"])
         semantic = module_graph.available(store.connection)
-        graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows)
+        graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows, modules)
         nodes, variables, unread = _nodes(project, manifest, store, record)
-        rows = {row["unit"]: row for row in runnable._rows(manifest, graph, record, nodes)}
+        rows = {row["unit"]: row for row in
+                (runnable._rows(manifest, graph, record, nodes) if rows is None else rows)}
         # the modules, as the per-unit task's header names them for the whole system
         rows[""] = {"root": ".", "modules": [f"{one['name']} @{one['root']}" for one in commands._modules(graph)]}
-        linked = module_graph.links(nodes)
+        linked, owned_by = module_graph.links(nodes), module_graph.node_owners(nodes, graph, names)
         known = {rel for module in graph.get("modules") or () for rel in module.get("manifests") or ()}
         # the folders each unit holds, as `module_graph.subgraph` gives a node its unit (`owners_of`; of the unit "",
         # those no module holds): with those above its own, the folders its items may run in
@@ -891,7 +893,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             candidates = loose if name == "" else {key: fact for key, fact in found.items()
                                                    if posixpath.normpath(fact.get("root") or ".") in roots}
             roots |= held.get(one["id"], set())
-            pool = module_graph.subgraph(nodes, linked, one, graph, names)
+            pool = module_graph.subgraph(nodes, linked, one, owned_by, names)
             declared = module_graph.skeleton(store, graphs[name])
             facts = list(candidates.items())
             marked, lines = _placed(placed.get(name, {}), dict(facts[:commands.HEAD_ITEMS]))
@@ -913,7 +915,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             built = dict(list(files.items())[:commands.FACT_ITEMS])
             text += "".join(["\nMANIFESTS:", *(f"\n {rel} {size}" for rel, size in built.items())]) if built else ""
             paths = _command_sources(pool, shown, linked, owned)
-            sources = {path: len(data.splitlines()) for path in paths[:commands.FACT_ITEMS]
+            sources = {path: len(commands._lines(data)) for path in paths[:commands.FACT_ITEMS]
                        if (data := project.text(path)) is not None}
             if sources:
                 text += "\nSOURCE:" + "".join(f"\n {path} {count} lines" for path, count in sources.items())
@@ -1012,7 +1014,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
         if body is None:
             notes.append(f"{path!r} is no file this module's text offers to read")
             continue
-        lines, seen = body.splitlines(keepends=True), given.setdefault(path, set())
+        lines, seen = commands._lines(body), given.setdefault(path, set())
         first, last = max(one["from"] or 1, 1), min(one["to"] or len(lines), len(lines))
         asked = [number for number in range(first, last + 1) if number not in seen]
         if not whole and len(asked) > SOURCE_LINES - len(seen):
@@ -1308,8 +1310,8 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     plans (`identity`), `base` the revision of the base plan the text gave (None without one). What a unit's text
     left out (`left`: a README, a CI file or job, the lines of a node of its own files, a FOUND fact or a BASE line, a
     prose or build file past its list), each name in a gap with why (`_named`), and what an answer asked to read and
-    was not given (`unread`) are gaps too. Services and CI steps are those `given` lists
-    (`services`, `ci_steps`)."""
+    was not given (`unread`) are gaps too, as the units no call answered are. Services and CI steps are those `given`
+    lists (`services`, `ci_steps`)."""
     context = {"grounds": commands._Grounds({}, project, exact_manifests=True),
                "restores": preparation.restores(project.files) if project else {},
                "services": {one["name"] for one in given.get("services") or ()},
@@ -1325,6 +1327,8 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
             detail = f"{said}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail))
     gaps += [delegated_tasks.gap("box_read_dropped", note[:delegated_tasks.GAP_TEXT]) for note in output.get("unread", ())]
+    unanswered = [name or commands.WHOLE for name in sorted(given["modules"]) if name not in output["modules"]]
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail) for detail in _named("no answer: ", unanswered)]
     modules = {}
     for name, answer in sorted(output["modules"].items()):
         unit, said, plan = given["modules"][name], name or commands.WHOLE, []
@@ -1505,10 +1509,10 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, base=None, environ
     record = commands._premap(manifest) if premap_record is None else premap_record
     # Freeze the native reference before even the optional model call that selects modules.
     resolved_base = _base(manifest, record, base)
+    read = runnable.given(manifest, graph=graph, premap_record=record)
     selection = runnable.ensure(manifest, graph=graph, premap_record=record, environment=environment,
-                                engine=runnable_engine)
-    kept = runnable.units(runnable.given(manifest, graph=graph, premap_record=record), selection)
-    with prepared(manifest, graph=graph, premap_record=record, units=kept, include_system=True,
-                  base=resolved_base) as (given, checked):
+                                engine=runnable_engine, read=read)
+    with prepared(manifest, graph=graph, premap_record=record, units=runnable.units(read, selection),
+                  include_system=True, base=resolved_base, rows=read["modules"]) as (given, checked):
         return delegated_tasks.ensure(TASK, path(manifest), sources(given), lambda: given, checked,
                                       environment=environment, engine=engine)

@@ -70,7 +70,8 @@ DAODAN_TASK='{"engine": "claude_code"}'
 
 `ensure` returns the record on disk while it is `fresh`, and otherwise asks again and replaces the file whole. The
 digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
-setting. A `failed` record is never fresh. A `stub` is kept and becomes stale once a setting is there.
+setting. A `failed` record is never fresh, nor is a `ran` one with a call that failed (`box_engine_failed`) or a unit
+no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale once a setting is there.
 
 ## The `hosts` task
 
@@ -99,15 +100,17 @@ can construct a missing installation from project evidence. `VERSION` is 8 and t
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
-  processes that start each module (at most 8 a module, then a count), `found`, the pre-map's starts, tests and installations,
+  processes that start each module (at most 8 a module, then a count), `found`, the pre-map's starts, tests and
+  installations, each command's words whole within 1,000 characters, else its first word marked `partial`;
   `evidence`, per unit (`""` is the whole system) the index of files that may write a command, each a path and a size
   with no text. A module also sees the indexed files declaring its commands outside its folder.
   `evidence_partial` explains an incomplete index. Optional fields include `calls` for invocations listed by
   the project's tools and `gui_imports` for desktop toolkit imports in the unit's source files.
 - **Calls**: one unit at a time, 4 units side by side, each call at most 24,000 characters. Where a unit's files fit
   in 24,000 characters all are read; otherwise a first call picks from the index
-  ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)). File lines carry
-  their numbers. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
+  ([ADR](../../../docs/adr/2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)); a pick that
+  names no file of the index reads the index in its order. File lines carry their numbers, a line ended by a newline
+  alone, as the pre-map counts them. Only the last call of a unit (`LAST`, after `SO FAR`) may propose a command.
 - **Output**: `commands`, each with `kind` (`starts`, `tests` or `prepares`), `status` (`confirmed`, `corrected`,
   `added`), `root`, `argv`, `source` (the keys of `SOURCES`: `ci`, `project`, `convention`, `proposal`),
   `declared_in`, `has`, `rests_on`, `why`, `surface`, `port`, `runner`, and the `unit` Daodan adds; `gaps`, each `kind`
@@ -115,15 +118,18 @@ can construct a missing installation from project evidence. `VERSION` is 8 and t
   grade `dichiarato` (declared) and `proposal` to `proposto` (proposed).
 - **Checks**: a command is dropped with `box_commands_dropped` when `argv` is empty or holds a control character,
   `root` is no folder of the project, the port is out of range, the cited line (3 lines around it) does not hold
-  `has`, or a proposal rests on a place the project lacks. A confirmed installation must match a complete
-  finding by module root, arguments and source. A correction or addition cites the command and explains it.
-  An inferred installation uses `proposal` with its evidence in `rests_on`. Other gaps: `box_evidence_partial`, and
-  `box_places_unchecked` when no project was given.
+  `has`, or a proposal rests on a place the project lacks, or the command repeats the first word of a `partial`
+  finding at its place. A confirmed installation must match a complete finding by module root, arguments and source.
+  A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
+  evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
+  `box_evidence_partial`, `box_modules_unanswered` for a unit asked and never answered, and `box_places_unchecked`
+  when no project was given.
 - **In the pipeline**: `run_and_observe` asks the task before it runs anything (`RunAndObserve.discover_commands`,
-  `script_discovery.assist`), on every pass. `commands.merged` then offers the record's commands to the plan
-  as `proposto`, by `assistant`, `proposed_by` `daodan.box.commands`, never preselected: none runs until the person
-  confirms it. A new installation appears under the module's CI steps and needs a fresh choice if its arguments
-  change. A folder whose command the person set is left as it is. See
+  `script_discovery.assist`), on every pass. With no engine and no setting the stub is kept and the snapshot is not
+  read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
+  `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
+  the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
+  left as it is. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
@@ -202,6 +208,7 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
   fields of its type and a single `source` (node and arguments, citation and quote, or project paths and reason).
   After schema validation, `_unit` converts each item to the same fields as the base plan. `check` resolves
   references and checks the evidence before an item can be offered. The same checks apply after a read or a correction.
+  A unit with no valid answer is named in `box_modules_unanswered`, and the record is asked again on the next run.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
   (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_module_commands.py` (`module_commands`).

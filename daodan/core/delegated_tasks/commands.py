@@ -17,9 +17,10 @@ sources of that language. `evidence_partial` explains a missing Git listing.
 The calls (`asked`), a unit at a time and `WORKERS` units side by side, each of at most `PIECE` characters, on the
 unit's header (`header`: its module line, its entries and what the pre-map found): where its files fit in `READ`
 characters they are all read, else a `pick` call on the index chooses which; then `read` calls on them, each line after
-its number, as many files a call as it holds (a longer file in pieces). The last call of a unit says so (`LAST`) with
-what the earlier ones gave (`SO FAR`): only there may the model propose. The answers are joined, a command once, each
-with its unit. Measured in `benchmarks/box-context`.
+its number, as many files a call as it holds (a longer file in pieces); a pick that names no file of the index reads
+the index in its order. The last call of a unit says so (`LAST`) with what the earlier ones gave (`SO FAR`): only there
+may the model propose. The answers are joined, each with its unit, and `check` keeps a command once, from the first
+copy the project shows. Measured in `benchmarks/box-context`.
 
 Output (`OUTPUT`): `commands`, starts, tests and required installations, each `confirmed`, `corrected` or `added`, declared with the line
 that holds it (`declared_in`, `has`) or proposed with the places it rests on (`rests_on`, `why`), with the fields the
@@ -161,7 +162,8 @@ def _words(entry: dict) -> dict:
 
 
 def declared(record: dict) -> dict:
-    """The facts of the pre-map `record` the model reads (`FOUND`), each a list of entries as words (`_words`)."""
+    """The facts of the pre-map `record` the model reads (`FOUND`), each a list of entries as words (`_words`), a
+    command's words (`argv`, a test's `args`) whole within `FOUND_CHARS`, else its first word and `partial`."""
     out = {}
     for fact in FOUND:
         counts: dict[str, int] = {}
@@ -173,13 +175,13 @@ def declared(record: dict) -> dict:
                 continue
             counts[folder] = counts.get(folder, 0) + 1
             item = _words(entry)
-            if fact == "prepares" and entry.get("argv"):
-                # Never present a shortened install as runnable.
-                argv = entry["argv"]
-                if len(json.dumps(argv)) > FOUND_CHARS:
-                    item["argv"], item["partial"] = argv[:1], True
-                else:
-                    item["argv"] = argv
+            words = {field: entry[field] for field in ("argv", "args")
+                     if isinstance(entry.get(field), list) and entry[field]}
+            if len(json.dumps(words)) <= FOUND_CHARS:
+                item.update(words)
+            else:  # never present a shortened command as one that runs: its first word, `partial`
+                item.pop("args", None)
+                item.update({"argv": words["argv"][:1]} if "argv" in words else {}, partial=True)
             out.setdefault(fact, []).append(item)
     prepare_counts: dict[str, int] = {}
     for item in out.get("prepares") or ():
@@ -505,10 +507,17 @@ def _packed(blocks: list[str], size: int) -> list[str]:
     return [*out, *([text] if text else [])]
 
 
+def _lines(text: str) -> list[str]:
+    """The lines of `text` as tree-sitter and the pre-map number them, each ended by '\\n' alone: `str.splitlines`
+    also ends one at a form feed, a vertical tab or U+2028."""
+    lines = text.split("\n")
+    return lines[:-1] if lines[-1] == "" else lines
+
+
 def _numbered(body: str, first: int = 1) -> str:
-    """`body` as the model reads a file's text: each line after its number (`first` the number of its first)."""
-    numbered = "".join(f"{number}| {line}" for number, line in enumerate(body.splitlines(keepends=True), first))
-    return numbered if numbered.endswith("\n") or not numbered else numbered + "\n"
+    """`body` as the model reads a file's text: each line (`_lines`) after its number (`first` the number of its
+    first)."""
+    return "".join(f"{number}| {line}\n" for number, line in enumerate(_lines(body), first))
 
 
 def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
@@ -520,6 +529,7 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
     for part in _pieces("".join(f"{rel} {size}\n" for rel, size in sorted(files.items())), room) if not chosen else ():
         picked = ask(PICK.format(read=READ), PICKED, f"{head}\nFILES:\n{part}")
         chosen += [rel for rel in (picked or {}).get("files", ()) if rel in files and rel not in chosen]
+    chosen = chosen or sorted(files)  # a pick that names no file of the index: the index in its order, within READ
     blocks, left = [], READ
     for rel in chosen:
         body = text(rel)
@@ -547,8 +557,8 @@ def _unit(given: dict, name: str, ask, text, unread: list[str] | None = None) ->
 
 
 def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, stopped=lambda: False) -> dict | None:
-    """The task's answer from its calls (see the module): None where calls were made and none was answered. Without a
-    project no file is read, and the answer is empty."""
+    """The task's answer from its calls (see the module): None where calls were made and none was answered;
+    `unanswered`, the units asked that no call answered. Without a project no file is read, and the answer is empty."""
     answered: list[bool] = []
     unread: list[str] | None = [] if project is not None else None
 
@@ -561,23 +571,20 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
     def read(name):
         return [] if stopped() else _unit(given, name, counted, text, unread=unread)
 
+    names = sorted(given.get("evidence") or {})
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        answers = [answer for found in pool.map(read, sorted(given.get("evidence") or {})) for answer in found]
+        found = list(pool.map(read, names))
     if answered and not any(answered):
         return None
-    joined, seen = {"commands": [], "gaps": []}, set()
-    for answer in answers:
-        # Two sites for an install can differ in evidence or working directory. Check both before merging.
-        for field, identity in (("commands", lambda one: one if one["kind"] == "prepares" else
-                                 [one["kind"], one["root"], one["argv"]]),
-                                ("gaps", lambda one: one)):
-            for one in answer[field]:
-                key = json.dumps([field, identity(one)], sort_keys=True)
-                if key not in seen:
-                    seen.add(key)
-                    joined[field].append(one)
+    answers = [answer for held in found for answer in held]
+    # every unit's commands: `check` grounds each copy, then keeps a command once
+    joined = {"commands": [one for answer in answers for one in answer["commands"]],
+              "gaps": list({json.dumps(one, sort_keys=True): one for answer in answers for one in answer["gaps"]}.values())}
     if unread:
         joined["unread"] = sorted(set(unread))
+    if unread is not None:  # the units asked and never answered; one with nothing read has its `unread` gap
+        unanswered = [name or WHOLE for name, held in zip(names, found) if not held and (name or WHOLE) not in unread]
+        joined.update({"unanswered": unanswered} if unanswered else {})
     return joined
 
 
@@ -637,7 +644,7 @@ class _Grounds:
         if self.project and rel not in self.project.files:
             rel = rel.partition("#")[0]
         text = self.project.text(rel) if self.project and rel in self.project.files else None
-        return rel, int(line) if line else None, None if text is None else text.splitlines()
+        return rel, int(line) if line else None, None if text is None else _lines(text)
 
     def place(self, place: str) -> bool:
         if self.project is None or place in self.declared:
@@ -691,8 +698,9 @@ class _Grounds:
 
 
 def check(given: dict, output: dict, project: Project | None) -> tuple[dict, list[dict]]:
-    """`output` with each command the project does not show dropped, each with its gap; its roots as folders from the
-    project's root."""
+    """`output` with each command the project does not show dropped, each with its gap, and a command several copies
+    give kept once, from the first that holds; its roots as folders from the project's root. The units no call answered
+    (`unanswered`) are a gap."""
     grounds = _Grounds(given, project)
     gaps = [] if project is not None else [delegated_tasks.gap(
         "box_places_unchecked", "no project was given: no file was read and no place the answer cites is checked",
@@ -702,15 +710,21 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     for unit_name in output.get("unread") or ():
         gaps.append(delegated_tasks.gap("box_evidence_partial",
                                         f"{unit_name}: none of its chosen evidence files could be read"))
+    if unanswered := output.get("unanswered"):
+        gaps.append(delegated_tasks.gap("box_modules_unanswered",
+                                        f"no answer: {', '.join(unanswered)}"[:delegated_tasks.GAP_TEXT]))
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
     installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))
                 for item in (given.get("found") or {}).get("prepares", ()) if not item.get("partial")}
-    kept = []
+    shortened = {(item.get("root"), tuple(_words_of(kind, item)), item.get("declared_in"))
+                 for kind, items in (given.get("found") or {}).items() for item in items if item.get("partial")}
+    kept, seen = [], set()
     for index, one in enumerate(output["commands"]):
         place = one["declared_in"]
         trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
-        why = grounds.command(one, trusted=trusted)
+        why = ("its words are a FOUND command's, shortened for the text (partial)"
+               if (one["root"], tuple(one["argv"]), place) in shortened else grounds.command(one, trusted=trusted))
         if why is None and one["kind"] == "prepares":
             if system_packages.invocation(one["argv"]) is None:
                 why = ("Daodan runs installations only in the forms it lists (APT and the package installers of "
@@ -730,11 +744,17 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
             if why is None and system_packages.proposal(one) is None:
                 why = "no supported installation with a project citation"
         if why is None:
-            kept.append({**one, "root": _folder(one["root"])})
+            one = {**one, "root": _folder(one["root"])}
+            # two sites of an installation can differ in evidence or working directory: both stay
+            key = json.dumps(one if one["kind"] == "prepares" else [one["kind"], one["root"], one["argv"]],
+                             sort_keys=True)
+            if key not in seen:
+                seen.add(key)
+                kept.append(one)
         else:
             detail = f"commands[{index}] ({one['kind']} {' '.join(one['argv'])[:80]}): {why}"[:delegated_tasks.GAP_TEXT]
             gaps.append(delegated_tasks.gap("box_commands_dropped", detail))
-    return {**{k: v for k, v in output.items() if k != "unread"}, "commands": kept}, gaps
+    return {**{k: v for k, v in output.items() if k not in ("unread", "unanswered")}, "commands": kept}, gaps
 
 
 _TEXT = {"type": "string"}
@@ -792,6 +812,8 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     manifest = Path(manifest).resolve()
     if recorded(manifest)["state"] == "missing":
         return "missing"
+    if delegated_tasks.raw_setting(NAME, environment) is None:
+        return delegated_tasks.state(TASK, path(manifest), "", environment)  # a stub's, keyed as `ensure` keys it
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     try:
@@ -805,8 +827,11 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
 
 def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None) -> dict:
     """The record beside `manifest` (`delegated_tasks.ensure`), its files read from the snapshot and its answer checked
-    against them."""
+    against them. With no engine and no setting the record is a stub, which reads no input: it is keyed on the setting
+    alone, and the snapshot is not read."""
     manifest = Path(manifest).resolve()
+    if engine is None and delegated_tasks.raw_setting(NAME, environment) is None:
+        return delegated_tasks.ensure(TASK, path(manifest), "", lambda: {}, environment=environment)
     graph = _graph(manifest) if graph is None else graph
     record = _premap(manifest) if premap_record is None else premap_record
     gui_imports = _gui(manifest, record)

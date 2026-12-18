@@ -29,13 +29,14 @@ def available(connection) -> bool:
     ).fetchone()[0] == 2
 
 
-def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> dict:
-    """Keep the snapshot's PageRank order and visit the imports within each module from each entry file and from
-    each import root (`roots`: an unimported file that imports, the one reaching most files first)."""
+def collect(connection, graph: dict, names: Mapping[str, str], entry_rows, units) -> dict:
+    """For each of `units`, the units asked (`names` gives each module of the graph its unit): keep the snapshot's
+    PageRank order and visit the imports within the module from each entry file and from each import root (`roots`:
+    an unimported file that imports, the one reaching most files first)."""
     from daodan.core.modules import owners_of
 
     facts = {name: {"ranked": [], "unimported": [], "roots": [], "entries": {}, "uses": [], "used_by": []}
-             for name in dict.fromkeys(names.values())}
+             for name in units}
     if not facts:
         return facts
 
@@ -45,7 +46,7 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
     if connection is not None:
         for (path,) in connection.execute("SELECT node FROM sem_rank ORDER BY score DESC, node"):
             owners[path] = {names[owner] for owner in owners_of(graph, path) if owner in names}
-            for owner in owners[path]:
+            for owner in owners[path] & facts.keys():
                 facts[owner]["ranked"].append(path)
         for source, target in connection.execute("SELECT source, target FROM sem_edges WHERE source <> target"):
             if source in owners and target in owners:
@@ -68,7 +69,7 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
         path = file if line.isdecimal() else site
         if not path:
             continue
-        for owner in {names[ident] for ident in owners_of(graph, path) if ident in names}:
+        for owner in {names[ident] for ident in owners_of(graph, path) if ident in names} & facts.keys():
             facts[owner]["entries"].setdefault(path, [])
 
     for name, fact in facts.items():
@@ -134,26 +135,34 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
         for word in said)
 
 
-def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
-    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
-    module holds), those that name it (`_names`), those of a file directly in a folder above it, but a launch file
-    (`script`), which is another unit's unless it names this one. An explicit ownership file limits a node to its
-    owners.
+def node_owners(nodes: list[dict], graph: dict, units: Mapping[str, str]) -> dict[str, set[str]]:
+    """The units (`units`, by the graph's id) that hold each node's file (`owners_of` its `ownership_file`), by the
+    node's id: the same for every unit `subgraph` is asked of."""
+    from daodan.core.modules import owners_of
+
+    return {node["id"]: {units[owner] for owner in owners_of(graph, ownership_file(node)) if owner in units}
+            for node in nodes}
+
+
+def subgraph(nodes: list[dict], linked: dict, module: dict, owners: Mapping[str, set[str]],
+             units: Mapping[str, str]) -> dict:
+    """The nodes a unit is shown, in reading order: its own (`in`: the units `owners` gives a node, `node_owners`; of
+    the unit "", a file no module holds), those that name it (`_names`), those of a file directly in a folder above it,
+    but a launch file (`script`), which is another unit's unless it names this one. An explicit ownership file limits a
+    node to its owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts possible callers next, including mentions for discovery only.
     The rest go nearest folder first, by file and line. `named` includes possible callers within those steps (a
     command of the root that starts several modules); `edges` are `links`' within the pool."""
-    from daodan.core.modules import owners_of
-
     unit, root = units[module["id"]], posixpath.normpath((module.get("paths") or ["."])[0])
     above = {root, *(parent.as_posix() for parent in PurePosixPath(root).parents)}
     called = {module.get("name"), *(module.get("aliases") or ())} - {None}
     pool, own, named = {}, set(), set()
     for node in nodes:
-        owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
-        if unit in (owners or {""}):
+        held = owners[node["id"]]
+        if unit in (held or {""}):
             own.add(node["id"])
-        elif node.get("owner_file") and owners:
+        elif node.get("owner_file") and held:
             continue
         elif _names(node, linked[node["id"]][0], called, root):
             named.add(node["id"])

@@ -297,6 +297,93 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
     assert box.asked(asked, ask, None)["commands"] == []  # without a project no file is read
 
 
+def test_a_pick_that_names_no_file_of_the_index_reads_the_index_in_its_order(monkeypatch):
+    monkeypatch.setattr(box, "READ", 100)
+    texts = {"a.yml": "run: make a\n", "b.yml": "x" * 200}  # more than a unit reads: a pick chooses
+    asked = given(evidence={"shop": {rel: len(text) for rel, text in texts.items()}})
+    reads = []
+
+    def ask(system, schema, text):
+        if schema == box.PICKED:
+            return {"files": ["./a.yml"]}  # no path of the index
+        reads.append(text)
+        return answer(command(argv=["make", "a"]))
+    output = box.asked(asked, ask, box.Project(frozenset(texts), frozenset({"."}), texts.get))
+    assert ["=== a.yml ===" in text and "=== b.yml ===" not in text for text in reads] == [True]  # b.yml is over READ
+    assert [one["argv"] for one in output["commands"]] == [["make", "a"]]
+
+
+def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(tmp_path):
+    write(tmp_path, {"package.json": PACKAGE, "api/package.json": PACKAGE})
+    asked = given(modules=("shop", "api"), evidence={"shop": {"package.json": len(PACKAGE)},
+                                                     "api": {"api/package.json": len(PACKAGE)}})
+
+    class Halves:
+        NAME = "halves"
+
+        def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+            text = json.dumps(answer(command())) if task["prompt"].startswith("UNIT: shop") else "no json here"
+            return {"state": "done", "text": text, "session": None, "cause": None}
+    path = tmp_path / box.FILE
+    record = delegated_tasks.ensure(box.TASK, path, "sources", lambda: asked, box.project(tmp_path),
+                                    environment={}, engine=Halves())
+    assert record["state"] == "ran" and [one["unit"] for one in record["output"]["commands"]] == ["shop"]
+    assert [(gap["kind"], gap["detail"]) for gap in record["gaps"] if gap["kind"] != "box_answer_malformed"] == [
+        ("box_modules_unanswered", "no answer: api")]
+    assert delegated_tasks.state(box.TASK, path, "sources", {}) == "stale"
+
+
+def test_a_long_found_command_is_whole_or_its_first_word_partial_and_never_offered_cut(tmp_path):
+    long = ["java", *(f"-Dp{index}=v" for index in range(27)), "-jar", "app.jar"]  # more than 20 words
+    script = ["sh", "-c", "x" * box.FOUND_CHARS]  # more than a FOUND command's characters
+    suites = [f"tests/t{index}" for index in range(30)]
+    record = {"starts": [{"root": ".", "argv": long, "declared_in": "Makefile:2"},
+                         {"root": ".", "argv": script, "declared_in": "Makefile:4"}],
+              "tests": [{"root": ".", "runner": "pytest", "args": suites, "declared_in": "pytest.ini"}]}
+    found = box.declared(record)
+    assert [one["argv"] for one in found["starts"]] == [long, ["sh"]] and found["starts"][1]["partial"]
+    assert found["tests"] == [{"root": ".", "runner": "pytest", "args": suites, "declared_in": "pytest.ini"}]
+    write(tmp_path, {"Makefile": "start:\n\tjava -jar app.jar\nshell:\n\tsh -c x\n"})
+    confirmed = command(status="confirmed", argv=long, declared_in="Makefile:2", has=None, surface=None, port=None)
+    echoed = {**confirmed, "argv": ["sh"], "declared_in": "Makefile:4"}
+    output, gaps = box.check(given(found=found), answer(confirmed, echoed), box.project(tmp_path))
+    assert output["commands"] == [confirmed]
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] and "partial" in gaps[0]["detail"]
+    assert box.merged(record, {"state": "ran", "output": output})["starts"] == record["starts"]  # the record's own
+
+
+def test_a_command_two_units_give_is_kept_once_from_the_copy_the_project_shows(tmp_path):
+    write(tmp_path, {"apps/web/package.json": PACKAGE, "README.md": "# Shop\n"})
+    asked = given(modules=("web",), evidence={"": {"README.md": 7}, "web": {"apps/web/package.json": len(PACKAGE)}})
+    dev = command(root="apps/web", declared_in="apps/web/package.json:4")
+
+    def ask(system, schema, text):
+        if text.startswith(f"UNIT: {box.WHOLE}"):  # asked first, as "" sorts first
+            return answer({**dev, "declared_in": "apps/web/package.json:9"})  # a line the file has not
+        return answer(dev, dev)
+    there = box.project(tmp_path)
+    output, gaps = box.check(asked, box.asked(asked, ask, there), there)
+    assert [(one["unit"], one["declared_in"]) for one in output["commands"]] == [("web", "apps/web/package.json:4")]
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] and "package.json:9" in gaps[0]["detail"]
+
+
+def test_a_line_ends_at_a_newline_alone_as_tree_sitter_and_the_pre_map_count_lines(tmp_path):
+    assert box._numbered("a\n\fb\nc\u2028d\n") == "1| a\n2| \fb\n3| c\u2028d\n"
+    write(tmp_path, {"package.json": '{\n  "description": "one\u2028two",\n  "scripts": {\n    "dev": "vite"\n  }\n}\n'})
+    grounds = box._Grounds({}, box.project(tmp_path), exact_manifests=True)
+    assert grounds.cited("package.json:4", '"dev": "vite"') and not grounds.cited("package.json:5", '"dev": "vite"')
+
+
+def test_with_no_engine_and_no_setting_the_stub_reads_nothing_of_the_snapshot(tmp_path, monkeypatch):
+    def read(*_args, **_kwargs):
+        raise AssertionError("the snapshot is read")
+    monkeypatch.setattr(box, "_read", read)
+    manifest = tmp_path / "manifest.sqlite"
+    record = box.ensure(manifest, environment={})
+    assert record["state"] == "stub" and record["gaps"][0]["kind"] == "box_engine_unavailable"
+    assert box.state(manifest, environment={}) == "fresh" and box.ensure(manifest, environment={}) == record
+
+
 def test_the_entries_are_each_module_s_processes_a_line_each_within_a_count(monkeypatch, tmp_path):
     """The processes the static graph says start each module (`flow_entries.evidence`), in few tokens: no route."""
     from daodan.core.entry_points import flow_entries

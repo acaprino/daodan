@@ -302,8 +302,9 @@ def state(manifest: Path, *, graph=None, premap_record=None, environment=os.envi
     return delegated_tasks.state(TASK, path(manifest), sources, environment)
 
 
-def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None) -> dict:
-    """The record beside `manifest` (`delegated_tasks.ensure`)."""
+def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.environ, engine=None, read=None) -> dict:
+    """The record beside `manifest` (`delegated_tasks.ensure`); `read` is the task's input (`given`) where the caller
+    holds it."""
     manifest = Path(manifest).resolve()
-    read = given(manifest, graph=graph, premap_record=premap_record)
+    read = given(manifest, graph=graph, premap_record=premap_record) if read is None else read
     return delegated_tasks.ensure(TASK, path(manifest), _sources(read), lambda: read, None, environment=environment, engine=engine)
