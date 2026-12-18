@@ -332,8 +332,8 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
     # A NUL byte is no reason to skip the check: UTF-16 text has one beside each ASCII character, and a key store
     # (`.p12`) holds its key in text among binary bytes. `secret_mask` reads through both.
     text = data.decode("utf-8", errors="replace")
-    try:
-        checked = secret_mask.masked(text, resolved.as_posix())
+    try:  # under the file's name and the one it is read by (a link): a rule can read a file for its name
+        checked = secret_mask.masked(text, resolved.as_posix(), target.as_posix())
     except Gap as error:
         return f"Blocked Read on {raw_path!r}: {secret_mask.UNAVAILABLE} ({error})"
     if checked["found"]:

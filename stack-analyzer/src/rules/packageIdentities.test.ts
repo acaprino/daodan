@@ -336,6 +336,12 @@ const cases: [SupportedDeps, string, string[]][] = [
   ['python', 'toga', ['toga']],
   ['python', 'toga-core', ['toga']],
   ['python', 'wxPython', ['wxpython']],
+  // Browserbase and Firecrawl publish their JavaScript SDKs on npm. The unscoped npm package browserbase
+  // is an unrelated IndexedDB wrapper, and @mendable/data-connectors is another Mendable product.
+  ['npm', '@browserbasehq/sdk', ['browerbase']],
+  ['npm', 'browserbase', []],
+  ['npm', '@mendable/firecrawl-js', ['firecrawl']],
+  ['npm', '@mendable/data-connectors', []],
 ];
 
 // Signs that the registry additions declare wrong and that the fork must not hold as a package. The bare
@@ -354,6 +360,9 @@ const wrongSigns: [string, SupportedDeps, string][] = [
   ['azure.storage', 'terraform.resource', 'airbyte_destination_azure_blob_storage'],
   ['azure.storage', 'python', 'azure-storage-blob'],
   ['azure.storage', 'golang', 'github.com/azure/azure-storage-blob-go'],
+  // npm SDKs once declared as Composer packages, which composer.json can never name.
+  ['browerbase', 'php', '@browserbasehq/sdk'],
+  ['firecrawl', 'php', '@mendable/firecrawl-js'],
   ['gcp', 'npm', 'passport-google-oauth20'],
   ['postman', 'npm', 'postman-collection'],
 ];

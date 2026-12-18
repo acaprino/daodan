@@ -169,7 +169,8 @@ agent only in a trusted project and with the session's sandbox.
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.
    Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
    for the corresponding Stack Analyzer technology when applicable. Check the per-ID CSV and the
-   exact intervals in the JSON report. Revisit shared references and remove any resolved miss.
+   exact intervals in the JSON report. Revisit shared references and their `contexts`, and remove any
+   resolved miss and a cause no miss names.
    Keep the case key stable when adding its expected identity. For a new scoped literal include
    the applicable path in `false_positives.check_settings` and test a different file name as a control.
 4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the

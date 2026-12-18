@@ -12,6 +12,7 @@ import sys
 import pytest
 
 from daodan import ui
+from daodan.core.llm_orchestrator import mask_prompt  # the check `daodan ui` gives its models
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -496,7 +497,9 @@ def test_remote_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path
         mukade_bin = _make_fake_mukade_proxy(tmp_path / "mukade-bin")
         monkeypatch.setenv("DAODAN_MUKADE", str(mukade_bin))
         base_url = f"http://127.0.0.1:{server.server_port}"
-        model = ui.RemoteModel(endpoint=f"{base_url}/v1", model_name="minicpm-ui", api_key="local-key")
+        model = ui.RemoteModel(
+            endpoint=f"{base_url}/v1", model_name="minicpm-ui", api_key="local-key", mask=mask_prompt
+        )
         assert model.endpoint == base_url
         assert model.health() is True
 
@@ -522,7 +525,7 @@ def test_remote_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path
         pkt_file = tmp_path / "pkt.json"
         pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
         cli_out = io.StringIO()
-        assert ui.main(["detect", str(pkt_file), "--model-url", base_url], stdout=cli_out) == 0
+        assert ui.main(["detect", str(pkt_file), "--model-url", base_url], stdout=cli_out, mask=mask_prompt) == 0
         cli_json = json.loads(cli_out.getvalue())
         assert cli_json["state"] == "ran" and cli_json["targets"][0]["name"] == "Demo Web"
 
@@ -849,7 +852,7 @@ HTTPServer((host, port), Handler).serve_forever()
         files=(ui.FileSnippet("package.json", '{"scripts":{"dev":"vite"}}'),),
     )
 
-    with ui.ManagedLlamaServer(binary, gguf, work_dir=tmp_path / "run", start_timeout=10.0) as client:
+    with ui.ManagedLlamaServer(binary, gguf, work_dir=tmp_path / "run", start_timeout=10.0, mask=mask_prompt) as client:
         assert client.endpoint.startswith("http://127.0.0.1:")
         detected = ui.detect(packet, model=client)
         assert detected.state == "ran"
@@ -861,7 +864,9 @@ HTTPServer((host, port), Handler).serve_forever()
     pkt_file = tmp_path / "packet.json"
     pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
     out = io.StringIO()
-    assert ui.main(["detect", str(pkt_file), "--llama-bin", str(binary), "--gguf", str(gguf)], stdout=out) == 0
+    assert ui.main(
+        ["detect", str(pkt_file), "--llama-bin", str(binary), "--gguf", str(gguf)], stdout=out, mask=mask_prompt
+    ) == 0
     assert json.loads(out.getvalue())["targets"][0]["name"] == "Managed Web"
 
     # Passing only --gguf without --llama-bin fails clearly with exit code 2.
@@ -910,7 +915,7 @@ def test_compact_prompt_and_remote_model_schema_alignment():
     assert ui.prompt_command_grounded(["pnpm", "run", "dev"], "FILES:\n=== pkg ===\npnpm dev") is True
     assert ui.prompt_command_grounded(["mvn", "spring-boot:run"], "FILES:\n=== pom.xml ===\nspring-boot") is False
 
-    model = ui.RemoteModel(endpoint="http://127.0.0.1:8080")
+    model = ui.RemoteModel(endpoint="http://127.0.0.1:8080", mask=mask_prompt)
     payload = model.build_payload(packet.stack, context=packet, ui_kinds=ui.UI_KINDS, surfaces=ui.SURFACES)
     assert payload["messages"][1]["content"] == rendered
     schema = payload["response_format"]["json_schema"]["schema"]
@@ -919,3 +924,48 @@ def test_compact_prompt_and_remote_model_schema_alignment():
     assert target_schema["required"] == ["name", "technology", "kind", "surface", "root", "command"]
     assert target_schema["properties"]["name"] == {"type": "string", "minLength": 1}
     assert "remedy" not in schema["properties"]["gaps"]["items"]["properties"]
+
+
+def test_the_ui_model_reads_the_project_s_text_only_through_the_secret_check(tmp_path, monkeypatch):
+    """The packet carries the project's own manifests and configuration. `daodan ui detect` sends it through Daodan's
+    secret check before a model reads it; `daodan.ui` alone has no check, and then sends nothing (a stand-in Mukade
+    records what a model would read)."""
+    from secret_formats import BY_NAME
+
+    from daodan import __main__ as daodan_command
+    from daodan.ui import remote_model
+
+    token = BY_NAME["github-classic-pat"].value("ui-detect")
+    sent = tmp_path / "sent.txt"
+    answer = json.dumps({"schema": "mukade.ask/1", "ok": True, "text": json.dumps({"targets": [], "gaps": []})})
+    script = (f"import pathlib, sys\npathlib.Path({str(sent)!r}).write_text(sys.stdin.read(), encoding='utf-8')\n"
+              f"print({answer!r})\n")
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_llama_bin(tmp_path / "mukade-bin", "mukade", script)))
+    compose = f"services:\n  web:\n    environment:\n      GITHUB_TOKEN: {token}\n"
+    packet = ui.ContextPacket(stack=ui.normalize_stack(["vite"]), files=(ui.FileSnippet("compose.yaml", compose),))
+    pkt_file = tmp_path / "packet.json"
+    pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
+    words = ["detect", str(pkt_file), "--model-url", "http://127.0.0.1:9"]
+
+    with pytest.raises(SystemExit) as ended:
+        daodan_command.main(["ui", *words])
+    assert ended.value.code == 0
+    prompt = sent.read_text(encoding="utf-8")
+    assert token not in prompt
+    assert "GITHUB_TOKEN: " + "*" * 10 in prompt and "services:" in prompt
+    sent.unlink()
+
+    def unreadable(text: str) -> str:
+        raise ValueError(f"could not check {text}")
+
+    for mask, detail in ((None, remote_model.NO_SECRET_CHECK), (unreadable, remote_model.SECRET_CHECK_FAILED)):
+        out = io.StringIO()
+        assert ui.main(words, stdout=out, mask=mask) == 0
+        result = json.loads(out.getvalue())
+        assert not sent.exists() and token not in out.getvalue()
+        assert result["state"] == "stub" and result["targets"] == []
+        assert [(gap["kind"], gap["detail"]) for gap in result["gaps"]] == [(ui.MODEL_ERROR_GAP_KIND, detail)]
+    with pytest.raises(ValueError, match="no secret check"):
+        ui.RemoteModel(endpoint="http://127.0.0.1:9").build_payload(
+            packet.stack, context=packet, ui_kinds=ui.UI_KINDS, surfaces=ui.SURFACES
+        )

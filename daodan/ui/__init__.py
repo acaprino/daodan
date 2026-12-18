@@ -16,7 +16,7 @@ CLI:
 from __future__ import annotations
 
 import argparse
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -576,8 +576,10 @@ def main(
     stdin: TextIO | None = None,
     stdout: TextIO | None = None,
     stderr: TextIO | None = None,
+    mask: Callable[[str], str] | None = None,
 ) -> int:
-    """CLI entry point for `daodan ui`."""
+    """CLI entry point for `daodan ui`. `mask` is the secret check every prompt goes through before a model reads it:
+    `daodan ui` gives Daodan's, and without one a model receives nothing (`RemoteModel.prompt`)."""
     in_stream = sys.stdin if stdin is None else stdin
     out_stream = sys.stdout if stdout is None else stdout
     err_stream = sys.stderr if stderr is None else stderr
@@ -619,10 +621,11 @@ def main(
         if bool(args.llama_bin) != bool(args.gguf):
             raise ValueError("--llama-bin and --gguf must be passed together")
         if args.llama_bin and args.gguf:
-            with ManagedLlamaServer(Path(args.llama_bin), Path(args.gguf)) as managed_model:
+            with ManagedLlamaServer(Path(args.llama_bin), Path(args.gguf), mask=mask) as managed_model:
                 result = detect(payload, root=args.root, model=managed_model)
         else:
-            active_model = RemoteModel(endpoint=args.model_url) if args.model_url else RemoteModel.from_env()
+            active_model = (RemoteModel(endpoint=args.model_url, mask=mask) if args.model_url
+                            else RemoteModel.from_env(mask=mask))
             result = detect(payload, root=args.root, model=active_model)
     except (OSError, RuntimeError, UnicodeDecodeError, ValueError) as error:
         err_stream.write(f"{prog}: {error}\n")

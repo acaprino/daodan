@@ -1075,10 +1075,17 @@ def masker(values: dict[str, dict[str, str]]) -> Callable[[str], str] | None:
 
 
 class RunOutput(NamedTuple):
+    """What a run keeps of its text, set for every run. What it says is checked before it is kept or shown
+    (`_checked_output`), as a token can come from elsewhere than a `.env` file: its rows (`mask_row`), its phases'
+    logs, its result and gaps. A `private` run also holds values that `hide` replaces first: its log waits in
+    `scratch` until the phase ends, a log cut at its limit is withheld whole, and the files it brings back are checked
+    too (`scrubbed`). Another run brings them back as printed: they are what Daodan's readers parse (a CI's database
+    URL its tests then get), and what the readers state leaves for a model through its own check."""
     scratch: Path
     values: dict[str, dict[str, str]]
     hide: Callable[[str], str] | None
     gaps: list[dict]
+    private: bool = True
 
 
 RUN_OUTPUT = contextvars.ContextVar("run_output", default=None)
@@ -1119,7 +1126,7 @@ def _checked_output(items: list, hide: Callable[[str], str] | None, gaps: list[d
 def public_requests(rows: list[dict]) -> list[dict]:
     """An approval names an actual destination. Never persist one containing a private value or approve a label."""
     active = RUN_OUTPUT.get()
-    if not active or not rows:
+    if not active or not active.private or not rows:  # a host and a port: only a private value can be one
         return rows
     checked = _checked_output(rows, active.hide, active.gaps)
     if checked is None:
@@ -1192,13 +1199,14 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
 
 
 def mask_row(row: dict, hide: Callable[[str], str] | None, gaps: list[dict] | None = None) -> dict:
-    """Protect diagnostic text in place, before recording it or giving it to observers."""
+    """Protect diagnostic text in place, before recording it or giving it to observers: always checked, with private
+    values replaced first when `hide` is given."""
     active = RUN_OUTPUT.get()
     if gaps is None:
         gaps = active.gaps if active else []
     keys = [k for k in ("cause", "commit_failed", "remedy", "command", "image", "pinned", "detail", "log_text")
             if row.get(k)]
-    if keys and (hide or active):
+    if keys:
         safe = _checked_output([row[k] for k in keys], hide, gaps)
         for index, key in enumerate(keys):
             row[key] = safe[index] if safe is not None else ([] if key == "command" else "output withheld")
@@ -1460,6 +1468,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
     started = time.monotonic()
     report, read_status = PHASE_REPORT.get() or (None, None)
     active = RUN_OUTPUT.get()
+    private = bool(active and active.private)  # its chunks wait for the check; any other run's go as they come
     if report:
         report(name, None)
     try:
@@ -1477,7 +1486,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     row["exit_code"] = asyncio.run(interact(engine, box, timeout, exchange))
                 else:
                     row["exit_code"] = attached(engine, box, handle, timeout, paused,
-                                                **({"output": lambda chunk: report(name, chunk)} if report and not active else {}))
+                                                **({"output": lambda chunk: report(name, chunk)} if report and not private else {}))
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 with contextlib.suppress(OSError, subprocess.TimeoutExpired):
@@ -1502,7 +1511,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         row["duration_seconds"] = round(time.monotonic() - started, 3)
     if active:
         if row.get("log") and pending.is_file():
-            row["log_text"] = _log_text(pending.read_bytes(), active.gaps)
+            row["log_text"] = _log_text(pending.read_bytes(), active.gaps if private else None)
             if name == "execute" and read_status:
                 read_status(row["log_text"])
         mask_row(row, active.hide)
@@ -1510,7 +1519,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
             data = row.pop("log_text").encode()
             with Path(row["log"]).open("ab" if log else "wb") as handle:
                 handle.write(data)
-            if report:
+            if report and private:
                 with contextlib.suppress(Exception):
                     report(name, data)
     if row.get("commit_failed"):
@@ -1703,10 +1712,13 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                     raise RuntimeError(f"output {path} holds {total} bytes, over the {budget} the run may still "
                                        "bring back")
                 active = RUN_OUTPUT.get()
-                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=active.scratch if active else out_dir))
+                # A private run's files wait in its scratch until checked. Another run's are what Daodan's readers
+                # parse (`RunOutput`): they come back as printed.
+                private = bool(active and active.private)
+                fresh = Path(tempfile.mkdtemp(prefix=".incoming-", dir=active.scratch if private else out_dir))
                 try:
                     unpack(bundle, members, fresh, path)
-                    if active:
+                    if private:
                         names = [entry.name for entry in members]
                         # A single file has already matched the exact name Daodan requested.
                         if not single_file and _checked_output(names, active.hide, active.gaps) != names:
@@ -2537,8 +2549,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
                 hidden_values = {**hidden_values, "user": dict(merged_secrets)}
             hide = masker(hidden_values)
-            if private or hide:
-                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
+            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(private or hide)))
             exported_values = exported(dotenv_env, values)
             prepare_values = exported(prepare_dotenv, values)
             if app_service and (steps or sum(s["name"] == app_service for s in services) != 1):
@@ -2848,10 +2859,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*(result.get("gaps") or ()), *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "done" else ())]
-        if hide:
-            mask_row(result, hide, withheld)
-            for gap in result.get("gaps") or ():
-                mask_row(gap, hide, withheld)
+        mask_row(result, hide, withheld)
+        for gap in result.get("gaps") or ():
+            mask_row(gap, hide, withheld)
         if withheld:
             result["gaps"] = [*(result.get("gaps") or ()), *withheld]
 
@@ -2875,9 +2885,11 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
     copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
-    hold each value's name before they run (`dotenv_copy`), so what they print is kept as printed (`blind`). With
-    `values`, for Daodan's helper alone, which runs no code of the project (`daodan-dockerfile`), the true values
-    lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
+    hold each value's name before they run (`dotenv_copy`), so the streams they print come back as printed (`blind`),
+    for the readers that parse them; the run's logs, record and result are checked as every run's are (`RunOutput`),
+    and a source's gaps where the pre-map keeps them (`premap._run`). With `values`, for Daodan's helper alone, which
+    runs no code of the project (`daodan-dockerfile`), the true values lie beside the copy (`DOTENV_VALUES`), and a run
+    that holds such values checks its streams too, as a private run does."""
     for item in commands:
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
         inside = target == WORKDIR or target.startswith(WORKDIR + "/")
@@ -3111,8 +3123,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             copy = dotenv_copy(copy, digest.get("dotenv") or [], named_texts, gaps=result["gaps"])
             hidden_values = secret(values, () if spec.get("dotenv") else public, digest.get("protected", ()))
             hide = masker(hidden_values)
-            if hide:
-                output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld))
+            output_mark = RUN_OUTPUT.set(RunOutput(Path(scratch), hidden_values, hide, withheld, bool(hide)))
 
             dotenv_map = spec.get("dotenv") or {}
 
@@ -3252,9 +3263,8 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             if not hide and load_log.tell() > BUILD_LOG_CAP:
                 load_err_text += load_tail.decode("utf-8", "replace").strip()
             log_path = out_dir / log_name
-            if hide:
-                checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
-                stderr_text, load_err_text = checked_logs or ("output withheld", "")
+            checked_logs = _checked_output([stderr_text, load_err_text], hide, result["gaps"])
+            stderr_text, load_err_text = checked_logs or ("output withheld", "")
             combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
             log_path.write_text(combined_log, encoding="utf-8", errors="replace")
             result["log"] = str(log_path)
@@ -3311,7 +3321,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             result["asked"], denied = egress.collect(egress.name(project), result["refused"])
             result["gaps"] = [*result["gaps"], *denied,
                               *(egress.approval_gap(result["asked"]) if result["state"] != "built" else ())]
-        if hide and result["state"] != "built":
+        if result["state"] != "built":
             mask_row(result, hide, result["gaps"])
 
 

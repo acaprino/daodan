@@ -177,7 +177,7 @@ no host is allowed. The proxy is described in
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
 | `daodan secrets` | no subcommand | Prints the help on standard error | 2 |
 | `daodan ui check` | none | Checks the module's contract invariants. Prints `ok (stub: small UI model not wired)` | 0; 1 with problems |
-| `daodan ui detect STACK` | `STACK`: a `stack.json`, a context packet JSON, or `-` for standard input. `--root DIR`. `--model-url URL` (`DAODAN_UI_MODEL_URL`, else no model). `--llama-bin FILE` and `--gguf FILE`, given together, start a temporary local `llama-server` | Prints the UI detection record | 0; 2 on error |
+| `daodan ui detect STACK` | `STACK`: a `stack.json`, a context packet JSON, or `-` for standard input. `--root DIR`. `--model-url URL` (`DAODAN_UI_MODEL_URL`, else no model). `--llama-bin FILE` and `--gguf FILE`, given together, start a temporary local `llama-server` | Prints the UI detection record. The packet reaches the model only through Daodan's secret check | 0; 2 on error |
 
 ## Delegated tasks
 

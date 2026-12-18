@@ -282,6 +282,21 @@ describe('dependency names', () => {
 
     expect(padded).toStrictEqual([]);
   });
+
+  it('should not give a Composer package an npm scope', () => {
+    // Composer names are vendor/package without `@` (https://getcomposer.org/doc/04-schema.md#name). A scoped
+    // npm name under php never matches composer.json and leaves the npm package unrecognized.
+    const scoped: string[] = [];
+    for (const rule of registeredRules) {
+      for (const dep of rule.dependencies ?? []) {
+        if (dep.type === 'php' && typeof dep.name === 'string' && dep.name.startsWith('@')) {
+          scoped.push(`${rule.tech} php:${dep.name}`);
+        }
+      }
+    }
+
+    expect(scoped).toStrictEqual([]);
+  });
 });
 
 // Shared parsers emit these IDs directly. Parent products can be inferred from a

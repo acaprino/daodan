@@ -155,12 +155,17 @@ Daodan treats the two uses separately.
   [selected keys in the file or the process](../reference/configuration.md#project-settings-in-kiri).
   Each module with private start inputs gets its own copy after preparation. Services and Dockerfile build
   arguments use their own declared references. The project's files on disk stay unchanged.
-- **When a private run prints a value.** Daodan replaces known values, including short PINs, with references
-  such as `[.env:DATABASE_URL]`. The secret check reads the remaining text before Daodan publishes the log or
-  result. A failed check leaves an `output_withheld` gap. If a network request would reveal a private
-  setting, Daodan refuses the request without displaying the destination.
+- **When a run prints a value.** In a private run Daodan replaces known values, including short PINs, with
+  references such as `[.env:DATABASE_URL]`. The secret check reads what every run says, its log, record, result and
+  gaps, before Daodan keeps or shows it, and a private run's files too. Another run brings its files back as printed,
+  because Daodan's readers parse them: what a reader states from them reaches a model only through the checks
+  below, and the pre-map and the entry points check the gaps they keep. A failed check leaves an `output_withheld`
+  gap. If a network request would reveal a private setting, Daodan refuses the request without displaying the
+  destination.
 - **When reading source.** Private environment files retain their paths and line numbers. Daodan withholds
   the assignments even when the secret check finds nothing. Only checked examples can supply source text.
+  The review page is the exception: it shows the lines a finding cites in any file, an environment file too, as the
+  project wrote them, with what the secret check finds masked under the file's name and the name it is cited by.
 - **When sending text.** The secret check masks recognised secrets in pipeline and App prompts, MCP results and
   errors, saved context packets and source reader output. If it cannot check a guarded text, Daodan withholds it.
 
@@ -169,8 +174,12 @@ Daodan treats the two uses separately.
 - Use test credentials. The secret check can miss an unknown password. Encoding a known value or printing it
   in separate pieces can defeat literal matching. A short PIN can also hide unrelated digits.
 - Other project files can still be indexed on disk without a full secret scan.
-- The local embedding model, standalone `daodan ui detect`, explorer HTTP routes, some command-line outputs,
-  on-disk journals and exported `.daodan` files lack a complete secret check.
+- The review page shows the environment-file lines a finding cites as the project wrote them, masked only by the
+  secret check: a short chosen password stays readable there.
+- A run with no private value keeps the files it brings back as printed. What Daodan's readers derive from them
+  enters the map without a secret check, except the gaps the pre-map and the entry points keep.
+- The local embedding model, explorer HTTP routes, some command-line outputs, on-disk journals and exported
+  `.daodan` files lack a complete secret check.
 - A coding assistant's own file tools are outside Daodan.
 
 The full list is in [Known secret holes](../architecture/services/secrets-and-masking.md#known-secret-holes).

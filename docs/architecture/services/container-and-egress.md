@@ -142,9 +142,11 @@ Symbols are in `container.py` unless another module is named.
 14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
     `prepare`, `generate`, `steps`, `dotenv`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine,
     limits, duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. The row omits the environment.
-    For private runs, [output checks](secrets-and-masking.md#container-environment-protection-and-output-masking)
-    cover the command, image, failure messages and staged files before publication. The phase starts reporting
-    immediately. Its log text reaches progress listeners only after the check.
+    For every run, [output checks](secrets-and-masking.md#how-daodan-checks-a-runs-output) cover the command,
+    image, failure messages and the log before publication. A private run replaces its values first and checks its
+    staged files too; another run brings them back as printed, for the readers that parse them.
+    The phase starts reporting immediately. A private run's log text reaches progress listeners only after the
+    check; another run's chunks reach them as they come, and `module_runtime.Progress` keeps only Daodan's marks.
     Before asking about a refused or held connection, Daodan checks the destination. If displaying it
     would expose a private value, the connection stays closed and the run reports `output_withheld`.
     No request for that destination enters the pending list.

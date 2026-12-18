@@ -447,3 +447,347 @@ def probes():
     yield "django", "django.secret-key", "settings.py", "SECRET_KEY = '", h[:50], "'", "settings.py"
     yield "maven", "maven.server-password", "settings.xml", "<server><id>demo</id><password>", h[:24], "</password></server>", "settings.xml"
     yield "dotnet", "dotnet.network-credentials", "Client.cs", 'new NetworkCredential("alice", "', h[:20], '");'
+
+    # Review of 18 December 2026: the other documented forms of a shared credential, and the credentials technologies
+    # issue or read themselves. A form no rule reads stays a known miss, with its cause, in stack-review.json.
+    # The headers of the curl groups above, in a request file and in code calling the same APIs.
+    for label, name, scheme in (
+        ("bearer", "Authorization", "Bearer "),
+        ("api-key", "Api-Key", ""),
+        ("x-api-key", "X-API-Key", ""),
+        ("x-auth-token", "X-Auth-Token", ""),
+        ("token", "Token", ""),
+        ("auth-token", "Authorization", "Token "),
+        ("authorization", "Authorization", ""),
+        ("emby-token", "X-Emby-Token", ""),
+        ("joomla-token", "X-Joomla-Token", ""),
+    ):
+        for path, prefix, suffix in (
+            ("request.http", "GET https://api.invalid/v1/items\n" + name + ": " + scheme, ""),
+            ("client.js", 'fetch("https://api.invalid/v1/items", { headers: { "' + name + '": "' + scheme, '" } });'),
+            ("client.py", 'requests.get("https://api.invalid/v1/items", headers={"' + name + '": "' + scheme, '"})'),
+        ):
+            yield None, None, path, prefix, h, suffix, label + "/" + path
+    yield None, "curl.auth-header", "README.md", "```sh\ncurl -H 'Authorization: Bearer ", h, "' https://api.invalid/\n```", "bearer/README.md"
+    # HTTP Basic credentials in a curl header, a curl URL, curl's -u option and a header in code (RFC 7617).
+    yield None, "curl.auth-header", "example.sh", 'curl -H "Authorization: Basic ', basic, '" https://api.invalid/', "basic/curl-header"
+    yield None, "uri.credentials", "example.sh", "curl ", "https://alice:" + h[:24] + "@api.invalid/v1", "", "basic/curl-url"
+    yield None, None, "example.sh", "curl -u alice:", h[:24], " https://api.invalid/v1", "basic/curl-user"
+    yield None, None, "client.js", 'fetch(url, { headers: { Authorization: "Basic ', basic, '" } });', "basic/client.js"
+    # Database passwords outside a URL: libpq's keyword string, password file and variable
+    # (https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-KEYWORD-VALUE,
+    # https://www.postgresql.org/docs/current/libpq-pgpass.html, https://www.postgresql.org/docs/current/libpq-envars.html),
+    # JDBC properties (https://jdbc.postgresql.org/documentation/use/,
+    # https://dev.mysql.com/doc/connector-j/en/connector-j-reference-jdbc-url-format.html), MySQL's option file
+    # (https://dev.mysql.com/doc/refman/8.4/en/option-files.html), Go's MySQL DSN
+    # (https://github.com/go-sql-driver/mysql#dsn-data-source-name) and the official images' settings
+    # (https://hub.docker.com/_/mysql, https://hub.docker.com/_/mongo,
+    # https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables,
+    # https://github.com/oracle/docker-images/blob/main/OracleDatabase/SingleInstance/README.md,
+    # https://mariadb.com/kb/en/mariadb-server-docker-official-image-environment-variables/).
+    yield ("postgresql", None, ".env", 'PG_DSN="host=db.internal port=5432 dbname=shop user=alice password=', h[:24], '"',
+           "libpq-keywords")
+    yield "postgresql", None, ".pgpass", "db.internal:5432:shop:alice:", h[:24]
+    yield ("postgresql", None, ".env", "JDBC_URL=jdbc:postgresql://db.internal:5432/shop?user=alice&password=", h[:24],
+           "&ssl=true", "jdbc-query")
+    yield "postgresql", None, ".env", "PGPASSWORD=", h[:24]
+    yield "mysql", None, ".my.cnf", "[client]\nuser=alice\npassword=", h[:24]
+    yield ("mysql", None, ".env", "JDBC_URL=jdbc:mysql://db.internal:3306/shop?user=alice&password=", h[:24],
+           "&useSSL=true", "jdbc-query")
+    yield "mysql", None, ".env", "MYSQL_DSN=alice:", h[:24], "@tcp(db.internal:3306)/shop", "go-dsn"
+    yield "mysql", "dotenv.password", ".env", "MYSQL_PASSWORD=", h[:24]
+    yield "mongodb", None, ".env", "MONGO_INITDB_ROOT_PASSWORD=", h[:24]
+    yield "microsoft-sql-server", None, ".env", "MSSQL_SA_PASSWORD=", h[:24]
+    yield "oracledatabase", None, ".env", "ORACLE_PWD=", h[:24]
+    yield "mariadb", "dotenv.password", ".env", "MARIADB_ROOT_PASSWORD=", h[:24]
+    # SQL Server's ADO.NET and JDBC strings (https://learn.microsoft.com/en-us/sql/connect/ado-net/connection-string-syntax,
+    # https://learn.microsoft.com/en-us/sql/connect/jdbc/building-the-connection-url) and Oracle's thin JDBC URL
+    # (https://docs.oracle.com/en/database/oracle/oracle-database/23/jjdbc/data-sources-and-URLs.html). The reviewed
+    # rules mask an ADO.NET string's password and a JDBC URL's `;password=` property alone, and Oracle's URL up to the
+    # host, so that expected interval starts with the URL.
+    yield ("microsoft-sql-server", "dotnet.connection-string", "appsettings.json",
+           '{"ConnectionStrings": {"Default": "Server=tcp:db.invalid,1433;Database=shop;User ID=alice;Password=', h[:24],
+           ';Encrypt=True"}}', "ado-net")
+    yield ("microsoft-sql-server", "jdbc.credentials", ".env",
+           "JDBC_URL=jdbc:sqlserver://db.invalid:1433;databaseName=shop;user=alice;password=", h[:24], ";encrypt=true", "jdbc")
+    yield ("oracledatabase", "jdbc.credentials", ".env", "JDBC_URL=", "jdbc:oracle:thin:alice/" + h[:24] + "@db.invalid:1521",
+           "/FREEPDB1", "jdbc")
+    # The other forms of the DSN group's members. An ODBC string's PWD needs no braces (the attribute grammar of
+    # https://learn.microsoft.com/en-us/sql/odbc/reference/syntax/sqldriverconnect-function). Azure SQL Database through
+    # Microsoft's JDBC driver: the quickstart's application.properties
+    # (https://learn.microsoft.com/en-us/azure/azure-sql/database/connect-query-java) and the same properties in the URL,
+    # with the user name followed by `@server` as drivers before 4.0 required
+    # (https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-to-an-azure-sql-database). node-mssql's classic
+    # connection string (https://github.com/tediousjs/node-mssql#classic-connection-string) and Microsoft's JDBC URL, which
+    # the jdbc-mssql gem packages. HiveServer2's URL in beeline-site.xml
+    # (https://cwiki.apache.org/confluence/display/Hive/HiveServer2+Clients), Spark's shared secret
+    # (https://spark.apache.org/docs/latest/security.html) in spark-defaults.conf, Teradata's JDBC URL
+    # (https://teradata-docs.s3.amazonaws.com/doc/connectivity/jdbc/reference/current/jdbcug_chapter_2.html) and
+    # Oracle's Easy Connect string with its credentials
+    # (https://python-oracledb.readthedocs.io/en/latest/user_guide/connection_handling.html).
+    yield None, None, ".env", "DSN=warehouse;PWD=", h[:20], ";", "dsn/unbraced"
+    azure = "jdbc:sqlserver://srv.database.windows.net:1433;database=demo;"
+    options = "encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;"
+    yield "azure.sql", None, "application.properties", "url=" + azure + options + "\nuser=demo@srv\npassword=", h[:24]
+    yield "azure.sql", None, ".env", "JDBC_URL=" + azure + "user=demo@srv;password=", h[:24], ";" + options, "jdbc"
+    yield ("mssql", "dotnet.connection-string", ".env",
+           "MSSQL_CONNECTION_STRING=Server=db.invalid,1433;Database=shop;User Id=alice;Password=", h[:24], ";Encrypt=true",
+           "connection-string")
+    yield ("mssql", "jdbc.credentials", ".env",
+           "JDBC_URL=jdbc:sqlserver://db.invalid:1433;databaseName=shop;user=alice;password=", h[:24], ";encrypt=true", "jdbc")
+    yield ("apache_hive", "jdbc.credentials", "beeline-site.xml", "<configuration>\n  <property>\n    <name>"
+           "beeline.hs2.jdbc.url.tcpUrl</name>\n    <value>jdbc:hive2://db.invalid:10000/default;user=alice;password=",
+           h[:24], "</value>\n  </property>\n</configuration>", "beeline-site.xml")
+    yield "apache_spark", None, "spark-defaults.conf", "spark.authenticate true\nspark.authenticate.secret ", h[:32]
+    yield "teradata", None, ".env", "JDBC_URL=jdbc:teradata://db.invalid/DATABASE=shop,USER=alice,PASSWORD=", h[:24], "", "jdbc"
+    yield "oracledatabase", None, ".env", "ORACLE_CONNECT_STRING=alice/", h[:24], "@db.invalid:1521/FREEPDB1", "easy-connect"
+    # Database and messaging URLs with schemes of their own: MariaDB Connector/Node.js
+    # (https://mariadb.com/docs/connectors/mariadb-connector-nodejs/node-js-connection-options), a NATS URL with its
+    # user and password (https://github.com/nats-io/nats.go#basic-usage), Cockroach Labs' SQLAlchemy dialect
+    # (https://docs.cockroachlabs.com/docs/stable/build-a-python-app-with-cockroachdb-sqlalchemy) and CrateDB's
+    # (https://github.com/crate/sqlalchemy-cratedb/blob/main/docs/overview.rst), and the password of the Bitnami Redis
+    # image (https://github.com/bitnami/containers/blob/main/bitnami/redis/README.md).
+    yield "mariadb", None, ".env", "DATABASE_URL=mariadb://alice:", h[:24], "@db.internal:3306/shop"
+    yield "nats", None, ".env", "NATS_URL=nats://alice:", h[:24], "@db.invalid:4222"
+    yield "cockroachdb", None, ".env", "DATABASE_URL=cockroachdb://alice:", h[:24], "@db.invalid:26257/defaultdb?sslmode=verify-full"
+    yield "cratedb", None, ".env", "DATABASE_URL=crate://alice:", h[:24], "@db.invalid:4200/?sslmode=require"
+    # node-mssql's connection URL, in its README up to 7.0.0
+    # (https://github.com/tediousjs/node-mssql/blob/v7.0.0/README.md#connection-string-uri) and read by
+    # lib/connectionstring.js up to 7.3.5; 8.0.0 reads only the classic connection string (@tediousjs/connection-string).
+    # A project that stays on 7.x or earlier keeps the URL.
+    yield "mssql", None, ".env", "DATABASE_URL=mssql://alice:", h[:24], "@db.invalid:1433/shop?encrypt=true"
+    yield "redis", None, ".env", "REDIS_PASSWORD=", h[:24]
+    # MongoDB's SRV form (https://www.mongodb.com/docs/manual/reference/connection-string-formats/).
+    yield ("mongodb", "database.connection-string", ".env", "URL=", "mongodb+srv://alice:" + h[:12] + "@cluster0.db.invalid/shop",
+           "", "srv")
+    # Redis over TLS and with no user name (https://redis-py.readthedocs.io/en/stable/connections.html,
+    # https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html), the server's own password
+    # (https://redis.io/docs/latest/operate/oss_and_stack/management/security/#authentication) and StackExchange.Redis
+    # options (https://stackexchange.github.io/StackExchange.Redis/Configuration.html).
+    yield "redis", "redis.uri-connection-string", ".env", "REDIS_URL=rediss://default:", h[:24], "@db.invalid:6380/0", "rediss"
+    yield "redis", None, ".env", "REDIS_URL=redis://:", h[:24], "@db.invalid:6379/0", "empty-user"
+    yield "redis", None, "redis.conf", "requirepass ", h[:24]
+    yield ("redis", None, "appsettings.json", '{"ConnectionStrings": {"Redis": "cache.invalid:6380,password=', h[:24],
+           ',ssl=True,abortConnect=False"}}', "stackexchange")
+    # Spring Boot's properties (https://docs.spring.io/spring-boot/appendix/application-properties/index.html).
+    yield "spring-amqp", None, "application.properties", "spring.rabbitmq.password=", h[:24]
+    yield "spring-boot", None, "application.properties", "spring.datasource.password=", h[:24]
+    # URL schemes of SQLAlchemy dialects, Valkey and EventStoreDB (https://docs.sqlalchemy.org/en/20/core/engines.html,
+    # https://valkey-py.readthedocs.io/en/latest/connections.html, https://docs.kurrent.io/clients/node/legacy/v6.2/getting-started).
+    yield ("sqlalchemy", "database.connection-string", ".env", "DATABASE_URL=postgresql+psycopg2://alice:", h[:20],
+           "@db.internal/shop")
+    yield "valkey", None, ".env", "VALKEY_URL=valkey://default:", h[:24], "@cache.invalid:6379/0"
+    yield "event-store", None, ".env", "EVENTSTORE_URL=esdb://admin:", h[:24], "@db.invalid:2113?tls=true"
+    # A NATS user credentials file holds the user's JWT and NKEY seed (FormatUserConfig in
+    # https://github.com/nats-io/jwt/blob/main/v2/creds_utils.go); user seeds start with SU (https://github.com/nats-io/nkeys).
+    base32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+    seed = "SU" + "".join(base32[int(c, 16) * 2] for c in long[:56])
+    yield "nats", None, "user.creds", "-----BEGIN USER NKEY SEED-----\n", seed, "\n------END USER NKEY SEED------"
+    # solana-keygen writes the keypair unencrypted, as a JSON array of its 64 bytes
+    # (https://docs.anza.xyz/cli/wallets/file-system).
+    yield "solana", None, "id.json", "", "[" + ",".join(str(int(long[i:i + 2], 16)) for i in range(0, 128, 2)) + "]"
+    # atuin login reads the words of its sync key from ATUIN_ENCRYPTION_KEY (KEY_ENV in
+    # https://github.com/atuinsh/atuin/blob/a08aeb714e3945ce5db8bdcf42799f6f6674acaa/crates/atuin/src/command/client/account/login.rs).
+    yield "atuin-sync", "wallet.mnemonic", ".env", "ATUIN_ENCRYPTION_KEY=", words
+    # S3-compatible secrets of other issuers under AWS's names: Tigris issues tsec_ keys
+    # (https://www.tigrisdata.com/docs/iam/manage-access-key/) and R2's is the SHA-256 of an API token
+    # (https://developers.cloudflare.com/r2/api/tokens/).
+    yield "tigris", None, ".env", "AWS_SECRET_ACCESS_KEY=", "tsec_" + long[:60]
+    yield "cloudflare.r2", None, ".env", "AWS_SECRET_ACCESS_KEY=", h
+    # Named settings: Deno (https://docs.deno.com/runtime/reference/env_variables/), the Tauri updater's key and password
+    # (https://v2.tauri.app/plugin/updater/, https://tauri.app/v1/guides/distribution/updater/), Turborepo
+    # (https://turborepo.dev/docs/reference/system-environment-variables), Testcontainers Cloud
+    # (https://testcontainers.com/cloud/docs/), Flyway (https://documentation.red-gate.com/fd/environment-password-setting-277578929.html),
+    # Liquibase (https://docs.liquibase.com/secure/reference-guide-6-0/parameters/password), the Firebase CLI
+    # (https://firebase.google.com/docs/cli#cli-ci-systems), Vercel KV (https://vercel.com/docs/storage/vercel-kv/quickstart),
+    # Bundler (https://guides.rubygems.org/command-reference/bundle-config/), AWS's session token
+    # (https://docs.aws.amazon.com/sdkref/latest/guide/feature-static-credentials.html) and Nx Cloud
+    # (https://nx.dev/docs/guides/nx-cloud/access-tokens).
+    yield "deno", None, ".env", "DENO_AUTH_TOKENS=", h[:32], "@deno.land"
+    for tech, setting, value in (
+        ("tauri", "TAURI_SIGNING_PRIVATE_KEY", base64.b64encode(long[:120].encode()).decode()),
+        ("tauri", "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", h[:24]),
+        ("tauri", "TAURI_PRIVATE_KEY", base64.b64encode(long[120:240].encode()).decode()),
+        ("tauri", "TAURI_KEY_PASSWORD", h[24:48]),
+        ("turborepo", "TURBO_TOKEN", h[:32]),
+        ("testcontainers", "TC_CLOUD_TOKEN", h[:40]),
+        ("flyway", "FLYWAY_PASSWORD", h[:24]),
+        ("liquibase", "LIQUIBASE_COMMAND_PASSWORD", h[:24]),
+        ("firebase", "FIREBASE_TOKEN", h[:40]),
+        ("vercel.kv", "KV_REST_API_TOKEN", "AYNgAS" + h),
+        ("bundler", "BUNDLE_GEMS__EXAMPLE__COM", "alice:" + h[:16]),
+        ("aws", "AWS_SESSION_TOKEN", base64.b64encode(long[:240].encode()).decode()),
+    ):
+        yield tech, None, ".env", setting + "=", value
+    yield "flyway", None, "flyway.conf", "flyway.password=", h[:24]
+    yield "flyway", None, "flyway.toml", '[environments.default]\npassword = "', h[:24], '"'
+    yield "liquibase", None, "liquibase.properties", "liquibase.command.password: ", h[:24]
+    yield "nxjs", "dotenv.access-token", ".env", "NX_CLOUD_ACCESS_TOKEN=", h[:40]
+    yield "nxjs", None, "nx.json", '{\n  "nxCloudAccessToken": "', base64.b64encode(long[:60].encode()).decode(), '"\n}'
+    # LlamaCloud keys, which LlamaIndex's cloud services read (https://developers.llamaindex.ai/python/cloud/api_key).
+    yield "llamaindex", "llama-cloud.api-key", ".env", "LLAMA_CLOUD_API_KEY=", "llx-" + long[:48]
+    # Other forms of the account credentials: AWS's shared file and Terraform provider
+    # (https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-files.html,
+    # https://registry.terraform.io/providers/hashicorp/aws/latest/docs#provider-configuration), a user's Application
+    # Default Credentials (https://cloud.google.com/docs/authentication/application-default-credentials), Scaleway's
+    # configuration file (https://github.com/scaleway/scaleway-sdk-go/blob/master/scw/README.md) and Opsgenie's scheme
+    # (https://docs.opsgenie.com/docs/authentication).
+    yield "aws", "aws.secret-access-key", ".aws/credentials", "[default]\naws_secret_access_key = ", h[:40]
+    yield "aws", None, "main.tf", 'provider "aws" {\n  region     = "eu-west-1"\n  secret_key = "', h[:40], '"\n}'
+    # gcloud writes the user's file to ~/.config/gcloud; google-auth refuses one without refresh_token, client_id and
+    # client_secret (from_authorized_user_info in google/oauth2/credentials.py, google-auth v2.48.0, commit 6a982be0).
+    adc = json.dumps({"account": "", "client_id": "123456789012-" + h[:32] + ".apps.googleusercontent.com",
+                      "client_secret": "GOCSPX-" + h[32:60], "quota_project_id": "demo-project",
+                      "refresh_token": "1//0" + long[:100], "type": "authorized_user",
+                      "universe_domain": "googleapis.com"}, indent=2)
+    yield ("gcp", "gcp.application-default-credentials", ".config/gcloud/application_default_credentials.json", "", adc,
+           "", "application_default_credentials.json")
+    yield "scaleway", None, ".config/scw/config.yaml", "secret_key: ", guid
+    yield "opsgenie", None, "example.sh", 'curl -H "Authorization: GenieKey ', guid, '" https://api.opsgenie.com/v2/alerts'
+    # Keys in a URL: a storage SAS signature (https://learn.microsoft.com/en-us/rest/api/storageservices/create-account-sas),
+    # a function key (https://learn.microsoft.com/en-us/azure/azure-functions/function-keys-how-to), the GA4 Measurement
+    # Protocol secret (https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events) and
+    # Vercel's config token (Edge Config, now Global Config, https://vercel.com/docs/global-config/using-global-config).
+    sig = base64.b64encode(bytes.fromhex(h)).decode().replace("+", "%2B").replace("/", "%2F").replace("=", "%3D")
+    yield ("azure.blobstorage", None, "client.js", 'const url = "https://acct.blob.core.windows.net/files?sv=2022-11-02&ss=b'
+           '&srt=co&sp=rl&se=2027-01-01T00:00:00Z&spr=https&sig=', sig, '";')
+    yield "azure.functions", None, "client.js", 'fetch("https://app.azurewebsites.net/api/orders?code=', long[:54] + "==", '");'
+    yield ("firebase.analytics", None, "client.js", 'fetch("https://www.google-analytics.com/mp/collect?firebase_app_id='
+           "1:1234567890:android:" + h[:16] + '&api_secret=', h[:22], '", { method: "POST" });')
+    yield "vercel.edge", None, ".env", "GLOBAL_CONFIG=https://global-config.vercel.com/" + h[:24] + "?token=", guid
+    # Data-plane keys of Azure services: a Cosmos DB connection string
+    # (https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-connect-role-based-access-control), an Azure Maps
+    # subscription key in the URL (https://learn.microsoft.com/en-us/azure/azure-maps/azure-maps-authentication) and an
+    # Azure AI services key in its header (https://learn.microsoft.com/en-us/azure/ai-services/authentication).
+    yield ("azure.cosmosdb", None, "client.py", 'connection_string = "AccountEndpoint=https://acct.documents.azure.com:443/'
+           ";AccountKey=", base64.b64encode(bytes.fromhex(long[:128])).decode(), ';"')
+    yield ("azure.maps", None, "client.js", 'fetch("https://atlas.microsoft.com/map/tile?subscription-key=', h[:32],
+           '&api-version=2024-04-01&tilesetId=microsoft.base.road");')
+    yield ("azure.documentintelligence", None, "example.sh", 'curl -H "Ocp-Apim-Subscription-Key: ', h[:32],
+           '" https://acct.cognitiveservices.azure.com/')
+    # Prefixed tokens sent as Bearer values: Cal.com (https://cal.com/docs/api-reference/v2/introduction), Ory
+    # (https://www.ory.com/docs/concepts/personal-access-token) and Mercado Pago
+    # (https://www.mercadopago.com/developers/en/docs/your-integrations/credentials).
+    for tech, identity, value in (
+        ("calcom", "cal.api-key", "cal_live_" + h[:32]),
+        ("orysh", None, "ory_pat_" + long[:32]),
+        ("mercado-pago", None, "APP_USR-1234567890123456-123456-" + h[:32] + "-123456789"),
+    ):
+        yield tech, identity, "request.http", "GET https://api.invalid/v1/items\nAuthorization: Bearer ", value, "", "request.http"
+    # Schemes and headers of their own: Simple Analytics (https://docs.simpleanalytics.com/api/authenticate), thirdweb's
+    # backend secret key (https://portal.thirdweb.com/wallets/get-users), Novu (https://docs.novu.co/api-reference/overview),
+    # Unsplash (https://unsplash.com/documentation#authorization) and PocketBase, whose JWT is the whole value
+    # (https://pocketbase.io/docs/authentication/).
+    yield "simpleanalytics", None, "request.http", "GET https://simpleanalytics.com/api/export/datapoints\nApi-Key: ", "sa_api_key_" + h[:32]
+    yield "thirdweb", "curl.auth-header", "example.sh", 'curl -H "x-secret-key: ', h, '" https://api.thirdweb.com/v1/wallets/user'
+    yield "thirdweb", None, "request.http", "GET https://api.thirdweb.com/v1/wallets/user\nx-secret-key: ", h
+    yield "novu", None, "example.sh", 'curl -H "Authorization: ApiKey ', h, '" https://api.novu.co/v1/subscribers'
+    yield "unsplash", None, "example.sh", 'curl -H "Authorization: Client-ID ', h[:43], '" https://api.unsplash.com/photos'
+    yield "pocketbase", "jwt.token", "request.http", "GET https://pb.invalid/api/collections/posts/records\nAuthorization: ", jwt
+    # dotenv 16.1 to 17 decrypts .env.vault with DOTENV_KEY (https://www.dotenv.org/docs/security/dotenv-key). 18.0.0
+    # removed .env.vault (#1033 in its CHANGELOG) and its README sends encryption to dotenvx, whose .env.keys holds
+    # DOTENV_PRIVATE_KEY (https://dotenvx.com/docs/env-keys-file/) in format 3, `DOTENV-PRIVATE-KEY-3-SECP256K1-` and
+    # 64 hex characters (https://dotenvx.com/docs/encryption-formats/). Apollo Server reads its graph API key, which
+    # begins with service:, from APOLLO_KEY
+    # (https://www.apollographql.com/docs/apollo-server/api/plugin/usage-reporting,
+    # https://www.apollographql.com/docs/graphos/platform/insights/sending-operation-metrics); JHipster's JWT secret
+    # (https://www.jhipster.tech/security/).
+    yield "dotenv", None, ".env", "DOTENV_KEY=dotenv://:", "key_" + h, "@dotenv.org/vault/.env.vault?environment=production"
+    yield ("dotenv", None, ".env.keys", "#/------------------!DOTENV_PRIVATE_KEYS!-------------------/\n"
+           "#/ private decryption keys. DO NOT commit to source control /\n# .env\nDOTENV_PRIVATE_KEY=\"",
+           "DOTENV-PRIVATE-KEY-3-SECP256K1-" + h, '"')
+    yield "apollo-server", None, ".env", "APOLLO_KEY=", "service:shop-graph:" + h[:22]
+    yield ("jhipster", None, "application.yml", "jhipster:\n  security:\n    authentication:\n      jwt:\n        base64-secret: ",
+           base64.b64encode(long[:64].encode()).decode())
+    # Secrets of the frameworks and tools the Stack Analyzer finds, each in the file or setting its own page documents.
+    # Redwood's dbAuth setup writes 32 random bytes in base64 to SESSION_SECRET in .env (setupData.ts in
+    # https://github.com/redwoodjs/redwood, main a7852fb9; https://docs.redwoodjs.com/docs/auth/dbauth); Blitz reads a
+    # SESSION_SECRET_KEY of at least 32 characters (https://blitzjs.com/docs/auth-setup); the Yii2 installer writes 32
+    # characters of base64, `+/=` read as `_-.`, into config/web.php (generateRandomString in
+    # https://github.com/yiisoft/yii2-composer/blob/master/Installer.php, 0bccab6c); Micronaut's JWT guide takes the
+    # signing secret from JWT_GENERATOR_SIGNATURE_SECRET (https://guides.micronaut.io/micronaut-security-jwt-gradle-java/)
+    # and its security guide sets it in application.properties
+    # (https://micronaut-projects.github.io/micronaut-security/latest/guide/).
+    yield "redwoodjs", None, ".env", "SESSION_SECRET=", base64.b64encode(bytes.fromhex(h)).decode()
+    yield "blitzjs", None, ".env", "SESSION_SECRET_KEY=", h[:32]
+    yield ("yii2", None, "config/web.php", "<?php\n\n$config = [\n    'components' => [\n        'request' => [\n"
+           "            'cookieValidationKey' => '", base64.b64encode(bytes.fromhex(h)).decode()[:32].translate(
+               str.maketrans("+/=", "_-.")), "',\n        ],\n    ],\n];")
+    yield "micronaut", None, ".env", "JWT_GENERATOR_SIGNATURE_SECRET=", h[:48]
+    yield "micronaut", None, "application.properties", "micronaut.security.token.jwt.signatures.secret.generator.secret=", h[:48]
+    # Keys of tools and services: Checkov reads BC_API_KEY as `access_key_id::secret_key`
+    # (https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html), Artillery ARTILLERY_CLOUD_API_KEY
+    # (https://www.artillery.io/docs/get-started/artillery-cloud), Maestro's CLI only `--api-key` (CloudCommand.kt in
+    # https://github.com/mobile-dev-inc/maestro, main 7c7f4bc7; https://docs.maestro.dev/cli/cloud), Oban Pro's
+    # repository OBAN_LICENSE_KEY (https://oban.pro/docs/pro/installation.html), the Hypertune SDK HYPERTUNE_TOKEN
+    # (tokenEnvironmentVariableName in src/shared/constants.ts of the npm package hypertune 2.10.1), an OTLP exporter
+    # its backend's key in OTEL_EXPORTER_OTLP_HEADERS (https://opentelemetry.io/docs/specs/otel/protocol/exporter/), and
+    # Backendless's REST API key is a segment of the URL path (https://backendless.com/docs/rest/setup.html).
+    yield "checkov", None, ".env", "BC_API_KEY=", guid + "::" + base64.b64encode(bytes.fromhex(h[:42])).decode()
+    yield "artillery", None, ".env", "ARTILLERY_CLOUD_API_KEY=", "a9_" + h[:32]
+    yield ("maestro", None, "example.sh", "maestro cloud --api-key ", h[:40],
+           " --project-id proj_01 --app-file app.apk --flows .maestro/")
+    yield "oban", None, ".env", "OBAN_LICENSE_KEY=", h[:32]
+    yield "hypertune", None, ".env", "HYPERTUNE_TOKEN=", base64.b64encode(long[:60].encode()).decode()
+    yield "opentelemetry", None, ".env", "OTEL_EXPORTER_OTLP_HEADERS=api-key=", h[:40]
+    yield ("backendless", None, "client.js", 'fetch("https://api.backendless.com/' + guid.upper() + "/",
+           str(uuid.UUID(h[32:64])).upper(), '/data/Person");')
+    # Signing and connection passwords in configuration files: Android's keystore.properties
+    # (https://developer.android.com/studio/publish/app-signing#secure-shared-keystore), Capacitor's
+    # capacitor.config.json (https://capacitorjs.com/docs/config), Cordova's build.json
+    # (https://cordova.apache.org/docs/en/latest/guide/platforms/android/index.html), Fluentd's forward shared key
+    # (https://docs.fluentd.org/output/forward), sbt's credentials file (https://www.scala-sbt.org/1.x/docs/Publishing.html),
+    # the Sequelize CLI's config/config.json (https://sequelize.org/docs/v6/other-topics/migrations/) and Hibernate's
+    # hibernate.properties and META-INF/persistence.xml (https://docs.hibernate.org/orm/6.4/quickstart/html_single/) and
+    # hibernate.cfg.xml, which the user guide loads (https://docs.hibernate.org/orm/6.4/userguide/html_single/) in the
+    # format of legacy-configuration-4.0.xsd (https://github.com/hibernate/hibernate-orm, branch 6.4, b7ef1021).
+    yield ("android", None, "keystore.properties", "storePassword=", h[:24],
+           "\nkeyPassword=" + h[24:48] + "\nkeyAlias=upload\nstoreFile=upload-keystore.jks")
+    yield ("capacitorjs", None, "capacitor.config.json", '{\n  "appId": "com.example.app",\n  "appName": "Example",\n'
+           '  "webDir": "dist",\n  "android": {\n    "buildOptions": {\n      "keystorePath": "release.keystore",\n'
+           '      "keystorePassword": "', h[:24], '",\n      "keystoreAlias": "release",\n      "keystoreAliasPassword": "'
+           + h[24:48] + '"\n    }\n  }\n}')
+    yield ("apacheCordova", None, "build.json", '{\n  "android": {\n    "release": {\n      "keystore": "../android.keystore",\n'
+           '      "storePassword": "', h[:24], '",\n      "alias": "mykey2",\n      "password": "' + h[24:48]
+           + '",\n      "keystoreType": "",\n      "packageType": "bundle"\n    }\n  }\n}')
+    yield ("fluentd", None, "fluent.conf", "<match **>\n  @type forward\n  <security>\n    self_hostname client.invalid\n"
+           "    shared_key ", h[:24], "\n  </security>\n  <server>\n    host aggregator.invalid\n  </server>\n</match>")
+    yield ("sbt", None, ".sbt/.credentials", "realm=Sonatype Nexus Repository Manager\nhost=my.artifact.repo.invalid\n"
+           "user=admin\npassword=", h[:24])
+    yield ("sequelize", None, "config/config.json", '{\n  "development": {\n    "username": "root",\n    "password": "',
+           h[:24], '",\n    "database": "database_development",\n    "host": "127.0.0.1",\n    "dialect": "mysql"\n  }\n}')
+    yield ("hibernate", None, "hibernate.properties", "hibernate.connection.url=jdbc:h2:mem:db1;DB_CLOSE_DELAY=-1\n"
+           "hibernate.connection.username=sa\nhibernate.connection.password=", h[:24])
+    yield ("hibernate", None, "META-INF/persistence.xml", '<persistence-unit name="shop">\n  <properties>\n'
+           '    <property name="jakarta.persistence.jdbc.password" value="', h[:24], '" />\n  </properties>\n</persistence-unit>')
+    yield ("hibernate", None, "hibernate.cfg.xml", "<hibernate-configuration>\n  <session-factory>\n"
+           '    <property name="hibernate.connection.password">', h[:24],
+           "</property>\n  </session-factory>\n</hibernate-configuration>")
+    # Liquibase Secure's license key, which LIQUIBASE_LICENSE_KEY sets
+    # (https://docs.liquibase.com/secure/reference-guide-6-0/parameters/license-key); the page gives no format.
+    yield "liquibase", None, ".env", "LIQUIBASE_LICENSE_KEY=", h[:40]
+    # The other documented forms of the database and broker passwords, most of them in the review's matrix: RabbitMQ's
+    # default user in rabbitmq.conf (docs/access-control.md of https://github.com/rabbitmq/rabbitmq-website, main
+    # 4efadd21), the MariaDB image's user password
+    # (https://mariadb.com/kb/en/mariadb-server-docker-official-image-environment-variables/),
+    # the mysql client's MYSQL_PWD, deprecated in 8.4 (https://dev.mysql.com/doc/refman/8.4/en/environment-variables.html),
+    # the SQL Server image's MSSQL_PASSWORD and its deprecated SA_PASSWORD
+    # (https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-environment-variables), a Redis ACL user
+    # in redis.conf (https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/), the variable redis-cli
+    # reads (https://redis.io/docs/latest/develop/tools/cli/) and Spring Boot's MongoDB and Redis passwords
+    # (https://docs.spring.io/spring-boot/appendix/application-properties/index.html, 4.2.0).
+    yield "rabbitmq", None, "rabbitmq.conf", "default_user = alice\ndefault_pass = ", h[:24]
+    yield "mariadb", "dotenv.password", ".env", "MARIADB_PASSWORD=", h[:24]
+    yield "mysql", None, ".env", "MYSQL_PWD=", h[:24]
+    yield "microsoft-sql-server", None, ".env", "MSSQL_PASSWORD=", h[:24]
+    yield "microsoft-sql-server", None, ".env", "SA_PASSWORD=", h[:24]
+    yield "redis", None, "redis.conf", "user alice on >", h[:24], " ~cached:* +get", "acl"
+    yield "redis", None, ".env", "REDISCLI_AUTH=", h[:24]
+    yield "mongodb", None, "application.properties", "spring.mongodb.username=alice\nspring.mongodb.password=", h[:24]
+    yield "redis", None, "application.properties", "spring.data.redis.host=cache.invalid\nspring.data.redis.password=", h[:24]
+    # The storage account's shared access signature
+    # (https://learn.microsoft.com/en-us/rest/api/storageservices/create-account-sas), which the queue, file, Data Lake
+    # and table clients accept as well as the blob client. The Azure CLI reads it from AZURE_STORAGE_SAS_TOKEN
+    # (--sas-token in src/azure-cli/azure/cli/command_modules/storage/__init__.py, azure-cli-2.94.1).
+    yield ("azure.storage", None, ".env", "AZURE_STORAGE_SAS_TOKEN=sv=2022-11-02&ss=bfqt&srt=sco&sp=rl"
+           "&se=2027-01-01T00:00:00Z&spr=https&sig=", sig)

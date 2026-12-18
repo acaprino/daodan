@@ -101,15 +101,23 @@ def _finding(project: Path, file: str, line: int, rule: str, value: str) -> dict
             "length": len(value), "value": value}
 
 
+def readable(project: Path, name: str) -> str | None:
+    """The file `name` as `secret_mask` reads a text: UTF-8 without its BOM; None for a binary file, which is not read
+    (as `measure_rules.engine_scan`)."""
+    data = (project / name).read_bytes()
+    if b"\0" in data[:8192]:
+        return None
+    return data.decode("utf-8", "replace").removeprefix("\ufeff")
+
+
 def daodan(project: Path, files: list[str]) -> list[dict]:
-    """Daodan's engine on `files`, each read as `secret_mask` reads a text: UTF-8 without its BOM, under its path."""
+    """Daodan's engine on `files`, each read as `readable` reads it, under its path."""
     from daodan.core import secret_mask
     out: list[dict] = []
     for name in files:
-        data = (project / name).read_bytes()
-        if b"\0" in data[:8192]:  # binary, not read: as `measure_rules.engine_scan`
+        text = readable(project, name)
+        if text is None:
             continue
-        text = data.decode("utf-8", "replace").removeprefix("\ufeff")
         for finding in secret_mask._engine().findings(text, name):
             out.append(_finding(project, name, text.count("\n", 0, finding.start) + 1, finding.rule,
                                 text[finding.start:finding.end]))
