@@ -705,6 +705,114 @@ WEB_BUILD = {"root": "web", "runner": "npm", "argv": ["npm", "run", "build"],
              "declared_in": "web/package.json#scripts.build"}
 
 
+# F2.2: a correction round, from Kiri's report of a module
+
+VOICES = [{"voice": "environment", "state": "passed"},
+          {"voice": "build", "state": "failed", "exit_code": 101, "gap": "build_failed"},
+          {"voice": "test:0", "state": "not_run", "after": "build"}, {"voice": "start", "state": "not_run", "after": "build"}]
+
+
+def _entry(**more) -> dict:
+    return {"root": "apps/web", "state": "not_started", "declared_in": "apps/web/package.json#scripts.dev",
+            "tests": [{"path": "apps/web/package.json", "state": "not_run"}], "voices": VOICES, **more}
+
+
+def test_a_report_tells_the_voices_the_module_s_gaps_and_the_end_of_the_first_failed_log():
+    from test_boxes import SECRET
+    gaps = [{"kind": "build_failed", "path": "apps/web/package.json#scripts.dev", "detail": f"npm run build: {SECRET}"},
+            {"kind": "no_tests", "path": "apps/web/package.json", "detail": "x" * 2000},
+            {"kind": "module_test_failed", "path": "api/Makefile:3", "detail": "another module's"}]
+    asked = []
+
+    def log(voice):
+        asked.append(voice)
+        return "head\n" * 2000 + f"error: linker `cc` not found {SECRET}\n"
+
+    said = module_commands.report(_entry(), gaps, log)
+    assert asked == ["build"]  # the first voice that failed: the others only waited
+    assert said["text"].startswith(
+        "\n environment passed\n build failed exit 101 gap build_failed\n test:0 not_run after build\n"
+        " start not_run after build\nGAPS:\n build_failed: npm run build: " + "*" * len(SECRET) + "\n no_tests: "
+        + "x" * module_commands.DETAIL_CHARS + "\nLOG build:\n")
+    # the module's own gaps only, the log's end within its room, and no secret the check finds
+    assert "another module's" not in said["text"] and SECRET not in said["text"]
+    assert said["text"].endswith("error: linker `cc` not found " + "*" * len(SECRET))
+    assert len(said["text"].partition("LOG build:\n")[2]) <= module_commands.REPORT_CHARS
+    # how it failed is the voice, its gap, its exit code and its log: another log is another failure
+    assert said["failed"] == module_commands.report(_entry(), gaps, log)["failed"]
+    assert said["failed"] != module_commands.report(_entry(), gaps, lambda voice: "error: another")["failed"]
+
+
+def test_a_report_is_none_where_nothing_failed_or_the_run_waits_for_the_person(monkeypatch):
+    passed = [{"voice": "environment", "state": "passed"}, {"voice": "start", "state": "passed"}]
+    assert module_commands.report(_entry(state="ready", voices=passed), []) is None
+    assert module_commands.report({"root": ".", "state": "not_started", "declared_in": "x"}, []) is None  # no voices
+    for kind in module_commands.WAITING:  # the model never sees a host or a refusal
+        assert module_commands.report(_entry(), [{"kind": kind, "hosts": ["example.com"]}]) is None
+    # a suite that ran no test is told too: it verified nothing
+    empty = [{"voice": "environment", "state": "passed"}, {"voice": "test:0", "state": "no_tests", "exit_code": 5,
+                                                            "gap": "no_tests"}, {"voice": "start", "state": "passed"}]
+    assert "test:0 no_tests exit 5 gap no_tests" in module_commands.report(_entry(voices=empty), [])["text"]
+
+    def refuse(_text, _name):
+        from daodan.core.container import Gap
+        raise Gap("The secret check failed on report.log", "check the source encoding")
+    from daodan.core import secret_mask
+    monkeypatch.setattr(secret_mask, "masked", refuse)
+    withheld = module_commands.report(_entry(), [{"kind": "build_failed", "path": "apps/web/package.json#scripts.dev",
+                                                  "detail": "private"}], lambda voice: "private")
+    assert "private" not in withheld["text"] and withheld["text"].endswith(
+        f"\nGAPS: {module_commands.WITHHELD}\nLOG build: {module_commands.WITHHELD}")
+
+
+def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_once_with_its_plan_and_the_report(tmp_path):
+    given, project = _given(tmp_path, "web", "api")
+    for name in given["modules"]:
+        given["modules"][name]["digest"] = name
+    first = delegated_tasks.run(module_commands.TASK, given, Asking(lambda prompt: answer(
+        *([_item(node="apps/web/package.json:dev", surface="web")] if prompt.startswith("UNIT: web") else []))), project)
+    assert [one["argv"] for one in first["output"]["modules"]["web"]["plan"]] == [["npm", "run", "dev"]]
+
+    asked = module_commands.revised(given, first, {"apps/web": "\n start failed gap app_not_started", "lib": "\n x"})
+    # `api` planned nothing in the folder and `lib` is no unit's: only `web` is asked, and its digest holds the report
+    assert list(asked["modules"]) == ["web"] and asked["modules"]["web"]["digest"] != "web"
+    assert asked["modules"]["web"]["report"] == (
+        "\nSO FAR:\n 0 start | npm run dev | root apps/web | apps/web/package.json:4 needs_build"
+        "\nREPORT:\n start failed gap app_not_started")
+    fixed = _item(node="Makefile:start", surface="web")
+    engine = Asking(lambda prompt: answer(fixed, read=[{"path": "GUIDE.md", "from": 1, "to": 2}],
+                                          set_aside=[{"what": "apps/web/package.json:dev", "why": "port in use"}]))
+    again = delegated_tasks.run(module_commands.TASK, asked, engine, project)
+    # one call under the correction's instruction; what it asks to read is not followed
+    assert engine.prompts == ["UNIT: web" + asked["modules"]["web"]["report"]]
+    assert module_commands.REVISION in delegated_tasks.instruction(
+        module_commands.SYSTEM + module_commands.REVISION, module_commands.OUTPUT, None)
+    assert list(again["output"]["modules"]) == ["web"]
+
+    revision = module_commands.joined(first, again)
+    assert [one["argv"] for one in revision["output"]["modules"]["web"]["plan"]] == [["make", "start"]]
+    assert revision["output"]["modules"]["api"] == first["output"]["modules"]["api"]
+    assert revision["output"]["revision"] != first["output"]["revision"] == module_commands.identity(
+        first["output"]["modules"])
+    assert revision["output"]["base"] == first["output"]["base"]
+    # the same plans, a round that did not run or one made on another base: no revision, the record itself
+    assert module_commands.joined(first, {**again, "output": {**again["output"], "modules": {
+        "web": first["output"]["modules"]["web"]}}}) is first
+    assert module_commands.joined(first, {**again, "state": "failed"}) is first
+    assert module_commands.joined(first, {**again, "output": {**again["output"], "base": "other"}}) is first
+    assert module_commands.revised(given, {"state": "failed"}, {"apps/web": "\n x"})["modules"] == {}
+
+
+def test_a_correction_round_s_call_keeps_within_the_budget_of_rule_m():
+    """B is 135 000 characters per module and per round: a correction is one call, of the unit's text, the plan so
+    far, the report and the instruction with the correction's paragraph."""
+    instruction = len(delegated_tasks.instruction(module_commands.SYSTEM + module_commands.REVISION,
+                                                  module_commands.OUTPUT, None))
+    plan = module_commands.CALL_CHARS // 10  # a plan as long as a tenth of the text
+    report = module_commands.REPORT_CHARS + 20 * module_commands.DETAIL_CHARS + 2000
+    assert instruction + module_commands.CALL_CHARS + plan + report <= 135_000
+
+
 def _ran(base="r1", **plans) -> dict:
     """A `ran` record of the v9 task whose units' plans are `plans`, made on the base plan `base`."""
     modules = {name: {"root": ".", "plan": list(plan), "set_aside": []} for name, plan in plans.items()}

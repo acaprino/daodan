@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import posixpath
 import subprocess
 import sys
 import threading
@@ -182,6 +183,27 @@ def _planned_run(native: dict, answer: dict, base: dict | None):
 
 
 
+def _reports(result: dict, folder: Path) -> dict:
+    """What a correction round is told of each module the run left failed, by its folder: `module_commands.report` on
+    the module's entry, the run's gaps and the log its first failed voice wrote under `folder` (the run's output,
+    masked as the run keeps it). An entry's place in `apps` is its number in the run (`runner.run_processes`)."""
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.dynamic import runner
+
+    def log(number: int):
+        def read(voice: str) -> str | None:
+            name = runner.voice_log(voice, number)
+            path = next(iter(sorted(folder.rglob(name))), None) if name else None
+            return runner.read_text(path) if path else None
+        return read
+
+    found = {}
+    for number, entry in enumerate(result.get("apps") or ()):
+        if said := module_commands.report(entry, result.get("gaps") or (), log(number)):
+            found[posixpath.normpath(entry["root"] or ".")] = said
+    return found
+
+
 def _toolkit_rows(manifest) -> dict:
     """What `link_calls` holds of Python at the lines where the stack found an interface toolkit's import (40 rows at
     most), and how many such imports there are: why a launcher's reach found a toolkit or not
@@ -272,11 +294,15 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                             "given": commands.given(manifest, graph=graph, premap_record=record)}
                 native = record
                 picked, approved, choices, model = None, [], None, {}
+                only = set((review or {}).get("only") or ())  # a correction round: the folders it runs again, alone
                 if review:
                     model = review["model"]
                     if isinstance((model.get("output") or {}).get("modules"), dict):
                         record, picked, approved, choices = _planned_run(
                             record, model, review.get("base") or dynamic.base_for(manifest, record))
+                        if only:
+                            picked, choices = ([one for one in held if posixpath.normpath(one["root"] or ".") in only]
+                                               for held in (picked, choices))
                     else:
                         record, picked, approved = _reviewed_starts(record, model, review["references"])
                 enter("planning")
@@ -285,10 +311,12 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                 enter("run")
                 with egress.asking("app"):
                     result = app.observe(project, planned, output / "apps")
+                reports = _reports(result, output / "apps") if choices is not None and result["state"] == "ran" else {}
                 enter("tests")
-                suites = _uncovered_tests(project, native, result["apps"], output / "test-only")
+                suites = [] if only else _uncovered_tests(project, native, result["apps"], output / "test-only")
                 with egress.asking("dockerfile-stages"):
-                    stages = runner.stage_tests(project, record, output / "stages") if runner.stage_entries(record) else None
+                    stages = (runner.stage_tests(project, record, output / "stages")
+                              if not only and runner.stage_entries(record) else None)
             finally:
                 enter(phase)  # before the analysis's answers end with it
         return {
@@ -299,7 +327,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
             **({"discovery": model, "selected_proposals": approved} if review else {}),
             "declared_tests": native.get("tests", []),
             "apps": result["apps"], "gaps": result["gaps"], "premap_gaps": record.get("gaps", []),
-            "test_only": suites, **({"stages": stages} if stages else {}),
+            "test_only": suites, **({"stages": stages} if stages else {}), **({"reports": reports} if reports else {}),
             **({"logs": _logs(output)} if result["gaps"] or result["state"] != "ran" else {}),
             **({"presses": tried} if (tried := window_handlers.presses(output / "apps", manifest if linked else None)) else {}),
         }
@@ -320,10 +348,13 @@ def _model_starts(discovery: dict) -> int:
 def brief(row: dict) -> dict:
     apps, gaps = row.get("apps", ()), row.get("gaps", ())
     ready = sum(app["state"] == "ready" for app in apps)
+    first = (row.get("rounds") or [{}])[0].get("apps") or ()  # the model's plan as first run, before any correction
     return {"commit": row["commit"], "state": row["state"], "phase": row.get("phase"),
             "cause": row.get("cause"), "modules": len(row.get("modules", ())), "starts": len(row.get("starts", ())),
             "attempted": len(apps), "ready": ready, "gaps": sorted({gap["kind"] for gap in gaps}),
             "seconds": row.get("seconds"),
+            **({"rounds": len(row["rounds"]) - 1, "ended": row.get("correction"),
+                "ready_uncorrected": sum(app["state"] == "ready" for app in first)} if row.get("rounds") else {}),
             **({"llm": row["discovery"]["state"], "llm_gaps": sorted({
                 gap["kind"] for gap in row["discovery"].get("gaps", [])}), "llm_starts": _model_starts(row["discovery"]),
                 "selected_proposals": len(row["selected_proposals"])} if "discovery" in row else {})}
@@ -351,10 +382,15 @@ else:
     app = modal.App("daodan-corpus-effort-comparison" if os.environ.get("KIRI_COMPARE_EFFORT") == "1"
                     else "daodan-module-corpus", image=image)
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import correction
+
     if os.environ.get("KIRI_CORPUS_LLM") == "1":
         sys.path.insert(0, str(REPO / "tests"))
         from modal_live_llm import READER_HARD_LIMIT, app as command_reader, infer_commands
         app.include(command_reader)
+    if correction.rounds() and not (planner() and os.environ.get("KIRI_CORPUS_LLM") == "1"):
+        raise ValueError("KIRI_CORRECT corrects the planner's plan: it needs KIRI_PLANNER=1 and KIRI_CORPUS_LLM=1")
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
@@ -388,18 +424,20 @@ else:
         try:
             combined = os.environ.get("KIRI_CORPUS_LLM") == "1"
             # Include time queued behind other readers. The workflow itself expires after 350 minutes.
-            limit = min(345 * 60, (2 + peers) * LIMIT + 120) if combined else LIMIT + 60
+            # A correction round is one more run in the VM, after one more wait for the reader.
+            limit = min(345 * 60, (2 + peers + 2 * correction.rounds()) * LIMIT + 120) if combined else LIMIT + 60
             box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=limit)
             phase = entering("handler_audit" if audit else "discovery" if combined else "native")
             result = _invoke(box, source, phase, audit)
             if combined and result.get("state") == "prepared":
                 progress = {key: result[key] for key in ("starts", "premap_gaps", "declared_toolchains", "network_decisions")}
+                given, base = result["given"], result.get("base")
                 phase = entering("waiting_for_model")
                 with model_slot:
                     phase = entering("inference")
                     try:
                         task = infer_commands.spawn(
-                            source, result["given"], os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
+                            source, given, os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
                             runnable_given=result.get("runnable"),
                         )
                         try:
@@ -415,9 +453,36 @@ else:
                 references = [{key: one.get(key) for key in ("kind", "root", "argv", "surface")}
                               for one in catalog["commands"] if one["kind"] == "starts"]
                 phase = entering("resume")
-                result = _invoke(box, source, phase, {"model": model, "references": references,
-                                                      "base": result.get("base")})
+                result = _invoke(box, source, phase, {"model": model, "references": references, "base": base})
                 result["network_decisions"] = progress["network_decisions"] + result.get("network_decisions", [])
+                if correction.rounds() and result.get("state") == "ran":
+                    def ask(record: dict, reports: dict[str, str]) -> dict:
+                        nonlocal phase
+                        phase = entering("waiting_for_model")
+                        with model_slot:
+                            phase = entering("correction")
+                            try:
+                                task = infer_commands.spawn(
+                                    source, given, os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench",
+                                    revision={"record": record, "reports": reports})
+                                try:
+                                    return task.get(timeout=READER_HARD_LIMIT + 30)
+                                except TimeoutError:
+                                    task.cancel()
+                                    raise
+                            except Exception as error:  # the round ends the batch, the result stays the round before's
+                                return {"state": "failed", "gaps": [{"kind": "inference_failed",
+                                        "detail": f"{type(error).__name__}: {error}"[:400]}]}
+
+                    def run(record: dict, roots: list[str]) -> dict:
+                        nonlocal phase
+                        phase = entering("correction_run")
+                        return _invoke(box, source, "resume", {"model": record, "references": references,
+                                                               "base": base, "only": roots})
+
+                    result, revision, history, ended = correction.correct(result, model, ask, run, correction.rounds())
+                    result.update(rounds=history, correction=ended, **({"revision": revision} if revision is not model else {}))
+                result.pop("reports", None)  # what a round was told is in its row of `rounds`
             return {**progress, **result, "sandbox": box.object_id, "seconds": round(time.monotonic() - started, 1)}
         except Exception as error:
             return {**progress, "state": "blocked", "phase": phase, "cause": f"{type(error).__name__}: {error}"[:1000],
@@ -474,7 +539,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
-                    "planner": planner(),
+                    "planner": planner(), "correct": correction.rounds(),
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
                     "verify": verify(), "explore": explore(), "projects": rows}
             tmp = target.with_suffix(".tmp")

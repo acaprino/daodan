@@ -65,6 +65,15 @@ on:
         description: "corpus: also explore each started app (a page's controls in the browser, a desktop window's through AT-SPI)"
         type: boolean
         default: false
+      planner:
+        description: "corpus, with discovery: the model plans each module (module_commands) and Kiri runs its plan, by: flag"
+        type: boolean
+        default: false
+      correct:
+        description: "corpus, with planner: the rounds in which the model corrects its plan from Kiri's report (one batch at most)"
+        type: choice
+        options: ["0", "1", "2", "3"]
+        default: "0"
       handler_audit:
         description: "corpus: read only the syntax of saved GUI handler sites from this run ID"
         type: string
@@ -353,6 +362,8 @@ jobs:
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
+          KIRI_PLANNER: ${{ inputs.planner && '1' || '0' }}
+          KIRI_CORRECT: ${{ inputs.correct }}
           KIRI_HANDLER_AUDIT: ${{ inputs.handler_audit }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}

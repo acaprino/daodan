@@ -163,6 +163,8 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Network | `approve_network` | `true`: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `false`: Daodan's normal handling of requests. |
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
+| Planner | `planner` | With the discovery: the model plans each module (`module_commands`, `KIRI_PLANNER=1`) and Kiri runs its plan, every choice recorded `by: flag`. Off, the per-unit `commands` task proposes and only a proposal the catalogue's reference matches is run (below). |
+| Correction | `correct` | With the planner: the rounds, 0 to 3, in which the model corrects its plan from Kiri's report (`KIRI_CORRECT`, below). One batch at most: the flag stands for the person's confirmation and renews none. |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
 | Reader | `endpoint` | The profile of `.mukade/endpoints.json` the command reader uses: `janura-bench` (default) or `openrouter-sonnet` (Sonnet through OpenRouter, key `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`). The run's file carries it in `endpoint`. A result with another model is not compared with a baseline measured with `janura-bench`. |
 
@@ -186,6 +188,31 @@ secret. The comparison with `commands.json` comes after the answer.
   further call is sent (`gateway.unreachable` in the JSON, `gateway_irraggiungibile` in the CSV).
 - The log lines `KIRI_PHASE` name the phase: `discovery`, `waiting_for_model`, `inference`, `resume`, or `native`.
 
+### Correction rounds
+
+With `planner=true` and `correct` above 0, each project's run is three arms in one: the base plan is a run of its
+own (`discovery=false`), round 0 is the model's plan as first run, and the last round is the plan corrected.
+
+- After Kiri ran the plan, each module with a voice that failed or ran no test has a report
+  (`module_commands.report`): its voices in order, its own gaps and the last 4 000 characters of the first failed
+  voice's log. The logs are masked as the run keeps them; details and log pass the secret check too, and where it
+  cannot read them neither is sent (`log_withheld`).
+- A run with a `host_denied` or `approval_required` gap is not corrected: the model never sees a host or a refusal.
+- The model is asked again only for the units that planned those folders, one call each, on the same text with the
+  plan as kept (`SO FAR`) and the report (`REPORT`). What it asks to read is not followed. `check` keeps the answer
+  as any other, and the plans are laid over the record (`module_commands.joined`): the next revision.
+- Kiri runs again only the folders that failed, in the same VM (`correction.laid` replaces their apps and gaps).
+- The batch ends when nothing is left failed (`corrected`), when a folder fails the same way as when it was last
+  told (`same_failure`: the same voice, gap, exit code and log), when the model answers the same plans
+  (`plan_unchanged`) or does not answer (`inference_<state>`), when Kiri does not run the revision (`run_<state>`),
+  or after the rounds asked (`rounds`).
+- The row keeps `rounds` (round 0, then each round's folders, model calls, what was sent, the apps it ran and
+  Kiri's seconds), `correction` (why it ended) and `revision` (the last plan run, where one was).
+
+Not corrected yet: a suite of a module with no start (`test_only`, which runs from the pre-map and not from the
+plan), and the tests of a Dockerfile's stages. Each round is an analysis of its own for the network: a host
+answered in round 0 is answered again, and recorded again.
+
 ### Output
 
 Each job writes `kiri-corpus-<shard>.json` (artifact `kiri-corpus-<shard>`) and prints a line `KIRI_CASE` for each
@@ -196,7 +223,8 @@ policy and one memory, and that each project appears once at the commit of its s
 - `kiri-corpus.csv`, one row per project: outcome (`esito`), modules, starts found and attempted (`avvii_tentati`:
   the modules whose command Kiri took on), ready modules (`pronti`), test commands and passed tests, toolchain
   versions, gaps and cause, seconds, and the columns of the discovery (`stato_llm`, `chiamate_llm`, `risposte_llm`,
-  `retry_llm`, `comandi_llm`, `citazioni_scartate`, `gateway_irraggiungibile`);
+  `retry_llm`, `comandi_llm`, `citazioni_scartate`, `gateway_irraggiungibile`) and those of the correction
+  (`giri_correzione`, `pronti_senza_correzione`: the modules ready in round 0, `fine_correzione`);
 - `kiri-host.csv`: the network decisions by phase, tool, host and port;
 - `kiri-summary.json`: the counts by outcome, the pre-map gaps where an expected start is missing, the gaps where a
   module was started and none is ready, and the projects still missing.
@@ -212,6 +240,8 @@ The workflow **Modal** (`.github/workflows/modal.yml`) runs only by hand:
 gh workflow run modal.yml -f run=corpus
 gh workflow run modal.yml -f run=corpus -f only=solid-hackernews,spring-petclinic -f memory_gb=4
 gh workflow run modal.yml -f run=corpus -f discovery=true -f wide=true
+gh workflow run modal.yml -f run=corpus -f only=normcap,lldap -f discovery=true -f planner=true -f correct=3 \
+  -f endpoint=openrouter-sonnet
 gh workflow run modal.yml -f run=report -f corpus_run=<run id>
 ```
 
@@ -219,8 +249,9 @@ gh workflow run modal.yml -f run=report -f corpus_run=<run id>
 With `supplement_run` it adds the projects of a second run at the same commit and network policy; for a project in
 both, the first run's result is used.
 
-One part directly on Modal (`KIRI_CORPUS_LLM=1` for the discovery, `KIRI_AUTO_APPROVE=0` to turn the automatic
-answers off, `KIRI_MEMORY_GB` for the memory):
+One part directly on Modal (`KIRI_CORPUS_LLM=1` for the discovery, `KIRI_PLANNER=1` for the planner,
+`KIRI_CORRECT=<rounds>` for the correction, `KIRI_AUTO_APPROVE=0` to turn the automatic answers off,
+`KIRI_MEMORY_GB` for the memory):
 
 ```sh
 modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --shard 0 --shards 8
@@ -303,6 +334,12 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     approval and the correction, runs five of them: normcap, healthchecks, paperless-ngx, alacritty, lldap; it goes
     on only if the model's plan does at least as well as the base plan with no regression.
   - Network requests are answered once per analysis (`approve_network`, `by: flag`).
+  - The arms (written 18 December 2026, before any run of them). The base plan is the run with `discovery=false`.
+    The model's plan without correction is round 0 of the run with `planner=true` and `correct=3`, and the plan
+    with correction is that run's last round: one run gives both, so the gain of the correction compares the same
+    plan, model answers and VM. Kiri's minutes without the correction are round 0's seconds; with it, the run's.
+  - A correction round is one call: at most `CALL_CHARS` of the unit's text, the plan so far, the report and the
+    instruction with the correction's paragraph, within B (`tests/test_module_commands.py`).
   - If the rule passes, with an engine the App offers the model's plan by default and the hand-written binding rules
     of `premap/renovate.py` shrink to what the base plan needs. If it does not, the task stays off and the part that
     does not pay is removed.
