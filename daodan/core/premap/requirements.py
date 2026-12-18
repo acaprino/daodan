@@ -208,7 +208,9 @@ def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
     try:
         text = disk_text(context, rel)
     except (OSError, confinement.ConfinementError) as error:
-        gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__, "detail": str(error),
+        # the error names the file's absolute path on this machine: the gap names it from the project's root
+        gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                     "detail": f"{rel} is a link or cannot be read, so the requirements it lists are not in the map",
                      "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
         return None
     return None if text is None else text.replace("\r\n", "\n")
