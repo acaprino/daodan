@@ -1308,6 +1308,9 @@ try {
     await group.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
     assert.match(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
     assert.match(await group.getByRole('region', { name: 'Modifiche a mano', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    const nodeHistory = group.getByRole('list', { name: 'Cronologia del nodo', exact: true });
+    await nodeHistory.getByText('R1 · Analisi · daodan', { exact: true }).waitFor();
+    assert.match(await nodeHistory.innerText(), /R2 · Modifica a mano · ada[\s\S]*R1 · Analisi · daodan/);
     const restoreName = group.getByRole('button', { name: 'Torna al nome dell’analisi', exact: true });
     await restoreName.waitFor();
     await restoreName.click();

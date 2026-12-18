@@ -32,8 +32,8 @@ from daodan.core.snapshot_store import _plain
 __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_command", "adopt", "analyse",
            "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
            "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
-           "field_history", "find", "fingerprint", "head", "history", "object_history", "field_target", "incoming", "keep_answer", "keep_choice",
-           "key_of", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
+           "field_history", "field_target", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
+           "key_of", "object_history", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
@@ -786,7 +786,7 @@ def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
              "set_id": edit if action == "set" else value_of,
              "author": author if action == "set" else writer, "producer_rev": producer_rev,
              "confirmed_by": author if action == "confirm" else None}
-            for edit, number, object_id, path, action, base, value, value_of, author, writer, producer_rev
+             for edit, number, object_id, path, action, base, value, value_of, author, writer, producer_rev
              in db.execute(query + " ORDER BY e.edit_id", values)]
 
 
@@ -1039,7 +1039,8 @@ def find(db: sqlite3.Connection, key: str) -> str:
                   ("technical_records", "payload_json"), ("edges", "attributes_json"))
         sql = " UNION ALL ".join(
             f"SELECT v.object_id FROM versions AS v JOIN {table} AS t USING (version_id)"
-            f" WHERE v.until_rev IS NULL AND json_extract(t.{column}, '$.identity.key') = :key"
+            f" WHERE v.until_rev IS NULL AND json_type(t.{column}, '$.identity.key') = 'text'"
+            f" AND json_extract(t.{column}, '$.identity.key') = :key"
             for table, column in tables)
         found = db.execute(sql, {"key": key}).fetchmany(2)
         if len(found) == 1:

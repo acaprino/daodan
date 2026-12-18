@@ -438,8 +438,9 @@ def test_object_history_follows_versions_and_fields_without_widening_manual_writ
             assert project_file.changes(db, before, before + 1)["changed"] == []
             assert project_file.history(db)[-1]["edits"][0]["key"] == ref
             assert project_file.field_history(db, oid, pointer)[-1]["confirmed_by"] == "ada"
+        edge_id = project_file.find(db, edge)
         _reanalyse(db, grade="inferred")
-        assert project_file.find(db, edge) == project_file.object_history(db, edge)["object_id"]
+        assert project_file.object_history(db, edge)["object_id"] == edge_id
         for view in (project_file.applied(_envelope(grade="inferred"), db), project_rows.to_envelope(db)):
             relation = next(item for item in view["relations"] if item["ref"] == edge)
             assert relation["status"] == "confirmed" and relation["field_provenance"]["grade"]["confirmed_by"] == "ada"
@@ -598,6 +599,7 @@ def test_confirming_a_value_does_not_freeze_its_producer_or_credit_a_conflicting
     with closing(project_file.open_project(path, write=True)) as db:
         module = project_file.find(db, "module:core")
         project_file.confirm_field(db, object_id=module, field_path=field, author="ada", base_rev=1)
+        assert project_file.field_target(db, "module:core", field) == (module, field)
         for version, kind in (("11", "library"), ("11", "library"), ("12", "service")):
             env = envelope(version, kind)
             project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES,
