@@ -60,3 +60,14 @@ def test_a_script_a_step_reaches_twice_or_that_runs_itself_is_read_once():
     assert [(entry["declared_in"], entry["argv"]) for entry in compose.facts(starts, ".")] == [
         ("scripts/ci.sh", ["docker", "compose", "up", "db"]), ("scripts/d.sh", ["docker", "compose", "up", "api"])]
     assert not gaps
+
+
+def test_a_script_two_scripts_run_is_read_past_the_one_that_does_not_change_folder_in_either_order():
+    """`a.sh` changes folder, `b.sh` does not, and both run `common.sh`: its `up` runs where the step runs, through
+    `b.sh`, and `a.sh` is a gap, whichever of them the step runs first."""
+    files = {"a.sh": "cd sub\n./scripts/common.sh\n", "b.sh": "./scripts/common.sh\n",
+             "scripts/common.sh": "docker compose up -d db\n"}
+    for script in ("./a.sh\n./b.sh\n", "./b.sh\n./a.sh\n"):
+        starts, gaps = compose.started("ci", script, ".", files.get)
+        assert starts == [("scripts/common.sh", ["docker", "compose", "up", "-d", "db"])]
+        assert [(gap["kind"], gap["path"]) for gap in gaps] == [("compose_not_read", "a.sh")]

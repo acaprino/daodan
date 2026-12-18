@@ -91,9 +91,10 @@ def test_compose_emits_profile_commands_and_reads_profile_facts_with_gap_on_fail
 
 def test_compose_reads_the_one_example_beside_an_env_file_the_project_does_not_hold(tmp_path):
     """An `env_file` the project does not hold is not in the container's copy, and `config` fails without it: with the one
-    example the project publishes beside it, a copy of it is made there before Compose reads the files, in each
-    source that runs Compose, and the model says it read the example; two examples are the project's choice, and a
-    file Compose does not require (`required: false`) or one it interpolates is left alone."""
+    example the project publishes beside it, a copy of it is made there before Compose reads the files, and the model
+    says it read the example; BuildKit's helper reads no env_file (`--no-env-resolution`), and needs no copy. Two
+    examples are the project's choice, and a file Compose does not require (`required: false`) or one it interpolates
+    is left alone."""
     files = {
         "compose.yaml": "services:\n  web:\n    image: app:1\n    env_file: .env\n  db:\n    image: pg:1\n"
                         "    env_file:\n      - path: db/.env\n      - path: opt.env\n        required: false\n"
@@ -112,7 +113,7 @@ def test_compose_reads_the_one_example_beside_an_env_file_the_project_does_not_h
         context = premap.Context(manifest, store)
         cmds = compose.commands(context)
         assert cmds[0] == {"tool": compose.NAME, **copy} and not any(c["argv"][0] == "cp" for c in cmds[1:])
-        assert dockerfile.commands(context)[0] == {"tool": dockerfile.TOOL, **copy}
+        assert not any(c["argv"][0] == "cp" for c in dockerfile.commands(context))
         model = {"services": {"web": {"image": "app:1", "environment": {"PORT": "8000"}}}}
         answer = {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"}
         names = {"returncode": 0, "stdout": "web\n", "stderr": "", "root": "/work"}

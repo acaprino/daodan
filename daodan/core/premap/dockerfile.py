@@ -6,17 +6,19 @@ lexer BuildKit expands words with; the `go.mod` and `go.sum` beside it lock the 
 the host and carries in, `preparation.go_modules`: the build has no network), which prints each stage with its base and each instruction with its lines,
 its words expanded with the Dockerfile's ARG and ENV values and its flags. A build is declared where Compose
 declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Compose picks it, and each secondary
-file for the services it adds), Compose itself (`docker-compose --profile '*' config --format json`, the static
-binary `compose` pins, which the helper runs, every profile's services in it) resolves each service's `build`, its
-context, Dockerfile and arguments, and the helper reads that Dockerfile with them; a service only a profile starts
-is no start, as in `compose`.
+file for the services it adds), Compose itself (`docker-compose --profile '*' config --format json
+--no-env-resolution`, the static binary `compose` pins, which the helper runs, every profile's services in it and no
+service's env_file read) resolves each service's `build`, its context, Dockerfile and arguments, and the helper reads
+that Dockerfile with them; a service only a profile starts is no start, as in `compose`.
 A `docker` command a CI step runs (`ci_builds`, `renovate`: a `build-push-action` step as the `docker buildx build` it
 runs) is read by Buildx's own `build` command at `BUILDX` (`--cli`: the words it is called by, its flags), in the
 folder the step runs in, and its Dockerfile as BuildKit reads it with the step's arguments; one that names a stage
 (`--target`) is a `tests` entry, runner `buildkit`, its `image` the build, which the dynamic step runs
-(`dynamic.runner.stage_tests`): the stage's RUN instructions are the check the CI makes. A command that is no
-build is nothing; a build Buildx or BuildKit do not read, a `model_failed` gap naming the step; a build with a word
-the shell or the CI computes (`computed`), a `model_partial` one: what it builds is not written.
+(`dynamic.runner.stage_tests`): the stage's RUN instructions are the check the CI makes; one that names none is an
+image start, its context the step's. A command that is no build is nothing; a build Buildx or BuildKit do not read,
+a `model_failed` gap naming the step; a build with a word the shell or the CI computes (`computed`) that Buildx fails
+on or places in what BuildKit reads (the target, an argument), or in a folder the CI computes, a `model_partial`
+one: what it builds is not written, and the Dockerfile Buildx finds for it is not read alone either.
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`), one no Compose file and no CI step builds, is read as
 `docker build -f <it> <its folder>` reads it: that folder the context, no argument. Such a build is a start only
@@ -71,11 +73,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files) if detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",
-           "declared_in": item["declared_in"], **({"computed": True} if item.get("computed") else {})}
+           "declared_in": item["declared_in"], **{key: item[key] for key in ("computed", "folder") if key in item}}
           for item in (getattr(context, "stated", None) or {}).get("ci_builds") or ()]
-    copies = [{**copy, "tool": TOOL} for copy in compose.env_examples(context)[0]] if composed else []
     # what Compose and the CI build first: a Dockerfile one of them builds is not read alone (`read`)
-    return [*copies, *composed, *ci, *alone] or None
+    return [*composed, *ci, *alone] or None
 
 
 def _under(folder: str, rel: str) -> str:
@@ -127,7 +128,6 @@ def external_stages(build: dict):
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
-    commands, results, _ = compose.prepared(commands, results)  # the example env_files: `compose` says so
     facts, starts, gaps, built, tests = [], [], [], set(), []
     stated = getattr(context, "stated", None) or {}
     compose_starts = {item.get("declared_in") for item in stated.get("starts") or ()}
@@ -198,17 +198,26 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         if command["argv"][1] == "--cli":  # a CI step's `docker` command, as Buildx reads it
             step, line = command["declared_in"], shlex.join(command["argv"][2:])
-            if result["returncode"] != 0:
+            answer = json.loads(result["stdout"]) if result["returncode"] == 0 else None
+            if answer == {}:  # no build
+                continue
+            # Buildx fails only on a build (`cli`): one with a computed word it fails on or places in what BuildKit
+            # reads (the target, an argument), or in a folder the CI computes, is not written; a computed tag changes
+            # nothing BuildKit reads, and the build is read as written
+            if command.get("computed") and (answer is None or command.get("folder") or any(
+                    "$" in word or "`" in word for word in (answer.get("target") or "", *answer["args"],
+                                                            *answer["args"].values()))):
+                said = (f"runs in `{command['folder']}`, a folder the CI computes or outside the checkout"
+                        if command.get("folder") else "builds with a word the shell or the CI computes")
+                gaps.append({"kind": "model_partial", "path": step,
+                             "detail": f"{NAME}: `{line}` {said}: what it builds is not written, and Daodan does not "
+                                       "read it"})
+                if answer and not command.get("folder"):  # the Dockerfile Buildx found: no build of Daodan's own
+                    built.add(_under(command["cwd"], answer["dockerfile"]))
+                continue
+            if answer is None:
                 gaps.append({"kind": "model_failed", "path": step,
                              "detail": f"{NAME}: `{line}`: {(result['stderr'] or '').strip()[-400:]}"})
-                continue
-            answer = json.loads(result["stdout"])
-            if not answer:  # no build
-                continue
-            if command.get("computed"):
-                gaps.append({"kind": "model_partial", "path": step,
-                             "detail": f"{NAME}: `{line}` builds with a word the shell or the CI computes: what it "
-                                       "builds is not written, and Daodan does not read it"})
                 continue
             dockerfile, ctx = _under(command["cwd"], answer["dockerfile"]), _under(command["cwd"], answer["context"])
             built.add(dockerfile)
@@ -216,6 +225,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 facts.append({"dockerfile": dockerfile, "context": ctx, "args": answer["args"],
                               "stages": answer["stages"], "declared_in": step,
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
+            # the image the step builds is a start, as a Compose service's build is: the CI states its context
+            if not answer.get("target") and not any(start["image"].get("dockerfile") == dockerfile
+                                                     and start["image"].get("context") == ctx for start in starts):
+                starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None, "declared_in": step,
+                               "port": _exposed_port(answer["stages"]), "needs_build": False,
+                               "image": {"dockerfile": dockerfile, "context": ctx, "args": answer["args"]}})
             image = {"dockerfile": dockerfile, "context": ctx, "args": answer["args"], "target": answer.get("target")}
             # the stage the CI builds by name, its RUN instructions the step's check: once, where two steps build it
             if answer.get("target") and all(test["image"] != image for test in tests):

@@ -161,10 +161,11 @@ func fileArgs(files []string) []string {
 	return args
 }
 
-// Compose's model of `file`, in its folder, with every profile's services (compose-go's profile `*`): once with the
-// values of its folder's tracked .env in the environment, which Compose prefers to the file's placeholders (the model
-// the build reads), once with nothing interpolated (what names a variable). An error is Compose's own words of the run
-// without the values, which hold none.
+// Compose's model of `file`, in its folder, with every profile's services (compose-go's profile `*`) and no service's
+// env_file read (`--no-env-resolution`: a build reads none, and a profile's missing one would fail the whole file):
+// once with the values of its folder's tracked .env in the environment, which Compose prefers to the file's
+// placeholders (the model the build reads), once with nothing interpolated (what names a variable). An error is
+// Compose's own words of the run without the values, which hold none.
 func models(files []string, root string) (real, raw composed, values map[string]string, err error) {
 	known := map[string]map[string]string{}
 	if data, readErr := os.ReadFile(dotenvValues); readErr == nil {
@@ -175,7 +176,7 @@ func models(files []string, root string) (real, raw composed, values map[string]
 	values = known[filepath.ToSlash(env)]
 	run := func(into *composed, extra []string, more ...string) error {
 		command := exec.Command("docker-compose", append(append(fileArgs(files), "--profile", "*", "config", "--format",
-			"json"), more...)...)
+			"json", "--no-env-resolution"), more...)...)
 		command.Env = append(os.Environ(), extra...)
 		out, err := command.Output()
 		if err == nil {
@@ -188,7 +189,8 @@ func models(files []string, root string) (real, raw composed, values map[string]
 		given = append(given, name+"="+value)
 	}
 	if err = run(&real, given); err != nil {
-		command := exec.Command("docker-compose", append(fileArgs(files), "--profile", "*", "config", "--format", "json")...)
+		command := exec.Command("docker-compose", append(fileArgs(files), "--profile", "*", "config", "--format", "json",
+			"--no-env-resolution")...)
 		if _, plain := command.Output(); plain != nil {
 			if exit, ok := plain.(*exec.ExitError); ok {
 				return real, raw, values, errors.New(strings.TrimSpace(string(exit.Stderr)))

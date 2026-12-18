@@ -33,6 +33,7 @@ caller's folder: one that changes folder and runs Compose is a `compose_not_read
 """
 from __future__ import annotations
 
+import functools
 import json
 from pathlib import PurePosixPath
 import posixpath
@@ -474,28 +475,36 @@ def makes(path: str, text: str, cwd: str, read) -> list[dict]:
 
 def started(path: str, text: str, cwd: str, read) -> tuple[list[tuple[str, list[str]]], list[dict]]:
     """The `docker compose up` commands (`invocations`) a shell `text` written at `path` runs from `cwd`, each with
-    the path it is written at: `text`'s, and the shell scripts' of the checkout it runs (`followed`, each once), which
-    run from the same folder; `read(rel)` is a file's text or None. A gap for a line Daodan does not read, and for a
-    script that changes folder and runs Compose, or runs a script that does: the first such script on the way."""
+    the path it is written at: `text`'s, and the shell scripts' of the checkout it runs (`_runs`, `DEPTH` deep, each
+    once), which run from the same folder; `read(rel)` is a file's text or None. A gap for a line Daodan does not read,
+    and for a script that changes folder and runs Compose, or runs a script that does; a script reached past no change
+    of folder is read where its caller runs, whatever other way reaches it."""
     written = shell.written(text)
     if written is None:
         return [], [{"kind": "source_unavailable", "path": path, "detail": "the Bash grammar is not available",
                      "remedy": "Install the tree-sitter Bash grammar to inspect CI commands."}]
-    found, gaps, moved, hidden = [], [], {}, set()
-    for rel, (_, caller) in {path: (0, None), **followed(text, cwd, read)}.items():
-        body = text if rel == path else read(rel)
-        words, unread = _invocations(written if rel == path else shell.written(body) or ())
-        said = [not_read(rel, line) for line in unread] + makes(rel, body, cwd, read)
-        moved[rel] = moved.get(caller) or (rel if rel != path and any(
-            command[0] in MOVES for command in simple_commands(body)) else None)
-        if moved[rel] is None:
-            found, gaps = found + [(rel, argv) for argv in words], gaps + said
-        elif (words or said) and moved[rel] not in hidden:
-            hidden.add(moved[rel])
-            gaps.append({"kind": "compose_not_read", "path": moved[rel],
-                         "detail": f"{moved[rel]} changes folder and runs Docker Compose, or a script that does, in "
-                                   "a folder Daodan does not follow: the services it starts do not start beside "
-                                   "the tests"})
+    body = functools.cache(lambda rel: text if rel == path else read(rel))
+    runs = functools.cache(lambda rel: _runs(body(rel), cwd, read))
+    moves = functools.cache(lambda rel: rel != path and any(words[0] in MOVES for words in simple_commands(body(rel))))
+
+    @functools.cache
+    def said(rel: str) -> tuple[list[tuple[str, list[str]]], list[dict]]:
+        words, unread = _invocations(written if rel == path else shell.written(body(rel)) or ())
+        gaps = [not_read(rel, line) for line in unread] + makes(rel, body(rel), cwd, read)
+        return [(rel, argv) for argv in words], gaps
+
+    # the scripts reached past no change of folder (`breadth_first_search`, not past a script that changes it)
+    clear = {path: (0, None), **graph_algorithms.breadth_first_search(
+        runs(path), lambda rel: () if moves(rel) else runs(rel), limit=DEPTH - 1)}
+    found, gaps = [], []
+    for rel, (depth, _) in clear.items():
+        if not moves(rel):
+            more, told = said(rel)
+            found, gaps = found + more, gaps + told
+        elif any(any(said(one)) for one in graph_algorithms.breadth_first_search([rel], runs, limit=DEPTH - 1 - depth)):
+            gaps.append({"kind": "compose_not_read", "path": rel,
+                         "detail": f"{rel} changes folder and runs Docker Compose, or a script that does, in a folder "
+                                   "Daodan does not follow: the services it starts do not start beside the tests"})
     return found, gaps
 
 

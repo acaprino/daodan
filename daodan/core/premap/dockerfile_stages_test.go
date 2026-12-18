@@ -119,3 +119,24 @@ func TestComposeModelHoldsTheBuildsOfEveryProfile(t *testing.T) {
 		t.Fatalf("expected the profile's build beside the default one: %+v", real.Services)
 	}
 }
+
+func TestComposeModelReadsTheBuildsPastAProfileServicesMissingEnvFile(t *testing.T) {
+	if _, err := exec.LookPath("docker-compose"); err != nil {
+		t.Skip("docker-compose is not installed")
+	}
+	dir := t.TempDir()
+	text := "services:\n  app:\n    build: .\n  e2e:\n    build: .\n    profiles: [test]\n    env_file: e2e.env\n"
+	if err := os.WriteFile(filepath.Join(dir, "compose.yaml"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	real, raw, _, err := models([]string{"compose.yaml"}, dir)
+	if err != nil {
+		t.Fatalf("e2e.env is not in the project, and no build reads it: %v", err)
+	}
+	for _, model := range []composed{real, raw} {
+		if model.Services["app"].Build == nil || model.Services["e2e"].Build == nil {
+			t.Fatalf("expected both builds: %+v", model.Services)
+		}
+	}
+}

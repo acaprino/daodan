@@ -558,7 +558,9 @@ def _ci_builds(rel: str, doc) -> list[dict]:
     `docker buildx build` it runs (`BUILD_ACTION`; its context, else the checkout), as the `ci_builds` facet states
     them: `{declared_in, cwd, argv}`, `cwd` the folder GitHub runs the step in. Which of them builds, and what,
     Buildx's own `build` command reads (`premap/dockerfile.py`). One with a word the shell or the CI computes, or with
-    no whole syntax tree, has `computed`: what it builds is not written, and a build of it is a gap there."""
+    no whole syntax tree, has `computed`; one in a folder the CI computes or outside the checkout has it too, its
+    `folder` that one and `cwd` the checkout: `dockerfile` writes a gap for such a build where Buildx does not read it
+    as written."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     found, where = [], _directory(doc)
@@ -578,15 +580,17 @@ def _ci_builds(rel: str, doc) -> list[dict]:
                 found.append({"declared_in": path, "cwd": ".", "argv": argv,
                               **({"computed": True} if "${{" in " ".join(argv) else {})})
                 continue
-            cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
-            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")):
+            if not isinstance(script, str):
                 continue
+            cwd = posixpath.normpath(str(step.get("working-directory") or folder or "."))
+            # a folder the CI computes, or outside the checkout: Buildx still says which command builds
+            unknown = {"folder": cwd} if "${{" in cwd or cwd.startswith(("/", "..")) else {}
             for _sets, words, _line, whole in shell.written(script) or ():
                 at = next((at for at in compose.programs(words) if words[at:at + 1] == ["docker"]), None)
                 if at is not None and words[at + 1:at + 2] != ["compose"]:
-                    computed = not whole or any("$" in word or "`" in word for word in words[at:])
-                    found.append({"declared_in": path, "cwd": cwd, "argv": words[at:],
-                                  **({"computed": True} if computed else {})})
+                    computed = unknown or not whole or any("$" in word or "`" in word for word in words[at:])
+                    found.append({"declared_in": path, "cwd": "." if unknown else cwd, "argv": words[at:],
+                                  **({"computed": True} if computed else {}), **unknown})
     return found
 
 

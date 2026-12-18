@@ -78,7 +78,8 @@ the copy.
   The services of a CI step's `up` are those of the file Compose reads first for it: the first `-f`, `-fX`, `-f=X`,
   `--file X` or `--file=X` of its options, else the first of `COMPOSE_FILE` in the step's environment, split on
   `COMPOSE_PATH_SEPARATOR`. A `COMPOSE_FILE` that the project's `.env` sets is not read. A CI script's shell
-  scripts are followed three levels deep, each once.
+  scripts are followed three levels deep, each once; a script reached past no script that changes folder is read
+  where the step runs, whatever other way also reaches it.
 
 - The service names of each primary file, with nothing resolved. Its answer gives partial command nodes where the
   full `config` failed:
