@@ -28,7 +28,7 @@ from __future__ import annotations
 from functools import cache
 import posixpath
 import re
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
@@ -68,17 +68,16 @@ def own_configure(has) -> bool:
     return has("Makefile.in") and has("configure") and not any(has(name) for name in autotools.CONFIGURES)
 
 
-def configured(context, gaps: list[dict]) -> set[str]:
-    """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`); a file
-    of theirs that cannot be read is a gap of `gaps` (`origins.disk_text`), which `read` reports."""
-    from daodan.core.premap.origins import disk_text
+def configured(context) -> set[str]:
+    """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`), each file
+    looked for on disk as the preparation looks, none read."""
     folders = {_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.in"}
-    return {folder for folder in folders if own_configure(lambda name, folder=folder: disk_text(
-        context, name if folder == "." else f"{folder}/{name}", gaps) is not None)}
+    return {folder for folder in folders
+            if own_configure(lambda name, folder=folder: (Path(context.root) / folder / name).is_file())}
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
-    own = configured(context, [])
+    own = configured(context)
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name in MAKEFILES} | own,
                      key=lambda f: (f.count("/"), f))
     configure = (f"{{ {CONFIGURE} ; }} > /tmp/daodan-configure.log 2>&1"
@@ -235,8 +234,8 @@ def _writes(name: str, entry: dict) -> bool:
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.container import WORKDIR
+    files, own = set(context.inventory.files), configured(context)
     units, command_files, gaps, places, read_files = [], [], [], {}, set()
-    files, own = set(context.inventory.files), configured(context, gaps)
     for command, result in zip(commands, results):
         folder, stdout = command["cwd"], result["stdout"] or ""
         ran = "./configure, then make -pn" if folder in own else "make -pn"
@@ -294,7 +293,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                           "config": {"sources": sorted(sources),
                                      **({"configure": path("configure")} if folder in own else {})}})
     from daodan.core.premap import autotools
-    built = autotools.configures(context, [])  # an Autotools build reads its folders' Makefile.am
+    built = autotools.configures(context)  # an Autotools build reads its folders' Makefile.am
     for rel in sorted(context.inventory.files):
         if PurePosixPath(rel).name == "Makefile.am":  # autotools.run also reports orphan templates
             continue
