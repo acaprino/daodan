@@ -1,5 +1,8 @@
 # A window with no native controls
 
+For two gestures in the same visit, see the [consecutive image experiment](window-sequence.md).
+The one-point protocol below remains a separate baseline.
+
 Decision rule set before the measurement. Run TAP ADQL Sandbox (Dear PyGui, empty native
 reading) and CTk Theme Builder (partial Tk reading) on their pinned revisions in Kiri.
 Keep the ordinary script and the native planner unchanged. With visual guidance enabled, a

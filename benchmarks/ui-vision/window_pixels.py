@@ -150,12 +150,32 @@ def press(conn, identity, region, request):
     return "executed" if effect.getbbox() else "unknown"
 
 
-def main(identity, policy, request):
+def identify(geometry, image, policies):
+    """Local only. One matching crop identifies a view, independent of list order."""
+    found = None
+    for slot, policy in enumerate(policies):
+        if policy is None:  # Consumed in this visit, even if a menu heading stays visible.
+            continue
+        crop = capture(geometry, image, policy["region"])
+        if hashlib.sha256(base64.b64decode(crop["png"])).hexdigest() == policy["sha256"]:
+            if found is not None:
+                return None
+            found = {"slot": slot, "stamp": crop["stamp"]}
+    return found
+
+
+def main(identity, policies, request):
     conn = display.Display()
     try:
         if request is None:
-            return capture(*frame(conn, identity), policy["region"])
-        return {"status": press(conn, identity, policy["region"], request)}
+            return identify(*frame(conn, identity), policies)
+        region = policies[request["slot"]]["region"]
+        if "x" not in request:
+            current = frame(conn, identity)
+            if request != identify(*current, policies):
+                raise ValueError("stale capture")
+            return capture(*current, region)
+        return {"status": press(conn, identity, region, request)}
     finally:
         conn.close()
 

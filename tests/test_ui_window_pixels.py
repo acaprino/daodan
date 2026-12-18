@@ -1,5 +1,6 @@
 """Run with DAODAN_TEST_XVFB=1 xvfb-run -a -s '-screen 0 1280x800x24' /usr/bin/python3 ..."""
 import base64
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -25,9 +26,27 @@ class WindowPixels(unittest.TestCase):
         self.window.map()
         self.window.set_input_focus(X.RevertToPointerRoot, X.CurrentTime)
         self.client.sync()
-        self.region = {"region": [20, 10, 160, 50]}
-        self.picture = pilot.main(self.window.id, self.region, None)
-        self.request = {"x": 80, "y": 25, "stamp": self.picture["stamp"]}
+        area = [20, 10, 160, 50]
+        initial = pilot.capture(*pilot.frame(self.client, self.window.id), area)
+        digest = hashlib.sha256(base64.b64decode(initial["png"])).hexdigest()
+        self.region = [{"region": area, "sha256": digest}]
+        selected = pilot.main(self.window.id, self.region, None)
+        self.picture = pilot.main(self.window.id, self.region, selected)
+        self.request = {"x": 80, "y": 25, **selected}
+
+    def test_require_exactly_one_match_and_a_fresh_capture(self):
+        wrong = dict(self.region[0], sha256="not reviewed")
+        for choices in ([], [wrong], self.region * 2):
+            self.assertIsNone(self.pilot.main(self.window.id, choices, None))
+        choices = [wrong, *self.region]
+        selected = self.pilot.main(self.window.id, choices, None)
+        self.assertEqual(selected["slot"], 1)
+        self.assertEqual(self.pilot.main(self.window.id, [None, *self.region], None), selected)
+        self.assertIsNone(self.pilot.main(self.window.id, [None], None))
+        self.window.fill_rectangle(self.window.create_gc(foreground=0), 0, 100, 300, 30)
+        self.client.sync()
+        with self.assertRaises(ValueError):
+            self.pilot.main(self.window.id, choices, selected)
 
     def test_delivery_and_effect_are_both_required(self):
         from Xlib import X

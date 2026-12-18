@@ -164,8 +164,9 @@ def measure(manifest, one, folder, result):
             "SELECT id FROM sem_declarations WHERE kind IN ('function','method')")}
     result["intervals"] = sum(isinstance(c.get("server_sites"), list) for c in controls)
     result["joined"] = sum(bool(c.get("joined")) for c in controls)
-    reached = {edge[field] for c in controls for edge in c.get("joined", []) if edge.get("reference_id")
-               for field in ("caller", "callee") if edge.get(field) in functions}
+    per_press = [{edge[field] for edge in c.get("joined", []) if edge.get("reference_id")
+                  for field in ("caller", "callee") if edge.get(field) in functions} for c in controls]
+    reached = set().union(*per_press)
     if not result["intervals"]:
         result["gap"] = "no_recorded_interval"
     elif not reached and any(c.get("server_sites") for c in controls):
@@ -174,6 +175,9 @@ def measure(manifest, one, folder, result):
         result["functions"] = sorted(reached)
         prior = before_press(manifest, one, back, result.get("stage"))
         result["before_press"] = sorted(functions & prior) if prior is not None else None
+        if result.get("visual"):
+            result["per_press"] = [sorted(ids) if isinstance(control.get("server_sites"), list) else None
+                                   for control, ids in zip(controls, per_press)]
 
 
 def compare(frontier, hybrid):
@@ -203,6 +207,16 @@ def approved_crop(response, policy, remaining):
             or sha256(crop["png"]).hexdigest() != policy["sha256"]):
         raise ValueError("unapproved crop")
     return crop
+
+
+def consume_crop(response, available, remaining):
+    """Spend a reviewed view once. Never trust a driver's choice of region or image bytes."""
+    view = response.get("view")
+    key = view.get("structure") if isinstance(view, dict) else None
+    if not isinstance(key, str) or key not in available:
+        raise ValueError("unapproved or repeated view")
+    policy = available.pop(key)
+    return approved_crop(response, policy, remaining)
 
 
 async def advise(session):
@@ -243,9 +257,14 @@ def guided(manifest, one, result):
     web = one["surface"] == "web"
     driver = app.EXPLORER if web else runner.DRIVER
     actions = []
-    policy = None
+    policies = []
     if result.get("vision") and result["stage"] == "hybrid" and one["surface"] == "desktop":
         policy = json.loads((HERE / "visual-regions.json").read_text()).get(result["commit"])
+        if policy:
+            policies = policy.get("sequence", []) if result.get("sequence") else [
+                {"region": policy["region"], "sha256": policy["sha256"]}]
+            if len({p["sha256"] for p in policies}) != len(policies) or len(policies) > 8:
+                raise ValueError("duplicate or excessive crop approvals")
 
     async def interact(proc):
         exchange = ui_guided.channel(proc, registry=True)
@@ -255,14 +274,15 @@ def guided(manifest, one, result):
                 result["closed"] = True
                 return
 
-            visual = bool(policy and first and first.get("capture") and first.get("buttons") == [])
+            available = {f"region-{i}": policy for i, policy in enumerate(policies)}
+            visual = bool(available and first and first.get("capture") and first.get("buttons") == [])
 
             async def adapter(command):
                 if command is None:
                     return first
                 reply = await exchange(command)
                 if command.get("capture") and reply.get("status") == "captured":
-                    reply = approved_crop(reply, policy, ui_vision.LIMIT - session.image_bytes)
+                    reply = consume_crop(reply, available, ui_vision.LIMIT - session.image_bytes)
                 return reply
 
             tracker = CodeTracker(manifest=manifest, declared_in=one["declared_in"], family=one["family"])
@@ -295,16 +315,16 @@ def guided(manifest, one, result):
         inputs = options.pop("inputs")
         drivers = ["agent_driver.cjs", "generalize.cjs"] + (["convertx.cjs"] if web else [])
         extra = ""
-        if policy:
+        if policies:
             drivers.append("window_pixels.py")
-            extra = "--vision " + shlex.quote(json.dumps({"region": policy["region"]})) + " "
+            extra = "--vision " + shlex.quote(json.dumps(policies)) + " "
         script = script.replace(path, f"{runner.IN}/generalize.cjs").replace(
             output, f"{extra}1>&3 3>&- 2> {runner.OUT}/driver-0.log")
         return original(project, ["sh", "-c", "exec 3>&1 1>/dev/null\n" + script],
                         inputs=lambda: {**inputs(), **{f"{runner.IN}/{d}": HERE / d for d in drivers}},
                         exchange=interact, **options)
 
-    packages = patch.object(display, "WINDOW", (*display.WINDOW, "python3-pil")) if policy else nullcontext()
+    packages = patch.object(display, "WINDOW", (*display.WINDOW, "python3-pil")) if policies else nullcontext()
     with packages, patch.object(container, "run_in_container", run):
         yield actions
 
@@ -317,14 +337,24 @@ def check_receipt(result, actions, report):
              and not any(result.get("protocol", [])))
     if visual := result.get("visual"):
         if pressed or visual["confirmed"]:
-            valid = (valid and len(pressed) == visual["captures"] == visual["confirmed"] == 1
-                     and pressed[0]["role"] == "point" and visual["bytes"] > 0
-                     and result.get("protocol") == [None] and result["session"]["gestures"] == {"model": 1})
+            count = len(pressed)
+            gestures = result["session"]["gestures"]
+            # A failed final action or abandoned capture cannot erase a verified prefix.
+            valid = (valid and count == visual["confirmed"] and visual["bytes"] > 0
+                     and all(c["role"] == "point" and c.get("occurrence") == i for i, c in enumerate(pressed))
+                     and result.get("protocol") == [None] and set(gestures) == {"model"}
+                     and count <= gestures["model"] <= visual["captures"] <= count + 1
+                     and (result.get("sequence") or visual["captures"] == 1))
         if not valid:
             visual["confirmed"] = 0
+        if result.get("sequence"):
+            visual["complete"] = (valid and visual["confirmed"] >= 2
+                                  and visual["confirmed"] == visual["captures"] == result.get("intervals")
+                                  and result["session"]["status"] == "exhausted" and not result.get("gap"))
     if not valid:
         result.setdefault("gap", "evidence_mismatch")
         result.pop("functions", None)
+        result.pop("per_press", None)
 
 
 def visit(project, manifest, folder, result):
@@ -344,7 +374,7 @@ def visit(project, manifest, folder, result):
         check_receipt(result, actions, report)
 
 
-def main(case, stage, *, vision=False):
+def main(case, stage, *, vision=False, sequence=False):
     if ROOT != Path("/repo") or os.environ.get("UI_BENCHMARK") != "modal":
         raise SystemExit("run in the benchmark Modal VM")
     work = Path("/work") / case
@@ -355,6 +385,8 @@ def main(case, stage, *, vision=False):
               "engine": container.find_engine().name}
     if vision and stage == "hybrid":
         result["vision"] = True
+        if sequence:
+            result["sequence"] = True
     start = time.monotonic()
     if stage == "prepare":
         prepare(project, manifest, source, result)
@@ -382,4 +414,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--brain"]:
         asyncio.run(brain(vision=sys.argv[2:] == ["--vision"]))
     else:
-        main(*sys.argv[1:3], vision=sys.argv[3:] == ["--vision"])
+        main(*sys.argv[1:3], vision=sys.argv[3:] in (["--vision"], ["--sequence"]),
+             sequence=sys.argv[3:] == ["--sequence"])

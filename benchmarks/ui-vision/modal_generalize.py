@@ -14,11 +14,12 @@ PROBE = f"{REMOTE}/benchmarks/ui-vision/generalize.py"
 CASES = ("ctk-theme-builder", "tap-adql-sandbox", "healthchecks")
 
 
-def measure(vm, boxes, case, stage, live, *, vision=False):
+def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False):
     """The driver VM never gets the credential. Only the lease sees a masked tool result."""
-    visual = vision and stage == "hybrid" and live == "openrouter-sonnet"
+    visual = (vision or sequence) and stage == "hybrid" and live == "openrouter-sonnet"
+    option = "--sequence" if sequence else "--vision"
     proc = vm.exec(*ENV, "UI_BENCHMARK=modal", "DAODAN_LIVE_LLM=0", "python", "-u", "-B", PROBE, case, stage,
-                   *(["--vision"] if visual else []), workdir=REMOTE, timeout=1800)
+                   *([option] if visual else []), workdir=REMOTE, timeout=1800)
     brain = None
     result = None
     try:
@@ -56,26 +57,29 @@ def measure(vm, boxes, case, stage, live, *, vision=False):
 
 
 @app.local_entrypoint()
-def main(live: str = "", vision: bool = False):
+def main(live: str = "", vision: bool = False, sequence: bool = False):
     if live not in ("", "openrouter-sonnet"):
         raise SystemExit("Use --live openrouter-sonnet or omit it for the two deterministic arms")
-    if vision and not live:
-        raise SystemExit("--vision requires --live openrouter-sonnet")
+    if vision and sequence:
+        raise SystemExit("Select --vision or --sequence")
+    desktop = vision or sequence
+    if desktop and not live:
+        raise SystemExit("Visual guidance requires --live openrouter-sonnet")
+    report = "window-sequence.jsonl" if sequence else "window-vision.jsonl" if vision else "generalization.jsonl"
     boxes = modal.App.lookup("daodan-ui-kiri-boxes", create_if_missing=True)
     project = image
     for folder in ("examples/ctk-theme-builder", "examples/healthchecks", "benchmarks/gui-python/cases/tap-adql-sandbox"):
         file = f"{folder}/source.json"
         project = project.add_local_file(REPO / file, f"{REMOTE}/{file}", copy=True)
     for case in CASES:
-        if vision and case == "healthchecks":
+        if desktop and case == "healthchecks":
             continue
         vm = modal.Sandbox.create(image=project, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
         try:
-            stages = ["prepare", "frontier"] if vision else ["prepare", "script", "frontier"]
+            stages = ["prepare", "frontier"] if desktop else ["prepare", "script", "frontier"]
             for stage in stages + (["hybrid"] if live else []):
-                row = measure(vm, boxes, case, stage, live, vision=vision)
+                row = measure(vm, boxes, case, stage, live, vision=vision, sequence=sequence)
                 print(json.dumps(row), flush=True)
-                report = "window-vision.jsonl" if vision else "generalization.jsonl"
                 with (HERE / report).open("a", encoding="utf-8") as file:
                     file.write(json.dumps(row) + "\n")
         finally:

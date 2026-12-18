@@ -12,6 +12,10 @@ empty reading. On Dear PyGui, Mukade chose one verified click from a reviewed cr
 The display changed. The only recorded project function was already active before the
 click. CTk Theme Builder stayed on the native path without an image or a model call.
 
+In the [two-click run](window-sequence.md), the first gesture opened Tools. The second
+opened a local window and reached `showSimbadIDsWindow` for the first time. Both crops
+were reviewed independently. Each showed a single control.
+
 The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
 The [navigation experiment](navigation.md) tests three consecutive actions and a final confirmation
 using a fresh screenshot after each click.

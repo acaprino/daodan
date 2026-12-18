@@ -16,6 +16,7 @@ test('only an explicitly guided empty reading can offer pixels', async () => {
   guide.empty = async (id, invoke) => {
     log.push(id);
     await invoke(() => { log.push('dispatch'); return true; });
+    await invoke(() => { log.push('dispatch'); return true; });
   };
   const recorder = { mark: async () => { log.push('mark'); return { ok: true, sites: [] }; } };
   for (const invalid of [{ cut: true }, { apps: 2 }, { failed: 'missing' }]) {
@@ -26,8 +27,9 @@ test('only an explicitly guided empty reading can offer pixels', async () => {
   await pressWindow(before, recorder, {}, '', null, guide, 'w');
   assert.deepEqual(log, ['native']);
   const report = await pressWindow(first, recorder, {}, '', null, guide, 'w');
-  assert.deepEqual(log, ['native', 'w', 'mark', 'dispatch', 'mark']);
-  assert.equal(report.totals.pressed, 1);
+  assert.deepEqual(log, ['native', 'w', 'mark', 'dispatch', 'mark', 'mark', 'dispatch', 'mark']);
+  assert.equal(report.totals.pressed, 2);
+  assert.deepEqual(report.pages[0].controls.map(c => c.occurrence), [0, 1]);
   assert.deepEqual(report.pages[0].controls[0].server_sites, []);
 });
 
@@ -35,9 +37,10 @@ test('a visual point is bound to the latest reviewed capture and consumed even o
   for (const fault of ['ok', 'expired', 'outside', 'lost', 'no effect']) {
     let attempts = 0;
     const adapter = visualAdapter(async dispatch => await dispatch() && { name: 'Point', server_sites: [] }, async request => {
-      if (!request) return { png: 'AA==', width: 50, height: 20, stamp: 'driver-only' };
+      if (!request) return attempts ? null : { slot: 0, stamp: 'driver-only' };
+      if (!('x' in request)) return { png: 'AA==', width: 50, height: 20, stamp: 'driver-only' };
       attempts++;
-      assert.deepEqual(request, { x: 18, y: 7, stamp: 'driver-only' });
+      assert.deepEqual(request, { x: 18, y: 7, stamp: 'driver-only', slot: 0 });
       if (fault === 'lost') throw Error('lost');
       return { status: fault === 'ok' ? 'executed' : 'unknown' };
     });
@@ -60,6 +63,40 @@ test('a visual point is bound to the latest reviewed capture and consumed even o
       assert.equal(replies[2].hit, 'Point');
       assert.deepEqual(replies[2].code, { recorded: true, calls: [], server_sites: [] });
     }
+  }
+});
+
+test('only a fresh recognized region permits a second visual point in the same visit', async () => {
+  for (const fault of ['ok', 'replay', 'lost', 'unknown', 'old image']) {
+    const slots = [1, fault === 'replay' ? 1 : 0, 1];
+    const seen = [], replies = [];
+    const adapter = visualAdapter(async dispatch => await dispatch() && { name: 'Point' }, async request => {
+      if (!request) {
+        if (fault === 'lost' && seen.length) throw Error('unreadable next window');
+        if (fault === 'unknown' && seen.length) return null;
+        return { slot: slots.shift(), stamp: 'frame-' + seen.length };
+      }
+      if (!('x' in request)) return { ...request, width: 40, height: 30, png: 'AA==' };
+      seen.push(request.slot);
+      return { status: 'executed' };
+    });
+    async function* commands() {
+      let view = replies[0];
+      for (let i = 0; i < 2; i++) {
+        if (!view?.capture) break;
+        yield JSON.stringify({ snapshot_id: view.snapshot_id, capture: true });
+        const fresh = replies.at(-1);
+        assert.notEqual(fresh.view.snapshot_id, view.snapshot_id);
+        yield JSON.stringify({ snapshot_id: fresh.view.snapshot_id, x: 5, y: 6,
+          image_id: fault === 'old image' ? replies[1].image_id : fresh.image_id });
+        view = replies.at(-1).view;
+      }
+    }
+    await drive({ input: commands(), send: reply => replies.push(reply) }, adapter);
+    assert.equal(replies[2].status, 'executed');
+    assert.deepEqual(seen, fault === 'ok' ? [1, 0] : [1]);
+    if (fault === 'old image') assert.equal(replies.at(-1).status, 'stale');
+    if (fault === 'ok') assert.equal(replies.at(-1).view.capture, false);
   }
 });
 

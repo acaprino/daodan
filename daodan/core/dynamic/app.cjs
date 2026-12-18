@@ -120,7 +120,7 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
   let presses = 0, closedBy = null, silent = 0;
   async function press(control, proof, dispatch) {
     if (!dispatch && !WINDOW_ROLES.has(control.role)) return false;
-    const key = `${control.role}\0${control.name}`, occurrence = guide ? 0 : seen.get(key) || 0;
+    const key = `${control.role}\0${control.name}`, occurrence = guide && !dispatch ? 0 : seen.get(key) || 0;
     seen.set(key, occurrence + 1);
     const entry = { role: control.role, name: control.name, occurrence, state: 'failed' };
     controls.push(entry);

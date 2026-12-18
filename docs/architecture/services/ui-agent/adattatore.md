@@ -107,6 +107,20 @@ Per contare il gesto serve anche un cambiamento stabile fuori dall’area dei co
 dopo aver riportato il puntatore alla posizione iniziale. Il nome generico `Visual action`
 indica un effetto visibile verificato. Solo il recorder può fornire le chiamate Python.
 
+## Più gesti nella stessa finestra
+
+Nella [prova con più ritagli](../../../../benchmarks/ui-vision/window-sequence.md) il
+lettore confronta la schermata con le sole aree ancora autorizzate. La posizione di
+un’area nell’elenco non determina l’ordine dei clic. Serve una corrispondenza univoca.
+La sessione conserva la storia dei gesti, mentre ogni cattura rinnova sia la vista sia
+l’identificativo dell’immagine. Un menu rimasto visibile non concede un secondo clic.
+
+Il driver racchiude ogni pressione tra due marcatori. Daodan confronta il numero
+e l’ordine delle pressioni con i passi della sessione. Se la seconda azione fallisce,
+la prima può conservare la propria prova. Nel rapporto `visual.confirmed` conta i
+gesti verificati, `visual.complete` indica se la sequenza ha superato i criteri
+della prova e `per_press` separa le funzioni osservate per ciascun gesto.
+
 ## Che cosa torna alla sessione
 
 Dopo un gesto il driver restituisce `status`, l’eventuale `hit` e la nuova `view`. Per un

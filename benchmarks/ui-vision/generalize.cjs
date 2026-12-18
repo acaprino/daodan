@@ -108,27 +108,40 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
 }
 
 function visualAdapter(invoke, pixels) {
-  const view = capture => ({ snapshot_id: randomUUID(), context: 'window', heading: '', buttons: [],
-    capture, point: capture, structure: capture ? '' : 'changed' });
+  let current;
+  const consumed = new Set();
+  async function observe() {
+    // Reread after a verified gesture, before offering another crop. No application data
+    // or window stamp crosses the pipe. A repeated region retains its identity but has no action.
+    if (current === undefined) current = await pixels(null, consumed);
+    const capture = !!current && !consumed.has(current.slot);
+    return { snapshot_id: randomUUID(), context: 'window', heading: '', buttons: [],
+      capture, point: capture, structure: current ? 'region-' + current.slot : 'closed' };
+  }
   return {
-    observe: () => view(true),
+    observe,
     press: () => ({ status: 'denied' }),
     async capture() {
-      const { png, width, height, stamp } = await pixels(null);
+      const { png, width, height, stamp } = await pixels(current, consumed);
+      if (stamp !== current.stamp) throw Error('stale capture');
       return { png: Buffer.from(png, 'base64'), width, height, stamp };
     },
     async point({ x, y }, { stamp }) {
+      if (!current || consumed.has(current.slot) || current.stamp !== stamp) return { status: 'stale' };
+      consumed.add(current.slot);
       let status = 'blocked';
       const hit = await invoke(async () => {
         status = 'unknown'; // A lost response after dispatch never authorizes a retry.
-        try { ({ status } = await pixels({ stamp, x, y })); } catch { return false; }
+        try { ({ status } = await pixels({ ...current, x, y })); } catch { return false; }
         return status === 'executed';
       });
       if (!hit) return { status: ['blocked', 'stale', 'denied'].includes(status) ? status : 'unknown' };
       const { name, server_sites } = hit;
       const code = Array.isArray(server_sites) && Buffer.byteLength(JSON.stringify(server_sites)) <= 32768
         ? { recorded: true, calls: [], server_sites } : undefined;
-      return { status: 'executed', hit: name, view: view(false), code };
+      current = undefined;
+      const view = await observe().catch(() => null);
+      return { status: 'executed', hit: name, view, code };
     },
   };
 }
@@ -146,8 +159,10 @@ function windowGuide(first, read, invoke) {
 
 if (require.main === module && process.argv[8] === '--vision') {
   const run = require('node:util').promisify(require('node:child_process').execFile);
-  windowGuide.empty = (id, invoke) => desktop(visualAdapter(invoke, async request => {
-    const args = ['-I', __dirname + '/window_pixels.py', id, process.argv[9], JSON.stringify(request)];
+  const policies = JSON.parse(process.argv[9]);
+  windowGuide.empty = (id, invoke) => desktop(visualAdapter(invoke, async (request, consumed) => {
+    const active = policies.map((policy, i) => consumed?.has(i) ? null : policy);
+    const args = ['-I', __dirname + '/window_pixels.py', id, JSON.stringify(active), JSON.stringify(request)];
     const { stdout } = await run('/usr/bin/python3', args, { timeout: 8000, maxBuffer: 65536 });
     return JSON.parse(stdout);
   }));

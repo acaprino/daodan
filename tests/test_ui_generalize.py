@@ -42,7 +42,7 @@ def test_visual_credit_needs_agreement_between_both_processes_and_the_report():
     def evaluate(role="point", **overrides):
         row = {"closed": True, "functions": ["a"], "protocol": [None], "session": {"gestures": {"model": 1}},
                "visual": {"captures": 1, "confirmed": 1, "bytes": 150}, **overrides}
-        generalize.check_receipt(row, ["Go"], {"pages": [{"controls": [control(role=role)]}]})
+        generalize.check_receipt(row, ["Go"], {"pages": [{"controls": [control(role=role, occurrence=0)]}]})
         return row
 
     assert evaluate()["visual"]["confirmed"] == 1
@@ -50,6 +50,35 @@ def test_visual_credit_needs_agreement_between_both_processes_and_the_report():
                 evaluate(session={"gestures": {"script": 1}})):
         assert row["gap"] == "evidence_mismatch" and row["visual"]["confirmed"] == 0
         assert "functions" not in row
+
+
+def test_host_validates_the_new_region_and_never_approves_the_same_image_twice():
+    from test_ui_hybrid import CROP
+
+    raw = CROP["png"]
+    response = {**CROP, "png": base64.b64encode(raw).decode(), "view": {"structure": "region-1"}}
+    available = {"region-1": {"region": [1, 3, 40, 20], "sha256": sha256(raw).hexdigest()}}
+    with pytest.raises(ValueError):
+        generalize.consume_crop({**response, "view": {"structure": "region-0"}}, available, 1000)
+    assert generalize.consume_crop(response, available, 1000)["png"] == raw
+    with pytest.raises(ValueError):
+        generalize.consume_crop(response, available, 1000)
+
+
+def test_two_visual_receipts_in_order_or_keep_the_confirmed_prefix():
+    def evaluate(order, intervals):
+        row = {"closed": True, "protocol": [None], "sequence": True, "intervals": intervals,
+               "session": {"gestures": {"model": 2}, "status": "exhausted" if len(order) == 2 else "unknown"},
+               "visual": {"captures": 2, "confirmed": len(order), "bytes": 130}}
+        items = [control(role="point", occurrence=i) for i in order]
+        generalize.check_receipt(row, ["Go"] * len(order), {"pages": [{"controls": items}]})
+        return row["visual"]
+
+    assert evaluate([0, 1], 2)["complete"]
+    assert not evaluate([0, 1], 1)["complete"]
+    assert evaluate([1, 0], 2)["confirmed"] == 0
+    assert evaluate([0], 1)["confirmed"] == 1
+    assert not evaluate([0], 1)["complete"]
 
 
 @pytest.mark.parametrize("vision", [False, True])
