@@ -116,9 +116,11 @@ runs with Daodan's unprivileged flags.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
 - **CI commands not read.** A `docker` command of a CI step is read past the variables set before it and the
-  wrappers `sudo`, `env`, `exec`, `command`, `time` and `nohup` with their options (`compose.programs`), as
-  Compose's `up` is. A build with a word the shell or the CI computes (`$`, a backtick, `${{ }}`), or with no whole
-  syntax tree (an open quote), is read as written where Buildx reads it and places no computed word in what BuildKit
+  wrappers `sudo`, `env`, `exec`, `command`, `time` and `nohup` with their options (`compose.programs`); with
+  `-v` or `-V`, `command` looks Docker up and runs nothing, and nothing is read. Compose's `up` behind a wrapper's
+  options is not read: it is a `compose_not_read` gap ([Docker Compose](docker-compose.md)). A build with a word
+  the shell or the CI computes (`$`, a backtick, `${{ }}`), or with no whole syntax tree (an open quote), is read
+  as written where Buildx reads it and places no computed word in what BuildKit
   reads: a computed tag changes nothing. Where Buildx fails on its words, or places a computed word in the target or
   an argument, or where the step runs in a folder the CI computes or outside the checkout, it is a `model_partial` gap
   naming the step's line: what it builds is not written, so it is not read, and the Dockerfile Buildx finds for it is

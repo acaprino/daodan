@@ -101,6 +101,7 @@ CACHE_KEYS = (
     "gitlab-computed-services-v1",
     "ci-unstarted-services-v1",
     "ci-builds-computed-v1",
+    "ci-builds-lookups-v1",
 )
 NODE = "24.22.3"  # the Node release Renovate runs on (it needs `RegExp.escape`), installed with `--ignore-scripts`
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.

@@ -415,7 +415,8 @@ def test_a_compose_up_behind_options_daodan_does_not_read_is_a_line_not_read(lin
     assert compose.invocations(f"{line}\n{other}") == ([], [line])
     assert compose.mentions(line)
     assert not any(map(compose.mentions, ("pip install docker-compose", "sudo apt-get install -y docker-compose",
-                                          "command -v docker-compose")))
+                                          "command -v docker-compose", "sudo command -v docker-compose",
+                                          "command -pV docker-compose")))
 
 
 def test_a_step_that_starts_docker_compose_is_a_fact_with_where_it_runs_and_its_variables(tmp_path):
