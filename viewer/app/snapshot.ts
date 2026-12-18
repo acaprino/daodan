@@ -82,6 +82,8 @@ export type Snapshot = Readonly<{
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
+  dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far
+  dialogueBusy: string;  // the request being answered (its id), or `say` while the person's words are sent
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   fieldHistories: Readonly<Record<string, readonly FieldEntry[]>>;  // the field histories read, by `fieldKey`

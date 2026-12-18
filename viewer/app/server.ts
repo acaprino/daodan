@@ -126,10 +126,23 @@ export type AppState = {
   links?: Links;
   mapped?: Mapped;
   egress?: HostGroup[];
+  dialogue?: DialogueSummary | null;  // the conversation of the selected checkout's UI exploration, null without a checkout
   commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
 };
+
+// The conversation of a UI exploration with the person (`ui_dialogue.py`). The state says how far it is and which requests wait; the
+// messages are read from `/api/app/dialogue`. A screenshot has its PNG in base64; a request its id, what it asks and its state, and
+// of a secret answer only that it was given.
+export type DialogueSummary = { token: string; next: number; waiting: string[] };
+export type DialogueAsk = { kind: 'input' | 'choice' | 'secret'; question: string; context?: string; options?: string[] };
+export type AskState = 'waiting' | 'answered' | 'declined' | 'expired';
+export type DialogueMessage = {
+  n: number; at: string; from: 'explorer' | 'person'; kind: 'update' | 'screenshot' | 'ask' | 'said'; text: string;
+  image?: string; id?: string; ask?: DialogueAsk; state?: AskState; answer?: string;
+};
+export type DialoguePage = { token: string; next: number; messages: DialogueMessage[]; asks: { id: string; state: AskState; answer?: string }[] };
 
 // A phase of the modules' run in Kiri (`run_and_observe`, the analyzer `app`) with what the core says of it: the data alone,
 // the words are `phaseWords`' (`notices.ts`).

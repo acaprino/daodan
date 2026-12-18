@@ -72,6 +72,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | Come verificare il destinatario del gesto sul web e sul desktop | [3 · Adattatori e controlli prima del clic](adattatore.md) |
 | Quando una prova passa e come indagare un arresto | [4 · Risultati e diagnosi](verifica.md) |
 | Come si passa da «Salva» alla funzione eseguita | [Il clic e il codice in Kiri](verifica.md#dal-clic-al-codice-in-kiri) |
+| Come l’esplorazione mostra i passi e chiede un dato alla persona | [5 · La conversazione con la persona](conversazione.md) |
 
 ## Dove siamo
 
