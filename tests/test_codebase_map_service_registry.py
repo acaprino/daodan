@@ -14,7 +14,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-from daodan.core import preparation  # noqa: E402
 from daodan.core import registry_build  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
@@ -50,12 +49,11 @@ class DistributedRegistryTests(unittest.TestCase):
             {"schema": registry_build.SCHEMA, "entries": [wrong]})))
 
     def test_every_planner_card_is_linked_from_its_entry(self):
-        """`card` names the expert whose PLANNING holds the planner card, on every card's entry and no other. A card
-        keyed by a program Stack Analyzer does not recognize (`make`) has no entry to link it."""
+        """`card` names the expert whose PLANNING holds the planner card, on every card's entry and no other. Every
+        card has an entry: a card keyed by a program Stack Analyzer does not recognize needs a rule for it first."""
         cards = registry_build.cards()
-        self.assertEqual({e["id"]: e["card"] for e in self.value["entries"] if "card" in e},
-                         {key: path for key, path in cards.items() if key in self.entries})
-        self.assertLessEqual(set(cards) - self.entries.keys(), set(preparation.TECHNOLOGIES))
+        self.assertEqual({e["id"]: e["card"] for e in self.value["entries"] if "card" in e}, cards)
+        self.assertEqual(set(cards) - self.entries.keys(), set())
         self.assertEqual((self.entries["vite"]["card"], self.entries["cmake"]["card"]),
                          ("preparation/node.py", "preparation/cmake.py"))
         self.assertTrue(all((SCRIPTS / path).is_file() for path in cards.values()))
@@ -585,7 +583,7 @@ class MarkJoinTests(unittest.TestCase):
         entries = {"make": {"id": "make", "name": "GNU Make", "mark": None, "from": ["additions", "stack-analyser"]}}
         with tempfile.TemporaryDirectory() as folder:
             data = Path(folder)
-            official = registry_build._mark_records([{"id": "make", "simple_icon": False, "by": "daodan"}])
+            official = registry_build._mark_records([{"id": "make", "simple_icon": False, "by": "catalog"}])
             self.assertEqual(official, {"make": {"simple_icon": False}})
             self.assertEqual(registry_build.apply_marks(entries, icons, lambda slug: raw, data, official), [])
             self.assertEqual((entries["make"]["mark"], entries["make"]["from"]), (None, ["additions", "stack-analyser"]))

@@ -13,7 +13,8 @@ decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds th
   pages it comes from in the comment above it.
 - **Entry conditions.** The technology has an expert, so Kiri can prepare what the card talks about. Its key is a
   Stack Analyzer technology ID or, for an expert Stack Analyzer does not recognize, the program its commands start
-  with (`make`, `meson`): the planner matches both against the module.
+  with: the planner matches both against the module. No card uses a program today, and one that does needs a Stack
+  Analyzer rule for the program first, so that its entry links it (`test_every_planner_card_is_linked_from_its_entry`).
 - **Content.** Only what no project file states: the order of steps, a default port or address, what a command
   needs before it works, a typical failure with its cause. Never a fact Daodan already reads with the official
   tool, a version condition, or a flag the project does not show.
