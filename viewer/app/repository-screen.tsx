@@ -8,7 +8,7 @@ import { MORE, plural } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
 import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
-import { OpenProjectDrop } from './project-screen.tsx';
+import { FileAuthors, OpenProjectDrop } from './project-screen.tsx';
 import { accessFeedback, accessible, isPreparing, preparation, repositoryContext, repositorySlug, RESTART, sameChoice, short } from './repository.ts';
 import { ctx, isOpenedFile } from './snapshot.ts';
 import { Step, STEP_FORM, useGoOn } from './step.tsx';
@@ -23,6 +23,7 @@ function ProjectInUse() {
     <Section title="Progetto attivo" level={3} icon={<Icon name="branch" />} gap="lg" end={c && <Badge variant="secondary" tone="success">{opened ? 'File aperto' : 'Pronto'}</Badge>}>
       {c ? <Column data-selectable="">
         <DescriptionList aria-label="Contesto attivo" items={repositoryContext(s).map(fact => ({ ...fact, code: true }))} />
+        <FileAuthors />
         <Text as="p" variant="note">{opened
           ? 'File di progetto aperto dal disco. Le modifiche a mano si salvano nella copia locale; usa i comandi per salvarne una copia.'
           : 'Copia in sola lettura. Se cambi branch o repository l’analisi riparte e riusa i risultati ancora validi.'}</Text>

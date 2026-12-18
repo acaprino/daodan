@@ -20,7 +20,7 @@ import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
 import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
-import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, ProjectLogs, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -342,6 +342,9 @@ export function createModel(host: Host) {
 
   // -- the project file: its history and conflicts, and what the person changes by hand ---------------------------------
 
+  // Logs can change without a new revision. Ask for them only when their panel is opened.
+  const loadProjectLogs = () => get<ProjectLogs>('/api/app/project/logs');
+
   async function loadProject(): Promise<void> {
     const run = ctx(now)?.run_id, wanted = () => ctx(now)?.run_id === run;
     if (!run) return;
@@ -387,8 +390,8 @@ export function createModel(host: Host) {
       set({ projectBusy: '' });
     }
   }
-  async function changeNode(ref: string, field: Field, value: string): Promise<boolean> {
-    const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value), 'Modifica salvata nel file di progetto.');
+  async function changeNode(ref: string, field: Field, value: string, summary = ''): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value, summary), 'Modifica salvata nel file di progetto.');
     if (ok) reread();
     return ok;
   }
@@ -409,8 +412,8 @@ export function createModel(host: Host) {
   }
   // A field of a record written by the person, as its store would take it: who wrote it is the person, until it follows the
   // assistant again (`releaseRecord`).
-  async function editRecord(ref: string, pointer: string, value: string | string[]): Promise<boolean> {
-    const ok = await projectWork('edit', '/api/app/project/edit', recordEditBody(now.project, ref, pointer, value), 'Campo salvato nel file di progetto.');
+  async function editRecord(ref: string, pointer: string, value: string | string[], summary = ''): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', recordEditBody(now.project, ref, pointer, value, summary), 'Campo salvato nel file di progetto.');
     if (ok) reread();
     return ok;
   }
@@ -1032,6 +1035,6 @@ export function createModel(host: Host) {
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

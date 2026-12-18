@@ -2885,7 +2885,9 @@ def test_the_cards_of_the_project_file_are_listed_with_who_wrote_them_and_a_fiel
                              ("/payload/purpose", "x" * 2001)):
             assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": field, "value": value})[0] == 400
         assert request(port, "/api/app/project/edit", {"ref": "card:s1", "field": "/payload/side_effects",
-                                                       "value": ["writes the ledger", "sends a mail"]}) == (200, {"rev": 3})
+                                                       "value": ["writes the ledger", "sends a mail"],
+                                                       "summary": "Include notifications"}) == (200, {"rev": 3})
+        assert request(port, "/api/app/project/history")[1]["revisions"][-1]["summary"] == "Include notifications"
         (card,) = request(port, "/api/app/project/records")[1]["records"]
         assert card["payload"]["side_effects"] == ["writes the ledger", "sends a mail"]
         assert card["fields"]["/payload/side_effects"] == {"origin": "manual", "author": person}
@@ -3046,6 +3048,8 @@ def test_received_commands_are_confirmed_one_at_a_time_in_the_open_copy_without_
             app.run({"enabled": True})
         state = app.command({**confirm, "runner": "tox"})
         assert state["commands"][1]["proposed_by"] == "assistant"
+        assert [(row["action"], row["author"]) for row in app.project_logs({})["commands"]] == [
+            ("set", person), ("set", "Ada"), ("confirm", person), ("confirm", person)]
         saved = tmp_path / "saved.daodan"
         app.project_save({"path": str(saved)})
         with closing(project_file.open_project(saved)) as db:
@@ -3091,6 +3095,10 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
             assert egress.answers_of(db)[0] == []
             assert project_file.choice_kept(db) is not None and commands.chosen(db) is None  # kept, not applied
         assert request(port, "/api/app/project/network", {"hosts": ["example.com"]}) == (200, {"answers": []})
+        status, logs = request(port, "/api/app/project/logs")
+        assert status == 200 and not logs["commands"]
+        assert [(row["host"], row["answer"]) for row in logs["answers"]] == [("example.com", "always")] * 2
+        assert request(port, "/api/app/project/network")[1]["answers"] == []
 
         g_status, graph = request(port, "/api/app/graph")
         assert g_status == 200 and graph["grouping"] == "modules"
@@ -3107,7 +3115,12 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         # Opening a module in place reveals its files, and manual edits persist and update the graph.
         open_status, expanded = request(port, "/api/app/graph?open=" + quote(json.dumps(["module:api"])))
         assert open_status == 200 and any(node["id"] == "file:api/main.py" for node in expanded["nodes"])
-        assert request(port, "/api/app/project/edit", {"ref": "module:api", "field": "name", "value": "Backend"}) == (200, {"rev": 2})
+        rename = {"ref": "module:api", "field": "name", "value": "Backend"}
+        for reason in (3, "one\ntwo"):
+            assert request(port, "/api/app/project/edit", {**rename, "summary": reason})[0] == 400
+        assert request(port, "/api/app/project/edit", {**rename, "summary": "  As in the manual  "}) == (200, {"rev": 2})
+        assert request(port, "/api/app/project/history")[1]["revisions"][-1]["summary"] == "As in the manual"
+        assert app.state({})["project"]["rev"] == 1  # the revision present when the file was opened
         renamed = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == "module:api")
         assert renamed["name"] == "Backend" and renamed["manual"] is True and renamed["analysis_name"] == "api"
         open_renamed = next(
