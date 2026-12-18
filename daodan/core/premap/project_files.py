@@ -16,9 +16,12 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v6", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v7", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
+# The package an SDK brings where the project file writes no reference of that name. MSBuild's evaluation would state
+# the implicit `FrameworkReference` (evaluated), but only in the container, where `dotnet.ITEMS` does not ask for it:
+# this reader runs nothing.
 SDK_PACKAGES = {
     "microsoft.net.sdk.web": "Microsoft.AspNetCore.App",
     "microsoft.net.sdk.blazorwebassembly": "Microsoft.AspNetCore.Components.WebAssembly",
@@ -62,21 +65,19 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         packages.append({"ecosystem": "nuget", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
                          **({"version": version} if version else {})})
 
-    for sdk in filter(None, (s.strip().split("/", 1)[0] for s in (project.attrib.get("Sdk") or "").split(";"))):
-        if sdk.lower() in SDK_PACKAGES:
-            add_pkg(SDK_PACKAGES[sdk.lower()], project)
+    sdks = filter(None, (s.strip().split("/", 1)[0] for s in (project.attrib.get("Sdk") or "").split(";")))
+    implied = [(SDK_PACKAGES[sdk.lower()], project) for sdk in sdks if sdk.lower() in SDK_PACKAGES]
     for node in project.iter():
         field = node.tag.rsplit("}", 1)[-1]
         if field == "Sdk" and node.attrib.get("Name", "").split("/", 1)[0].lower() in SDK_PACKAGES:
-            sdk_name = node.attrib["Name"].split("/", 1)[0]
-            add_pkg(SDK_PACKAGES[sdk_name.lower()], node)
+            implied.append((SDK_PACKAGES[node.attrib["Name"].split("/", 1)[0].lower()], node))
         elif field in ("PackageReference", "PackageVersion", "FrameworkReference"):
             pkg = (node.attrib.get("Include") or node.attrib.get("Update") or "").strip()
             # a `PackageReference` without its own version takes the central one (central package management)
             add_pkg(pkg, node, msbuild_version(node) or (central.get(pkg.casefold()) if field == "PackageReference"
                                                         else None))
         elif field == "UseMaui" and (node.text or "").strip().lower() == "true":
-            add_pkg("Microsoft.Maui.Controls", node)
+            implied.append(("Microsoft.Maui.Controls", node))
         if field not in MSBUILD or not (node.text or "").strip():
             continue
         value = node.text.strip()
@@ -89,6 +90,8 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         for version in filter(None, (v.strip() for v in value.split(";"))):
             toolchains.append({"tool": MSBUILD[field], "version": version, "declared_in": f"{rel}#{field}",
                                "line": lines.get(node)})
+    for name, element in implied:  # after the items: a reference the file writes keeps its version and its line
+        add_pkg(name, element)
 
 
 def _swift_version(text):

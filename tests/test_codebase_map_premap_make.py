@@ -81,6 +81,31 @@ def test_actions_and_steps_are_no_units_and_other_dialects_are_gaps(tmp_path):
     assert gap["path"] == "win32/Makefile.msc" and gap["source"] == LABEL
 
 
+def test_a_makefile_a_dry_run_read_is_no_gap_and_another_dialect_still_is(tmp_path):
+    """GNU Make reads `Makefile.common` and `build/common.mak` through `include`, and the recursive make in `sub/` reads
+    `rules.mak` (`$(MAKE) -C sub -f rules.mak`): each database names them in `MAKEFILE_LIST`, against its own
+    `CURDIR`. Only nmake's `win32/Makefile.msc` keeps its gap."""
+    files = {"Makefile": "include Makefile.common build/common.mak\nall:\n\t$(MAKE) -C sub -f rules.mak\n",
+             "Makefile.common": "CFLAGS = -O2\n", "build/common.mak": "LDFLAGS =\n", "sub/rules.mak": "all:\n",
+             "win32/Makefile.msc": "all:\n"}
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+
+    def base(folder, makefiles):  # the lines GNU Make 4.3 prints for them, as the recorded answers hold them
+        return (f"{make.START} Thu Dec 18 10:00:00 2026\n\n# Variables\n\n# makefile\nCURDIR := /work{folder}\n"
+                f"# makefile (from '{makefiles[0]}', line 1)\nMAKEFILE_LIST :=  {' '.join(makefiles)}\n\n# Files\n\n"
+                f"{make.END} Thu Dec 18 10:00:00 2026\n")
+
+    stdout = base("/sub", ["rules.mak"]) + base("", ["Makefile", "Makefile.common", "build/common.mak"])
+    record = premap.write(manifest, sources=(make,), runner=lambda commands: [
+        {"returncode": 0, "stdout": stdout, "stderr": "", "root": "/work"} for _ in commands])
+    assert [g["path"] for g in record["gaps"] if g["kind"] == "not_executed"] == ["win32/Makefile.msc"]
+
+
 def test_a_makefile_the_projects_own_configure_writes_is_read_once_the_configure_ran(tmp_path):
     """zlib's root: a `configure` of the project's own, no Autotools', writes Makefile from Makefile.in,
     and the checked-in Makefile only says to run it. In the container the configure runs first, with its defaults,

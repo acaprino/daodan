@@ -74,43 +74,58 @@ def test_commands_evaluate_each_project_file_offline():
         inventory = Inventory()
 
     commands = dotnet.commands(Context())
-    assert [(c["cwd"], c["argv"][2]) for c in commands] == [("src/App", "App.csproj"), ("src/Fs", "Fs.fsproj"), (".", "Shop.sln")]
-    assert commands[-1]["argv"] == ["dotnet", "sln", "Shop.sln", "list"]
+    assert [(c["cwd"], c["argv"][1:3]) for c in commands] == [
+        ("src/App", ["msbuild", "App.csproj"]), ("src/Fs", ["msbuild", "Fs.fsproj"]), (".", ["sln", "Shop.sln"]),
+        ("src/App", ["nuget", "list"]), ("src/Fs", ["nuget", "list"])]
+    assert commands[2]["argv"] == ["dotnet", "sln", "Shop.sln", "list"]
+    assert commands[-1]["argv"] == ["dotnet", "nuget", "list", "source", "--format", "short"]
     assert {c["phase"] for c in commands} == {"execute"}
 
 
-def test_the_feeds_a_nuget_config_declares_are_registries_of_the_projects_below_it(tmp_path):
-    """NuGet reads the nuget.config of a project's folder and of each folder above it: their package sources, a
-    `<clear />` dropping the ones above, a disabled source left out, a folder source no host."""
-    project = tmp_path / "proj"
-    shutil.copytree(ANSWERS / "property-reference", project)
-    (project / "nuget.config").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n  <packageSources>\n'
-        '    <add key="corp" value="https://user:token@nuget.corp.example/v3/index.json" />\n'
-        '    <add key="local" value="./packages" />\n    <add key="off" value="https://off.example/v3/index.json" />\n'
-        '  </packageSources>\n  <disabledPackageSources>\n    <add key="off" value="true" />\n'
-        '  </disabledPackageSources>\n</configuration>\n', encoding="utf-8")
-    (project / "src/Lib/NuGet.Config").write_text(
-        '<configuration><packageSources><clear /><add key="lib" value="https://lib.example/nuget" />'
-        '</packageSources></configuration>\n', encoding="utf-8")
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(dotnet,), runner=replay("property-reference"))
+def test_the_sources_nuget_lists_for_a_folder_are_the_registries_of_its_projects(tmp_path):
+    """NuGet merges the nuget.config of a project's folder and of each folder above it with the container's own
+    (nuget.org): `<clear />` in `src/Lib` drops the others, a disabled source and a folder source are no registry,
+    and a variable in a URL's path leaves its host known."""
+    record = build(tmp_path, "nuget-sources")
     units = {u["name"]: u for u in record["units"] if u["kind"] == "dotnet-project"}
-    assert units["App"]["registries"] == ["https://nuget.corp.example"]
+    assert units["App"]["registries"] == ["https://api.nuget.org", "https://nuget.corp.example", "https://pkgs.example.dev"]
     assert units["Lib"]["registries"] == ["https://lib.example"]
 
 
-def test_a_nuget_config_xml_cannot_read_is_one_gap_and_its_sources_are_unknown(tmp_path):
+def test_a_nuget_configuration_nuget_refuses_is_a_gap_of_its_folder(tmp_path):
+    """`src/Broken/nuget.config` is no XML: NuGet lists nothing there, so the folder's sources are unknown, and the
+    project is read all the same."""
+    record = build(tmp_path, "nuget-sources")
+    units = {u["name"]: u for u in record["units"] if u["kind"] == "dotnet-project"}
+    assert "Broken" in units and "registries" not in units["Broken"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
+    assert gap["path"] == "src/Broken" and "NuGet.Config is not valid XML" in gap["detail"] and gap["remedy"]
+
+
+def test_a_linked_nuget_config_is_never_read_on_the_host(tmp_path):
+    """Daodan follows no symbolic link and reads no nuget.config: NuGet reads them in the container's copy. A link in
+    `src/Lib` leaves every project, start and registry as NuGet answered, and no gap of its own."""
     project = tmp_path / "proj"
-    shutil.copytree(ANSWERS / "property-reference", project)
-    (project / "nuget.config").write_text("<configuration><packageSources>\n", encoding="utf-8")
+    shutil.copytree(ANSWERS / "nuget-sources", project)
+    (project / "src/Lib/NuGet.Config").replace(tmp_path / "shared.config")
+    (project / "src/Lib/NuGet.Config").symlink_to(tmp_path / "shared.config")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(dotnet,), runner=replay("property-reference"))
-    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
-    assert gap["path"] == "nuget.config" and gap["remedy"]
-    assert not any(u.get("registries") for u in record["units"] if u["kind"] == "dotnet-project")
+    record = premap.write(manifest, sources=(dotnet,), runner=replay("nuget-sources"))
+    units = {u["name"]: u for u in record["units"] if u["kind"] == "dotnet-project"}
+    assert set(units) == {"App", "Broken", "Lib"} and record["starts"]
+    assert units["Lib"]["registries"] == ["https://lib.example"]
+    assert not [g for g in record["gaps"] if g["kind"] in ("source_failed", "manifest_unreadable")]
+
+
+def test_a_source_whose_host_names_an_environment_variable_is_a_gap_that_never_writes_it(tmp_path):
+    """`%PRIVATE_FEED%` and `https://%FEED_HOST%/...`: the container sets neither variable, so NuGet lists them
+    unexpanded. Neither is a registry, and one gap names the folder, never a source."""
+    record = build(tmp_path, "nuget-sources")
+    assert not any("%" in r for u in record["units"] for r in u.get("registries", ()))
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert (gap["path"], gap["cause"]) == ("src/App", "package source not read") and gap["remedy"]
+    assert not any(name in json.dumps(record["gaps"]) for name in ("PRIVATE_FEED", "FEED_HOST", "TEAM_ORG"))
 
 
 def test_a_package_directory_packages_props_versions_is_one_entry_used_by_each_project(tmp_path):
@@ -168,7 +183,7 @@ def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_p
     files = ["src/cart/cart.slnx", "src/cart/src/cart.csproj", "src/cart/tests/cart.tests.csproj",
              "tools/check/check.tests.csproj", "two/a.sln", "two/b.sln", "two/t/t.csproj"]
     context = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=files, directories=set()))
-    commands = dotnet.commands(context)
+    commands = [c for c in dotnet.commands(context) if c["argv"][1] != "nuget"]  # no package source matters here
     projects = [f"{c['cwd']}/{c['argv'][2]}" for c in commands]
     listing = {"returncode": 0, "stdout": "Project(s)\n----------\nt/t.csproj\n", "stderr": ""}
     cart = {"returncode": 0, "stdout": "Project(s)\n----------\nsrc/cart.csproj\ntests/cart.tests.csproj\n", "stderr": ""}

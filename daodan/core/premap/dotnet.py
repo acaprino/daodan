@@ -4,12 +4,15 @@
 (`.csproj`, `.fsproj`, `.vbproj`) with the .NET SDK Daodan carries: MSBuild imports `Directory.Build.props`,
 `Directory.Build.targets`, `Directory.Packages.props` and the SDK, expands every property, and prints as JSON the
 properties and items asked, without a restore or a build. Evaluating runs the project's MSBuild logic (property
-functions, imports). `read` turns each project into a `dotnet-project` unit named by its `AssemblyName`, rooted at
-its folder, with the project file as manifest, the projects its `ProjectReference` items reach as edges (also
-through a property only the evaluation expands), its `Compile` items' folders as source roots, its
-`OutputType` and target frameworks in `config`, and as registries the origins of the package sources NuGet restores
-it from: those of the nuget.config of each folder from the root down to the project's, read from the file, a
-`<clear />` dropping the ones above, a disabled source left out. With central package management
+functions, imports). In each project folder NuGet lists the package sources it restores from there
+(`dotnet nuget list source`), merging its configurations as the restore does. `read` turns each project into a
+`dotnet-project` unit named by its `AssemblyName`, rooted at its folder, with the project file as manifest, the
+projects its `ProjectReference` items reach as edges (also through a property only the evaluation expands), its
+`Compile` items' folders as source roots, its `OutputType` and target frameworks in `config`, and as registries the
+origins of the enabled sources NuGet lists for its folder (the nuget.config of that folder and of each above it,
+`<clear />` and disabled sources applied, and the container's user configuration, nuget.org's). A source whose host
+names an environment variable NuGet did not expand is a `manifest_partial` gap, a listing that failed a
+`model_failed` gap of the folder. With central package management
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. An
@@ -28,15 +31,14 @@ from __future__ import annotations
 import json
 import posixpath
 from pathlib import PurePosixPath
-import xml.etree.ElementTree as ET
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
-from daodan.core.premap.origins import disk_text, origin
+from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v3",)
+CACHE_KEYS = ("dotnet-solutions-v4",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -63,18 +65,23 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
                     "cwd": _folder(path), "env": ENV, "phase": "execute"}
                    for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() in SOLUTIONS)
+    queries.extend({"tool": NAME, "argv": ["dotnet", "nuget", "list", "source", "--format", "short"], "cwd": folder,
+                    "env": ENV, "phase": "execute"} for folder in dict.fromkeys(_folder(rel) for rel in projects))
     return queries or None
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
-    evaluated, gaps, workspaces = {}, [], []
+    evaluated, gaps, workspaces, registries = {}, [], [], {}
 
     def rel(path: str) -> str | None:
         value = posixpath.relpath(posixpath.normpath(path.replace("\\", "/")), root)
         return None if value.startswith("..") else value
 
     for command, result in zip(commands, results):
+        if command["argv"][1] == "nuget":
+            registries[command["cwd"]] = _feeds(command["cwd"], result, gaps)
+            continue
         manifest = posixpath.join(command["cwd"], command["argv"][2]).removeprefix("./")
         text = (result["stdout"] or "").strip()
         if command["argv"][1] == "sln":
@@ -134,7 +141,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                   "").split(";") if f]
         config = {key: value for key, value in (("type", properties.get("OutputType")),
                                                 ("target_frameworks", frameworks)) if value}
-        feeds = _feeds(context, _folder(manifest), gaps)
+        feeds = registries.get(_folder(manifest))
         units.append({"name": names[manifest], "kind": "dotnet-project", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
@@ -159,32 +166,26 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     return {"facts": facts, "gaps": gaps}
 
 
-CONFIGS = ("nuget.config", "NuGet.config", "NuGet.Config")  # the names NuGet looks for on Linux
-
-
-def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
-    """The package sources of the nuget.config files from the root down to `folder`; one XML cannot read is a gap."""
-    sources, disabled = {}, set()
-    parts = [] if folder == "." else folder.split("/")
-    for depth in range(len(parts) + 1):
-        here = "/".join(parts[:depth]) or "."
-        path, text = next(((rel, t) for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
-                           for t in [disk_text(context, rel)] if t is not None), (None, None))
-        try:
-            tree = ET.fromstring(text) if text else None
-        except ET.ParseError as error:
-            gap = {"kind": "manifest_unreadable", "path": path, "detail": f"nuget.config: {error}",
-                   "remedy": "Fix the XML of the NuGet configuration: its package sources are not known."}
-            if gap not in gaps:
-                gaps.append(gap)
-            tree = None
-        if tree is None:
+def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:
+    """The origins of the enabled sources `dotnet nuget list source --format short` lists for `folder`: one line per
+    source, a legend (`E` enabled or `D` disabled, then `M` machine-wide, `O` official), a space and the source."""
+    if result["returncode"]:
+        said = (result["stderr"] or result["stdout"] or "").strip()[-300:]
+        gaps.append({"kind": "model_failed", "path": folder, "detail": f"dotnet nuget list source: {said}",
+                     "remedy": "Fix the NuGet configuration NuGet names: the folder's package sources are not known."})
+        return []
+    feeds, unexpanded = set(), False
+    for line in (result["stdout"] or "").splitlines():
+        legend, _, source = line.strip().partition(" ")
+        if legend[:1] != "E" or not set(legend) <= set("EMO"):
             continue
-        for node in tree.find("packageSources") if tree.find("packageSources") is not None else ():
-            if node.tag == "clear":
-                sources.clear()
-            elif node.tag == "add" and node.get("key"):
-                sources[node.get("key")] = node.get("value")
-        disabled |= {node.get("key") for node in tree.iterfind("disabledPackageSources/add")
-                     if (node.get("value") or "").lower() == "true"}
-    return sorted({o for key, value in sources.items() if key not in disabled for o in [origin(value)] if o})
+        if (found := origin(source)) and "%" not in found:
+            feeds.add(found)
+        elif any(source.split("%")[1:-1]):  # `%NAME%`, which NuGet expands from the environment where it is set
+            unexpanded = True
+    if unexpanded:  # the source is not written: a URL may carry a credential
+        gaps.append({"kind": "manifest_partial", "path": folder, "cause": "package source not read",
+                     "detail": "A package source NuGet lists here names an environment variable the container does not "
+                               "set: its host is not known.",
+                     "remedy": "Write the source's URL in the nuget.config: the container has no variable of yours."})
+    return sorted(feeds)

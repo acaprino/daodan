@@ -1,0 +1,203 @@
+{
+ "versions": {
+  "dotnet": "10.0.404"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "msbuild",
+     "App.csproj",
+     "-nologo",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion"
+    ],
+    "cwd": "src/App",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"App\",\n    \"OutputType\": \"Exe\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [\n      {\n        \"Identity\": \"Program.cs\",\n        \"FullPath\": \"/work/src/App/Program.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Program\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/App/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": []\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "msbuild",
+     "Broken.csproj",
+     "-nologo",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion"
+    ],
+    "cwd": "src/Broken",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Broken\",\n    \"OutputType\": \"Library\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [\n      {\n        \"Identity\": \"Part.cs\",\n        \"FullPath\": \"/work/src/Broken/Part.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Part\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/Broken/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": []\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "msbuild",
+     "Lib.csproj",
+     "-nologo",
+     "-getProperty:AssemblyName",
+     "-getProperty:OutputType",
+     "-getProperty:TargetFramework",
+     "-getProperty:TargetFrameworks",
+     "-getProperty:ManagePackageVersionsCentrally",
+     "-getItem:ProjectReference",
+     "-getItem:Compile",
+     "-getItem:PackageReference",
+     "-getItem:PackageVersion"
+    ],
+    "cwd": "src/Lib",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\n  \"Properties\": {\n    \"AssemblyName\": \"Lib\",\n    \"OutputType\": \"Library\",\n    \"TargetFramework\": \"net8.0\",\n    \"TargetFrameworks\": \"\",\n    \"ManagePackageVersionsCentrally\": \"\"\n  },\n  \"Items\": {\n    \"ProjectReference\": [],\n    \"Compile\": [\n      {\n        \"Identity\": \"Greeter.cs\",\n        \"FullPath\": \"/work/src/Lib/Greeter.cs\",\n        \"RootDir\": \"/\",\n        \"Filename\": \"Greeter\",\n        \"Extension\": \".cs\",\n        \"RelativeDir\": \"\",\n        \"Directory\": \"work/src/Lib/\",\n        \"RecursiveDir\": \"\",\n        \"ModifiedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"CreatedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"AccessedTime\": \"2026-12-18 19:41:19.3009030\",\n        \"DefiningProjectFullPath\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.Sdk.DefaultItems.props\",\n        \"DefiningProjectDirectory\": \"/daodan/state/tools/dotnet/sdk/10.0.404/Sdks/Microsoft.NET.Sdk/targets/\",\n        \"DefiningProjectName\": \"Microsoft.NET.Sdk.DefaultItems\",\n        \"DefiningProjectExtension\": \".props\"\n      }\n    ],\n    \"PackageReference\": [],\n    \"PackageVersion\": []\n  }\n}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "src/App",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://nuget.corp.example/v3/index.json\nE https://pkgs.example.dev/%TEAM_ORG%/nuget/v3/index.json\nE /work/packages\nD https://off.example/v3/index.json\nE /work/%PRIVATE_FEED%\nE https://%FEED_HOST%/v3/index.json\nE https://api.nuget.org/v3/index.json\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "src/Broken",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 1,
+    "stdout": "error: NuGet.Config is not valid XML. Path: '/work/src/Broken/nuget.config'.\nerror:   Unexpected end of file has occurred. The following elements are not closed: packageSources, configuration. Line 3, position 1.\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "dotnet",
+    "argv": [
+     "dotnet",
+     "nuget",
+     "list",
+     "source",
+     "--format",
+     "short"
+    ],
+    "cwd": "src/Lib",
+    "env": {
+     "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+     "DOTNET_NOLOGO": "1",
+     "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
+     "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
+     "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
+     "MSBUILDDISABLENODEREUSE": "1"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "E https://lib.example/nuget\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

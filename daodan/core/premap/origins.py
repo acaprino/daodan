@@ -1,8 +1,7 @@
 """Where a source says a project's dependencies come from: the origin of each URL it states (a unit's `registries`,
-the hosts the preparation reaches), and the files that state them which the snapshot does not hold."""
+the hosts the preparation reaches)."""
 from __future__ import annotations
 
-from pathlib import Path
 from urllib.parse import urlsplit
 
 from daodan.core import python_manifests
@@ -27,14 +26,3 @@ def requirement(text) -> str | None:
     req = python_manifests.requirement(text)
     return origin(req.url) if req and req.url else None
 
-
-def disk_text(context, rel: str) -> str | None:
-    """`rel`'s text, a file the snapshot does not hold (`yarn.lock`, `nuget.config`), read from disk in a folder the
-    snapshot holds; None when there is no such file."""
-    from daodan.core import confinement
-    folder = rel.rsplit("/", 1)[0] if "/" in rel else "."
-    path = Path(context.root) / rel
-    if folder not in context.inventory.directories or not path.is_file():
-        return None
-    confinement.reject_link_chain(path)
-    return path.read_text(encoding="utf-8", errors="replace")

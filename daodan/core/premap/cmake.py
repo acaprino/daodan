@@ -3,7 +3,8 @@
 `commands` describes, for the execution of Daodan's container, a configure into a build folder outside the
 copy, with a codemodel-v2 query: of each CMakeLists.txt that no other one's folder holds, of each one below them
 that calls `project()` (a project of its own, which the top may never add), and, where a CMakePresets.json sits
-beside it, of each configure preset it names (not hidden). Configuring runs the project's CMake scripts. The
+beside it, of each configure preset it names (not hidden; a file that is no JSON, or no list of named presets, names
+none and is a `manifest_unreadable` gap). Configuring runs the project's CMake scripts. The
 command prints the reply files, each after a record separator line naming it. `read` turns each target CMake
 reports, interface libraries included (not `UTILITY` or imported ones), into a `cmake-target` unit named by the
 target: its folder, the CMakeLists.txt of that folder, the folders of its sources, the targets it links as
@@ -43,7 +44,7 @@ from daodan.core.premap import command_nodes, meson
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v2",)
+CACHE_KEYS = ("cmake-file-api-projects-v3",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -130,13 +131,33 @@ def _error(stderr: str | None, first=CMAKE_ERROR) -> str:
     return " ".join((text[found.start():] if found else text[-300:]).split())[:600]
 
 
-def _preset_data(context, top: str) -> dict:
+def _preset_data(context, top: str) -> tuple[dict, dict | None]:
+    """The presets file beside `top`'s CMakeLists.txt, {} for none; one that is no JSON, or no object whose
+    `configurePresets` is a list of presets with a name, is {} and the gap naming it: CMake refuses its presets, not
+    the plain configure, which never reads it."""
     rel = posixpath.join(top, PRESETS).removeprefix("./")
-    return json.loads(context.inventory.text(rel)) if rel in context.inventory.headers else {}
+    if rel not in context.inventory.headers:
+        return {}, None
+    try:
+        data, said = json.loads(context.inventory.text(rel)), "configurePresets is no list of presets with a name"
+    except ValueError as error:
+        data, said = None, str(error)
+    # shortcut: the object, its list and each preset's name are checked, not the other fields CMake's schema types
+    # (`inherits`, `toolchainFile`, `cacheVariables`), until a project writes one of another type.
+    presets = data.get("configurePresets", []) if isinstance(data, dict) else None
+    if isinstance(presets, list) and all(isinstance(p, dict) and isinstance(p.get("name"), str) for p in presets):
+        return data, None
+    return {}, {"kind": "manifest_unreadable", "path": rel, "detail": f"{PRESETS}: {said}",
+                "remedy": "Fix the presets file: none of its configure presets is configured."}
 
 
-def _presets(context, top: str) -> list[str]:
-    return [p["name"] for p in _preset_data(context, top).get("configurePresets", []) if not p.get("hidden")]
+def _presets(context, top: str, gaps: list) -> list[str]:
+    # shortcut: a preset's `condition` and the files `include` names are not read (CMake refuses a preset disabled on
+    # Linux: that configure's `model_failed`), until a project needs them. `cmake --list-presets=configure` (evaluated)
+    # applies both, but answers in the container, while the presets plan the commands and their needs before it.
+    data, gap = _preset_data(context, top)
+    gaps += [gap] if gap else []
+    return [p["name"] for p in data.get("configurePresets", []) if not p.get("hidden")]
 
 
 def _key(top: str) -> str:
@@ -253,7 +274,7 @@ def _unread(path: str, detail: str) -> dict:
 
 def _compilers(context, top: str, preset: str, gaps: list) -> list[str]:
     """The needs that bring the compilers a preset's toolchain file sets."""
-    presets = {p["name"]: p for p in _preset_data(context, top).get("configurePresets", [])}
+    presets = {p["name"]: p for p in _preset_data(context, top)[0].get("configurePresets", [])}
     file = _preset_field(presets, preset, "toolchainFile")
     if not file:
         return []
@@ -281,7 +302,7 @@ def _manager(context, top: str) -> tuple[str | None, str | None]:
     if len(declared) < 2:
         return (declared[0] if declared else None), None
     named = {str(p.get("cacheVariables", {}).get("CMAKE_TOOLCHAIN_FILE", ""))
-             for p in _preset_data(context, top).get("configurePresets", [])}
+             for p in _preset_data(context, top)[0].get("configurePresets", [])}
     chosen = next((m for m in declared if any(m[0] in value for value in named)), declared[0])
     return chosen, f"{' and '.join(m[0] for m in declared)} declared: {chosen[0]} prepares the configure"
 
@@ -346,7 +367,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                                                   _key(top)],
                         "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
-        for preset in ["", *_presets(context, top)]:
+        for preset in ["", *_presets(context, top, gaps)]:
             needs = _compilers(context, top, preset, gaps) if preset else []
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
                         "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})

@@ -6,15 +6,14 @@ and sources that Automake lists for the build and its distribution.
 from __future__ import annotations
 
 import posixpath
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
-from daodan.core.premap.origins import disk_text
 
-NAME, VERSION, RANK = "autotools", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "autotools", "daodan/premap/v3", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
 STANDARD_GOALS = ("all", "check", "install", "clean")
 # grep filters only GNU Make's unstructured database output, for the standard goals. The extra goals expand
@@ -56,12 +55,13 @@ def _inside(rel: str, folder: str) -> bool:
 
 
 def configures(context) -> dict[str, str]:
-    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path."""
+    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. The snapshot does not
+    hold it: it is looked for on disk, as the preparation looks (`make.own_configure`), and never read."""
     found = {}
     for folder in sorted(context.inventory.directories):
         for name in CONFIGURES:
             rel = name if folder == "." else f"{folder}/{name}"
-            if folder not in found and disk_text(context, rel) is not None:
+            if folder not in found and (Path(context.root) / rel).is_file():
                 found[folder] = rel
     return found
 
@@ -99,7 +99,7 @@ class _Model:
     """Container-backed Autotools model: `autoconf --trace`, `autoreconf -fi`, VPATH `configure` and `make -pnk`."""
 
     NAME = "autotools-model"
-    VERSION = "daodan/premap/v3"
+    VERSION = "daodan/premap/v4"
     RANK = "model"
     COMMAND_NODES = True
     MODEL_FACETS = ("units", "starts", "builds", "tests")
