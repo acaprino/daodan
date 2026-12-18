@@ -2060,8 +2060,9 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
         for origin, destination in files:
             prefix, root = posixpath.normpath(posixpath.join("work", origin)), destination.strip("/")
             one = by_name.get(prefix)
+            # not `paths.inside`, which holds every member in `.`: a source above the project (`./..`) is `.` here
             held = [one] if one is not None and not one.isdir() else [
-                member for member in members if inside(member.name, prefix)]
+                member for member in members if member.name == prefix or member.name.startswith(prefix + "/")]
             for member in held:
                 mode = member.mode | (0o555 if member.isdir() else 0o444) if readable else member.mode
                 entry = member.replace(name=root + member.name[len(prefix):], mode=mode, deep=False)

@@ -2232,6 +2232,19 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(Path(registered).is_dir())  # nothing of the old place is removed by Daodan
 
 
+def test_a_bind_source_above_the_project_is_an_empty_folder_at_its_target(tmp_path):
+    """`..` (a CI service's `./..:/data`) is `.` beside the copy's `work/`, which holds none of its files: the target
+    is an empty folder, as the engine makes for a missing source, never the project under mangled names."""
+    copy = tmp_path / "copy.tar"
+    with tarfile.open(copy, "w") as tar:
+        folder, app = tarfile.TarInfo("work"), tarfile.TarInfo("work/app.py")
+        folder.type, app.size = tarfile.DIRTYPE, 9
+        tar.addfile(folder)
+        tar.addfile(app, io.BytesIO(b"print(1)\n"))
+    with container.bound(copy, [["..", "/data"], [".", "/app"]]) as out, tarfile.open(fileobj=out) as tar:
+        assert sorted(tar.getnames()) == ["app", "app/app.py", "data"]
+
+
 @unittest.skipUnless(os.environ.get("MODAL_TASK_ID"), "a real proof on Modal (tests/modal_pytest.py)")
 def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resolves_to():
     """`T3.A`: the proxy resolves an allowed host, checks the address and connects to it: a TLS handshake through
