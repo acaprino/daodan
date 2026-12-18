@@ -88,18 +88,31 @@ covers a manual review too.
 | `zig` | `zig.py` | 1 | [1](https://ziglang.org/learn/build-system/) | 0.16.0, pin | 2026-12-18 |
 | `make` | `make.py` | 1 | [1](https://www.gnu.org/software/make/manual/make.html) | 4.4.1, manual of the release | 2026-12-18 |
 | `meson` | `meson.py` | 1 | [1](https://mesonbuild.com/Running-Meson.html) · [2](https://mesonbuild.com/Unit-tests.html) | 1.12.1, pin | 2026-12-18 |
-| `bazel` | `bazel.py` | 1 | [1](https://bazel.build/run/build) · [2](https://bazel.build/docs/user-manual) | 9.3.1, pin | 2026-12-18 |
-| `just` | `just.py` | 1 | [1](https://github.com/casey/just/blob/master/README.md) | 1.59.0, pin | 2026-12-18 |
+| `bazel` | `bazel.py` | 2 | [1](https://bazel.build/run/build) · [2](https://bazel.build/docs/user-manual) · [3](https://bazel.build/external/overview) | 9.3.1, pin (docs at the 9.3.1 tag) | 2026-12-18 |
+| `just` | `just.py` | 2 | [1](https://github.com/casey/just/blob/1.59.0/README.md) | 1.59.0, pin | 2026-12-18 |
 | `task` | `task.py` | 1 | [1](https://taskfile.dev/docs/reference/cli) · [2](https://taskfile.dev/docs/getting-started) | 3.55.0, pin | 2026-12-18 |
 | `tox` | `tox.py` | 1 | [1](https://tox.wiki/en/latest/reference/cli.html) · [2](https://tox.wiki/en/latest/reference/config.html) | 4.67.21, pin | 2026-12-18 |
-| `mise` | `mise.py` | 1 | [1](https://mise.jdx.dev/tasks/) · [2](https://mise.jdx.dev/tasks/running-tasks.html) | 2026.11.8, pin | 2026-12-18 |
-| `pyside` | `display.py` | 1 | [1](https://doc.qt.io/qt-6/qguiapplication.html) · [2](https://doc.qt.io/qt-6/linux-requirements.html) | Qt 6, current documentation | 2026-12-18 |
-| `pyqt` | `display.py` | 1 | [1](https://doc.qt.io/qt-6/qguiapplication.html) · [2](https://doc.qt.io/qt-6/linux-requirements.html) | Qt 6, current documentation | 2026-12-18 |
-| `tkinter` | `display.py` | 1 | [1](https://docs.python.org/3/library/tkinter.html) | Python 3.15.3 documentation | 2026-12-18 |
-| `android` | `jvm.py` | 1 | [1](https://developer.android.com/studio/test/command-line) · [2](https://developer.android.com/tools/sdkmanager) | current documentation | 2026-12-18 |
+| `mise` | `mise.py` | 1 | [1](https://mise.jdx.dev/tasks/) · [2](https://mise.jdx.dev/tasks/running-tasks.html) · [3](https://mise.jdx.dev/tasks/task-configuration.html) | 2026.11.8, pin | 2026-12-18 |
+| `pyside` | `display.py` | 2 | [1](https://doc.qt.io/qt-6/linux-requirements.html) · [2](https://doc.qt.io/qt-6/qguiapplication.html) · [3](https://doc.qt.io/qt-6/qtest-overview.html) | Qt 6.12 documentation | 2026-12-18 |
+| `pyqt` | `display.py` | 2 | [1](https://doc.qt.io/qt-6/linux-requirements.html) · [2](https://doc.qt.io/qt-6/qguiapplication.html) · [3](https://doc.qt.io/qt-6/qtest-overview.html) | Qt 6.12 documentation | 2026-12-18 |
+| `tkinter` | `display.py` | 2 | [1](https://docs.python.org/3/library/tkinter.html) · [2](https://docs.python.org/3/using/configure.html) | Python 3.15.3 documentation | 2026-12-18 |
+| `android` | `jvm.py` | 2 | [1](https://developer.android.com/studio/test/command-line) · [2](https://developer.android.com/training/testing/instrumented-tests) · [3](https://developer.android.com/build/building-cmdline) · [4](https://developer.android.com/tools/sdkmanager) | current documentation | 2026-12-18 |
 
 The seven cards marked «not rechecked» predate the register. Their release is the newest on 18 December 2026,
 recorded for the next check, and their text has not been compared with it.
+
+Revision 2 of six cards comes from a second reading on 18 December 2026, sentence by sentence against the
+pages. A sentence no page stated was rewritten or given the page that states it.
+
+- `bazel`: `//...` covers the rule targets of the main repository, without those tagged `manual`. The module
+  page now backs `MODULE.bazel`.
+- `just`: the `[default]` recipe and `default-list` come first. The dotenv settings belong to the justfile, not to a
+  recipe. The README is read at the pinned tag.
+- `pyside` and `pyqt`: no longer say that every Qt window needs a display; `offscreen` is cited from Qt Test.
+- `tkinter`: the X server, the build with Tcl/Tk and the end of `mainloop()` as the pages say them.
+- `android`: the pages for instrumented tests and the debug APK are cited.
+
+`mise` keeps its text at revision 1 and cites the page that defines a task's `dir`, `env` and `tools`.
 
 ## Retired
 
