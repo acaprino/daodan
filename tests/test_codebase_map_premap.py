@@ -1522,6 +1522,25 @@ def test_a_model_command_the_memory_limit_of_its_run_killed_is_a_gap_that_names_
          "source": "built@1"}]
 
 
+def test_only_the_command_whose_kill_ended_the_run_s_shell_is_killed_and_at_the_cap_freeing_memory_does_not_help(
+        tmp_path):
+    """The kill of `lib` ended the run's shell: `docs` and `web` never started and give no status either, and have no
+    gap of their own. The run had the most memory a pre-map run gets (`container.MEMORY`): memory freed on the machine
+    gives the tool no more."""
+    from daodan.core import container
+    commands = [{"tool": "gradle", "argv": ["gradle", "tasks"], "cwd": cwd, "env": {}}
+                for cwd in (".", "lib", "docs", "web")]
+    answers = [{"returncode": code, "stdout": "", "stderr": "", "root": "/p", "memory": container.MEMORY}
+               for code in (0, None, None, None)]
+    built = model("built", lambda context: commands, lambda context, commands, results: {"facts": {}})
+    _, _, record = build(tmp_path, "mixed", sources=(built,), runner=lambda commands: answers)
+    assert [g for g in record["gaps"] if g["source"] == "built@1"] == [
+        {"kind": "model_failed", "path": "lib", "cause": "killed at the memory limit of its run (16 GB)",
+         "detail": "gradle gave no exit status: killed at the memory limit of its run (16 GB)",
+         "remedy": "Nothing on this machine helps: the tool needs more than the 16 GB a pre-map run gets at most.",
+         "source": "built@1"}]
+
+
 # ------------------------------------------------------------------ analyzers
 
 def test_files_no_reader_reads_are_a_no_analyzer_gap_from_linguists_catalogue(tmp_path):

@@ -619,18 +619,26 @@ def _check_rows(facts: dict) -> None:
 
 def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
     """A gap for each command the memory limit of its run killed: exit 137, or no exit status where the kill ended the
-    run's shell before the command wrote one. The run's time limit ends the whole run, which raises (`container_runner`):
-    no answer reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
-    (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number."""
-    out = []
+    run's shell before the command wrote one; the commands after it in that shell never started, give no status either
+    and have no gap of their own. The run's time limit ends the whole run, which raises (`container_runner`): no answer
+    reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
+    (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number; a run that had
+    the most a pre-map run gets (`container.MEMORY`) gets no more from memory freed on the machine."""
+    from daodan.core.container import MEMORY
+    out, ended = [], False
     for command, result in zip(commands, results):
+        if result["returncode"] is None and ended:
+            continue
         if result["returncode"] is None or (result["returncode"] == 137 and command["argv"][0] != "timeout"):
+            ended |= result["returncode"] is None
             limit = f" ({memory_gb(result, 0)} GB)" if result.get("memory") else ""
             cause = f"killed at the memory limit of its run{limit}"
             said = "exited with 137" if result["returncode"] else "gave no exit status"
             out.append({"kind": "model_failed", "path": command.get("cwd") or ".", "cause": cause,
                         "detail": f"{command['tool']} {said}: {cause}",
-                        "remedy": "Free memory on this machine, then analyze again: a run takes the memory that is "
+                        "remedy": f"Nothing on this machine helps: the tool needs more than the {MEMORY / 2**30:g} GB a "
+                                  "pre-map run gets at most." if result.get("memory", 0) >= MEMORY else
+                                  "Free memory on this machine, then analyze again: a run takes the memory that is "
                                   "free over its tool's least."})
     return out
 

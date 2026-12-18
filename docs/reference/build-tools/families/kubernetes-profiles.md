@@ -105,7 +105,8 @@ The three tools render text; none starts workers by CPU count, so none receives 
 - **Time.** One run has 1800 seconds.
 - **A process killed for memory.** The command's exit code is not zero, so the profile is a `model_failed` gap
   with the tool's last error lines or `exit 137`. A second `model_failed` gap on the command's folder, for exit
-  137 or no exit status, has the memory limit of its run in GB as its cause.
+  137 or the first command without an exit status where the kill ended the run's shell, has the memory limit of
+  its run in GB as its cause.
 
 No version rule applies; the register is in
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
