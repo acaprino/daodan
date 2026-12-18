@@ -166,9 +166,13 @@ class CodebaseMapWireTests(unittest.TestCase):
     def test_real_tool_catalog_exposes_typed_tools_without_context(self):
         catalog = self.request("tools/list", {})["result"]["tools"]
         by_name = {tool["name"]: tool for tool in catalog}
-        for name in ("scope", "create_run", "runs", "status", "outline", "graph", "read", "search", "index",
+        for name in ("scope", "create_run", "runs", "status", "outline", "graph", "trace", "read", "search", "index",
                      "diff", "artifact", "checkpoint", "events", "resume", "stop", "publish", "ui"):
             self.assertIn("codebase_map_" + name, by_name)
+        trace = by_name["codebase_map_trace"]  # a reader's tool: no parameter of it records anything
+        self.assertTrue(trace["annotations"]["readOnlyHint"])
+        self.assertEqual(set(trace["inputSchema"]["properties"]),
+                         {"run_id", "start", "direction", "level", "limit", "uncertain"})
         search = by_name["codebase_map_search"]
         self.assertTrue(search["annotations"]["readOnlyHint"])
         self.assertEqual(set(search["inputSchema"]["required"]), {"run_id", "query"})
