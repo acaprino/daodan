@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.18",
+  "stack-analyser": "1.27.6-daodan.19",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -640,7 +640,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "algolia",
@@ -707,8 +708,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "alibaba-cloud-container-service-for-kubernetes",
@@ -1001,7 +1002,8 @@
    ],
    "category": "framework",
    "surface": "android",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "angular",
@@ -1017,7 +1019,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "angularjs",
@@ -1056,12 +1059,14 @@
    "kind": "project",
    "type": "altro",
    "site": null,
-   "mark": null,
+   "mark": "marks/ant.svg",
    "from": [
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/ant.py"
   },
   {
    "id": "antd",
@@ -1368,8 +1373,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "apacheCordova",
@@ -1752,13 +1757,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/appJar/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -2268,7 +2273,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/dotnet.py"
   },
   {
    "id": "assemble",
@@ -2298,7 +2304,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "astro-compiler",
@@ -2573,8 +2580,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "authentik",
@@ -3593,8 +3600,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "azure-registry",
@@ -4064,6 +4071,22 @@
    "support": "full"
   },
   {
+   "id": "bazel",
+   "name": "Bazel",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://bazel.build",
+   "mark": "marks/bazel.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/bazel.py"
+  },
+  {
    "id": "beam",
    "name": "Beam",
    "kind": "project",
@@ -4485,7 +4508,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -4754,8 +4776,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "buildpacks",
@@ -4878,7 +4900,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "bytebase",
@@ -5151,7 +5174,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/rust.py"
   },
   {
    "id": "carina",
@@ -5387,7 +5411,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "centreon",
@@ -6097,7 +6122,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/clojure.py"
   },
   {
    "id": "cloud-66-skycap",
@@ -6382,8 +6408,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "cloudtty",
@@ -6482,7 +6508,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/cmake.py"
   },
   {
    "id": "cni-genie",
@@ -6941,7 +6968,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -7401,8 +7427,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "crawl4ai",
@@ -7698,7 +7724,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "cyso-managed-kubernetes",
@@ -8137,13 +8164,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/dearpygui/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -8344,8 +8371,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "depotdev",
@@ -8409,8 +8436,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "devfile",
@@ -8471,8 +8498,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "dfinity",
@@ -8728,7 +8755,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "django-channels",
@@ -8796,8 +8824,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "docker-swarm",
@@ -9018,7 +9046,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/dotnet.py"
   },
   {
    "id": "dotnet-aspire",
@@ -9575,7 +9604,8 @@
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/node.py"
   },
   {
    "id": "element-plus",
@@ -9777,13 +9807,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/enaml/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -10343,7 +10373,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "fastapi-cloud",
@@ -10773,7 +10804,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "flatcar-container-linux",
@@ -11106,8 +11138,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "fossid",
@@ -11143,13 +11175,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/FreeSimpleGUI/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -12070,8 +12102,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "glasnostic",
@@ -12166,7 +12198,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -12300,7 +12331,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -12320,7 +12350,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/go.py"
   },
   {
    "id": "golangcilint",
@@ -12378,13 +12409,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/Gooey/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -12464,8 +12495,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "google-earth-engine",
@@ -12517,8 +12548,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "google.analytics",
@@ -12788,7 +12819,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "gradle",
@@ -12803,7 +12835,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "gradle-build-tool",
@@ -12843,8 +12876,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "grafana-mimir",
@@ -12958,8 +12991,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "graphql-client-rust",
@@ -13261,13 +13294,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/guidata/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -13276,13 +13309,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/guiqwt/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -13291,13 +13324,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/guizero/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -13327,7 +13360,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "gvisor",
@@ -13561,8 +13595,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "hcaptcha",
@@ -14244,8 +14278,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "hwameistor",
@@ -15021,7 +15055,6 @@
    "site": null,
    "mark": "marks/iris.svg",
    "from": [
-    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -15076,8 +15109,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "istio-wasm",
@@ -15267,7 +15300,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -15287,7 +15319,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "jetpack-compose",
@@ -15331,8 +15364,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "jhipster",
@@ -15375,8 +15408,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "jinja",
@@ -15658,6 +15691,22 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "just",
+   "name": "just",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://just.systems",
+   "mark": "marks/just.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/just.py"
   },
   {
    "id": "k0rdent",
@@ -16296,16 +16345,16 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/kivymd/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
    "category": "framework",
    "surface": [
     "desktop",
     "android",
     "ios"
-   ],
-   "mark": null,
-   "from": [
-    "additions",
-    "stack-analyser"
    ],
    "support": "partial"
   },
@@ -16373,8 +16422,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "knex",
@@ -18426,7 +18475,6 @@
    "site": null,
    "mark": "marks/livewire.svg",
    "from": [
-    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -19014,13 +19062,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/magicgui/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -19153,6 +19201,21 @@
     "auth.majorleaguecyber.org"
    ],
    "support": "full"
+  },
+  {
+   "id": "make",
+   "name": "GNU Make",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.gnu.org/software/make/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/make.py"
   },
   {
    "id": "manageiq",
@@ -19327,7 +19390,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -19501,7 +19563,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "maxmind",
@@ -19685,8 +19748,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "mermin",
@@ -19735,6 +19798,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "meson",
+   "name": "Meson",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://mesonbuild.com",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/meson.py"
   },
   {
    "id": "messagepack-dotnet",
@@ -19902,8 +19980,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "microk8s",
@@ -20094,8 +20172,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "milvusdb",
@@ -20205,6 +20283,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "mise",
+   "name": "mise",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://mise.jdx.dev",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/mise.py"
   },
   {
    "id": "mist-io",
@@ -21062,7 +21155,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/node.py"
   },
   {
    "id": "net",
@@ -21148,8 +21242,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "netflix-zuul",
@@ -21222,7 +21316,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -21333,7 +21426,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "ng-bootstrap",
@@ -21683,7 +21777,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "nscale-managed-kubernetes",
@@ -21838,7 +21933,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "nvidia-kubernetes-engine-nvke",
@@ -21918,7 +22014,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "oapi-codegen",
@@ -22427,8 +22524,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "opencage",
@@ -22569,8 +22666,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "openfunction",
@@ -22595,8 +22692,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "opengemini",
@@ -22887,8 +22984,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "openstack.swift",
@@ -22956,8 +23053,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "openvino",
@@ -23494,8 +23591,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "paasta",
@@ -24328,7 +24425,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "pipecd",
@@ -24548,7 +24646,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "plotly",
@@ -24629,7 +24728,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "pocketbase",
@@ -24726,7 +24826,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "polardb",
@@ -24906,7 +25007,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "service",
@@ -25468,13 +25568,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/pyface/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -25483,13 +25583,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/pygubu/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -25517,7 +25617,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "pyqtgraph",
@@ -25525,13 +25626,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/pyqtgraph/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -25547,7 +25648,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "pysimplegui",
@@ -25555,13 +25657,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/PySimpleGUI/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -25577,7 +25679,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "python",
@@ -25687,13 +25790,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/PyQt-Fluent-Widgets/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -25806,12 +25909,12 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/QtPy/",
-   "category": "framework",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
    "support": "partial"
   },
   {
@@ -25840,7 +25943,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "quarkus-rest",
@@ -25881,8 +25985,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "qubole",
@@ -26601,8 +26705,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "red-hat-openshift-dedicated",
@@ -26792,13 +26896,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/remi/",
-   "category": "framework",
-   "surface": "web",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "web",
    "support": "partial"
   },
   {
@@ -27197,7 +27301,6 @@
    "site": null,
    "mark": "marks/rocket.svg",
    "from": [
-    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -27732,7 +27835,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/sbt.py"
   },
   {
    "id": "scala",
@@ -28678,7 +28782,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -28926,8 +29029,8 @@
     "cncf-landscape",
     "rune-brands"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "silex",
@@ -28937,7 +29040,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -29513,8 +29615,8 @@
     "cncf-landscape",
     "simple-icons"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "sonobuoy",
@@ -29856,7 +29958,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "spring-boot-admin",
@@ -30383,7 +30486,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -30545,7 +30647,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "strands",
@@ -30625,7 +30728,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "strimzi",
@@ -30891,13 +30995,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/superqt/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -30972,7 +31076,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "swc",
@@ -31303,6 +31408,22 @@
    "support": "none"
   },
   {
+   "id": "task",
+   "name": "Task",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://taskfile.dev",
+   "mark": "marks/task.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/task.py"
+  },
+  {
    "id": "tata-communications-vayu-kubernetes-service",
    "name": "Tata Communications Vayu Kubernetes Service",
    "kind": "service",
@@ -31340,7 +31461,8 @@
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/rust.py"
   },
   {
    "id": "tdengine",
@@ -32131,13 +32253,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/tkcalendar/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32153,7 +32275,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "tkinterdnd2",
@@ -32161,13 +32284,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/tkinterdnd2/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32176,13 +32299,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/tksheet/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32301,11 +32424,25 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
    "support": "partial"
+  },
+  {
+   "id": "tox",
+   "name": "tox",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://tox.wiki",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full",
+   "card": "preparation/tox.py"
   },
   {
    "id": "traas-bos",
@@ -32388,13 +32525,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/traitsui/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32655,13 +32792,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/ttkbootstrap/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32670,13 +32807,13 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://pypi.org/project/ttkthemes/",
-   "category": "framework",
-   "surface": "desktop",
    "mark": null,
    "from": [
     "additions",
     "stack-analyser"
    ],
+   "category": "framework",
+   "surface": "desktop",
    "support": "partial"
   },
   {
@@ -32708,7 +32845,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "tursodb",
@@ -32791,7 +32929,6 @@
    "site": null,
    "mark": null,
    "from": [
-    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -33319,7 +33456,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "uwp",
@@ -33450,8 +33588,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "veinmind-tools",
@@ -33792,7 +33930,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "vite-plus",
@@ -33851,7 +33990,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "vllm",
@@ -34303,7 +34443,6 @@
    "site": "https://www.warp.dev/",
    "mark": "marks/warp.svg",
    "from": [
-    "additions",
     "rune-brands",
     "simple-icons",
     "stack-analyser"
@@ -35239,8 +35378,8 @@
     "additions",
     "cncf-landscape"
    ],
-   "support": "none",
-   "category": "service"
+   "category": "service",
+   "support": "none"
   },
   {
    "id": "xunit",
@@ -35285,7 +35424,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "yarp",
@@ -35582,7 +35722,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/zig.py"
   },
   {
    "id": "zipkin",

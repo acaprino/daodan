@@ -41,7 +41,7 @@ describe('the report of the registry port', () => {
     expect(report.registry).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('should name only rules the fork has', () => {
+  it('should name only rules the analyzer has', () => {
     const named = [
       ...report.new,
       ...Object.keys(report.extended),

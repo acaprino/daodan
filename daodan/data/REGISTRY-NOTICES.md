@@ -84,8 +84,8 @@ The marks of the services of AWS, Azure and Google Cloud (an entry of `registry-
 - `official`: the owner's mark of an entry (see «Official marks»).
 - `daodan`: a pictogram drawn by Daodan (see «Daodan's pictograms of the cloud services»).
 
-No record holds a detection sign: `registry_build.py` refuses `signs` and `wrong_signs`, because recognition is the
-fork's.
+No record holds a detection sign: `registry_build.py` refuses `signs` and `wrong_signs`, because recognition is Stack
+Analyzer's.
 
 ## Linguist (the catalogue of file formats)
 

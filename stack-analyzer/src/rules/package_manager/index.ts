@@ -4,6 +4,7 @@ import './cargo.js';
 import './goenv.js';
 import './gradle.js';
 import './maven.js';
+import './mise.js';
 import './mix.js';
 import './npm.js';
 import './nuget.js';

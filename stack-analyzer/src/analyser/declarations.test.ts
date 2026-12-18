@@ -47,7 +47,7 @@ describe('declarations', () => {
     });
   });
 
-  it('should keep both proofs when the fork and a declaration agree', async () => {
+  it('should keep both proofs when the analyzer and a declaration agree', async () => {
     const result = flatten(
       await analyser({
         provider: project(),
@@ -238,7 +238,7 @@ describe('declarations', () => {
   });
 
   it('should write the path of a declaration the way the readers write theirs', async () => {
-    // The same file, the same name and the same source as the fork's own evidence: they are one item.
+    // The same file, the same name and the same source as the analyzer's own evidence: they are one item.
     const result = flatten(
       await analyser({
         provider: project(),

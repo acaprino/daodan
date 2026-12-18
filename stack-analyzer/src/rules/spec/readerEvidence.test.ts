@@ -368,7 +368,7 @@ test('records an image as the file writes it, and its dependency as the rules co
   );
 });
 
-// The registry lists these file names and source constructs as signs; the fork reads them itself, from the file,
+// The registry lists these file names and source constructs as signs; the analyzer reads them itself, from the file,
 // without a rule that names them.
 const compose = 'services:\n  cache:\n    image: redis:7\n';
 
