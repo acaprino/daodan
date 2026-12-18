@@ -23,11 +23,11 @@ to no family page: this card is complete by itself ([index of the cards](README.
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (`build_units._zig` reads the name and the path dependencies of `build.zig.zon`), then container, in the preparation (`zig build --list-steps`, which also fetches the packages) | The top-level steps of each `build.zig` | `units` (`zig-package`, where the static reader named none), `command_files` (one `zig build <step>` node per step, with its description), a `builds` entry (`zig build`), a `starts` entry (`zig build run`) where a `run` step exists, a `tests` entry (`zig build test`) where a `test` step exists |
-| [6 `link_calls`](../../architecture/steps/06-link-calls.md) | Nowhere | Zig is not among the languages the snapshot reads, and no analyzer lists it | Nothing |
+| [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Nowhere | Zig is not among the languages the snapshot reads, and no analyzer lists it | Nothing |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (`dynamic/runner.py`, family `zig`) | The preparation fetches the packages where the folder holds a `build.zig.zon`; the execution runs the chosen `zig build <step>` offline. No observer records Zig calls | Built, started or tested steps, with their outcome |
 
-A Zig version the project declares exactly is installed by mise in place of the pin
-([Install declared toolchains exactly with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)).
+A Zig version the project declares, whole or partial, is installed by mise in place of the pin
+([Install the most specific version of each declared toolchain, with mise, in the container](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)).
 
 ## Commands Daodan runs
 
@@ -73,7 +73,7 @@ zig build <step>             # execution, offline
 
 ## Limits and known gaps
 
-- No call graph: step 6 has no analyzer and step 7 no observer for Zig.
+- No call graph: step 5 has no analyzer and step 7 no observer for Zig.
 - `zig build --list-steps` gives no line and no dependency between steps: a command node cites its `build.zig`
   without a line.
 - The step names are read from the fixed-width table Zig prints (28 columns for the name). A row with no unambiguous

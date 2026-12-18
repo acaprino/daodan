@@ -1,5 +1,5 @@
 // The details in the inspector: the chosen node or open group, else the active flow, else the project's summary.
-import { ScreenBoundary } from '@acaprino/imago';
+import { ScreenBoundary } from '@acaprino/sigrid/shell';
 import { Button, Cluster, Column, Heading, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { Inspector } from '@acaprino/sigrid/layout';
@@ -14,7 +14,8 @@ import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
 import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
 import { shownDetails, viewEdgeId } from './state.ts';
-import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
+import { passiveAlert, passiveSummary } from './words.ts';
+import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, relationCounts, sourceFacts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
 const LINKS = 20;
 
@@ -31,8 +32,8 @@ function collectTechnologies(view: View): Technology[] {
   return [...seen.values()];
 }
 
+// Drawn only when there is something to list: the callers check `items` and `others` (sigrid-check R15).
 function Technologies({ items, others = 0 }: { items: Technology[]; others?: number }) {
-  if (!items.length && others === 0) return null;
   return <Section title="Tecnologie" level={3} icon={<Icon name="labels" />}>
     {items.length > 0 && <DescriptionList items={items.map(item => ({
       name: <Cluster wrap={false}><Mark image={imageOf(item.mark)} icon="labels" />{item.name}</Cluster>,
@@ -66,7 +67,7 @@ function ProjectDetails({ model }: { model: Model }) {
         { name: 'File fuori dai gruppi', value: number(view.unassigned.count) },
       ]} />
     </Section>
-    <Technologies items={technologies} />
+    {technologies.length > 0 && <Technologies items={technologies} />}
   </>;
 }
 
@@ -128,16 +129,17 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
       thing.root ? { name: 'Cartella', value: thing.root, code: true } : null,
       open ? { name: 'Elementi dentro', value: number(heldCount) } : null,
       node && node.kind === 'applicazione' && node.members ? { name: 'Schermate', value: number(node.members.length) } : null,
+      node?.passive ? { name: 'ZAP', value: passiveSummary(node.passive) } : null,
       node && node.kind === 'schermata' && node.flows ? { name: 'Flussi', value: number(node.flows.length) } : null,
       lines ? { name: 'Righe', value: lines, code: true } : null,
       node && node.kind === 'file' && node.files[0] ? { name: 'Percorso', value: node.files[0], code: true } : null,
       node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 ? { name: 'File assegnati', value: number(node.files.length) } : null,
-      node?.provenance ? { name: 'Provenienza', value: PROVENANCE_LABEL[node.provenance] ?? node.provenance } : null,
       node?.status ? { name: 'Stato', value: STATUS_LABEL[node.status] ?? node.status } : null,
+      ...sourceFacts(thing),
       node?.freshness ? { name: 'Scheda', value: FRESHNESS_LABEL[node.freshness] ?? node.freshness } : null,
     ]} />
     {node && node.kind === 'schermata' && <ScreenFlows model={model} flows={node.flows ?? []} />}
-    {thing.projects && <Technologies items={thing.projects} others={thing.other_dependencies} />}
+    {thing.projects && (thing.projects.length > 0 || (thing.other_dependencies ?? 0) > 0) && <Technologies items={thing.projects} others={thing.other_dependencies} />}
     {related.length > 0 && <Section title="Relazioni visibili" level={3} icon={<Icon name="link" />}>
       <Listed label="Relazioni visibili" first={LINKS} more={MORE.links} items={related.map(edge => {
         const outgoing = edge.source === thing.id;
@@ -145,8 +147,11 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
         return <Text pre>{outgoing ? '→' : '←'} {thingName(view, outgoing ? edge.target : edge.source)} <Text variant="muted">{summary}</Text></Text>;
       })} />
     </Section>}
-    {node && (node.evidence?.length ?? 0) > 0 && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
-      <Listed label="Evidenze" more={MORE.evidence} items={node.evidence!.map(item => <Text variant="note" pre>{siteOf(item)}</Text>)} />
+    {node && ((node.evidence?.length ?? 0) > 0 || !!node.alerts?.length) && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>
+      <Listed label="Evidenze" more={MORE.evidence} items={[
+        ...(node.alerts ?? []).map(item => <Text variant="note" pre>{passiveAlert(item)}</Text>),
+        ...(node.evidence ?? []).map(item => <Text variant="note" pre>{siteOf(item)}</Text>),
+      ]} />
     </Section>}
     {node && node.kind !== 'file' && node.kind !== 'symbol' && node.files.length > 0 && <Section title="File del gruppo" level={3} icon={<Icon name="file" />}>
       <Listed label="File del gruppo" more={MORE.files} items={node.files.map(path => <Text variant="note" pre>{path}</Text>)} />

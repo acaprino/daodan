@@ -20,11 +20,13 @@ import re
 import tempfile
 import tomllib
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v7", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -41,6 +43,15 @@ def read(text: str):
         path = Path(folder) / "requirements.txt"
         path.write_text(text, encoding="utf-8-sig")
         return RequirementsFile.from_file(str(path))
+
+
+def wheel_requirements(parsed) -> list[str]:
+    """Registry requirements for the indexer. Pip keeps markers separately from the PEP 508 requirement.
+
+    A wheel URL can have a name and a version too. Exclude every link and leave pip options in the file.
+    """
+    return sorted({str(req.req) + req.dumps_marker() for req in parsed
+                   if req.req is not None and req.link is None and not req.is_editable and not req.is_constraint})
 
 
 def local_path(link) -> str | None:
@@ -66,7 +77,7 @@ def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     except tomllib.TOMLDecodeError:
         return []
     found = []
-    for _where, key, entry in _sources(data):
+    for _where, key, entry in python_manifests.sources(data):
         if isinstance(entry.get("path"), str):
             found.append((key, entry["path"]))
     for item in _lists(data):
@@ -83,16 +94,6 @@ def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
 def _lists(data: dict) -> list[str]:
     """PEP 508 declaration strings shared with unit, registry and test discovery."""
     return [item for _where, items in python_manifests.lists(data) for item in _strings(items)]
-
-
-def _sources(data: dict) -> list[tuple[str, str, dict]]:
-    """`(table, name, entry)` of each source table of a `pyproject.toml`: `[tool.uv.sources]` (an entry or a list
-    of them) and Poetry's dependency tables."""
-    tool = _table(data.get("tool"))
-    tables = [("tool.uv.sources", _table(_table(tool.get("uv")).get("sources"))),
-              *python_manifests.poetry_tables(data)]
-    return [(where, key, entry) for where, table in tables for key, value in table.items()
-            for entry in (value if isinstance(value, list) else [value]) if isinstance(entry, dict)]
 
 
 def vcs(text: str) -> tuple[str, str] | None:
@@ -114,10 +115,6 @@ def _strings(value) -> list[str]:
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
-def _table(value) -> dict:
-    return value if isinstance(value, dict) else {}
-
-
 def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     """The VCS requirements a Python manifest declares, `(name, URL)`: a requirements file read by pip's parser;
     in `pyproject.toml` (`tomllib`) the PEP 508 lists (`[project]` dependencies and extras, `[dependency-groups]`,
@@ -133,7 +130,8 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
         except tomllib.TOMLDecodeError:
             return []
         found += [vcs(item) for item in _lists(data)]
-        found += [(key, entry["git"]) for _where, key, entry in _sources(data) if isinstance(entry.get("git"), str)]
+        found += [(key, entry["git"]) for _, key, entry in python_manifests.sources(data)
+                  if isinstance(entry.get("git"), str)]
     elif name == "setup.cfg":
         try:
             parser, groups = python_manifests.setup_cfg(text)
@@ -147,8 +145,9 @@ def vcs_requirements(rel: str, text: str) -> list[tuple[str, str]]:
             values = python_manifests.setup_keywords(text)
         except ValueError:
             return []
-        groups = [values.get(key) for key in ("install_requires", "setup_requires", "tests_require", "dependency_links")]
-        groups.extend(_table(values.get("extras_require")).values())
+        groups = [items for _, items in python_manifests.setup_groups(values)]
+        groups.extend(python_manifests.setup_lines(values.get(key))
+                      for key in ("setup_requires", "tests_require", "dependency_links"))
         found += [vcs(item) for group in groups for item in _strings(group)]
     else:  # a requirements file
         found += [(req.name or "", req.link.url.split("+", 1)[1]) for req in read(text).requirements
@@ -222,7 +221,7 @@ def _in_files(context) -> dict[str, str]:
     return found
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     disk = _in_files(context)
     files = sorted({rel for rel in inventory.files if is_requirements(rel)} | set(disk))
@@ -265,8 +264,9 @@ def run(context):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
         owner = next((root for root in python if _inside(folder, root)), None)
+        wheels = {rel: wheel_requirements(parsed[rel]["requirements"]) for rel in members if rel.endswith(".txt")}
         unit = {"root": owner or folder, "kind": "python-project",
-                "config": {"requirements": sorted(members)}}
+                "config": {"requirements": sorted(members), "wheel_requirements": wheels}}
         if owner is None:
             names = [m for m in members if m not in compiled]
             unit["manifest"] = next((_join(folder, p) for p in PREFERRED if _join(folder, p) in names), sorted(names)[0]
@@ -293,7 +293,7 @@ def run(context):
             unit["depends_on"] = sorted(depends)
         units.append(unit)
     packages: list[dict] = []
-    seen_pkgs: set[tuple[str, str]] = set()
+    seen_pkgs = set()
     for rel in files:
         if rel in constraints:
             continue
@@ -303,8 +303,11 @@ def run(context):
                 continue
             norm = normalize_pypi_name(req.name)
             version = str(req.specifier) if req.specifier else None
-            if (norm, rel) not in seen_pkgs:
-                seen_pkgs.add((norm, rel))
+            marker = req.dumps_marker().lstrip("; ")
+            key = norm, rel, marker
+            if key not in seen_pkgs:
+                seen_pkgs.add(key)
                 packages.append({"ecosystem": "pypi", "name": norm, "declared_in": f"{rel}#L{req.line_number}",
+                                 **({"marker": marker} if marker else {}),
                                  **({"version": version} if version else {})})
     return {"facts": {"units": units, **({"packages": packages} if packages else {})}, "gaps": gaps}

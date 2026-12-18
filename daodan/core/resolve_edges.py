@@ -38,7 +38,7 @@ from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from daodan.core.source_positions import (byte_to_char, byte_to_utf16, char_to_byte, EngineFailure, Location,  # noqa: E402,F401
                               SourceLines, utf16_to_byte)
 from daodan.core.engine_tools import (_declared_requirements, _platform, download, executable_name,  # noqa: E402,F401
-                          free_memory, go_jobs, GO_VERSION,
+                          free_memory, GO_VERSION,
                           KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME, maven_artifact,
                           MAVEN_CENTRAL, maven_central_dir, node_environment, open_url, python_environment,
                           python_manifests, RUST_ANALYZER_RELEASE, RUST_VERSION,
@@ -76,9 +76,9 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
                         help="optional file path for the complete JSON report")
     parser.add_argument("--compact", action="store_true",
                         help="emit a compact summary on stdout instead of the full report")
-    parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default="none",
-                        help="with --pass, what the dynamic step runs: nothing (the default), each slot's "
-                             "preselection, or the person's choice")
+    parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default=dynamic.DEFAULT,
+                        help="with --pass, use saved choices or their preselection by default, "
+                             "force preselection, or disable execution with none")
     parser.add_argument(engine_pass.ALLOW_ALL_HOSTS, dest="allow_all_hosts", action="store_true",
                         help="DANGEROUS: with --pass, answer every request for a public host \"allow once\" for this "
                              "one analysis, with no approval: the project's code reaches any public host. For corpora "

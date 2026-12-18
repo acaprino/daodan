@@ -23,7 +23,7 @@ PHYSICAL = ("build", "virtual")
 NATURES = ("concrete", "logical", "virtual")
 STATUSES = ("confirmed", "inferred", "incomplete")
 MAX_EDGE_EVIDENCE = 20
-VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "dotnet-solution", "stack-workspace", "pnpm-workspace",
+VIRTUAL_BUILD_KINDS = frozenset({"go-workspace", "stack-workspace", "pnpm-workspace",
                                  "lerna-workspace", "melos-workspace", "angular-workspace", "workspace-member",
                                  "gradle-build"})
 WORKSPACE_PACKAGE_KINDS = frozenset({"cargo-workspace", "uv-workspace", "npm-workspace", "deno-workspace",
@@ -59,7 +59,7 @@ PREMAP_KIND_ECOSYSTEM: dict[str, str] = {
     "make-target": "make", "autotools-project": "autotools", "composer-package": "composer", "gem": "rubygems",
     "bundler-project": "bundler", "pub-package": "pub", "swift-package": "swiftpm", "mix-project": "mix",
     "cabal-package": "cabal", "dune-project": "dune", "zig-package": "zig", "julia-package": "julia",
-    "terraform-module": "terraform", "buf-module": "buf",
+    "terraform-module": "terraform", "buf-module": "buf", "compose-service": "docker-compose",
 }
 
 
@@ -194,10 +194,14 @@ def _call_edges(store, symbol_owner: dict[str, dict[str, list[str]]], file_owner
     with semantic_reader(store) as db:
         install_edge_view(db, store)
         index = _ImpactIndex(db)
-        for file, line, target in db.execute(
-                "SELECT file,l0,target_id FROM effective_references WHERE kind='call' AND resolution='resolved' "
-                "ORDER BY file,l0,c0,l1,c1,id"):
-            caller = index.enclosing(file, line)
+        # Observations can supply several destinations for one call. Union by reference and declaration
+        # keeps a static and an observed witness of the same end from counting twice.
+        for file, line, caller_id, target in db.execute(
+                "WITH ends AS (SELECT id,target_id FROM effective_references WHERE kind='call' AND resolution='resolved' "
+                "UNION SELECT id,target_id FROM effective_observations) "
+                "SELECT r.file,r.l0,r.caller,e.target_id FROM effective_references r JOIN ends e ON e.id=r.id "
+                "WHERE r.kind='call' ORDER BY r.file,r.l0,r.c0,r.l1,r.c1,r.id,e.target_id"):
+            caller = index.caller(caller_id, file, line)
             callee = index.symbol_for_declaration(target) if target else None
             if caller is None or callee is None:
                 continue
@@ -209,27 +213,20 @@ def _call_edges(store, symbol_owner: dict[str, dict[str, list[str]]], file_owner
     return calls
 
 
+def _empty_unit(directory: str) -> dict:
+    return {"directory": directory, "name": None, "aliases": [], "kinds": [], "ecosystems": [],
+            "description": None, "manifests": [], "evidence": [], "declarations": {}, "dependencies": set(),
+            "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [], "registered_by": []}
+
+
 def _merge_units(units: list[dict]) -> dict[tuple[str, str, str | None], dict]:
-    """Complementary manifests share a unit; independent build systems do not."""
+    """Complementary manifests share a unit. Independent build systems do not."""
     by_directory: dict[tuple[str, str, str | None], dict] = {}
     for unit in sorted(units, key=lambda u: (u["directory"].count("/"), u["directory"], u["path"])):
         key = (unit["directory"], _family(unit["ecosystem"]), unit.get("slot"))
-        merged = by_directory.get(key)
-        declarations = merged["declarations"] if merged else {}
-        for name in unit["dependencies"]:
-            path = unit.get("dependency_files", {}).get(name, unit["path"])
-            declarations.setdefault(path, set()).add(name)
-        if merged is None:
-            by_directory[key] = {
-                "directory": unit["directory"], "name": unit["name"], "aliases": list(unit["aliases"]),
-                "kinds": [unit["kind"]], "ecosystems": [unit["ecosystem"]], "description": unit["description"],
-                "manifests": [unit["path"]], "evidence": [{"path": unit["path"], "line": unit["line"]}],
-                "declarations": declarations,
-                "dependencies": set(unit["dependencies"]), "versions": {unit["path"]: dict(unit["versions"])},
-                "sdks": {unit["path"]: unit["sdks"]} if unit.get("sdks") else {},
-                "path_dependencies": list(unit["path_dependencies"]),
-                "patterns": [(pattern, unit["path"]) for pattern in unit["members"]], "registered_by": []}
-            continue
+        merged = by_directory.setdefault(key, _empty_unit(unit["directory"]))
+        if unit["dependencies"]:
+            merged["declarations"].setdefault(unit["path"], set()).update(unit["dependencies"])
         if merged["name"] is None:
             merged["name"] = unit["name"]
         elif unit["name"] and unit["name"] != merged["name"] and unit["name"] not in merged["aliases"]:
@@ -268,23 +265,30 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
                     if any(ch in pattern for ch in "*?[") and not (
                             "pnpm" in merged["ecosystems"] and _join(member, "package.json") in inventory.headers):
                         continue  # pnpm can explicitly register a package pending its model
-                    by_directory[member_key] = {
-                        "directory": member, "name": None, "aliases": [], "kinds": ["workspace-member"],
-                        "ecosystems": [merged["ecosystems"][0]], "description": None, "manifests": [],
-                        "evidence": [], "dependencies": set(), "declarations": {}, "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [],
-                        "registered_by": []}
+                    by_directory[member_key] = {**_empty_unit(member), "kinds": ["workspace-member"],
+                                                "ecosystems": [merged["ecosystems"][0]]}
                 site = {"path": manifest, "line": inventory.line_of(manifest, pattern)}
                 by_directory[member_key]["registered_by"].append((key, site))
                 by_directory[member_key]["evidence"].append(site)
 
 
-def _build_module(inventory: _Inventory, merged: dict, by_directory: dict) -> dict:
+def _children(directories) -> dict[str, list[str]]:
+    """Nearest ancestor in the directory set. Only direct children exclude files from a parent's ownership."""
+    children = {d: [] for d in directories}
+    children.setdefault(".", [])
+    for directory in sorted(children):
+        for parent in PurePosixPath(directory).parents:
+            if parent.as_posix() in children:
+                children[parent.as_posix()].append(directory)
+                break
+    return children
+
+
+def _build_module(inventory: _Inventory, merged: dict, excluded: list[str]) -> dict:
     name = merged["name"] or PurePosixPath(merged["directory"]).name or PurePosixPath(inventory.root).name
     basename = PurePosixPath(merged["directory"]).name
     if basename and basename != name and basename not in merged["aliases"]:
         merged["aliases"].append(basename)
-    nested = sorted({d for d, *_ in by_directory if d != merged["directory"] and _inside(d, merged["directory"])})
-    excluded = [d for d in nested if not any(_inside(d, other) for other in nested if other != d)]
     kinds = sorted(set(merged["kinds"]))
     named = merged["name"] is not None
     return {
@@ -309,7 +313,7 @@ def _virtual_source_tree(inventory: _Inventory, build_modules: list[dict]) -> li
     build_dirs = sorted({m["members"][0]["path"] for m in build_modules if m["members"]})
     if "." in build_dirs:
         return []
-    excluded = [d for d in build_dirs if not any(_inside(d, other) for other in build_dirs if other != d)]
+    excluded = _children(build_dirs)["."]
     read_manifests = {mf for m in build_modules for mf in m["manifests"]} | {DECLARED_FILE}
     uncovered = [rel for rel in inventory.files
                  if rel not in read_manifests and not any(_inside(rel, d) for d in excluded)]
@@ -560,8 +564,6 @@ def _build_edges(inventory: _Inventory, modules: list[dict], units: list[dict], 
             if normalized in path_names:
                 continue
             targets = by_name.get((family, normalized), set()) - {module["id"]}
-            if family == "go":
-                targets = {t for t in targets if set(module["registered_by"]) & set(edges.by_id[t]["registered_by"])}
             if len(targets) == 1:
                 path = _declaration_path(module, name)
                 edges.add("declares", module["id"], next(iter(targets)), "confirmed",
@@ -624,7 +626,7 @@ def _module_edges(store, inventory: _Inventory, modules: list[dict], units: list
         _build_edges(inventory, modules, units, build_by_key, edges)
     if symbols:  # `imports` and `calls` join what `parse` reads to the modules: they are `connect`'s, not `scan`'s
         _import_edges(store, file_owner, symbol_owner, edges)
-    if symbols and (symbol_owner or any(m["provenance"] not in PHYSICAL for m in modules)):
+    if symbols and (symbol_owner or len(modules) > 1):
         try:
             for call in _call_edges(store, symbol_owner, file_owner):
                 edges.add("calls", call["source"], call["target"], edges.status(call["source"], call["target"]),
@@ -668,10 +670,15 @@ def _graph(store, inventory: _Inventory, modules: list[dict], edge_list: list[di
 
 def _build_units(inventory: _Inventory):
     """The manifests' units merged per directory, the workspaces that register them, one build module each."""
-    units, gaps = _read_units(inventory)
+    # The pre-map and the published graph share a single verified inventory for this step.
+    if not hasattr(inventory, "_declarations"):
+        inventory._declarations = _read_units(inventory)
+    units, unread = inventory._declarations
+    gaps = list(unread)
     by_directory = _merge_units(units)
     _register_members(inventory, by_directory, gaps)
-    return units, by_directory, [_build_module(inventory, merged, by_directory) for merged in by_directory.values()], gaps
+    children = _children(d for d, *_ in by_directory)
+    return units, by_directory, [_build_module(inventory, m, children[m["directory"]]) for m in by_directory.values()], gaps
 
 
 def build_graph(inventory: _Inventory) -> dict:
@@ -684,13 +691,14 @@ def build_graph(inventory: _Inventory) -> dict:
     _ownership(inventory, modules, by_id, gaps)
     edges = _Edges(by_id)
     _build_edges(inventory, modules, units, {key: m["id"] for key, m in zip(by_directory, modules)}, edges)
-    return {"modules": modules, "edges": edges.listed(), "gaps": gaps}
+    return {"modules": modules, "edges": edges.listed(), "gaps": gaps,
+            "packages": [p for unit in units for p in unit.get("packages", ())]}
 
 
-def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> dict:
+def derive(store, *, ledger: list[dict] | None = None, edges: bool = True, inventory=None) -> dict:
     """Derive the module graph of a snapshot; deterministic for the same inputs. With `edges=False` no symbol is read
     and the graph has no `imports` and `calls` edges."""
-    inventory = _Inventory(store)
+    inventory = inventory or _Inventory(store)
     units, by_directory, build_modules, gaps = _build_units(inventory)
     modules = [*build_modules, *_virtual_source_tree(inventory, build_modules),
                *_declared_modules(inventory, store, ledger, gaps, edges)]
@@ -732,10 +740,10 @@ def complete_edges(store, graph: dict, ledger: list[dict]) -> dict:
 
 def premap_digest(premap_record: dict) -> str | None:
     """Fingerprint the pre-map facts attached to the module graph."""
-    if not premap_record.get("inputs_digest"):
+    if not premap_record:
         return None
     return _digest({key: premap_record.get(key) for key in (
-        "inputs_digest", "units", "workspace", "packages", "excluded", "toolchains", "gaps")})
+        "inputs_digest", "units", "workspace", "packages", "package_graphs", "excluded", "toolchains", "gaps")})
 
 
 _WORKSPACE_FILE = {"go": "go.work", "cargo": "Cargo.toml", "npm": "package.json", "uv": "pyproject.toml",
@@ -752,9 +760,29 @@ def _workspace_family(workspace: dict) -> str:
     return _family("python" if workspace["tool"] == "uv" else workspace["tool"])
 
 
-def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
+def package_scopes(modules, packages) -> dict[tuple[str, str, str], dict[str, dict]]:
+    """A shared declaration can serve several modules. Match its explicit roots, never guess between colocated units."""
+    roots, scopes = {}, {}
+    for module in modules:
+        if module["provenance"] in PHYSICAL:
+            for root in module["paths"]:
+                roots.setdefault(root, set()).add(module["id"])
+    for package in packages:
+        if "root" not in package:
+            continue
+        site = package["declared_in"]
+        owners = scopes.setdefault((package["ecosystem"], package["name"], site.partition("#")[0]), {})
+        ids = roots.get(package["root"], ())
+        if len(ids) == 1:
+            ident = next(iter(ids))
+            if ident not in owners or owners[ident].get("optional"):
+                owners[ident] = package
+    return scopes
+
+
+def enrich_with_premap(store, graph: dict, premap_record: dict, *, inventory=None) -> dict:
     """Align a derived module graph with pre-map model units, excluded paths and inherited toolchains."""
-    inventory = _Inventory(store)
+    inventory = inventory or _Inventory(store)
     modules = [dict(m) for m in graph["modules"]]
     excluded_paths = [item["path"].rstrip("/") for item in premap_record.get("excluded") or [] if item.get("path")]
     by_root_family: dict[tuple[str, str], dict] = {}
@@ -776,7 +804,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         if path or ws.get("tool") == "bazel":
             units.append({"root": ws["root"], "kind": ws["tool"] + "-workspace", "manifest": path,
                           "workspace_family": _workspace_family(ws)})
-    if any((u.get("root") or ".") == "." and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
+    if any((u.get("root") or ".") == "." and u["kind"] != "compose-service"
+           and (u.get("workspace_family") or u["kind"] in PREMAP_KIND_ECOSYSTEM)
            and set(s.split("@", 1)[0] for s in u.get("sources") or ()) != {"requirements"} for u in units):
         taken_ids -= {m["id"] for m in modules if m["provenance"] == "virtual"}
     solutions = {}
@@ -789,7 +818,8 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         manifest_rel = unit.get("manifest")
         workspace = "workspace_family" in unit
         solution = unit["kind"] == "dotnet-workspace"
-        if solution:
+        service = unit["kind"] == "compose-service"
+        if solution or service:
             matched = None
         elif matched and matched["kind"] == "workspace-member":
             matched["kind"] = unit["kind"]
@@ -838,15 +868,18 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         taken_ids.add(ident)
         created = {
             "id": ident, "name": raw_name, "named": bool(uname), "nature": "virtual" if workspace else "concrete",
-            "aliases": sorted({a for a in (uname, PurePosixPath(root).name) if a and a != raw_name}),
+            "aliases": [] if service else sorted({a for a in (uname, PurePosixPath(root).name) if a and a != raw_name}),
             "provenance": "build", "kind": unit["kind"], "location": "internal", "ecosystems": [eco],
             "description": unit.get("description"), "responsibility": "",
-            "members": [{"id": root, "kind": "directory", "path": root, "resolved": True}],
+            "members": [] if service else [{"id": root, "kind": "directory", "path": root, "resolved": True}],
             "excluded": [], "manifests": [manifest_rel] if manifest_rel in inventory.headers else [],
-            "registered_by": [], "evidence": [{"path": ev_file, "line": None}] if ev_file else [],
+            "registered_by": [], "evidence": [unit.get("origin") or {"path": ev_file, "line": None}] if ev_file else [],
             "dependencies": [], "external": [], "conflicts": [], "gaps": [], "status": "confirmed",
         }
         modules.append(created)
+        if service:  # sharing a Compose file does not give each service ownership of its whole directory
+            resolved_units.append((unit, ident))
+            continue
         if solution:
             solutions[manifest_rel] = created
         elif unit["kind"] == "cmake-target":
@@ -857,12 +890,10 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
         resolved_units.append((unit, ident))
 
     if added_dirs:
-        build_dirs = sorted({m["members"][0]["path"] for m in modules if m["provenance"] == "build" and m.get("members")})
+        children = _children(m["members"][0]["path"] for m in modules if m["provenance"] == "build" and m["members"])
         for module in modules:
             if module["provenance"] in PHYSICAL and module.get("members"):
-                here = module["members"][0]["path"]
-                nested = sorted(d for d in build_dirs if d != here and _inside(d, here))
-                module["excluded"] = [d for d in nested if not any(_inside(d, other) for other in nested if other != d)]
+                module["excluded"] = children[module["members"][0]["path"]]
 
     _measure_modules(inventory, modules, excluded_paths)
     modules = [m for m in modules if not (
@@ -882,6 +913,9 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     roots: dict[tuple[str, str], set[str]] = {}
     resolved_units = [(u, renamed.get(i, i)) for u, i in resolved_units]
     for unit, ident in resolved_units:
+        if unit["kind"] == "compose-service":
+            targets.setdefault((unit["manifest"], unit["name"]), set()).add(ident)
+            continue
         family = _family(by_id[ident]["ecosystems"][0])
         roots.setdefault((family, unit.get("root") or "."), set()).add(ident)
         references = (unit.get("name"), unit.get("root") or ".")
@@ -920,7 +954,7 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                     edges.add("contains", parent["id"], child_id, "confirmed", site)
     for unit, src_id in resolved_units:
         src = by_id[src_id]
-        family = _family(src["ecosystems"][0])
+        family = unit["manifest"] if unit["kind"] == "compose-service" else _family(src["ecosystems"][0])
         for ref in unit.get("depends_on") or ():
             candidates = targets.get((family, ref), set()) - {src_id}
             if len(candidates) != 1:
@@ -937,14 +971,25 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
                 path = unit.get("manifest")
                 site = ({"path": path, "line": None} if path in inventory.headers
                         else next(iter(src["evidence"]), None))
-                edges.add("declares", src_id, dst, "confirmed", site)
-    for package in premap_record.get("packages") or ():
+                edges.add("declares", src_id, dst, "confirmed", unit.get("origin") or site)
+    packages = premap_record.get("packages") or ()
+    scoped = package_scopes(modules, packages)
+    additions: dict[str, set[str]] = {}
+    for package in packages:
+        if not package.get("name") or package.get("optional"):
+            continue
         for site in package.get("used_in") or [package.get("declared_in") or ""]:
             path = site.partition("#")[0]
-            if len(owners.get(path, ())) == 1 and package.get("name"):
-                module = by_id[next(iter(owners[path]))]
-                module["external"] = sorted({*module["external"], package["name"]})
-                module["dependencies"] = sorted({*module["dependencies"], package["name"]})
+            targets = scoped.get((package.get("ecosystem"), package["name"], path))
+            if targets is None:
+                targets = owners[path] if len(owners.get(path, ())) == 1 else ()
+            else:
+                targets = [ident for ident, sign in targets.items() if not sign.get("optional")]
+            for ident in targets:
+                additions.setdefault(ident, set()).add(package["name"])
+    for ident, names in additions.items():
+        for field in ("external", "dependencies"):
+            by_id[ident][field] = sorted(names.union(by_id[ident][field]))
     for gap in premap_record.get("gaps") or ():
         if not (gap.get("remedy") or gap["kind"].startswith("model_")):
             continue
@@ -956,6 +1001,6 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     edge_list = edges.listed()
     updated = {**graph, "gaps": gaps, "modules": modules, "edges": edge_list,
                "coverage": _coverage_summary(inventory, modules, edge_list)}
-    if premap_digest(premap_record):
-        updated["premap_digest"] = premap_digest(premap_record)
+    if digest := premap_digest(premap_record):
+        updated["premap_digest"] = digest
     return updated

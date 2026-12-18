@@ -152,6 +152,36 @@ def test_the_rows_make_a_coherent_project(tmp_path):
     assert gap["fields"]["subject_id"] == web and gap["fields"]["cause"] == "external module without resolved evidence"
 
 
+def test_a_received_copy_distinguishes_proposals_ui_registry_and_static_analysis(tmp_path):
+    env = envelope()
+    web = next(item for item in env["entities"] if item["ref"] == "component:web")
+    web["provenance"] = "proposed"
+    web.pop("status")  # missing certainty must never upgrade a proposal to confirmed
+    env["entities"].append(_entity("applicazione:shop", "applicazione", "Shop", status="inferred",
+                                   provenance="ui", generators=["model"], surface="web", root="shop"))
+    env["entities"].append(_entity("dispositivo:web", "dispositivo", "Browser", location="external",
+                                   status="inferred", provenance="ui", generators=["model"]))
+    file = next(item for item in env["entities"] if item["ref"] == "file:src/a.py")
+    file.update(generators="unknown", field_provenance={"name": {"origin": "manual", "author": []}})
+    path = tmp_path / "source.daodan"
+    copy = tmp_path / "received.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40},
+                        analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(env), {}))
+    project_file.copy(path, copy)
+    with closing(project_file.open_project(copy)) as db:
+        nodes = {item["ref"]: item for item in project_rows.to_envelope(db)["entities"]}
+    assert (nodes["component:web"]["provenance"], nodes["component:web"]["status"]) == ("proposed", "inferred")
+    assert nodes["applicazione:shop"]["provenance"] == "ui"
+    assert nodes["applicazione:shop"]["generators"] == ["model"]
+    assert nodes["applicazione:shop"]["surface"] == "web"
+    device = nodes["dispositivo:web"]
+    assert (device["type"], device["provenance"], device["generators"]) == ("dispositivo", "ui", ["model"])
+    assert nodes["external:stripe"]["provenance"] == "registry"
+    assert nodes["file:src/a.py"]["provenance"] == "analysis"
+    assert "field_provenance" not in nodes["file:src/a.py"] and "generators" not in nodes["file:src/a.py"]
+
+
 def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_path):
     """How a link was found (`origin`) and who generated it (`generators`) are attributes of its edge: a relation
     and a step read back from the `.daodan` file have them. The remedy of a gap of the envelope is kept too."""
@@ -160,6 +190,7 @@ def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_
     given["relations"].append({"ref": link, "kind": "calls", "source": "file:src/a.py", "target": "file:src/b.py",
                                "status": "confirmed", "origin": "dedotto", "generators": ["model"], "link_type": "rest",
                                "key": "api GET /x", "counts": {"calls": 1}, "evidence": [{"path": "src/a.py", "line": 2}]})
+    given["flows"][0]["field_provenance"] = {"entry_kind": {"origin": "model", "producer": "entries"}}
     given["flows"][0]["steps"][0]["generators"] = ["analysis", "run"]
     given["gaps"].append({"kind": "incoherent_relation", "refs": ["module:core"], "relation": link,
                           "reason": f"incoherent_relation: {link}: it names no node of the map: file:gone.py",
@@ -178,6 +209,7 @@ def test_a_relation_and_a_step_keep_their_origin_and_generators_in_the_file(tmp_
     assert (relation["status"], relation["origin"], relation["generators"]) == ("confirmed", "dedotto", ["model"])
     plain = next(item for item in rebuilt["relations"] if item["ref"] == "calls:file:src/a.py->file:src/b.py")
     assert "origin" not in plain and "generators" not in plain  # only what the envelope said
+    assert rebuilt["flows"][0]["field_provenance"] == given["flows"][0]["field_provenance"]
     first = rebuilt["flows"][0]["steps"][0]
     assert (first["origin"], first["generators"]) == ("statico", ["analysis", "run"])
     assert "generators" not in rebuilt["flows"][0]["steps"][1]
@@ -214,9 +246,9 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
     assert sorted(row["fields"]["attributes"]["control_name"] for row in presses.values()) == ["Open orders", "Orders"]
     assert {row["fields"]["grade"] for row in presses.values()} == {"observed"}
     assert len({project_rows._signature(row) for row in presses.values()}) == 2
-    # any other edge's signature is the one it had: ends, kind, profile, grade and its four attributes
+    # any other edge's signature: ends, kind, profile and its four attributes, never its grade
     calls = _by_key(rows)["calls:file:src/a.py->file:src/b.py"]
-    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None, "confirmed",
+    assert project_rows._signature(calls) == ("edge", "file:src/a.py", "file:src/b.py", "calls", None,
                                               "null", "null", "null", "null")
     path = tmp_path / "project.daodan"
     project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
@@ -229,6 +261,31 @@ def test_two_presses_between_the_same_screens_are_two_edges_that_keep_their_ids(
                              analysis={"daodan_version": "test", "config": {}}, author="daodan")
         assert {key: _id(db, key) for key in presses} == before
     assert len(set(before.values())) == 2
+
+
+def test_a_step_whose_confidence_changes_walks_the_same_edge_with_a_new_version(tmp_path):
+    hashes = {"src/a.py": A, "src/b.py": B}
+    path = tmp_path / "project.daodan"
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(envelope(), hashes), {}))
+
+    def walked(db, rev=None):  # the edges the steps walk, by their site: their key names the grade, the site does not
+        return {row["fields"]["attributes"]["site"]: (row["id"], row["fields"]["grade"])
+                for row in project_file.state(db, rev).values()
+                if row["kind"] == "edge" and row["fields"]["attributes"].get("site")
+                and row["fields"]["kind"] in ("chiama", "usa")}
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        before = walked(db)
+        again = envelope()
+        again["flows"][0]["steps"][0]["confidence"] = "inferred"
+        rev = project_file.analyse(db, rows=project_rows.from_envelope(again, hashes), hashes=hashes,
+                                   source=_source(hashes), analysis={"daodan_version": "test", "config": {}}, author="daodan")
+        after = walked(db)
+        changes = project_file.changes(db, rev - 1, rev)
+    assert {site: grade for site, (_, grade) in before.items()} == {"src/a.py:2": "confirmed", "src/b.py:2": "confirmed"}
+    assert after["src/a.py:2"] == (before["src/a.py:2"][0], "inferred") and after["src/b.py:2"] == before["src/b.py:2"]
+    assert before["src/a.py:2"][0] in changes["changed"] and not changes["added"] and not changes["removed"]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -275,6 +332,113 @@ def _again(db, files, symbols=(), unread=()):
 def _id(db, key, rev=None):
     (found,) = [row["id"] for row in project_file.state(db, rev).values() if project_rows._key(row) == key]
     return found
+
+
+@pytest.mark.parametrize("root,filename", [("ui", "a.py"), ("client/web", "page.ts")])
+@pytest.mark.parametrize("change", ["extra", "url", "identity", "locator-whole", "locator-counts", "locator-syntax",
+                                    "locator-index", "locator-huge"])
+def test_received_passive_record_is_reduced_again_on_both_read_paths(tmp_path, root, filename, change):
+    import json
+    from daodan.core import project_records
+    path = tmp_path / "received.daodan"
+    graph, _ = _tree({filename: A})
+    alert = dict(rule="10020", risk="Low", method="GET", url="/", name="Fixture", confidence="Medium", cwe=1021)
+    graph["passive"] = [dict(version="2.17.1", root=root, coverage="complete", alerts=[alert])]
+    node = next(n for n in graph["entities"] if n["type"] == "file")
+    node["evidence"] = [dict(kind="artifact", record_key="zap:" + root, locator="/alerts/0")]
+    hashes = {"src/" + filename: A}
+    project_file.create(path, name="demo", source=_source(hashes), analysis={"daodan_version": "test", "config": {}},
+                        rows=project_rows.assign(project_rows.from_envelope(graph, hashes), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        version, data = db.execute("SELECT version_id, payload_json FROM technical_records WHERE kind='zap'").fetchone()
+        payload = json.loads(data)
+        if change == "extra":
+            payload.update(counts={"High": 90}, headers="PRIVATE-FIELD")
+            payload["alerts"][0]["body"] = "PRIVATE-FIELD"
+        elif change == "url":
+            payload["alerts"][0]["url"] = "/?token=PRIVATE-FIELD"
+        elif change == "identity":
+            payload["root"] = "PRIVATE-FIELD"
+        else:  # a pointer the binder never writes: the whole record, its counts, no leading slash, a leading zero
+            locator = {"locator-whole": "", "locator-counts": "/counts", "locator-syntax": "alerts/0",
+                       "locator-index": "/alerts/00", "locator-huge": "/alerts/" + "9" * 5000}[change]
+            db.execute("UPDATE evidence SET locator=? WHERE kind='artifact'", (locator,))
+        db.execute("UPDATE technical_records SET payload_json=? WHERE version_id=?", (json.dumps(payload), version))
+        db.commit()
+    with closing(project_file.open_project(path)) as db:
+        opened, records = project_rows.to_envelope(db), project_records.kept(db, kind="zap")
+        assert "PRIVATE-FIELD" not in json.dumps([opened, records])
+        assert project_file.head(db) == 1
+        restored = next(n for n in opened["entities"] if n["type"] == "file")
+        if change.startswith("locator"):
+            from daodan.core import passive
+            nodes = {e["ref"]: {**e, "kind": e["type"]} for e in opened["entities"]}
+            passive.present(opened, nodes)
+            assert "alerts" not in nodes[restored["ref"]] and not nodes[restored["ref"]]["evidence"]
+        elif change == "extra":
+            report, = opened["passive"]
+            assert report == records[0]["payload"] and report["counts"] == {"Low": 1}
+            assert restored["evidence"][0]["record_version"] == version
+        else:
+            assert not opened.get("passive") and not records
+            assert not any(e.get("kind") == "artifact" for e in restored["evidence"])
+            assert any(g["reason"] == "passive_scan_not_finished" for g in opened["gaps"])
+
+
+def test_versioned_tool_evidence_survives_reopen_change_and_removal(tmp_path):
+    from daodan.core import project_records
+    hashes = {"src/a.py": A}
+    path = tmp_path / "alerts.daodan"
+    analysis = {"daodan_version": "test", "config": {}}
+
+    def rows(risk, locator="/alerts/0"):
+        graph, _ = _tree({"a.py": A})
+        node = next(n for n in graph["entities"] if n["type"] == "file")
+        node["evidence"] = [{"path": "src/a.py", "line": 1}]
+        alerts = []
+        if risk:
+            alerts.append({"rule": "10020", "risk": risk, "method": "GET", "url": "/", "name": "Fixture",
+                           "confidence": "Medium", "cwe": 1021})
+            node["evidence"].append({"kind": "artifact", "record_key": "zap:ui", "locator": locator})
+        graph["passive"] = [{"version": "2.17.1", "root": "ui", "coverage": "complete", "alerts": alerts}]
+        return project_rows.from_envelope(graph, hashes)
+
+    project_file.create(path, name="demo", source=_source(hashes), analysis=analysis,
+                        rows=project_rows.assign(rows("Low"), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        def again(incoming):
+            return project_file.analyse(db, rows=incoming, hashes=hashes, source=_source(hashes),
+                                        analysis=analysis, author="daodan")
+        reopened = project_rows.to_envelope(db)
+        node = next(n for n in reopened["entities"] if n["type"] == "file")
+        assert node["evidence"][0] == {"path": "src/a.py", "line": 1}
+        assert node["evidence"][1]["record_key"] == "zap:ui"
+        assert reopened["passive"][0]["alerts"][0]["risk"] == "Low"
+        assert reopened["passive"][0]["counts"] == {"Low": 1}
+        assert again(rows("Low")) == 2
+        assert again(rows("High")) == 3
+        for invalid in ("/alerts/1", "/alerts/-", "/identity", "wrong", "/alerts/0/risk"):
+            with pytest.raises(project_file.ProjectError, match="evidenza"):
+                again(rows("Medium", invalid))
+            assert project_file.head(db) == 3
+        assert again(rows(None)) == 4
+    with closing(project_file.open_project(path)) as db:
+        node_id = _id(db, "file:src/a.py")
+        target = _id(db, "zap:ui")
+        versions = []
+        for rev, risk in enumerate(("Low", "Low", "High", None), 1):
+            current = project_file.state(db, rev)
+            version = current[target]["version_id"]
+            cited = current[node_id]["evidence"]
+            versions.append(version)
+            report, = project_records.kept(db, rev, "zap")
+            assert report["sources"]["payload"]["producer"] == "ZAP"
+            if risk:
+                assert report["payload"]["alerts"][0]["risk"] == risk
+                assert cited[1]["record_version"] == version
+            else:
+                assert not report["payload"]["alerts"] and len(cited) == 1
+        assert len(set(versions)) == 3 and versions[0] == versions[1]
 
 
 def test_a_rename_with_the_same_content_keeps_the_id_and_its_symbols_follow(tmp_path):
@@ -472,6 +636,7 @@ def test_multi_surface_and_library_with_aux_cli_round_trip(tmp_path):
         rebuilt = project_rows.to_envelope(db)
     by_ref = {item["ref"]: item for item in rebuilt["entities"]}
     assert by_ref["module:bsky"]["species"] == "modulo"
+    assert "field_provenance" not in by_ref["module:bsky"]  # an older file names no author for the classification
     assert (by_ref["module:bsky"]["module_category"], by_ref["module:bsky"]["module_kind"],
             by_ref["module:bsky"]["surfaces"], by_ref["module:bsky"]["runnable"]) == (
         "module", "app", ["android", "ios", "web"], True

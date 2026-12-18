@@ -69,8 +69,10 @@ Build one `BINDINGS.json` from verified values:
   job with `over_budget_bytes`. Files outside the units are packed by path.
   Each reviewer owns a shared file once. Related jobs receive its path in
   `context_paths` for on-demand consultation. Job `bytes` counts the full reads of assigned `paths`.
-  Without a usable map
-  run, bind without `coverage` and declare the gap. `FILES.json` is
+  Without a map run
+  to list `FILES.json` from, bind without `coverage` and declare the gap; with a
+  run the freshness gate does not accept, refresh the map, or bind `map` null
+  and state why (below). `FILES.json` is
   `snapshot.py files` on the bound run after the map-freshness gate of
   `references/candidate-grounding.md`; give `compute` only the perimeter's
   inventory, so `conclusion_paths` stays the resolved perimeter. Each perimeter
@@ -80,6 +82,16 @@ Build one `BINDINGS.json` from verified values:
   file that clearly lacks its stack; a requested file missing from the inventory
   stays open without a job until the map lists it; a reviewer with no open file
   has no job.
+- `map`, required with `coverage`, absent or `null` without it: the `changes.json` the
+  map-freshness gate wrote for the run `FILES.json` came from, or `null` to
+  withhold the map (`--no-context`, or no usable run; state why). A run that is
+  not complete and a `full` change set fail binding: refresh the map, or bind
+  `null` and state why. Another run's change set fails too: run the gate on the
+  run `FILES.json` came from, or bind `null` and state why.
+  Each discovery job with `paths` then lists the run's code-review documents
+  (`02-interfaces.md`, `05-risks.md`) in `map`, each with `path`, `sha256`,
+  `bytes` and the `stale` lines that cite changed code; `null` is the gap
+  `map withheld`.
 
 The helper makes one job per roster identity (support roles are not jobs),
 expands compositions to leaf role files, adds one job per required specialist
@@ -87,8 +99,8 @@ not already covered on its scope (light folds them into its single job), and
 records for each job `job_id`, `role`, `specialist_ids`, `scope_id`,
 `input_mode`, `permissions`, `candidate`, `knowledge_selection`,
 `source_bindings` (role file and SHA-256 per member), `body_sha256` (members'
-digests plus `reviewer-common.md`), `output_path` and `status`. Role prose is
-never copied: a worker receives the files the bindings name. Session
+digests plus `reviewer-common.md`), `output_path` and `status`, and for a
+discovery group job of a bound map `map`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
 permissions and the read-only review contract still govern every operation.
 
 The commands of the installed application:
@@ -120,7 +132,9 @@ Dispatch every job in one wave on the isolated-worker binding,
 `senior-review:isolated-worker`, with the complete actual worker role and exact
 job body supplied once through the active host mechanism, plus the native variant's
 prepared inputs. If the host supplies no isolated binding, declare the job
-unavailable instead of running it in a shared context. Supply body-free job metadata for accounting; do not make a worker
+unavailable instead of running it in a shared context. Give each worker its own
+job record whole, `paths`, `context_paths` and `map` included, and never narrow its
+reads below it. Supply body-free job metadata for accounting; do not make a worker
 reload a task body already injected in its initial prompt. Bind the worker role's
 verified provider/root separately from each member's provider/root. A job ID is a
 delivery identity, never an invented agent type.
@@ -146,8 +160,9 @@ Budget splitting in branch review is `coverage`'s groups: every group keeps its
 job's members, obligations and evidence.
 
 At delivery, bind job ID, role, members, scope, candidate and body digest. Each
-`member_results` row declares specialist ID, delivered/failed status,
-complete/incomplete coverage, canonical finding IDs and gaps. Write a finding
+`member_results` row declares `specialist_id`, `status` (`delivered`/`failed`),
+`coverage` (`complete`/`incomplete`), `findings` (canonical finding IDs) and
+`gaps`, the keys of `## Deliver once`. Write a finding
 once and reference it from all relevant members. A clean member still reports
 completed checks; silence, an empty file or a worker stopping is not delivery.
 Failed mandatory coverage prevents completion even when all workers have stopped.
@@ -155,7 +170,9 @@ Failed mandatory coverage prevents completion even when all workers have stopped
 With `coverage`, after the delivery barrier and before consolidation, run once
 `composition.py account --prepared PREPARED-REVIEW.json --out .team-review/coverage.json`.
 A cell is `covered` only when its job's result is bound to the job, delivered,
-complete for every member, and lists the file in `read` and not in `partial`;
+complete for every member, lists the job's `map` documents in `read` or
+`partial` while they still match their `sha256` (else `map changed: <path>`),
+and lists the file in `read` and not in `partial`;
 the other assigned cells stay `open` with the reason. Exit 0 means the count
 succeeded, not that the review is complete. No job closes another job's cells.
 

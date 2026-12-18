@@ -61,6 +61,8 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 
@@ -83,6 +85,8 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), True
+MODELS = ("uv", "uv-pip", "poetry")
+CONFIG_FILES = ("pyrightconfig.json",)
 MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 IMAGE = preparation.IMAGE
 CONTAINER_MEMORY = 2 * 2**30
@@ -124,6 +128,7 @@ code=$?
 echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"
 if [ -f {STATE}/env-meta.json ]; then
   cp {STATE}/env-meta.json {OUT}/env-meta.json || true
+  cp {STATE}/environment.json {OUT}/environment.json || exit 70
 fi
 if [ $code -eq 0 ] && [ -f {T}/npm/lib/node_modules/pyright/langserver.index.js ]; then
   "$PY" -I -S {IN}/python_unbound.py {T}/node/bin/node \
@@ -221,12 +226,16 @@ def _implementations(index, rel: str, ordered: list, by_line: dict) -> list:
     return out
 
 
+def _sidecars(path: Path) -> dict[str, Path]:
+    number = path.stem.rsplit("-", 1)[-1]
+    return {"environment": path.with_name(f"scip-python-environment-{number}.json"),
+            "config": path.with_name(f"pyrightconfig-{number}.json"), "unbound": path.with_suffix(".unbound.jsonl")}
+
+
 def _beside(path: Path, what: str):
     """What a run left beside its index `scip-python-<n>.scip`: the environment scip-python was told
     (`environment`), the Pyright configuration it read (`config`), the checker's lines (`unbound`); None without."""
-    number = path.stem.rsplit("-", 1)[-1]
-    side = {"environment": path.with_name(f"scip-python-environment-{number}.json"),
-            "config": path.with_name(f"pyrightconfig-{number}.json"), "unbound": path.with_suffix(".unbound.jsonl")}[what]
+    side = _sidecars(path)[what]
     try:
         text = side.read_text(encoding="utf-8")
     except OSError:
@@ -354,6 +363,7 @@ def _annotation(index, rel: str, occurrence) -> bool:
 
 def hops(index) -> dict:
     """Hops `{key: [(target key, tag)]}` for what scip-python leaves implicit; see the module's docstring."""
+    import bisect
     import builtins
     out = collections.defaultdict(list)
     for key, defined in _rooted(index).items():
@@ -362,12 +372,14 @@ def hops(index) -> dict:
                    for key in (o.key,) if " builtins/" in key), None)
     for rel, occurrences in index.documents.items():
         ordered = sorted(occurrences, key=lambda o: (o.line, o.start))
+        decorators = [(d.line, d.start) for d in ordered
+                      if d.key.endswith(" builtins/classmethod#") and not d.definition]
         methods = {}  # method key -> [its class, decorated classmethod, first parameter]
         for o in ordered:
             if o.definition and o.enclosing and METHOD.search(o.key):
                 start, head = (o.line, o.start), (o.enclosing[0], o.enclosing[1])
-                decorated = any(d.key.endswith(" builtins/classmethod#") and not d.definition
-                                and head <= (d.line, d.start) < start for d in ordered)
+                at = bisect.bisect_left(decorators, head)
+                decorated = at < len(decorators) and decorators[at] < start
                 methods[o.key] = [o.key[:o.key.rindex("#") + 1], decorated, None]
         for o in ordered:
             owner = o.key.rsplit("(", 1)[0] if o.key.endswith(")") else None
@@ -428,13 +440,14 @@ def hops(index) -> dict:
 def _manifests(project: Path) -> list[str]:
     """The project's files that may declare packages, for `python_environment` to choose from: for a run whose
     unit states none (no pre-map)."""
+    from daodan.core.premap.requirements import is_requirements
     names = []
     for current, directories, found in os.walk(project):
         directories[:] = [name for name in directories if not name.startswith(".")
                           and name not in ("node_modules", "__pycache__")]
         here = Path(current).relative_to(project)
-        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock")
-                  or (name.startswith("requirements") and name.endswith(".txt"))]
+        names += [(here / name).as_posix() for name in found if name in ("pyproject.toml", "uv.lock", "poetry.lock", "setup.cfg", "setup.py")
+                  or (name.endswith(".txt") and is_requirements((here / name).as_posix()))]
     return sorted(names)
 
 
@@ -510,22 +523,24 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
     return config
 
 
-def _unit_manifests(project_dir: Path, unit: dict) -> tuple[list[str], list[dict]]:
-    """Project-root-relative manifest paths read by `python_prep.py`, plus `manifest_unread` gaps (pure text, no host subprocess)."""
-    from daodan.core import resolve_edges as rx
+def _unit_manifests(project_dir: Path, unit: dict) -> tuple[dict, list[dict]]:
+    """The manifests and pip requirements for `python_prep.py`, plus `manifest_unread` gaps."""
+    from daodan.core import engine_tools
     prefix = unit["root"]
     here = project_dir / prefix
     if "manifests" in unit:
         root, names = project_dir, list(unit["manifests"])
     else:
         root, names = here, _manifests(here)
-    read = rx.python_manifests(root, names)
+    parsed = unit.get("wheel_requirements", {})
+    # A file included by -r can have any name, even one the standalone scan would not recognise.
+    read = sorted(set(engine_tools.python_manifests(root, names)) | (parsed.keys() & names))
     gaps = [
         {
             "kind": "manifest_unread",
             "path": name,
-            "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock and the requirements files "
-                      "the pre-map names: the packages this file declares are not installed",
+            "detail": "the environment reads pyproject.toml, uv.lock, poetry.lock, setup.cfg, setup.py and the "
+                      "requirements files the pre-map names: the packages this file declares are not installed",
         }
         for name in names if name not in read
     ]
@@ -533,7 +548,17 @@ def _unit_manifests(project_dir: Path, unit: dict) -> tuple[list[str], list[dict
         rel_read = list(read)
     else:
         rel_read = [(Path(prefix) / name).as_posix() for name in read]
-    return rel_read, gaps
+    failed: list[tuple[str, str]] = []
+    payload = engine_tools.python_inputs(project_dir, rel_read, parsed, unreadable=failed)
+    gaps.extend(
+        {
+            "kind": "manifest_unreadable",
+            "path": rel,
+            "detail": f"the environment could not read {rel}: {detail}",
+        }
+        for rel, detail in failed
+    )
+    return payload, gaps
 
 
 def _facts(
@@ -591,12 +616,19 @@ def _outcome(runs: list[dict], units: list[dict]) -> dict:
     """The runs' contract, with the gaps of their environments (`gaps`) and the folders they read (`configs`)."""
     from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
-    return {**runtime.outcome("scip-python", VERSION, runs), "configs": [unit["root"] for unit in units],
+    outcome = runtime.outcome("scip-python", VERSION, runs)
+    # Preserve the classifier inputs with the index when the work directory is removed.
+    outcome["sidecars"] = [str(file) for path, _ in outcome["indexes"]
+                           for file in _sidecars(Path(path)).values() if file.is_file()]
+    installed = {run["prefix"] or ".": run["packages"] for run in runs if run.get("packages")}
+    if installed:
+        outcome["indexer"]["installed_packages"] = installed
+    return {**outcome, "configs": [unit["root"] for unit in units],
             **({"gaps": gaps} if gaps else {})}
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, environment: Path | None = None,
-          *, engine=None, units: list[dict] | None = None, declared: dict | None = None) -> dict:
+          *, engine=None, units: list[dict] | None = None, declared: dict | None = None) -> IndexResult:
     """The scip-python index of each Python project of `units` (`root`: its folder from the checkout's root, ''
     for the root; `name`, else the one its `pyproject.toml` declares, else its folder's; `manifests` and
     `source_roots` as the pre-map states them), the whole checkout when none is given. Runs exclusively inside
@@ -646,14 +678,14 @@ def _boxed(
     """One project's run inside `session` (`IMAGE`, `prepare` + `BOX`), with zero host execution."""
     from daodan.core import container
     from daodan.core import sandbox_factory
-    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
+    from daodan.core import versions
     from daodan.core.indexers import runtime
     prefix = unit["root"]
     here = project_dir / prefix
     name, version = _identity(here, unit.get("name"))
     stated = unit.get("python")
     stated_version = str(stated["version"]) if stated and stated.get("version") else ""
-    read_manifests, unread_gaps = ([], []) if environment is not None else _unit_manifests(project_dir, unit)
+    read_manifests, unread_gaps = ({}, []) if environment is not None else _unit_manifests(project_dir, unit)
     held: dict = {"packages": {}, "requirements": [], "config": None}
 
     needs = preparation.setup(["node", "uv"] if environment is None else ["node"])
@@ -690,6 +722,11 @@ def _boxed(
         if held["config"]:
             carried[f"{IN}/pyrightconfig.json"] = configured
         if environment is None:
+            # The standalone script validates PEP 508 declarations with Daodan's own pure Python package.
+            import packaging
+            package = Path(packaging.__file__).parent
+            for source in package.rglob("*.py"):
+                carried[f"{IN}/packaging/{source.relative_to(package).as_posix()}"] = source
             manifests_file = work_dir / f"manifests-{number}.json"
             manifests_file.write_text(json.dumps(read_manifests), encoding="utf-8")
             carried[f"{IN}/python_prep.py"] = PREP
@@ -712,9 +749,10 @@ def _boxed(
     out = work_dir / f"container-{number}"
     shutil.rmtree(out, ignore_errors=True)
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
+    budget = preparation.resources(preparation.python, preparation.node, project=project_dir, least=CONTAINER_MEMORY)
     config = sandbox_factory.SandboxConfig(
         image=IMAGE,
-        memory=CONTAINER_MEMORY,
+        memory=budget.pop("memory"),
         timeout=3000,
         prepare_timeout=1800,
         registries=registries,
@@ -725,7 +763,7 @@ def _boxed(
         out_dir=out,
         prepare=["bash", "-c", prepare_script],
         outputs=[OUT],
-        env=dict(preparation.ENV),
+        **budget,
         inputs=inputs,
     )
     if result["state"] == "gap":
@@ -755,6 +793,8 @@ def _boxed(
         os.replace(out / "out/unbound.jsonl", output.with_suffix(".unbound.jsonl"))
 
     gaps: list[dict] = list(unread_gaps)
+    if (out / "out/environment.json").is_file():
+        os.replace(out / "out/environment.json", work_dir / f"scip-python-environment-{number}.json")
     meta_file = out / "out/env-meta.json"
     meta: dict = {}
     if meta_file.is_file():
@@ -792,8 +832,7 @@ def _boxed(
         for code in re.findall(r"DAODAN_UNBOUND (\d+)", text)
     )
     ran = (re.findall(r"DAODAN_PYTHON (\S+)", text) or [meta.get("python") or None])[-1]
-    numbers = tuple(int(n) for n in re.findall(r"\d+", ran or "")[:3])
-    admitted = observer.admits(str(stated["version"]), numbers) if (stated and numbers) else None
+    admitted = versions.admits("python", stated["version"], ran) if stated and ran else None
     if stated and admitted is False and not any(g.get("kind") == "python_unavailable" for g in gaps):
         gaps.append({
             "kind": "python_unavailable",

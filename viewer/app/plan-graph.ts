@@ -45,11 +45,11 @@ const KNOWN_STEPS = new Set([
 ]);
 const ACTION_ICON: Record<PlanAction['kind'], IconName> = {
   read: 'code', recognize: 'package', model: 'structure', entries: 'gateway',
-  resolve: 'link', observe: 'terminal', explore: 'globe', assemble: 'graph',
+  resolve: 'link', observe: 'terminal', explore: 'globe', assemble: 'graph', security: 'security',
 };
 const STEP_ICON: Record<string, IconName> = {
   list_files: 'folder', read_code: 'code', recognize_stack: 'package', find_modules: 'structure',
-  find_entry_points: 'gateway', link_calls: 'link', run_and_observe: 'terminal', assemble_graph: 'graph',
+  find_entry_points: 'gateway', link_calls: 'link', run_and_observe: 'terminal', assemble_graph: 'graph', check_dependencies: 'security',
 };
 const NODE_WIDTH = 224;
 
@@ -70,6 +70,7 @@ function actionLabel(action: PlanAction): string {
       }
       return langs ? `Test: ${langs}` : adapterOf(action) || wordsOf(action.step).title;
     case 'explore': return action.target.root ? `App: ${action.target.root}` : 'Esplorazione app';
+    case 'security':
     case 'assemble': return wordsOf(action.step).title;
   }
 }
@@ -249,6 +250,7 @@ function wirePipelineTracks(b: Builder) {
     connectGroup(b, upstream, 'run_and_observe', unlinkedDynamic, 'order');
   }
 
+  // The final security check follows assembly by order alone. It never needs a graph or an observation.
   for (let i = 0; i < b.plan.steps.length; i += 1) {
     const step = b.plan.steps[i];
     if (KNOWN_STEPS.has(step.id)) continue;

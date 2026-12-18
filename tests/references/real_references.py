@@ -34,8 +34,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from daodan.core import registry_build, service_registry, system_map  # noqa: E402
-from daodan.core.delegated_tasks.commands import (ASKED, GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
-                                        LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
+from daodan.core.delegated_tasks.commands import (GAP_CLASSES, KINDS as COMMAND_KINDS,  # noqa: E402 - the box answers in them
+                                                  LABELLED_GAPS, SOURCES as COMMAND_GRADES, TEST_SCOPES)
 from daodan.core.module_taxonomy import (MODULE_EDGE_KINDS, duplicate_unit_identities,  # noqa: E402
                                          norm_root, unit_key, validate_module_classification)
 from reference import Project, parse_place  # noqa: E402
@@ -51,7 +51,8 @@ PLACES = {"manifest", "root", "declared_in", "at", "caller", "handler", "middlew
           "rendered_by", "symbol", "static", "reads", "writes"}
 # A support unit (`category == "support"`): a build unit outside the flows, never runnable (`config`, `workspace`,
 # `test`, `benchmark`, `example`, `docs`, `tooling`).
-MODULE_KINDS = ("builds", "tests", "starts")  # what an active module that does not run needs one of
+RUNNABLE_KINDS = ("starts", "tests")  # Each needs a command or a gap. An install is only needed for some modules.
+MODULE_KINDS = ("builds", *RUNNABLE_KINDS)  # what an active module that does not run needs one of
 COMMANDS_SCHEMA = "daodan/real-commands-expected/v1"
 COMMANDS_FIELDS = {"schema", "case", "commit", "made", "commands", "environment", "logins", "gaps"}
 USED_FOR = ("tests", "starts", "builds", "prepares", "debug", "release")
@@ -65,6 +66,15 @@ COMMAND_PLACES = {"declared_in", "port_in", "at", "rests_on", "configured_in", "
                   "inside", "checked_at", "documented_in"}
 LOGIN_METHODS = ("form", "external provider", "token", "basic", "api key", "certificate")
 ACCOUNTS = ("seed", "fixture", "registration", "external", "none")
+SECRETS_SCHEMA = "daodan/real-secrets-expected/v1"
+SECRETS_FIELDS = {"schema", "case", "commit", "made", "secrets", "gaps"}
+# What the text is, in the four labels of `benchmarks/secret-detection` (its README, «Labels»).
+SECRET_LABELS = ("provider_token", "chosen_secret", "placeholder", "not_secret")
+SECRET_CARRIERS = (*SET_IN_WHERE, "config", "code", "test")
+# The owner's pact (15 December 2026): Daodan masks a secret where one is expected to be, and a token of a known
+# shape wherever it is. A chosen password in code, a test or a page of documentation is outside it.
+PACT_CARRIERS = frozenset(SECRET_CARRIERS) - {"code", "test", "docs"}
+PASTED = 12  # A text this long, copied from the right of a key, is a value and not a word of a description.
 
 
 def cases() -> list[str]:
@@ -326,7 +336,7 @@ def strict_commands_shape(case: str, *, graph: dict | None = None, commands: dic
     passive = sorted(ukey for ukey, mod in by_key.items()
                      if not mod.get("runnable") and mod.get("category") != "support")
     problems += [f"{case}: module {ukey}: it runs, with no {kind} command and no gap of its own that says why"
-                 for ukey in runs for kind in ASKED if (kind, ukey) not in acted | told]
+                 for ukey in runs for kind in RUNNABLE_KINDS if (kind, ukey) not in acted | told]
     problems += [f"{case}: module {ukey}: no command builds or tests it, and no gap of its own that says why"
                  for ukey in passive if not any((kind, ukey) in acted for kind in MODULE_KINDS) and ukey not in gapped]
     names = [one.get("name") for one in commands.get("environment", [])]
@@ -376,6 +386,81 @@ def commands_cited(case: str, checkout: Path) -> list[str]:
             problems += project.cited(one["declared_in"], one.get("has"), f"{case}: command {index}")
     for index, one in enumerate(commands.get("logins", [])):
         problems += project.cited(one.get("at", ""), one.get("has"), f"{case}: login {index}")
+    return problems
+
+
+def _secrets(case: str) -> dict | None:
+    path = FIXTURES / case / "secrets.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def in_pact(secret: dict) -> bool:
+    """Whether the owner's pact asks Daodan to mask this secret."""
+    label = secret.get("label")
+    return label == "provider_token" or (label == "chosen_secret" and secret.get("carrier") in PACT_CARRIERS)
+
+
+def secrets_shape(case: str, *, secrets: dict | None = None, commands: dict | None = None) -> list[str]:
+    """What is wrong in the secrets register of a case without reading its code. A case without the file has none."""
+    secrets = _secrets(case) if secrets is None else secrets
+    if secrets is None:
+        return []
+    commands = (_commands(case) or {}) if commands is None else commands
+    problems: list[str] = []
+    if secrets.get("schema") != SECRETS_SCHEMA or secrets.get("case") != case or set(secrets) != SECRETS_FIELDS:
+        problems.append(f"{case}: secrets: schema {SECRETS_SCHEMA}, its case and the fields {', '.join(sorted(SECRETS_FIELDS))}")
+    variables = {one.get("name") for one in commands.get("environment", [])}
+    seen: set[tuple] = set()
+    for index, one in enumerate(secrets.get("secrets", [])):
+        parsed = parse_place(one.get("at"))
+        if (parsed is None or parsed[2] or not isinstance(one.get("key"), str) or one.get("label") not in SECRET_LABELS
+                or one.get("carrier") not in SECRET_CARRIERS or not one.get("what") or "variable" not in one):
+            problems.append(f"{case}: secret {index}: at (a path or a path:line), key, a label of {', '.join(SECRET_LABELS)}, "
+                            f"a carrier of {', '.join(SECRET_CARRIERS)}, variable (a name or null) and what")
+        if one.get("variable") is not None and one.get("variable") not in variables:
+            problems.append(f"{case}: secret {index}: the variable {one.get('variable')} is not in the environment of commands.json")
+        if (one.get("at"), one.get("key")) in seen:
+            problems.append(f"{case}: secret {index}: {one.get('at')} {one.get('key')} is written twice")
+        seen.add((one.get("at"), one.get("key")))
+    problems += [f"{case}: secrets gap {index}: what and why" for index, one in enumerate(secrets.get("gaps", []))
+                 if not (isinstance(one, dict) and one.get("what") and one.get("why"))]
+    return problems
+
+
+def _strings(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+    elif isinstance(value, str):
+        yield value
+
+
+def secrets_cited(case: str, checkout: Path) -> list[str]:
+    """What the secrets register cites that a checkout does not hold, and a value it wrote: the register names the
+    place and the key of a secret, never what is to the right of the key."""
+    secrets = _secrets(case)
+    if secrets is None:
+        return []
+    written = list(_strings(secrets))
+    problems: list[str] = []
+    for index, one in enumerate(secrets.get("secrets", [])):
+        problem = _place_problem(one.get("at", ""), checkout)
+        if problem:
+            problems.append(f"{case}: secret {index}: {problem}")
+            continue
+        rel, line, _ = parse_place(one["at"])
+        if not line:
+            continue
+        text = (checkout / rel).read_text(encoding="utf-8", errors="replace").splitlines()[line - 1]
+        if one["key"] not in text:
+            problems.append(f"{case}: secret {index}: line {one['at']} does not hold {one['key']}")
+            continue
+        value = text.split(one["key"], 1)[1].strip(" \t:=\"',;")
+        if len(value) >= PASTED and any(value in string for string in written):
+            problems.append(f"{case}: secret {index}: the value at {one['at']} is written in the register")
     return problems
 
 
@@ -468,9 +553,10 @@ def main(argv: list[str]) -> int:
         print("usage: real_references.py registry [OUT]", file=sys.stderr)
         return 2
     if argv:
-        problems = shape(argv[0]) + commands_shape(argv[0]) + cited(argv[0], Path(argv[1])) + commands_cited(argv[0], Path(argv[1]))
+        problems = (shape(argv[0]) + commands_shape(argv[0]) + secrets_shape(argv[0]) + cited(argv[0], Path(argv[1]))
+                    + commands_cited(argv[0], Path(argv[1])) + secrets_cited(argv[0], Path(argv[1])))
     else:
-        problems = [p for case in cases() for p in shape(case) + commands_shape(case)]
+        problems = [p for case in cases() for p in shape(case) + commands_shape(case) + secrets_shape(case)]
     print("\n".join(problems) or "ok")
     return 1 if problems else 0
 

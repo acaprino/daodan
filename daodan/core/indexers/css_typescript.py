@@ -14,14 +14,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from daodan.core.analysis_services import ParserRunner
+from .css_contracts import ProgramIndex
+
 from .css_sass import failure
 
 SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 
-def index(project_dir: Path, runner, files: list[str] | None = None, tsconfig: str | None = None,
-          paths: dict | None = None) -> dict:
+def index(project_dir: Path, runner: ParserRunner, files: list[str] | None = None, tsconfig: str | None = None,
+          paths: dict | None = None) -> ProgramIndex:
     """The program extends the project's root `tsconfig.json`, else `tsconfig` (the one the pre-map names), and
     carries `paths`, the aliases with their targets from the root (the script makes them absolute, since an
     inherited `baseUrl` would move a relative target)."""

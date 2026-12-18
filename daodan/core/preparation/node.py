@@ -2,16 +2,17 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from itertools import takewhile
 import json
 from pathlib import Path, PurePosixPath
 import posixpath
 import shlex
 
+from daodan.core import versions as versioning
 from daodan.core.tree_scope import workspace_glob
 from daodan.formats import detection
 
 from .base import (
+    PreparationPlan,
     HOME,
     IN,
     T,
@@ -27,6 +28,72 @@ from .base import (
     restores_for,
 )
 
+# Guidance for the experimental planner. The keys are technology IDs or names of the unit's own tools.
+PLANNING = {
+    # https://playwright.dev/docs/test-webserver and https://playwright.dev/docs/ci
+    "playwright": "E2E: read the runner config before adding servers. webServer can launch several commands "
+                  "and wait on a URL or port. Check CI conditions, reuseExistingServer and browser setup. "
+                  "Keep those launches inside the test. A unit suite cannot replace it.",
+    # https://pnpm.io/cli/run and https://pnpm.io/settings
+    "pnpm": "Restore and run the declared script with the project's manager in its package. If installation "
+            "fails before the script runs, diagnose the restore first. A permission failure is no evidence "
+            "against the test. Never escalate privileges or drop the lockfile.",
+    # https://angular.dev/guide/testing and https://angular.dev/cli/test
+    "angular": "Tests: check the workspace project, target and builder. Use the project's single-run CI "
+               "invocation. A dev server is not a test. Keep named serve configurations distinct.",
+    # https://docs.npmjs.com/cli/commands/npm-ci
+    "npm": "Restore: npm ci installs exactly the lockfile and fails when package.json and the lock disagree. "
+           "It never updates the lock. Run a declared script with npm run in its own package or workspace.",
+    # https://yarnpkg.com/cli/install
+    "yarn": "Restore: Yarn 2+ aborts with --immutable when the lockfile would change, its default in CI. "
+            "Yarn 1 uses --frozen-lockfile. The packageManager field and .yarnrc.yml tell which line it is.",
+    # https://bun.sh/docs/cli/install and https://bun.sh/docs/cli/test
+    "bunsh": "Restore: bun install --frozen-lockfile installs bun.lock without updating it. bun test is Bun's "
+             "own runner. bun run test runs the package's test script. Use the one the project declares.",
+    # https://nextjs.org/docs/app/api-reference/cli/next and
+    # https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+    "nextjs": "Start: next dev serves development on port 3000. next start serves only after next build. With "
+              "output standalone the server is node .next/standalone/server.js. A build that fetches data "
+              "needs its services.",
+    # https://nuxt.com/docs/api/commands/dev and https://nuxt.com/docs/getting-started/deployment
+    "nuxtjs": "Start: nuxt dev serves development on localhost:3000. A production build starts with "
+              "node .output/server/index.mjs, port 3000 by default. Never start a build that was not made.",
+    # https://svelte.dev/docs/kit/adapter-node
+    "sveltekit": "Start: development is the Vite dev server. What starts a build depends on the adapter in "
+                 "svelte.config.js. With adapter-node it is node on the adapter's out folder, build by default.",
+    # https://docs.astro.build/en/reference/cli-reference/
+    "astro": "Start: astro dev serves on port 4321. astro preview serves an existing build only. Check output "
+             "and the adapter in the Astro config before choosing a server start.",
+    # https://docs.nestjs.com/cli/scripts
+    "nestjs": "Start: nest start builds, then runs the compiled application with node. A script that runs "
+              "node dist/main needs nest build first. The port is set in the bootstrap source.",
+    # https://www.electronjs.org/docs/latest/tutorial/testing-on-headless-ci and
+    # https://www.electronjs.org/docs/latest/tutorial/sandbox
+    "electron": "Start: Electron opens a window and needs a display server, a virtual one where none exists. "
+                "Chromium's sandbox can refuse to start as root. Report that cause. Never hide it.",
+    # https://vite.dev/config/server-options and https://vite.dev/guide/cli
+    "vite": "Start: vite serves development on localhost:5173 and takes the next free port when that is busy, "
+            "so read the port it prints. vite preview serves an existing build only. A build is no start.",
+    # https://vitest.dev/guide/cli
+    "vitest": "Tests: vitest watches in an interactive terminal and runs once in CI or without a TTY. "
+              "vitest run always runs once. A process waiting for changes is not a finished suite.",
+    # https://jestjs.io/docs/cli
+    "jest": "Tests: jest runs once unless --watch or --watchAll is set, in a script too. --ci stops it "
+            "writing new snapshots. Keep the configured projects and paths.",
+    # https://docs.cypress.io/app/continuous-integration/overview
+    "cypressci": "E2E: cypress run is the single headless run, cypress open is interactive. Cypress does not "
+                 "start the application. Check which script or CI step starts the server and waits for it.",
+    # https://turborepo.dev/docs/reference/run and https://turborepo.dev/docs/reference/configuration
+    "turborepo": "turbo run executes a task in each package that declares it, after its dependsOn tasks. "
+                 "A persistent task such as dev never exits: it is a start, not a build.",
+    # https://nx.dev/docs/reference/nx-commands
+    "nxjs": "nx run <project>:<target> runs one target, nx run-many several. Use the project and target names "
+            "the workspace declares. A serve target never exits.",
+    # https://storybook.js.org/docs/api/cli-options
+    "storybook": "storybook dev is a development server for components, never the application's start. "
+                 "storybook build writes a static site. Neither is a test.",
+}
+
 VERSION = "24.22.3"
 NODE = (
     f"https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-linux-x64.tar.gz",
@@ -40,6 +107,27 @@ NEED = {
     "caps": TAR,
 }
 ENV = None
+# npm's own semver, which the npm of Daodan's Node carries: the judge of the ranges `engines` states.
+SEMVER = f"{T}/node/lib/node_modules/npm/node_modules/semver"
+SATISFIES = shlex.quote(f"process.exit(require('{SEMVER}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
+UNPACK = (f"[ -x {T}/node/bin/node ] || {{ tar --no-same-owner -xzf {IN}/node.tar.gz -C {T}"
+          f" && mv {T}/node-v{VERSION}-linux-x64 {T}/node; }}")  # `NEED`'s recipe, where no line ran it yet
+# The newest of the releases on stdin (`mise ls-remote <tool>`) that satisfies every range; none is said as
+# `DAODAN-MISSING` with its cause.
+NEWEST = (
+    "const [, semver, said, ...ranges] = process.argv, s = require(semver);"
+    " const listed = require('fs').readFileSync(0, 'utf8').split('\\n').filter((v) => s.valid(v));"
+    " const fit = listed.filter((v) => ranges.every((r) => s.satisfies(v, r)));"
+    " if (fit.length) console.log(s.rsort(fit)[0]); else { console.error('DAODAN-MISSING ' + said + ' '"
+    " + (listed.length ? 'none of the releases mise lists satisfies ' + ranges.join(' and ')"
+    " : 'mise listed no release'));"
+    " process.exit(1); }"
+)
+# nvm's names mise does not take as a version request, as mise's (nvm v0.40.4 README, «Usage»: `node` is the newest
+# release, `stable` an alias of it, `lts/*` the newest LTS line). mise turns `lts/*` into `lts` only in an `.nvmrc` it
+# reads itself (mise v2026.11.8, `src/plugins/core/node.rs:737`, `_parse_idiomatic_file`) and takes `lts` and
+# `lts/<line>` as aliases (`get_aliases`, node.rs:695); it has no `node` alias.
+NVM = {"node": "latest", "stable": "latest", "lts/*": "lts"}
 
 TOOLCHAINS = ("node", "bun")
 NODE_PROGRAMS = ("node", "npm", "npx")
@@ -81,7 +169,7 @@ DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
 NODE_LOCAL = ("file:", "link:", "portal:")
 NODE_PATHS = ("./", "../", "/", "~/")
-LOCAL_FILES = ("package.json", "package-lock.json", "pnpm-lock.yaml")
+LOCAL_FILES = ("package.json", *NPM_LOCKS, "pnpm-lock.yaml")
 
 RESTORES = {
     "npm": {
@@ -182,23 +270,26 @@ def family(entry: dict, _record: dict) -> str | None:
 
 
 def unprepared(entry: dict, stated_toolchains: list[dict]) -> str | None:
-    from daodan.core import preparation as _prep
-
     runner = entry["runner"]
     if runner not in MISE_RUNNERS:
         return None
-    if any(
-        item.get("tool") == runner and _prep.EXACT.match(str(item.get("version") or ""))
-        for item in stated_toolchains
-    ):
+    if any(item.get("tool") == runner and item.get("version") for item in stated_toolchains):
         return None
     return (
-        f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
+        f"mise installs {runner} at the version the project states, and the pre-map states no {runner} "
         "version (a version file, `packageManager` or `engines`, as Renovate reads them)"
     )
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def newest(tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
+    """`(files, command)`: the command prints the newest release of `tool` mise lists that satisfies every one of the
+    npm `ranges`, judged by npm's own semver on Daodan's Node (`SEMVER`)."""
+    query = "latest " + shlex.quote(f"{tool}@{named}") if named else f"ls-remote {tool}"
+    return [NODE], (f"{{ {UNPACK}; }} >&2 && {mise} {query} | {T}/node/bin/node -e {shlex.quote(NEWEST)} --"
+                    f" {SEMVER} {shlex.quote(said)} {shlex.join(ranges)}")
+
+
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Node's binary and seed-volume restore run via `prepared_roots` and `build_scripts`."""
     return {}
 
@@ -254,8 +345,13 @@ VERSION_RULES = (
     # (19 workers at 10 GB for chakra-ui's site, killed: `benchmarks/module-runtime`). Its `config-shared.js` reads
     # CIRCLE_NODE_TOTAL before `os.cpus()` and takes one off: the CPUs given, plus one. From 16.5.0 it counts
     # `os.availableParallelism()`, which follows the pin.
-    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))"),
+    ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( DAODAN_CPUS + 1 ))"),
 )
+
+
+def heap_mb(memory: int) -> int:
+    """Reserve one fifth for native allocations and other processes in the Node indexers' cgroup."""
+    return memory * 4 // 5 // 2**20
 
 
 def module_lines(one: dict) -> list[str]:
@@ -263,13 +359,11 @@ def module_lines(one: dict) -> list[str]:
     if not is_node_app(one):
         return []
     node, cwd = f"{T}/node/bin/node", folder(one["root"])
-    judge = shlex.quote(f"process.exit(require('{T}/node/lib/node_modules/npm/node_modules/semver')"
-                        ".satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
     lines = []
     for package, versions, variable, value in VERSION_RULES:
         found = shlex.quote(f"require(require.resolve('{package}/package.json', {{paths: [process.cwd()]}})).version")
-        lines += [f"unset {variable}; v=$(cd {cwd} && {node} -p {found} 2>/dev/null)",
-                  f'if [ -n "$v" ] && {node} -e {judge} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
+        lines += [f"v=$(cd {cwd} && {node} -p {found} 2>/dev/null) || v=",
+                  f'if [ -n "$v" ] && {node} -e {SATISFIES} "$v" {shlex.quote(versions)}; then export {variable}={value}; fi']
     return lines
 
 
@@ -363,12 +457,18 @@ def _workspaces(manifest: dict, yaml_text: str, manager: str) -> list[str]:
     return [item for raw in packages if isinstance(raw, str) for item in [raw.strip()] if item]
 
 
-def _lerna(text: str) -> dict:
+def _json_object(text: str) -> dict | None:
+    """The npm reader records unreadable sites. Preparation can still plan other roots."""
     try:
         data = json.loads(text)
-    except ValueError:
-        return {"packages": []}
-    if not isinstance(data, dict):
+    except (ValueError, RecursionError, TypeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _lerna(text: str) -> dict:
+    data = _json_object(text)
+    if data is None:
         return {"packages": []}
     commands = data.get("command")
     overrides = commands.get("bootstrap") if isinstance(commands, dict) else None
@@ -387,14 +487,12 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> st
     if not lock:
         return ""
     if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
-        try:
-            data = json.loads(lock)
-        except ValueError:
-            return ""
-        if not isinstance(data, dict):
-            return ""
-        locked = (data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
-        return str(locked.get("version") or "") if isinstance(locked, dict) else ""
+        data = _json_object(lock) or {}
+        for table, name in (("packages", "node_modules/lerna"), ("dependencies", "lerna")):
+            entries = data.get(table)
+            if isinstance(entries, dict) and isinstance(locked := entries.get(name), dict):
+                return str(locked.get("version") or "")
+        return ""
     if lock_name == "pnpm-lock.yaml":
         data = _load_yaml(lock)
         if not isinstance(data, dict):
@@ -434,10 +532,7 @@ def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json")
         (str(manifest[field]["lerna"]) for field in DECLARED if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]),
         "",
     )
-    version = _locked_lerna_version(lock, lock_name)
-    head = (version or declared).split("||")[0].strip().split(" ")[0].lstrip("^~=v")
-    digits = "".join(takewhile(str.isdigit, head))
-    return int(digits) if digits else None
+    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name))
 
 
 def _names(patterns: list[str], rel: str) -> bool:
@@ -473,10 +568,7 @@ def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
     if name == "pnpm-lock.yaml":
         data = _load_yaml(text)
     else:
-        try:
-            data = json.loads(text)
-        except ValueError:
-            return []
+        data = _json_object(text)
     if not isinstance(data, dict):
         return []
     if name == "package.json":
@@ -485,7 +577,7 @@ def local_entries(rel: str, text: str) -> list[tuple[str, str, str]]:
                 if isinstance(spec, str) and (spec.startswith((*NODE_LOCAL, *NODE_PATHS)) or spec in (".", "..")):
                     path = spec.split(":", 1)[1] if spec.startswith(NODE_LOCAL) else spec
                     found.append((f"{field}.{key}: {spec}", base_folder, path.removeprefix("//")))
-    elif name == "package-lock.json":
+    elif name in NPM_LOCKS:
         for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
             resolved = entry.get("resolved") if isinstance(entry, dict) else None
             if isinstance(resolved, str) and (entry.get("link") or resolved.startswith("file:")):
@@ -560,14 +652,13 @@ def corepack_names(target_folder: str, manifests: dict) -> bool:
 
 def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
     """Installable pnpm version from `engines.pnpm` or `pnpm-lock.yaml` format when Corepack finds no declaration."""
-    from daodan.core import preparation as _prep
-
     if corepack_names(target_folder, manifests):
         return None
+    version = None
     for root in _parents(target_folder, manifests):
         engines = manifests[root].get("engines")
         version = engines.get("pnpm") if isinstance(engines, dict) else None
-        if isinstance(version, str) and _prep.EXACT.fullmatch(version):
+        if isinstance(version, str) and versioning.tool_request(version) == "pin":
             return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
         if version:
             break
@@ -576,7 +667,11 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
         fmt = (pnpm_lock_version(read(lock) or "") or "").partition(".")[0]
     except OSError:
         return None
-    return {"version": PNPM_LOCKS[fmt], "declared_in": lock} if fmt in PNPM_LOCKS else None
+    default = PNPM_LOCKS.get(fmt)
+    # A lockfile describes a format. Do not force its fallback across a narrower engines.pnpm.
+    if default and (not version or versioning.constrain_tool("pnpm", default, version) == "keep"):
+        return {"version": default, "declared_in": lock}
+    return None
 
 
 def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
@@ -588,12 +683,10 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
     scopes, chains = {}, {}
     for root in sorted({*(posixpath.normpath(root or ".") for root in roots), *owners}):
         declarations = toolchains_at(stated, root)
-        versions = tuple(sorted({
-            (item["tool"], str(item.get("version") or ""))
-            for item in declarations
-            if _prep.EXACT.fullmatch(str(item.get("version") or ""))
-        }))
-        valid = [item for item in declarations if (item["tool"], str(item.get("version") or "")) in versions]
+        # what mise installs (a version, a name, a range): an image's tag that names no release installs nothing
+        # here and is only verified, as before; the chains are keyed by tool and version alone
+        valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
+        versions = tuple(sorted({(item["tool"], str(item["version"])) for item in valid}))
         if versions and versions not in chains:
             bin_dir = f"{T}/node-env/{len(chains)}/bin"
             chains[versions] = (bin_dir, _prep.toolchains(valid, bin_dir=bin_dir))
@@ -610,7 +703,8 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated) -> dict:
             "declared": declarations,
             "failure": failure_marker(owners[owner], owner) if owner else "",
             "required": sorted({tool for tool, _ in versions}),
-            "conflict": len(versions) != len({tool for tool, _ in versions}),
+            # a second version or name of a tool, which mise does not install beside the first
+            "conflict": bool(versions and chains[versions][1]["gaps"]),
         }
     return {
         "scopes": scopes,
@@ -632,6 +726,8 @@ def prefix(scope: dict) -> str:
 
 def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
     """Wrap `line` in `scope`'s isolated Node/Corepack environment and failure marker."""
+    if scope.get("conflict"):
+        return ":"  # the toolchain gap already records why this scope cannot restore or run scripts
     env = prefix(scope)
     if scope.get("failure"):
         env += f'DAODAN_RESTORE_FAILURE={scope["failure"]} '
@@ -646,19 +742,21 @@ def restore_scoped(scope: dict, line: str, *, install: bool = True) -> str:
             f"corepack install -g {version} >&2 || {{ echo 'DAODAN-MISSING {version}' >&2;"
             ' touch "$DAODAN_RESTORE_FAILURE"; exit 1; }; '
         )
+    # Refuse the image's fallback binary when installation failed or a declared range is unmet.
+    # This runs inside Kiri, before dependency installation and before any lifecycle script.
+    if scope.get("declared") and scope.get("required"):
+        check = verify({**scope, "failure": ""})
+        marker = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scope.get("failure") else ""
+        activate = f"{{ {check}; }} || {{ {marker}exit 1; }}; " + activate
     return f"{env}sh -c {shlex.quote(activate + line)} || true"
 
 
 def verify(scope: dict) -> str:
     """Shell predicate verifying that `scope`'s restore succeeded and declared Node/Bun ranges are satisfied."""
-    from daodan.core import preparation as _prep
-
     if scope.get("conflict"):
         return "false"
     checks = [f'test ! -f {scope["failure"]}'] if scope.get("failure") else []
     checks += [f'test -x {scope["bin"]}/{tool}' for tool in scope.get("required", ())]
-    semver = f"{T}/node/lib/node_modules/npm/node_modules/semver"
-    judge = shlex.quote(f"process.exit(require('{semver}').satisfies(process.argv[1], process.argv[2]) ? 0 : 1)")
     for requirement in scope.get("declared", ()):
         version = str(requirement.get("version") or "")
         tool = requirement["tool"]
@@ -670,10 +768,10 @@ def verify(scope: dict) -> str:
                 "(process.argv[1] === '*' || lts.toLowerCase() === process.argv[1]) ? 0 : 1)"
             )
             checks.append(f"{prefix(scope)}node -e {lts} -- {shlex.quote(name)}")
-        elif version and not _prep.EXACT.fullmatch(version):
+        elif version and versioning.tool_request(version) != "name":
             checks.append(
                 f"v=$({prefix(scope)}{tool} --version)"
-                f' && {T}/node/bin/node -e {judge} -- "$v" {shlex.quote(version)}'
+                f' && {T}/node/bin/node -e {SATISFIES} -- "$v" {shlex.quote(version)}'
             )
     return " && ".join(checks) or ":"
 
@@ -684,10 +782,9 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     for rel in files:
         if posixpath.basename(rel) == "package.json":
             try:
-                manifest = json.loads(read(rel))
+                manifest = _json_object(read(rel)) or {}
             except (OSError, ValueError):
-                manifest = None
-            manifest = manifest if isinstance(manifest, dict) else {}
+                manifest = {}
             manifests[folder_of(rel)] = manifest
             manager = str(manifest.get("packageManager") or "").split("@")[0]
             if manager:
@@ -733,6 +830,16 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     found = [row for row in found if row[1]]
     local = local_dependencies(files, read)
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
+    # Apply before both the install and the later lifecycle commands, including scoped restores.
+    from daodan.core.premap import npm_lock
+    from daodan.security import preflight
+    for root, rel in sorted(npm_lock.effective_locks(files).items()):
+        if roots.get(root) != "npm" or root in blocked:
+            continue
+        if gap := preflight.npm_preflight(rel, read):
+            local.append({**gap, "path": root})
+            if gap["kind"] == "malicious_dependency_refused":
+                blocked.add(root)
     found = [
         (manager, kept, unlocked)
         for manager, folders, unlocked in found

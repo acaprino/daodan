@@ -98,11 +98,19 @@ def screens(observed: dict) -> dict:
     return {"reached": len(pages), "with_login": sum(1 for page in pages if page.get("login"))}
 
 
+def arrivals(app: dict) -> dict:
+    """Keep the views after password forms separate from clean visits, presses and handler counts."""
+    views = [c["arrival"] for page in app.get("pages") or () for c in _walk(page.get("controls"))
+             if c.get("state") == "pressed" and c.get("arrival")]
+    return {"observed": len(views), "with_login": sum(v["login"] for v in views),
+            "controls": sum(len(v["controls"]) for v in views), "omitted": sum(v.get("omitted", 0) for v in views)}
+
+
 def per_app(observed: dict, root: str | None = None) -> list[dict]:
     """The counts of each explored app. A project's own counts are the first's: the app at `root` when the project
     names one, else the one with the most presses, so a start declared twice or a side app is not summed into them."""
     rows = [{"root": app.get("root"), "declared_in": app.get("declared_in"), "presses": presses({"apps": [app]}),
-             "screens": screens({"apps": [app]})} for app in observed.get("apps") or ()]
+             "screens": screens({"apps": [app]}), "arrivals": arrivals(app)} for app in observed.get("apps") or ()]
     return sorted(rows, key=lambda row: (row["root"] != root, -row["presses"]["pressed"]))
 
 

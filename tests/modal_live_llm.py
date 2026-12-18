@@ -4,7 +4,8 @@
     python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
     modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
 
-Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY`. Kept in its own Modal app/image so regular
+Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` for Janura or `OPENROUTER_API_KEY` for OpenRouter.
+Kept in its own Modal app/image so regular
 offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
 from __future__ import annotations
@@ -21,20 +22,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pinned `acaprino/mukade` commit (`v0.1.1`: `--endpoint`, `--schema`, `--mcp`).
+# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.8`).
+# The default Linux build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_COMMIT = "87bf862bc6d746d6f4c916e6752830bc42b4b4ac"
-SECRETLINT = (
-    "https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-    "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98",
-    "/opt/secretlint",
-)
-FETCH_SECRETLINT = (
-    "python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-    "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT
-)
-
+MUKADE_REF = "v0.1.8"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
@@ -45,36 +37,31 @@ if __name__ == "__main__":
 import modal  # noqa: E402
 
 LOCAL = (REPO / "AGENTS.md").is_file()
+# The build of the pinned Mukade at /opt/mukade/mukade, also layered by benchmarks/ui-vision/modal_kiri.py.
+MUKADE_PACKAGES = ("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
+MUKADE_BUILD = (
+    "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
+    f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
+    "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
+    "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
+    "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
+)
 image = (
     modal.Image.debian_slim(python_version="3.13")
-    .apt_install("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
-    .run_commands(
-        "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
-        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_COMMIT} && "
-        "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
-        "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
-        "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
-    )
-    .pip_install(
-        "pytest",
-        "mcp>=2.0.0,<3",
-        "tree-sitter==0.26.0",
-        "tree-sitter-language-pack==1.13.5",
-        "sqlglot>=30",
-        "keyring>=25",
-        "PyYAML>=6",
-        "protobuf==7.36.2",
-        "pip-requirements-parser==32.0.1",
-        "jsonpointer==3.0.0",
-        "jsonschema==4.26.0",
-    )
-    .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
+    .apt_install(*MUKADE_PACKAGES)
+    .run_commands(*MUKADE_BUILD)
+    # the secret check is Daodan's engine, in the process: its two libraries, as `pyproject.toml` pins them
+    .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0", "google-re2==1.1.20261208",
+                 "pyahocorasick==2.3.1")
 )
 if LOCAL:
+    image = image.pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     for folder in ("daodan", "plugins", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=skipped)
     for file in ("AGENTS.md", "pyproject.toml", ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md",
+                 "benchmarks/service-hosts/cases.json", "benchmarks/service-hosts/corpus.py",
+                 "benchmarks/service-hosts/review.py", "benchmarks/service-hosts/judgement.py",
                  "examples/streamlit-uber-pickups/source.json", "examples/streamlit-uber-pickups/commands.json",
                  "examples/microblog/source.json", "examples/microblog/commands.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
@@ -88,7 +75,12 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 # Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
-def infer_commands(source: dict, given: dict) -> dict:
+def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
+                   runnable_given: dict | None = None, revision: dict | None = None) -> dict:
+    """The command reader's record on `given`. With `revision` (`{record, reports}`: the planner's record and Kiri's
+    report of each folder that failed), a correction round: only the units those reports name are asked
+    (`module_commands.revised`), and the record comes back with their plans laid over it (`joined`), this round's
+    calls as its `gateway` and how the round itself ended as `round`."""
     from time import monotonic
 
     deadline = monotonic() + READER_SECONDS
@@ -100,15 +92,26 @@ def infer_commands(source: dict, given: dict) -> dict:
     from daodan.core.delegated_tasks import commands
     from real_build_tools import checkout_source
 
+    per_module = isinstance(given.get("modules"), dict)
     with tempfile.TemporaryDirectory() as folder:
         project = Path(folder) / "project"
         checkout_source(project, source)
-        engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, seconds=300, mukade_path="/opt/mukade/mukade",
+        engine = llm_gateway.remote_engine(endpoint, seconds=300, mukade_path="/opt/mukade/mukade",
                                            data_dir=Path(folder) / "mukade-config")
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
-        with commands._read(manifest, {}) as (checked, _found, _marks, _why):
-            return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline)
+        with commands._read(manifest, {}, include_source=per_module) as (checked, _found, _marks, _why):
+            if revision is not None:
+                from daodan.core.delegated_tasks import module_commands
+                record = revision["record"]
+                asked = module_commands.revised(given, record, revision["reports"])
+                if not asked["modules"]:  # no unit of the record planned those folders: nothing to ask
+                    return {**record, "gateway": {"profile": endpoint, "calls": []}, "round": {"state": "ran", "units": []}}
+                again = corpus_reader.read(asked, checked, engine, source["commit"], deadline=deadline)
+                return {**module_commands.joined(record, again), "gateway": again["gateway"],
+                        "round": {"state": again["state"], "gaps": again["gaps"], "units": sorted(asked["modules"])}}
+            return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline,
+                                      compare_call=compare_call, runnable_given=runnable_given)
 
 
 @app.function(
@@ -131,7 +134,6 @@ def run_live(arguments: list[str]) -> int:
         "PYTHONUTF8": "1",
         "DAODAN_LIVE_LLM": "1",
         "DAODAN_MUKADE": "/opt/mukade/mukade",
-        "DAODAN_SECRETLINT": SECRETLINT[2],
         "MUKADE_DATA_DIR": str(external_mukade),
     }
     return subprocess.run(command, cwd=REMOTE, env=environment).returncode

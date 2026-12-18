@@ -15,7 +15,8 @@ before the call returns.
   API keys pass only via env vars (`--key-env`).
 - `MukadeHarness` (`engine` in `MUKADE_HARNESSES`): local coding-agent harnesses (`claude_code`, `codex`,
   `opencode`, `pi`, `hermes`, `deepseek_harness`, `antigravity`) discovered via `vago list --json` and invoked
-  via `mukade ask <harness> --json` with native host tools disabled.
+  via `mukade ask <harness> --json`. A configured Codex runs read-only even when its model retains tools.
+  Other harnesses must report full native tool isolation.
 
 `configured` builds the engine of a setting; `probe` asks it for a random word (`--ephemeral --no-tools`).
 `kept` writes a setting for the next start and `recalled` reads it: engine, address and model in the work folder, the
@@ -49,7 +50,11 @@ MUKADE_EXE_FLAGS = {
     "antigravity": "--agy-exe",
 }
 MUKADE_EPHEMERAL = frozenset({"claude_code", "codex", "opencode", "pi"})
-MUKADE_NO_TOOLS = frozenset({"claude_code", "opencode", "pi"})
+# The Mukade release Daodan is built and tested with: `mukade harnesses --json` says, for each harness, what
+# `--no-tools` takes away (`no_tools`, from 0.1.6), Claude Code's `--no-tools` also denies the tools that read files
+# (0.1.7), and Vago's `vago` comes in the same release (0.1.7). The same tag is in `.github/scripts/bundle-tools.mjs`,
+# `tests/llm_gateway.py` and `tests/modal_live_llm.py`.
+MUKADE_VERSION = "0.1.8"
 MUKADE_PROTOCOLS = ("openai-chat", "openai-responses", "anthropic")
 API_KEY_ENV = "DAODAN_MUKADE_API_KEY"
 # Matches Mukade's `profile::valid_name` (`^[a-z0-9][a-z0-9_-]{0,31}$`, never `all`).
@@ -331,7 +336,11 @@ def _ask_outcome(state: str, code: int | None, payload: dict | None, stderr: str
             text = raw_text or ""
             if text:
                 say("text", text=text)
-            return _outcome("done", text, payload.get("session_id"))
+            outcome = _outcome("done", text, payload.get("session_id"))
+            # A complete-looking JSON prefix cannot authorize a UI action if Mukade cut the answer.
+            if payload.get("truncated"):
+                outcome["truncated"] = True
+            return outcome
         err = (payload.get("error") or {}).get("message") if isinstance(payload.get("error"), dict) else None
         return _outcome("failed", cause=err or stderr or f"mukade exited with code {code}")
     return _outcome("failed", cause=stderr or f"mukade exited with code {code}")
@@ -534,8 +543,32 @@ def list_models(
             "models": models, "error": None}
 
 
+_NO_TOOLS: dict[tuple[str, str], dict] = {}  # Mukade's `no_tools` of a harness, by (mukade, harness), once read
+
+
+def no_tools(mukade: str, harness: str, environment=None, cancelled=lambda: False) -> dict | None:
+    """What `mukade ask <harness> --no-tools` takes away, in Mukade's words (`mukade harnesses <harness> --json`, its
+    `no_tools`: `supported`, then `partial` and `how`, with `remaining` where tools stay, or `reason`), read once for
+    each Mukade and harness. None where this Mukade does not say (one before `MUKADE_VERSION`) or did not answer."""
+    key = (mukade, harness)
+    if key not in _NO_TOOLS:
+        try:
+            state, code, payload, _stderr = _run_tool_json([mukade, "harnesses", harness, "--json"], env=environment,
+                                                           timeout=30, cancelled=cancelled, mukade_dirs=True)
+        except OSError:
+            return None
+        rows = payload.get("harnesses") if (state == "done" and code == 0 and isinstance(payload, dict)
+                                            and payload.get("schema") == "mukade.harnesses/1") else None
+        said = next((row.get("no_tools") for row in rows or () if isinstance(row, dict) and row.get("harness") == harness),
+                    None)
+        if not isinstance(said, dict):
+            return None
+        _NO_TOOLS[key] = said
+    return _NO_TOOLS[key]
+
+
 class MukadeHarness:
-    """Ask a local coding-agent harness through Mukade CLI (`mukade ask <harness> --json`)."""
+    """Ask the selected local harness through Mukade, with or without Daodan's MCP tools."""
     DECODES = False
 
     def __init__(
@@ -578,12 +611,28 @@ class MukadeHarness:
         mukade = mukade_executable(self.environment)
         if mukade is None:
             return _outcome("failed", cause="mukade is not installed")
+        harness = self.mukade_harness
+        said = no_tools(mukade, harness, self.environment, cancelled)
+        if cancelled():
+            return _outcome("cancelled")
+        if said is None:
+            return _outcome("failed", cause=f"mukade does not say whether {harness} can run with no tool "
+                                            f"(`mukade harnesses --json`, `no_tools`): Mukade {MUKADE_VERSION} or later "
+                                            "is needed")
+        if said.get("supported") is not True:
+            return _outcome("failed", cause=f"{harness} cannot run without its tools: {said.get('reason')}")
+        # Codex keeps model-provided tools in a read-only sandbox. Its selection is explicit.
+        partial = said.get("partial")
+        if partial is not False and not (harness == "codex" and partial is True):
+            return _outcome("failed", cause=f"{harness} cannot confirm full tool isolation ({said.get('remaining')})")
         has_mcp = bool(task.get("mcp"))
         mcp_entry: dict | None = None
         if has_mcp:
             if not isinstance(task["mcp"], dict) or not isinstance(task["mcp"].get("command"), str):
                 return _outcome("failed", cause="local harness MCP requires a stdio server dict with 'command'")
             entry, is_daodan, has_allow_flag = _mcp_entry(task)
+            if harness == "codex" and not is_daodan:
+                return _outcome("failed", cause="Codex MCP requires Daodan's server")
             if is_daodan and not _allowed(task) and not has_allow_flag:
                 # Fail closed: none named, none allowed (matches MukadeRemote).
                 has_mcp = False
@@ -611,10 +660,7 @@ class MukadeHarness:
                   if has_mcp and self.mukade_harness == "claude_code"
                   else nullcontext(None)) as mcp_dir:
                 if has_mcp and mcp_entry is not None:
-                    # shortcut: mukade v0.1.0 has no native --mcp flag yet; pass isolated MCP flags via `--`
-                    # and fail closed for harnesses whose native tools are not verified disabled with MCP.
-                    # Also note: mukade v0.1.0 runs claude with `--output-format json` and does not inspect
-                    # `mcp_servers` init status; remove this shortcut once mukade adds native `--mcp` verification.
+                    # shortcut: Mukade's --mcp is for remote calls, use the harness flags until it supports local MCP.
                     if self.mukade_harness == "claude_code":
                         config = Path(mcp_dir) / f"mcp-{secrets.token_hex(4)}.json"
                         config.write_text(json.dumps({"mcpServers": {SERVER: mcp_entry}}), encoding="utf-8")
@@ -625,20 +671,19 @@ class MukadeHarness:
                         argv += ["--", *extra]
                     elif self.mukade_harness == "codex":
                         argv += [
-                            "--", "--sandbox", "read-only",
+                            "--", "--ignore-user-config", "--sandbox", "read-only",
                             "--disable", "shell_tool", "--disable", "unified_exec",
+                            "--disable", "multi_agent", "--disable", "plugins", "--disable", "apps",
+                            "-c", 'web_search="disabled"',
                             "-c", f"mcp_servers.{SERVER}.command={json.dumps(mcp_entry['command'])}",
                             "-c", f"mcp_servers.{SERVER}.args={json.dumps(mcp_entry.get('args') or [])}",
                             "-c", f"mcp_servers.{SERVER}.enabled_tools={json.dumps(_allowed(task))}",
                         ]
                     else:
                         return _outcome("failed", cause=f"{self.mukade_harness} does not support isolated Daodan MCP tools yet")
-                elif self.mukade_harness in MUKADE_NO_TOOLS:
-                    argv.append("--no-tools")
-                elif self.mukade_harness == "codex":
-                    argv += ["--", "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "unified_exec"]
                 else:
-                    return _outcome("failed", cause=f"{self.mukade_harness} does not support disabling native tools yet")
+                    # For Codex this also selects the read-only sandbox and disables configured MCP servers.
+                    argv.append("--no-tools")
                 prompt = (f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"]
                 child_env = dict(os.environ if self.environment is None else self.environment)
                 try:

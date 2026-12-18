@@ -29,10 +29,13 @@ from __future__ import annotations
 
 import ast
 import configparser
+import hashlib
 import json
 import posixpath
 import re
 from pathlib import PurePosixPath
+
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
@@ -40,6 +43,7 @@ from daodan.core.premap import command_nodes, meson
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
+CACHE_KEYS = ("cmake-file-api-projects-v2",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -136,7 +140,8 @@ def _presets(context, top: str) -> list[str]:
 
 
 def _key(top: str) -> str:
-    return "root" if top == "." else top.replace("/", "__")
+    """Keep distinct source and profile paths separate in the shared build and cache directories."""
+    return "root" if top == "." else hashlib.sha256(top.encode()).hexdigest()
 
 
 def build_folder(top: str) -> str:
@@ -317,7 +322,7 @@ def _profiles(context, top: str, gaps: list):
         yield posixpath.relpath(rel, top), needs
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
     tops = [f for f in lists if not any(o != f and _inside(f, o) for o in lists)]
@@ -346,7 +351,7 @@ def commands(context):
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
                         "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})
         for profile, needs in (_profiles(context, top, gaps) if manager and manager[0] == "conan" else []):
-            key = f"{_key(top)}--{profile.replace('/', '__')}"
+            key = f"{_key(top)}--{_key(profile)}"
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {CONAN_PROFILE}', "prepare",
                                                   key, profile],
                         "cwd": top, "env": {}, "phase": "prepare", "needs": ["conan", *needs]})
@@ -366,7 +371,7 @@ def replies(stdout: str) -> dict[str, dict]:
     return out
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
     units: dict[tuple, dict] = {}
     projects, children = {}, {}

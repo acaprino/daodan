@@ -1,9 +1,17 @@
 # Surfaces
 
-A *surface* is one way of using Daodan. Every surface runs the same analysis and reads the same records
-([How Daodan works](how-daodan-works.md)). They differ in what they take as input, in who answers network requests
-and in where a model enters. To install any of them, read [Getting started](getting-started.md). Terms are defined in
-the [glossary](../concepts/glossary.md).
+[← What is Daodan](what-is-daodan.md) · [First map 1 of 3](../README.md#make-your-own-map) · [Safety model →](safety-model.md)
+
+A *surface* is one way of using Daodan. Choose where you want to work.
+
+- **Explore a public repository or open a saved map.** Use [the App](#the-app) in a browser or its
+  [desktop window](#desktop-window) on Windows.
+- **Work with a coding agent on a local folder.** Connect the [MCP server](#mcp-server). In Claude Code,
+  the [plugins](#claude-code-plugins) can refresh the map after an edit and review a change.
+- **Analyze a folder from a script.** Use the [command line](getting-started.md#from-the-command-line).
+
+These interfaces share [the same analysis](how-daodan-works.md). The table shows which can ask you for
+network access and where a model can participate. For installation, see [Getting started](getting-started.md).
 
 ## At a glance
 
@@ -40,7 +48,7 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
 - **The App and the window.** The proxy holds the connection, the App shows the request, and the run waits for the
   person with no time limit. `always` and `block` are written to the repository's project file, and only the rows
   written by the person running Daodan apply
-  ([ADR](../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+  ([ADR](../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 - **MCP, the plugins and the CLI.** Nobody can answer, so the proxy refuses at once and the step records the gap
   `approval_required` with the host. A local folder has no project file, so it has no kept answers either.
   `codebase_map_status` and `daodan egress PROJECT…` list the waiting requests; neither can answer one.
@@ -50,10 +58,10 @@ one of four answers: `once` and `no` last for the analysis, `always` and `block`
   link-local or cloud-metadata address is answered `no`. Nothing is kept after the analysis, a warning goes to stderr
   and each answer is recorded in the journal with the author `flag`. The project's code can then send data to any
   public host: the flag is for corpora and benchmarks, not for a repository that is not trusted
-  ([ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+  ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 
 Only the App takes a person's answer
-([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)). The flag is not available
+([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)). The flag is not available
 from the App, from MCP or through an environment variable.
 
 ## Desktop window
@@ -73,7 +81,7 @@ no function to the App.
 `daodan app [--work DIR] [--port N]` starts one local server on `127.0.0.1` and prints the address of its page, which
 carries an access token. The server (`daodan/core/app.py`) serves two pages, both in Italian:
 
-- **The App** (`/app/`): choose a repository and branch, follow the eight steps, read the graph, the code, the entry
+- **The App** (`/app/`): choose a repository and branch, follow the nine steps, read the graph, the code, the entry
   points and the calls, answer network requests, state or confirm commands, configure the engine and ask it
   questions, and open, save or review the project file.
 - **The map** (`/`): the explorer of one run's graph, with its flows and node details. In the window the two pages
@@ -87,6 +95,53 @@ key in the system's credential store.
 What it cannot do: analyze a local folder or a private repository, or have more than one repository and branch active
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
+
+### Read a project's history
+
+The App records the graph when the selected analysis finishes. For a local project, publish a completed run with
+`daodan snapshot publish .daodan/map/runs/<run-id>` or `codebase_map_publish`. When `project.state` is `done`,
+`project.rev` gives the new revision. In the App, choose **Apri un file .daodan…** and open the file at
+`project.path`. The App opens a copy, so reopen the file to see later publications.
+
+In **Cronologia del file di progetto**, each new analysis names the interface and, when available, the account
+that started it. A file can carry labels from another computer. Treat them as claims. Under **Schede**, a
+Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
+
+When you open a file from disk, **File aperto · autori non verificati** gives the last revision already
+in that file. A later edit to your working copy has a higher revision number. Opening another copy resets
+that boundary, even if the labels in it match your own.
+
+When changing a name, description or editable card field, use **Motivo della modifica (facoltativo)** to
+explain the choice in one line. The reason travels with every copy. Leave out secrets and personal details.
+
+1. Select a node and open **Cronologia del nodo** to see changes from analyses and people.
+2. Open **Chi ha scritto e confermato un campo** and choose a field. If a new tool version returns the same
+   confirmed value, the producer changes and the person who confirmed it stays on record.
+3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
+   **Torna all’analisi** releases a choice so the field follows the next analysis.
+
+The field history names the tool or input file when available. A module can come from
+`codebase-modules.json` while its classification comes from `runnable`. A detected application can name
+the model that found it. A page observed by the browser has its own source. A missing model name means
+the analysis has no recorded id for it.
+
+For the system map, open **Schede** and choose **Mappa di sistema: nodi**, **Mappa di sistema: flussi**
+or **Mappa di sistema: aree**. Open a record, choose **Campo** and read its history. **Conferma** keeps
+the current value and its producer.
+
+Under **Cronologia del file di progetto**, open **Registri dei comandi e delle risposte di rete**.
+Both lists show the latest action first. They include commands that were removed and network answers
+that were forgotten. Reading a list gives no permission to run a command or contact a host.
+
+If a call moves to another line in the same file, check **Cronologia dei passi**. The App keeps the history
+and confirmations when the call can be identified uniquely after matching unchanged locations. If several
+calls still fit, each gets a new identity. Review those calls before confirming them again.
+
+When an analysis disagrees with a choice, **Tieni la modifica** confirms the current value and **Usa il valore
+in arrivo** confirms the proposal. **Segui l’analisi** releases the choice. Each decision appears in the history.
+If the value and producer stay the same, the decision keeps the current object version.
+
+See [Recording a published run](../specs/project-file.md#recording-a-published-run) for file locations and failures.
 
 ## MCP server
 
@@ -112,12 +167,12 @@ Fifteen tools are marked read-only and thirteen as writing. The server also publ
   proposals and the system map through `codebase_map_modules` and `codebase_map_flows`; Daodan checks each against
   the snapshot.
 - `codebase_map_set_command` only proposes a command, stored as `proposto` (proposed). Only a person confirms it, in
-  the App ([ADR](../adr/2026-11-28-keep-each-stated-command-with-its-author-and-trust-only-the-persons-own.md)).
+  the App ([ADR](../adr/2026-12-12-keep-each-stated-command-as-a-log-with-its-source-and-author-and-trust-only-what-the-person-approved.md)).
 - `codebase_map_ui` starts the explorer, the same map page as the App's, on `127.0.0.1` with a token, bound to this
   project. The person can start a run there and leave requests for the agent (`codebase_map_ui_requests`). The page
   answers no network request.
-- Secretlint masks secrets in every tool result and in every error message
-  ([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+- The secret check masks recognised secrets in tool results and error messages. Source reads withhold private
+  environment assignments even when a command can use them in Kiri. See [MCP masking](../reference/mcp-tools.md).
 
 ## Claude Code plugins
 
@@ -133,7 +188,7 @@ The plugins hold skills, roles and hooks, and no Daodan code: they call the inst
 - **`senior-review`** ([README](../../plugins/senior-review/README.md)) requires `codebase-map` and a
   finished map of the whole project. Its PreToolUse hook, `daodan review_guard --hook`, runs before Read, Write, Edit,
   Glob, Grep and NotebookEdit and acts only while a review's guard file is active or the caller is the review's
-  isolated worker: it blocks reading or searching a file in which Secretlint finds a secret, and writing outside the
+  isolated worker: it blocks reading or searching a file in which the secret check finds a secret, and writing outside the
   review's folders. The reasons for the review's shape are in
   [anchor findings to file and line](../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md)
   and
@@ -150,7 +205,7 @@ commands.
 | Subcommand | What it does |
 |---|---|
 | `scope TARGET` | Counts what a run would analyze and what its perimeter leaves out |
-| `write TARGET --out FILE` | Writes the snapshot and the lexical index, runs steps 3–5 and starts steps 6–8 in the background (`--no-engine`, `--no-index`, `--no-modules` skip parts; `--run-commands preselected` also runs tests and starts) |
+| `write TARGET --out FILE` | Writes the snapshot and the lexical index, runs steps 3, 4 and 6 and starts steps 5, 7 and 8 in the background (`--no-engine`, `--no-index`, `--no-modules` skip parts; `--run-commands preselected` also runs tests and starts) |
 | `plan MANIFEST` | Prints the plan: steps, actions and gaps, as JSON |
 | `files`, `technologies` | Write the inventory, or the stack step's record, to `--out` |
 | `index`, `search` | Build or repair the lexical index; rank it for a query |
@@ -180,7 +235,7 @@ Each of these runs one module alone, without an analysis.
   static data ([ADR](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)).
 - **`daodan secrets check | classify PATH…`** says whether a name is an environment file or a published example of
   one. It reads the names only, never the files. The rule it applies:
-  [ADR](../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md).
+  [ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md).
 - **`daodan ui check | detect STACK.json`** runs UI detection on a stack list or a context packet. With no model it
   returns a stub with the gap `ui_model_unavailable`
   ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)); `--model-url`, or
@@ -192,3 +247,7 @@ Each of these runs one module alone, without an analysis.
   setting. With no engine the record is a stub. The division of work between code, model and person:
   [ADR](../adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md). Every place a model
   enters: [AI touchpoints](../architecture/services/ai-touchpoints.md).
+
+---
+
+[Reading guide](../README.md#make-your-own-map) · [What can run on my machine? →](safety-model.md)

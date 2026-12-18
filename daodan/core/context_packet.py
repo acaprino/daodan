@@ -286,7 +286,7 @@ def _bundle(plan, request, store, paths, entity, rank, pieces, *, core, impact, 
         request_source = {'path': path, 'full_file': True} if core else {'path': path}
     else:
         request_source = {'path': path, 'symbols': [symbol], **({} if core else {'context': False})}
-    packet = source_reader.read_packet(store, [request_source])
+    packet = source_reader.read_packet(store, [request_source], mask_named=True)
     needed, added = [], {}
     for file in packet['files']:
         for block in file['blocks']:
@@ -307,7 +307,7 @@ def _bundle(plan, request, store, paths, entity, rank, pieces, *, core, impact, 
     if symbol == '@file' or not impact:
         return rows, added
     result = semantics.build_edit_impact(store, [entity], cards_path=paths.get('cards'),
-        engine_store=paths['engine'], include_source=False, neighbors=5, history=1,
+        engine_store=paths.get('engine'), include_source=False, neighbors=5, history=1,
         hops=2, include_slices=request.get('slices', False), budget_chars=120000)
     if not result['targets']:
         gaps.append({'kind': 'impact_target_unavailable', 'entity_id': entity})
@@ -531,8 +531,7 @@ def build_packet(plan, request, *, authority, recipient, indexes=None, cursor=No
     recipient = _recipient(recipient, token_counter)
     plan_digest = retrieval._digest(plan)
     with ExitStack() as stack:
-        stores, bindings, bound, paths, stamps, digest = scope._inputs(
-            request, authority, plan['index_paths'] if indexes is None else indexes, stack)
+        stores, bindings, bound, paths, stamps, digest = scope._resume_inputs(plan, request, authority, indexes, stack)
         if digest != plan['input_digest']:
             raise ValueError('cursor_stale: scope inputs changed')
         binding = retrieval._digest([digest, plan_digest, recipient, POLICY])
@@ -600,12 +599,12 @@ def build_packet(plan, request, *, authority, recipient, indexes=None, cursor=No
             comparison=result['comparison'], evaluations=result['evaluations'], work_limited=result['work_limited'],
             dispatch_gap=None if token_counter else 'Recipient tokenizer unavailable; character cap only. Verify actual available context at dispatch.',
             )
-        scope._stable(stores, bindings, paths, stamps, bound['read_boundary'])
+        scope._stable(stores, bindings, stamps, bound['read_boundary'])
         return output
 
 
 def persist_packet(packet, output, *, authority, reuse_identical=False):
-    """Publish one immutable, Secretlint-verified JSON receipt beside its bound candidate manifest."""
+    """Publish one immutable, secret-checked JSON receipt beside its bound candidate manifest."""
     root = Path(authority['root'])
     path = scope._path(output, root)
     manifest = Path(packet['candidate']['path'])

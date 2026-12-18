@@ -15,6 +15,71 @@ from daodan.core import analyze_file  # noqa: E402
 from daodan.core import classifier  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 
+
+@pytest.mark.parametrize("language, file, source, expected", [
+    ("c", "main.c", 'void f(void) {\n puts("socket()");\n fopen(path, mode);\n fork();\n}',
+     [("filesystem", 3), ("ipc", 4)]),
+    ("go", "main.go", 'package main\nfunc f() {\n println("http.Get(x)")\n os /* http.Get(x) */ .ReadFile(p)\n'
+     ' http.Get(url)\n db.QueryContext(ctx, query)\n}', [("filesystem", 4), ("network", 5), ("database", 6)]),
+    ("java", "A.java", 'class A { void f() {\n log("new Socket()");\n new java.net.Socket();\n'
+     ' java.nio.file.Files.readString(p);\n} }', [("network", 3), ("filesystem", 4)]),
+    ("kotlin", "A.kt", 'fun f() {\n println("File(path)")\n Socket(host, port)\n file.readText()\n}',
+     [("network", 3), ("filesystem", 4)]),
+    ("csharp", "A.cs", 'class A { void F() {\n Log("Task.Run(job)");\n System.IO.File.ReadAllText(p);\n'
+     ' Task.Run(job);\n} }', [("filesystem", 3), ("ipc", 4)]),
+    ("rust", "lib.rs", 'fn f() {\n log("std::fs::read(path)");\n std /* doc */ ::fs::File::open(p);\n'
+     ' sqlx::query!("select 1");\n other::query();\n db.query(q);\n tokio::sync::mpsc::channel(10);\n}',
+     [("filesystem", 3), ("database", 4), ("database", 6), ("messaging", 7)]),
+    ("javascript", "a.js", 'log("fetch(url)"); pgAdmin(); axiosLocal();\nnew WebSocket(url);\n'
+     'db /* fetch(url) */ .query(q); db.execute(q);\nchannel.publish(msg);\nWebSocket(url);',
+     [("network", 2), ("database", 3), ("messaging", 4)]),
+    ("typescript", "a.ts", 'const s = "db.query()";\nfetch(\n  url\n);\nfs.promises.readFile(p);',
+     [("network", 2), ("filesystem", 5)]),
+])
+def test_external_calls_use_the_tree_target_and_keep_the_original_line(language, file, source, expected):
+    result = get_adapter(language).parse(source, file)
+    assert [(item.call_type, item.line_number) for item in result.external_calls] == expected
+    for item in result.external_calls:
+        assert item.context == source.splitlines()[item.line_number - 1].strip()
+
+
+def test_kotlin_declaration_kind_is_independent_of_comments_annotations_and_body():
+    source = ('class Message { val text = "interface" }\n'
+              '/* interface */ class Wrapper { interface Nested }\n'
+              '@Label("enum class") class Box\n'
+              '@Label("' + "a" * 200 + '") interface Task\n'
+              'enum class Color { Red, Blue }\nannotation class Label(val value: String)\n')
+    result = get_adapter("kotlin").parse(source, "Types.kt")
+    assert {item.name: item.kind for item in result.classes} == {
+        "Message": "class", "Wrapper": "class", "Nested": "interface", "Box": "class",
+        "Task": "interface", "Color": "enum", "Label": "annotation"}
+
+
+def test_rust_import_groups_and_bindings_share_paths_across_aliases_and_comments():
+    source = ('use crate /* src */ ::store::{self, model::{Read, Write as Save}, run,};\n'
+              'use std::io::Read as FileRead;\nuse crate_tools::open;\nuse super::helpers::*;\n')
+    result = get_adapter("rust").parse(source, "lib.rs")
+    assert [(i.module, i.names, i.is_internal) for i in result.imports] == [
+        ("crate::store", ["self", "run"], True), ("crate::store::model", ["Read", "Write"], True),
+        ("std::io::Read", ["Read"], False), ("crate_tools::open", ["open"], False),
+        ("super::helpers::*", ["*"], True)]
+    assert {i["local"]: i["module"] for i in result.semantic["imports"]} == {
+        "store": "crate::store", "Read": "crate::store::model::Read", "Save": "crate::store::model::Write",
+        "run": "crate::store::run", "FileRead": "std::io::Read", "open": "crate_tools::open"}
+
+
+def test_only_the_rust_attribute_path_identifies_a_command():
+    source = ('use tauri::{command, Builder};\n'
+              '#[doc = "tauri::command"]\nfn doc() {}\n#[command_like]\nfn similar() {}\n'
+              '#[other::command]\nfn other() {}\n'
+              '#[tauri :: command(rename_all = "snake_case")]\n// comment\nfn save() {}\n'
+              '#[command]\nfn load() {}\n')
+    result = get_adapter("rust").parse(source, "lib.rs")
+    assert result.exported_symbols == ["save", "load"]
+    assert {e["exported"] for e in result.semantic["exports"]} == {"save", "load"}
+    assert result.tauri["commands"] == ["load", "save"]
+
+
 # A comment opener and closer inside a string literal are code, and the line of a comment is not.
 STRINGS = 'const open = "/*";\nlet a = 1;\nconst close = "*/";\n'
 CODE_LINES = [

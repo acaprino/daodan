@@ -1,0 +1,13 @@
+import { register } from '../../register.js';
+
+register({
+  deploymentConfig: true,
+  tech: 'flyio',
+  name: 'Flyio',
+  type: 'cloud',
+  files: ['fly.toml'],
+  dependencies: [
+    { type: 'terraform', name: 'registry.terraform.io/fly-apps/fly' },
+    { type: 'githubAction', name: 'superfly/flyctl-actions/setup-flyctl' },
+  ],
+});

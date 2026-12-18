@@ -43,16 +43,16 @@ edge in every flow that starts there.
 - Anonymous default exports and ambiguous multi-function spans stay binding gaps; Step 7's exploration can prove the
   handler of a control that the static pass leaves open.
 - The union key has no mount or router context, and no diagnostic records a dropped Noir row or a conflict between the
-  two sources; the contract (`docs/architecture/steps/05-find-entry-points.md`, «Route sources») asks for both, so this is an open departure.
+  two sources; the contract (`docs/architecture/steps/06-find-entry-points.md`, «Route sources») asks for both, so this is an open departure.
 
 ## Evidence
 
-- [Step 05 · `find_entry_points`](../architecture/steps/05-find-entry-points.md)
+- [Step 06 · `find_entry_points`](../architecture/steps/06-find-entry-points.md)
 - [`tests/test_codebase_map_entry_binder.py`](../../tests/test_codebase_map_entry_binder.py),
   [`tests/test_codebase_map_entry_sources.py`](../../tests/test_codebase_map_entry_sources.py)
 
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
 - [Join flow links only on a shared literal key, with one link type](2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)

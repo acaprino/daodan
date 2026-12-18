@@ -118,7 +118,10 @@
       ],
       "what": "Builds the solution for the CodeQL analysis.",
       "note": "publish.yml:44 writes the same words with the solution in a variable (${{ env.SOLUTION_FILE }}).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/publish.yml:44"
+      ]
     },
     {
       "kind": "builds",
@@ -236,7 +239,10 @@
       ],
       "what": "Runs every test of the solution before the publication.",
       "note": "publish.yml:48 writes the same words with the solution in a variable.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/publish.yml:48"
+      ]
     },
     {
       "kind": "tests",
@@ -1725,6 +1731,141 @@
       },
       "what": "Serves the documentation site locally on http://localhost:1313/, reloading at every change.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "Clean.Architecture.slnx"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:195",
+      "has": "dotnet restore \"${SOLUTION_FILE}\"",
+      "what": "Restores packages for issue reproduction when the configured solution exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "Clean.Architecture.slnx",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:207",
+      "has": "dotnet build \"${SOLUTION_FILE}\" --configuration \"${DOTNET_CONFIGURATION}\" --no-restore",
+      "what": "Builds without restoring for issue reproduction when the configured solution exists.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "Clean.Architecture.slnx"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:195"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Web",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:197",
+      "has": "dotnet restore \"${PROJECT_FILE}\"",
+      "what": "Restores packages for issue reproduction when only the configured project exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture.Web",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:209",
+      "has": "dotnet build \"${PROJECT_FILE}\" --configuration \"${DOTNET_CONFIGURATION}\" --no-restore",
+      "what": "Builds without restoring for issue reproduction when only the configured project exists.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:197"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:199",
+      "has": "dotnet restore",
+      "what": "Restores packages for issue reproduction when neither configured path exists.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "--configuration",
+        "Release",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:211",
+      "has": "dotnet build --configuration \"${DOTNET_CONFIGURATION}\" --no-restore",
+      "what": "Builds without restoring for issue reproduction when neither configured path exists.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:199"
+        }
+      ]
     }
   ],
   "environment": [
@@ -1806,6 +1947,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/repro-bug.yml:218",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:23",
           "how": "literal"
         }
       ],
@@ -2019,7 +2185,17 @@
         {
           "where": "docs",
           "at": "docs/content/data-and-migrations.md:90",
-          "how": "reference"
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:14",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:15",
+          "how": "literal"
         }
       ],
       "what": "The connection string to the SQL Server of the minimal template: the EF Core design-time factory reads it and, as ConnectionStrings:AppDb, so does the API; under Aspire the AppHost gives it."
@@ -2101,6 +2277,21 @@
           "where": "script",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:11",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:23",
+          "how": "literal"
         }
       ],
       "what": "The environment of the Aspire AppHost, which passes it to the Web project as ASPNETCORE_ENVIRONMENT."
@@ -2138,6 +2329,21 @@
           "where": "script",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:24",
+          "how": "literal"
         }
       ],
       "what": "The OTLP address of the Aspire dashboard; Aspire reads it."
@@ -2174,6 +2380,21 @@
         {
           "where": "script",
           "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:25",
           "how": "literal"
         }
       ],
@@ -2365,6 +2586,350 @@
         }
       ],
       "what": "The nuget.org user with which the workflow gets, through OIDC, the key to publish the packages."
+    },
+    {
+      "name": "SOLUTION_FILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/publish.yml:40",
+        ".github/workflows/publish.yml:44",
+        ".github/workflows/publish.yml:48",
+        ".github/workflows/repro-bug.yml:194",
+        ".github/workflows/repro-bug.yml:195",
+        ".github/workflows/repro-bug.yml:206",
+        ".github/workflows/repro-bug.yml:207",
+        ".github/workflows/repro-bug.yml:309"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/publish.yml:14",
+        ".github/workflows/repro-bug.yml:39"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:14",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Solution selected by the publish and reproduction jobs."
+    },
+    {
+      "name": "PROJECT_FILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:196",
+        ".github/workflows/repro-bug.yml:197",
+        ".github/workflows/repro-bug.yml:208",
+        ".github/workflows/repro-bug.yml:209",
+        ".github/workflows/repro-bug.yml:310"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/repro-bug.yml:40"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Project used by the reproduction job when no solution is available."
+    },
+    {
+      "name": "NUSPEC_FILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish.yml:62"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/publish.yml:15"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "NuGet package specification to pack."
+    },
+    {
+      "name": "PACK_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish.yml:62",
+        ".github/workflows/publish.yml:77",
+        ".github/workflows/publish-templates.yml:91",
+        ".github/workflows/publish-templates.yml:95",
+        ".github/workflows/publish-templates.yml:99",
+        ".github/workflows/publish-templates.yml:107",
+        ".github/workflows/publish-templates.yml:123",
+        ".github/workflows/publish-templates.yml:140"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/publish.yml:16",
+        ".github/workflows/publish-templates.yml:27"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-templates.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Directory used to pack and publish templates."
+    },
+    {
+      "name": "DOTNET_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:169",
+        ".github/workflows/publish-templates.yml:42",
+        ".github/workflows/publish-templates.yml:128"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/repro-bug.yml:35",
+        ".github/workflows/publish-templates.yml:25"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-templates.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": ".NET SDK version used for setup."
+    },
+    {
+      "name": "DOTNET_QUALITY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-templates.yml:43",
+        ".github/workflows/publish-templates.yml:129"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/publish-templates.yml:26"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-templates.yml:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Quality channel of the .NET SDK."
+    },
+    {
+      "name": "DOTNET_CONFIGURATION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:207",
+        ".github/workflows/repro-bug.yml:209",
+        ".github/workflows/repro-bug.yml:211"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/repro-bug.yml:36"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Build configuration in the reproduction job."
+    },
+    {
+      "name": "APP_STARTUP_COMMAND",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:221"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/repro-bug.yml:44"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Command used to start the full API for issue reproduction."
+    },
+    {
+      "name": "APP_HEALTH_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:231"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/repro-bug.yml:43"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Readiness endpoint checked after startup."
+    },
+    {
+      "name": "NEW_DOCS_ORIGIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/hugo-docs.yml:43",
+        ".github/workflows/hugo-docs.yml:48",
+        ".github/workflows/hugo-docs.yml:52",
+        ".github/workflows/hugo-docs.yml:56"
+      ],
+      "required": false,
+      "default_in": [
+        ".github/workflows/hugo-docs.yml:27"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/hugo-docs.yml:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Destination used by the documentation redirect."
+    },
+    {
+      "name": "ISSUE_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:294",
+        ".github/workflows/repro-bug.yml:306",
+        ".github/workflows/repro-bug.yml:327"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:146",
+          "how": "reference"
+        }
+      ],
+      "what": "Issue identified in the reproduction job."
+    },
+    {
+      "name": "ISSUE_TITLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:270"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:147",
+          "how": "reference"
+        }
+      ],
+      "what": "Issue title exported for the reproduction job."
+    },
+    {
+      "name": "ISSUE_BODY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/repro-bug.yml:273"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/repro-bug.yml:148",
+          "how": "reference"
+        }
+      ],
+      "what": "Issue description exported for the reproduction job."
     }
   ],
   "logins": [],
@@ -2398,12 +2963,6 @@
       "unit": "MinimalClean.Architecture",
       "what": "MinimalClean/README.template.md:165 says `dotnet test`, but the solution has no test project and CI only builds it.",
       "why": "The command is declared for tests that do not exist: it is not an entry."
-    },
-    {
-      "class": "not_established",
-      "unit": "Clean.Architecture",
-      "what": "The internal variables of the workflows (SOLUTION_FILE, PROJECT_FILE, NUSPEC_FILE, PACK_OUTPUT, DOTNET_VERSION, DOTNET_QUALITY, DOTNET_CONFIGURATION, APP_STARTUP_COMMAND, APP_HEALTH_PATH, NEW_DOCS_ORIGIN, ISSUE_NUMBER, ISSUE_TITLE, ISSUE_BODY) are not in `environment`.",
-      "why": "They are names a workflow gives to its own values, not variables a person must set: left out by choice, except APP_URL which a test reads."
     },
     {
       "class": "secret_in_source",

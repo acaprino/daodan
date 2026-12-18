@@ -63,8 +63,10 @@ import tarfile
 import time
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import preparation, versions
 from daodan.core.languages._treesitter import nodes_of_types
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
@@ -820,6 +822,7 @@ NATIVE = frozenset({CMAKE_UNIT, *OTHER_BUILDS, *BUILDS})  # the units that build
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-clang", ("c", "cpp"), NATIVE, True
+MODELS = ("cmake", "meson", "make", "bazel", "autotools-model")  # the pre-map sources of NATIVE but cgo modules
 
 
 
@@ -838,14 +841,11 @@ def structure(record: dict) -> dict:
 STATED = ("cmake", "bazel", "go")  # the toolchains of the pre-map a build here runs with
 
 
-def _version(text) -> tuple[int, ...]:
-    return tuple(int(part) for part in str(text or "").removeprefix("go").split(".")[:3] if part.isdigit())
-
-
 def newest_above(stated, pin: str) -> dict | None:
     """The newest minimum `stated` above `pin`, which the pin does not meet; None when it meets them all."""
-    above = [item for item in stated or () if _version(item.get("version")) > _version(pin)]
-    return max(above, key=lambda item: _version(item["version"])) if above else None
+    installed = versions.numeric_release(pin)
+    above = [item for item in stated or () if versions.numeric_release(item.get("version")) > installed]
+    return max(above, key=lambda item: versions.numeric_release(item["version"]), default=None)
 
 
 def wanted_cmake(stated) -> dict | None:
@@ -934,7 +934,7 @@ def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, d
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, units: list[dict] | None = None,
           workspace: list[dict] | None = None, toolchains=(), absent=(), engine=None, memory: int = MIN_FREE,
-          cpus: int = 1, timeout: float = 3600, declared: dict | None = None, docker=()) -> dict:
+          cpus: int = 1, timeout: float = 3600, declared: dict | None = None, docker=()) -> IndexResult:
     """The index of each configured root, with its runs and each root's state; `units`, `workspace` and the
     submodules not checked out (`absent`) are the pre-map's (`files` is not used: a unit's compilation database
     decides what is indexed). `cpus` is the container's share, as the caller gives it: its limit and scip-clang's
@@ -955,8 +955,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     others = builds(units, workspace, lambda root: meson_top(project_dir, root))
     states = unbuilt(units)
     if not roots and not others:
-        return unavailable("; ".join(dict.fromkeys(item["cause"] for item in states)) or NO_UNIT,
-                           "none: the project's C and C++ files keep their static facts")
+        return {**unavailable("; ".join(dict.fromkeys(item["cause"] for item in states)) or NO_UNIT,
+                              "none: the project's C and C++ files keep their static facts"),
+                **({} if states else {"no_unit": True})}
     if container.architecture() != "x64":
         return unavailable(f"scip-clang {VERSION} has an x86_64 Linux build only", "index on an x86_64 machine")
     restored = restores(project_dir, roots)
@@ -1014,10 +1015,12 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
                "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
     if "bazel" in kinds:  # the memory Bazel's server needs, as the pre-map's runner gives it
         memory = max(memory, int(RUNNERS["bazel"]["memory"] * 2**30))
+    budget = preparation.resources(preparation.cmake, preparation.meson, project=project_dir,
+                                   least=memory, max_cpus=cpus, env=options.pop("env"))
     (out_dir / "prepare.log").unlink(missing_ok=True)
     result = container.run_in_container(
         project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
-        memory=memory, pids=PIDS, cpus=cpus, engine=engine,
+        **budget, pids=PIDS, cpus=cpus, engine=engine,
         **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)

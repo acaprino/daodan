@@ -30,16 +30,19 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap.origins import disk_text, origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
+CACHE_KEYS = ("dotnet-solutions-v3",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
-SOLUTIONS = (".sln", ".slnx")  # what `dotnet test` runs where a folder holds one
+SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
@@ -51,7 +54,7 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
     queries = [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
@@ -59,11 +62,11 @@ def commands(context):
              "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
                     "cwd": _folder(path), "env": ENV, "phase": "execute"}
-                   for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() == ".sln")
+                   for path in sorted(context.inventory.files) if PurePosixPath(path).suffix.lower() in SOLUTIONS)
     return queries or None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     root = next((r["root"] for r in results if r.get("root")), "/")
     evaluated, gaps, workspaces = {}, [], []
 
@@ -131,7 +134,7 @@ def read(context, commands, results):
                                   "").split(";") if f]
         config = {key: value for key, value in (("type", properties.get("OutputType")),
                                                 ("target_frameworks", frameworks)) if value}
-        feeds = _feeds(context, _folder(manifest))
+        feeds = _feeds(context, _folder(manifest), gaps)
         units.append({"name": names[manifest], "kind": "dotnet-project", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
@@ -159,16 +162,21 @@ def read(context, commands, results):
 CONFIGS = ("nuget.config", "NuGet.config", "NuGet.Config")  # the names NuGet looks for on Linux
 
 
-def _feeds(context, folder: str) -> list[str]:
+def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
+    """The package sources of the nuget.config files from the root down to `folder`; one XML cannot read is a gap."""
     sources, disabled = {}, set()
     parts = [] if folder == "." else folder.split("/")
     for depth in range(len(parts) + 1):
         here = "/".join(parts[:depth]) or "."
-        text = next((t for name in CONFIGS for t in [disk_text(context, name if here == "." else f"{here}/{name}")]
-                     if t is not None), None)
+        path, text = next(((rel, t) for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
+                           for t in [disk_text(context, rel)] if t is not None), (None, None))
         try:
             tree = ET.fromstring(text) if text else None
-        except ET.ParseError:
+        except ET.ParseError as error:
+            gap = {"kind": "manifest_unreadable", "path": path, "detail": f"nuget.config: {error}",
+                   "remedy": "Fix the XML of the NuGet configuration: its package sources are not known."}
+            if gap not in gaps:
+                gaps.append(gap)
             tree = None
         if tree is None:
             continue

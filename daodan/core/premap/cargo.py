@@ -20,14 +20,17 @@ import posixpath
 from pathlib import PurePosixPath
 import tomllib
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
+CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "Cargo.toml"}, key=lambda f: (f.count("/"), f))
     return [{"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", mode], "cwd": folder,
@@ -65,7 +68,7 @@ def _package_graph(data, packages, manifest, rel):
     return {"ecosystem": "crates", "path": manifest, "nodes": nodes}
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     by_folder: dict[str, dict] = {}
     for command, result in zip(commands, results):
         by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
@@ -86,9 +89,16 @@ def read(context, commands, results):
                 f"cargo metadata {m}: {(a['stderr'] or '').strip()[-300:]}" for m, a in answers.items())})
             continue
         if chosen is plain and locked is not None:
+            stderr = (locked["stderr"] or "").strip()
+            # Without --locked Cargo would write a lockfile of the day's registry: no answer of the project's own. Cargo
+            # says so in its own words ("... because --locked was passed"): a log line, no grammar. Any other failure
+            # (a registry, a credential) keeps its stderr alone.
+            lockfile = "--locked was passed" in stderr
             gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": "package resolution and registries unknown: cargo metadata --locked: "
-                                   f"{(locked['stderr'] or '').strip()[-300:]}"})
+                         "detail": f"package resolution and registries unknown: cargo metadata --locked: {stderr[-300:]}",
+                         **({"cause": "no usable Cargo.lock",
+                             "remedy": "Commit an up-to-date Cargo.lock for this workspace: Daodan never resolves "
+                                       "crates without one."} if lockfile else {})})
         data = json.loads(chosen["stdout"])
         packages = {p["id"]: p for p in data["packages"]}
         members = [packages[i] for i in data["workspace_members"] if i in packages]
@@ -130,6 +140,9 @@ def read(context, commands, results):
                 config["build_script"] = build[0]
             if package.get("features"):
                 config["features"] = package["features"]
+            aliases = {dep["rename"]: dep["name"] for dep in package["dependencies"] if dep.get("rename")}
+            if aliases:
+                config["dependency_names"] = aliases
             depends = sorted({dep["name"] for dep in package["dependencies"]
                               if dep.get("path") or dep.get("source") is None})
             unit = {"name": package["name"], "kind": "cargo-crate", "root": unit_root, "manifest": manifest,

@@ -1,11 +1,11 @@
-"""PreToolUse mechanical guard for senior-review runs: blocks secrets (via Secretlint + file-formats) and out-of-root writes.
+"""PreToolUse mechanical guard for senior-review runs: blocks secrets (via Daodan's secret check + file-formats) and out-of-root writes.
 
 Active only during a review — when an active `.team-review/guard.json` (or `DAODAN_REVIEW_GUARD`) exists,
 or when invoked by `senior-review:isolated-worker`. Outside a review it exits 0 without touching anything.
 
-Secret detection is `secret_mask` (Secretlint 14.0.1) alone: no file is forbidden for its name (the owner's rule of
+Secret detection is `secret_mask` (Daodan's engine with Secretlint's and the catalogues' rules) alone: no file is forbidden for its name (the owner's rule of
 10 December 2026, `daodan.secrets`). At `write`, the target tree is walked under Daodan's `Perimeter` and scanned in
-batches with Secretlint so the files it flags are blocked before `Read` or `Grep` opens them; unscanned or modified files are checked live with Secretlint on `Read` (fail-closed).
+with the secret check so the files it flags are blocked before `Read` or `Grep` opens them; unscanned or modified files are checked live on `Read` (fail-closed).
 
 Commands:
     daodan review_guard --hook
@@ -19,6 +19,8 @@ import fnmatch
 import functools
 import json
 import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
@@ -218,8 +220,46 @@ def _forbidden_match(target: Path, root: Path, forbidden_paths: list[Path], forb
     return None
 
 
+OVERSIZED = "exceeds"  # the head of the skip reason of a file above MAX_PARSE_BYTES: never checked, so forbidden
+BOMS = (b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")  # UTF-16 and UTF-32: ripgrep transcodes them
+LIVE_CHECKS = 500  # files a Grep may reach that the review's start did not check: above it, the Grep must be narrowed
+
+
+def _searchable(path: Path) -> bool:
+    """Whether a Grep would print lines of `path`: ripgrep skips a file with a NUL byte unless a BOM says UTF-16 or
+    UTF-32 (its `--binary` default for files it finds), so a binary file above the check's size limit stays allowed."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(8192)
+    except OSError:
+        return True
+    return b"\x00" not in head or head.startswith(BOMS)
+
+
+def _grep_reads(target: Path) -> list[Path]:
+    """The files a Grep on `target` reads. Claude Code's Grep is ripgrep with `--hidden`: hidden files and an explicit
+    path that Git ignores are read too, which Daodan's Perimeter leaves out. Listed by ripgrep itself; without it, every
+    file under `target` but `.git`, a superset."""
+    rg = shutil.which("rg")
+    if rg is not None:
+        try:
+            done = subprocess.run([rg, "--files", "--hidden", "--no-config", "--no-messages", "--null", "--", str(target)],
+                                  capture_output=True, timeout=60)
+            if done.returncode in (0, 1):
+                return [Path(os.fsdecode(raw)) for raw in done.stdout.split(b"\0") if raw]
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if target.is_file():
+        return [target]
+    found = []
+    for directory, dirs, files in os.walk(target):
+        dirs[:] = [name for name in dirs if name != ".git"]
+        found.extend(Path(directory) / name for name in files)
+    return found
+
+
 def _read_text_for_scan(path: Path) -> tuple[str | None, str | None]:
-    """Read a regular non-binary text file up to MAX_PARSE_BYTES; returns `(text, skip_or_error)`."""
+    """Read a regular file up to MAX_PARSE_BYTES, binary ones too (`_scan_read_live`); returns `(text, skip_or_error)`."""
     try:
         confinement.reject_link(path)
         st = path.stat()
@@ -228,18 +268,17 @@ def _read_text_for_scan(path: Path) -> tuple[str | None, str | None]:
     if not path.is_file():
         return None, "not-a-file"
     if st.st_size > source_files.MAX_PARSE_BYTES:
-        return None, f"exceeds {source_files.MAX_PARSE_BYTES} bytes"
+        return None, (f"{OVERSIZED} {source_files.MAX_PARSE_BYTES} bytes" if _searchable(path)
+                      else f"binary above {source_files.MAX_PARSE_BYTES} bytes")
     try:
         data = path.read_bytes()
     except OSError as error:
         return None, f"unreadable ({error})"
-    if b"\x00" in data[:8192]:
-        return None, "binary"
     return data.decode("utf-8", errors="replace"), None
 
 
 def _is_verified_clean(target: Path, base_root: Path, writable_roots: list[Path], policy: dict | None) -> bool:
-    """True when `target` is safe to skip live Secretlint (trusted review artifact/role or Phase 0 verified)."""
+    """True when `target` is safe to skip the live secret check (trusted review artifact/role or Phase 0 verified)."""
     resolved = target.resolve(strict=False)
     # Symlinks are never trusted by path alone.
     if target.is_symlink():
@@ -273,7 +312,7 @@ def _is_verified_clean(target: Path, base_root: Path, writable_roots: list[Path]
 
 
 def _scan_read_live(raw_path: str, target: Path) -> str | None:
-    """Run Secretlint live on a single file before `Read`; fail-closed if Secretlint finds a secret or is unavailable."""
+    """Run the secret check live on a single file before `Read`; fail-closed if it finds a secret or is unavailable."""
     resolved = target.resolve(strict=False)
     if not resolved.exists() or not resolved.is_file():
         return None
@@ -283,25 +322,23 @@ def _scan_read_live(raw_path: str, target: Path) -> str | None:
         return None
     if st.st_size > source_files.MAX_PARSE_BYTES:
         return (
-            f"Blocked Read on {raw_path!r}: file exceeds Secretlint scan limit "
+            f"Blocked Read on {raw_path!r}: file exceeds the secret check's size limit "
             f"({source_files.MAX_PARSE_BYTES} bytes) and was not verified at review start."
         )
     try:
         data = resolved.read_bytes()
     except OSError as error:
-        return f"Blocked Read on {raw_path!r}: unable to verify with Secretlint ({error})."
-    if b"\x00" in data[:8192]:
-        return None
+        return f"Blocked Read on {raw_path!r}: unable to verify it for secrets ({error})."
+    # A NUL byte is no reason to skip the check: UTF-16 text has one beside each ASCII character, and a key store
+    # (`.p12`) holds its key in text among binary bytes. `secret_mask` reads through both.
     text = data.decode("utf-8", errors="replace")
-    body = text[1:] if text.startswith("\ufeff") else text
-    neutralized = secret_mask._neutralize_directives(body)
     try:
-        checked = secret_mask.masked(neutralized, resolved.name)
+        checked = secret_mask.masked(text, resolved.as_posix())
     except Gap as error:
         return f"Blocked Read on {raw_path!r}: {secret_mask.UNAVAILABLE} ({error})"
     if checked["found"]:
         kinds = ", ".join(checked["kinds"])
-        return f"Blocked Read on {raw_path!r}: Secretlint detected secret(s) [{kinds}]."
+        return f"Blocked Read on {raw_path!r}: the secret check found secret(s) [{kinds}]."
     return None
 
 
@@ -381,13 +418,13 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
             )
         if policy and (policy.get("secretlint") or {}).get("status") == "gap":
             return (
-                f"Blocked Grep on {raw_dir or str(cwd)!r}: Secretlint scan did not complete at review start "
-                f"({policy['secretlint'].get('error', 'unavailable')}). Resolve Secretlint and re-run review_guard write."
+                f"Blocked Grep on {raw_dir or str(cwd)!r}: the secret check did not complete at review start "
+                f"({policy['secretlint'].get('error', 'unavailable')}). Resolve it and re-run review_guard write."
             )
         if policy is None:  # an isolated worker with no scan of the review's start: the scan is now, of what it searches
             flagged, _, summary = scan_target(search_target)
             if summary["status"] == "gap":
-                return (f"Blocked Grep on {raw_dir or str(cwd)!r}: Secretlint did not scan it "
+                return (f"Blocked Grep on {raw_dir or str(cwd)!r}: the secret check did not scan it "
                         f"({summary.get('error', 'unavailable')}).")
             scanned_base = search_target.parent if search_target.is_file() else search_target
             forbidden_paths = [_abs(rel, scanned_base.resolve()) for rel in flagged]
@@ -398,6 +435,16 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
             rel = _rel_under(banned, search_target)
             if rel is not None and not _grep_excludes(rel, glob_str, file_type):
                 exposed.append(rel)
+        banned_keys = {_norm(path) for path in forbidden_paths}
+        live = [path for path in _grep_reads(search_target) if _norm(path) not in banned_keys
+                and not _grep_excludes(_rel_under(path, search_target) or path.name, glob_str, file_type)
+                and not _is_verified_clean(path, base_root, writable_roots, policy) and _searchable(path)]
+        if len(live) > LIVE_CHECKS:
+            return (f"Blocked Grep on {raw_dir or str(cwd)!r}: it reaches {len(live)} files the secret check did not "
+                    f"verify at review start. Narrow the path or the glob.")
+        for path in live:
+            if _scan_read_live(str(path), path) is not None:
+                exposed.append(_rel_under(path, search_target) or path.name)
         if exposed:
             sample = ", ".join(exposed[:5])
             hint = f"!{PurePosixPath(exposed[0]).name}" if "/" not in exposed[0] else f"!**/{PurePosixPath(exposed[0]).name}"
@@ -409,7 +456,8 @@ def evaluate(event: dict, *, env: dict | None = None) -> str | None:
 
 
 def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[str], dict[str, list[int]], dict]:
-    """Walk `root` under Daodan's Perimeter and scan its text files with Secretlint: the files it flags are forbidden.
+    """Walk `root` under Daodan's Perimeter and check its files for secrets: the files it flags are forbidden, and so
+    are those too large for the check (`Read` refuses them; `Grep` would open them unchecked).
 
     Returns `(forbidden_rel_paths, scanned_files_stat_map, secretlint_summary)`.
     Never opens explicitly forbidden files (`skip_rels`) and never includes secret contents in any returned structure.
@@ -418,16 +466,23 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
     skip_keys = {_rel_key(r) for r in (skip_rels or ())}
     text_items: list[tuple[str, str]] = []
     stat_map: dict[str, list[int]] = {}
+    unchecked: list[str] = []
     rel_base = resolved_root.parent if resolved_root.is_file() else resolved_root
 
     if resolved_root.exists():
-        for path in source_files.iter_walked(resolved_root):
+        walked = list(source_files.iter_walked(resolved_root))
+        seen = set(walked)
+        # A Grep reads hidden files and an ignored path named outright: checked now, so they are no live check later.
+        walked += [path for path in _grep_reads(resolved_root) if path not in seen and path.is_file()]
+        for path in walked:
             rel = _rel_under(path, rel_base)
             if rel is None:
                 continue
             if _rel_key(rel) in skip_keys:
                 continue
             text, skip = _read_text_for_scan(path)
+            if skip is not None and skip.startswith(OVERSIZED):
+                unchecked.append(rel)
             if skip is not None or text is None:
                 continue
             try:
@@ -449,9 +504,10 @@ def scan_target(root: Path, *, skip_rels: set[str] | None = None) -> tuple[list[
         "status": "scanned",
         "scanned_files": len(stat_map),
         "flagged_files": len(hits),
+        "unchecked_files": len(unchecked),
         "findings": [{"path": rel, "kinds": kinds} for rel, kinds in sorted(hits.items())],
     }
-    return list(hits), stat_map, summary
+    return [*hits, *unchecked], stat_map, summary
 
 
 def write_policy(out: Path, root: Path, writable: list[Path],
@@ -496,7 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--hook", action="store_true", help="evaluate a PreToolUse hook event from stdin")
     sub = parser.add_subparsers(dest="command")
-    w = sub.add_parser("write", help="scan target with Secretlint and write an active review guard policy file")
+    w = sub.add_parser("write", help="check target for secrets and write an active review guard policy file")
     w.add_argument("--out", type=Path, required=True)
     w.add_argument("--root", type=Path, required=True)
     w.add_argument("--writable", type=Path, action="append", required=True)
@@ -512,7 +568,10 @@ def main(argv: list[str] | None = None) -> int:
             event = json.loads(raw) if raw.strip() else {}
         except ValueError:
             return 0
-        reason = evaluate(event)
+        try:
+            reason = evaluate(event)
+        except Exception as error:  # noqa: BLE001 - an exit 1 would let the call through: a failure blocks it
+            reason = f"Review guard failed ({type(error).__name__}); the call is blocked."
         if reason:
             print(reason, file=sys.stderr)
             return 2

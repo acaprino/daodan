@@ -17,10 +17,13 @@ from __future__ import annotations
 
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import requirements
 
 NAME, VERSION, RANK = "uv-pip", "0.11.28", "model"  # uv at the pre-map's pin (`premap.uv`)
+CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v2",)
 COMPILE = ["uv", "pip", "compile", "--universal", "--no-header", "--quiet"]
 ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
@@ -37,7 +40,7 @@ def _roots(members: list[str], text) -> list[str]:
     return [rel for rel in members if rel not in named and rel.endswith(".txt")]
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
     disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
     text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
@@ -46,17 +49,20 @@ def commands(context):
             for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [], text)] or None
 
 
-def _graph(text: str, manifest: str) -> list[dict]:
+def _graph(text: str, manifest: str, *, cwd=".", root=None, members=()) -> list[dict]:
     """The nodes of uv's compiled output: the file first, then each named package, with the edges its `via` lines
     give: from the parent to the package (`-r file`: the file); a `-c file` constrains and requires nothing."""
     every = requirements.read(text).requirements  # an unnamed line (`-e .`, a path) bounds the `via` lines too
     found = [req for req in every if req.name]
     lines = text.splitlines()
-    index = {normalize_pypi_name(req.name): number for number, req in enumerate(found, start=1)}
+    index = {}
+    for number, req in enumerate(found, start=1):
+        index.setdefault(normalize_pypi_name(req.name), []).append(number)
     starts = sorted(req.line_number for req in every)
     nodes = [{"name": posixpath.basename(posixpath.dirname(manifest)) or ".", "version": None, "manifest": manifest,
               "dependencies": []}]
-    nodes += [{"name": req.name, "version": next((s.version for s in req.specifier), None), "dependencies": []}
+    nodes += [{"name": req.name, "version": next((s.version for s in req.specifier), None), "dependencies": [],
+               **({"marker": str(req.marker)} if req.marker else {})}
               for req in found]
     for number, req in enumerate(found, start=1):
         start = req.line_number  # the `via` comments follow the requirement's line, up to the next requirement
@@ -67,21 +73,40 @@ def _graph(text: str, manifest: str) -> list[dict]:
             for parent in filter(None, (part.strip() for part in said.split(","))):
                 if parent.startswith("-c "):
                     continue
-                at = 0 if parent.startswith("-r ") else index.get(normalize_pypi_name(parent.split()[0].split("[")[0]))
-                if at is not None:
-                    nodes[at]["dependencies"].append({"to": number})
+                if parent.startswith("-r "):
+                    # The graph belongs to the compiled file. The request can live in an include.
+                    site = posixpath.normpath(posixpath.join(cwd, parent[3:].strip()))
+                    if root and posixpath.isabs(site):
+                        site = posixpath.relpath(site, root)
+                    sites = nodes[number].setdefault("requested_in", [])
+                    if (site == manifest or site in members) and site not in sites:
+                        sites.append(site)
+                    parents = [0]
+                else:
+                    parents = index.get(normalize_pypi_name(parent.split()[0].split("[")[0]), [])
+                if len(parents) > 1:
+                    # A universal resolution can split a package by platform. The via annotation gives only its
+                    # name. Use pip's marker when it identifies a single variant, never the last one by file order.
+                    parents = [i for i in parents if found[i - 1].marker == req.marker]
+                if len(parents) == 1:
+                    nodes[parents[0]]["dependencies"].append({"to": number})
     for node in nodes:
         node["dependencies"] = [{"to": to} for to in sorted({edge["to"] for edge in node["dependencies"]})]
     return nodes
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     graphs, gaps = [], []
+    members = {}
+    for unit in (getattr(context, "stated", None) or {}).get("units", ()):
+        members.setdefault(unit["root"], set()).update((unit.get("config") or {}).get("requirements", ()))
     for command, result in zip(commands, results):
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": "uv pip compile: "
                          + (result.get("stderr") or "").strip()[-400:]})
             continue
         rel = posixpath.normpath(posixpath.join(command["cwd"], command["argv"][-1]))
-        graphs.append({"ecosystem": "pypi", "path": rel, "nodes": _graph(result["stdout"], rel)})
+        nodes = _graph(result["stdout"], rel, cwd=command["cwd"], root=result.get("root"),
+                       members=members.get(command["cwd"], ()))
+        graphs.append({"ecosystem": "pypi", "path": rel, "nodes": nodes})
     return {"facts": {"package_graphs": graphs} if graphs else {}, "gaps": gaps}

@@ -1,4 +1,4 @@
-"""CLI entry point: `python -m daodan.secrets check` or `python -m daodan.secrets classify <path...>`."""
+"""CLI entry point: `python -m daodan.secrets check`, `build [--catalogue FILE ...]` or `classify <path...>`."""
 from __future__ import annotations
 
 import sys

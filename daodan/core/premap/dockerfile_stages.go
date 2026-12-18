@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/compose-spec/compose-go/v2/template"
+	"github.com/distribution/reference"
 	"github.com/docker/buildx/commands"
 	dockercli "github.com/docker/cli/cli/command"
 	"github.com/moby/buildkit/frontend/dockerfile/instructions"
@@ -101,6 +102,10 @@ type stage struct {
 	BaseStage *int      `json:"base_stage"`
 	Line      int       `json:"line"`
 	Platform  string    `json:"platform,omitempty"`
+	// The arguments BuildKit has no value for in a base name that is then no image reference: a platform argument, an
+	// ARG without a default. Base is then empty where the repository depends on them (`oneRepository`); it stays where
+	// an earlier stage has what is left as its name, or where the tag alone lacks its value (`node:`).
+	Unmatched []string  `json:"unmatched,omitempty"`
 	Commands  []command `json:"commands"`
 }
 
@@ -129,7 +134,7 @@ func fail(err error) {
 }
 
 // The values of the tracked .env files, which the pre-map's container keeps beside the copy (Daodan's
-// container.named, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
+// container.dotenv_copy, {file: {name: value}}, files relative to the copy) while the files themselves hold placeholders.
 const dotenvValues = "/daodan/state/dotenv-values.json"
 
 // Compose's `-f` words for `files`: each, in order; a single file under one of its default names also has the
@@ -421,6 +426,99 @@ func withoutTrailingGlob(pattern *patternmatcher.Pattern) string {
 	return strings.TrimSuffix(text, string(filepath.Separator)+"*")
 }
 
+// BuildKit's Unmatched includes lookups that a shell default filled. Probe by lookup, since the same name can
+// have a default in one position and no value in another. BuildKit evaluates nested words before their operators.
+type baseProbe struct {
+	*variables
+	count int
+	fill  map[int]bool
+	value string
+	name  string
+}
+
+func (p *baseProbe) Get(key string) (string, bool) {
+	if value, ok := p.variables.Get(key); ok {
+		return value, true
+	}
+	index := p.count
+	p.count++
+	if p.fill[index] {
+		p.name = key
+		return p.value, true
+	}
+	return "", false
+}
+
+// BuildKit's SkipUnsetEnv renders an unset lookup with its operator, even if the fallback
+// expands to nothing. Ask compose-go about this one expansion: with an absent key its
+// replacement is applied only for a fallback. ExtractVariables would merge repeated names.
+func emptyDefault(lex *shell.Lex, word, kept string, probe *baseProbe) bool {
+	lex.SkipUnsetEnv = true
+	defer func() { lex.SkipUnsetEnv = false }()
+	marked, _, err := lex.ProcessWord(word, &baseProbe{variables: probe.variables, fill: probe.fill, value: probe.value})
+	before, after, ok := strings.Cut(marked, probe.value)
+	rest, left := strings.CutPrefix(kept, before)
+	lookup, right := strings.CutSuffix(rest, after)
+	if err != nil || !ok || !left || !right {
+		return false
+	}
+	applied := false
+	check := func(text string, mapping template.Mapping, cfg *template.Config) (string, error) {
+		value, used, err := template.DefaultReplacementAppliedFunc(text, mapping, cfg)
+		applied = used && value == ""
+		return value, err
+	}
+	_, err = template.SubstituteWithOptions(lookup, probe.variables.Get, template.WithoutLogging, template.WithReplacementFunction(check))
+	return err == nil && applied
+}
+
+// An empty substitution inserts the probe into the original expansion. A non-empty default replaces
+// text instead, and a lookup in an unused branch inserts nothing. The marker cannot occur in an image reference.
+func missingBaseArgs(lex *shell.Lex, word, expanded string, meta *variables) (map[int]bool, map[string]struct{}) {
+	missing, names := map[int]bool{}, map[string]struct{}{}
+	emptied, emptiedNames := map[int]bool{}, map[string]struct{}{}
+	lex.SkipUnsetEnv = true
+	kept, _, _ := lex.ProcessWord(word, meta)
+	lex.SkipUnsetEnv = false
+	for i := 0; ; i++ {
+		probe := &baseProbe{variables: meta, fill: map[int]bool{i: true}, value: "\x00"}
+		result, err := lex.ProcessWordWithMatches(word, probe)
+		before, after, inserted := strings.Cut(result.Result, probe.value)
+		if err == nil && probe.name != "" && inserted && before+after == expanded {
+			if emptyDefault(lex, word, kept, probe) {
+				emptied[i], emptiedNames[probe.name] = true, struct{}{}
+			} else {
+				missing[i], names[probe.name] = true, struct{}{}
+			}
+		}
+		if i+1 >= probe.count {
+			break
+		}
+	}
+	if len(missing) == 0 { // only empty defaults are left to complete the reference: `node:${TAG:-}` names TAG
+		return emptied, emptiedNames
+	}
+	return missing, names
+}
+
+// Expand only the missing lookups with two different words. A missing tag leaves the parsed repository unchanged.
+func oneRepository(lex *shell.Lex, word string, meta *variables, missing map[int]bool) bool {
+	found := map[string]bool{}
+	for _, value := range []string{"a", "b"} {
+		scope := &baseProbe{variables: meta, fill: missing, value: value}
+		result, err := lex.ProcessWordWithMatches(word, scope)
+		if err != nil {
+			return false
+		}
+		named, err := reference.ParseNormalizedNamed(result.Result)
+		if err != nil {
+			return false
+		}
+		found[named.Name()] = true
+	}
+	return len(found) == 1
+}
+
 // The stages of the Dockerfile at `path` as BuildKit reads them with the build arguments `given`.
 func read(path string, given map[string]string) ([]stage, error) {
 	source, err := os.Open(path)
@@ -451,9 +549,28 @@ func read(path string, given map[string]string) ([]stage, error) {
 	}
 	names, out, ends := map[string]int{}, []stage{}, map[int]*variables{}
 	for index, st := range stages {
-		base, _ := lex.ProcessWordWithMatches(st.BaseName, meta)
+		base, expandErr := lex.ProcessWordWithMatches(st.BaseName, meta)
 		start, _ := lines(st.Location)
 		item := stage{Name: st.Name, Base: base.Result, Line: start, Platform: st.Platform, Commands: []command{}}
+		// A variable left without a value names the stage's gap only where the base is no image reference: one whose
+		// shell default (`${X:-docker.io}`) filled it is BuildKit's base all the same. Where the repository then depends
+		// on such a variable, what is left names no image, so the base is empty, as where the name expands to nothing;
+		// an earlier stage of that name is still the base, and a base whose tag alone lacks a value keeps it.
+		if _, err := reference.ParseNormalizedNamed(base.Result); err != nil && len(base.Unmatched) > 0 {
+			if expandErr != nil { // a required argument failed expansion: keep the names BuildKit reported
+				item.Base = ""
+			} else {
+				var missing map[int]bool
+				missing, base.Unmatched = missingBaseArgs(lex, st.BaseName, base.Result, meta)
+				if _, earlier := names[strings.ToLower(base.Result)]; !earlier && !oneRepository(lex, st.BaseName, meta, missing) {
+					item.Base = ""
+				}
+			}
+			for name := range base.Unmatched {
+				item.Unmatched = append(item.Unmatched, name)
+			}
+			sort.Strings(item.Unmatched)
+		}
 		scope := &variables{values: map[string]string{}}
 		if parent, ok := names[strings.ToLower(base.Result)]; ok { // stage names are case-insensitive
 			item.BaseStage = &parent
@@ -544,8 +661,17 @@ func read(path string, given map[string]string) ([]stage, error) {
 				entry.User = c.User
 			case *instructions.ShellCommand:
 				entry.ShellForm = c.Shell
-			case *instructions.ExposeCommand:
-				entry.Ports = c.Ports
+			case *instructions.ExposeCommand: // BuildKit expands EXPOSE when it dispatches it (dispatchExpose)
+				for _, port := range c.Ports {
+					result, err := lex.ProcessWordWithMatches(port, scope)
+					if err != nil {
+						return nil, fmt.Errorf("line %d: %w", first, err)
+					}
+					for name := range result.Unmatched {
+						unmatched[name] = struct{}{}
+					}
+					entry.Ports = append(entry.Ports, result.Words...)
+				}
 			}
 			for name := range unmatched {
 				entry.Unmatched = append(entry.Unmatched, name)

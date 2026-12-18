@@ -1,91 +1,148 @@
 # Documentation map
 
-Daodan's documentation is ordered by depth. Each level assumes the one before it. Every term is defined in the
-[glossary](concepts/glossary.md); the reason behind a choice is in its [decision record](adr/README.md).
+**[Start here · Follow a missing order →](overview/what-is-daodan.md)**
 
-| Level | Answers | Where |
-|---|---|---|
-| L0 Orientation | What is it, in one page | [`README.md`](../README.md) |
-| L1 Functional picture | What it does, how it is used, what it guarantees | [`overview/`](overview/) |
-| L2 Concepts | What the words and the records mean | [`concepts/`](concepts/) |
-| L3 Architecture | How each step and service works | [`architecture/`](architecture/README.md) |
-| L4 Reference | Exact formats, tools, catalogs | specifications, plugin and build-tool pages |
+A customer placed an order. It never appeared. Which function would you open first?
+Follow the example shop from the web request to the server. You can read the whole example without installing Daodan.
 
-## Three reading paths
+[Make your own map](#make-your-own-map) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference) · [Research](#decisions-research-measures)
 
-- **Use Daodan.** [What is Daodan](overview/what-is-daodan.md), [Getting started](overview/getting-started.md),
-  [Surfaces](overview/surfaces.md), [How Daodan works](overview/how-daodan-works.md),
-  [Safety model](overview/safety-model.md).
-- **Work on the analysis.** The [glossary](concepts/glossary.md) and the [data model](concepts/data-model.md),
-  [How Daodan works](overview/how-daodan-works.md), the [pipeline contract](specs/pipeline-contract.md), the
-  [architecture index](architecture/README.md), then the page of the step or service you touch.
-- **Review a decision.** The [ADR index](adr/README.md), then the architecture page the ADR names under Evidence.
+[Cosa riusiamo in Daodan](reference/upstream-repositories.md) · Stack Analyzer, segreti, esplorazione GUI, avvio dei repository, Kiri e ZAP.
+
+## Daodan at a glance
+
+```mermaid
+flowchart LR
+    files[Project files] --> analysis[Analysis]
+    analysis --> map[Code map]
+    map --> trace[Follow a request]
+    map --> review[Review a change]
+    analysis --> deps[Dependency report]
+```
+
+From [project files](architecture/steps/01-list-files.md), the [analysis](overview/how-daodan-works.md) builds a
+[code map](concepts/map-model.md) you can use to [follow a request](concepts/flows-and-links.md) or
+[review a change](architecture/services/review.md). The [dependency report](architecture/steps/09-check-dependencies.md)
+compares recorded versions with known advisories.
+
+## Reading guide
+
+Follow the arrows on each page or pick a level here. The middle link returns to your section of this guide.
+
+[L0 · Introduction](../README.md) → [L1 · Overview](#l1--overview) → [L2 · Concepts](#l2--concepts)
+→ [L3 · Architecture](#l3--architecture) → [L4 · Reference](#l4--reference)
 
 ## L1 · Overview
 
-| Page | Content |
+For a first pass, read the opening example and [The picture](overview/how-daodan-works.md#the-picture).
+The bold arrows take you past the detailed tables.
+
+| Read in order | What to look for |
 |---|---|
-| [What is Daodan](overview/what-is-daodan.md) | The problem, who uses it, what it produces, what it is not |
-| [Getting started](overview/getting-started.md) | Requirements, platforms, install, a first map, turning on a model |
-| [Surfaces](overview/surfaces.md) | The window, the App, the MCP server, the plugins, the command line; who answers network approvals |
-| [How Daodan works](overview/how-daodan-works.md) | One analysis of an example project, step by step |
-| [Safety model](overview/safety-model.md) | What is untrusted, what Daodan guarantees, the accepted limits |
+| 1. [What is Daodan](overview/what-is-daodan.md) | Find the function that handles a new order. |
+| 2. [How Daodan works](overview/how-daodan-works.md) | See how Daodan connects two files that never name each other. |
+
+**Try it.** Can you point to the handler? What more would you need to show that this order was saved?
+[Continue to the map →](concepts/map-model.md)
+
+### Make your own map
+
+To try the same exercise on a project, [choose an interface](overview/surfaces.md) →
+[check what can run](overview/safety-model.md) → [make your first map](overview/getting-started.md).
+Then rejoin the guide at [The map model](concepts/map-model.md).
 
 ## L2 · Concepts
 
-| Page | Content |
+| Read in order | Question |
 |---|---|
-| [Glossary](concepts/glossary.md) | Every term, and the Italian values the map stores |
-| [Data model](concepts/data-model.md) | The folder of a run and its artifacts: who writes each one and who reads it |
-| [Modules](concepts/modules.md) | Build unit, `id` and `unit_key`, category, kind, surfaces, provenance, edges between modules |
-| [Map model](concepts/map-model.md) | Species and natures of nodes, edge families, step verbs, flow types, depth and views |
-| [Flows and links](concepts/flows-and-links.md) | Entry points, connection points, link rules, candidate and proven links, tracing a flow |
-| [Gaps](concepts/gaps.md) | The record of a gap, its cause and remedy, the classes of gap |
+| 1. [The map model](concepts/map-model.md) | What does an arrow represent when I open or hide part of the map? |
+| 2. [Flows and links](concepts/flows-and-links.md) | How far can I trust a path and where does the trace stop? |
+| 3. [Gaps](concepts/gaps.md) | What can I still conclude if two handlers match? |
+| 4. [Modules](concepts/modules.md) | Why do the web app and the API belong to separate modules? |
+| 5. [Data model](concepts/data-model.md) | Where is the evidence stored and which step wrote it? |
+
+**Try it.** Compare [a missing handler with two matching handlers](concepts/gaps.md).
+Which case gives you candidates to inspect? The [glossary](concepts/glossary.md) explains the terms and Italian labels.
 
 ## L3 · Architecture
 
-The [architecture index](architecture/README.md) opens with the pipeline diagram and lists where the code departs from
-the contract. Every step and service page has the same sections: responsibility, contract, mechanics, gaps, handoffs.
+Start with the [architecture index](architecture/README.md). Follow all nine steps below or jump to the
+[route matching rules](architecture/steps/08-assemble-graph.md#mechanics) for the shop.
 
-| Steps | Services |
+| Question | Steps in order |
 |---|---|
-| [1 List files](architecture/steps/01-list-files.md) | [Pipeline orchestration](architecture/services/pipeline-orchestration.md) |
-| [2 Read code](architecture/steps/02-read-code.md) | [Container and egress](architecture/services/container-and-egress.md) |
-| [3 Recognize stack](architecture/steps/03-recognize-stack.md) | [Secrets and masking](architecture/services/secrets-and-masking.md) |
-| [4 Find modules](architecture/steps/04-find-modules.md) | [AI touchpoints](architecture/services/ai-touchpoints.md) |
-| [5 Find entry points](architecture/steps/05-find-entry-points.md) | [Views and project file](architecture/services/views-and-project-file.md) |
-| [6 Link calls](architecture/steps/06-link-calls.md) | [Review](architecture/services/review.md) |
-| [7 Run and observe](architecture/steps/07-run-and-observe.md) | [Algorithms and tree walks](architecture/algorithms.md) |
-| [8 Assemble graph](architecture/steps/08-assemble-graph.md) | |
+| What is in the project? | [1 List files](architecture/steps/01-list-files.md) → [2 Read code](architecture/steps/02-read-code.md) → [3 Recognize stack](architecture/steps/03-recognize-stack.md) |
+| Where does a request go? | [4 Find modules](architecture/steps/04-find-modules.md) → [5 Link calls](architecture/steps/05-link-calls.md) → [6 Find entry points](architecture/steps/06-find-entry-points.md) |
+| What did Daodan establish? | [7 Run and observe](architecture/steps/07-run-and-observe.md) → [8 Assemble graph](architecture/steps/08-assemble-graph.md) → [9 Check dependencies](architecture/steps/09-check-dependencies.md) |
+
+### Shared services
+
+- **Run an analysis.** [Orchestration](architecture/services/pipeline-orchestration.md) ·
+  [Container and egress](architecture/services/container-and-egress.md) · [Secrets and masking](architecture/services/secrets-and-masking.md) ·
+  [Desktop windows](architecture/services/desktop-windows.md) · [UI agent prototype](architecture/services/ui-agent/README.md)
+- **Understand the graph.** [Algorithms and tree walks](architecture/algorithms.md) ·
+  [Views and project file](architecture/services/views-and-project-file.md) · [Arrows through hidden nodes](architecture/services/hidden-node-projection.md)
+- **Inspect the results.** [AI touchpoints](architecture/services/ai-touchpoints.md) ·
+  [Review](architecture/services/review.md) · [Dependency security](architecture/services/security.md)
 
 ## L4 · Reference
 
-| Page | Content |
+The [specifications](specs/README.md) separate current contracts from proposals.
+To check the shop example, compare the [relation's status](specs/visual-envelope.md#relations) with
+[the flow's completeness](specs/visual-envelope.md#flows).
+
+### Contracts and formats
+
+[Pipeline contract](specs/pipeline-contract.md) → [Module preparation and start](specs/module-preparation-and-start.md)
+→ [Visual envelope](specs/visual-envelope.md) → [Project file](specs/project-file.md)
+
+### Tools and catalogs
+
+| I want to… | Open |
 |---|---|
-| [Specifications](specs/README.md) | The index of the normative specifications and of the proposals |
-| [Pipeline contract](specs/pipeline-contract.md) | The eight steps and the facts each one owns, the plan |
-| [Project file](specs/project-file.md) | The SQLite format of `.daodan` |
-| [Visual envelope](specs/visual-envelope.md) | The fields of `daodan/visual@1` |
-| [Module preparation and start](specs/module-preparation-and-start.md) | Preparing and starting a module in the container |
-| [Access and credentials](specs/proposed/access-and-credentials.md), [ZAP passive scan](specs/proposed/zap-passive-scan.md) | Proposals, not implemented |
-| [Command line](reference/cli.md) | Every subcommand of `daodan`, with options, defaults and exit codes |
-| [MCP tools](reference/mcp-tools.md) | The `codebase_map_*` tools, with parameters, defaults and answers |
-| [Configuration](reference/configuration.md) | Environment variables, the settings store, the keyring |
-| [Gap kinds](reference/gap-kinds.md) | Every gap identifier, by step, with its cause |
-| [Reference corpus](reference/reference-corpus.md) | The files of a case under `examples/` and how a case is verified |
-| [Service registry](reference/service-registry.md) | Where the registry's content is taken from and how it is refreshed |
-| [Languages and tools](reference/languages.md) | Languages read, and every tool with its pinned version and where it runs |
-| [Codebase Map plugin](reference/plugins/codebase-map.md) | Runs, entry modes, roles, phases and contracts of the plugin |
-| [senior-review catalog](reference/plugins/senior-review-catalog.md) | The reviewers, what composes them and when the roster picks them |
-| [Build tools](reference/build-tools/README.md) | One page per build tool: what Daodan reads and runs |
-| [Upstream gaps](upstream-gaps.md) | Official tools with a measured defect, and what Daodan does |
-| [Real cases](real-cases/README.md) | The reference corpus, one row per case |
-| Module pages | [`formats`](../daodan/formats/README.md), [`secrets`](../daodan/secrets/README.md), [`ui`](../daodan/ui/README.md), [`delegated_tasks`](../daodan/core/delegated_tasks/README.md), [registry notices](../daodan/data/REGISTRY-NOTICES.md) |
-| Plugin pages | [`codebase-map`](../plugins/codebase-map/README.md), [`senior-review`](../plugins/senior-review/README.md) |
+| Run or configure Daodan | [Command line](reference/cli.md) · [Configuration](reference/configuration.md) · [Project settings in Kiri](reference/configuration.md#project-settings-in-kiri) · [MCP tools](reference/mcp-tools.md) |
+| Understand a plugin | [Codebase Map](reference/plugins/codebase-map.md) · [Senior Review catalog](reference/plugins/senior-review-catalog.md) |
+| Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
+| Maintain local guidance | [Local agents](development.md#local-agents) · [Repository startup skills](reference/startup-skills.md) |
+| Check technology support | [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
+| Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |
+| Read a module's own guide | [Formats](../daodan/formats/README.md) · [Secrets](../daodan/secrets/README.md) · [UI detection](../daodan/ui/README.md) · [UI agent](architecture/services/ui-agent/README.md) · [Delegated tasks](../daodan/core/delegated_tasks/README.md) · [Registry notices](../daodan/data/REGISTRY-NOTICES.md) |
+| Use a plugin | [Codebase Map](../plugins/codebase-map/README.md) · [Senior Review](../plugins/senior-review/README.md) |
 
 ## Decisions, research, measures
 
-- [Development](development.md): how Daodan is checked, released and tested; nothing is built on a developer's machine.
-- [Decision records](adr/README.md): one decision each, with the options rejected and the evidence.
-- [Research notes](research/README.md): the literature and tool comparisons the algorithms rest on, indexed by the component each one founds.
-- [Benchmarks](../benchmarks/README.md): one row per benchmark with its question, component, decision rule, status and current result; each folder states its method and the provenance of every measure.
+Start with a [decision record](adr/README.md), read the [research notes](research/README.md) for the
+alternatives, and check the [benchmarks](../benchmarks/README.md) for measured results.
+[Development](development.md) explains how changes are tested and released.
+
+For the shop, see [why two ends need a shared key](adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
+and [which other connection points were studied](research/flow-connection-points.md).
+
+**UI exploration in step 7.** Follow the [proposed design](plans/esplorazione-ui-guidata-dall-ai.md#in-breve)
+from [what Daodan can reuse](plans/esplorazione-ui-guidata-dall-ai/intake.md) through
+[state-graph memory](plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md) to
+[one decision on a partly accessible screen](plans/esplorazione-ui-guidata-dall-ai/turno-guidato.md).
+For the implemented benchmark, follow [one session](architecture/services/ui-agent/sessione.md)
+through the [private MCP tools](architecture/services/ui-agent/contratto-mcp.md) and
+[web and desktop adapters](architecture/services/ui-agent/adattatore.md). Compare the
+[live results](../benchmarks/ui-vision/agent.md#live-results) with the
+[separate Midscene experiments](research/prompt-ui-tools.md#misure-di-daodan).
+The [next step in Kiri](plans/esplorazione-ui-guidata-dall-ai.md#dal-benchmark-al-passo-7)
+is to connect each verified gesture to the recorded calls.
+
+## Roadmap
+
+[Reviewing the technology stack with AI](specs/proposed/stack-review.md) proposes a second look at ambiguous
+or missing technologies after module discovery. The review would keep its proposals separate from the facts.
+
+**For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
+uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
+`flows.investigate`; no tool returns it to the LLM yet.
+
+The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
+The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).
+Proposals cover [access and credentials](specs/proposed/access-and-credentials.md) and
+[ZAP passive scanning](specs/proposed/zap-passive-scan.md). Daodan can display saved evidence.
+Live capture is confined to isolated synthetic tests. See the [implementation plan](plans/zap-passive-scan.md).
+
+[↑ Back to the reading guide](#reading-guide)

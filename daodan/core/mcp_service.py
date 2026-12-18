@@ -326,8 +326,8 @@ class MapService:
         names = {*snapshot.PHASE_FILES, "knowledge/navigation.md", "knowledge/documentation-leads.md",
                  "comment_health.md", "changes.md", "snapshot/engine-edges.sqlite", "snapshot/retrieval.sqlite",
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
-                 "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
-                 "snapshot/premap.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
+                 "snapshot/stack.json", "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
+                 "snapshot/premap.json", "snapshot/security.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
                  "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",
                  "snapshot/brief-runtime-yaml.json",
@@ -395,7 +395,7 @@ class MapService:
         return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
                 **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
 
-    def _engine(self, state, manifest, *, repair, run_commands="none", again=False):
+    def _engine(self, state, manifest, *, repair, run_commands=None, again=False):
         """The run's engine store, repaired when asked (`again`: also when its pass is over), its dynamic step running
         `run_commands` (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
         if state.get("engine", True) is False:
@@ -473,9 +473,10 @@ class MapService:
 
     def create_run(self, target, run_id, depth="full", critical=False, comments=False,
                    docs_only=False, phase=None, stop_after=None, format="sqlite", engine=True,
-                   run_commands="none"):
+                   run_commands=None):
         """Prepare a classic run and its snapshot and start the engine pass beside it, whose dynamic step runs
-        `run_commands` (`dynamic.RUN_COMMANDS`): nothing unless asked."""
+        `run_commands` (`dynamic.RUN_COMMANDS`): not given, the person's choice or each slot's preselection
+        (`dynamic.DEFAULT`); nothing only with `none`, the person's word before the analysis starts."""
         _evidence_run(_run_id(run_id))
         validate_format(format)
         resolve_edges.checked_run_commands(run_commands)  # before the snapshot, not after it
@@ -535,7 +536,7 @@ class MapService:
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
                 if format == "sqlite":
                     from daodan.core import pipeline
-                    piped = pipeline.run(run / state["snapshot"]["path"], stop=pipeline.FindEntryPoints.NAME, fast_scan=True)
+                    piped = pipeline.run(run / state["snapshot"]["path"], discovery_only=True, fast_scan=True)
                     scanned = piped[pipeline.FindModules.NAME]
                     if "failed" in scanned:
                         self._event(run, "modules_failed", message=str(scanned["failed"])[:MAX_MESSAGE])
@@ -641,7 +642,7 @@ class MapService:
                                       verify=False)
             return {**retrieval.public_result(result), "run_id": run_id, "index_state": "fresh"}
 
-    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands="none", again=False):
+    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands=None, again=False):
         """Report or repair the run's lexical index beside its snapshot.
 
         `targets`, paths of the project inside the run's target, are indexed again at once unless `check`: a target
@@ -649,14 +650,14 @@ class MapService:
         restarts, each analyzer running again only where its inputs moved (`engine_pass._inputs`). The answer holds,
         per target, the state of its language's edges and, once fresh, its edges and its holes by class with their
         cause. Only the working run takes `targets`: a published run's snapshot never changes. `run_commands`
-        (`dynamic.RUN_COMMANDS`) is what the pass's dynamic step runs; asked to run something, a fresh store starts
-        the pass again, its fresh static steps reused (`engine_pass.ensure_edges`); `again`, the app's alone, does so
-        whatever its end."""
+        (`dynamic.RUN_COMMANDS`) is what the dynamic step of a pass that starts runs: not given, `dynamic.DEFAULT`,
+        and `none` turns it off; asked by name to run something, a fresh store starts the pass again, its fresh
+        static steps reused (`engine_pass.ensure_edges`); `again`, the app's alone, does so whatever its end."""
         if not isinstance(check, bool) or not isinstance(break_lock, bool):
             raise ValueError("check and break_lock must be booleans")
         if again and check:
             raise ValueError("check starts nothing: again starts the analysis")
-        if resolve_edges.checked_run_commands(run_commands) != "none" and check:
+        if resolve_edges.checked_run_commands(run_commands) not in (None, "none") and check:
             raise ValueError("check starts nothing: run_commands asks to run the project's commands")
         if targets is not None and (not isinstance(targets, list) or not 1 <= len(targets) <= MAX_LIMIT
                                     or not all(isinstance(item, str) for item in targets)):
@@ -783,6 +784,15 @@ class MapService:
                     gaps=graph["gaps"], notes=graph["notes"])
             return summary
 
+    def security(self, run_id):
+        """Compare the bound snapshot with the latest local security catalog."""
+        from daodan.security import scan
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(manifest.path):
+                return gate
+            return {"run_id": run_id, **scan.snapshot(manifest.path)}
+
     def stack(self, run_id, module=None):
         """Step 2 stack (`frameworks`, `libraries`, `services`, `tools`) for every module or one selected module."""
         if module is not None and (not isinstance(module, str) or not module.strip() or len(module) > 1000):
@@ -792,10 +802,11 @@ class MapService:
             _, _, manifest, _ = self._bound_run(run_id)
             if gate := snapshot.query_gate(manifest.path):
                 return gate
-            record = technologies.ensure(manifest.path)
+            record = technologies.runtime_stack(manifest.path)
             if module is None:
                 return {"run_id": run_id, "schema": record["schema"], "technologies": record["technologies"],
                         "modules": record["modules"], "units": record["units"],
+                        **({"host_review": record["host_review"]} if "host_review" in record else {}),
                         "configured_services": record["configured_services"]}
             key = module_graph.slug(module)
             found = next(
@@ -961,6 +972,8 @@ class MapService:
             links = flow_model.cached_links(manifest.path, saved_rules)
             if start is None:
                 return {"status": "ok", "run_id": run_id, "entries": links["entries"][:limit],
+                        **({"passive": [{k: v for k, v in report.items() if k != "alerts"}
+                                        for report in links["passive"][:limit]]} if links.get("passive") else {}),
                         "entry_count": len(links["entries"]), "routes": links["routes"],
                         "stores": {name: {key: len(value) for key, value in store.items()}
                                    for name, store in list(links["stores"].items())[:limit]},
@@ -1026,6 +1039,22 @@ class MapService:
             rules = flow_model.load_rules(recorded) if recorded.is_file() else []
             return self._system_map(run_id, manifest.path, rules, False, None, None, None)
 
+    def check_flow_card(self, run_id, key: str, card: dict) -> dict:
+        """A flow card written by hand (`{name, type, text}`), checked on the flow of `key` (`<direction>:<start>`, the
+        key of `flow-cards.json`) of the run as `flows` checks one an assistant writes (`flows.check_card`: each line
+        cites a step of the flow), and not written: the card, or ValueError. The project file keeps no flow's steps."""
+        from daodan.core import flows as flow_model
+        direction, _, start = key.partition(":")
+        if direction not in ("from", "to") or not start:
+            raise ValueError("a flow card's key is from:<start> or to:<start>")
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            if gate := snapshot.query_gate(manifest.path):
+                raise ValueError(f"the run cannot check the card now: {gate.get('reason') or gate.get('status')}")
+            recorded = manifest.path.with_name("flow-rules.json")
+            rules = flow_model.load_rules(recorded) if recorded.is_file() else []
+            return flow_model.check_card(card, flow_model.trace(flow_model.cached_links(manifest.path, rules), start, direction))
+
     @classmethod
     def _system_map(cls, run_id, manifest, rules, brief, proposal, about, levels):
         from daodan.core import system_brief
@@ -1081,7 +1110,8 @@ class MapService:
         confinement.reject_link_chain(path)
         if not path.resolve().is_relative_to(run.resolve()):
             raise ValueError("engine_store is outside its run")
-        return path
+        # Only an explicitly selected artifact bypasses the current model checks in edge_view.
+        return path if value is not None else None
 
     def graph(self, run_id, paths=None, hops=2, limit=100, engine_store=None):
         _limit(limit)
@@ -1144,14 +1174,12 @@ class MapService:
                 checkpoint = run / _relative(cursor)
                 confinement.reject_link_chain(checkpoint)
             request = dict(request)
-            base_engine = None
             if base_run_id is not None:
-                base_run, _, base, _ = self._bound_run(base_run_id)
+                _, _, base, _ = self._bound_run(base_run_id)
                 expected_base = {'manifest': str(base.path)}
                 if request.get('base') not in (None, expected_base):
                     raise ValueError('context base differs from the independently bound base run')
                 request['base'] = expected_base
-                base_engine = str(base.path.parent / 'engine-edges.sqlite')
             elif request.get('base') is not None:
                 raise ValueError('context base requires a bound base_run_id')
             authority = {'root': str(self.project_root), 'source_root': str(Path(manifest['root'])),
@@ -1167,8 +1195,6 @@ class MapService:
                 if not dense.is_relative_to(manifest.path.parent) or dense.suffix != '.json':
                     raise ValueError('embedding receipt must be a JSON inside the bound snapshot directory')
                 indexes['embedding_result'] = str(dense)
-            if base_engine is not None:
-                indexes['base_engine'] = base_engine
             result = context_packet.create_context(manifest.path, request, recipient,
                 authority=authority, out=output, cursor=checkpoint, indexes=indexes)
             return dict(result, run_id=run_id, cursor=Path(result['cursor_path']).relative_to(run).as_posix())
@@ -1502,7 +1528,7 @@ class MapService:
             if not target.exists():
                 raise ValueError("source target is missing; restore it before publishing")
             self._source_paths(target)
-            result = snapshot.publish_run(run)
+            result = snapshot.publish_run(run, via="mcp")
             if result.get("published"):
                 self._event(run, "run_published")
             return result

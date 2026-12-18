@@ -491,6 +491,7 @@ def test_one_run_with_no_network_indexes_the_units_that_configure_and_states_the
     assert seen["image"] == clang.IMAGE and seen["outputs"] == [clang.OUT] and "prepare" not in seen
     assert seen["command"] == ["python3", f"{clang.TOOLS}/clang_run.py", f"{clang.TOOLS}/units.json", clang.OUT, "1"]
     assert seen["cpus"] == 1
+    assert seen["workers"] == {"count": 1, "variables": ("CMAKE_BUILD_PARALLEL_LEVEL", "MESON_TESTTHREADS")}
     assert set(seen["inputs"]) == set(TOOLS) | {f"{clang.TOOLS}/units.json"}
     assert json.loads(seen["inputs"][f"{clang.TOOLS}/units.json"].read_text(encoding="utf-8")) == \
         [{"root": "."}, {"root": "vendor"}]

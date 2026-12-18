@@ -52,4 +52,4 @@ Podman or Kiri, nor any other engine. `container.find_engine` (`daodan/core/cont
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
-- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)

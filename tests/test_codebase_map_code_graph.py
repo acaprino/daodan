@@ -323,31 +323,26 @@ def test_an_indexer_takes_the_folders_it_runs_in_from_the_pre_map():
 
 
 def test_every_hook_an_indexer_defines_is_reached():
-    """A hook an indexer module defines and nothing calls is a silent difference between the measured graph and
-    the product's: each is reached through `adapter_traversal`, which the driver calls, or by the driver itself.
-    The driver is `engine_pass._index_stage`, which `index_stage` runs inside the indexer's `egress` scope; its calls
-    are read with Python's own parser."""
+    """Each optional hook is both exposed and consumed on the production graph path."""
     import ast
-    import importlib
     import inspect
-    import pkgutil
-    from daodan.core import engine_pass
-    calls = [node for node in ast.walk(ast.parse(inspect.getsource(engine_pass._index_stage)))
-             if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Name)
-             and node.args[0].id == "module"]
-    reached = {call.args[1].value for call in calls if isinstance(call.func, ast.Name) and call.func.id == "hasattr"
-               and len(call.args) == 2 and isinstance(call.args[1], ast.Constant)}
-    if any(ast.unparse(call.func) == "code_graph.adapter_traversal" for call in calls):
-        reached |= set(code_graph.TRAVERSAL_HOOKS)
-    unreached = {}
-    for item in pkgutil.iter_modules([str(SCRIPTS / "indexers")]):
-        module = importlib.import_module(f"daodan.core.indexers.{item.name}")
-        if not hasattr(module, "hops"):  # a helper the adapters share, no adapter
-            continue
-        defined = {name for name in HOOKS if callable(getattr(module, name, None))}
-        if defined - reached:
-            unreached[item.name] = sorted(defined - reached)
-    assert not unreached, unreached
+    import textwrap
+    from daodan.core import analyzer_strategy, engine_pass, indexers
+
+    stage = ast.parse(inspect.getsource(engine_pass._index_stage))
+    assert any(isinstance(node, ast.Call) and ast.unparse(node.func) == "strategy.build" for node in ast.walk(stage))
+    reached = set()
+    for function in (code_graph.adapter_traversal, analyzer_strategy.ModuleIndexerAdapter.build):
+        tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+        reached.update(node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)
+                       and isinstance(node.value, ast.Name) and node.value.id == "hooks")
+    for module in indexers.analyzers():
+        strategy = analyzer_strategy.adapter_for(module.__name__.rsplit(".", 1)[-1])
+        for name in (*HOOKS, "hops", "answers", "nothing_failed"):
+            hook = getattr(module, name, None)
+            if callable(hook):
+                assert name in reached, (strategy.descriptor.name, name)
+                assert getattr(strategy.hooks(), name) is hook
 
 
 def test_a_document_without_occurrences_of_a_file_that_holds_nothing_to_answer_is_indexed(tmp_path):

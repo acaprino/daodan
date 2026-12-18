@@ -385,6 +385,19 @@ def test_build_units_per_ecosystem(tmp_path, name):
                 and gap["detail"] and gap["remedy"]} >= missing
 
 
+def test_an_unreadable_manifest_is_a_gap_by_its_line_never_by_its_lines(tmp_path):
+    """PyYAML and configparser quote the lines they cannot read, and a manifest's line can hold a credential."""
+    value = "Zq" + "8x" * 10  # built here: no credential-shaped literal in the repository
+    _manifest, graph = build(tmp_path, {
+        "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\n registry: https://u:" + value + "@npm.example.invalid/\n",
+        "setup.cfg": "[metadata]\nname = demo\nindex " + value + "\n",
+        "package.json": '{"name": "w", "private": true}\n'})
+    details = {g["path"]: g["detail"] for g in graph["gaps"] if g["kind"] == "manifest_unreadable"}
+    assert details == {"pnpm-workspace.yaml": "ValueError: invalid YAML on line 3",
+                       "setup.cfg": "ParsingError: invalid INI on line 3"}
+    assert value[:8] not in json.dumps(graph)
+
+
 def test_build_unit_details(tmp_path):
     manifest, graph = build(tmp_path, ECOSYSTEMS["npm"][0], MODELS["npm"])
     web = by_id(graph)["acme-web"]

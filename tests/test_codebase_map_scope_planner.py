@@ -318,6 +318,14 @@ class ScopePlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stale'):
             self.advance(plan, request)
 
+    def test_implicit_engine_depends_on_the_models_even_when_the_store_has_not_changed(self):
+        request = self.request()
+        plan = self.prepare(request)
+        self.assertEqual(plan["index_paths"]["engine"], plan["indices"]["engine"]["path"])
+        Path(plan["indices"]["engine_premap"]["path"]).write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            self.advance(plan, request)
+
     def test_output_is_exclusive_confined_and_manifest_unchanged(self):
         request = self.request()
         plan = self.prepare(request)
@@ -370,8 +378,11 @@ class ScopePlannerTests(unittest.TestCase):
         missing = self.prepare(request)
         self.assertFalse(missing['resolver_profile']['profile']['engine_available'])
         from test_codebase_map_edge_view import write_answers
-        write_answers(self.current, resolve_edges.default_edge_store(self.current), {}, resolver='empty@1')
-        empty = self.prepare(request)
+        artifact = resolve_edges.default_edge_store(self.current)
+        write_answers(self.current, artifact, {}, resolver='empty@1')
+        # A foreign analyzer is readable as an explicit artifact, never as the live analyzer.
+        self.assertFalse(self.prepare(request)['resolver_profile']['profile']['engine_available'])
+        empty = self.prepare(request, indexes={"engine": str(artifact)})
         self.assertTrue(empty['resolver_profile']['profile']['engine_available'])
         self.assertEqual(empty['coverage']['engine']['status'], 'lower-bound')
         self.assertTrue(empty['unresolved'])

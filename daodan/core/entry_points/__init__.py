@@ -4,7 +4,7 @@
 model sources of the pre-map's kind (`NAME`, `VERSION`, `RANK`, `commands`, `read`): OWASP Noir (`noir_entries`) and each
 framework's own tool (`framework_entries`), run in Daodan's container by the runner the caller supplies. They run with the
 pre-map's machinery (`premap.Context`, `premap._run`, `premap.join`), each reading the pre-map (`Context.stated`): the
-toolchains a runner prepares and the restores it refuses come from there (`docs/architecture/steps/05-find-entry-points.md`, «Contract»). The record
+toolchains a runner prepares and the restores it refuses come from there (`docs/architecture/steps/06-find-entry-points.md`, «Contract»). The record
 is bound to the snapshot as the pre-map is, to the pre-map it read (its `inputs_digest`) and to its sources' versions. A framework's
 source runs only for a framework the stack found (`_chosen`, from `registry_build.READERS`); Noir runs on every project.
 Once the snapshot is read, the step also binds the routes to its functions with no rule (`bound`, kept under `bound`); the flows
@@ -23,6 +23,7 @@ SCRIPT_DIR = Path(__file__).resolve().parents[1]
 
 from daodan.core import confinement  # noqa: E402
 from daodan.core import premap  # noqa: E402
+from daodan.core.analysis_services import CommandRunner, fact_sources, source_inputs
 from daodan.core import preparation  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
@@ -30,16 +31,15 @@ from daodan.core.entry_points import angular, astro, nextjs, noir, nuxt, react_r
 
 SCHEMA = "daodan/entry-points/v1"
 FILE = "entry-points.json"
-SOURCES = (noir, nextjs, react_router, nuxt, sveltekit, angular, astro)
-# The sources whose `framework_entries` rows are entries of their own (a page, a route handler): `flow_entries.evidence` reads
-# each one's rows and gaps, and the key of the cached links hashes each one's file (`flows._links_reader_digest`). Another
-# framework's source is one more name here, with its table in `entry-queries.json` under its `NAME`. `angular` and `astro` are not:
-# their rows stand for, or join, the tree reader's at the same events (`entries.compiled`), and their gaps are told on their own.
-FRAMEWORK_SOURCES = (nextjs, react_router, nuxt, sveltekit)
-# The sources whose rows stand for, or join, the tree reader's at the same events (`entries.compiled`: the events of a template): their
-# gaps are told by `flow_entries.evidence`, and the key of the cached links hashes each one's file. Their script is not in it: a
-# record is fresh for the `NAME@VERSION` that made it, and the version goes with the script (each one's test of the recorded print).
-TEMPLATE_SOURCES = (angular, astro)
+SOURCES = fact_sources(noir, nextjs, react_router, nuxt, sveltekit, angular, astro)
+# Each registered source owns the interpretation of its rows. Template events join the script's entries.
+for _source in SOURCES:
+    if (getattr(_source, "ENTRY_KIND", None) not in ("route", "template", "scanner")
+            or not callable(getattr(_source, "from_record", None))):
+        raise TypeError(f"{_source.NAME}: missing entry interpretation")
+FRAMEWORK_SOURCES = tuple(s for s in SOURCES if s.ENTRY_KIND == "route")
+TEMPLATE_SOURCES = tuple(s for s in SOURCES if s.ENTRY_KIND == "template")
+SCANNERS = tuple(s for s in SOURCES if s.ENTRY_KIND == "scanner")
 IDENTITY = {  # individual observations: no two rows are one fact
     "noir_entries": (),  # of a single scanner
     "framework_entries": (),  # of a framework's own tool (`next`, `react-router`, `angular`)
@@ -61,7 +61,7 @@ def _chosen(sources, found) -> tuple:
     `premap._chosen` does with the build tools."""
     from daodan.core.registry_build import READERS
     from daodan.core.router import CatalogRouter
-    sources = tuple(SOURCES if sources is None else sources)
+    sources = SOURCES if sources is None else fact_sources(*sources)
     catalog = {ident: (reader,) for ident, reader in READERS.items()}
     return CatalogRouter("entry_points.readers", catalog, _reader).select(sources, found)
 
@@ -73,9 +73,7 @@ def _found(manifest: Path, digest: str):
 
 
 def _inputs(digest, root, premap_digest, sources) -> str:
-    value = [digest, root, premap_digest, [premap.label(s) for s in sources], SCHEMA]
-    if noir in sources:
-        value.append("noir-entry-paths-v3")
+    value = [digest, root, premap_digest, source_inputs(sources), SCHEMA]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -85,7 +83,8 @@ def _premap_inputs(record: dict) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def derive(manifest: Path, store, stated: dict, sources=None, runner=None, report=None, found=None) -> dict:
+def derive(manifest: Path, store, stated: dict, sources=None, runner: CommandRunner | None = None,
+           report=None, found=None) -> dict:
     """The record of the snapshot in `store`, its sources run in `SOURCES`' order on the pre-map `stated`; `runner` and
     `report` as `premap.derive` takes them; `found`, the registry ids the stack found, chooses the sources (`_chosen`)."""
     sources = _chosen(sources, found)
@@ -114,10 +113,11 @@ def derive(manifest: Path, store, stated: dict, sources=None, runner=None, repor
 def rows(record: dict) -> tuple[list[dict], list[dict]]:
     """The routes of `record` (Noir's and those of `FRAMEWORK_SOURCES`) and the gaps of its sources. A template source's rows are no
     routes: they stand for, or join, the tree reader's at the same events (`entries.compiled`); its gaps are told here."""
-    routes, gaps = noir.from_record(record)
-    for source in FRAMEWORK_SOURCES:
+    routes, gaps = [], []
+    for source in (*SCANNERS, *FRAMEWORK_SOURCES):
         found, said = source.from_record(record)
-        routes, gaps = routes + found, gaps + said
+        routes.extend(found)
+        gaps.extend(said)
     for source in TEMPLATE_SOURCES:
         gaps += source.from_record(record)[1]
     return routes, gaps

@@ -12,9 +12,9 @@ answer, a lexical one and an end observed in a run stay distinct and never merge
 [Resolve calls through one evidence model over SCIP indexes](../adr/2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md).
 Every link edge says where it comes from (`origin`: `dedotto`, deduced by analysis; `dichiarato`, declared;
 `osservato`, observed in a run), and a model labels and navigates the graph but never adds an edge to it:
-[Add edges only from analysis or observation, never from a model](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 A flow is a path over entities the map already holds:
-[Carry flows as references to existing map entities](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md).
+[Carry flows as references to existing map entities](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md).
 The meaning of the terms is in [Flows and links](../concepts/flows-and-links.md); the catalogue of joins is in
 [Connection points](flow-connection-points.md). The note itself is not normative: its design sections are proposals
 of the review, not a description of Daodan.

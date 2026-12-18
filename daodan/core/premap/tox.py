@@ -19,10 +19,13 @@ import configparser
 import tomllib
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
+CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -72,7 +75,7 @@ def _config_files(inventory) -> dict[str, str]:
     return chosen
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     configs = _config_files(context.inventory)
     if not configs:
         return None
@@ -132,7 +135,7 @@ def _deps_block(rel: str, section: str, cfg) -> dict | None:
     return {"declared_in": f"{rel}#{section}", **found} if found else None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     configs = _config_files(context.inventory)
     by_cwd: dict[str, dict[str, dict]] = {}
     for cmd, res in zip(commands, results):

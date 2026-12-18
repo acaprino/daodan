@@ -64,6 +64,40 @@ class Said:
                 "cause": None if self.state == "done" else "the endpoint answered 500"}
 
 
+def test_installation_confirmation_matches_the_module_command_and_site(tmp_path):
+    workflow = ".github/workflows/test.yml"
+    text = "jobs:\n  qa:\n    runs-on: ubuntu-latest\n    steps:\n      - run: apt install graphviz\n      - run: pytest\n"
+    write(tmp_path, {workflow: text, "web/package.json": PACKAGE})
+    site = workflow + "#jobs.qa.steps.0"
+    found = {"prepares": [{"root": ".", "argv": ["apt-get", "install", "graphviz"], "declared_in": site}],
+             "tests": [{"root": ".", "declared_in": workflow + "#jobs.qa.steps.1"}]}
+    valid = command(kind="prepares", source="ci", status="confirmed", surface=None, port=None,
+                    argv=found["prepares"][0]["argv"], declared_in=site, has=None)
+    wrong = {**valid, "argv": ["apt-get", "install", "ffmpeg"]}
+    engine = Said(json.dumps(answer(valid, wrong, {**valid, "root": "web"},
+                                    {**valid, "declared_in": found["tests"][0]["declared_in"]},
+                                    {**wrong, "status": "corrected", "has": "apt install graphviz", "why": "video"},
+                                    {**wrong, "status": "added", "has": "apt install ffmpeg", "why": "video"})),
+                  picked=[workflow])
+    ran = delegated_tasks.run(box.TASK, given(found=found, evidence={"shop": {workflow: len(text)}}),
+                              engine, box.project(tmp_path))
+    assert ran["state"] == "ran"
+    assert [item["argv"] for item in ran["output"]["commands"]] == [valid["argv"]]
+    assert len(ran["gaps"]) == 5
+    assert "ci_steps" not in box.merged(found, ran)
+
+
+def test_pip_installation_cited_by_the_model_may_use_kiris_installer(tmp_path):
+    write(tmp_path, {"setup.sh": "pip install colorama\n"})
+    correction = command(kind="prepares", source="project", status="corrected", surface=None, port=None,
+                         argv=["uv", "pip", "install", "colorama"], declared_in="setup.sh:1",
+                         has="pip install colorama", why="Use the installer available in Kiri")
+    checked, gaps = box.check({}, answer(correction), box.project(tmp_path))
+    assert not gaps and checked["commands"] == [correction]
+    [step] = box.merged({}, {"state": "ran", "output": checked})["ci_steps"]
+    assert step["optional"] and step["run"] == "uv pip install colorama"
+
+
 def test_every_reference_of_the_corpus_is_a_label_the_box_s_schema_takes():
     """The corpus' `commands.json` are the box's labels as they are: training and measure need no other format."""
     references = sorted(EXAMPLES.glob("*/commands.json"))
@@ -139,6 +173,27 @@ def test_the_engine_reads_each_call_masked_and_answers_in_words_around_its_json(
     small = Said(json.dumps(answer(command())))
     assert delegated_tasks.run(box.TASK, given(), small, box.project(tmp_path))["state"] == "ran"
     assert [task["schema"] for task in small.tasks] == [box.OUTPUT]  # files that fit are all read: no choice asked
+
+
+@pytest.mark.parametrize("reference", ["[user:NEVER_GRANTED]", "[.env:OLD_PIN]"])
+def test_private_output_reference_in_a_model_answer_never_grants_a_value(tmp_path, reference):
+    from daodan.core import container
+
+    write(tmp_path, {"package.json": PACKAGE})
+    log = tmp_path / "failure.log"
+    log.write_text(f"login: a-plain-password code=6732 {SECRET}", encoding="utf-8")
+    values = {"user": {"PASSWORD": "a-plain-password", "PIN": "6732"}}
+    kept, gaps = container.scrubbed([str(log)], container.masker(values), values, tmp_path)
+    assert kept and not gaps
+    diagnostic = log.read_text(encoding="utf-8")
+    assert diagnostic == f"login: [user:PASSWORD] code=[user:PIN] {'*' * len(SECRET)}"
+    write(tmp_path, {"README.md": diagnostic + "\n"})
+    engine = Said(json.dumps(answer(command(env={"PIN": reference}, file_env={".env": ["PIN"]}))))
+    record = delegated_tasks.run(box.TASK, given(evidence={"shop": {"package.json": len(PACKAGE), "README.md": 90}}),
+                                 engine, box.project(tmp_path))
+    assert diagnostic in engine.tasks[-1]["prompt"]
+    assert not record["output"]["commands"] and record["gaps"][0]["kind"] == "box_item_malformed"
+    assert "a-plain-password" not in json.dumps(record) and "6732" not in json.dumps(record)
 
 
 def test_nothing_is_sent_where_masking_cannot_run(monkeypatch, tmp_path):
@@ -315,6 +370,7 @@ def test_an_endpoint_decodes_to_the_box_s_schema(monkeypatch, tmp_path):
     assert isinstance(engine, engines.MukadeRemote) and engine.api_key == "sk-local"
     record = delegated_tasks.run(box.TASK, given(), engine, box.project(tmp_path))
     assert record["state"] == "ran" and record["engine"] == "remote"
+    assert record["model"] == "daodan-commands" and record["version"] == box.TASK.version  # who answered, for the map
     sent = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
     assert len(sent) == 1
     assert sent[0]["schema"] == box.OUTPUT
@@ -337,6 +393,10 @@ def test_a_local_harness_answers_from_an_empty_folder_and_runs_nothing_of_the_pr
     py_script.write_text(
         "import json, os, sys\n"
         "args = sys.argv[1:]\n"
+        "if args[:1] == ['harnesses']:  # `--no-tools` takes every tool away\n"
+        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': args[1],\n"
+        "        'no_tools': {'supported': True, 'partial': False, 'how': 'switches'}}]}))\n"
+        "    sys.exit(0)\n"
         "prompt = sys.stdin.read()\n"
         "cwd = args[args.index('--cwd') + 1]\n"
         f"open({str(cwd_log)!r}, 'w', encoding='utf-8').write(json.dumps([cwd, os.listdir(cwd)]))\n"
@@ -394,6 +454,61 @@ def test_the_box_s_proposals_reach_the_dynamic_step_as_proposto_and_never_replac
     assert box.merged(record, {"state": "stub", "output": None}) is record
 
 
+def test_install_feedback_checks_evidence_and_needs_a_choice_for_each_new_command(tmp_path):
+    from daodan.core import dynamic, premap
+    from daodan.core.pipeline import plan
+    from daodan.core.preparation import system_packages
+
+    write(tmp_path, {"package.json": PACKAGE, "README.md": "The screenshots require OCR with English data.\n"})
+    place = ".github/workflows/test.yml#jobs.test.steps.2"
+    native = system_packages.option(".", ["apt-get", "install", "tesseract-ocr"], place)
+    steps, prepares = system_packages.installations([{**native, "env": {"TOKEN": SECRET}}], [])
+    record = {"ci_steps": steps, "prepares": prepares, "packages": system_packages.packages(prepares)}
+    found = box.declared(record)
+    assert found["prepares"] == [{"root": ".", "declared_in": place, "optional": True,
+                                  "argv": ["apt-get", "install", "tesseract-ocr"]}]
+    confirmed = command(kind="prepares", status="confirmed", source="ci", declared_in=place,
+                        argv=found["prepares"][0]["argv"], surface=None, port=None, has=None)
+    addition = {**confirmed, "status": "added", "source": "proposal", "declared_in": None,
+                "argv": ["apt-get", "install", "tesseract-ocr-eng"], "rests_on": ["README.md:1"], "why": "English OCR"}
+    engine = Said(json.dumps(answer(confirmed, addition,
+                                    {**addition, "argv": ["sh", "-c", "echo bad"]},
+                                    {**addition, "argv": ["npm", "ci"], "rests_on": ["missing:7"]})))
+    asked = given(found=found, evidence={"shop": {"README.md": 50}})
+    ran = delegated_tasks.run(box.TASK, asked, engine, box.project(tmp_path))
+    assert len(engine.tasks) == 1
+    assert "FOUND prepares:" in engine.tasks[0]["prompt"] and SECRET not in engine.tasks[0]["prompt"]
+    assert [c["status"] for c in ran["output"]["commands"]] == ["confirmed", "added"]
+    assert [g["kind"] for g in ran["gaps"]] == ["box_commands_dropped"] * 2
+    merged = box.merged(record, ran)
+    initial, proposed = merged["ci_steps"]
+    assert len(merged["prepares"]) == 2 and merged["prepares"][1]["grade"] == "proposto"
+    assert box.declared(merged) == found
+    assert merged["packages"] == record["packages"]
+    assert initial == record["ci_steps"][0] and len(record["ci_steps"]) == 1
+    assert proposed["grade"] == "proposto" and proposed["optional"] and "README.md:1" in proposed["name"]
+    suite = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
+    manifest = tmp_path / "manifest.sqlite"
+    premap.path(manifest).write_text(json.dumps(record))
+    box.path(manifest).write_text(json.dumps(ran))
+    ctx = plan._env_context(manifest, None)
+    alternatives = [{**suite, "kind": "tests"}, {"root": ".", "kind": "starts"}]
+    bundles = plan._listed(alternatives, None, ctx)["variables"]
+    assert len(bundles) == 2 and SECRET not in json.dumps(bundles)
+    for bundle in bundles:
+        [suggestion] = [step for step in bundle["ci_steps"] if step.get("by") == "assistant"]
+        assert suggestion["grade"] == "proposto" and not suggestion["chosen"]
+        assert suggestion["packages"] == ["tesseract-ocr-eng"]
+    choice = {**suite, "kind": "tests", "ci_steps": [proposed["declared_in"]]}
+    for selected, wanted in ((None, []), ([choice], [["tesseract-ocr-eng"]])):
+        resolved, _ = dynamic._test_context(merged, tmp_path, suite, selected, {}, {})
+        assert [step["packages"] for step in resolved["steps"]] == wanted
+    revised = box.merged(record, {"state": "ran", "output": answer(
+        {**addition, "status": "corrected", "argv": ["apt", "install", "tesseract-ocr-jpn"]})})
+    assert dynamic._test_context(revised, tmp_path, suite, [choice], {}, {})[0]["steps"] == []
+    assert box.check(asked, answer(addition), None)[0]["commands"] == []
+
+
 def test_model_can_complete_a_native_start_without_changing_its_preselection():
     from daodan.core import dynamic
     from daodan.core.dynamic import app
@@ -440,7 +555,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     service.create_run(".", "r1", engine=False)
     manifest = resolve_run_snapshot(project / ".daodan/map/runs/r1",
                                     json.loads((project / ".daodan/map/runs/r1/state.json").read_text(encoding="utf-8")))
-    pipeline.run(manifest, stop="link_calls", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
     assert box.recorded(manifest)["state"] == "missing"  # the static graph first: the box is the dynamic step's
     pipeline.run(manifest, start="run_and_observe", stop="run_and_observe", fast_scan=True)
     assert box.recorded(manifest)["state"] == "stub" and box.state(manifest, environment={}) == "fresh"

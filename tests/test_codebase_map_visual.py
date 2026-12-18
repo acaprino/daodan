@@ -17,6 +17,7 @@ SCRIPTS = ROOT / "daodan/core"
 from daodan.core import card_store  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import node_model  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import visual  # noqa: E402
 from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
@@ -152,6 +153,39 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual(envelope["flows"], [])
         self.assertTrue(envelope["meta"]["snapshot_digest"])
 
+    def test_a_declared_module_keeps_the_author_of_each_model_judgement(self):
+        from contextlib import closing
+        from daodan.core import app_view, project_file, project_rows
+        from daodan.core.delegated_tasks import runnable
+
+        run = self.project / ".daodan/map/runs/r1"
+        answer = {"id": "runner", "category": "module", "kind": "library", "surfaces": [], "runnable": False}
+        record = {"state": "ran", "version": 10, "model": "m1", "output": {"modules": [answer]}}
+        with mock.patch.object(runnable, "recorded", return_value={"state": "ran", "output": {"modules": [answer]}}):
+            bare = visual.build_envelope(run, symbols=False)  # a record that names no version and no model: none is made up
+        self.assertEqual(next(e for e in bare["entities"] if e["ref"] == "component:runner")["field_provenance"]["runnable"],
+                         {"origin": "model", "producer": "runnable"})
+        with mock.patch.object(runnable, "recorded", return_value=record):
+            envelope = visual.build_envelope(run, symbols=False)
+        path = self.project / "classified.daodan"
+        rows = project_rows.assign(project_rows.from_envelope(envelope), {})
+        project_file.create(path, name="demo", source={"git_commit": "a" * 40},
+                            analysis={"daodan_version": "test", "config": {}}, rows=rows)
+        with closing(project_file.open_project(path)) as db:
+            reopened = project_rows.to_envelope(db)
+        expected = {key: {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
+                    for key in ("module_category", "module_kind", "surfaces", "runnable")}
+        for result in (envelope, reopened):
+            items = {e["ref"]: e for e in result["entities"]}
+            item = items["component:runner"]
+            self.assertEqual((item["provenance"], item["status"]), ("declared", "confirmed"))
+            self.assertEqual(item["version_producer"], {"producer": "codebase-modules.json"})
+            self.assertEqual(item["field_provenance"], expected)
+            self.assertEqual((item["surfaces"], item["runnable"]), ([], False))
+            self.assertNotIn("field_provenance", items["component:helpers"])
+            node = next(n for n in app_view.view(result)["nodes"] if n["id"] == "component:runner")
+            self.assertEqual(node["field_provenance"], expected)
+
     def test_every_entity_has_a_species_and_says_if_it_is_concrete(self):
         refs = {entity["ref"]: entity for entity in self.envelope["entities"]}
         for entity in refs.values():
@@ -271,10 +305,25 @@ class EnvelopeTests(unittest.TestCase):
             visual.export(run, store_root)
         self.assertFalse((store_root / "views/r1").exists())
 
-    def test_addresses_lose_credentials_query_and_fragment(self):
-        self.assertEqual(visual.sanitize_address("https://u:p@host:8443/x?token=1#f"), "https://host:8443/x")
-        self.assertEqual(visual.sanitize_address("not a url"), "not a url")
-        self.assertEqual(visual.sanitize_address("db password=hunter2"), "")
+
+def test_secretlint_checks_endpoint_paths_and_free_text_without_keyword_filters(secretlint_token):
+    assert visual.sanitize_address("https://u:p@host:8443/x?token=1#f") == "https://host:8443/x"
+    assert visual.sanitize_address("not a url") == "not a url"
+    assert visual.sanitize_address("db password=hunter2") == "db password=hunter2"
+    mask = "*" * len(secretlint_token)
+    assert visual.sanitize_address(f"db {secretlint_token}") == f"db {mask}"
+    assert visual.sanitize_address(f"https://host/{secretlint_token}") == f"https://host/{mask}"
+
+
+def test_unchecked_addresses_are_withheld_without_creating_a_false_root_page(tmp_path, monkeypatch):
+    def failed(text, name):
+        raise ValueError(text)
+
+    monkeypatch.setattr(secret_mask, "masked", failed)
+    assert visual.sanitize_address("db example") == ""
+    envelope = _explored(tmp_path)
+    assert any(gap["reason"] == secret_mask.UNAVAILABLE for gap in envelope["gaps"])
+    assert not any(item["type"] == "schermata" for item in envelope["entities"])
 
 
 class FlowEnvelopeTests(unittest.TestCase):
@@ -333,15 +382,18 @@ class LinkRelationTests(unittest.TestCase):
             (cls.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (cls.project / rel).write_text(text, encoding="utf-8")
         git_project(cls.project)
+        from daodan.core import premap
+        from model_answers import answered, npm_package
         service = mcp_service.MapService(cls.project)
-        service.create_run(".", "links", engine=False)
-        run = cls.project / ".daodan/map/runs/links"
-        cls.before = visual.build_envelope(run)
         rules = json.loads((pets / "rules.json").read_text(encoding="utf-8"))["rules"]
         rules += [{"written": "cache.set", "in": ["server"], "link": "scrive", "store": "cache", "key": "arg0"},
                   {"written": "cache.get", "in": ["worker"], "link": "legge", "store": "cache", "key": "arg0"}]
-        service.flows("links", rules=rules)
-        cls.after = visual.build_envelope(run)
+        run = cls.project / ".daodan/map/runs/links"
+        with answered(premap.npm, [npm_package("web", "web")]):  # npm names the package of web/
+            service.create_run(".", "links", engine=False)
+            cls.before = visual.build_envelope(run)
+            service.flows("links", rules=rules)
+            cls.after = visual.build_envelope(run)
         visual.validate_envelope(cls.after)
 
     @classmethod
@@ -417,7 +469,7 @@ class LinkRelationTests(unittest.TestCase):
 class ServiceNodeTests(unittest.TestCase):
     """A service the stack recognises is an external node with its name, type and mark, used by the files that show
     it; a framework is the stack of a module, not a node, and a service only mentioned in a line is no node. A line
-    mentions a service by a host of its in a URL (`registry_hosts`): Lemon Squeezy, declared too, and Pushbullet."""
+    mentions a service by a host of its in a URL (stack-analyser): Lemon Squeezy, declared too, and Pushbullet."""
 
     MANIFEST = ('{\n  "name": "shop",\n  "version": "1.0.0",\n  "dependencies": {\n    "express": "^4.18.0",\n'
                 '    "stripe": "^14.0.0",\n    "@adobe/aio-lib-analytics": "^3.0.0",\n    "lemonsqueezy.ts": "^0.1.0"\n'
@@ -451,6 +503,8 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual({k: stripe.get(k) for k in ("type", "name", "location", "node_type", "mark", "provenance")},
                          {"type": "external", "name": "Stripe", "location": "external", "node_type": "gateway",
                           "mark": "stripe", "provenance": "registry"})
+        from daodan.core import technologies
+        self.assertEqual(stripe["version_producer"], {"producer": "technologies", "version": str(technologies.MATCHER_VERSION)})
         self.assertEqual(stripe["evidence"], [{"path": "package.json", "line": self.line}])
         stack_entry = next(item for item in self.envelope["technologies"] if item["id"] == "stripe")
         self.assertEqual(stack_entry["paths"], ["package.json"])
@@ -460,9 +514,9 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual((stripe["status"], declared["status"], declared["counts"], declared["evidence"]),
                          ("inferred", "inferred", {"uses": 1}, [{"path": "package.json", "line": self.line}]))
         self.assertEqual(declared["generators"], ["analysis"])
-        # a line that names it, in a file that does not declare it, is a use the graph keeps uncertain
-        mentioned = uses["uses:file:src/pay.js->external:lemonsqueezy uncertain"]
-        self.assertEqual((mentioned["status"], mentioned["evidence"]), ("uncertain", [{"path": "src/pay.js", "line": 1}]))
+        # A declaration elsewhere does not turn a file's URL into a use.
+        self.assertFalse(any(edge["source"] == "file:src/pay.js" and edge["target"] == "external:lemonsqueezy"
+                             for edge in uses.values()))
 
     def test_the_app_graph_draws_the_node_beside_the_groups_used_by_the_group_of_each_file(self):
         graph = visual_app_graph(self.envelope)
@@ -474,7 +528,7 @@ class ServiceNodeTests(unittest.TestCase):
         uses = {(edge["source"], edge["target"], edge["status"]): edge for edge in graph["edges"] if "uses" in edge["counts"]}
         self.assertEqual(uses[("directory:.", "external:stripe", "inferred")]["evidence"],
                          [{"kind": "uses", "path": "package.json", "line": self.line}])
-        self.assertEqual(uses[("directory:src", "external:lemonsqueezy", "uncertain")]["counts"], {"uses": 1})
+        self.assertNotIn(("directory:src", "external:lemonsqueezy", "uncertain"), uses)
 
     def test_an_entry_without_a_mark_is_a_node_all_the_same_with_no_image_to_ask(self):
         adobe = self.refs["external:adobe.analytics"]
@@ -675,6 +729,7 @@ def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_m
     assert (modules["orders-client"], modules["orders-server"]) in arcs
 
 
+@pytest.mark.usefixtures("secretlint_token")
 def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_arrow(tmp_path):
     """An observed route link (`T3.B.20`) reaches `visual.build_envelope` (`relations` and `flows[*].steps`) with
     status `observed`, grades and observed payload, and draws an `observed` module-to-module arrow in `app_view`."""
@@ -734,7 +789,7 @@ def test_observed_route_link_reaches_visual_envelope_and_app_view_as_observed_ar
     assert any(site.get("key") == "* POST /api/orders/{}" for site in arc["evidence"])
 
 
-def _explored(tmp_path, digest=None):
+def _explored(tmp_path, digest=None, settings="/settings"):
     """The envelope of a project without `ui.json` whose root page the browser explored on the snapshot of `digest`
     (the snapshot's own when None): two controls lead to `/orders`, a menu reveals one that leads to `/settings`
     (a page the exploration did not open), a toggle does nothing and a link leaves the app."""
@@ -755,7 +810,7 @@ def _explored(tmp_path, digest=None):
                                        "pages": [{"url": f"{origin}/", "errors": [], "controls": [
         pressed("Orders", "link", navigated=f"{origin}/orders"),
         pressed("Open orders", navigated=f"{origin}/orders"),
-        pressed("Menu", revealed=[pressed("Settings", "menuitem", opened_by=["Menu"], navigated=f"{origin}/settings")]),
+        pressed("Menu", revealed=[pressed("Settings", "menuitem", opened_by=["Menu"], navigated=origin + settings)]),
         pressed("Theme"),
         pressed("Docs", "link", left_the_app="https://docs.example.com/"),
     ]}, {"url": f"{origin}/orders", "errors": [], "controls": []}]}])
@@ -766,6 +821,17 @@ def _explored(tmp_path, digest=None):
     return envelope
 
 
+def test_observed_paths_are_checked_together_before_creating_screen_names_and_references(tmp_path, secretlint_token):
+    with mock.patch.object(secret_mask, "masked", wraps=secret_mask.masked) as scan:
+        envelope = _explored(tmp_path, settings=f"/settings/{secretlint_token}?view=local#menu")
+    scan.assert_called_once()
+    assert secretlint_token not in json.dumps(envelope)
+    [target] = [row["target"] for row in envelope["relations"] if row.get("control_name") == "Settings"]
+    screen = next(item for item in envelope["entities"] if item["ref"] == target)
+    assert screen["name"] == "/settings/" + "*" * len(secretlint_token)
+
+
+@pytest.mark.usefixtures("secretlint_token")
 def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_path):
     """`docs/concepts/map-model.md`, «The `attiva` edge» (measured in `benchmarks/ui-flows-auth`): without `ui.json` the explored folder is an
     application with its screens; each press with `navigated`, a revealed one too, is one `attiva` `observed`
@@ -776,6 +842,8 @@ def test_a_press_that_navigated_is_an_observed_attiva_between_two_screens(tmp_pa
     entities = {item["ref"]: item for item in envelope["entities"]}
     screens = {item["name"]: item for item in entities.values() if item["type"] == "schermata"}
     assert set(screens) == {"/", "/orders", "/settings"}
+    assert all(item["provenance"] == "ui" and item["generators"] == ["run"] for item in screens.values())
+    assert all(item["version_producer"] == {"producer": "observed_entries"} for item in screens.values())
     assert {item["status"] for item in screens.values()} == {"confirmed"}
     assert [item["type"] for item in entities.values() if item["type"] in ("applicazione", "dispositivo")] == ["applicazione"]
     presses = [item for item in envelope["relations"] if item["kind"] == "attiva"]

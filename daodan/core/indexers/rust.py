@@ -32,14 +32,18 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-rust", ("rust",), frozenset({"cargo-crate"}), True
+MODELS = ("cargo",)  # the pre-map source of UNIT_KINDS
 BOXED = {"cargo": {"features": "all"}}  # rust-analyzer's defaults, build scripts and proc macros, all features
 OUT = "/daodan/out/rust-analyzer"
 ANALYZER = f"{preparation.IN}/rust-analyzer"
@@ -538,7 +542,8 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
 
     result = container.run_in_container(
         project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=out, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=BUILD + len(boxes) * 2 * LIMIT, memory=MEMORY, engine=engine, inputs=inputs,
+        **preparation.resources(preparation.rust, project=project_dir, least=MEMORY),
+        timeout=BUILD + len(boxes) * 2 * LIMIT, engine=engine, inputs=inputs,
         tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys([*needs["hosts"], *declared.get("hosts", ())])))
     if result["state"] == "gap":
@@ -578,7 +583,7 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots: set[str], boxes=(),
-          toolchains=(), declared: dict | None = None, engine=None) -> dict:
+          toolchains=(), declared: dict | None = None, engine=None) -> IndexResult:
     """The rust-analyzer index of each of `boxes` in Daodan's container, with the engine the pass found
     (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`); `roots` the folders of the crates and
     workspaces as the pre-map names them (`structure`). Nothing of it runs on the host."""
@@ -587,8 +592,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     if not boxes:
-        return runtime.refused("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runtime.Unavailable(
-            "the pre-map names no Cargo package: no crate to index", "none: the Rust files keep their static facts"))
+        return {**runtime.refused("rust-analyzer", rx.RUST_ANALYZER_RELEASE, runtime.Unavailable(
+            "the pre-map names no Cargo package: no crate to index", "none: the Rust files keep their static facts")),
+                "no_unit": True}  # the stage gives the cause of the build model where it has one
     boxed = _boxed(project_dir, work_dir, list(boxes), list(toolchains), declared or {}, engine)
     if "state" in boxed:
         return {"indexes": [], "runs": [], "indexer": code_graph.indexer("rust-analyzer", rx.RUST_ANALYZER_RELEASE,

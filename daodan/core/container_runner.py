@@ -35,6 +35,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 SCRIPTS = SCRIPT_DIR / "entry_points"  # Daodan's own files a tool carries (no URL: the `.mjs` scripts), beside their sources
 BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources (`dockerfile_stages.go`)
 
+from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
@@ -115,6 +116,8 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     "uv": {"files": [preparation.UV],
            "setup": [f"tar -xzf {IN}/uv.tar.gz -C {T} && cp {T}/uv-x86_64-unknown-linux-gnu/uv {T}/bin/"]},
     "npm": {"files": [NODE], "setup": [UNPACK["node"]], "runs_on": ("node",)},
+    "npm-installed": {"files": [NODE, (None, None, "npm_installed.cjs")], "setup": [UNPACK["node"]],
+                      "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     "nx": {"files": [NODE, (None, None, nx.SCRIPT)],
            "setup": [UNPACK["node"], f"cp {IN}/{nx.SCRIPT} {T}/{nx.SCRIPT}"],
            "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
@@ -257,7 +260,10 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     # Tool archives carry upstream uid/gid values. Kiri needs only the files and modes in its state volume.
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
              "env": {**ENV, "TAR_OPTIONS": "--no-same-owner"}, "phase": phase}
-    return (first, [*spec["files"], *chains["files"], *needs["files"]],
+    files = [*spec["files"], *chains["files"], *needs["files"]]
+    if tool == "renovate" and any(c.get("env", {}).get("DAODAN_WORKFLOW") for c in commands):
+        files.extend([renovate.EXPRESSIONS, (None, None, "workflow_linux.mjs")])
+    return (first, files,
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
 
 
@@ -269,7 +275,7 @@ def _node(project: Path, refused=()) -> dict:
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused)
 
 
-def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
+def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandRunner:
     """`runner(commands, toolchains) -> results` for `premap.derive`: see the module's docstring. `toolchains`,
     entries of the pre-map's facet, are installed by mise first where the tool runs on them; `toolchains` given
     here is the default when the caller passes none (an analyzer, which holds the pre-map)."""
@@ -281,7 +287,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
 
     default = toolchains
 
-    def run(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
+    def run(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         toolchains = toolchains or default
         tool = commands[0]["tool"]
         if tool not in TOOLS or any(c["tool"] != tool for c in commands):
@@ -377,7 +383,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
         return [{**answer, "root": roots[n + 1], **({"gaps": gaps} if n == 0 and gaps else {})}
                 for n, answer in enumerate(answers[1:])]
 
-    def by_tool(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
+    def by_tool(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         from daodan.core import egress
         with egress.asking(commands[0]["tool"] if commands else ""):  # the tool's hosts are asked about together
             return run(commands, toolchains, refused)

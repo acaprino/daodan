@@ -8,7 +8,10 @@ so each test reads the two scripts it was sent and plays their logs. Programs an
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -157,7 +160,8 @@ def test_the_generated_tsconfig_carries_the_aliases_from_the_copys_root(tmp_path
     assert "paths" not in json.loads(target.read_text(encoding="utf-8"))["compilerOptions"]
 
 
-def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in_the_same_container(sandbox):
+def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in_the_same_container(sandbox, monkeypatch):
+    monkeypatch.setattr(container, "free_memory", lambda: 6 * 2**30)
     project = _written(sandbox["root"] / "project" / "mono", {**MONOREPO, "pnpm-lock.yaml": "lockfileVersion: 9\n"})
     unbound = '["packages/web/src/main.ts", 3, 20, "index", "NodeJS.ProcessEnv"]\n'
     box = _contained(sandbox, index=FIXTURES / "ts/index.scip", unbound=unbound)
@@ -169,7 +173,8 @@ def test_the_packages_are_restored_the_projects_own_way_and_the_index_follows_in
     [asked] = box.asked
     assert asked["project"] == project.resolve() and asked["engine"] is engine
     assert (asked["image"], asked["outputs"], asked["memory"]) == (typescript.IMAGE, [typescript.OUT],
-                                                                 typescript.MIN_FREE)
+                                                                 max(typescript.MIN_FREE, 5 * 2**30))
+    assert asked["workers"]["count"] == 2 and asked["memory_exact"]
     assert asked["registries"] == preparation.NODE_REGISTRIES  # npm's only: no stated Node, no Yarn
     assert asked["env"]["PATH"] == preparation.PATH and asked["env"]["HOME"] == preparation.ENV["HOME"]
     (shell, flag, prepare), (_shell, _flag, execute) = asked["prepare"], asked["command"]
@@ -490,6 +495,14 @@ def test_the_project_runs_on_the_node_it_states_and_the_indexer_on_daodans(sandb
                                     typescript.UNBOUND}
     typescript.index(project, sandbox["root"] / "work", roots={""}, toolchains=stated[1:])
     assert "mise" not in box.asked[1]["prepare"][2] and f"{IN}/mise" not in box.asked[1]["inputs"]
+    typescript.index(project, sandbox["root"] / "work", roots={""},
+                     toolchains=[{**stated[1], "version": ">=20.1.7 <21"}])
+    prepared = box.asked[2]["prepare"][2]
+    assert "mise ls-remote node" in prepared and ">=20.1.7 <21" in prepared and "process.versions.node" in prepared
+    typescript.index(project, sandbox["root"] / "work", roots={""},
+                     toolchains=[{**stated[0], "version": "latest"}])
+    prepared = box.asked[3]["prepare"][2]
+    assert "mise install node@latest" in prepared and "process.versions.node" in prepared
 
 
 def test_the_type_packages_follow_the_restore_and_the_prepare_run_lists_those_added(sandbox):
@@ -760,9 +773,10 @@ def test_the_declared_source_roots_are_told_to_pyright(tmp_path):
 def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environment_lacks(sandbox):
     assert python.NEEDS_CONTAINER is True
     project = _written(sandbox["root"] / "project" / "py", {
-        "svc/pyproject.toml": '[project]\nname = "svc"\n', "svc/setup.py": "from setuptools import setup\nsetup()\n",
+        "svc/pyproject.toml": '[project]\nname = "svc"\n', "svc/setup.py": "from setuptools import setup\nsetup(install_requires=['demo==1.0'])\n",
+        "svc/Pipfile": "[packages]\n",
         "svc/lib/app/__init__.py": "", "tools/x.py": "print(1)\n"})
-    units = [{"root": "svc", "name": "svc", "manifests": ["svc/pyproject.toml", "svc/setup.py"],
+    units = [{"root": "svc", "name": "svc", "manifests": ["svc/Pipfile", "svc/pyproject.toml", "svc/setup.py"],
               "source_roots": ["lib"]}]
     sandbox["monkeypatch"].setattr(
         rx, "python_environment",
@@ -782,9 +796,13 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     result = python.index(project, sandbox["root"] / "work", units=units)
     assert "state" not in result, result.get("reason")
     assert sandbox["fake"].calls == []
-    # Manifests are passed to python_prep.py inside the container; setup.py is an unread manifest gap.
+    # Manifests are passed to python_prep.py inside the container, setup.py's requirements as lines; the Pipfile is an
+    # unread manifest gap.
     inputs = box.asked[0]["inputs"]
-    assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == ["svc/pyproject.toml"]
+    assert box.asked[0]["workers"]["variables"] == preparation.python.WORKERS
+    assert box.asked[0]["memory_exact"]
+    assert json.loads(Path(inputs[f"{IN}/manifests.json"]).read_text(encoding="utf-8")) == {
+        "manifests": ["svc/pyproject.toml"], "requirements": ["demo==1.0"]}
     assert inputs[f"{IN}/python_prep.py"] == python.PREP
     assert f"{IN}/uv.tar.gz" in inputs and f"{IN}/node.tar.gz" in inputs
     [run] = result["runs"]
@@ -792,12 +810,27 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
     assert "gaps" not in run
     assert LINK in result["gaps"]
     gaps = [gap for gap in result["gaps"] if gap != LINK]
-    assert [(gap["kind"], gap["path"]) for gap in gaps] == [("manifest_unread", "svc/setup.py"),
+    assert [(gap["kind"], gap["path"]) for gap in gaps] == [("manifest_unread", "svc/Pipfile"),
                                                             ("restore_failed", "svc")]
     assert gaps[1]["manager"] == "uv" and "no wheel for demo" in gaps[1]["detail"]
     roots = python.tasks(result["configs"])
     assert python.missing(None, ["svc/lib/app/late.py", "tools/x.py"], roots) == {
         "tools/x.py": "outside every Python project the pre-map states"}
+    broken = _written(sandbox["root"] / "project" / "broken", {"setup.cfg": "not a section\n"})
+    _payload, broken_gaps = python._unit_manifests(broken, {"root": ""})
+    assert [(gap["kind"], gap["path"]) for gap in broken_gaps] == [("manifest_unreadable", "setup.cfg")]
+
+
+def test_an_unreadable_setup_cfg_is_a_gap_by_its_line_never_by_its_text(tmp_path):
+    """configparser's error repeats the lines it cannot read, and a configuration line can hold a credential."""
+    value = "Zq" + "8x" * 10  # built here: no credential-shaped literal in the repository
+    for text, said in (("[metadata]\nname = demo\nindex " + value + "\n", "ParsingError: invalid INI on line 3"),
+                       ("index " + value + "\n", "MissingSectionHeaderError: invalid INI on line 1")):
+        broken = _written(tmp_path / str(len(text)), {"setup.cfg": text})
+        _payload, gaps = python._unit_manifests(broken, {"root": ""})
+        assert [(gap["kind"], gap["detail"]) for gap in gaps] == [
+            ("manifest_unreadable", "the environment could not read setup.cfg: " + said)]
+        assert value[:8] not in json.dumps(gaps)
 
 
 def test_python_preflights_declared_hosts_before_acquiring_engine_and_handles_missing_indexer(sandbox):
@@ -861,18 +894,17 @@ def test_python_reads_the_project_on_the_python_its_folder_states_and_says_which
 
 def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(tmp_path):
     from daodan.core.indexers import python_prep
-    assert python_prep._valid_requirement("fastapi>=0.115.0,<1")
-    assert python_prep._valid_requirement("uvicorn[standard]==0.32.0; python_version >= '3.12'")
-    assert not python_prep._valid_requirement("-r other.txt")
-    assert not python_prep._valid_requirement("pkg @ https://evil.example/pkg.whl")
-    assert not python_prep._valid_requirement("git+https://github.com/org/repo.git")
-
     work = _written(tmp_path / "work", {
-        "pyproject.toml": '[project]\nname="app"\ndependencies=["httpx>=0.27", "bad @ https://x/y.whl"]\n',
-        "requirements.txt": "attrs==24.2.0 # inline note\n--extra-index-url https://evil.example\n",
+        "pyproject.toml": '[project]\nname="app"\ndependencies=["fastapi>=0.115.0,<1", "bad @ https://x/y.whl", '
+                          '"other@file:vendor", "bad==not a version", "-r other.txt"]\n',
+        "requirements/base.txt": "attrs==24.2.0 # inline note\n--extra-index-url https://evil.example\n"
+                                 "uvicorn[standard]==0.32.0; python_version >= '3.12'\n"
+                                 "git+https://github.com/org/repo.git\n",
     })
-    reqs = python_prep._declared_requirements(work, ["pyproject.toml", "requirements.txt"], "uv", {})
-    assert reqs == ["attrs==24.2.0", "httpx>=0.27"]
+    inputs, gaps = python._unit_manifests(work, {"root": ""})
+    assert not gaps and inputs["manifests"] == ["pyproject.toml"]
+    reqs = python_prep._declared_requirements(work, uv="uv", env={}, **inputs)
+    assert reqs == ["attrs==24.2.0", "fastapi>=0.115.0,<1", 'uvicorn[standard]==0.32.0; python_version >= "3.12"']
 
     site = tmp_path / "venv/lib/python3.12/site-packages"
     site.mkdir(parents=True)
@@ -883,9 +915,31 @@ def test_python_prep_validates_requirements_reads_manifests_and_neutralizes_pth(
     assert (site / "trap.pth").read_text(encoding="utf-8") == "/opt/good\n"
 
 
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="real uv on Modal")
+def test_python_prep_uses_only_the_staged_inputs_and_uv_honours_the_marker_offline(sandbox):
+    root = sandbox["root"]
+    project = _written(root / "project", {"requirements.txt": 'winonly==1; sys_platform == "win32"\n'})
+    box = base._container_python(sandbox, Box(FIXTURES / "python/index.scip"))
+    python.index(project, root / "work")
+    staged = root / "inputs"
+    for dest, source in box.asked[0]["inputs"].items():
+        target = staged / Path(dest).relative_to(IN)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    # No Daodan or site-packages on sys.path and no requirements file in the project copy.
+    empty = root / "empty"
+    empty.mkdir()
+    meta = root / "env-meta.json"
+    subprocess.check_call([sys.executable, "-B", "-E", "-S", staged / "python_prep.py", empty, "",
+                           staged / "manifests.json", "uv", root / "venv", root / "environment.json", meta],
+                          cwd=root, env={**os.environ, "UV_OFFLINE": "1"}, timeout=60)
+    record = json.loads(meta.read_text(encoding="utf-8"))
+    assert record["requirements"] == ['winonly==1; sys_platform == "win32"']
+    assert record["packages"] == {} and record["failed"] == []
+
+
 def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
     """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): full prepare + scip-python + pyright."""
-    import os
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
         pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
     project = tmp_path / "py"

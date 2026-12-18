@@ -19,8 +19,9 @@ no test to run, is not one). `--store-durations` refreshes that file from the ru
 drops the tests that are gone): do it after the suite has changed much, and commit the file. One group again, alone:
 `-q -n 2 --splits 32 --group 14 --splitting-algorithm least_duration`.
 
-`--command` runs one command in the checkout instead of pytest, in the same image, and `--fetch` brings a file it wrote
-back to the same path here: a generated document whose test runs here, made with the same packages, e.g.
+`--command` runs one command in the checkout instead of pytest, in the same image, and `--fetch` brings the files it wrote
+(paths separated by commas) back to the same paths here: a generated document whose test runs here, made with the same
+packages, e.g.
 `modal run tests/modal_pytest.py --command "python daodan/core/registry_build.py build" --fetch daodan/data/service-registry.json`.
 
 # measured: the whole suite, 23 November 2026, seconds from the start to the end of the run (3919-3920 passed, 75 skipped,
@@ -85,31 +86,13 @@ COMPONENTS_VUE2 = ("vue@3.5.22", "typescript@5.6.3", "@vue/language-core@2.2.12"
 OBSERVER = REPO / "daodan/core/dynamic/javascript.py"
 BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), re.M)[1] if LOCAL else "",
          "/opt/babel/node_modules/@babel/core")
-# Secretlint's own executable (`secret_mask.ASSETS`, checked by its sha256): the test that starts the real tool on a
-# trap project (test_codebase_map_host_programs.py) finds it through DAODAN_SECRETLINT.
-SECRETLINT = ("https://github.com/secretlint/secretlint/releases/download/v14.0.1/secretlint-14.0.1-linux-x64",
-              "4fe869e7fe3d1bb3bf24003bea6b556d3a6d5343c393ca85301cae70c935fa98", "/opt/secretlint")
-FETCH_SECRETLINT = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-                    "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s', 'wb').write(data)\"" % SECRETLINT)
-# The stack-analyser release (`daodan/core/stack_analyser.py`: its URL and SHA256, repeated here because this launcher
-# does not import daodan/core; tests/test_codebase_map_stack_analyser.py compares them) in /opt/stack-analyser, the
-# archive kept beside what it unpacks to: `real_stack` (conftest.py) and the naive starts of the proof on a trap project
-# (test_codebase_map_host_programs.py) find it through DAODAN_STACK_ANALYSER, and the proof checks the archive's sha256
-# again. The proof itself installs the release and Daodan's Node the product's way (`stack_analyser.cli` and `node`, into a
-# folder of the test): the container needs github.com and nodejs.org when it runs: the image's Node is another one and its copy of the release
-# serves the naive starts.
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.10/"
-                  "stack-analyzer-daodan-1.27.6-daodan.10.tgz",
-                  "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d", "/opt/stack-analyser")
-FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
-                        "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
-                        % STACK_ANALYSER)
 # Debian's headless JDK 17 builds and runs the JVM recorder in its own tests (test_codebase_map_dynamic_jvm.py);
 # its package wants the manual folder the slim image leaves out.
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
          .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
-                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5")
+                      "xvfb", "xauth", "python3-xlib", "python3-pil", "python3-tk", "python3-pyqt5",
+                      "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/node /usr/local/bin/node",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/npm /usr/local/bin/npm",
@@ -123,13 +106,16 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("npm install --prefix /opt/components-vue2 --no-audit --no-fund --ignore-scripts "
                        + " ".join(COMPONENTS_VUE2))
          .pip_install("pytest", "pytest-xdist", "pytest-split==0.11.0", "uv==0.11.28", "mcp>=2.0.0,<3",
-                      "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5",
-                      "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
-                      "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0")
-         .run_commands(FETCH_SECRETLINT, f"chmod +x {SECRETLINT[2]}")
-         .run_commands(f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
-                       f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
+                      "hypothesis==6.177.1", "networkx>=3.4,<4", "tree-sitter==0.26.0",
+                      "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2",
+                      "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0",
+                      "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43",
+                      "google-re2==1.1.20261208", "pyahocorasick==2.3.1",
+                      # the Qt window of the GUI start test, in the image's Python 3.13: Debian's python3-pyqt5
+                      # is for its own python3, before the 3.12 the call recorder needs
+                      "PyQt5==5.15.11"))
 if LOCAL:
+    image = image.pip_install_from_requirements(str(REPO / "benchmarks/ui-vision/requirements.txt"))
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.
@@ -137,7 +123,7 @@ if LOCAL:
     for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
-    for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
+    for file in ("AGENTS.md", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json",
                  ".mukade/endpoints.json", ".mukade/.gitignore", ".mukade/README.md"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)
@@ -163,8 +149,11 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     if storing:
         command.append("--clean-durations")
     print("$", shlex.join(command), flush=True)
-    environment = {**os.environ, "PYTHONUTF8": "1", "DAODAN_TEST_BABEL": BABEL[1], "DAODAN_SECRETLINT": SECRETLINT[2],
-                   "DAODAN_STACK_ANALYSER": "/opt/stack-analyser/package/dist/cli.mjs"}
+    # Use the product's archive, digest and installer once for all workers in this container.
+    cli = subprocess.check_output([sys.executable, "-B", "-c", "from daodan.core.stack_analyser import cli; print(cli())"],
+                                  cwd=REMOTE, text=True, timeout=120).strip()
+    environment = {**os.environ, "PYTHONUTF8": "1", "DAODAN_TEST_BABEL": BABEL[1],
+                   "DAODAN_STACK_ANALYSER": cli}
     started = time.monotonic()
     done = subprocess.run(command, cwd=REMOTE, env=environment, **(CAPTURE if capture else {}))
     if capture:
@@ -174,13 +163,14 @@ def pytest(arguments: list, capture: bool = False) -> tuple:
     return done.returncode, done.stdout or "", durations
 
 
-@app.function(cpu=2, memory=4096, timeout=900)
-def run(arguments: list, fetch: str) -> tuple:
-    """One command in the checkout, its output streamed: (exit code, the text of `fetch` after it, or None)."""
+# measured: the secret-detection benchmark's measure.py and measure_rules.py took 822 s on 4 cores,
+# measure_rules.py for Kingfisher 463 s more and for Titus 4,180 s more (15 December 2026); the job allows 240 min
+@app.function(cpu=2, memory=4096, timeout=12600)
+def run(arguments: list, fetch: list) -> tuple:
+    """One command in the checkout, its output streamed: (exit code, the text of each path of `fetch` it left)."""
     print("$", shlex.join(arguments), flush=True)
     code = subprocess.run(arguments, cwd=REMOTE, env={**os.environ, "PYTHONUTF8": "1"}).returncode
-    path = Path(REMOTE, fetch)
-    return code, path.read_text(encoding="utf-8") if fetch and path.is_file() else None
+    return code, {name: Path(REMOTE, name).read_text(encoding="utf-8") for name in fetch if Path(REMOTE, name).is_file()}
 
 
 def shards_of(arguments: list) -> tuple:
@@ -216,11 +206,12 @@ def sharded(arguments: list, shards: int) -> list:
 @app.local_entrypoint()
 def main(args: str = "", command: str = "", fetch: str = ""):
     if command:
-        code, text = run.remote(shlex.split(command), fetch)
-        if text is not None:
-            (REPO / fetch).write_text(text, encoding="utf-8", newline="\n")
-            print(f"{fetch} written")
-        if code or (fetch and text is None):
+        wanted = [name for name in fetch.split(",") if name]
+        code, texts = run.remote(shlex.split(command), wanted)
+        for name, text in texts.items():
+            (REPO / name).write_text(text, encoding="utf-8", newline="\n")
+            print(f"{name} written")
+        if code or len(texts) < len(wanted):
             raise SystemExit(code or 1)
         return
     arguments, shards = shards_of(shlex.split(args))

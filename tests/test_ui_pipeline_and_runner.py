@@ -88,6 +88,7 @@ def test_ui_context_build_packet_names_every_file_and_never_executes_project_cod
         "setup.py": f"from pathlib import Path\nPath({str(marker)!r}).write_text('ran')\n",
         ".env": "API_SECRET=ultra-sensitive-token-999\n",
         "service.env": "DB_PASSWORD=top-secret-service-999\n",
+        "docker-compose.env": "DB_PASSWORD=private-compose-999\n",
         "src/App.tsx": "export function App() { return <button>Buy</button>; }\n",
     })
     _git_commit(project)
@@ -105,9 +106,10 @@ def test_ui_context_build_packet_names_every_file_and_never_executes_project_cod
     assert not marker.exists(), "project code must never execute on host"
     assert "ultra-sensitive-token-999" not in serialized
     assert "top-secret-service-999" not in serialized
+    assert "private-compose-999" not in serialized
     # an environment file is a file of the project as any other (the owner's rule of 10 December 2026): the packet
     # names it; its text is no snippet, and Secretlint masks the prompt where it leaves for the model
-    assert {".env", "service.env"} <= set(packet.paths)
+    assert {".env", "service.env", "docker-compose.env"} <= set(packet.paths)
     snippet_paths = {s.path for s in packet.files}
     assert {"package.json", "README.md", "Dockerfile"} <= snippet_paths
     pkg_snippet = next(s.content for s in packet.files if s.path == "package.json")
@@ -154,6 +156,7 @@ def test_ui_context_ensure_caches_stub_and_custom_model_and_reads_fast(tmp_path:
 
     ran_rec = ui_context.ensure(manifest, model=fake_model)
     assert ran_rec["state"] == "ran"
+    assert "model" not in ran_rec
     assert len(ran_rec["targets"]) == 1
     assert ran_rec["targets"][0]["name"] == "Demo Web"
     assert ui_context.state(manifest) == "fresh"
@@ -275,7 +278,8 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
             ui.UITarget(name="Ops TUI", technology="textual", kind="app", surface="tui", root="cli"),
         ), ()
 
-    ui_context.ensure(manifest, model=model)
+    model.model_name = "ui-detector"
+    assert ui_context.ensure(manifest, model=model)["model"] == "ui-detector"
     stamp_after = visual.inputs_stamp(run_dir)
     assert stamp_after != stamp_before
 
@@ -296,6 +300,7 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     apps = [e for e in env["entities"] if e["type"] == "applicazione"]
     assert {a["name"] for a in apps} == {"Shop Web", "Ops TUI"}
     for a in apps:
+        assert a["version_producer"] == {"producer": "daodan.ui", "model": "ui-detector"}
         assert a["species"] == "applicazione"
         assert a["concrete"] is True
         assert node_model.natures(a["species"], a["location"]) == ["persone"]
@@ -321,6 +326,43 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     # Code-level app_view graph remains clean and unaffected by UI/system-map nodes.
     code_graph = app_view.graph(env)
     assert not any(n["kind"] in ("dispositivo", "applicazione", "schermata") for n in code_graph["nodes"])
+
+
+def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_path: Path) -> None:
+    """An observed page must survive serialization. Only relations can carry the observed grade."""
+    from daodan.core import observed_entries, project_rows
+    project = tmp_path / "explored"
+    write(project, {
+        "web/package.json": json.dumps({"name": "shop-web", "version": "1.0.0", "scripts": {"dev": "vite"}}),
+        "web/main.tsx": "export function start() {}\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "e1", engine=False)
+    run_dir = project / ".daodan/map/runs/e1"
+    manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    def model(_stack, *, context=None, root=None):
+        return (ui.UITarget(name="Shop Web", technology="react", kind="app", surface="web", root="web"),), ()
+
+    ui_context.ensure(manifest, model=model)
+    with open_snapshot(manifest) as store:
+        explored_on = logical_digest(store)
+    observed_entries.write(manifest, [{
+        "root": "web", "declared_in": "web/package.json#scripts.dev", "digest": explored_on,
+        "pages": [{"url": "http://localhost:5173/settings", "title": "Impostazioni", "controls": []}],
+    }])
+
+    envelope = visual.build_envelope(run_dir, symbols=False)
+    visual.validate_envelope(envelope)
+    [screen] = [e for e in envelope["entities"] if e["type"] == "schermata" and e["name"] == "Impostazioni"]
+    assert screen["status"] == "confirmed"
+    [contains] = [r for r in envelope["relations"] if r["kind"] == "contains" and r["target"] == screen["ref"]]
+    assert contains["status"] == "observed"
+
+    rows = {row["key"]: row for row in project_rows.from_envelope(envelope)}
+    assert rows[screen["ref"]]["fields"]["status"] == "confermato"
+    assert rows[contains["ref"]]["fields"]["grade"] == "observed"
 
 
 # ---------------------------------------------------------------------------
@@ -409,7 +451,7 @@ def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_pat
     assert "no_ui" not in planned_stub
 
 
-def test_plan_found_excludes_no_ui_starts_from_explore_actions(tmp_path: Path) -> None:
+def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Path) -> None:
     project = tmp_path / "mono"
     write(project, {
         "api/package.json": json.dumps({"name": "api", "scripts": {"start": "node server.js"}}),
@@ -431,8 +473,10 @@ def test_plan_found_excludes_no_ui_starts_from_explore_actions(tmp_path: Path) -
 
     ui_context.ensure(manifest, model=only_web)
     found = pipeline_plan._found(manifest, {}, {}, [], lambda *_: None)
-    explore_roots = [action["target"]["root"] for action in found.get("explore", [])]
-    assert explore_roots == ["web"]
+    api, web = found["explore"]
+    assert (api["target"]["root"], api["target"]["surface"]) == ("api", None)
+    assert (web["target"]["root"], web["target"]["surface"]) == ("web", "web")
+    assert [one["root"] for action in (api, web) for one in action["alternatives"] if one["preselected"]] == ["api", "web"]
 
 
 def test_ui_record_deferred_surface_emits_deferred_gap() -> None:
@@ -819,6 +863,7 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
         )
         via_engine = ui_context.ensure(manifest)
         assert via_engine["state"] == "ran" and calls["count"] == 2
+        assert via_engine["model"] == "qwen3"
     finally:
         server.shutdown()
         server.server_close()

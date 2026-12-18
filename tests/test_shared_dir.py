@@ -1,6 +1,6 @@
 """`DAODAN_SHARED_DIR`: where Daodan keeps what it shares across projects (language engines, npm and uv caches,
 models, the container engine's WSL distribution), on the disk its owner chooses. Unset, it is the per-user cache
-folder's `Daodan`, as before. Every reader goes through `embedding_worker.shared_cache_dir`.
+folder's `Daodan`, as before. The shared helper is also exposed as `embedding_worker.shared_cache_dir`.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_shared_dir.py
 """

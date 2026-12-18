@@ -3,6 +3,16 @@ from __future__ import annotations
 
 from .base import IN, T, TAR, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run
+    "dotnet": "Start: dotnet run takes --project where the folder holds several projects or only a solution. "
+              "Properties/launchSettings.json gives the launch profile and its URLs.",
+    # https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel/endpoints
+    "aspnetcore": "Start: with no endpoint configuration Kestrel listens on http://localhost:5000. "
+                  "ASPNETCORE_URLS, --urls or the launch profile change it. An HTTPS endpoint needs a certificate.",
+}
+
 VERSION = "10.0.404"
 ARCHIVE = (
     f"https://builds.dotnet.microsoft.com/dotnet/Sdk/{VERSION}/dotnet-sdk-{VERSION}-linux-x64.tar.gz",
@@ -28,6 +38,9 @@ RESTORE = {
             " \"$p\"; done; false; }; }",
 }
 ENV = None
+# Environment.ProcessorCount drives MSBuild and the test host. The GC reads the cgroup
+# memory limit. A killed test reaches dynamic.dotnet as tests_killed.
+WORKERS = ("DOTNET_PROCESSOR_COUNT",)
 
 
 def used(one: dict) -> bool:

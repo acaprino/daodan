@@ -5,7 +5,7 @@ import { normalizeProfile } from '../src/profiles.ts';
 import type { Host } from './server.ts';
 
 export const STORAGE = 'daodan-app-v3';  // v3: the step of the analysis is an id of the plan, which the stages of v2 are not
-export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'engine';
+export type Place = 'overview' | 'analysis' | 'graph' | 'code' | 'exploration' | 'engine';
 // The step of the analysis in view: «repository», or the id of a step of the plan (`pipeline.IDS`).
 export type Stage = string;
 export type Kept = {
@@ -18,6 +18,7 @@ export type Kept = {
   graphCompact: boolean;  // compact node face: logo/icon and name alone, smaller boxes
   requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
   desktopNotices: boolean;  // what asks or an analysis that ends is said by Windows too, with Daodan not in front
+  dynamicStep: boolean;  // an analysis runs the project's tests and starts its apps in the container; off, it starts with `run_commands: none`
   graphSearch: string; graphRoot: string; graphOpen: string[];
   natures: Nature[]; natureMode: NatureMode;
   graphProfile: string | null;
@@ -26,10 +27,10 @@ export type Kept = {
   codeFile: string; codeLine: number;  // the file read on the code screen, and the line it is read at (0: none)
 };
 
-const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'engine'];
+const PLACES: readonly string[] = ['overview', 'analysis', 'graph', 'code', 'exploration', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true,
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, graphCompact: false, requestsClosed: [], desktopNotices: true, dynamicStep: true,
   graphSearch: '', graphRoot: '', graphOpen: [], natures: [], natureMode: 'highlight', graphProfile: null, graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
   graphMinimap: true, codeFile: '', codeLine: 0,
 };
@@ -55,6 +56,7 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!Array.isArray(kept.requestsClosed) || kept.requestsClosed.some(key => typeof key !== 'string')) kept.requestsClosed = [];
   if (typeof kept.graphCompact !== 'boolean') kept.graphCompact = false;
   if (typeof kept.desktopNotices !== 'boolean') kept.desktopNotices = true;
+  if (typeof kept.dynamicStep !== 'boolean') kept.dynamicStep = true;
   if (typeof kept.graphMinimap !== 'boolean') kept.graphMinimap = true;
   if (typeof kept.codeFile !== 'string') kept.codeFile = '';
   if (!Number.isInteger(kept.codeLine) || kept.codeLine < 0) kept.codeLine = 0;

@@ -77,6 +77,8 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.indexers import jvm
@@ -144,7 +146,7 @@ def external(callee: dict) -> dict:
             "package": module.rpartition(".")[0] or module, "version": None}
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, sources, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root,
     tool, runner, argv}`, the runner the build's wrapper where its folder has one, else its program (`PROGRAMS`),
     the command a `tests` entry declares for that runner and folder (`dynamic.declared`, with its `declared_in`)
@@ -586,7 +588,7 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str, memory: in
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs, one container run per build over a copy of its folder, read back from `out_dir`:
     `{state, sites, runs, gaps, facts}`, `state` `ran`, `gap` (no container, or a JDK the image lacks: `cause`,
     `remedy`) or `failed` (the preparation failed: `cause`, `remedy`) when no build's tests ran; a build that did

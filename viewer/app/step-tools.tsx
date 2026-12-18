@@ -1,7 +1,7 @@
 // What the header of every step has: what was done in the step, in the details, and the whole analysis again.
 import { useMemo, useRef } from 'react';
 import type { ComponentType } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';

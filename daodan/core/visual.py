@@ -59,6 +59,7 @@ from daodan.core import confinement  # noqa: E402
 from daodan.core import edge_view  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import node_model  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core import source_reader  # noqa: E402
@@ -68,19 +69,16 @@ SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
 TECHNOLOGY_CATEGORIES = ("framework", "tool")  # the registry's categories that are nodes under TECHNOLOGIES; libraries stay in module stacks
 TECHNOLOGIES = "group:technologies"
-_SECRET_WORDS = ("password=", "passwd=", "secret=", "token=", "apikey=", "api_key=")
 
 
 def sanitize_address(text: str) -> str:
-    """An address without credentials, query or fragment; text carrying a secret outside a URL is dropped."""
+    """Keep the endpoint of a URL and let the secret check read the displayed text."""
     parts = urlsplit(text) if isinstance(text, str) else None
     if parts and parts.scheme and parts.netloc:
         host = parts.hostname or ""
         netloc = f"{host}:{parts.port}" if parts.port else host
-        return urlunsplit((parts.scheme, netloc, parts.path, "", ""))
-    if isinstance(text, str) and any(word in text.casefold() for word in _SECRET_WORDS):
-        return ""
-    return text
+        text = urlunsplit((parts.scheme, netloc, parts.path, "", ""))
+    return secret_mask.tool_result({"address": text}).get("address", "")
 
 
 def _chunks(items: list, size: int = LIMIT):
@@ -120,6 +118,7 @@ def _finish_relations(entities: dict, relations: dict) -> None:
     facts, unless its producer said it) and its status: the one asked, or its weaker node's where that is weaker
     (`node_model.relation_status`). Here and not where a relation is added: a node's status can come after."""
     for found in relations.values():
+        found.pop("_confirmed_targets", None)
         found.setdefault("generators", edge_view.generators(found))
         found["status"] = node_model.relation_status(
             found.get("status"), *(entities[end].get("status") for end in (found["source"], found["target"]) if end in entities))
@@ -150,12 +149,21 @@ def incoherent_relations(envelope: dict) -> list[dict]:
 def _call(relations: dict, source: str, target: str, call: dict) -> None:
     """A resolved call from `source` to `target`, counted, with its site among the 20 a relation keeps."""
     status = call.get("confidence") or "confirmed"
-    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     conflict = bool(call.get("conflict"))
+    site_key = (call["file"], call["span"][0], call.get("target_id"))
+    if status == edge_view.OBSERVED and not conflict and call.get("target_id"):
+        confirmed = relations.get(f"calls:{source}->{target}")
+        if confirmed is not None and site_key in confirmed.get("_confirmed_targets", ()):
+            grades = list(dict.fromkeys([*(confirmed.get("grades") or ["confirmed"]), edge_view.OBSERVED]))
+            confirmed["grades"] = grades
+            return
+    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     if conflict:
         ref += " conflict"
     found = relations.setdefault(ref, {"ref": ref, "kind": "calls", "source": source, "target": target,
                                        "status": status, "evidence": [], **({"conflict": True} if conflict else {})})
+    if status == "confirmed" and not conflict and call.get("target_id"):
+        found.setdefault("_confirmed_targets", set()).add(site_key)
     found["counts"] = {"calls": found.get("counts", {}).get("calls", 0) + 1}
     evidence = {"path": call["file"], "line": call["span"][0]}
     if conflict or status == edge_view.OBSERVED:
@@ -227,7 +235,17 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     classified = ({one["id"]: one for one in (runnable_rec.get("output") or {}).get("modules") or ()
                    if isinstance(one, dict) and one.get("id")}
                   if runnable_rec.get("state") == "ran" else {})
+    # Who judged: the task, and its version and the model where the record says them. Nothing is deduced.
+    judged_by = {"origin": "model", "producer": runnable_task.NAME,
+                 **({"version": str(runnable_rec["version"])} if type(runnable_rec.get("version")) in (int, str) else {}),
+                 **({"model": runnable_rec["model"]} if isinstance(runnable_rec.get("model"), str) and runnable_rec["model"] else {})}
     by_id = {}
+    # Name the input that produced the module. Neither a toolchain it uses nor runnable's model wrote its name.
+    module_sources = {
+        "declared": {"producer": modules.DECLARED_FILE},
+        "proposed": {"producer": modules.LEDGER_FILE},
+        "build": {"producer": "module_derive"},
+    }
     for module in graph.get("modules", []):
         ref = _module_ref(module)
         by_id[module["id"]] = ref
@@ -244,8 +262,12 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 classification["surfaces"] = list(verdict["surfaces"])
             if isinstance(verdict.get("runnable"), bool):
                 classification["runnable"] = verdict["runnable"]
+            if classification:
+                # The module can be declared or built even when the model supplied its classification.
+                classification["field_provenance"] = {key: dict(judged_by) for key in classification}
         entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
                provenance=module.get("provenance"), status=module.get("status"),
+               version_producer=module_sources.get(module.get("provenance")),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
                location="external" if external else "internal",
@@ -271,7 +293,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             target_entity = entities[by_id[unit["id"]]]
             if unit["technologies"]:
                 target_entity["technologies"] = unit["technologies"]
-            for field in ("frameworks", "libraries", "services", "tools"):
+            for field in ("frameworks", "libraries", "resolved_libraries", "installed_libraries", "services", "tools"):
                 if unit.get(field) is not None:
                     target_entity[field] = unit[field]
 
@@ -303,24 +325,25 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                     _call(relations, source, target, call)
 
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
-    # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
+    # registry proposes, with type, site and mark, linked only to declaring files.
     from daodan.core import service_registry
     marked = service_registry.marked()
+    registry = {"producer": "technologies", "version": str(technologies.MATCHER_VERSION)}
     for item in stack["technologies"]:
         if item["category"] != "service":
             continue
         ref = f"external:{item['id']}"
         proposed = {} if ref in entities else {  # a module the project declares keeps its own states and evidence
-            "provenance": "registry", "status": "inferred",
+            "provenance": "registry", "version_producer": registry, "status": "inferred",
             "evidence": [{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"]) if s["strength"] == "declared" and s["path"]][:20]}
         entity(ref, "external", item["name"], location="external", node_type=item["type"], site=item["site"],
                mark=item["id"] if item["id"] in marked else None, **proposed)
         for sign in technologies.sites(item["signs"]):
-            source, certain = f"file:{sign['path']}", sign["strength"] == "declared"
-            if source in entities:
-                key = f"uses:{source}->{ref}" + ("" if certain else " uncertain")
+            source = f"file:{sign['path']}"
+            if source in entities and sign["strength"] == "declared":
+                key = f"uses:{source}->{ref}"
                 used = relations.setdefault(key, {"ref": key, "kind": "uses", "source": source, "target": ref, "counts": {"uses": 0},
-                                                  "status": "confirmed" if certain else "uncertain", "evidence": []})
+                                                  "status": "confirmed", "evidence": []})
                 used["counts"]["uses"] += 1
                 used["evidence"] = [*used["evidence"], {"path": sign["path"], "line": sign["line"]}][:20]
 
@@ -331,7 +354,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     for ident, item in built.items():
         ref = f"technology:{ident}"
         entity(ref, "technology", item["name"], location="external", node_type=item["type"], provenance="registry",
-               status="inferred", mark=ident if ident in marked else None,
+               status="inferred", version_producer=registry, mark=ident if ident in marked else None,
                evidence=[{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"])
                          if technologies.module_declaration(s)][:20])
         memberships.append({"member": ref, "group": TECHNOLOGIES, "view": "logical"})
@@ -357,9 +380,10 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             if f"file:{path}" in entities:
                 memberships.append({"member": f"file:{path}", "group": ref, "view": view})
 
-    envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
+    reports = []
+    envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity, reports)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
-    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest)
+    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation, snapshot_digest, gaps)
     _finish_relations(entities, relations)
     for found in entities.values():
         if "address" in found:
@@ -380,6 +404,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "memberships": sorted(memberships, key=lambda item: (item["view"], item["group"], item["member"])),
         "gaps": gaps,
         "flows": envelope_flows,
+        **({"passive": reports} if reports else {}),
         **({"profiles": declared_profiles} if declared_profiles else {}),
         "technologies": [{"id": item["id"], "name": item["name"], "type": item["type"] or "altro",
                           "category": item["category"], **({"mark": item["id"]} if item["id"] in marked else {}),
@@ -466,6 +491,16 @@ def _site(site: str) -> dict:
     return {"path": path, "line": int(line)} if line.isdigit() else {"path": site, "line": None}
 
 
+def _link_status(edge: dict) -> tuple[str, str]:
+    if edge_view.uncertainty(edge):
+        return "uncertain", edge.get("origin") or "dedotto"
+    if edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
+        return edge_view.OBSERVED, edge.get("origin") or "osservato"
+    if edge.get("confidence") == "declared" or edge.get("origin") == "dichiarato":
+        return "declared", edge.get("origin") or "dichiarato"
+    return "confirmed", edge.get("origin") or "dedotto"
+
+
 def _link_relations(links: dict) -> list[dict]:
     """The deduced links between two files, one relation per kind, files, key, profile and certainty: a route call
     `calls` the file whose route it reaches (`uncertain` when several do), a reader `reads` the file that writes
@@ -473,7 +508,7 @@ def _link_relations(links: dict) -> list[dict]:
     A single side is no relation. A relation's `generators` are those of the links it sums (`edge_view.generators`)."""
     found: dict[tuple, dict] = {}
 
-    def add(kind, link_type, key, status, asking, offering, *links, origin="dedotto", grades=None, observed=None,
+    def add(kind, link_type, key, status, asking, offering, *link_items, origin="dedotto", grades=None, observed=None,
             profile=None, profile_site=None, condition=None):
         source, target = _site(asking)["path"], _site(offering[0])["path"]
         if source == target:
@@ -484,18 +519,21 @@ def _link_relations(links: dict) -> list[dict]:
         item = found.setdefault(ref, {"ref": ref, "kind": kind, "source": f"file:{source}", "target": f"file:{target}",
                                       "status": status, "origin": origin, "link_type": link_type, "key": key,
                                       "counts": {kind: 0}, "asking": [], "offering": [], "profile_sites": [],
-                                      "generators": [],
+                                      "generators": [], "_seen": False,
                                       **({"profile": profile} if profile else {}),
                                       **({"condition": condition} if condition else {})})
-        if grades and "grades" not in item:
-            item["grades"] = list(grades)
+        if item["_seen"] and item.get("condition") != condition:
+            item.pop("condition", None)
+        item["_seen"] = True
+        if grades:
+            item["grades"] = list(dict.fromkeys([*(item.get("grades") or ()), *grades]))
         if observed and "observed" not in item:
             item["observed"] = observed
         if profile_site and "profile_site" not in item:
             item["profile_site"] = profile_site
         if profile_site and profile_site not in item["profile_sites"]:
             item["profile_sites"].append(profile_site)
-        made = {name for link in links for name in edge_view.generators(link)} | set(item["generators"])
+        made = {name for link in link_items for name in edge_view.generators(link)} | set(item["generators"])
         item["generators"] = [name for name in edge_view.GENERATORS if name in made]
         item["counts"][kind] += 1
         item["asking"] += [asking] if asking not in item["asking"] else []
@@ -503,14 +541,7 @@ def _link_relations(links: dict) -> list[dict]:
 
     for edge in links["edges"]:
         if edge.get("route") and edge.get("offered"):
-            if edge_view.uncertainty(edge):
-                status, origin = "uncertain", edge.get("origin") or "dedotto"
-            elif edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
-                status, origin = edge_view.OBSERVED, edge.get("origin") or "osservato"
-            elif edge.get("confidence") == "declared" or edge.get("origin") == "dichiarato":
-                status, origin = "declared", edge.get("origin") or "dichiarato"
-            else:
-                status, origin = "confirmed", edge.get("origin") or "dedotto"
+            status, origin = _link_status(edge)
             add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]], edge,
                 origin=origin, grades=edge.get("grades"), observed=edge.get("observed"),
                 profile=edge.get("profile"), profile_site=edge.get("profile_site"),
@@ -527,18 +558,29 @@ def _link_relations(links: dict) -> list[dict]:
             writers[edge["to"]].append(edge)
     for edge in links["edges"]:
         if edge["type"] == "legge":
-            by_file = defaultdict(list)
+            read_status, _ = _link_status(edge)
+            by_file: dict[tuple, list[tuple[dict, str | None, str | None]]] = defaultdict(list)
             for write in writers.get(edge["from"], []):
                 if edge.get("profile") and write.get("profile") and edge["profile"] != write["profile"]:
                     continue
                 prof = edge.get("profile") or write.get("profile")
-                status = "uncertain" if edge_view.uncertainty(edge) or edge_view.uncertainty(write) else "confirmed"
-                by_file[_site(write["site"])["path"], status, prof].append(write)
-            for (_, status, prof), writes in by_file.items():
-                add("reads", "store", edge["from"][len("store:"):], status, edge["site"], [write["site"] for write in writes],
-                    edge, *writes, profile=prof)
+                write_status, _ = _link_status(write)
+                status = min(read_status, write_status, key=node_model.certainty)
+                conds = sorted({c for c in (write.get("condition"), edge.get("condition")) if c})
+                pair_cond = " && ".join(conds) if conds else None
+                psite = edge.get("profile_site") or write.get("profile_site")
+                by_file[_site(write["site"])["path"], status, prof].append((write, pair_cond, psite))
+            for (_, status, prof), write_entries in by_file.items():
+                writes = [entry[0] for entry in write_entries]
+                pair_conds = {entry[1] for entry in write_entries}
+                shared_cond = next(iter(pair_conds)) if len(pair_conds) == 1 and None not in pair_conds else None
+                psite = next((entry[2] for entry in write_entries if entry[2]), None)
+                add("reads", "store", edge["from"][len("store:"):], status, edge["site"],
+                    [write["site"] for write in writes], edge, *writes,
+                    profile=prof, profile_site=psite, condition=shared_cond)
     out = []
     for item in found.values():  # both sides (and any profile config site) in the 20 sites a relation keeps
+        item.pop("_seen", None)
         asking = item.pop("asking")[:10]
         offering = item.pop("offering")[:10]
         config_sites = item.pop("profile_sites")
@@ -547,7 +589,7 @@ def _link_relations(links: dict) -> list[dict]:
     return out
 
 
-def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list, entity) -> tuple[list[dict], list[dict]]:
+def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list, entity, reports=None) -> tuple[list[dict], list[dict]]:
     """The run's flows, one per entry point, and its links as relations: the static ones (entry points bound to their
     definitions, direct calls, HTTP calls to the declared routes, uses of the services) without a model, and what the
     link rules recorded beside its snapshot add."""
@@ -560,6 +602,15 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     except (OSError, ValueError, KeyError) as error:
         gaps.append({"refs": [], "reason": f"the static links could not be computed: {error}"})
         return [], []
+    # One restored environment belongs to the outer Python run. Its packages need no call site.
+    environment = links.get("environments", {}).get("python")
+    if environment:
+        from daodan.core import technologies
+        for module in graph.get("modules", []):
+            target = entities[by_id[module["id"]]]
+            installed = technologies.python_installed(module, environment, target)
+            if installed:
+                target["installed_libraries"] = [*target.get("installed_libraries", ()), *installed]
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
     store_types = links.get("store_types", {})
 
@@ -589,10 +640,15 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                                               "profile", "profile_site", "condition")
                    if key in edge}}
 
+    if reports is not None:
+        reports.extend(links.get("passive", ()))
     for name in links["stores"]:
         ref(f"store:{name}")  # a store is a node of the map even when no flow reaches it
     out = []
     for entry in links["entries"]:
+        if entry.get("passive"):
+            evidence = entities[ref(entry["symbol"])].setdefault("evidence", [])
+            evidence.extend({key: proof[key] for key in ("kind", "record_key", "locator")} for proof in entry["passive"])
         # A known handler can write on other paths even when the binding of this control is unproved.
         if reason := edge_view.uncertainty(entry):
             flow = {"nodes": [entry["symbol"]], "edges": [], "complete": False,
@@ -635,14 +691,19 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             steps = [step_row(edge) for edge in flow["edges"]]
             flow_nodes = sorted({ref(node) for node in flow["nodes"]})
         divs = profile_flows.divergences(steps) if variants else []
+        # A rule classifies the entry. Each step retains its own independent evidence and generators.
+        source = entry.get("source")
+        origin = {"modello": "model", "registro": "registry", "regola": "rule"}.get(source, source)
         out.append({"ref": f"flow:{flow_paths.entry_id(entry)}", "entry": ref(entry["symbol"]), "entry_kind": entry["kind"],
+                    **({"field_provenance": {"entry_kind": {"origin": origin, "producer": "entries"}}} if origin else {}),
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
                     "complete": flow["complete"], "nodes": flow_nodes, "steps": steps,
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
     for gap in links["gaps"]:
-        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']} ({gap['site']})"})
+        count = f" × {gap['count']}" if gap.get("reason") == "alert_without_entry" else ""
+        gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']}{count} ({gap['site']})"})
     return out, _link_relations(links)
 
 
@@ -662,9 +723,24 @@ def _under_root(rel: str, root: str) -> bool:
     return root in ("", ".") or clean == root or clean.startswith(f"{root}/")
 
 
-def _page_key(url: str) -> str:
-    """The screen of a page the browser reached: its path, as a static route names it; no query (it may carry a token)."""
-    return f"route:{urlsplit(sanitize_address(url)).path or '/'}"
+def _page_keys(apps: list[dict]) -> dict[str, str] | None:
+    """Check all observed paths once, before they become screen names and references."""
+    from daodan.core import observed_entries
+    paths = {}
+    for app in apps:
+        for page in app.get("pages") or ():
+            url = str(page.get("url") or "/")
+            paths[url] = urlsplit(url).path or "/"
+            for control in observed_entries._walk(page.get("controls") or []):
+                landed = control.get("navigated")
+                if isinstance(landed, str) and landed:
+                    paths[landed] = urlsplit(landed).path or "/"
+    if not paths:
+        return {}
+    checked = secret_mask.tool_result({"paths": list(paths.values())})
+    if "paths" not in checked:
+        return None
+    return {url: f"route:{path}" for url, path in zip(paths, checked["paths"], strict=True)}
 
 
 def _module_for_root(graph: dict, by_id: dict, root: str) -> str | None:
@@ -694,6 +770,7 @@ def _collect_screens(
     envelope_flows: list[dict],
     framework_pages: list[dict],
     observed_apps: list[dict],
+    page_keys: dict[str, str],
 ) -> dict[str, dict]:
     """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
     A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
@@ -701,8 +778,12 @@ def _collect_screens(
     screens: dict[str, dict] = {}
 
     def bucket(key: str, name: str, status: str) -> dict:
-        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set(),
-                                        "moves": []})
+        screen = screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(),
+                                          "handlers": set(), "moves": [], "generators": []})
+        for generator in edge_view.generators({"status": status}):
+            if generator not in screen["generators"]:
+                screen["generators"].append(generator)
+        return screen
 
     def add_evidence(scr: dict, item: dict) -> None:
         if item.get("path") and item not in scr["evidence"]:
@@ -725,7 +806,7 @@ def _collect_screens(
         if posixpath.normpath(str(obs.get("root") or ".")) != root:
             continue
         for page in obs.get("pages") or ():
-            key = _page_key(str(page.get("url") or "/"))
+            key = page_keys[str(page.get("url") or "/")]
             page_path = key.removeprefix("route:")
             scr = bucket(key, str(page.get("title") or page_path), "observed")
             for control in observed_entries._walk(page.get("controls") or []):
@@ -736,7 +817,7 @@ def _collect_screens(
                         scr["handlers"].add(sym_ref)
                 # `navigated` is a page of the app's origin (`explore.cjs`); `left_the_app` has none: no screen
                 landed = control.get("navigated")
-                if isinstance(landed, str) and landed and (there := _page_key(landed)) != key:
+                if isinstance(landed, str) and landed and (there := page_keys[landed]) != key:
                     moves.append((scr, there, control))
     for scr, there, control in moves:  # after the pages, so a page the browser opened keeps its own title
         bucket(there, there.removeprefix("route:"), "observed")
@@ -779,6 +860,7 @@ def _ui_nodes(
     entity,
     relation,
     digest: str,
+    gaps: list | None = None,
 ) -> None:
     """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
     observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Without a `ui.json` that ran,
@@ -790,12 +872,24 @@ def _ui_nodes(
     from daodan.core import entry_points, observed_entries, ui_context
     ui_record = ui_context.recorded(manifest)
     observed_apps = observed_entries.apps(manifest, digest)
+    page_keys = _page_keys(observed_apps)
+    if page_keys is None:
+        if gaps is not None:
+            gaps.append({"refs": [], "reason": secret_mask.UNAVAILABLE})
+        observed_apps, page_keys = [], {}
     if ui_record.get("state") == "ran":
         targets = [t for t in ui_record.get("targets") or ()
                    if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")]
     else:
         targets = [{"root": one.get("root")} for one in observed_apps]
     who = ["model"] if ui_record.get("state") == "ran" else ["run"]
+    observed = {"producer": "observed_entries"}
+    source = observed
+    if ui_record.get("state") == "ran":
+        source = {"producer": ui_context.PROPOSED_BY}
+        model = ui_record.get("model")
+        if isinstance(model, str) and model:
+            source["model"] = model
     if not targets:
         return
     try:
@@ -820,19 +914,22 @@ def _ui_nodes(
                                               f"{tech} ({surface})" if tech else
                                               entities[mod_ref]["name"] if mod_ref else "applicazione"))
         entity(app_ref, "applicazione", app_name, location="internal", node_type="applicazione",
-               provenance="ui", status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
+               provenance="ui", generators=who, version_producer=source, status="inferred",
+               surface=surface, ui_kind=ui_kind, technology=tech, root=root)
         if surface:
             dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
             entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
-                   provenance="ui", status="inferred")
+                   provenance="ui", generators=who, version_producer=source, status="inferred")
             memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
             relation("contains", dev_ref, app_ref, "inferred", generators=who)
             relation("on", app_ref, dev_ref, "inferred", generators=who)
         if mod_ref:
             relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
-        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps)
-        if not screens:
+        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys)
+        # Only the fallback screen comes from the target. Real screens have their own route or browser evidence.
+        fallback = not screens
+        if fallback:
             screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred", "generators": who,
                                "evidence": [], "flows": set(), "handlers": set(), "moves": []}
         app_key = app_ref.split(":", 1)[1]
@@ -844,13 +941,14 @@ def _ui_nodes(
             while scr_ref in entities:
                 scr_ref = refs[scr_key] = f"schermata:{app_key}/{scr_slug}-{scr_n}"
                 scr_n += 1
+            screen_source = source if fallback else (observed if scr["generators"] == ["run"] else {"producer": "visual"})
             # a page the browser opened is there: `observed` is the grade of its relations, no state of a node
             entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
-                   provenance="ui", status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
+                   provenance="ui", version_producer=screen_source, generators=scr["generators"],
+                   status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
                    evidence=scr["evidence"][:20], flows=sorted(scr["flows"]) if scr["flows"] else None)
             memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})
-            relation("contains", app_ref, scr_ref, scr["status"],
-                     **({"generators": scr["generators"]} if "generators" in scr else {}))
+            relation("contains", app_ref, scr_ref, scr["status"], generators=scr["generators"])
             for handler_ref in sorted(scr["handlers"]):
                 if handler_ref in entities:
                     relation("triggers", scr_ref, handler_ref, scr["status"])
@@ -968,16 +1066,17 @@ def live_routes(service, cache=None) -> dict:
                 env, groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile))
 
     def flow_route(query: dict) -> dict:
-        groups = view_cache.opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        groups, natures, mode, profile = view_cache.flow_params(query)
         ref = query.get("id")
         if ref is None or ref == "":
             return views.for_run(
                 run_dir(query), ("flows", profile),
                 lambda env, _symbols_of: app_view.flows_list(env, profile=profile))
         return views.for_run(
-            run_dir(query), ("flow", ref, groups, profile),
-            lambda env, symbols_of: app_view.flow(env, ref, groups, symbols_of, profile=profile))
+            run_dir(query), ("flow", ref, groups, natures, mode, profile),
+            lambda env, symbols_of: app_view.flow(
+                env, ref, groups, symbols_of, profile=profile,
+                natures=None if natures is None else list(natures), mode=mode))
 
     def symbols_route(query: dict) -> dict:
         file = query.get("file")
@@ -1026,12 +1125,13 @@ def export_routes(export_dir: Path) -> dict:
             envelope(), groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile)
 
     def flow_route(query: dict) -> dict:
-        groups = view_cache.opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        groups, natures, mode, profile = view_cache.flow_params(query)
         ref = query.get("id")
         if ref is None or ref == "":
             return app_view.flows_list(envelope(), profile=profile)
-        return app_view.flow(envelope(), ref, groups, symbols_of, profile=profile)
+        return app_view.flow(
+            envelope(), ref, groups, symbols_of, profile=profile,
+            natures=None if natures is None else list(natures), mode=mode)
 
     return {"/api/view": view_route, "/api/flow": flow_route}
 
@@ -1083,7 +1183,8 @@ def live_stream(service):
 
 
 def live_actions(service) -> dict:
-    """What the page may ask: a request for the host session, and a run, which starts no model."""
+    """What the page may ask: a request for the host session, and a run, which runs no project command (`run_commands`
+    `none`)."""
     return {"/api/requests": lambda body: service.ui_request(body.get("kind"), body.get("scope"), body.get("text", "")),
             "/api/runs": lambda body: service.create_run(body["target"], body["run_id"])}
 

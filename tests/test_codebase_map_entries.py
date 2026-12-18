@@ -208,7 +208,9 @@ class DesktopTests(unittest.TestCase):
                          "        tk.Button(root, text=self.title, command=self.stop)\n"
                          "        tk.OptionMenu(root, self.choice, \"a\", \"b\", command=self.pick)\n"
                          "        tk.Button(root, text=\"Esci\", command=self.quit_all)\n"
-                         "        self.done = root.done\n        tk.Button(root, text=\"Fine\", command=self.done)\n\n"
+                         "        self.done = root.done\n        tk.Button(root, text=\"Fine\", command=self.done)\n"
+                         "        tk.Button(root, text=\"Apri\", command=lambda: (self.start(), self.stop()))\n"
+                         "        sorted(root.items, key=lambda item: item.name)\n\n"
                          "    def start(self):\n        pass\n\n    def stop(self):\n        pass\n\n"
                          "    def pick(self, value):\n        pass\n"),
         "ui/qt_app.py": ("from PySide6.QtWidgets import QPushButton, QWidget\n\n\nclass Window(QWidget):\n"
@@ -217,7 +219,8 @@ class DesktopTests(unittest.TestCase):
                          "        self.quit_btn = QPushButton(\"Esci\")\n        self.build()\n\n    def build(self):\n"
                          "        self.save_btn.clicked.connect(self.save)\n        self.open_btn.setText(\"Apri\")\n"
                          "        self.open_btn.clicked.connect(self.open)\n"
-                         "        self.quit_btn.clicked.connect(self.close)\n\n"
+                         "        self.quit_btn.clicked.connect(self.close)\n"
+                         "        self.save_btn.clicked.connect(lambda: self.save())\n\n"
                          "    def save(self):\n        pass\n\n    def open(self):\n        pass\n"),
     }
 
@@ -242,7 +245,8 @@ class DesktopTests(unittest.TestCase):
             ("*.*.*.connect#arg0", "ui/qt_app.py:14", "ui/qt_app.py::Window.save", "Salva", None),  # its creator
             ("*.*.*.connect#arg0", "ui/qt_app.py:16", "ui/qt_app.py::Window.open", "Apri", None),   # a later setText
             ("*.*.*.connect#arg0", "ui/qt_app.py:17", "ui/qt_app.py::Window.build", "Esci",
-             "handler self.close not resolved: Window does not define close")])                   # inherited
+             "handler self.close not resolved: Window does not define close"),                    # inherited
+            ("*.*.*.connect#arg0", "ui/qt_app.py:18", "ui/qt_app.py::function@18:38", "Salva", None)])  # the lambda itself
 
     def test_a_constructor_s_command_takes_the_label_of_its_text(self):
         self.assertEqual(self.of("ui/tk_app.py"), [  # `self.choice`, `self.title`: values the object holds, none
@@ -252,7 +256,13 @@ class DesktopTests(unittest.TestCase):
             ("tk.Button#command", "ui/tk_app.py:11", "ui/tk_app.py::App.__init__", "Esci",
              "handler self.quit_all not resolved: App does not define quit_all"),
             ("tk.Button#command", "ui/tk_app.py:13", "ui/tk_app.py::App.__init__", "Fine",
-             "handler self.done not resolved: App assigns done at run time")])
+             "handler self.done not resolved: App assigns done at run time"),
+            ("tk.Button#command", "ui/tk_app.py:14", "ui/tk_app.py::function@14:45", "Apri", None)])  # whatever it calls
+
+    def test_a_lambda_at_an_event_is_a_handler_of_its_own_and_one_given_as_a_value_is_none(self):
+        written = {row["site"]: (row["handler_source"], row["owner"]) for row in self.found if "function@" in row["symbol"]}
+        self.assertEqual(written, {"ui/tk_app.py:14": ("inline", "ui/tk_app.py::App.__init__"),
+                                   "ui/qt_app.py:18": ("inline", "ui/qt_app.py::Window.build")})  # `sorted(key=)`: none
 
 
 class LabelTests(unittest.TestCase):
@@ -1234,6 +1244,8 @@ class ClassifiedBindingsTests(unittest.TestCase):
 
 
     def test_python_command_reaches_a_write_only_after_the_two_shapes_are_classified(self):
+        from unittest.mock import patch
+        from daodan.core import flow_paths, visual
         sources = {"ui.py": ("import tkinter as tk\nfrom disk import store\nclass App:\n    def wire(self):\n"
                              "        tk.Button(text='Salva', command=self.save)\n"
                              "    def save(self):\n        store.put('orders')\n"),
@@ -1251,6 +1263,13 @@ class ClassifiedBindingsTests(unittest.TestCase):
             links = flows.cached_links(manifest, rules)
             [confirmed] = links["entries"]
             self.assertEqual((confirmed["event"], confirmed["label"], confirmed["source"]), ("command", "Salva", "modello"))
+            [card] = flow_paths.page(manifest, rules)["cards"]
+            self.assertEqual(card["source"], "modello")
+            entities = {}
+            entity, _ = visual._collector(entities, {})
+            with patch.object(flows, "cached_links", return_value=links):
+                [shown], _ = visual._flows(manifest, entities, {}, {}, [], entity)
+            self.assertEqual(shown["field_provenance"], {"entry_kind": {"origin": "model", "producer": "entries"}})
             flow = flows.trace(links, confirmed["symbol"], "from")
             self.assertIn(("scrive", "store:disk/orders"), [(e["type"], e["to"]) for e in flow["edges"]])
 

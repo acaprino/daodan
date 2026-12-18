@@ -153,7 +153,8 @@ def catalog(upstream: list[dict] | None = None) -> dict:
                            if ident in registry_build.READERS else {})})
     return {"schema": "daodan/tool-coverage/v1",
             "inputs": {"registry": service_registry.REGISTRY.relative_to(ROOT).as_posix(), "versions": registry["versions"],
-                       "pinned_stack_analyser": {"version": stack_analyser.VERSION, "release": stack_analyser.URL,
+                       "pinned_stack_analyser": {"version": stack_analyser.VERSION,
+                                                 "release": stack_analyser.ARCHIVE.relative_to(ROOT).as_posix(),
                                                  "sha256": stack_analyser.SHA256},
                        "official_types": upstream is not None,
                        "premap_routes": "daodan/data/build-tools.json",

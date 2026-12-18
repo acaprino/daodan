@@ -6,7 +6,9 @@ const assets = new URL('../../daodan/assets/', import.meta.url);
 export const envelope = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
 // The plan of the run, as the server gives it (`plan.json`, under way), and the same plan once every step is done.
 export const plan = JSON.parse(await readFile(new URL('./plan.json', import.meta.url)));
-export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done' })),
+export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, state: 'done',
+    ...(step.id === 'check_dependencies' ? { security: { state: 'partial', checked: 12, findings: 1, possible: 0, releases: 1,
+      alerts: [{ ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test', malware: true }] } } : {}) })),
   actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
 // What the fixture lacks for the details: evidence as the server writes it, and lists longer than what is in sight at first.
 const parts = Array.from({ length: 9 }, (_, n) => `web/part${n}.tsx`);
@@ -26,7 +28,10 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 export const engineRequests = [], askRequests = [], stopAskRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [], releaseRequests = [];
 export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, profiles: false, renamedNode: null, mapRenamed: null, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
+const passive = { coverage: 'complete', counts: { Medium: 1 }, alert_without_entry: 0 };
+const alerts = [{ name: 'Anti-clickjacking Header', rule: '10020-1', method: 'GET', risk: 'Medium', url: '/' }];
 export const groups = ['Client', 'Server'].map(name => ({
+  ...(name === 'Server' && { passive, alerts }),
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
   ...(name === 'Client' && { projects: [{ mark: 'react', name: 'React', category: 'framework', evidence: [{ path: 'package.json', line: 12 }] }], other_dependencies: 3 }),
 }));
@@ -46,6 +51,7 @@ const MAP_TOP_NODES = [
   },
   {
     id: 'component:server', name: 'server', kind: 'component', species: 'modulo', responsibility: 'Servizio shop',
+    passive, alerts,
     files: ['server/routes.ts', 'server/auth.ts', 'server/payments.ts', 'server/jobs.ts', 'shared/money.ts'], location: 'internal',
     status: 'confirmed', provenance: 'declared', group: null, evidence: [{ path: 'codebase-modules.json' }],
   },
@@ -390,6 +396,20 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  if (path === '/api/app/security') {
+    const findings = Array.from({ length: 7 }, (_, index) => ({
+      ecosystem: 'npm', name: 'lib-ciao', version: '20.1.7', id: 'MAL-test-' + index, malware: true,
+      sources: {}, kev: {}, epss: {}, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }],
+    }));
+    return route.fulfill({ json: { run_id: 'demo', state: 'partial', checked: 1, findings, unresolved: [], releases: [],
+      coverage: { total: 2, checked: 1, uncertain: 0, unsupported: 1, incomplete: 0, affected: 1, malware: 1 },
+      components: [{ ecosystem: 'vcpkg', category: 'native', name: 'fmt', version: '10.1.1#2', state: 'unsupported_ecosystem',
+        evidence: [{ kind: 'resolved', path: 'cpp/vcpkg.json', direct: false }] },
+        { ecosystem: 'npm', category: 'package', name: 'lib-ciao', version: '20.1.7', state: 'checked', affected: true,
+          malware: true, evidence: [{ kind: 'locked', path: 'web/package-lock.json' }] }],
+      gaps: { unsupported_ecosystem: 1 }, tags: [{ name: 'lib-ciao', tag: 'latest', installed_version: '20.1.7',
+        version: '20.1.8', root: 'web', findings: [] }] } });
+  }
   if (path === '/api/app/entries') return route.fulfill({ json: { entries: [
     { kind: 'rotta', name: '/orders', method: 'POST', site: 'server/orders.ts:12', handler: 'save' }, { kind: 'comando', name: 'build', method: '', site: 'package.json', handler: '' }] } });
   if (path === '/api/app/unlinked') return route.fulfill({ json: { count: 1, gaps: [{ site: 'web/api.ts:8', symbol: 'web/api.ts::load', reason: 'nessun modulo offre questa rotta' }] } });
@@ -473,6 +493,16 @@ export const respond = async route => {
       };
     }
     return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
+  }
+  if (mode.renamedNode && path === '/api/app/project/object') {
+    const { released } = mode.renamedNode;
+    const base = { created_at: '2026-12-02T09:00:00+00:00', summary: '', producers: [], evidence: false, origin: false };
+    const manual = { ...base, kind: 'manual', author: 'ada', change: 'changed', fields: ['name'] };
+    return route.fulfill({ json: { head: released ? 3 : 2, fields: ['/name'], steps: [], history: [
+      { ...base, rev: 1, kind: 'analysis', author: 'daodan', change: 'added', fields: [], edits: [] },
+      { ...manual, rev: 2, edits: [{ field_path: '/name', action: 'set' }] },
+      ...(released ? [{ ...manual, rev: 3, edits: [{ field_path: '/name', action: 'release' }] }] : []),
+    ] } });
   }
   if (mode.renamedNode && path === '/api/app/project/history') {
     const { manual, original, released } = mode.renamedNode;

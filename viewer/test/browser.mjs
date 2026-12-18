@@ -32,8 +32,8 @@ try {
   const onContent = () => page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');  // the focus is on the content itself
   // The steps of the analysis: the path (Repository, then the steps of the plan), the step on the screen, its title, its foot, and what
   // opens in place.
-  const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate', 'Esecuzione', 'Grafo finale'];
-  const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, `${at + 1}. ${name}`]));
+  const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
+  const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, at ? `${at}. ${name}` : name]));
   const failing = id => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause: 'memoria', remedy: undefined } : one)) });
   const path = main.getByRole('list', { name: 'Percorso di analisi', exact: true });
   const step = name => path.getByRole('listitem').filter({ hasText: new RegExp(name) });
@@ -104,11 +104,11 @@ try {
     assert.ok(await forward('Verifica accesso').isDisabled());
     await footBar.getByText('Scrivi l’URL della repository.', { exact: true }).waitFor();
     assert.deepEqual(await footAt(), place);
-    await serve({ run: { pass: { state: 'running' }, plan } });  // the steps are the plan's: done, up to date, under way, to do
+    await serve({ run: { pass: { state: 'running' }, plan } });  // the steps are the plan's: done, under way, to do
     await stageSays('Chiamate', 'in corso');
-    await stageSays('Punti di ingresso', 'non eseguito');  // up to date: Sigrid's skipped
-    await line('Analisi in corso').filter({ hasText: '63%' }).waitFor();  // five of eight
-    assert.equal(await line('Analisi in corso').getByText('63%', { exact: true }).getAttribute('aria-hidden'), 'true');  // the row is announced: not at every percent
+    await stageSays('Punti di ingresso', 'da fare');  // pending: Sigrid's upcoming
+    await line('Analisi in corso').filter({ hasText: '44%' }).waitFor();  // four of nine
+    assert.equal(await line('Analisi in corso').getByText('44%', { exact: true }).getAttribute('aria-hidden'), 'true');  // the row is announced: not at every percent
     await page.getByRole('progressbar', { name: 'Passi completati della pipeline' }).waitFor();
     await serve({ run: { pass: { state: 'failed' }, plan: failing('link_calls') } });
     await stageSays('Chiamate', 'non riuscito');
@@ -317,13 +317,13 @@ try {
     await card('node').waitFor();
     await stage('Moduli').click();
     await panel('Moduli').waitFor();
-    await main.getByText(/2 moduli e 2 dipendenze: di 1 non si conosce la versione installata\.$/).waitFor();
+    await main.getByText(/2 moduli e 2 dipendenze\. Manca una versione precisa\.$/).waitFor();
     const dependency = name => rowsOf('Dipendenze').filter({ hasText: name });
-    assert.match(await dependency('left-pad').innerText(), /left-pad\s+web\s+\^1\.3\.0\s+—\s+runtime/);
-    assert.match(await dependency('tiny').innerText(), /tiny\s+web\s+—\s+2\.0\.1\s+npm/);
+    assert.match(await dependency('left-pad').innerText(), /left-pad\s+web\s+\^1\.3\.0\s+—\s+—\s+runtime/);
+    assert.match(await dependency('tiny').innerText(), /tiny\s+web\s+—\s+2\.0\.1\s+—\s+npm/);
     await dependency('tiny').click();
     await details('Dipendenza').getByRole('heading', { name: 'tiny', exact: true }).waitFor();
-    assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
+    assert.match(await details('Dipendenza').innerText(), /Versione risolta\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Versione installata\s*Non nota\s*Relazione\s*Transitiva/);
     const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
     await folded('Dipendenze', 'Moduli').click();  // beside the details the tree folds above the list, as it is
     for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open
@@ -358,14 +358,14 @@ try {
     const treeSearch = search('Cerca una dipendenza');
     // The foot goes on and back, and Enter on the step goes on: it has the focus as the step opens.
     await forward('Continua').click();
-    await panel('Punti di ingresso').waitFor();
-    await onTitle('Punti di ingresso');
+    await panel('Chiamate').waitFor();
+    await onTitle('Chiamate');
     await back.click();
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
     await page.keyboard.press('Enter');
-    await panel('Punti di ingresso').waitFor();
-    await onTitle('Punti di ingresso');
+    await panel('Chiamate').waitFor();
+    await onTitle('Chiamate');
     await stage('Moduli').press('Enter');
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
@@ -453,7 +453,7 @@ try {
     assert.ok(await fits());
     await mobileViews.getByRole('button', { name: /^Analisi/ }).click();
     await panel('Repository').waitFor();
-    await main.getByText(`Passo 1 di ${STEPS.length}`, { exact: true }).waitFor();
+    await main.getByText('Scelta della repository', { exact: true }).waitFor();
     assert.ok(await fits());
     const narrowPlace = await footAt();
     const onward = async names => {
@@ -461,7 +461,7 @@ try {
         await forward('Continua').click();
         await panel(name).waitFor();
         await onTitle(name);
-        await main.getByText(`Passo ${STEPS.indexOf(name) + 1} di ${STEPS.length}`, { exact: true }).waitFor();
+        await main.getByText(`Passo ${STEPS.indexOf(name)} di ${STEPS.length - 1}`, { exact: true }).waitFor();
         assert.deepEqual([await fits(), await footAt()], [true, narrowPlace]);
       }
     };
@@ -482,7 +482,7 @@ try {
     await panel('Moduli').waitFor();
     await stage('Moduli').focus();
     await page.setViewportSize({ width: 390, height: 820 });  // as a zoom does
-    await main.getByText(`Passo 5 di ${STEPS.length}`, { exact: true }).waitFor();
+    await main.getByText(`Passo 4 di ${STEPS.length - 1}`, { exact: true }).waitFor();
     await onContent();
     await page.setViewportSize({ width: 1280, height: 850 });
     await stage('Moduli').waitFor();
@@ -599,7 +599,8 @@ try {
     await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
       .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
     await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
-    await button(found, 'Esegui i selezionati (3)').waitFor();
+    await button(found, 'Sì, esegui tutto (3)').waitFor();
+    await button(found, 'No, salta').waitFor();
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
@@ -617,7 +618,7 @@ try {
     assert.equal(await notices.getByText(/^Comando impostato/).count(), 0);  // it does not float over the page
     await stage('Chiamate').click();
     await run.waitFor();
-    // The graph of the last step: the canvas lays it out; a thing chosen is in the details, and goes to the graph.
+    // The graph of step 8: the canvas lays it out; a thing chosen is in the details, and goes to the graph.
     await stage('Grafo finale').click();
     await synthesis.waitFor();
     assert.equal(await synthesis.getByRole('link', { name: 'Apri l’esploratore', exact: true }).getAttribute('href'), '/?token=test&run=demo');
@@ -644,6 +645,8 @@ try {
     await screen('Grafo');
     await onContent();
     await groupIs('Server');  // on the graph, the details of the group it was pressed for
+    await group.getByText('ZAP · Analisi passiva completa · medio 1', { exact: true }).waitFor();
+    await group.getByText('ZAP 10020-1 · Anti-clickjacking Header · rischio medio · GET /', { exact: true }).waitFor();
     assert.equal(await button(group, 'Apri nel grafo').count(), 0);
     await tab('Analisi').click();
     await group.waitFor({ state: 'hidden' });
@@ -808,12 +811,40 @@ try {
     await onContent();
     await tab('Analisi').click();
     await synthesis.waitFor();
+    await forward('Continua').click();
+    const security = stepPanel('Sicurezza dipendenze');
+    await security.getByText('Copertura parziale').waitFor();
+    await security.getByText('npm · lib-ciao@20.1.7 · MAL-test').waitFor();
+    await button(security, 'Ricontrolla dipendenze').click();
+    await security.getByText('Ricontrollo sul catalogo locale').waitFor();
+    const searchReport = security.getByRole('searchbox', { name: 'Cerca nel rapporto' });
+    await security.getByText('Componenti identificati', { exact: true }).waitFor();
+    await searchReport.fill('10.1.1#2');
+    await security.getByRole('button', { name: /fmt.*10.1.1#2/ }).click();
+    await security.getByText(/cpp\/vcpkg.json.*Transitiva/).waitFor();
+    await searchReport.fill('MAL-test-6');
+    await security.getByRole('button', { name: /MAL-test-6/ }).click();
+    await security.getByText(/web\/package-lock.json/).waitFor();
+    await searchReport.fill('latest');
+    await security.getByRole('button', { name: /latest/ }).click();
+    await security.getByText(/Installata · 20.1.7/).waitFor();
+    await button(security, 'Torna al risultato salvato').click();
+    await security.getByText('Risultato salvato con l’analisi').waitFor();
+    // A failed report write has a reason but no counts or alerts.
+    const unavailable = { state: 'unavailable', reason: 'stale dependency evidence, refresh the snapshot first' };
+    const steps = planDone.steps.map(s => s.id === 'check_dependencies' ? { ...s, outcome: 'none', security: unavailable } : s);
+    await serve({ run: { pass: { state: 'fresh' }, plan: { ...planDone, steps } } });
+    await security.getByText('Dipendenze non verificate').waitFor();
+    await serve({});
+    await security.getByText('Copertura parziale').waitFor();
     await forward('Apri il grafo').click();
     await screen('Grafo');
     await onContent();
     await tab('Analisi').click();
     // A narrow window holds both. Then what was kept of where the person looked goes: what follows starts as a first opening.
     await page.setViewportSize({ width: 390, height: 820 });
+    await security.waitFor();
+    await back.click();
     await synthesis.waitFor();
     assert.ok(await fits());
     await thing('Client').waitFor();
@@ -903,6 +934,31 @@ try {
     assert.ok(await fits());
     await page.setViewportSize({ width: 1280, height: 850 });
     await serve({});
+    await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
+    await page.reload();
+    await stage('Repository').waitFor();
+  }
+  // A received file offers review in both places, without the checkout's editing or execution controls.
+  {
+    const file = { context: { ...run, run_id: 'file-shop', opened_file: 'shop.daodan' }, run: null };
+    const command = { kind: 'tests', root: 'api', runner: 'pytest', argv: ['pytest', '-x'], by: 'user', grade: 'proposto', author: 'Ada', stated_at: '' };
+    const drawer = page.getByRole('complementary', { name: 'Richieste', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
+    await page.evaluate(state => window.setServerState(state), { ...file, commands: [command] });
+    await drawer.getByText('pytest -x', { exact: true }).waitFor();
+    assert.equal(await drawer.getByRole('button', { name: /^Togli il comando/ }).count(), 0);
+    await choose('Comandi del progetto');
+    await dialog.getByText(/Impostato da Ada/).waitFor();
+    await dialog.getByText(/servono i sorgenti/).waitFor();
+    assert.equal(await dialog.getByRole('button', { name: /Imposta il comando|Togli il comando|Esegui/ }).count(), 0);
+    await page.route('**/api/app/command*', async route => {
+      commandRequests.push(route.request().postDataJSON());
+      await route.fulfill({ json: { ...fresh, ...file, commands: [{ ...command, grade: 'confermato', author: 'me' }] } });
+    }, { times: 1 });
+    await dialog.getByRole('button', { name: /^Conferma il comando/ }).click();
+    await dialog.getByText('Confermato da te', { exact: true }).waitFor();
+    assert.deepEqual(commandRequests.at(-1), { action: 'confirm', run_id: 'file-shop', kind: 'tests', root: 'api', runner: 'pytest' });
+    assert.equal(await dialog.getByRole('button', { name: /^Conferma il comando/ }).count(), 0);
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
     await stage('Repository').waitFor();
@@ -1198,8 +1254,9 @@ try {
     await button(overview, 'Grafo del codice').click();
     await thing('Client').waitFor();
     await tab('Panoramica').click();
-    await overview.getByRole('button', { name: '2 informazioni mancanti' }).click();
+    await overview.getByRole('button', { name: '3 informazioni mancanti' }).click();
     await detail('Che cosa manca').getByText(/go: no observer/).waitFor();
+    await detail('Che cosa manca').getByText(/Copertura parziale/).waitFor();
     await page.keyboard.press('Escape');
     for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
     await overview.getByRole('button', { name: /^Client/ }).click();
@@ -1251,6 +1308,9 @@ try {
     await group.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
     assert.match(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
     assert.match(await group.getByRole('region', { name: 'Modifiche a mano', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    const nodeHistory = group.getByRole('list', { name: 'Cronologia del nodo', exact: true });
+    await nodeHistory.getByText('R1 · Analisi · daodan', { exact: true }).waitFor();
+    assert.match(await nodeHistory.innerText(), /R2 · Modifica a mano · ada[\s\S]*R1 · Analisi · daodan/);
     const restoreName = group.getByRole('button', { name: 'Torna al nome dell’analisi', exact: true });
     await restoreName.waitFor();
     await restoreName.click();
@@ -1645,6 +1705,9 @@ try {
   await canvas.locator('[aria-current]').waitFor({ state: 'detached' });
   await thing('server').click();
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
+  await details.getByText('Analisi passiva completa · medio 1', { exact: true }).waitFor();
+  await details.getByRole('list', { name: 'Evidenze', exact: true })
+    .getByText('ZAP 10020-1 · Anti-clickjacking Header · rischio medio · GET /', { exact: true }).waitFor();
   await canvas.click({ position: { x: 8, y: 8 } });
   await details.waitFor({ state: 'hidden' });
   // By keyboard: arrows follow lines, Enter chooses, Tab reaches Apri and opens the group in place.
@@ -2429,20 +2492,20 @@ try {
     await win.goto('http://daodan.test/app/?token=test');
     await win.waitForFunction(() => window.setServerState);
     const asks = host => win.evaluate(one => window.setServerState({ egress: [{ tool: 'gradle', project: '/p', requests: [{ host: one, port: 443, address: null, network: false, declared_in: [] }] }] }), host);
-    const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').map(([, args]) => args));
+    const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:sigrid|notice').map(([, args]) => args));
     const drawer = win.getByRole('complementary', { name: 'Richieste', exact: true });
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
     assert.deepEqual(await onDesktop(), []);  // never on a run that is already over when the window opens
     await asks('repo.example.com');
     await drawer.waitFor();
-    await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:imago-shell|notice'));
+    await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:sigrid|notice'));
     assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
     await win.evaluate(running => window.setServerState({ run: { pass: { state: 'running' }, plan: running } }), plan);
     await win.getByRole('status').filter({ hasText: 'Analisi in corso' }).waitFor();
     await win.evaluate(() => window.setServerState({}));
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
-    await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').length === 2);
-    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con lacune.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
+    await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:sigrid|notice').length === 2);
+    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con avvisi sulle dipendenze.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
     await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
     await win.keyboard.press('Space');
     await asks('other.example.com');
@@ -2458,7 +2521,7 @@ try {
   {
     quiet();
     const win = await opened(browser, { width: 1280, own: true });
-    const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|chrome').map(([, args]) => args.title));
+    const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:sigrid|chrome').map(([, args]) => args.title));
     const until = async (holds, what) => { for (const end = Date.now() + 8000; !await holds(); await win.waitForTimeout(50)) assert.ok(Date.now() < end, what); };
     const buttons = () => win.locator('[data-slot="window-controls"]').getByRole('button').evaluateAll(all => all.map(el => el.getAttribute('aria-label')));
     const bar = win.getByRole('toolbar', { name: 'Daodan', exact: true });
@@ -2490,7 +2553,7 @@ try {
     // The synthesis has the link too.
     await win.evaluate(() => localStorage.setItem('daodan-app-v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('daodan-app-v3')), screen: 'analysis', analysisStage: 'assemble_graph' })));
     await win.reload();
-    await win.getByRole('region', { name: '9. Grafo finale', exact: true }).waitFor();
+    await win.getByRole('region', { name: '8. Grafo finale', exact: true }).waitFor();
     await toMap();
     assert.equal(win.context().pages().length, 1);
     await win.context().close();

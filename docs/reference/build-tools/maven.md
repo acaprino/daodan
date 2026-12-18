@@ -8,11 +8,11 @@ Family: [JVM build tools](families/jvm.md).
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, container model, start commands, restore, step 6 index (Java, Kotlin), step 7 observed tests and starts |
+| Capabilities | static read, container model, start commands, restore, step 5 index (Java, Kotlin), step 7 observed tests and starts |
 | Official site | [maven.apache.org](https://maven.apache.org/) |
-| Pinned version | Maven `3.10.0`: `MAVEN` in `daodan/core/preparation/jvm.py` (steps 6 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/maven.py` (step 4) |
+| Pinned version | Maven `3.10.0`: `MAVEN` in `daodan/core/preparation/jvm.py` (steps 5 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/maven.py` (step 4) |
 | Pinned plugins | `maven-help-plugin:3.5.1` (`HELP` in `premap/maven.py`), `maven-dependency-plugin:3.8.1` (`RESTORES["maven"]` in `preparation/jvm.py`) |
-| Trigger files | `pom.xml`; `.mvn/wrapper/maven-wrapper.properties` for the version of steps 6 and 7 |
+| Trigger files | `pom.xml`; `.mvn/wrapper/maven-wrapper.properties` for the version of steps 5 and 7 |
 | `build-tools.json` gate | `"maven": ["maven"]` |
 
 ## In the pipeline
@@ -23,7 +23,7 @@ POM and MSBuild XML share one Expat reader for element locations. A comment that
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `maven` source is enabled |
 | 4 `find_modules` | host (`jvm-files`), container (`maven`, phase `prepare`) | the effective POM of each top folder that holds a `pom.xml`: inheritance and interpolation resolved, profiles activated as their `activation` says | `units` of kind `maven-module` named `groupId:artifactId` (source folders, reactor dependencies, repositories' origins, `compile_excludes`), a `maven` `workspace`, `packages`, `starts` |
-| 6 `link_calls` | container | as the [family](families/jvm.md#step-6-analyzers); Maven's Kotlin is indexed after the build by the Kotlin Analysis API indexer scip-java ships, module by module | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-answers.jsonl` |
+| 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers); Maven's Kotlin is indexed after the build by the Kotlin Analysis API indexer scip-java ships, module by module | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-answers.jsonl` |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run` or `exec:java` | observed call sites, test counts, running apps |
 
 A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `exec-maven-plugin` with a
@@ -32,8 +32,10 @@ A module is a start when its effective POM holds `spring-boot-maven-plugin`, or 
 ## Fast scan
 
 The XML parser reads the POM's direct toolchain declarations, package versions, parent and plugin coordinates
-and their source lines. Invalid XML leaves a `manifest_unreadable` gap for that POM. Correct the XML and repeat
-the scan. Values that depend on an undeclared compiler property leave a `toolchain_undeclared` gap.
+and their source lines. A dependency or plugin without a version takes the one the same POM's
+`dependencyManagement` or `pluginManagement` section writes. Invalid XML leaves a `manifest_unreadable` gap for that
+POM. Correct the XML and repeat the scan. Values that depend on an undeclared compiler property leave a
+`toolchain_undeclared` gap.
 
 The background run asks Maven for the effective reactor with active profiles. It supplies each module's coordinates,
 artifact name, description, source folders, workspace membership and edges to the other modules.
@@ -52,7 +54,7 @@ Restore:
 mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline
 ```
 
-Step 6:
+Step 5:
 
 ```sh
 "$SCIP_JAVA" index --output "$OUT/index.scip" --build-tool=maven --targetroot "$WORK/.daodan-scip-targetroot"
@@ -90,14 +92,17 @@ mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ## Limits and known gaps
 
 - A failed or empty `effective-pom` answer is `model_failed`. Maven supplies no unit for a POM outside the reactor.
-- Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 6, and its `distributionUrl` must be
+- Step 4 always runs Maven `3.10.0`. The wrapper's version applies from step 5, and its `distributionUrl` must be
   on Maven Central, as the [family](families/jvm.md#official-distributions-and-wrappers) says.
 - scip-java's index is written to `.daodan-scip-targetroot`, outside every module's `target/`, so the build's `clean`
   does not delete it.
 - A build that gives no index is built once more with the root pom's compiler plugin reduced to the plain javac and
   each level under 8 raised to 8: `build_edited`. A build that states a Java under 17 is indexed on the image's JDK:
   `jdk_unsupported`.
-- The effective POM gives packages without a version; the version a pom writes is read by `jvm-files`.
+- The effective POM gives packages without a version. One whose version another pom of the reactor manages is a
+  package at the line of that version, `used_in` each module's pom. The version is the text a pom writes, read by
+  `jvm-files` at the dependency or in the same pom's `dependencyManagement` or `pluginManagement`; one an imported
+  BOM or a parent outside the reactor manages stays unknown.
 - `starts` carry no port.
 - A build that clears its test JVMs' environment (Surefire's `excludedEnvironmentVariables`) is `not_observed`.
 

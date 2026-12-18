@@ -70,6 +70,23 @@ def _project(tmp_path, files):
     return manifest
 
 
+def test_a_registry_alias_is_external_even_when_a_workspace_has_its_import_name(tmp_path, real_stack):
+    root = {"name": "root", "workspaces": ["packages/*"], "dependencies": {"member": "NPM:external@^2"}}
+    member = {"name": "member"}
+    manifest = _project(tmp_path, {"package.json": json.dumps(root), "packages/member/package.json": json.dumps(member)})
+
+    def run(commands, **_):
+        packages = [{**root, "location": ""}, {**member, "location": "packages/member"}]
+        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else
+                 json.dumps([] if command["argv"] == premap.npm.LINKS else packages), "stderr": ""}
+                for command in commands]
+
+    facts = premap.write(manifest, (premap.npm_lock, premap.npm), runner=run)
+    assert next(unit for unit in facts["units"] if unit["name"] == "root")["depends_on"] == []
+    [request] = facts["packages"]
+    assert (request["name"], request["package_name"], request["version"]) == ("member", "external", "^2")
+
+
 def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(tmp_path):
     package = {"name": "written", "description": "A package", "dependencies": {
         "tool": "acme/tool", "other": "gitlab:acme/other", "path": "link:../shared", "front": "^2.3.4"}}
@@ -123,21 +140,19 @@ def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp
     record = premap.write(manifest, sources=(premap.module_graph,))
     assert [(u["root"], u["name"]) for u in record["units"]] == [(".", "@scope/root"), ("tool", "@scope/tool")]
     assert [(w["tool"], w["members"]) for w in record["workspace"]] == [("deno", ["tool"])]
-    assert {p["name"]: p.get("version") for p in record["packages"]} == {
-        "alias": None, "preact": None, "remote": None}
+    assert not record.get("packages")  # an alias of an npm:, jsr: or URL specifier is no package name
     gaps = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
     assert {g["path"] for g in gaps} == {"deno.jsonc", "imports.json"}
-    assert all("parser" in g["detail"] and "Check" in g["remedy"] for g in gaps)
+    assert all("parser" in g["detail"] and "packages" in g["detail"] and "Check" in g["remedy"] for g in gaps)
 
 
-def test_an_external_deno_mapping_owns_its_alias_and_version_gap(tmp_path):
+def test_an_external_deno_mapping_owns_its_specifier_gap(tmp_path):
     manifest = _project(tmp_path, {
         "app/deno.json": '{"name":"@scope/app", "importMap":"imports.json"}',
         "app/imports.json": '{"imports":{\n"alias":"npm:react@18"}}',
     })
     record = premap.write(manifest, sources=(premap.module_graph,))
-    [package] = record["packages"]
-    assert (package["name"], package["declared_in"]) == ("alias", "app/imports.json#L2")
+    assert not record.get("packages")
     [gap] = [g for g in record["gaps"] if g["kind"] == "deno_specifier_unread"]
     assert gap["path"] == "app/imports.json" and gap["cause"] and gap["remedy"]
 

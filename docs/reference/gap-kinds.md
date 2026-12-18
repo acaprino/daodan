@@ -1,5 +1,7 @@
 # Gap kinds
 
+[← Gaps](../concepts/gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Upstream gaps →](../upstream-gaps.md)
+
 Every identifier the code writes in the `kind` field of a gap, by the step or service that emits it. What a gap is,
 its record and its classes are in [Gaps](../concepts/gaps.md); this page is the list.
 
@@ -8,8 +10,8 @@ its record and its classes are in [Gaps](../concepts/gaps.md); this page is the 
 The list holds what four searches find over `daodan/` (Python, and the scripts Daodan runs in a container: `.cjs`,
 `.js`, `.mjs`, `.go`, `.cs`, `.kt`):
 
-1. every literal after a `kind` key (`"kind": "..."`, and `kind: '...'` in the scripts), kept when the record is
-   appended to a list of gaps or returned as one;
+1. every literal after a `kind` key (`"kind": "..."`, `dict(kind='...')`, and `kind: '...'` in the scripts), kept when
+   the record is appended to a list of gaps or returned as one;
 2. every call of a function named `gap` or `Gap` with a literal first argument;
 3. every `kind` given as a constant or a variable (`*_GAP_KIND`, `DEFERRED`, `WINDOW_GAP`, `FRONTIERS_GAP`,
    `_step_gaps`);
@@ -53,48 +55,52 @@ The column *Remedy* is filled only where the code states one: as the record's `r
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
-| `directory_missing` | `daodan/core/build_units.py` | a unit's folder is not in the inventory | |
-| `manifest_partial` | `daodan/core/build_units.py` | a computed declaration needs evaluation or a manifest lacks a suitable grammar | check the named declaration and its build tool |
-| `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory | |
+| `directory_missing` | `daodan/core/build_units.py`, `daodan/core/module_derive.py` | a unit's folder is not in the inventory | include the unit's folder and rescan |
+| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, or the entry points of a `setup.cfg` (a `file:` reference) or of a `setup()` call (a computed value) are not read (cause `entry points not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs literally or in `pyproject.toml` (`[project.scripts]`) |
+| `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool | check the member path and the build tool's output |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
 | `proposal_superseded` | `daodan/core/module_derive.py` | a proposed module has the name of a declared one | |
 | `ownership_ambiguous` | `daodan/core/module_derive.py` | two units in one folder hold its files at the same depth | |
 | `dependency_ambiguous` | `daodan/core/module_derive.py` | several build units match a dependency | |
-| `dependency_unresolved` | `daodan/core/module_derive.py`, `daodan/core/premap/requirements.py` | a local dependency names a place with no build unit | |
+| `dependency_unresolved` | `daodan/core/module_derive.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py` | a local dependency or project reference names a place with no build unit, or a model unit's dependency matches none or several units | check the dependency's path or project reference, include the project it names, and read the build tool's diagnostics |
 | `calls_unavailable` | `daodan/core/module_derive.py` | the call edges between modules could not be derived | |
 
 ### The pre-map
 
 Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the source under `daodan/core/premap/`.
+A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__.py`) gives its kind, with its
+`detail` as `cause`.
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `model_not_run` | `__init__.py` | a source's commands await a container run | complete the scan in the container or follow its reported remedy |
-| `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped | check the source state and diagnostics, then complete the container scan |
+| `model_not_run` | `__init__.py` | a source's commands await a container run: a scan without a runner deferred them (cause `deferred`; also for the sources of `daodan/core/entry_points/`), or no container engine answered (the engine's cause) | complete the scan with the container enabled (deferred), or the engine's remedy |
+| `model_unit_missing` | `module_graph.py` | the selected model supplied no unit or workspace for a manifest, or the source was skipped; a failure the source named at that file or its folder is the gap instead, and so, while the source has not run, is a `manifest_unreadable` of any source at that very file | by the source's state: read its output (it ran), check that the file is in the snapshot (nothing to run), complete the scan in the container (not run), complete it and check the build tool's diagnostics (failed or unavailable), check the stack record (not selected) |
 | `source_unavailable` | `__init__.py`, `compose.py` | a source cannot run here (a missing dependency such as PyYAML) | what to install |
 | `source_failed` | `__init__.py` | a source raised an error | inspect the error and retry the scan |
-| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others), `daodan/core/entry_points/` | a build tool's or framework's model command failed | check the pre-map tool diagnostics and rerun the model in the container |
-| `model_partial` | `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `gradle.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `zig.py`, `daodan/core/entry_points/` | the model command answered in part | check the inputs and follow the tool’s instructions |
-| `not_executed` | `__init__.py`, `make.py`, `npm_lock.py` | a build script, install script or makefile is not run or read: what it generates is unknown | |
+| `model_failed` | most sources (`npm.py`, `cargo.py`, `gradle.py`, `maven.py`, `go.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `renovate.py` and the others) | a build tool's or framework's model command failed; inside the root of a suite whose CI job installs system packages (an installation only offered does not count), `__init__.py` adds the `packages` the pre-map ran without, and cause `system prerequisites not applied` when the source gave none | check the pre-map tool diagnostics and rerun the model in the container |
+| `image_build_unstated` | `dockerfile.py` | no Compose service or CI step builds a Dockerfile, and its folder as the context lacks a source of its COPY or ADD: no start | state the build (context and arguments) in a Compose file or a CI step |
+| `model_partial` | `angular_workspace.py`, `autotools.py`, `bazel.py`, `cargo.py`, `cmake.py`, `compose.py`, `dockerfile.py`, `go.py`, `gradle.py`, `lerna.py`, `make.py`, `meson.py`, `npm.py`, `nx.py`, `profiles.py`, `renovate.py`, `zig.py` | the model command answered in part; for `renovate.py`, also a service of a CI job it does not place on an Ubuntu runner (a `container:` job, an unresolved condition or runner, a GitLab job with `rules`, `only`, `except` or `when`), which does not start, and a job that installs APT packages no installation bound to a suite chooses and runs no command Daodan reads as a test runner; a CI file's `model_partial` does not make the security report partial | check the missing model inputs and rerun the tool in the container, or follow the source's own remedy |
+| `not_executed` | `__init__.py`, `make.py`, `npm_lock.py`, `autotools.py`, `python_build.py`, `daodan/core/build_units.py` | a build script, install script, makefile or build backend is not run or read: what it generates is unknown | where the source states one: declare the metadata, name or package folders statically (`pyproject.toml`, `setup.cfg`, a literal `setup()` argument), or include the Autoconf input and run Autotools in the container |
 | `no_analyzer` | `__init__.py` | files of a language no analyzer lists | |
 | `code_outside_units` | `__init__.py` | files of a language that no unit able to index it holds | |
 | `superseded` | `__init__.py` | a unit another source answers for without it | |
 | `attributes_unread` | `__init__.py` | exclusions of the inventory that could not be read | |
-| `command_origin_missing` | `ant.py`, `compose.py`, `make.py`, `nx.py`, `task_commands.py` | a command's origin is outside the inventory or cannot be located | |
-| `compose_not_read` | `compose.py`, `module_graph.py`, `renovate.py` | a Compose file is invalid, or is started where Daodan does not read it | |
+| `command_origin_missing` | `ant.py`, `compose.py`, `make.py`, `nx.py`, `task_commands.py` | a command's origin is outside the inventory or cannot be located | keep the declaring file inside the project and in the snapshot; a generated command has no line to cite |
+| `compose_not_read` | `compose.py`, `module_graph.py`, `renovate.py` | a Compose file is invalid, or is started where Daodan does not read it | where the source states one: name the Compose command directly in the CI step |
 | `include_not_read` | `renovate.py` | a CI file includes another that Daodan does not read | |
 | `reference_not_found` | `renovate.py` | a CI job references something that is not there | |
-| `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | |
-| `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py` | a toolchain version is a property or value the manifest does not define | |
+| `config_outside_units` | `tsc.py` | a `tsconfig` with no unit above it | declare the package that holds it: a `package.json`, `deno.json` or `project.json` in its folder or above |
+| `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py`, `renovate.py` | a toolchain version is a property or value the manifest does not define, a Gradle build's Java version with no `gradle/gradle-daemon-jvm.properties` until Gradle's model configures the build, a directive or constraint Daodan cannot read, or an Android SDK version Gradle's model does not give | the source's own: declare the version as a literal, or the property it references, in a field the tool reads (for Swift, the first-line `// swift-tools-version:` directive); declare the daemon JVM version or run the Gradle model in the container; set an Android value to a level or version the SDK manager installs |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
+| `manifest_unreadable` | `dotnet.py`, `jvm_files.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `nuget.config`, a pom, a lockfile, a script) | check the file's syntax |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
 | `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
-| `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | |
-| `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | |
+| `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | `npm_start.py`'s: declare a `dev` or `start` script that starts the app, or state the folder's start command in the App |
+| `build_command_missing` | `npm_start.py` | a start reads compiled output and the package declares no `build` script | declare a `build` script that writes what the start reads |
 | `shell_grammar_unavailable` | `shell.py` | the Bash grammar could not read package scripts | restore the bundled grammar and scan again |
-| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:` and `jsr:` versions | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
+| `deno_specifier_unread` | `daodan/core/build_units.py` | JSON gives the alias but cannot parse Deno's `npm:`, `jsr:` and URL specifiers: their packages and versions are not stated | check the import mapping in `deno.json`, `deno.jsonc` or the import map |
 | `tests_not_declared` | `npm_tests.py` | a script starts a test runner only in a watch mode | |
 | `test_script_placeholder` | `npm_tests.py` | the test script runs no suite | |
 | `no_tests` | `cmake.py`, `meson.py`, and the observers of step 7 | the build tool registers no test | |
@@ -106,13 +112,14 @@ Emitted by `daodan/core/premap/__init__.py` where no file is named, else by the 
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |
-| `toolchain_unavailable` | `daodan/core/preparation/__init__.py`, `daodan/core/preparation/jvm.py` | a stated tool version has no installer, is a range, or conflicts with another | |
+| `toolchain_unavailable` | `daodan/core/preparation/__init__.py`, `daodan/core/preparation/jvm.py` | a stated tool version has no installer, is a range no resolver reads or no release satisfies, is an image's tag that names no release, or conflicts with another | |
 | `generation_failed` | `daodan/core/preparation/__init__.py` | a generation step of the preparation failed | |
 | `vcs_not_installed` | `daodan/core/preparation/__init__.py` | installed without the VCS requirements the project declares | |
 | `host_unreachable` | `daodan/core/preparation/__init__.py` | an allowed host could not be reached during a restore | |
 | `local_dependency_refused` | `daodan/core/preparation/base.py` | a local dependency lies outside the copy: the restore does not run | |
 | `lifecycle_scripts_not_run` | `daodan/core/preparation/node.py` | Bun has no rebuild: lifecycle scripts were not run | |
 | `not_reproduced` | `daodan/core/docker_build.py` | an instruction of a Dockerfile is not reproduced in the preparation | |
+| `system_package_unavailable` | `daodan/core/preparation/pkgconfig.py` | a build asked pkg-config for a module that Ubuntu ships in more than one package, or that is still missing after the runs again with its package | install the package the detail names, or state it in the CI's steps |
 
 ### Delegated tasks
 
@@ -126,11 +133,10 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | `box_prompt_withheld` | `__init__.py` | the prompt could not be masked, so it was not sent | |
 | `box_answer_malformed` | `__init__.py` | the answer is not the JSON object of the schema | |
 | `box_item_malformed` | `__init__.py` | one item of the answer is dropped | |
-| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence | |
+| `box_evidence_partial` | `commands.py`, `module_commands.py` | the task read only part of the evidence; `module_commands` names what a unit's text does not give, with why, every name in one gap or more: a file past a call's characters, a CI file or job past the CI's, an unreadable CI file, a node, a FOUND fact, a BASE line, a SERVICES name or a listed file past its list's limit; the base plan's items of a unit not asked, and a base plan that is no list of plan items | |
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
-| `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer fail the checks and are dropped | |
+| `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer, or items of a unit's plan (`module_commands`), fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
-| `box_prerequisite_conflict` | `module_commands.py` | two answers give different prerequisite commands | |
 | `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints | |
 | `box_modules_unanswered` | `runnable.py` | units left without an answer | |
@@ -141,7 +147,7 @@ Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
 | --- | --- | --- | --- |
 | `ui_model_unavailable` | `daodan/ui/__init__.py` | no UI model is configured: detection is a stub | set start commands in the project's commands list |
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
-| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: make Secretlint available for the masking, or check Mukade and the model's server |
+| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: run `daodan secrets check` and `daodan secrets build` for the masking, or check Mukade and the model's server |
 | `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
 | `ui_command_rejected` | `daodan/ui/__init__.py` | a start command the model proposed fails the checks | verify or enter the start command in the App |
 
@@ -201,7 +207,7 @@ An analyzer may state its own cause as the class of a dead end (`code_graph._und
 and `classify`). These classes are each adapter's own and are not a closed list. Examples: `unnamed-constructor`
 (`indexers/csharp.py`), `implicit-operator` (`indexers/kotlin.py`), and for stylesheets `unparsed`,
 `value-not-matched`, `interpolated-selector`, `no-rule`, `undeclared`, `no-keyframes`, `no-font-face` and
-`unresolved-import` (`indexers/css.py`). See [06 · Link calls](../architecture/steps/06-link-calls.md).
+`unresolved-import` (`indexers/css.py`). See [05 · Link calls](../architecture/steps/05-link-calls.md).
 
 ## `run_and_observe`
 
@@ -216,9 +222,11 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `observer-malformed` | a test batch returned an invalid result | |
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
+| `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
+| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
-| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently | |
+| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
 | `ci_step_failed` | a CI pre-step did not end with code 0 | |
 | `service_unavailable`, `service_incomplete` | a service the tests need did not start, or started in part | |
@@ -230,7 +238,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 
 | Kind | Emitted by (`daodan/core/dynamic/`) | Cause |
 | --- | --- | --- |
-| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py` | nothing to run, or the run found no test |
+| `no_tests` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | nothing to run, or the run found no test, or ran none (pytest: code 5, or code 0 with only skipped or deselected tests) |
 | `no_test_command` | `javascript.py`, `python.py` | the project declares no way to run its tests |
 | `tests_not_started` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the build or the command failed before any test |
 | `tests_failed` | `clang.py`, `dotnet.py`, `go.py`, `javascript.py`, `jvm.py`, `python.py`, `rust.py`, `runner.py` | the tests ran and failed |
@@ -265,13 +273,15 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `no_start_command` | `app.py` | no start command was found |
 | `start_runner_not_supported` | `app.py` | the start's runner cannot be prepared |
 | `ui_execution_deferred:<surface>` | `app.py` | a module on a surface the step does not run |
-| `window_not_explored` | `app.py` | a desktop window opened and nothing reads its interface |
+| `window_not_explored` | `app.py`, `app.cjs` | a desktop window opened and none of its controls was pressed (no Tk application answered and its toolkit put none on the accessibility bus, the reader gave no reading, or no call recorder ran), or a press ended the app and the controls after it were not pressed |
 | `frontiers_not_observed` | `app.py` | the app was explored beside non-HTTP services that are not instrumented |
+| `passive_scan_not_piloted` | `app.py` | the selected start lacks a supported web pilot |
+| `passive_scan_not_started` | `app.py` | the launcher cannot verify isolation and a private reader for this request. A successful visit gives no scan result |
 | `build_failed` | `runner.py` | the build before the start exited with an error |
 | `app_not_started` | `runner.py` | the start wrote nothing, opened no window, exited, or its required tests held it |
 | `display_failed` | `runner.py` | the display for a desktop app failed |
 | `app_port_in_use` | `runner.py` | the port already answers |
-| `not_ready` | `runner.py` | the readiness check failed |
+| `not_ready` | `runner.py` | readiness failed, including when the verified web start could not establish ownership of its listener |
 | `port_not_declared` | `runner.py` | no local address could be established |
 | `app_not_stopped` | `runner.py` | processes outlived the stop |
 | `image_build_failed`, `image_port_missing` | `runner.py` | the image did not build, or declares no port. Remedy for the port: set one in the App or expose one |
@@ -285,11 +295,16 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `calls_unmapped` | `explore.cjs` | scripts of the app ran with no source map: their functions are named by script, not by file |
 | `explore_cap` | `explore.cjs` | the exploration stopped at a cap |
 | `login_not_passed` | `explore.cjs` | pages behind a login the exploration did not pass |
-| `call_tree_not_recorded` | `explore.cjs` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded |
+| `call_tree_not_recorded` | `explore.cjs`, `app.py` | the app's recorder did not answer the exploration's signals: the server's call tree was not recorded; or a Python window opened and its recorder gave no call of the start (it did not answer in the time the window had, or the start ran no Python code of the project) |
+
+The map uses `reason` for gaps in [saved passive evidence](../specs/project-file.md#technical_records).
+`passive_scan_not_finished` covers incomplete coverage or a rejected report.
+`alert_without_entry` counts alerts without a unique matching entry. Opening a
+saved map never starts a scan.
 
 ## `assemble_graph`
 
-Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marked *runtime* are
+Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The five marked *runtime* are
 `pipeline.RUNTIME_GAPS`.
 
 | Kind | Cause | Remedy |
@@ -305,6 +320,7 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marke
 | `routes-not-joined` | HTTP calls that no route answers | |
 | `tests-not-run` (runtime) | a test command did not run | |
 | `not-observed` (runtime) | no edge of the language was observed in a run | |
+| `observed-earlier` (runtime) | the observed calls of the language are of a run before this analysis, whose dynamic step did not observe it (unavailable, failed, off, or ran none of its commands): the graph is not `ready`. The tests and the start of an app are two runs: the calls of the one this analysis did not run are said, beside the other's fresh ones | |
 | `files-not-executed` (runtime) | files of the language that no run executed | |
 | `observed-conflict` (runtime) | observed calls that contradict the static graph | |
 
@@ -314,13 +330,13 @@ Emitted by `AssembleGraph` in `daodan/core/pipeline/__init__.py`. The four marke
 | --- | --- | --- | --- | --- |
 | `gateway_open` | container | `daodan/core/container.py` | the engine cannot isolate the host from the run's network | update Daodan: its engine must be Kiri 0.3.0 or later |
 | `link_outside` | container | `daodan/core/container.py` | a path traverses a symbolic link or junction: left out of the copy | |
+| `execution_not_repeated` | container | `daodan/core/container.py` | network approval arrived after a request stopped waiting and the execution had already begun. The first result was kept | |
 | `approval_required` | egress | `daodan/core/egress.py` | hosts nobody has decided about, where no person can answer | answer in the App, then analyze again |
 | `host_denied` | egress | `daodan/core/egress.py` | a host the person refused, or asked at a port the proxy does not open | |
 | `proxy_connections_full` | egress | `daodan/core/egress.py` | the proxy closed connections beyond its limit | |
 | `download_size_unknown` | plan | `daodan/core/pipeline/plan.py` | no source gives a run's download size in advance | |
 | `no-analyzer`, `no-observer` | plan | `daodan/core/pipeline/plan.py` | a language with files and no analyzer, or no observer | |
-| `mask_partial` | secrets | `daodan/core/container.py` | values of environment files could not be masked whole | |
-| `output_withheld` | secrets | `daodan/core/container.py` | an output holds a value Daodan keeps nowhere: the output is not kept | |
+| `output_withheld` | secrets | `daodan/core/container.py` | Daodan withheld a result it could not verify or safely redact | |
 
 See [Container and egress](../architecture/services/container-and-egress.md),
 [Secrets and masking](../architecture/services/secrets-and-masking.md) and
@@ -343,6 +359,7 @@ These are returned by a query, not written by a step.
 | `graph_<state>` | `daodan/core/modules.py` | the module graph is not fresh; `repair` names the command |
 | `limit` | `daodan/core/modules.py` | further candidates omitted |
 | `outside_read_boundary`, `impact_target_unavailable`, `stale_card`, `projection_limit`, `variant_limit` | `daodan/core/context_packet.py` | an entity outside the read boundary, without an impact target, with a stale card, or omitted at a limit |
+| `projection_limit`, `scope_frontier`, `localization` | `daodan/core/map_slice.py` | a map slice omitted entities or edges at its limits, left part of its scope deferred, or has no localized component |
 | `missing_entity`, `anchor`, `ambiguous_anchor`, `no_base`, `impact_overflow`, `incompatible_digests`, `incompatible_parser`, `ambiguous_proposal`, `retrieval_missing`, `retrieval_boundary`, `retrieval`, `retrieval_overflow`, `static_limits`, `engine_conflicts` | `daodan/core/scope_planner.py` | what a scope plan could not establish; `reason` says it |
 
 A search on an index that is not fresh returns one gap as text, `retrieval_<state>: <reason>; run <repair>`
@@ -353,9 +370,11 @@ A search on an index that is not fresh returns one gap as text, `retrieval_<stat
 - **Flow links.** A gap of `flow-links.json` is `{site, symbol, reason}` with no `kind` (`daodan/core/flows.py`,
   `daodan/core/http_wrappers.py`). See [Flows and links](../concepts/flows-and-links.md).
 - **No container.** `container.Gap(cause, remedy)` is raised by `daodan/core/container.py`,
-  `daodan/core/kiri_linux.py`, `daodan/core/preparation/`, `daodan/core/indexers/clang.py`,
-  `daodan/core/indexers/rust.py`, `daodan/core/dynamic/callgrind.py`, `daodan/core/secret_mask.py` and
-  `daodan/core/stack_analyser.py`. A run that meets one ends with the state `gap` and the pair `cause`, `remedy`.
+  `daodan/core/container_runner.py`, `daodan/core/kiri_linux.py`, `daodan/core/node_preparation.py`,
+  `daodan/core/preparation/`, `daodan/core/indexers/clang.py`, `daodan/core/indexers/python.py`,
+  `daodan/core/indexers/rust.py`, `daodan/core/dynamic/callgrind.py`, `daodan/core/secret_mask.py`,
+  `daodan/core/stack_analyser.py` and `daodan/core/stack_recognition.py`. A run that meets one ends with the state
+  `gap` and the pair `cause`, `remedy`.
   `container.unavailable` gives three before anything starts: the engine switched off (`DAODAN_CONTAINER=off`, remedy
   "unset DAODAN_CONTAINER to run in a container"), Linux without root, and a system where Daodan's engine does not run.
 - **The map and the project file.** A gap of the envelope is `{refs, reason}`, with a `kind` only for

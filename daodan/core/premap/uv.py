@@ -17,10 +17,13 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import python_manifests
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
+CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
 EXPORT = ["uv", "export", "--frozen", "--all-packages", "--no-hashes", "--format", "pylock.toml"]
 TREE = ["uv", "tree", "--frozen", "--depth", "1", "--universal"]
@@ -50,15 +53,15 @@ def _tree(text: str) -> dict[str, list[str]]:
     return out
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted(python_manifests.uv_roots(context.inventory), key=lambda f: (f.count("/"), f))
     return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "phase": "execute"}
             for folder in folders for argv in (EXPORT, TREE)] or None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], c["argv"][1]): r for c, r in zip(commands, results)}
-    gaps, units, workspaces, covered = [], [], [], set()
+    gaps, units, workspaces, covered, unanswered = [], [], [], set(), []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
@@ -69,6 +72,7 @@ def read(context, commands, results):
                          "detail": "; ".join(failed), "remedy": "Check the uv lockfile and diagnostics."})
         export = answers[(folder, "export")]
         if export["returncode"] != 0:
+            unanswered.append(folder)
             continue
         lock = tomllib.loads(export["stdout"])
         local = {p["name"]: posixpath.normpath(posixpath.join(folder, p["directory"]["path"]))
@@ -102,6 +106,9 @@ def read(context, commands, results):
         answered = {unit["manifest"] for unit in units}
         workspace_roots = {str(PurePosixPath(item["root"]) / "pyproject.toml") for item in workspaces}
         for rel in sorted(python_manifests.uv_manifests(context.inventory) - answered - workspace_roots):
+            asked = [folder for folder in {c["cwd"] for c in commands} if folder == "." or rel.startswith(folder + "/")]
+            if asked and max(asked, key=lambda folder: (folder != ".", folder.count("/"))) in unanswered:
+                continue  # the failed command of the closest uv root is the cause, already stated
             gaps.append({"kind": "model_failed", "path": rel,
                          "cause": "missing uv project", "detail": "uv did not report this project.",
                          "remedy": "Check workspace membership and refresh uv.lock."})

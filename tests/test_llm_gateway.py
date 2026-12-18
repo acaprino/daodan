@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -298,6 +299,12 @@ def test_remote_retry_uses_the_mukade_provider_error(monkeypatch, messages, sett
     assert outcome.get("unreachable", False) is (len(messages) == 2 and messages[-1] is not None)
 
 
+def _reader_input(units=("alpha", "beta", "gamma"), size=9):
+    from test_boxes import given
+
+    return given(modules=units, evidence={unit: {"README.md": size} for unit in units})
+
+
 @pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
 def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkeypatch, cutoff):
     import corpus_reader
@@ -305,7 +312,7 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
     project = commands.project(tmp_path)
-    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    given = _reader_input()
     command = {"kind": "starts", "root": ".", "argv": ["demo"], "source": "project",
                "declared_in": "README.md:1", "has": "run demo"}
     answer = commands.label({"commands": [command, {**command, "argv": ["invented"], "has": "no such quote"}]})
@@ -349,7 +356,7 @@ def test_a_provider_that_failed_a_call_twice_is_sent_no_further_call_of_the_task
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
     project = commands.project(tmp_path)
-    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    given = _reader_input()
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
     sent = []
 
@@ -369,7 +376,7 @@ def test_a_provider_that_failed_a_call_twice_is_sent_no_further_call_of_the_task
     assert failed["remedy"].startswith("retry later")
     # the task alone sends no further call either, past those its workers had already sent side by side
     sent.clear()
-    many = {"evidence": {f"unit{index}": {"README.md": 9} for index in range(commands.WORKERS + 3)}}
+    many = _reader_input([f"unit{index}" for index in range(commands.WORKERS + 3)])
     assert delegated_tasks.run(commands.TASK, many, Engine(), project)["state"] == "failed"
     assert 1 <= len(sent) <= commands.WORKERS
 
@@ -406,6 +413,22 @@ def test_live_commands_recovers_a_documented_start_from_a_pinned_project(project
                 "rejections": [gap["detail"] for gap in answer["gaps"] if gap["kind"] == "box_commands_dropped"]}
     print("KIRI_DISCOVERY_CONTROL " + json.dumps(evidence), flush=True)
     assert answer["state"] == "ran" and matches, evidence
+
+
+@pytest.mark.live_llm
+def test_live_commands_builds_an_install_from_the_documented_requirement(live_llm_env, tmp_path):
+    from daodan.core.delegated_tasks import commands
+
+    readme = "This module requires the Tesseract executable and English language data for OCR on Linux.\n"
+    (tmp_path / "README.md").write_text(readme, encoding="utf-8")
+    given = _reader_input(["scan"], len(readme))
+    engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env, seconds=300,
+                                       data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
+    answer = delegated_tasks.run(commands.TASK, given, engine, commands.project(tmp_path))
+    assert answer["state"] == "ran", answer.get("gaps")
+    proposals = commands.merged({}, answer).get("ci_steps", [])
+    assert any(step["optional"] and "tesseract-ocr" in step.get("packages", ())
+               and "README.md" in step["declared_in"] for step in proposals), answer["output"]
 
 
 @pytest.mark.live_llm
@@ -480,3 +503,47 @@ def test_live_benchmark_gateway_returns_a_minimal_chat_completion(live_llm_env):
         connection.close()
         evidence["elapsed_seconds"] = round(monotonic() - started, 3)
         print("JANURA_HTTP_CONTROL " + json.dumps(evidence), flush=True)
+
+
+def test_mukade_is_pinned_to_one_release_everywhere():
+    tag = f"v{engines.MUKADE_VERSION}"
+    repo = Path(__file__).resolve().parents[1]
+    assert llm_gateway.MUKADE_TAG == tag  # `.github/scripts/bundle-tools.mjs` checks its own against the binary
+    assert f"tag `{tag}`" in (repo / "tests/modal_live_llm.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("flags, available", [("", False), ("--vision --max-vision-bytes <n>", True)])
+def test_mukade_reports_vision_flags_only_when_advertised(monkeypatch, flags, available):
+    def help_only(argv, **kwargs):
+        assert argv == ["mukade", "ask", "--help"]
+        return subprocess.CompletedProcess(argv, 0, stdout=f"ask remote --mcp <spec> {flags}", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", help_only)
+    caps = llm_gateway.mukade_capabilities("mukade")
+    assert caps["mcp"] is True
+    assert caps["vision"] is available
+    assert caps["max_vision_bytes"] is available
+
+
+def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monkeypatch):
+    import corpus_reader
+    from daodan.core import delegated_tasks
+    from daodan.core.delegated_tasks import commands
+
+    probes = []
+
+    class Engine:
+        NAME, endpoint, seconds, effort = "remote", "test", 300, ""
+
+        def run(self, task, say, cancelled):
+            probes.append((task["prompt"], self.effort))
+            return {"state": "failed", "cause": "output limit"}
+
+    (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
+    given = _reader_input()
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
+    result = corpus_reader.read(given, commands.project(tmp_path), Engine(), "revision",
+                                deadline=10, clock=lambda: 0, compare_call=2)
+    assert probes == [("masked", ""), ("masked", ""), ("masked", "low")]
+    assert result == {"call": 2, "results": [
+        {"effort": effort, "outcome": "output_limit", "seconds": 0} for effort in ("default", "low")]}

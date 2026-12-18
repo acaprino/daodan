@@ -21,7 +21,9 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
-NAME, VERSION, RANK = "profiles", "daodan/premap/v1", "model"
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
+NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
 
 # Official static Linux amd64 releases verified in `benchmarks/project-model/profile-tools.md` (`results/profile-tools-probe.json`).
 KUSTOMIZE = (
@@ -41,7 +43,6 @@ KUSTOMIZE_NAMES = frozenset({"kustomization.yaml", "kustomization.yml", "Kustomi
 WORKLOAD_KINDS = frozenset({"Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Pod"})
 MAX_KUSTOMIZE = 30
 MAX_HELM_VALUES = 30
-_SECRET_KEY_WORDS = ("password", "passwd", "secret", "token", "apikey", "api_key")
 
 
 MAX_YAML_NODES = 1_000_000  # what one text may expand to through its aliases and merge keys
@@ -88,13 +89,6 @@ def _yaml_docs(text: str) -> list[dict[str, Any]]:
 def _text(value) -> str:
     """A scalar's text, '' for a mapping, a sequence or a null: a value that is no scalar is never written out."""
     return value if isinstance(value, str) else ""
-
-
-def _sanitize_value(key: str, value: str) -> str:
-    low = key.casefold()
-    if any(word in low for word in _SECRET_KEY_WORDS) and not low.endswith(("_path", "_file", "_name", "_addr")):
-        return "<masked>"
-    return value
 
 
 def _parse_k8s_manifests(text: str) -> dict[str, Any]:
@@ -163,8 +157,7 @@ def _parse_k8s_manifests(text: str) -> dict[str, Any]:
             data = doc.get("data")
             if isinstance(data, dict):
                 configmaps[name] = {
-                    k: _sanitize_value(k, v)
-                    for k, v in sorted(data.items())
+                    k: v for k, v in sorted(data.items())
                     if isinstance(v, str)  # a value that is no scalar is none of a ConfigMap's
                 }
 
@@ -398,7 +391,7 @@ def _helm_commands(files: list[str], read_text) -> tuple[list[dict[str, Any]], l
     return out, gaps
 
 
-def commands(context) -> list[dict[str, Any]] | None:
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """Return official offline CLI commands (`skaffold`, `kustomize`, `helm`) to execute in Daodan's container."""
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     if not files:
@@ -413,7 +406,7 @@ def commands(context) -> list[dict[str, Any]] | None:
     return [{k: v for k, v in cmd.items() if not k.startswith("_")} for cmd in all_cmds]
 
 
-def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]) -> dict[str, Any]:
+def read(context: FactContext, described: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     """Parse container CLI responses into `profiles` facts and `model_failed`/`model_partial` gaps."""
     files = sorted(getattr(getattr(context, "inventory", None), "files", None) or ())
     read_text = context.inventory.text
@@ -451,10 +444,24 @@ def read(context, described: list[dict[str, Any]], results: list[dict[str, Any]]
             "config": parsed["config"],
         })
 
-    return {
-        **({"facts": {"profiles": facts}} if facts else {"facts": {}}),
-        **({"gaps": gaps} if gaps else {}),
-    }
+    return _result(facts, gaps)
+
+
+def _result(facts: list[dict], gaps: list[dict]) -> dict[str, Any]:
+    """Compare the original overlays first, then check all published ConfigMaps for secrets at once."""
+    configs = [fact["config"] for fact in facts if fact["config"].get("configmaps")]
+    if configs:
+        from daodan.core import secret_mask  # its container runner imports this source
+        checked = secret_mask.tool_result({"configmaps": [config["configmaps"] for config in configs]})
+        if "configmaps" in checked:
+            for config, maps in zip(configs, checked["configmaps"], strict=True):
+                config["configmaps"] = maps
+        else:
+            for config in configs:
+                del config["configmaps"]
+                config.pop("config_lines", None)
+            gaps.append({"kind": "source_unavailable", "detail": secret_mask.UNAVAILABLE})
+    return {"facts": {"profiles": facts} if facts else {}, **({"gaps": gaps} if gaps else {})}
 
 
 def _compose_configmaps_with_lines(text: str) -> list[tuple[str, dict[str, str], dict[str, int]]]:
@@ -491,7 +498,7 @@ def _compose_configmaps_with_lines(text: str) -> list[tuple[str, dict[str, str],
         for k_node, v_node in data_node.value:
             if isinstance(k_node, yaml.ScalarNode) and isinstance(v_node, yaml.ScalarNode):
                 key = str(k_node.value)
-                values[key] = _sanitize_value(key, str(v_node.value))
+                values[key] = str(v_node.value)
                 lines[key] = k_node.start_mark.line + 1
         if values:
             out.append((str(name_node.value), values, lines))
@@ -615,10 +622,7 @@ def read_files(context) -> dict[str, Any] | None:
 
     if not facts and not gaps:
         return None
-    return {
-        **({"facts": {"profiles": facts}} if facts else {"facts": {}}),
-        **({"gaps": gaps} if gaps else {}),
-    }
+    return _result(facts, gaps)
 
 
 class _FilesReader:
@@ -628,7 +632,7 @@ class _FilesReader:
     RANK = "reader"
 
     @staticmethod
-    def run(context) -> dict[str, Any] | None:
+    def run(context: FactContext) -> FactResult | None:
         return read_files(context)
 
 

@@ -25,6 +25,7 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
+from daodan import secrets  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.snapshot_store import SnapshotStore, file_headers, open_snapshot  # noqa: E402
 from daodan.core.tree_scope import Perimeter  # noqa: E402
@@ -241,7 +242,7 @@ def _shared_lines(symbols: dict, lines: list[str], language: str | None) -> bool
                for start, end in callables)
 
 
-def read_packet(manifest: dict, requests: list[dict]) -> dict:
+def read_packet(manifest: dict, requests: list[dict], *, mask_named: bool = False) -> dict:
     """Return verified blocks; invalid requests raise ValueError without a packet.
 
     source_characters_emitted counts unnumbered text plus one newline per emitted
@@ -324,6 +325,15 @@ def read_packet(manifest: dict, requests: list[dict]) -> dict:
             raise ValueError(f"line metadata is inconsistent for {rel}; refresh the manifest")
         symbols = entry.get("symbols", {})
         notes = []
+        if secrets.is_env_file(rel):
+            from daodan.core import container, secret_mask
+            try:
+                if secret_mask.scan_env(data, rel) or not secrets.is_env_example(rel):
+                    notes.append("Environment values withheld.")
+            except container.Gap:
+                notes.append(secret_mask.UNAVAILABLE)
+            if notes:
+                lines = [""] * total  # Keep the verified anchors even when search cannot use the text.
         legacy = raw_hash is None or fingerprint is None or entry.get("parser_profile") is None
         uncertain = any(not isinstance(spec, dict) or spec.get("span_precision") != "exact"
                         for spec in symbols.values())
@@ -349,6 +359,15 @@ def read_packet(manifest: dict, requests: list[dict]) -> dict:
                              and spec["start"] < symbols[name]["start"] and symbols[name]["end"] <= spec["end"])
             intervals = _merge(intervals)
             reason = "context-and-selection" if plan["context"] else "selection"
+        # Context packets render the same source twice. Check the original file under its path before slicing
+        # and numbering it, while multiline matches and the path are still available to both representations.
+        if mask_named and not secrets.is_env_file(rel):
+            from daodan.core import secret_mask
+            if secret_mask.read_by_name(rel):
+                checked = secret_mask.masked(text, rel)
+                if checked["found"]:
+                    notes.append("Secrets masked in source.")
+                    lines = checked["text"].split("\n")
         blocks = []
         for start, end in intervals:
             selected = lines[start - 1:end]

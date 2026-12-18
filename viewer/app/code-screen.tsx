@@ -1,7 +1,7 @@
 // The code: the files of the run as a tree, the text of the one chosen, read at the line an evidence, a symbol or a step of a flow
 // names, and beside it what the run knows of the file. Nothing of the project is run: the text is read as the engine reads it.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Button, Cell, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';

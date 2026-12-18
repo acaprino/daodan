@@ -1,0 +1,330 @@
+# Service host evidence
+
+Run only on Modal with the named test file `benchmarks/service-hosts/measure.py -s`.
+Use the commit in each example's source.json for Atuin, Healthchecks and Caprine.
+Extract regular source/config files up to 2 MB, never run them. Compare those projects
+and the synthetic sites at the same revisions before and after the fork change.
+Only file, line, registered technology and hostname count as a site. Report counts and
+digests, never publication of project values. A difference on a real project requires
+inspection before treating it as a gain. The synthetic expected sites are the oracle.
+
+Keep a single host detector if it preserves the eleven original grammars, valid JSON and
+YAML sites, handles the fork's four additional grammars and environment templates, has no
+false positives on negative controls, and the same rule works on multiple real projects.
+Compare median of three fresh stack runs excluding inventory creation and downloads,
+peak RSS for Node and the Python worker separately, candidate files and gaps. No
+hardware-independent speed claim or pass/fail based on elapsed time.
+
+## Dynamic candidates
+
+The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
+sites separately from literal controls. Only the optional second stage uses a model.
+
+### Judging the labelled sites with their proof, 14 December 2026
+
+**Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
+The [single live attempt](https://modal.com/apps/alfio-caprino/main/ap-s2POyMJUy71uJDhZ1MxQzb)
+at [ac1d33ab3](https://github.com/acaprino/daodan/commit/ac1d33ab3) failed before any judgement
+was available. The [protocol and decision rule](judgement.md) were committed at
+[38cd01a34](https://github.com/acaprino/daodan/commit/38cd01a34), before inference.
+
+| Sites | Correct | Wrong | Unanswered |
+|---|---:|---:|---:|
+| Dynamic, catalogue host (1–3, 9–15) | 0 | 0 | 10 |
+| Dynamic, other hosts (4–7) | 0 | 0 | 4 |
+| Mixed (8) | 0 | 0 | 1 |
+| Literal controls (16–20) | 0 | 0 | 5 |
+| **All** | **0** | **0** | **20** |
+
+[judgement.py](judgement.py) read the pinned public files as text on Modal. No project ran.
+The batch held each site, up to three lines on each side and all labelled proof lines, deduplicated
+by line number within each site. Secretlint checked the source before slicing and the task checked
+the final payload. The model was asked for all hostnames and the target class without the labels.
+The catalogue comparison uses `host` and `truth`. All 20 inspected targets are external, so even
+a complete result would leave internal routes untested. Proof retrieval was supplied for this experiment.
+
+At 10:11:47 UTC the guard recorded one Mukade invocation with 20 rows (8,695 masked bytes),
+`janura-bench` / `janura-qwen`, tools off. The task returned `box_engine_failed` in 639 ms
+with no timeout, retry, token count or provider price. The private task withholds provider messages.
+The cause upstream of that error is unknown. The 20 unanswered sites reflect one batch failure.
+There is no host, catalogue or target accuracy to report against the 20/20 threshold.
+
+Modal's billing report for the two app IDs showed **$0.00030111** for the live worker
+(four checks passed, the live test failed in a 5.70 s pytest run) and **$0.00058493** for
+the [earlier offline checks](https://modal.com/apps/alfio-caprino/main/ap-2LUjsEG8SzkL0jwH7rmyMc)
+(four passed, two live tests skipped). Total **$0.00088604** on Modal. For comparison, 5.70 s
+at two cores and 4 GiB gives about $0.00020 for pytest alone at [Modal rates](https://modal.com/pricing).
+The gateway charge cannot be estimated from this response.
+
+Run serially. The ordinary worker has no model key. The last command requires the isolated
+`daodan-llm` worker and spends one new inference attempt.
+
+```sh
+pip install 'modal[api-proxy-support]'
+modal run tests/modal_pytest.py --args "benchmarks/service-hosts/judgement.py benchmarks/service-hosts/review.py -s -q"
+modal run tests/modal_live_llm.py --args "benchmarks/service-hosts/judgement.py -s -q -x"
+```
+
+### Scanner controls
+
+Keep the static oracle and per-project digests unchanged. Separately require two distinct
+catalogue candidates, one based on a fixed DNS suffix and one based on a variable rule.
+Neither may create a literal site. Dynamic userinfo, malformed ports, appended domains
+and unrelated variables must add zero candidates. Compare all candidate tuples across
+three fresh workers and both Node versions. On real projects report candidates separately.
+Their presence cannot establish a true endpoint or count as an improvement in recall.
+
+## Reproduction and decision
+
+- Run the manual `modal.yml` workflow on a revision with `run=tests` and
+  `tests=benchmarks/service-hosts/measure.py -s`. For the old pin see
+  [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
+  Fetch just the regular files in the sample. No install or command from those projects runs.
+- The example revisions are Atuin `fd95859e`, Healthchecks `6c05a7ad`, Caprine `c3cbcf94`.
+  The digest covers sorted tuples of technology, hostname, relative path and one-based line.
+  Three fresh workers per Node version must return identical tuples. An independent API read of the same files
+  checks the projection. These repetitions measure the scanner and are absent from production.
+- Cold means a new process with the pinned tools already installed. Record median elapsed ms
+  for staging, scanner and normalization, and maximum process RSS in KiB via Linux `getrusage`.
+  Python's high water can include memory inherited from the fixture process. Never sum the peaks.
+  Count only the files selected for the inventory.
+
+## What changed
+
+The .12 fork already indexed rule hosts in `loader.ts`, exported them via `catalogue.ts` and collected
+`HostMention` in the recursive payload. But `findings` in `cli.ts` selected only evidence, declarations
+and children. Calling the full CLI to recover mentions would have serialized private dependency URLs.
+Daodan therefore had two host passes over eligible files, including its own 119-line recognizer.
+On failure of Node it could even report new Python-only results from a different read.
+
+In [.14](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.14)
+one fork invocation and one host pass operate on the hash-verified inventory. A valid cache hit costs
+zero invocations. Staging and independent readers of imports and manifests still read files.
+The registry contains 40 distinct hosts for 35 ids, all supplied by the fork. Daodan verifies each
+association and file before keeping the site as `host`, `mentioned`, `stack-analyser@1.27.6-daodan.14`.
+It never infers installation, configuration, use or execution from it, even with a declaration elsewhere.
+The same input does not create another history observation on a cache hit.
+
+| Concern | Daodan before | Fork .12 | Fork .14 |
+|---|---|---|---|
+| Source | 11 Tree-sitter grammars | Regex over comments and strings | 15 bundled [Web Tree-sitter](https://github.com/tree-sitter/tree-sitter/blob/master/lib/binding_web/README.md) grammars |
+| Config | PyYAML also accepted non-JSON | YAML with positions, dotenv token matching | JSON.parse validation, YAML document positions and [dotenv.parse](https://www.npmjs.com/package/dotenv) on templates |
+| URL | urlsplit, checked port | authority regex, no userinfo | [WHATWG URL](https://nodejs.org/api/url.html#urlhostname), HTTP(S), exact canonical hostname, one terminal dot permitted |
+| Deduplication | id, host, file, line | first host per file | id, host, file, line across nested components |
+| Perimeter | inventory except known locks and registry metadata | extra directory and test exclusions | explicit inventory wins, standard exclusions for standalone defaults, no live dotenv, no known locks |
+| Error | separate host checker, some read failures became empty | 500,000-byte limit and silent omissions | eight concurrent reads of at most 2,000,000 bytes, per-file reason, no parser excerpts |
+
+### Custom code that remains
+
+- Against `82199a43d`, the five Daodan runtime modules for the scanner, recognition, registry,
+  host detection and attribution changed by +154/−270 lines including deletion of `registry_hosts.py`.
+  The fork's two host modules total 298 lines including grammar maps and comments (previously 167).
+  Across those seven files the net change is +15 lines. The gain is a single detector. Tree-sitter supplies
+  syntax. Selecting literal nodes, Vue script language, Dart delimiters and safe interpolation boundaries
+  still requires grammar-specific knowledge. The adapter uses AST positions,
+  skips comments and never expands project values. Only a fixed prefix through `/`, `?` or `#` permits
+  a dynamic tail. No pattern scans source text for strings.
+- JSON.parse has no source positions. YAML provides scalar locations after JSON validation. dotenv
+  returns a dictionary without locations, so an assignment must parse identically on its line and in
+  the document. Multiline or overridden values in dotenv, composed strings, escaped source schemes
+  and generated hostnames are outside this literal-only guarantee. Lines identify scalar starts.
+- The URL adapter restricts permissive WHATWG normalization and uses the catalogue to select a service.
+  The CLI projection drops legacy tuples and URL-bearing identifiers. These are structural checks.
+  Secretlint remains the only secret detector. The full legacy CLI is unsuitable for evidence storage.
+- Daodan keeps the inventory boundary, typed projection, deduplication, history, gaps and confidence
+  policy. It supplies no URL or literal parser. These checks require the local registry, inventory or
+  scan identity. A SHA-256 receipt in the user cache lets Daodan reuse only the exact published bytes of
+  each working record, including attribution. Its key covers the path and the scanner's release hash.
+  A failed scanner contributes no new signs. Only a prior site for unchanged inputs
+  can survive, marked by its original scan and a gap. A completed scan replaces the previous signs.
+
+## Results on 13 December 2026
+
+[Original fork tests](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49106767499)
+passed 3,293 tests. [The .13 suite](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49126098762)
+passed 3,323. A [new regression test](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49128535794)
+reproduced a YAML tag warning that included a source excerpt on stderr. The manifest readers now suppress
+those diagnostics and preserve parser errors as failures. [The .14 release](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49128893475)
+passed 3,324 tests, the socket trap, execution canary, isolated missing grammar and packed CLI checks.
+The downloaded archive is 6,815,990 bytes at commit `fb86dc0ceb043ea111275423e53f425e2b3a4712`.
+Its SHA-256 `3b1bca0ab9bc5bae56c2ecd73194114329e7226d269356264a1d865380d146f6`
+matched the workflow and release asset. Verified the package version and 15 WASM grammars before pinning it.
+The [subsequent develop build](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49130310887)
+at `a7238947` passed the same 3,324 tests. Comparing the archives found all 3,863 release files byte-for-byte
+identical and two additional repository instruction files on develop. The release tag and pin remain unchanged.
+
+### Coverage
+
+The [.12 baseline](https://github.com/acaprino/daodan/actions/runs/49124754904) had 21 expected sites
+in its inventory and omitted two files. The [first .13 run](https://github.com/acaprino/daodan/actions/runs/49126438784)
+recovered 21/21, including the negative control for invalid JSON. Moving Ruby and Dart into `stack_sources`
+then brought both missing files into scope, with no change to symbol extraction. The integration test also covers `.pyw`, `.jsx`, `.mjs`, `.cjs`, `.mts`, `.cts`, `.exs` and `.kts`
+for 23 source extensions in total. Template suffixes are `.example`, `.sample` and `.template`. The [expanded run](https://github.com/acaprino/daodan/actions/runs/49127490031)
+found all 23 sites with no extra site. The .12 CLI itself emitted zero mentions in every row.
+
+| Fixture sites | Expected | Old Python | .12 raw API | .14 API and Daodan |
+|---|---:|---:|---:|---:|
+| Python, JavaScript, TypeScript, TSX, C#, Elixir, Go, Java, Kotlin, PHP, Rust, one each | 11 | 11 | 11 | 11 |
+| Swift | 1 | 0 | 1 | 1 |
+| Vue script and attribute | 2 | 0 | 1 | 2 |
+| Ruby, Dart | 2 | outside inventory | outside inventory | 2 |
+| JSON with userinfo, mixed case and terminal dot | 1 | 1 | 0 | 1 |
+| YAML multi-document and YML | 3 | 3 | 2 | 3 |
+| .env.example | 1 | 0 | 1 | 1 |
+| Two Python lines under the caller's test perimeter | 2 | 2 | 0 | 2 |
+| Invalid JSON, comments, dynamic authority, lockfile | 0 | 1 | 0 | 0 |
+
+Python had 17 true sites, 1 false positive and 4 missed sites on its own perimeter.
+The .12 API had 16 true sites and missed 5 there. The two additional omissions were inventory limits.
+The 40 catalogue hosts are also exercised with userinfo, a port, path, query and fragment, alongside 40
+lookalikes. Tests also cover omitted and malformed fields, partial YAML, unavailable tools and grammar,
+duplicate component evidence, a changed source, retry, receipt verification, history and graph edges.
+
+### Real projects
+
+| Project | Inventory | Old Python | .12 raw API | .14 API and Daodan | Delta against Python |
+|---|---:|---:|---:|---:|---|
+| Atuin | 716 | 9 | 4 | 9 | Identical digest |
+| Healthchecks | 707 | 19 | 15 | 19 | Identical digest |
+| Caprine | 28 | 0 | 0 | 0 | Identical digest |
+
+The old API lost five Atuin sites on repeated lines and four Healthchecks sites including a test file.
+All 28 old Python sites have identical service, host, file and line in the new output. This is a differential
+comparison, with no independent ground truth for undiscovered real URLs. All three projects had an existing
+`evidence_outside_snapshot` gap on ordinary evidence, with no host gap. The fixture has one expected
+`invalid` gap. `measure.py` now requires both identical production/API sites and the recorded real-project digests.
+
+### Elapsed time and memory
+
+The cells give **median milliseconds / peak Node KiB / peak Python worker KiB**. Each pair compares
+three independent starts on the same runtime. Use [the original Modal image run](https://github.com/acaprino/daodan/actions/runs/49124754904),
+[the product runtime replay](https://github.com/acaprino/daodan/actions/runs/49129962244) at `ff84f1c78` and
+[the .14 replay](https://github.com/acaprino/daodan/actions/runs/49129345044) at `517d0031c`.
+The original fork plus Python and the new fork see the same real files. The full synthetic set gained
+Ruby and Dart. The two Node versions produce exactly the same new sites.
+
+| Sample | .12 on Node 22.23.4 | .14 on Node 22.23.4 | .12 on Node 24.22.3 | .14 on Node 24.22.3 |
+|---|---:|---:|---:|---:|
+| All grammars | 475 / 129352 / 119136 | 5067 / 442516 / 119032 | 427 / 152764 / 119128 | 1713 / 3421500 / 115996 |
+| Atuin | 1710 / 143172 / 264528 | 1909 / 166504 / 264504 | 1550 / 173124 / 264968 | 1735 / 189816 / 264504 |
+| Healthchecks | 2364 / 143880 / 264528 | 3471 / 283756 / 264504 | 2182 / 174564 / 264968 | 3361 / 422096 / 264504 |
+| Caprine | 407 / 127772 / 264528 | 557 / 165684 / 264504 | 357 / 150804 / 264968 | 448 / 187000 / 264504 |
+
+A single host pass saves a second implementation. It also brings the cost of loading and parsing
+with the bundled grammars. The .14 CLI peaked at 432 MiB on the product Node and 3.26 GiB on the
+Modal image Node in the multi-language fixture. The same issue was visible on
+[.13](https://github.com/acaprino/daodan/actions/runs/49127997940). The 1 GiB old-space limit bounds
+only that part of V8's heap. Native and WASM allocations can take the process beyond it. A heap kill, parser failure or timeout
+cannot count as proof of absence. On real samples the Node peak rose from 141 to 277 MiB on
+the product runtime. Median whole-step time rose by 199 ms for Atuin, 1,107 ms for Healthchecks and
+150 ms for Caprine. These are small samples on separate Modal containers. They measure cold starts
+and do not isolate the cost of each parser.
+
+### Remote tests
+
+- [Baseline Daodan](https://github.com/acaprino/daodan/actions/runs/49123979232) passed 215 focused tests.
+  [The new CLI expectation](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49124285806)
+  and [the new integration expectation](https://github.com/acaprino/daodan/actions/runs/49125222885)
+  failed on the old behavior.
+- [Full suite at the .14 pin](https://github.com/acaprino/daodan/actions/runs/49129345459) passed
+  6,060 tests and 1,613 subtests across 32 groups, with 234 skips, 9 warnings and no failures.
+  The execution canary confirmed that the installed CLI read the project and skipped all six traps.
+  The [pipeline rebuild](https://github.com/acaprino/daodan/actions/runs/49130269946) used the integrated
+  Build Units revision and checked the generated scanner entry against the committed data.
+- [Full suite after integrating Build Units](https://github.com/acaprino/daodan/actions/runs/49130217657)
+  passed 6,077 tests and 1,613 subtests in 276 s on 32 shards. There were 234 skips, 9 warnings and
+  zero failures. A later upstream change to the opt-in Kiri runtime test did not change production code.
+  Neither test count includes the separate four-case host benchmark.
+- [Focused Python coverage](https://github.com/acaprino/daodan/actions/runs/49130432620) ran 226 tests
+  and 28 subtests at `9e2e68728` with pytest-cov in a separate Modal image. The nine test files cover
+  1,243 of 1,465 statements (85%) across five modules. Coverage was 96% for `stack_analyser`, 94% for
+  `stack_recognition`, 85% for `technologies`, 84% for `service_registry` and 75% for `registry_build`.
+  These are statement counts on the focused selection. The fork workflow runs Vitest without coverage.
+- [Verify on develop](https://github.com/acaprino/daodan/actions/runs/49130827566) passed on Linux
+  and Windows, including 262 viewer checks, 48 taxonomy and reference tests and 132 security
+  and version tests with 14 integration cases deselected.
+
+## Optional host review on 13 December 2026
+
+[Release .15](https://github.com/acaprino/stack-analyzer-daodan/actions/runs/49149076907)
+at `3a950867fedd0d9fe1fab6196a05c2aaa6bf4692` passed 3,325 tests and the isolated archive
+checks. The downloaded package was 6,817,001 bytes. Its tag, CLI, internal version, 15 WASM
+grammars and SHA-256 `eec4a33c335e321b4645840533a3131301650e234283ed1824d46fb71292227d`
+were verified against the asset and workflow before updating Daodan. The [install and
+execution canaries](https://github.com/acaprino/daodan/actions/runs/49149374265) passed all 52 tests.
+
+### Same scan, two separate outputs
+
+The [replay](https://github.com/acaprino/daodan/actions/runs/49149349517) ran three cold workers per
+runtime at `6ddfc4919`. Figures give median ms / maximum Node KiB / maximum worker KiB. No model
+ran in this measurement. The synthetic set adds two files. All real file sets and site digests
+match the baseline, and Daodan agrees with the independent API read on every literal site.
+
+| Sample | Files | Mentions | Candidates | Node 22.23.4 | Node 24.22.3 |
+|---|---:|---:|---:|---:|---:|
+| Fixture | 25 | 23 | 2 | 4702 / 471856 / 120080 | 1616 / 3398624 / 117044 |
+| Atuin | 716 | 9 | 0 | 2099 / 166376 / 264528 | 1981 / 195212 / 264528 |
+| Healthchecks | 707 | 19 | 0 | 3384 / 283288 / 264528 | 3347 / 426392 / 264528 |
+| Caprine | 28 | 0 | 0 | 547 / 165892 / 264528 | 451 / 187696 / 264528 |
+
+The fixture had 0 missing and 0 extra literal sites. Both expected dynamic candidates and no
+others survived. The three real samples contain no qualifying candidates, so there is no
+measurement of real dynamic recall or model accuracy from them. Node 24 still uses over 3 GiB
+at the mixed-grammar peak. Timings on distinct containers do not predict production latency.
+
+### Why these adapters remain
+
+- Compared with `a7238947`, the fork adds 84 lines and removes 12 across five runtime files.
+  Tree-sitter identifies an interpolation and its boundaries. A placeholder lets WHATWG validate
+  the remaining authority without expansion. Only a unique endpoint from an existing rule or
+  fixed DNS suffix can cross the CLI. There is no second parser or separate project walk.
+- Compared with `ca66dcc43`, the Daodan runtime change adds 224 lines and removes 35 across ten
+  Python files. The 111-line delegated task defines the question, selects
+  verified rows and joins the answer to citations. A model cannot supply a host, a file,
+  free-form notes or an evidence grade. The shared runner handles masking by Secretlint, schema
+  validation, transport via Mukade, cache receipts and withholding private diagnostics.
+- The pipeline, attribution, snapshot and read adapters keep proposals out of selectors, graph
+  construction and historical signs. Scan identity, setting, task version and a receipt determine reuse.
+  The two bases for one site are distinct. Failures stop the batch sequence. A read makes no model call.
+
+### Dynamic coverage and model boundary
+
+[The dynamic replay](https://github.com/acaprino/daodan/actions/runs/49149939082)
+exercised the same 23 source extensions and four configuration forms with an unknown label.
+The seven grammars returning a candidate were Python (`.py`, `.pyw`), JavaScript (`.js`,
+`.jsx`, `.mjs`, `.cjs`), TypeScript (`.ts`, `.mts`, `.cts`), TSX, Vue script, Ruby and
+Elixir (`.ex`, `.exs`). The 14 extensions yielded exactly 14 candidates and zero mentions.
+C#, Dart, Go, Java, Kotlin including scripts, PHP, Rust and Swift did not expose a supported
+identifier in these examples. JSON, YAML/YML and dotenv templates provide scalars, without
+a trustworthy expression AST. These cases stay unresolved. No formatting call, environment
+lookup, inferred URL, variable value or partial URL goes to the model.
+
+The model task uses the normalized rows only. Its offline checks cover one call across two pipeline
+passes, no call when the scanner fails, rejection of invented references and unsafe output,
+secret masking unavailable, private provider errors, digest and receipt changes, old signs and abstention.
+[The gateway controls](https://github.com/acaprino/daodan/actions/runs/49148738967)
+failed on both configured profiles. The separate [HTTP control](https://github.com/acaprino/daodan/actions/runs/49148966188)
+timed out connecting to Janura after 120.04 s. The [EU replay](https://github.com/acaprino/daodan/actions/runs/49149435485)
+also failed before any model result. These failures establish neither a model judgement nor a measured
+quality score.
+
+The [complete suite](https://github.com/acaprino/daodan/actions/runs/49149832419) with the
+[rebuilt page](https://github.com/acaprino/daodan/actions/runs/49149370820) at `fc0c9b949`
+passed 6,164 tests and 1,620 subtests, with 240 skipped and 9 warnings across 32 groups (177 s).
+The earlier suite ran before the page commit and failed only its generated-data comparison.
+[Serial coverage](https://github.com/acaprino/daodan/actions/runs/49150094073) passed 110 tests
+and skipped one opt-in live test. It exercised 71 of 71 statements in the delegated host task.
+The first serial run exposed two tests sharing a writable scanner snapshot. Each now uses its own.
+The [final focused replay](https://github.com/acaprino/daodan/actions/runs/49150163878) at
+`1dd159687` passed 119 tests with one live test skipped, including the exact dynamic extension
+set and the input budget for `hostHints`. These selections overlap with the full suite.
+
+### One authorized synthetic live check
+
+[One Sonnet request through OpenRouter](https://github.com/acaprino/daodan/actions/runs/49150432711)
+passed in 6.69 s on Modal. The temporary test at `bc6045f7c` checked the three exact synthetic
+rows after masking, prohibited tools and disabled retries. It sent no project data. The literals
+in a test and an example retained `mentioned` and received the respective contexts. The domain
+hint received `unclear` and generated no proposal. All three citations were answered without
+gaps. This checks abstention and the real transport. A positive dynamic proposal is covered
+by the controlled engine tests. The standard opt-in live test continues to use Janura.

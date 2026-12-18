@@ -18,6 +18,9 @@ from read_manifest import read_manifest  # noqa: E402
 
 class RunControlsTests(unittest.TestCase):
     def setUp(self):
+        # The CLI subprocess keeps its local project history outside the sources.
+        home = self.enterContext(tempfile.TemporaryDirectory(prefix="map-controls-home-"))
+        self.enterContext(mock.patch.dict("os.environ", {"HOME": home, "USERPROFILE": home}))
         self.project = Path(tempfile.mkdtemp(prefix="map-controls-"))
         self.addCleanup(shutil.rmtree, self.project, True)
         (self.project / "src").mkdir()
@@ -204,6 +207,10 @@ class RunControlsTests(unittest.TestCase):
         self.write("runs.json", json.dumps({"schema": 2, "active": [{"run_id": "current"}, {"run_id": "other"}], "latest_completed": "old"}), run=self.root)
         code, result = self.invoke("publish")
         self.assertEqual(code, 0, result)
+        saved = result["project"]
+        self.assertEqual((saved["state"], saved["rev"]), ("done", 1), saved)
+        self.assertTrue(Path(saved["path"]).is_relative_to(Path.home()))
+        self.assertTrue(Path(saved["path"]).is_file())
         self.assertFalse(any((self.root / name).exists() for name in ("03-flows.md", "04-semantics.md", "06-documentation.md", "08-interconnect-map.md")))
         self.assertEqual(foreign.read_text(), "foreign\n")
         self.assertEqual(json.loads((self.root / "runs.json").read_text())["active"], [{"run_id": "other"}])

@@ -9,7 +9,7 @@ services start in Daodan's pod.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static reading; container model in step 4; command nodes; step 7 start of services and built images; profiles in step 8. No restore and no step 6 index |
+| Capabilities | static reading; container model in step 4; command nodes; step 7 start of services and built images; profiles in step 8. No restore and no step 5 index |
 | Official site | [docs.docker.com/compose](https://docs.docker.com/compose/) · [`compose config`](https://docs.docker.com/reference/cli/docker/compose/config/) |
 | Pinned version | `5.6.1`, static binary `docker-compose-linux-x86_64` with its SHA-256: `VERSION` and `DOWNLOAD` in `daodan/core/premap/compose.py` |
 | Trigger files | `compose.{yaml,yml}`, `docker-compose.{yaml,yml}` (`COMPOSE_FILES`, one primary per folder in Compose's order); the override beside it (`OVERRIDE_FILES`); any other file `is_compose_file` accepts (`compose.`, `compose-`, `compose_` and the same with `docker-compose`); a `docker compose up` in a GitHub workflow step or an npm test script |
@@ -19,14 +19,18 @@ services start in Daodan's pod.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
-| 5 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
-| 7 `run_and_observe` | container | starts the services from the resolved model in Daodan's pod, beside the tests and the app; Compose is not run ([ADR](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md)) | service rows in the run's record; started apps |
+| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
+| 6 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
+| 7 `run_and_observe` | host for published examples, container for the run | Compose reads environment files. Daodan [starts services in its pod](../../adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md) beside the tests and the app | environment choices, service rows in the run's record and started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
 
 When a CI step invokes a script without a shell suffix, the Bash grammar reads the interpreter line.
 A single invocation can name the shell directly or through `env` and `env -S`. Compound or nested
 commands on that line leave the interpreter unknown.
+
+Each service in a resolved primary Compose model is a module. A `depends_on` declaration gives one
+dependency within that stack. Both ends show the same declaration, outgoing on the consumer and incoming
+on its dependency. Reading the model runs no service.
 
 How step 7 starts them (`container.start_pod`, `container.start_services`):
 
@@ -34,15 +38,16 @@ How step 7 starts them (`container.start_pod`, `container.start_services`):
   entry at 127.0.0.1 for each service name and alias.
 - Each service is a container `daodan-svc-<token>-<n>` that joins the pod. Services start in dependency order
   with the conditions of `depends_on` (`service_started`, `service_healthy`, `service_completed_successfully`); a
-  service whose dependency failed does not start.
+  failed dependency blocks startup unless Compose marks it optional (`required: false`).
 - A service is ready once running, once healthy where it has a health check, or once its ports accept a
   connection (`wait: "ports"`); it fails after `SERVICE_WAIT` (600 seconds).
 - Bind mounts inside the project are copied into the service from the copy of the project.
-- A service with `build:` that is a start (`mode: "image"`) is built by [BuildKit](buildkit.md) and started as
-  `daodan-app-<n>` after its siblings
-  (`runner.image_service`), waited for on its port for `READY` (90 seconds).
+- [BuildKit](buildkit.md) builds local images for CI services and the selected app's direct and transitive
+  dependencies. A dependency can run without a published port. An app selected for exploration starts as
+  `daodan-app-<n>` under its Compose alias and waits for its port for `READY` (90 seconds). When another
+  service needs that app it uses the same container.
 - A value a tracked environment file gives is put in place only in the run (`container.filled`); the record keeps
-  the name ([ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+  the name ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 ## Commands Daodan runs
 
@@ -96,19 +101,26 @@ the copy.
 - **`model_partial`.** An example environment file stood in for a missing one; or Compose interpolated a variable
   it did not find as blank.
 - **`compose_not_read`.** Invalid Compose YAML; an `up` whose words the shell computes (`$`, a backtick); a script
-  that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose.
+  that changes folder and then runs Compose; a `make` target that reaches Compose; a GitLab job that runs Compose;
+  an `up` behind a wrapper's options, `env`'s variables or Docker's global options (`sudo -E docker compose`,
+  `env CI=1 docker compose`, `docker --context ci compose`).
   The Bash syntax tree distinguishes commands from quoted examples and comments. For CI invocations of Make,
   the Make syntax tree supplies recipe locations, prerequisites and single literal variable definitions for this
   diagnostic. A computed recipe program or an unread include can leave the command unknown. A literal
   `docker compose up` in a GitHub Actions step lets the Compose model inspect the services.
 - **`command_origin_missing`.** A service Compose resolves has no declaration in the selected files.
 - **`service_unavailable`, `service_incomplete`.** A service that cannot start as declared, or starts without
-  part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies). Among the
-  services a CI step's `up` starts beside the tests, one with `build:` or with an image the CI computes is
-  `service_unavailable`.
-- **Values of environment files.** In the step 4 copy each value is a placeholder, except a boolean word, a
+  part of it (a port mapped to another, volumes, bind mounts outside the project, keys no option applies).
+  A failed local build, a required dependency that could not start or an unresolved image name each leave
+  a `service_unavailable` gap with the cause.
+- **Values of environment files.** The [isolated reader](../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  uses Compose's `env_file` resolution. In the step 4 copy each value is a placeholder, except a boolean word, a
   number of at most five digits and an empty value (`UNMASKED`), which Compose needs to read `ports:` and
-  `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name.
+  `${NAME:?}`. Facts keep `${NAME}` and, in `dotenv`, the file of each name. This includes indexed keys
+  such as `SERVERS[0]` and Unicode names. Only markers with a recorded source file get a value at launch.
+  At step 7, a service receives its own declared references. The app's process settings go only to its
+  selected service. For an image start, each [selected file](../configuration.md#project-settings-in-kiri)
+  needs a bind mount. Kiri stops the start if it cannot isolate those inputs from earlier steps.
 
 ### CPU and memory
 

@@ -32,7 +32,7 @@
           }
         ]
       },
-      "what": "Publishes the app, service and shell for x64 and ARM64 and builds the Rust updater and downloader into bin/Publish.",
+      "what": "Publishes the app, service and shell for x64 and ARM64, builds the Rust updater and downloader and copies the updater into the publish tree.",
       "note": "A Windows batch file; it calls dotnet publish with $(SolutionDir) in the profile path and copies the updater as AutoDarkModeUpdater.exe.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
@@ -226,7 +226,7 @@
       "declared_in": "publish.bat:13",
       "has": "cargo build --release --manifest-path adm-updater-rs\\Cargo.toml",
       "inside": "publish.bat",
-      "what": "Builds the updater for x64 in release mode.",
+      "what": "Builds the updater for the default Cargo target in release mode.",
       "note": "build.rs embeds the icon and manifest with winres and links the static VC runtime on Windows.",
       "grade": "dichiarato",
       "in_daodan": "not measured"
@@ -681,6 +681,26 @@
       "what": "Runs the installer downloader from source (src/main.rs).",
       "grade": "dichiarato",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "AutoDarkModeLib",
+      "root": "AutoDarkModeLib",
+      "argv": [
+        "git",
+        "describe",
+        "--all",
+        "--long"
+      ],
+      "source": "project",
+      "declared_in": "AutoDarkModeLib/AutoDarkModeLib.csproj:17",
+      "also_in": [
+        "AutoDarkModeLib/AutoDarkModeLib.csproj:29"
+      ],
+      "has": "git describe --all --long",
+      "what": "Reads the Git revision in two MSBuild targets. Both continue on error.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -715,6 +735,24 @@
       "default_in": null,
       "set_in": [],
       "what": "Windows Program Files folder, compared with the installation folder to tell a per-user from an all-users install."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "adm-updater-rs"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "debug",
+        "starts"
+      ],
+      "read_in": "adm-updater-rs/src/main.rs:33",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cargo provides the package version to the compile-time macro. The updater uses it at adm-updater-rs/src/main.rs:103."
     }
   ],
   "logins": [],

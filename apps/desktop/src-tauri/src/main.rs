@@ -1,19 +1,19 @@
 //! Daodan's window: its own server, started hidden from the Python beside this program, and the page
-//! the server serves in a window that `imago-shell` opens and watches. Until the server answers, and
+//! the server serves in a window that `tauri_plugin_sigrid::shell` opens and watches. Until the server answers, and
 //! when it dies, the window shows the page inside this program (`viewer/start`).
 #![cfg_attr(not(test), windows_subsystem = "windows")]
 
 mod life;
 mod server;
 
-use imago_shell::{
+use life::Daodan;
+use std::{error::Error, process::exit, thread};
+use tauri::{App, AppHandle, Manager, RunEvent};
+use tauri_plugin_sigrid::shell::{
     message, on_run_event, open_main, plugin, show_main,
     single_instance::{launch, Launch, Quitting},
     Material, Options, DARK_GROUND, LIGHT_GROUND,
 };
-use life::Daodan;
-use std::{error::Error, process::exit, thread};
-use tauri::{App, AppHandle, Manager, RunEvent};
 
 fn setup(app: &mut App) -> Result<(), Box<dyn Error>> {
     let mut options = Options::for_app(app)?;
@@ -154,7 +154,7 @@ mod tests {
             "core:window:allow-minimize",
             "core:window:allow-start-dragging",
             "core:window:allow-toggle-maximize",
-            "imago-shell:default",
+            "sigrid:shell",
         ]);
         assert_eq!(granted(&capability), wanted);
     }

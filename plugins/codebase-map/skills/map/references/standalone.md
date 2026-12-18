@@ -12,20 +12,21 @@ workflows require their method's authorization.
 2. **Navigate before scanning.** Use `reading.md`'s `Task views`; follow
    `locate.md`: `codebase_map_search` request names, then `codebase_map_outline`
    and `codebase_map_graph` hits. Use `codebase_map_meta_query` and
-   `codebase_map_artifact` as pertinent, or search run Markdown and project.
+   `codebase_map_artifact` as pertinent, or search run Markdown for leads.
    Locate symbols, contracts, flows and documentation leads before broad source
    reading.
 3. **Verify before editing.** Call `codebase_map_edit_impact` on affected symbols
    when available. Authorized consumers read exact target and neighbor source via
-   `codebase_map_read` or file tools; artifact-only consumers stay within their
-   declared inputs. Maps supply leads, not verdicts: verify material behavior and
-   business rules against current source. Static evidence proves no runtime behavior.
+   `codebase_map_read` or `daodan source_reader read` as described in
+   `evidence.md` under `Secretlint`. Artifact-only consumers stay within their
+   declared inputs. Verify material behavior and business rules against current
+   source. Static evidence proves no runtime behavior.
 4. **Recover.** `codebase_map_diff` compares bound snapshot with current source;
    newer snapshots never refresh older reports or cards. A read-only consumer
    discloses absent, incomplete, inaccessible or drifting evidence and continues
-   with ordinary repository exploration, never starting analysis, update or
-   deepening implicitly. A composed producer instead follows its authorized refresh,
-   re-derivation or blocking procedure; these obligations remain.
+   with available evidence. Never bypass a withheld result or start analysis,
+   update or deepening implicitly. A composed producer follows its authorized
+   refresh, re-derivation or blocking procedure.
 
 5. **Open the explorer.** `daodan visual export
    .daodan/map/runs/<run-id>` publishes the run's envelope (`daodan/visual@1`)

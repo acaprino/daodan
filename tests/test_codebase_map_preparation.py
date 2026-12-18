@@ -216,6 +216,28 @@ def test_every_restore_line_reports_its_failure_and_the_run_goes_on():
         assert "DAODAN-RESTORE-FAILED" in line and line.endswith("true"), manager
 
 
+def test_failure_blocks_keep_their_phase_and_suppress_generation_only_for_the_same_restore():
+    log = ("DAODAN-VCS-FAILED pip my app\n  fetch failed  \nDAODAN-VCS-END\n"
+           "DAODAN-GENERATE-FAILED npm my app\nskip\nDAODAN-GENERATE-END\n"
+           "DAODAN-RESTORE-FAILED npm my app\n  missing\n\n dependency\nDAODAN-RESTORE-END\n"
+           "DAODAN-GENERATE-FAILED vite my app\nbuild failed\nDAODAN-GENERATE-END\n"
+           "DAODAN-RESTORE-FAILED pip other\nincomplete\nDAODAN-VCS-END\n")
+    restore, vcs = preparation.restore_gaps(log)
+    assert restore == {"kind": "restore_failed", "manager": "npm", "path": "my app", "detail": "missing | dependency"}
+    assert vcs["kind"] == "vcs_not_installed" and vcs["detail"].endswith("fetch failed")
+    assert preparation.generation_gaps(log) == [
+        {"kind": "generation_failed", "manager": "vite", "path": "my app", "detail": "build failed"}]
+
+
+def test_nested_record_keeps_a_distinct_generation_failure():
+    log = ("DAODAN-RESTORE-FAILED npm root\nx\n"
+           "DAODAN-GENERATE-FAILED vite web\ny\nDAODAN-GENERATE-END\n"
+           "z\nDAODAN-RESTORE-END\n")
+    restore, generation = preparation.failure_gaps(log)
+    assert [(g["manager"], g["path"]) for g in restore] == [("npm", "root")]
+    assert generation == [{"kind": "generation_failed", "manager": "vite", "path": "web", "detail": "y"}]
+
+
 def test_npm_installs_without_scripts_and_a_package_no_registry_has_is_a_gap():
     gaps = preparation.restore_gaps(recorded("npm")["stderr"])
     assert [(g["kind"], g["manager"], g["path"]) for g in gaps] == [("restore_failed", "npm", "bad")]
@@ -806,7 +828,7 @@ def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_n
     for declared, locked in (("^6.6.2", None), ("^8.0.0", "6.6.2"), (">=6", None)):
         assert plan(declared, locked)["restores"]["lerna"] == ["."], (declared, locked)
     assert [preparation.lerna_major({"devDependencies": {"lerna": r}}, "") for r in
-            ("^6.6.2", "~7", "8.x", "v9.0.0", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, 6, None, None, None]
+            ("^6.6.2", "~7", "8.x", "v9.0.0", "7 || 6", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, None, None, None, None, None]
 
 
 def test_only_legacy_lerna_takes_over_a_member_with_its_own_lockfile():
@@ -984,8 +1006,9 @@ def test_bazel_specialist_fetches_and_rewrites_build_test_and_start_commands_wit
     assert any(f"fetch //srv:bin" in line and f"touch {marker}" in line for line in own["lines"])
     assert any(f"fetch //srv:unit" in line and f"touch {marker}" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
-    assert f"bazel {bazel.ROOT} --batch build --nofetch //srv:bin" in execute
-    assert f"bazel {bazel.ROOT} --batch test --nofetch //srv:unit" in execute
+    assert "else echo 'DAODAN-ENVIRONMENT 0 passed'" in execute  # the report's environment voice ran
+    assert f"bazel {bazel.ROOT} --batch build --nofetch {bazel.JOBS}" in execute and "//srv:bin" in execute
+    assert f"bazel {bazel.ROOT} --batch test --nofetch {bazel.JOBS}" in execute and "//srv:unit" in execute
     assert "'./bazel-bin/srv/bin'" in execute or "./bazel-bin/srv/bin" in execute
 
 
@@ -1012,6 +1035,62 @@ def test_specialist_module_hooks_apply_only_to_matching_modules_without_named_br
                  if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
                  and node.value.id == "preparation" and node.attr in preparation.TECHNOLOGIES}
         assert named == set(), (mod.__name__, named)
+
+
+@pytest.mark.parametrize("installed", [False, True])
+def test_cmake_configures_with_only_the_cache_the_install_wrote(tmp_path, monkeypatch, installed):
+    """Run the planned shell lines. The install decides whether CMake receives -C at execution time."""
+    import subprocess
+    from daodan.core.preparation import base
+    from daodan.core.premap import cmake
+
+    log = tmp_path / "restore.log"
+    monkeypatch.setattr(preparation, "LOG", str(log))
+    monkeypatch.setattr(base, "HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    (tmp_path / "my app").mkdir()
+    (tmp_path / "my app/vcpkg.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "vcpkg").symlink_to(shutil.which("true" if installed else "false"))
+    build = {"runner": "cmake", "argv": ["cmake", "--build", "out debug"], "declared_in": "my app/CMakeLists.txt"}
+    plan = preparation.cmake.plan(tmp_path, {"apps": [{"build": build, "verify": []}]})
+    lines = "\n".join(plan["lines"]).replace("/work/", "./").replace(cmake.PREP, str(tmp_path / "prep"))
+    script = 'cmake() { printf "%s\\n" "$@"; }\n' + lines
+    done = subprocess.run(["sh", "-ec", script], cwd=tmp_path, check=True, text=True, capture_output=True)
+
+    gaps = preparation.restore_gaps(done.stderr)
+    assert [(g["kind"], g["manager"]) for g in gaps] == ([] if installed else [("restore_failed", "vcpkg")])
+    assert Path(base.failure_marker("cmake", "my app")).exists() == (not installed)
+    cache = ["-C", str(tmp_path / "prep" / cmake._key("my app") / "init.cmake")] if installed else []
+    assert log.read_text(encoding="utf-8").splitlines() == [
+        *cache, "-S", ".", "-B", "out debug", "-DCMAKE_BUILD_TYPE=Debug"]
+
+
+def test_different_cmake_roots_cannot_share_a_successful_restore(tmp_path, monkeypatch):
+    import subprocess
+    from daodan.core.preparation import base
+    from daodan.core.premap import cmake
+
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(base, "HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    (tmp_path / "vcpkg").write_text("#!/bin/sh\n[ ! -f should_fail ]\n", encoding="utf-8")
+    (tmp_path / "vcpkg").chmod(0o755)
+    apps = []
+    for root in (".", "root"):
+        (tmp_path / root).mkdir(exist_ok=True)
+        (tmp_path / root / "vcpkg.json").write_text("{}", encoding="utf-8")
+        apps.append({"build": {"runner": "cmake", "argv": ["cmake", "--build", cmake.build_folder(root)],
+                               "declared_in": str(Path(root) / "CMakeLists.txt")}})
+    (tmp_path / "root/should_fail").touch()
+    plan = preparation.cmake.plan(tmp_path, {"apps": apps})
+    lines = "\n".join(plan["lines"]).replace("/work", str(tmp_path)).replace(cmake.PREP, str(tmp_path / "prep"))
+    script = 'cmake() { printf "%s\\n" "$*" >>"$TRACE"; }\n' + lines
+    monkeypatch.setenv("TRACE", str(tmp_path / "trace"))
+    done = subprocess.run(["sh", "-ec", script], cwd=tmp_path, check=True, text=True, capture_output=True)
+    assert [(g["manager"], g["path"]) for g in preparation.restore_gaps(done.stderr)] == [("vcpkg", "root")]
+    first, second = (tmp_path / "trace").read_text(encoding="utf-8").splitlines()
+    assert first.startswith("-C ")
+    assert not second.startswith("-C ")
 
 
 def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner_from_clang_indexer(tmp_path):
@@ -1048,7 +1127,7 @@ def test_native_and_display_specialists_provide_guards_hosts_and_decouple_runner
     prepare, execute = runner.build_scripts(planned, ["RESTORE"], own)
 
     marker = base.failure_marker("cmake", ".")
-    assert any(f"touch {marker}" in line and "cmake -C" in line for line in own["lines"])
+    assert any(f"touch {marker}" in line and "DAODAN-RESTORE-FAILED cmake" in line for line in own["lines"])
     assert f"test ! -f {marker}" in execute
     assert own["keep_root"] is True
     assert own["env"] == {"ELECTRON_GET_USE_PROXY": "1"}
@@ -1356,7 +1435,7 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
 
     py_app = {
         "root": "svc", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "svc:app"],
-        "family": "python", "port": 8000, "declared_in": "svc/pyproject.toml",
+        "family": "python", "port": 8000, "declared_in": "svc/pyproject.toml", "extras": ["web", "gui"],
         "needs_build": True,
         "build": {"root": "svc", "runner": "python", "argv": ["python", "manage.py", "collectstatic"],
                   "declared_in": "svc/pyproject.toml"},
@@ -1373,11 +1452,40 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         "family": "node", "port": 4200, "declared_in": "web/package.json#scripts.start",
         "verify": [{"root": "web", "runner": "pnpm", "argv": ["pnpm", "nx", "test", "web"], "path": "web/package.json"}],
     }
-    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": []}
+    # the pre-map keeps a package's name as its file writes it (Renovate's `PyGObject`)
+    declared = [{"ecosystem": "pypi", "name": "PyGObject", "declared_in": "svc/pyproject.toml#L4", "version": ">=3.50"},
+                {"ecosystem": "pypi", "name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"},
+                {"ecosystem": "pypi", "name": "rich", "declared_in": "svc/pyproject.toml#L5"},
+                {"ecosystem": "npm", "name": "pycairo", "declared_in": "svc/package.json"}]
+    # the typelibs the sources of the environment that declares PyGObject ask, read from the syntax tree
+    (tmp_path / "svc" / "window.py").write_text(
+        'import gi\ngi.require_version("Gtk", "3.0")\ngi.require_version(r\'GtkSource\', "5")\n'
+        'gi.require_version("Absent", "9")\ngi.require_version(name, "1")\ngi.require_version("Soup", f"{v}")\n'
+        'gi.require_version(b"BytesNs", "1")\ngi.require_version("""Bad\nDAODAN-MISSING x@y""", "1")\n'
+        'other.require_version("Adw", "1")\nrequire_version("Rsvg", "2.0")\n', encoding="utf-8")
+    (tmp_path / "elsewhere").mkdir()
+    (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
+    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
+        "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib", "Rsvg-2.0.typelib"]  # the bare name too
+    asked = python.source_builds(declared)
+    assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},
+                     {"name": "pycairo", "declared_in": "elsewhere/pyproject.toml#L2"}]
+    planned = {"apps": [py_app, mvn_app, nx_app], "toolchains": [], "source_builds": asked}
     custom_log = "/tmp/custom-daodan-restore.log"
     with mock.patch.object(preparation, "LOG", custom_log):
         own = runner.restored(tmp_path, planned)
         assert custom_log in preparation.restore("uv", ["svc"])
+        # a start's Poetry restore is given the project's Python where no installed one is it; the tests' is as it was
+        given = ('uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null) || {'
+                 ' UV_NO_PROGRESS=1 UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
+                 ' && poetry env use "$p"; }; } && poetry install')
+        assert given in preparation.restore("poetry", ["svc"], project_python=True)
+        assert "uv python" not in preparation.restore("poetry", ["svc"])
+        # the interpreter is the environment's, not the tests': a start no test verifies takes the same line
+        for verified in (False, True):
+            [line] = base.restore_manager_folders(preparation.restore, "poetry", [("svc", verified)], project_python=True)
+            assert given in line
+        assert "uv python" not in base.restore_manager_folders(preparation.restore, "poetry", [("svc", False)])[0]
         assert custom_log in preparation.rebuild("pnpm", ["web"])
         assert custom_log in base.guarded("make", ".", "make")
     prepare, execute = runner.build_scripts(planned, [], own)
@@ -1386,6 +1494,36 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     py_bin = python.python_interpreter("svc", "uv", "/work")
     assert all(custom_log in l and "/tmp/daodan-restore.log" not in l for l in own["lines"] if "uv " in l)
     assert any(f"uv pip install -q --python {py_bin} --no-deps -e /work/svc" in l and f"touch {py_marker}" in l for l in own["lines"])
+    # the extras the start names (the one installing its toolkit), after the project, with their dependencies and failure marker
+    assert own["lines"][-1].startswith(f"uv pip install -q --python {py_bin} -e '/work/svc[gui,web]' ")
+    assert f"touch {py_marker}" in own["lines"][-1] and f"--overrides {base.WITHOUT}" in own["lines"][-1]
+    # unverified Poetry start still exposes releases.astral.sh, sets UV_ENV on extras, and deduplicates pycairo+pygobject APT packages
+    (tmp_path / "po").mkdir()
+    (tmp_path / "po" / "pyproject.toml").write_text('[build-system]\nrequires = ["poetry-core"]\n', encoding="utf-8")
+    (tmp_path / "po" / "poetry.lock").write_text("", encoding="utf-8")
+    po_app = {"root": "po", "mode": "run", "runner": "po", "argv": ["po"], "family": "python",
+              "declared_in": "po/pyproject.toml", "extras": ["gui"]}
+    po_own = python.plan(tmp_path, {
+        "apps": [po_app],
+        "source_builds": [{"name": "pycairo", "declared_in": "po/pyproject.toml#L1"},
+                          {"name": "pygobject", "declared_in": "po/pyproject.toml#L2"}],
+    })
+    assert "releases.astral.sh" in po_own["hosts"]
+    assert any(l.startswith("UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 uv pip install -q ") and "-e '/work/po[gui]'" in l
+               for l in po_own["lines"])
+    po_setup = next(line for line in po_own["setup"] if "pycairo+pygobject@ubuntu" in line)
+    assert po_setup.count("libcairo2-dev") == 1 and po_setup.count("pkg-config") == 1 and po_setup.count("python3-dev") == 1
+    # the system packages of a source build the environment's manifests declare (PyGObject's guide), from APT as root
+    # before the restores; a distribution another folder declares brings none
+    built = next(line for line in own["setup"] if "pygobject@ubuntu" in line)
+    assert " ".join(python.SOURCE_BUILDS["pygobject"]) in built and "pycairo@" not in built
+    # with the package of each typelib its sources ask; one the table does not hold is a line of the log
+    assert " gir1.2-gtk-3.0 gir1.2-gtksource-5 gir1.2-rsvg-2.0 " in built
+    assert "gir1.2-secret-1" not in built and "gir1.2-adw-1" not in built
+    assert any("DAODAN-LIBRARIES Absent-9.typelib is in no single package" in line for line in own["setup"])
+    assert own["keep_root"] and set(preparation.ARCHIVES) <= set(own["hosts"])
+    assert prepare.index(built) < prepare.index(own["lines"][0])
+    assert "setup" not in python.plan(tmp_path, {"apps": [py_app]})
     assert f'PATH="$(dirname {py_bin})":"$PATH" timeout -k 30 900 python manage.py collectstatic' in execute
     assert "step providers" in own["jvm"][0]
     assert node.NX_ENV in execute and "corepack enable" in prepare
@@ -1451,11 +1589,11 @@ if __name__ == "__main__":  # recording a manager's answer, in Modal's container
 def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in_their_range(tmp_path):
     """`node.VERSION_RULES`: Node resolves the package from the module's folder, npm's own semver judges its version,
     and the step's variable is set for a version in the range alone (Next.js before 16.5.0 sizes its workers by the
-    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), unset for any other and where the package is not
+    machine's CPUs: CIRCLE_NODE_TOTAL, the CPUs given plus one), preserved for any other and where the package is not
     there. The lines run here on this machine's Node over package.json files this test writes: no project code."""
     import subprocess
     from daodan.core.preparation import node
-    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( $(nproc) + 1 ))") in node.VERSION_RULES
+    assert ("next", "<16.5.0", "CIRCLE_NODE_TOTAL", "$(( DAODAN_CPUS + 1 ))") in node.VERSION_RULES
     assert node.module_lines({"root": ".", "family": "python"}) == []
     lines = node.module_lines({"root": "apps/www", "family": "node"})
     assert len(lines) == 2 * len(node.VERSION_RULES) and "cd /work/apps/www" in lines[0], lines
@@ -1476,13 +1614,10 @@ def test_the_node_expert_s_version_rules_set_a_variable_only_for_the_versions_in
                            (f"{preparation.T}/node/lib/node_modules/npm/node_modules/semver", str(semver)),
                            ("/work/", f"{tmp_path}/")):
             script = script.replace(told, here)
-        done = subprocess.run(["bash", "-c", f'export CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
+        done = subprocess.run(["bash", "-c", f'export DAODAN_CPUS=2 CIRCLE_NODE_TOTAL=99\n{script}\necho "${{CIRCLE_NODE_TOTAL:-unset}}"'],
                               capture_output=True, text=True, timeout=60)
         seen[name] = done.stdout.strip()
-    # what the rule's own `nproc` says here: it also follows OMP_NUM_THREADS, which Modal sets, so the affinity is
-    # not the number to compare with (5 against 21 in the suite's run 48748383883)
-    given = int(subprocess.run(["nproc"], capture_output=True, text=True, timeout=60).stdout)
-    assert seen == {"old": str(given + 1), "new": "unset", "none": "unset"}, seen
+    assert seen == {"old": "3", "new": "99", "none": "99"}, seen
 
 
 def test_a_jvm_step_on_a_declared_jdk_runs_the_mise_its_setup_installed_executable():
@@ -1514,9 +1649,157 @@ def test_a_fuzzy_version_and_a_precise_one_of_the_same_release_are_one_request_f
     assert preparation._fuzzy("temurin-21", "21") is None and preparation._fuzzy("1.2.3-rc1", "1.2") is None
 
 
+def installed(stated):
+    found = preparation.toolchains(stated)
+    return [line.split(" install ")[1].split(" ")[0] for line in found["lines"] if " install " in line], found
+
+
+def test_a_name_is_handed_to_mise_and_nvm_s_names_become_mise_s():
+    """mise resolves `lts`, `lts/<line>` and `latest` itself (mise v2026.11.8, node.rs `get_aliases`), and rustup's
+    channels through its Rust backend. nvm's `lts/*` (which mise reads only in an `.nvmrc` of its own) and `node`
+    it does not take: as mise's (`node.NVM`). An image's tag that holds no version names a variant, never a release."""
+    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen")):
+        names, found = installed([{"tool": "node", "version": version, "declared_in": ".nvmrc"}])
+        assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    rustup = {"tool": "rust", "version": "stable", "declared_in": "rust-toolchain.toml"}
+    assert installed([rustup])[0] == ["rust@stable"]
+    names, found = installed([{"tool": "node", "version": "lts-alpine", "declared_in": "web/Dockerfile"}])
+    assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", "lts-alpine")]
+
+
+def test_an_npm_range_is_the_newest_release_mise_lists_that_npm_s_semver_admits():
+    """`engines` states a range: npm's own semver, in the npm of Daodan's pinned Node, picks the newest of mise's
+    releases that satisfies it in the container, and mise installs that one. An x-range is a range."""
+    from daodan.core.preparation import node
+    for version, tool in ((">=20", "node"), ("20.x", "node"), ("^1.1", "bun")):
+        names, found = installed([{"tool": tool, "version": version, "declared_in": "package.json#engines"}])
+        [line] = [line for line in found["lines"] if " install " in line]
+        assert names == [f'{tool}@"$v"'] and found["gaps"] == [] and preparation.NODE in found["files"]
+        assert f"{preparation.T}/bin/mise ls-remote {tool} | " in line and node.SEMVER in line
+        assert f"x {tool}@'\"$v\"' -- %s" in line and f"echo 'DAODAN-MISSING {tool}@{version}' >&2" in line
+    said = "DAODAN-MISSING node@>=99 none of the releases mise lists satisfies >=99\nDAODAN-MISSING node@>=99\n"
+    assert [gap["detail"] for gap in preparation.missing(said)] == ["node >=99: none of the releases mise lists "
+                                                                     "satisfies >=99"]
+
+
+def test_a_python_specifier_is_the_newest_cpython_the_pinned_uv_admits():
+    """`requires-python` is PEP 440: the pinned uv judges it over the download list built into it (no network), and
+    mise installs the newest final CPython it admits."""
+    names, found = installed([{"tool": "python", "version": ">=3.10,<3.13", "declared_in": "pyproject.toml"}])
+    [line] = [line for line in found["lines"] if " install " in line]
+    assert names == ['python@"$v"'] and found["gaps"] == [] and preparation.UV in found["files"]
+    assert ("uv python list --only-downloads --all-versions --output-format json --no-config --offline "
+            "'>=3.10,<3.13' | python3 -I -c ") in line
+
+
+def test_a_version_beside_a_range_is_installed_and_a_range_no_resolver_reads_is_a_gap():
+    """The most specific request of a tool is installed: a version, then a name, then a range; one beside a more
+    specific one is no second version. A range of a tool whose ranges no resolver reads is a gap that says so."""
+    engines = {"tool": "node", "version": ">=20", "declared_in": "package.json#engines"}
+    names, found = installed([engines, {"tool": "node", "version": "24", "declared_in": ".nvmrc"}])
+    assert names == ["node@24"] and found["gaps"] == [] and found["files"] == [preparation.MISE]
+    for channel, asked in (("lts/*", "node@lts"), ("latest", "node@latest")):
+        names, found = installed([engines, {"tool": "node", "version": channel, "declared_in": ".nvmrc"}])
+        assert names == ['node@"$v"'] and preparation.NODE in found["files"]
+        [line] = [line for line in found["lines"] if " install " in line]
+        assert f"mise latest {asked} | " in line and "'>=20'" in line and "exit 1" in line
+    names, found = installed([{"tool": "node", "version": "lts/iron", "declared_in": ".nvmrc"},
+                              {"tool": "node", "version": "20.19.0", "declared_in": ".node-version"}])
+    assert names == ["node@20.19.0"] and found["gaps"] == []
+    names, found = installed([{"tool": "ruby", "version": "~> 3.2", "declared_in": "Gemfile"}])
+    assert names == [] and [gap["detail"] for gap in found["gaps"]] == [
+        "ruby ~> 3.2: a range, and no resolver of ruby's ranges is wired"]
+
+
 def test_a_turbo_task_keeps_the_run_s_proxy():
     """Turborepo's strict mode drops HTTP(S)_PROXY from a task: measured at 117b77a4 on heroui, react-email and
     karakeep (`EAI_AGAIN` under `turbo run`, no host asked). `loose` is its documented mode that passes them."""
     from daodan.core.preparation import node
     one = {"root": ".", "runner": "npx", "argv": ["npx", "--no", "turbo", "run", "dev"], "family": "node"}
     assert node.TURBO_ENV in node.execute_lines([one]) and "TURBO_ENV_MODE=loose" in node.TURBO_ENV
+
+
+def test_kiri_resolves_a_prefix_and_a_narrower_constraint_together():
+    for tool, target, request, first, second in (
+        ("node", "20", ">=20.1.7 <20.2", ".nvmrc", "package.json#engines"),
+        ("python", "3.12", ">=3.12.5,<3.13", ".python-version", "pyproject.toml"),
+    ):
+        stated = [{"tool": tool, "version": target, "declared_in": first},
+                  {"tool": tool, "version": request, "declared_in": second}]
+        for order in (stated, stated[::-1]):
+            names, result = installed(order)
+            assert result["gaps"] == [] and names == [f'{tool}@"$v"']
+            line = result["lines"][-1]
+            assert request in line and (("==3.12.*" in line) if tool == "python" else " 20)" in line)
+
+
+def test_kiri_refuses_contradictory_pins_before_restore_and_runs_native_verification_before_install():
+    from daodan.core.preparation import node
+
+    def runtime(pin):
+        stated = [{"tool": "node", "version": pin, "declared_in": ".nvmrc"},
+                  {"tool": "node", "version": ">=20.1.7 <21", "declared_in": "package.json#engines"}]
+        return node.plan_runtime(["."], {"npm": ["."]}, {}, lambda rel: "", stated)
+
+    for pin in ("18", "20.1.6"):
+        bad = runtime(pin)
+        scope = bad["scopes"]["."]
+        assert scope["conflict"] and bad["gaps"][0]["kind"] == "toolchain_unavailable"
+        assert node.restore_scoped(scope, "npm ci") == ":" and node.verify(scope) == "false"
+    good = runtime("20.1.8")
+    assert good["gaps"] == []
+    line = node.restore_scoped(good["scopes"]["."], "npm ci")
+    assert line.index(node.SEMVER) < line.index("npm ci") and "DAODAN_RESTORE_FAILURE" in line
+    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") is None
+
+
+def test_python_union_reaches_uv_as_separate_pep440_alternatives():
+    names, found = installed([{"tool": "python", "version": "~3.12 || ^3.14", "declared_in": "pyproject.toml"}])
+    assert names == ['python@"$v"'] and not found["gaps"]
+    line = found["lines"][-1]
+    assert ">=3.12,<3.13" in line and ">=3.14,<4" in line
+    assert "uv python list --only-downloads --all-versions" in line
+
+
+def test_offline_ranges_agree_with_npm_and_guard_the_real_restore_predicate(tmp_path):
+    """Use npm's own semver in the Modal test image. Only a marker replaces the install command."""
+    import subprocess
+    from daodan.core import versions
+    from daodan.core.preparation import node
+
+    executable, npm = shutil.which("node"), shutil.which("npm")
+    if not executable or not npm or os.name == "nt":
+        pytest.skip("needs Node, npm and a POSIX shell")
+    semver = Path(npm).resolve().parents[1] / "node_modules/semver"
+    if not (semver / "package.json").is_file():
+        pytest.skip("the installed npm does not bundle semver at this location")
+    requests = ["^20.1.0", "~20.1", "20.1.x", "19 - 20.1", "19 || >=20.1.5 <20.1.8", "*",
+                "^0.0.4", ">=20.1.7-rc.1 <20.1.7", ">=18 <23", "v20.1.7", "20.1.7+build"]
+    releases = ["0.0.4", "0.0.5", "19.0.1", "20.1.7-rc.2", "20.1.7", "20.1.8", "20.2.0", "24.0.0"]
+    pairs = [[v, r] for v in releases for r in requests]
+    native = subprocess.check_output([executable, "-e",
+        "const s = require(process.argv[1]); console.log(JSON.stringify(JSON.parse(process.argv[2])"
+        ".map(([v,r]) => s.satisfies(v,r))))", str(semver), json.dumps(pairs)], cwd=tmp_path, timeout=20)
+    for (release, spec), expected in zip(pairs, json.loads(native), strict=True):
+        assert versions.admits("node", spec, release) == expected, (release, spec)
+
+    for label, spec, ok in [("allowed", ">=1", True), ("rejected", "<1", False)]:
+        scope = {"bin": str(Path(executable).parent), "required": ["node"], "failure": str(tmp_path / (label + ".failed")),
+                 "declared": [{"tool": "node", "version": spec}]}
+        command = node.restore_scoped(scope, "touch " + label)
+        command = command.replace(node.SEMVER, str(semver)).replace(f"{node.T}/node/bin/node", executable)
+        subprocess.run(["sh", "-c", command], check=True, cwd=tmp_path, timeout=20)
+        assert (tmp_path / label).exists() == ok and Path(scope["failure"]).exists() != ok
+
+
+def test_uv_selects_the_latest_eligible_branch_of_a_python_union(tmp_path):
+    """The offline uv catalog in the Modal image exercises the same command that runs in Kiri."""
+    import subprocess
+    from daodan.core.preparation import python
+    uv = shutil.which("uv")
+    if not uv or os.name == "nt":
+        pytest.skip("needs uv and a POSIX shell")
+    _, line = python.newest("python", ["~3.11 || ~3.13", ">=3.11.3"], "python", "")
+    line = line.replace(python.UNPACK_UV, ":").replace(f"{python.T}/bin/uv", uv)
+    actual = subprocess.check_output(["sh", "-c", line], cwd=tmp_path, text=True, timeout=30)
+    assert actual.strip().startswith("3.13.")

@@ -4,25 +4,28 @@ Part of [box-context](README.md), which holds the cases, the needs (`needed/`) a
 
 ## Question
 
-The dynamic step (`run_and_observe`) uses only the starts and tests of a module. Does the per-module command task,
+This measurement covers starts and tests. Does the per-module command task,
 asked on the modules a model selects, give more of the needed starts and tests than the pipeline's `commands` task,
 with fewer stray starts and no more characters, with a large model and with a small one?
 
 ## Component
 
-- The pipeline's task: `daodan/core/delegated_tasks/commands.py`. It asks for starts and tests only (`ASKED`), by the
+- Version 6 of `daodan/core/delegated_tasks/commands.py` asked for starts and tests only (`ASKED`), by the
   index of a unit's files ([model-answers.md](model-answers.md)), and its answers reach the dynamic step as proposals
   graded `proposto` (proposed), never preselected (`merged`). The pipeline asks it for every unit
   (`script_discovery.assist`)
-  ([ADR](../../docs/adr/2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)).
+  ([ADR](../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)).
 - The per-module task: `daodan/core/delegated_tasks/module_commands.py`. One call per unit on a text Daodan builds
   ([module-text.md](module-text.md)); the answer names a command node ([command-nodes.md](command-nodes.md)) and
-  `check` takes folder, words and place from the node. A `build` that does not hold drops its command; a `prepare`
-  that does not hold drops itself alone (`_settled`). It is not a registered task (`delegated_tasks.TASKS`): only
-  this benchmark and tests call it
+  `check` takes folder, words and place from the node. Before version 9 a `build` that did not hold dropped its
+  command and a `prepare` that did not hold dropped itself alone (`_settled`). From version 9 the answer is each
+  unit's ordered plan, and `check` keeps or drops each item alone: the record's output is
+  `{modules: {unit: {root, plan, set_aside}}, revision}`, and `score.py` reads the starts and tests of each plan, with
+  the unit's commands as the builds and preparations they bring (`planned`). It is not a registered task
+  (`delegated_tasks.TASKS`): only this benchmark and tests call it
   ([ADR](../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md)).
 - The selection: `daodan/core/delegated_tasks/runnable.py`, `units`: every module but the ones the model said do not
-  run ([ADR](../../docs/adr/2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md);
+  run ([ADR](../../docs/adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md);
   its instruction is measured in [runnable-taxonomy.md](runnable-taxonomy.md)).
 
 The code gathers facts, the model judges, and only a person confirms

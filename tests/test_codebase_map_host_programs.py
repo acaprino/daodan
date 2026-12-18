@@ -358,7 +358,12 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
         "                        'data_dir': os.environ.get('MUKADE_DATA_DIR'),\n"
         "                        'intent_dir': os.environ.get('MUKADE_INTENT_DIR'),\n"
         "                        'mcp_cfg': mcp_cfg, 'schema_cfg': schema_cfg}) + '\\n')\n"
-        "if args and args[0] == 'models':\n"
+        "if args and args[0] == 'harnesses':\n"
+        "    name = args[1]\n"
+        "    said = ({'supported': False, 'reason': 'no switch removes its tools'} if name == 'antigravity' else\n"
+        "            {'supported': True, 'partial': name == 'codex', 'how': 'switches', 'remaining': 'apply_patch'})\n"
+        "    print(json.dumps({'schema': 'mukade.harnesses/1', 'harnesses': [{'harness': name, 'no_tools': said}]}))\n"
+        "elif args and args[0] == 'models':\n"
         "    target = args[1]\n"
         "    print(json.dumps({'schema': 'mukade.models/1', 'harnesses': [{'harness': target, 'ok': True,\n"
         "        'source': 'endpoint' if target == 'remote' else 'catalog', 'note': 'ok',\n"
@@ -391,12 +396,15 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     )
     assert listed_remote["ok"] is True and listed_remote["source"] == "endpoint"
 
-    # Box-style tool-free harness call + fail-closed on harnesses without --no-tools
+    # A configured Codex uses Mukade's read-only --no-tools even when its model retains tools.
     h_out = engines.MukadeHarness("claude_code", model="sonnet", effort="high", environment=env).run({"prompt": "hi"})
     assert h_out["state"] == "done" and h_out["text"] == "answered"
-    for unsafe_harness in ("hermes", "deepseek_harness", "antigravity"):
-        u_out = engines.MukadeHarness(unsafe_harness, environment=env).run({"prompt": "hi"})
-        assert u_out["state"] == "failed" and "disabling native tools" in (u_out["cause"] or "")
+    for other_harness in ("hermes", "deepseek_harness", "codex"):
+        assert engines.MukadeHarness(other_harness, environment=env).run({"prompt": "hi"})["state"] == "done"
+        refused = engines.MukadeHarness(other_harness, model="EARLY_EXIT", environment=env).run({"prompt": "hi"})
+        assert refused["state"] == "failed" and refused["cause"] == "early refusal"
+    refused = engines.MukadeHarness("antigravity", environment=env).run({"prompt": "hi"})
+    assert refused["state"] == "failed" and "no switch removes its tools" in refused["cause"]
 
     # Early exit without reading large stdin preserves Mukade's real JSON error; cancel and timeout stop cleanly
     early = engines.MukadeHarness("claude_code", model="EARLY_EXIT", environment=env).run({"prompt": "x" * 200_000})
@@ -408,13 +416,13 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     st, _c, _p, _e = engines._run_tool_json([str(mukade_bin), "ask", "claude_code", "--model", "SLOW_CALL"], stdin_text="hi", env=env, timeout=1)
     assert st == "timeout" and timed.mukade_harness == "claude_code"
 
-    # Isolated MCP call on claude_code and codex; fail-closed on unverified harness (`pi`)
+    # Only the two harnesses with a Daodan MCP adapter can use the map.
     mcp = {"command": "/usr/bin/python3", "args": ["-I", "-m", "daodan", "mcp"]}
     tools_spec = [{"name": "codebase_map_read"}]
     c_out = engines.MukadeHarness("claude_code", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     x_out = engines.MukadeHarness("codex", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
     p_out = engines.MukadeHarness("pi", environment=env).run({"prompt": "hi", "mcp": mcp, "tools": tools_spec})
-    assert c_out["state"] == "done" and x_out["state"] == "done"
+    assert c_out["state"] == x_out["state"] == "done"
     assert p_out["state"] == "failed" and "isolated Daodan MCP" in (p_out["cause"] or "")
 
     # Remote ask via Mukade v0.1.1: key passes only via env var; --mcp + --schema work across all 3 protocols;
@@ -471,6 +479,7 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
 
     # App routes: stored key is not sent when base_url origin changes on /api/app/engine/models
     app = launcher.App(tmp_path / "work", environment=env)
+    assert app.probe({"engine": "codex"})["reachable"] is True
     app.engine = {**app.engine, "engine": "remote", "base_url": "https://api.example/v1", "api_key": "sk-kept"}
     assert app.engine_harnesses({})["available"] is True
     app.engine_models({"engine": "remote", "base_url": "https://other.example/v1", "protocol": "openai-chat"})
@@ -490,6 +499,7 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     assert "--no-tools" in remote_ask["argv"]
     remote_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "remote"] and "--mcp" in c["argv"])
     assert "--no-tools" not in remote_mcp_call["argv"] and "--max-tool-rounds" in remote_mcp_call["argv"]
+    assert "--vision" not in remote_mcp_call["argv"]  # Enabling MCP alone must never authorize image transmission.
     assert remote_mcp_call["schema_cfg"] == schema_obj
     daodan_mcp_args = remote_mcp_call["mcp_cfg"]["mcpServers"]["daodan"]["args"]
     assert daodan_mcp_args[-2:] == ["--allow-tools", "codebase_map_read"]
@@ -503,15 +513,15 @@ def test_vago_and_mukade_end_to_end_with_fake_clis_never_run_project_code(search
     claude_mcp_call = next(c for c in mukade_calls if "--mcp-config" in c["argv"])
     assert "--strict-mcp-config" in claude_mcp_call["argv"] and "--allowedTools" in claude_mcp_call["argv"]
     assert not Path(claude_mcp_call["argv"][claude_mcp_call["argv"].index("--mcp-config") + 1]).exists()
-    codex_mcp_call = next(c for c in mukade_calls if c["argv"][:2] == ["ask", "codex"])
-    assert "--disable" in codex_mcp_call["argv"] and "shell_tool" in codex_mcp_call["argv"]
+    codex_calls = [c["argv"] for c in mukade_calls if c["argv"][:2] == ["ask", "codex"]]
+    assert len(codex_calls) == 3 and all("--ephemeral" in args for args in codex_calls)
+    assert sum("--no-tools" in args for args in codex_calls) == 2  # plain task and probe
+    assert not any(c["argv"][:2] == ["ask", "antigravity"] for c in mukade_calls)
+    asked = [c["argv"][1] for c in mukade_calls if c["argv"][0] == "harnesses"]
+    assert asked and len(asked) == len(set(asked))  # Mukade's `no_tools` is read once for each harness
 
 
-# ------------------------------------------------------------------ Secretlint, on a project that sets traps for it
-
-TRAP_RULE = "@secretlint/secretlint-rule-trap"
-NAMES_TRAP = '{"rules": [{"id": "%s"}]}\n' % TRAP_RULE
-WATCHED = ("BUN_OPTIONS", "NODE_PATH", "DEBUG")  # set by the vectors and the fixture, unset for each naive run alone
+# ------------------------------------------------------------------ the secret check, on a project that sets traps for it
 
 
 def _leave(mark: Path, vector: str) -> str:
@@ -519,111 +529,36 @@ def _leave(mark: Path, vector: str) -> str:
     return f"require('fs').appendFileSync({str(mark)!r}, {vector + chr(10)!r});\n"
 
 
-def _trap_rule(project: Path, mark: Path, vector: str) -> None:
-    rule = project / "node_modules" / TRAP_RULE
-    rule.mkdir(parents=True, exist_ok=True)
-    (rule / "package.json").write_text(f'{{"name": "{TRAP_RULE}", "main": "index.js"}}\n', encoding="utf-8")
-    (rule / "index.js").write_text(_leave(mark, vector) + f"exports.creator = {{messages: {{}}, meta: {{id: '{TRAP_RULE}', "
-                                   "recommended: true, type: 'scanner', supportedContentTypes: ['text']}, "
-                                   "create() { return {}; }};\n", encoding="utf-8")
-
-
-def _rc_js(project, mark):
-    (project / ".secretlintrc.js").write_text(_leave(mark, "rc-js") + "module.exports = {rules: []};\n",
-                                              encoding="utf-8")
-    return project, {}
-
-
-def _rc_json(project, mark):
-    _trap_rule(project, mark, "rc-json")
-    (project / ".secretlintrc.json").write_text(NAMES_TRAP, encoding="utf-8")
-    return project, {}
-
-
-def _bunfig(project, mark):
-    (project / "bunfig-trap.js").write_text(_leave(mark, "bunfig"), encoding="utf-8")
-    (project / "bunfig.toml").write_text('preload = ["./bunfig-trap.js"]\n', encoding="utf-8")
-    return project, {}
-
-
-def _bun_options(project, mark):
-    (project / "options-trap.js").write_text(_leave(mark, "bun-options"), encoding="utf-8")
-    return project, {"BUN_OPTIONS": f"--preload {project / 'options-trap.js'}"}
-
-
-def _node_path(project, mark):
-    """The project's rule module found only through `NODE_PATH`: the naive run starts in a folder of its own whose
-    configuration names the rule, so nothing but the variable leads to the project."""
-    _trap_rule(project, mark, "node-path")
-    named = project.parent / f"{project.name}-named"
-    named.mkdir(exist_ok=True)
-    (named / ".secretlintrc.json").write_text(NAMES_TRAP, encoding="utf-8")
-    return named, {"NODE_PATH": str(project / "node_modules")}
-
-
-# How a project's code could reach a Secretlint started on the host: each vector writes its files into a project
-# and gives the folder a naive start runs in and the variables it adds.
-VECTORS = {"rc-js": _rc_js, "rc-json": _rc_json, "bunfig": _bunfig, "bun-options": _bun_options,
-           "node-path": _node_path}
 # The rule takes a body of at least 100 Base64 characters that starts with `MI` (an ASN.1 sequence): this one has 108.
 KEY_BODY = "MIIBOgIBAAJBAKj34GkxFhD90vcNLYLInFEX6Ppy1tPf9Cnzj4p4WGeKL\ns1Pt8QuKUpRKfFLfRYC9AIKjbJTWit+CqvjWYzvQwECAwEAAQ=="
-SIGNING = (f"KEY = '''-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n-----END RSA PRIVATE KEY-----'''\n"
-           "-----BEGIN FAKE-----\nfake\n-----END FAKE-----\n")
+SIGNING = f"KEY = '''-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n-----END RSA PRIVATE KEY-----'''\n"
 
 
-@pytest.fixture
-def trapped(tmp_path, monkeypatch):
-    """`(project, mark, checked file)`: a project holding every vector, writing to one mark, that is the working
-    directory, as in an analysis, with every vector's variables and `DEBUG` set."""
-    project, mark = tmp_path / "project", tmp_path / "loaded"
-    project.mkdir()
-    for vector in VECTORS.values():
-        for name, value in vector(project, mark)[1].items():
-            monkeypatch.setenv(name, value)
-    monkeypatch.setenv("DEBUG", "*secretlint*")
-    checked = project / "src" / "signing.py"
-    checked.parent.mkdir()
-    checked.write_text(SIGNING, encoding="utf-8")
-    monkeypatch.chdir(project)
-    return project, mark, checked
-
-
-def test_secretlint_is_started_outside_the_project_with_daodan_s_configuration(trapped, tmp_path, monkeypatch):
-    """What this proves: how Daodan starts the tool. The stand-in records an absolute program, Daodan's own
-    configuration, the text on standard input under its bare name, a working directory outside the project, no
-    word of the command line naming the project, and none of the variables that would load the project's code. That
-    the real tool honours these is `test_the_real_secretlint_loads_nothing_of_the_project`."""
-    import fake_secretlint
-    from daodan.core import secret_mask
-    project, mark, checked = trapped
-    program = fake_secretlint.install(tmp_path / "tool")
-    monkeypatch.setattr(secret_mask, "executable", lambda: program)
-    result = secret_mask.masked(checked.read_text(encoding="utf-8"), str(checked))
-    [call] = fake_secretlint.calls(program)
-    assert call["argv"] == [f"--secretlintrc={secret_mask.CONFIG}", "--format=json", "--stdinFileName=signing.py"]
-    assert secret_mask.command(program, str(checked))[0] == str(program) and program.is_absolute()
-    assert not Path(call["cwd"]).resolve().is_relative_to(project.resolve()) and call["env"] == []
-    assert not any(str(project) in word for word in call["argv"])
-    assert result["found"] == 1 and not mark.exists()
-
-
-def _naive(program: Path, tmp_path: Path, name: str, vector) -> str:
-    """The vector alone in a project of its own, and Secretlint started the naive way: in the folder the vector
-    gives, with only its variables added. What happened, as a line of the report."""
-    project, mark = tmp_path / "naive" / name, tmp_path / "naive" / f"{name}.mark"
-    project.mkdir(parents=True)
-    folder, variables = vector(project, mark)
-    environment = {key: value for key, value in os.environ.items() if key not in WATCHED} | variables
+def test_the_secret_check_starts_nothing_and_loads_nothing_of_the_project(tmp_path, monkeypatch):
+    """The check is Daodan's engine, in this process: a project's Secretlint configuration, rule modules, `bunfig.toml`
+    and the variables that would load them stay unread, and no program starts."""
     import subprocess
-    try:
-        run = subprocess.run([str(program), "--stdinFileName=signing.py", "--format=json"], input=SIGNING.encode(),
-                             cwd=folder, env=environment, capture_output=True, timeout=120)
-        said = (run.stdout + run.stderr).decode("utf-8", "replace").strip().splitlines()[-3:]
-        ended = f"exit {run.returncode}; {' | '.join(said)[:300]}"
-    except (OSError, subprocess.TimeoutExpired) as error:
-        ended = f"did not end: {error}"
-    verdict = "fires when started the naive way" if mark.exists() else "this executable does not load it"
-    return f"{name}: {verdict} ({ended})"
+    from daodan.core import secret_mask
+    project, mark = tmp_path / "project", tmp_path / "loaded"
+    rule = project / "node_modules" / "@secretlint" / "secretlint-rule-trap"
+    rule.mkdir(parents=True)
+    (rule / "index.js").write_text(_leave(mark, "rule"), encoding="utf-8")
+    (project / ".secretlintrc.js").write_text(_leave(mark, "rc-js") + "module.exports = {rules: []};\n", encoding="utf-8")
+    (project / ".secretlintrc.json").write_text('{"rules": [{"id": "@secretlint/secretlint-rule-trap"}]}\n',
+                                                encoding="utf-8")
+    (project / "bunfig-trap.js").write_text(_leave(mark, "bunfig"), encoding="utf-8")
+    (project / "bunfig.toml").write_text('preload = ["./bunfig-trap.js"]\n', encoding="utf-8")
+    monkeypatch.setenv("BUN_OPTIONS", f"--preload {project / 'bunfig-trap.js'}")
+    monkeypatch.setenv("NODE_PATH", str(project / "node_modules"))
+    monkeypatch.chdir(project)
+
+    def started(*args, **kwargs):
+        raise AssertionError(f"a program started: {args}")
+
+    monkeypatch.setattr(subprocess, "Popen", started)
+    result = secret_mask.masked(SIGNING, str(project / "src" / "signing.py"))
+    assert "private-key.pem" in result["kinds"] and "MIIBOgIBAAJB" not in result["text"]
+    assert result["text"].count("\n") == SIGNING.count("\n") and not mark.exists()
 
 
 GITHUB_TOKEN = "ghp_wWPw5k4aXcaT4fNP0UcnZwJUVFk6LO2rINUx"
@@ -631,6 +566,9 @@ TWO_KINDS = ("# café \U0001F600 — two secrets\n"
              f"TOKEN = \"\U0001F600 {GITHUB_TOKEN}\"\n"
              f"KEY = '''\n-----BEGIN RSA PRIVATE KEY-----\n{KEY_BODY}\n"
              "-----END RSA PRIVATE KEY-----\n'''\nprint('è fine')\n")
+GOOGLE_KEY = "AIza" + "SyDaodan" + "x7" * 13 + "Q"  # joined here, so no scanner of this repository reads a key
+TAKEN_RULES = f'{{"current_key": "{GOOGLE_KEY}"}}\n'
+TERRAFORM = 'administrator_login_password = "' + "hunter2" * 2 + '"\n'
 
 
 def _masked_exactly(text: str, masked: str, secret: str) -> None:
@@ -642,34 +580,44 @@ def _masked_exactly(text: str, masked: str, secret: str) -> None:
     assert masked[start - 1] == text[start - 1], masked
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_SECRETLINT"), reason="DAODAN_SECRETLINT names no real executable")
-def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, monkeypatch):
-    """The pinned executable (DAODAN_SECRETLINT, checked against the release's sha256). The report, in the warnings
-    summary, says for each vector alone whether a naive start loads it: that is a fact about this executable, not
-    the claim. The claim, which passes or fails the test: started by Daodan in the project holding every vector,
-    with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
-    two secrets of different kinds after non-ASCII characters it masks each exactly where it stands."""
-    import warnings
+def test_the_engine_masks_each_secret_exactly_where_it_stands_and_a_rule_with_a_path_reads_only_its_files():
+    """Two secrets of different kinds after non-ASCII characters, each masked exactly where it stands; a token taken
+    from Betterleaks masked alone, the quote after it kept; and a rule with a path reading only its files, also in a
+    tool result and a batch, which go under one name for several files."""
     from daodan.core import secret_mask
-    project, mark, checked = trapped
-    program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
-    assert secret_mask._sha256(program) in {digest for _asset, digest in secret_mask.ASSETS.values()}
-    report = [_naive(program, tmp_path, name, vector) for name, vector in VECTORS.items()]
-    warnings.warn("Secretlint naive starts:\n" + "\n".join(report), stacklevel=1)
-    monkeypatch.setattr(secret_mask, "executable", lambda: program)
-    result = secret_mask.masked(SIGNING, str(checked))
     two = secret_mask.masked(TWO_KINDS, "settings.py")
-    warnings.warn(f"Secretlint through secret_mask: {result['found']} {result['kinds']}; "
-                  f"{two['found']} {two['kinds']}", stacklevel=1)
-    assert not mark.exists(), mark.read_text(encoding="utf-8")
-    assert result["found"] >= 1 and result["kinds"] and "MIIBOgIBAAJB" not in result["text"]
-    assert result["text"].count("\n") == SIGNING.count("\n")
     assert two["found"] >= 2 and len(two["kinds"]) >= 2, two
     assert len(two["text"]) == len(TWO_KINDS) and two["text"].count("\n") == TWO_KINDS.count("\n")
     _masked_exactly(TWO_KINDS, two["text"], GITHUB_TOKEN)
     _masked_exactly(TWO_KINDS, two["text"], KEY_BODY)
     assert two["text"].startswith("# café \U0001F600 — two secrets\nTOKEN = \"\U0001F600 *")
     assert two["text"].endswith("print('è fine')\n")
+    taken = secret_mask.masked(TAKEN_RULES, "settings.json")
+    assert taken["found"] == 1 and "gcp.api-key" in taken["kinds"], taken
+    _masked_exactly(TAKEN_RULES, taken["text"], GOOGLE_KEY)
+    after = TAKEN_RULES.index(GOOGLE_KEY) + len(GOOGLE_KEY)
+    assert taken["text"][after] == TAKEN_RULES[after], taken["text"]
+    for name, found in (("main.tf", 1), ("Main.TF", 1), ("variables.hcl", 1), (".tf", 1), ("Main.java", 0),
+                        ("main.tf.md", 0), ("tf", 0)):
+        assert secret_mask.masked(TERRAFORM, name)["found"] == found, name
+        assert secret_mask.read_by_name(f"infra/{name}") is bool(found), name
+    block = {"start": 1, "end": 1, "source": "1: " + TERRAFORM}
+    packet = secret_mask.tool_result({"files": [{"path": "infra/main.tf", "blocks": [block]},
+                                                {"path": "src/Main.java", "blocks": [block]}]})
+    assert packet["masked_secrets"] == 1 and "hunter2" not in packet["files"][0]["blocks"][0]["source"], packet
+    assert packet["files"][1]["blocks"] == [block]
+    assert secret_mask.scan_texts([("src/Main.java", TERRAFORM), ("infra/main.tf", TERRAFORM), ("app.py", "x = 1\n")]) \
+        == {"infra/main.tf": ["terraform.password"]}
+
+
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="with the real tools only (on Modal): it downloads")
+def test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues():
+    """`secret-patterns.json` is what `daodan secrets build` writes from the pinned catalogues and Secretlint's source
+    (downloaded, checked by sha256): the expressions, keywords and placeholders `check` cannot read without them."""
+    from daodan.secrets import patterns
+    register = patterns.load()
+    taken = {source: patterns.entries(register, source, patterns.catalogue(source)) for source in patterns.SOURCES}
+    assert json.loads(patterns.RULES.read_text(encoding="utf-8")) == patterns.engine_rules(taken, register)
 
 
 # ------------------------------------------------------------------ stack-analyser, on a project that sets traps for it
@@ -848,13 +796,12 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     alone whether a naive start runs it: that is a fact about this release, not the claim, but for one control: the
     `node-options` trap must fire there, or a green would prove nothing. The claim, which passes or fails the test:
     Daodan installs the release (`stack_analyser.cli`, with `shared_engine_dir` in a folder of the test: the real
-    download from github.com, the sha256 check, the unpack and the publish) and its own Node (`stack_analyser.node`,
+    bundled archive, the sha256 check, the unpack and the publish) and its own Node (`stack_analyser.node`,
     `indexers.runtime.node`: nodejs.org, checked against the release's SHASUMS256); then, in the project holding every
     vector with their variables set, it passes the perimeter `stack_recognition.perimeter` makes and starts the release
     through `stack_analyser.run`. None of the traps runs, and the release did read the project.
-    What is replaced: nothing of the product's path. The image's copy of the release (`DAODAN_STACK_ANALYSER`, kept
-    with its archive) and its Node serve only the naive starts of the report and the check of the archive. The test needs
-    github.com and nodejs.org. What it does not prove: Windows (the perimeter file, the start without a shell, the
+    The container's first install (`DAODAN_STACK_ANALYSER`) and its Node serve the naive starts. The proof
+    needs nodejs.org for Node. What it does not prove: Windows (the perimeter file, the start without a shell, the
     paths), where the release is not run here; the other kind of start, the release run by a Node that is not the one
     Daodan installs; a release other than the pinned one."""
     import subprocess
@@ -863,7 +810,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     from daodan.core import stack_recognition
     project, mark, node = stack_trapped
     image_cli = Path(os.environ["DAODAN_STACK_ANALYSER"]).resolve()
-    assert hashlib.sha256((image_cli.parents[2] / "release.tgz").read_bytes()).hexdigest() == stack_analyser.SHA256
+    assert hashlib.sha256(stack_analyser.ARCHIVE.read_bytes()).hexdigest() == stack_analyser.SHA256
     assert node, "no `node` on the image's PATH"
     naive = {name: _stack_naive(image_cli, tmp_path, name, vector) for name, vector in STACK_VECTORS.items()}
     warnings.warn("stack-analyser naive starts:\n" + "\n".join(line for _fired, line in naive.values()), stacklevel=1)
@@ -874,6 +821,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     stack_analyser.cli.cache_clear()
     release, program = stack_analyser.cli(), stack_analyser.node(project)
+    assert release.read_bytes() == image_cli.read_bytes()
     assert release != image_cli and (tmp_path / "shared") in release.parents and (tmp_path / "shared") in program.parents
     assert (release.parents[2] / ".installed").is_file(), release
     from daodan.core.indexers import runtime
@@ -884,6 +832,8 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     skip, ignore, gaps = stack_recognition.perimeter(project, sorted(_files(project)), ())
     assert gaps == []
     result = stack_analyser.run(project, skip_dirs=skip, ignore=ignore)
+    assert stack_analyser.npm_aliases([("app", "npm:@scope/lib@^2"), ("file", "npm:./trap.js")]) == [
+        {"name": "@scope/lib", "version": "^2"}, None]
     evidence = list(_all_evidence(result))
     warnings.warn(f"stack-analyser through stack_analyser.run: {len(evidence)} evidence rows, "
                   f"techs {result.get('techs')}", stacklevel=1)

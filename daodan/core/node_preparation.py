@@ -104,7 +104,7 @@ def analysis():
                     engine.stop()
 
 
-def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
+def options(restored: dict, toolchains=(), hosts=(), *, steps=()) -> tuple[list[str], dict]:
     """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
     run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
@@ -113,11 +113,12 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
         return restored["lines"], alone
     from daodan.core import container
     beside = container.BESIDE.get()
+    if any(step.get("packages") for step in (steps or (beside[2] if beside else ()))):
+        return restored["lines"], alone  # shared volumes do not carry the CI image's headers
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
         return restored["lines"], alone
-    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node"
-                                    and preparation.EXACT.match(str(t.get("version") or ""))])
+    chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node" and t.get("version")])
     runtime = restored.get("runtime") or {}
     node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
     script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], *runtime.get("lines", ()),
@@ -152,7 +153,7 @@ def _split(copy, shared, extra, inputs):
                 tools.addfile(member, original.extractfile(member) if member.isfile() else None)
 
 
-def clone(engine, image, project, copy, request, visibility, mounts, limits, timeout, out_dir, hide):
+def clone(engine, image, project, copy, request, visibility, mounts, limits, timeout, out_dir):
     """Restore into separate engine-managed volumes, then copy them read-only into this consumer's volumes, with
     its helper files: the copy its own preparation still has to take in, none."""
     from daodan.core import container
@@ -168,7 +169,7 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     lock.mkdir(exist_ok=True)
     owner = int((folder / "owner").read_text(encoding="ascii"))
     with confinement.project_lock(lock, timeout=timeout):
-        names, gaps = _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner,
+        names, gaps = _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner,
                             egress.name(project))
     # Copy work and package caches. Each consumer bootstraps its own adapter and tools at their pinned versions.
     # Its helper files go in with this phase: an engine fills a volume from what is copied in before the start
@@ -180,14 +181,13 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
                              env={}, limits=limits, timeout=timeout, copy=extra, outputs=[], out_dir=out_dir,
                               volumes=[*mounts, f"{names[0]}:/seed/work:ro", f"{names[1]}:/seed/state:ro"],
                               flags=(*container.OWN, "--cap-add", "DAC_OVERRIDE", "--cap-add", "FOWNER"))
-    container.mask_file(copied.get("log"), hide)
-    container.append_record(out_dir / container.RECORD_NAME, {**container.mask_row(copied, hide), "preparation": key})
+    container.append_record(out_dir / container.RECORD_NAME, {**copied, "preparation": key})
     if copied.get("outcome") != "exited" or copied.get("exit_code") != 0:
         raise container.Gap(copied.get("cause") or "cannot clone prepared Node volumes", "see clone-node.log")
     return None, gaps  # nothing is left for the consumer's preparation to copy in
 
 
-def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner, project):
+def _seed(engine, image, request, limits, timeout, out_dir, shared, lock, owner, project):
     from daodan.core import container
     from daodan.core import egress
     ready = lock / "ready"
@@ -212,7 +212,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
     def refusals():
         log = container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace")
         closed.extend(egress.full(log, container.PROXY_PIDS))
-        return egress.refused(log)
+        return container.public_requests(egress.refused(log))
 
     asking: list[container.Asked] = []
     mark = container.HELD.set(run)
@@ -230,7 +230,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             asked.start()
             asking.append(asked)
         paused = asking[0].waiting if asking else None
-        script = (container.named() if visibility == "blind" else "") + request["script"]
+        script = request["script"]  # dotenv_copy masked the checkout before the seed was split
         env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
         mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
         (out_dir / "node-restore.log").unlink(missing_ok=True)  # the tools, then the restore, write it
@@ -239,18 +239,14 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
                      lambda: container.tool_phase(engine, image, request["tools"], network, env, mounts[1], limits,
                                                   timeout, out_dir, log="node-restore")):
             made = step()
-            container.mask_file(made.get("log"), hide)
-            container.append_record(out_dir / container.RECORD_NAME,
-                                    {**container.mask_row(made, hide), "preparation": lock.name})
+            container.append_record(out_dir / container.RECORD_NAME, {**made, "preparation": lock.name})
             if made.get("outcome") != "exited" or made.get("exit_code") != 0:
                 raise container.Gap(made.get("cause") or f"the {made['phase']} phase of the Node restore failed",
                                      f"see {Path(made['log']).name}")
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
                               env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
                               volumes=mounts, flags=container.RESTORE, log="node-restore", paused=paused)
-        container.mask_file(row.get("log"), hide)
-        container.append_record(out_dir / container.RECORD_NAME,
-                                {**container.mask_row(row, hide), "preparation": lock.name})
+        container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
         began = row.get("log")
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 and request.get("generate"):
             # the packages' lifecycle scripts, behind the same proxy (`preparation.rebuild`, `T3.A.6d`)
@@ -258,9 +254,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
                                   command=["sh", "-c", request["generate"]], env=env, limits=limits,
                                   timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
                                   flags=container.RESTORE, log="node-restore", paused=paused)
-            container.mask_file(row.get("log"), hide)
-            container.append_record(out_dir / container.RECORD_NAME,
-                                    {**container.mask_row(row, hide), "preparation": lock.name})
+            container.append_record(out_dir / container.RECORD_NAME, {**row, "preparation": lock.name})
         if asking:
             asking.pop().end()
         asked, denied = egress.collect(project, refusals())  # before the proxy goes

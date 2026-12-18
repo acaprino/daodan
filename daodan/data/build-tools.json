@@ -1,16 +1,16 @@
 {
-  "bunsh": ["npm", "npm-files", "npm-tests", "npm-start"],
+  "bunsh": ["npm", "npm-files", "npm-tests", "npm-start", "npm-installed"],
   "cargo": ["cargo"],
   "golang": ["go"],
   "gradle": ["gradle"],
   "maven": ["maven"],
-  "nodejs": ["npm", "npm-files", "npm-tests", "npm-start"],
-  "npm": ["npm", "npm-files", "npm-tests", "npm-start"],
+  "nodejs": ["npm", "npm-files", "npm-tests", "npm-start", "npm-installed"],
+  "npm": ["npm", "npm-files", "npm-tests", "npm-start", "npm-installed"],
   "pip": ["requirements", "uv-pip"],
   "poetry": ["poetry"],
-  "pnpm": ["npm", "npm-files", "npm-tests", "npm-start"],
+  "pnpm": ["npm", "npm-files", "npm-tests", "npm-start", "npm-installed"],
   "python": ["uv", "requirements", "uv-pip", "tox", "python-tests"],
   "typescript": ["tsc"],
   "uv": ["uv"],
-  "yarn": ["npm", "npm-files", "npm-tests", "npm-start"]
+  "yarn": ["npm", "npm-files", "npm-tests", "npm-start", "npm-installed"]
 }

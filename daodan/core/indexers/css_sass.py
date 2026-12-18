@@ -17,11 +17,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from daodan.core.analysis_services import ParserRunner
+from .css_contracts import ItemIndex
+
 SUFFIXES = (".scss", ".sass")
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 
 
-def engine_index(runner, script: Path, package: str, items: list[dict], field: str) -> dict:
+def engine_index(runner: ParserRunner, script: Path, package: str, items: list[dict], field: str) -> ItemIndex:
     """A pinned engine over items: {"indexer", field: {key: result | {"error"}}}; every item gets an answer."""
     if not items:
         return {"indexer": None, field: {}}
@@ -43,6 +46,6 @@ def failure(package: str, measured: dict) -> str:
     return measured.get("reason") or f"the {package} run failed: {(measured.get('stderr_tail') or '')[-300:]}"
 
 
-def index(runner, items: list[dict]) -> dict:
+def index(runner: ParserRunner, items: list[dict]) -> ItemIndex:
     """items: [{"key", "path" | "text", "syntax": "scss" | "sass"}] -> {"indexer", "sheets": {key: {tree} | {error}}}."""
     return engine_index(runner, SCRIPT, "sass-parser", items, "sheets")

@@ -175,8 +175,11 @@ class FlowFixtureTests(unittest.TestCase):
         subprocess.run(["git", "init", "-q", str(project)], check=True, capture_output=True)
         service = mcp_service.MapService(project)
         (project / "app/web/package.json").write_text('{"name": "web", "dependencies": {"express": "5"}}', encoding="utf-8")
-        service.create_run("app", "flows", engine=False)
-        asked = service.flows("flows")
+        from daodan.core import premap
+        from model_answers import answered, npm_package
+        with answered(premap.npm, [npm_package("app/web", "web")]):
+            service.create_run("app", "flows", engine=False)
+            asked = service.flows("flows")
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
                          [(["."], ["python"]), (["app/web"], ["express", "nodejs", "typescript"])])
@@ -204,6 +207,13 @@ class FlowFixtureTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "line 2 cites no step"):
             service.flows("flows", start=badge, direction="to",
                           card={**card, "text": card["text"].replace("checkout.ts:12", "checkout.ts:99")})
+        # a card written by hand in the App is checked the same way on the run's flow, and nothing is written
+        self.assertEqual(service.check_flow_card("flows", "to:" + badge, card), card)
+        with self.assertRaisesRegex(ValueError, "line 2 cites no step"):
+            service.check_flow_card("flows", "to:" + badge, {**card, "text": card["text"].replace("checkout.ts:12", "checkout.ts:99")})
+        with self.assertRaisesRegex(ValueError, "from:<start> or to:<start>"):
+            service.check_flow_card("flows", "through:" + badge, card)
+        self.assertFalse((project / ".daodan/map/runs/flows/snapshot/flow-cards.json").exists())
         recorded = service.flows("flows", start=badge, direction="to", card=card)
         self.assertEqual((recorded["card"]["name"], recorded["card"]["fresh"]), ("Stato del pagamento", True))
         self.assertNotIn("card", service.flows("flows", start=badge, direction="from"))

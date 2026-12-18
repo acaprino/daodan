@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -85,7 +86,7 @@ def test_add():
 '''
 FILES = {"scripts/lib.py": LIB, "scripts/idle.py": "def idle():\n    return len('x')\n",
          "tests/test_lib.py": TEST, "tests/conftest.py": ""}
-ADD, BOX, GET, TWICE, BUILD, APPLY = (f"scripts/lib.py::{name}" for name in (
+ADD, BOX, GET_ID, TWICE, BUILD, APPLY = (f"scripts/lib.py::{name}" for name in (
     "function@12:0", "class@16:0", "function@24:4", "function@21:4", "function@28:0", "function@32:0"))
 LAMBDA = "tests/test_lib.py::function@12:21"
 STATIC = f"scip-python@{python_indexer.VERSION}"
@@ -120,6 +121,7 @@ def recorded(project: Path, folder: Path, tests: str = "tests") -> Path:
     assert result["state"] == "ran", result
     [receipt] = result["runs"]
     assert receipt["state"] == "ran" and receipt["exit_code"] == 0, result
+    assert receipt["python"] == ".".join(map(str, observer.PYTHON))
     out = recording / Path(observer.OUT).name
     assert any(out.glob("observed-0-*.json")), result
     return out
@@ -194,7 +196,7 @@ def test_an_observed_site_joins_the_reference_at_the_same_name_position(case):
     test = "tests/test_lib.py"
     assert found[(test, 9, "add")] == {("project-callable", ADD)}  # the wrapper stands for the function it wraps
     assert found[(test, 10, "build")] == {("project-callable", BUILD)}
-    assert found[(test, 11, "get")] == {("project-callable", GET)}
+    assert found[(test, 11, "get")] == {("project-callable", GET_ID)}
     assert found[(test, 11, "twice")] == {("project-callable", TWICE)}  # a read that runs a property
     assert found[(test, 13, "")] == {("project-callable", BOX)}  # type(box)(4): a class called is its class
     assert found[("scripts/lib.py", 29, "")] == {("project-callable", BOX)}
@@ -225,9 +227,9 @@ def test_an_observed_edge_agrees_with_a_proven_one_or_is_a_conflict_never_a_choi
     assert facts["agree"] == 2 and facts["conflicts"]["count"] == 2
     by_site = {example["site"]: example for example in facts["conflicts"]["examples"]}
     assert by_site[f"{test}:10 build"] == {"site": f"{test}:10 build", "proven": [APPLY], "observed": [BUILD]}
-    assert by_site[f"{test}:11 get"]["proven"] == ["requests"] and by_site[f"{test}:11 get"]["observed"] == [GET]
+    assert by_site[f"{test}:11 get"]["proven"] == ["requests"] and by_site[f"{test}:11 get"]["observed"] == [GET_ID]
     flagged = {(row["l0"], row["target_id"]) for row in rows if row["payload"].get("conflict")}
-    assert flagged == {(10, BUILD), (11, GET)}
+    assert flagged == {(10, BUILD), (11, GET_ID)}
 
 
 def test_the_store_keeps_observed_edges_apart_and_closes_the_holes_they_answer(case):
@@ -270,7 +272,7 @@ def test_the_edge_view_answers_with_an_observed_edge_only_where_nothing_proven_d
     calls = {(record["file"], record["span"][0], (record.get("parts") or [""])[-1]): record
              for record in view["references"]}
     reached = calls[(test, 11, "get")]
-    assert (reached["target_id"], reached["confidence"], reached["provenance"]) == (GET, "observed", [RESOLVER])
+    assert (reached["target_id"], reached["confidence"], reached["provenance"]) == (GET_ID, "observed", [RESOLVER])
     assert reached["hole"] == "no-occurrence"  # what the static step could not answer stays said
     assert calls[(test, 10, "build")]["target_id"] == APPLY  # the proven edge stands, the conflict is reported
     assert calls[(test, 10, "build")]["confidence"] == "confirmed"
@@ -345,10 +347,10 @@ class Container:
         return {"state": "done", "exit_code": 0, "outputs": []}
 
 
-def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",)), run_commands: str = "preselected") \
-        -> tuple[dict, list[dict], mock.Mock]:
+def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",)),
+         run_commands: str | None = "preselected") -> tuple[dict, list[dict], mock.Mock]:
     """The dynamic step alone, with `box` as the container (none may start without one) and `engine` found; it runs
-    each slot's preselection unless told otherwise (`run_commands`)."""
+    each slot's preselection unless told otherwise (`run_commands`; None, nothing said: `dynamic.DEFAULT`)."""
     seen: list[dict] = []
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
@@ -381,12 +383,14 @@ def test_the_step_runs_the_declared_tests_in_the_container_and_saves_what_they_c
     assert kinds == [("analyzer.started", observer.NAME), ("analyzer.finished", observer.NAME)]
     assert {event["step"] for event in seen} == {"run_and_observe"}
     assert {event["data"].get("phase") for event in seen if event["kind"] == "progress"} >= {"plan", "tests", "join"}
-    assert [event["data"]["gap"]["kind"] for event in seen if event["kind"] == "gap"] == ["runner_brought"]
+    assert [event["data"]["gap"]["kind"] for event in seen if event["kind"] == "gap"] == [
+        "runner_brought", "no_start_command"]
+    assert result["requested"] is True and result["outcome"] == "total"  # the only eligible job was pytest
     with code_graph.Snapshot(manifest) as snap:
         edges, binding, reason = rx.read_edge_store(out, snap.store)
     assert reason is None
     reached = {(edge["file"], edge["target_id"]) for edge in edges if edge["confidence"] == "observed"}
-    assert {("tests/test_lib.py", ADD), ("tests/test_lib.py", BUILD), ("tests/test_lib.py", GET)} <= reached
+    assert {("tests/test_lib.py", ADD), ("tests/test_lib.py", BUILD), ("tests/test_lib.py", GET_ID)} <= reached
     stored = binding["languages"]["python"]["coverage"]["observed"]
     assert stored["resolver"] == RESOLVER and stored["edges"] == python["edges"]
     assert [(test["root"], test["runner"], test["state"], test["python"]) for test in stored["tests"]] == [
@@ -407,6 +411,7 @@ def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goe
     assert event["level"] == "warning" and refused.cause in event["data"]["cause"]
     assert event["data"]["remedy"] == refused.remedy and event["analyzer"] == observer.NAME
     assert result["languages"]["python"]["state"] == "unavailable"
+    assert result["requested"] is True and result["outcome"] == "none"
     with code_graph.Snapshot(manifest) as snap:
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
     assert not [edge for edge in edges if edge["confidence"] == "observed"]
@@ -417,6 +422,7 @@ def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goe
     context.results["run_and_observe"] = result
     pipeline.AssembleGraph.run(context)
     [gap] = gaps(seen, "not-observed")
+    assert gap["remedy"] == refused.remedy
     assert refused.cause in gap["detail"]  # the union says the graph is static only, and why
 
 
@@ -427,6 +433,7 @@ def test_a_project_that_declares_no_test_command_is_a_gap_and_no_container_start
     result, seen, asked = step(manifest)
     assert asked.call_count == 0
     assert len(gaps(seen, "no_test_command")) == 1 and result["languages"]["python"]["state"] == "not-run"
+    assert result["requested"] is True and result["outcome"] == "none"
 
 
 def test_a_language_with_a_graph_and_no_observer_is_a_gap(case):
@@ -447,20 +454,42 @@ def test_observed_edges_need_the_static_graph_they_answer(tmp_path):
     assert result["languages"]["python"]["state"] == "no-static-graph"
 
 
-@pytest.mark.parametrize("run_commands, said", [("none", "run_commands=none"),
-                                                 ("chosen", "no command was chosen")])
-def test_off_or_with_nothing_chosen_the_step_runs_nothing_and_says_why(tmp_path, run_commands, said):
-    """The step is off by default: no engine is asked, no container starts, nothing is explored, and the result says
-    why and how to turn it on; `chosen` with no choice the person made is the same."""
+def test_with_nothing_said_the_step_runs_the_preselection_until_the_person_chooses(tmp_path):
+    """A saved choice restricts future runs to exactly the selected commands."""
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import app
+    project, manifest = write_project(tmp_path, APP_FILES)
+    starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+               "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
+              for root in ("web", "api")]
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{"root": "api", "state": "ready"}], "kept": 1, "gaps": []})
+    assert dynamic.DEFAULT == "chosen"
+    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+            mock.patch.object(app, "explore", explored):
+        for said in (None, "chosen", "preselected"):
+            result, _seen, _asked = step(manifest, run_commands=said)
+            assert "skipped" not in result and result["app"]["state"] == "ran"
+        offered = dynamic.offered_of(manifest)[dynamic.APP]
+        based = dynamic.base_of(manifest)  # beside the alternatives, the preselection as a plan
+        assert [(one["type"], one["root"], one["argv"]) for one in based["plan"]] == [
+            ("start", "api", ["npm", "run", "dev"]), ("start", "web", ["npm", "run", "dev"])]
+        commands.choose(str(project.resolve()), [offered[1]])
+        step(manifest, run_commands=None)
+    assert [call.kwargs["picked"] for call in explored.call_args_list] == [offered, offered, offered, [offered[1]]]
+    assert dynamic.base_of(manifest) == based  # what the person chose to run is no declaration
+
+
+def test_turned_off_the_step_runs_nothing_and_says_why(tmp_path):
+    """An explicit opt-out plans the alternatives without running the project."""
     from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
     static_store(manifest)
     with mock.patch.object(app, "explore", side_effect=AssertionError("the app was explored")), \
             mock.patch("daodan.core.egress.preflight", side_effect=AssertionError("a host was asked for")):
-        result, seen, asked = step(manifest, run_commands=run_commands)
+        result, seen, asked = step(manifest, run_commands="none")
     assert asked.call_count == 0 and seen == []
-    assert result["languages"] == {} and said in result["skipped"] and "the graph stays static" in result["skipped"]
-    assert "run_commands=preselected" in result["remedy"] and "App" in result["remedy"]
+    assert result["languages"] == {} and "run_commands=none" in result["skipped"]
+    assert result["requested"] is False and "outcome" not in result and "remedy" not in result
     # planning runs nothing: the alternatives are written all the same, for the plan and the App
     found = dynamic.offered_of(manifest)[observer.NAME]
     assert {(one["kind"], one["runner"]) for one in found} == {("tests", "pytest")}
@@ -481,9 +510,82 @@ def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_n
     [call] = explored.call_args_list
     assert call.args[0] == manifest and call.args[4] == manifest.parent / dynamic.RUNS / dynamic.APP
     assert result["app"] == {"state": "ran", "apps": 2, "kept": 1}
+    assert result["outcome"] == "partial"
     assert len(gaps(seen, "explore_cap")) == 1
     [done] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
     assert "1 apps started, 1 explored" in done["message"]
+
+
+def test_the_calls_a_window_made_until_it_showed_are_observed_edges_of_their_own_run(tmp_path):
+    """The sites of the Python windows' starts (`app.observe`'s `sites`) are joined as the tests' are and saved as the
+    run `app` (`code_graph.write_observed`): with no test that ran, they make the language observed."""
+    from daodan.core.dynamic import app
+    files = {**APP_FILES, "main.py": "def build():\n    return len('x')\n\n\nbuild()\n"}
+    _project, manifest = write_project(tmp_path, files)
+    out = static_store(manifest)
+    site = {"file": "main.py", "line": 4, "column": 0, "name": "build", "role": "call", "callees": [
+        {"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "ready", "startup": 1}], "kept": 0, "gaps": [],
+            "sites": [site]}
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, events, _asked = step(manifest)
+    assert "sites" not in result["app"] and result["languages"]["python"]["state"] == "observed"
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _reason = rx.read_edge_store(out, snap.store)
+    [row] = [edge for edge in edges if edge["confidence"] == "observed"]
+    assert row["payload"]["run"] == dynamic.APP and row["target_id"] == "main.py::function@1:0"
+    assert binding["languages"]["python"]["coverage"]["observed"][dynamic.APP]["joined"] == 1
+    assert any("calls of the windows' starts joined" in event["message"] for event in events)
+    with mock.patch.object(app, "explore", return_value={**seen, "sites": []}):  # started again, no call recorded
+        result, _events, _asked = step(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _reason = rx.read_edge_store(out, snap.store)
+    assert not [edge for edge in edges if edge["confidence"] == "observed"]
+    assert result["languages"]["python"]["state"] != "observed" and result["languages"]["python"]["fresh"] == [dynamic.APP]
+
+
+def test_rows_of_the_tests_an_analysis_did_not_run_are_said_earlier_beside_a_fresh_start(tmp_path):
+    """The start of a window observed the language in this analysis (`fresh`), the tests did not run: their rows,
+    left by an earlier analysis, are said to be earlier, and counted apart from the start's."""
+    from daodan.core.dynamic import app
+    files = {**APP_FILES, "main.py": "def build():\n    return len('x')\n\n\nbuild()\n"}
+    _project, manifest = write_project(tmp_path, files)
+    out = static_store(manifest)
+    site = {"file": "main.py", "line": 4, "column": 0, "name": "build", "role": "call", "callees": [
+        {"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "ready", "startup": 1}], "kept": 0, "gaps": [],
+            "sites": [site]}
+    with mock.patch.object(app, "explore", return_value=seen):
+        step(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, _binding, _reason = rx.read_edge_store(out, snap.store)
+        [row] = [edge for edge in edges if edge["confidence"] == "observed"]
+        code_graph.write_observed(snap, out, "python", [{**row, "payload": {}}], {"resolver": RESOLVER, "at": "then"})
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, _seen, _asked = step(manifest)
+    assert result["languages"]["python"]["state"] == "observed" and result["languages"]["python"]["fresh"] == [dynamic.APP]
+    said = []
+    bus = pipeline.events.Bus()
+    bus.subscribe(said.append)
+    union = pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
+    assert union["languages"]["python"]["coverage"]["observed"]["by_run"] == {"app": 1, "tests": 1}
+    [earlier] = gaps(said, "observed-earlier")
+    assert "the 1 observed calls are of an earlier run (then)" in earlier["detail"]
+    with mock.patch.object(app, "explore", return_value={key: seen[key] for key in seen if key != "sites"}):
+        result, _seen, _asked = step(manifest)  # neither run this time: the end both saw is one call
+    said.clear()
+    pipeline.AssembleGraph.run(pipeline.Context(manifest, bus, results={pipeline.RunAndObserve.NAME: result}))
+    [earlier] = gaps(said, "observed-earlier")
+    assert "the 1 observed calls are of an earlier run (" in earlier["detail"]
+
+
+def test_the_conflicts_of_an_app_s_start_with_a_proven_edge_are_a_gap_of_their_run():
+    said = []
+    coverage = {"observed": {"sites": 1, "edges": 1, "closed": {}, dynamic.APP: {
+        "conflicts": {"count": 1, "examples": [{"site": "main.py:4 build"}]}}}}
+    pipeline.AssembleGraph.observed("python", coverage, None, pipeline.events.Bus(), lambda *args: said.append(args), None)
+    [(detail, gap, language)] = [one for one in said if one[1]["kind"] == "observed-conflict"]
+    assert gap["run"] == dynamic.APP and "of the run app" in detail and language == "python"
 
 
 def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_path):
@@ -496,6 +598,33 @@ def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_
     assert "engine died" in gap["detail"]
     [event] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
     assert event["level"] == "error"
+
+
+def test_module_checks_remain_individually_visible_when_they_block_a_start(tmp_path):
+    from daodan.core.dynamic import app, module_runtime
+    _, manifest = write_project(tmp_path, APP_FILES)
+    checks = module_runtime.results("DAODAN-MODULE 0 test 0 1\nDAODAN-MODULE 0 test 1 0\n", 0,
+                                    [{"path": name} for name in ("unit", "integration", "e2e")])
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "not_started", "tests": checks}],
+            "kept": 0, "gaps": []}
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, _, _ = step(manifest)
+    assert result["outcome"] == "partial"
+    [receipt] = result["work"]
+    assert receipt["state"] == "not_started"
+    assert receipt["tests"] == [{"path": "unit", "state": "failed", "exit": 1},
+                                {"path": "integration", "state": "passed", "exit": 0},
+                                {"path": "e2e", "state": "not_run"}]
+
+
+def test_a_ready_app_whose_exploration_failed_is_partial(tmp_path):
+    from daodan.core.dynamic import app
+    _, manifest = write_project(tmp_path, APP_FILES)
+    seen = {"state": "ran", "apps": [{"root": ".", "state": "ready", "declared_in": "package.json"}],
+            "kept": 0, "gaps": [{"kind": "explore_failed", "path": "package.json", "detail": "browser stopped"}]}
+    with mock.patch.object(app, "explore", return_value=seen):
+        result, _, _ = step(manifest)
+    assert result["outcome"] == result["work"][0]["outcome"] == "partial"
 
 
 def test_an_app_that_cannot_run_for_want_of_an_engine_is_unavailable_with_its_cause_and_remedy(tmp_path):
@@ -518,6 +647,33 @@ def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
     assert not [event for event in seen if event.get("analyzer") == dynamic.APP and event["kind"] != "gap"]
 
 
+@pytest.mark.parametrize("files,command", [(APP_FILES, ["npm", "run", "dev"]),
+                                           ({"web.py": "print('toy')\n"}, ["python", "web.py"])])
+@pytest.mark.parametrize("mode", ["none", "chosen", "preselected"])
+def test_new_dynamic_step_expires_only_previous_passive_decisions(tmp_path, files, command, mode):
+    from daodan.core import observed_entries, premap
+    from daodan.core.dynamic import app
+    from daodan.core.snapshot_store import logical_digest
+
+    _, manifest = write_project(tmp_path, files)
+    with code_graph.Snapshot(manifest) as current:
+        digest = logical_digest(current.store)
+    ordinary = [{"root": root, "digest": digest, "pages": [{"url": "/home", "controls": []}]}
+                for root in (".", "other")]
+    observed_entries.write(manifest, [{**ordinary[0], "passive": {"coverage": "complete", "version": "2.17.1", "alerts": []}},
+                                      {**ordinary[1], "passive_gap": "passive_scan_not_started"}])
+    start = dict(root=".", mode="start", runner=command[0], argv=command, surface="web",
+                 declared_in=next(iter(files)), port=None, needs_build=False)
+    with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
+            mock.patch.object(app, "explore", side_effect=RuntimeError("interrupted")) as launch:
+        step(manifest, run_commands=mode)
+        assert launch.call_count == int(mode != "none")
+        assert observed_entries.apps(manifest, digest) == ordinary
+        with mock.patch.object(observed_entries, "write") as write:
+            step(manifest, run_commands="none")
+            write.assert_not_called()
+
+
 def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):
     """The app's starts are offered beside the tests, even with `none` (`OFFERED` under `APP`); with `chosen`, none
     ticked explores nothing and says no gap, and the folder ticked is the one the exploration is given."""
@@ -528,7 +684,7 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
     starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
                "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
               for root in ("web", "api")]
-    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1, "gaps": []})
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{"root": "api", "state": "ready"}], "kept": 1, "gaps": []})
     with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
             mock.patch.object(app, "explore", explored):
         step(manifest, run_commands="none")
@@ -545,6 +701,123 @@ def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_
     assert call.kwargs["picked"] == [offered[1]]
 
 
+def test_the_base_plan_is_what_the_declarations_preselect_as_kept_items_and_only_a_declaration_moves_it(tmp_path):
+    """`BASE`, written with the alternatives at every run of the step, `none` too: each slot's preselection of the
+    project's declarations as the items of a plan of the model (`module_commands.item`), a declared test with the words
+    of its FOUND fact. A test comes after the CI steps its job runs first (one with APT packages a packages item), a
+    start that needs a build after the build `app.plan` runs; an image start and a CI stage are there too. Its
+    revision stays when the person states a command, a build too, or chooses, and moves when a declaration does."""
+    from daodan.core import commands, premap
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.dynamic import app
+    from daodan.core.dynamic.runner import STAGE_RUNNER
+    project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
+    static_store(manifest)
+    job = ".github/workflows/ci.yml#jobs.test.steps"
+    web = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "start"], "surface": "web", "port": None,
+           "declared_in": "web/package.json#scripts.start", "needs_build": True}
+    record = {
+        "tests": [{"root": ".", "runner": "pytest", "argv": ["pytest", "tests"], "source": "ci",
+                   "declared_in": f"{job}.2"},
+                  {"root": ".", "runner": STAGE_RUNNER, "source": "ci", "declared_in": f"{job}.3",
+                   "image": {"dockerfile": "Dockerfile", "target": "test"}}],
+        "ci_steps": [{"declared_in": f"{job}.0", "cwd": ".", "run": ":", "packages": ["libpq-dev"],
+                      "tests": f"{job}.2"},
+                     {"declared_in": f"{job}.1", "cwd": ".", "run": "make setup", "tests": f"{job}.2"}],
+        "starts": [web, {"root": "api", "mode": "image", "runner": "docker", "argv": None, "port": 8000,
+                         "declared_in": "api/Dockerfile", "needs_build": False}],
+        "builds": [{"root": "web", "mode": "build", "runner": "npm", "argv": ["npm", "run", "build"],
+                    "declared_in": "web/package.json#scripts.build"}]}
+
+    def based(given: dict) -> dict:
+        with mock.patch.object(premap, "ensure", return_value=given):
+            step(manifest, run_commands="none")  # nothing runs: a container would raise
+        return dynamic.base_of(manifest)
+
+    first = based(record)
+    plan = first["plan"]
+    assert all(module_commands.item(**one) == one for one in plan)  # the form and the id `check` gives a kept item
+    assert [(one["type"], one["root"]) for one in plan] == [
+        ("packages", "."), ("ci_step", "."), ("test", "."), ("test", "."), ("start", "api"), ("command", "web"),
+        ("start", "web")]
+    packages, setup, stage, tests, image, build, start = plan  # the tests by their content
+    assert (packages["names"], packages["declared_in"]) == (["libpq-dev"], f"{job}.0")
+    assert (setup["has"], setup["declared_in"]) == ("make setup", f"{job}.1")
+    # a declared test has its FOUND fact's words, not the observer's: the item of a model's plan that names the fact
+    facts = module_commands._found(record)
+    assert [stage, tests] == [module_commands.item("test", ".", **{field: facts[key][field] for field in (
+        "argv", "runner", "declared_in")}) for key in ("tests:1", "tests:0")]
+    assert (tests["argv"], stage["runner"], stage["declared_in"]) == (["pytest", "tests"], STAGE_RUNNER, f"{job}.3")
+    assert (image["argv"], image["mode"], image["port"], image["declared_in"]) == (
+        None, "image", 8000, "api/Dockerfile")
+    [planned] = [one for one in app.plan(record, picked=dynamic.offered_of(manifest)[dynamic.APP])["apps"]
+                 if one["root"] == "web"]
+    assert (build["argv"], build["declared_in"]) == (planned["build"]["argv"], planned["build"]["declared_in"])
+    assert (start["argv"], start["needs_build"], "needs_build" in image) == (["npm", "start"], True, False)
+    assert first["revision"] == module_commands.identity(plan) == based(record)["revision"]
+    # what the person states or chooses is no declaration: their commands are offered, and the base stays
+    key = str(project.resolve())
+    commands.set(key, {"kind": "tests", "root": ".", "argv": ["pytest", "-x"]}, "user")
+    commands.set(key, {"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"]}, "user")
+    commands.set(key, {"kind": "builds", "root": "web", "argv": ["npm", "run", "make"]}, "user")
+    assert based(record) == first
+    offered = dynamic.offered_of(manifest)
+    assert {one["source"] for group in offered.values() for one in group} >= {"user"}
+    commands.choose(key, [offered[dynamic.APP][0]])
+    assert based(record) == first
+    changed = based({**record, "starts": [{**web, "argv": ["npm", "run", "serve"]}, *record["starts"][1:]]})
+    assert changed["revision"] != first["revision"]
+
+
+def test_the_base_plan_reads_the_tests_by_their_content_whatever_order_a_stated_command_or_a_proposal_gives(tmp_path):
+    """`offered` plans the person's and the model's group first, and their observer's plan gives the tool's other
+    conventions of the folder too: the same runs in another order, which the base reads by content, so its revision
+    stays. A convention says so in `why` and rests on nothing."""
+    from daodan.core import commands
+    from daodan.core.delegated_tasks import commands as box
+    from daodan.core.dynamic import jvm
+    files = ["build.gradle", "pom.xml", "gradlew", "src/test/java/FooTest.java"]
+    read = {"src/test/java/FooTest.java": "import org.junit.Test;\nclass FooTest {}\n"}.get
+    record = {"units": [{"kind": "gradle-project", "root": "."}, {"kind": "maven-module", "root": "."}]}
+
+    def based(given: dict) -> dict:
+        found = {jvm.NAME: dynamic.offered(jvm, given, files, read), dynamic.APP: [], dynamic.STAGES: []}
+        return dynamic.base(given, found)
+
+    first = based(record)
+    assert [(one["runner"], one["why"], one["rests_on"]) for one in first["plan"]] == [
+        ("gradlew", "the gradlew convention", None), ("mvn", "the mvn convention", None)]
+    commands.set(str(tmp_path), {"kind": "tests", "root": ".", "argv": ["./gradlew", "test"], "runner": "gradlew"},
+                 "user")
+    stated = commands.merged(record, str(tmp_path))
+    proposed = box.merged(record, {"state": "ran", "output": {"commands": [
+        {"kind": "tests", "root": ".", "argv": ["./gradlew", "check"], "runner": "gradlew"}]}})
+    for given in (stated, proposed):
+        assert [one["runner"] for one in dynamic.offered(jvm, given, files, read)][1:] == ["mvn", "gradlew"]
+        assert based(given) == first
+
+
+def test_a_ci_step_is_in_the_base_plan_once_and_as_what_runs_of_it():
+    """The pre-map links a job's step to each test it comes before: the step is one item. A step with APT packages
+    is a packages item, and a ci_step too where its text runs more than the `:` left in place of the installation,
+    as Kiri runs it."""
+    from daodan.core.dynamic import python
+    job = ".github/workflows/ci.yml#jobs.test.steps"
+    record = {"units": [{"kind": "python-project", "root": "."}],
+              "tests": [{"root": ".", "runner": "pytest", "argv": ["pytest", suite], "source": "ci",
+                         "declared_in": f"{job}.{at}"} for at, suite in ((2, "unit"), (3, "integration"))],
+              "ci_steps": [{"declared_in": f"{job}.{at}", "cwd": ".", "run": run, "tests": f"{job}.{test}", **more}
+                           for at, run, more in ((0, ":\nmake db\n", {"packages": ["libpq-dev"]}),
+                                                 (1, "make setup", {})) for test in (2, 3)]}
+    found = {python.NAME: dynamic.offered(python, record, ["pyproject.toml"], lambda rel: ""), dynamic.APP: [],
+             dynamic.STAGES: []}
+    assert [(one["type"], one["names"] or one["has"] or one["argv"], one["declared_in"])
+            for one in dynamic.base(record, found)["plan"]] == [
+        ("packages", ["libpq-dev"], f"{job}.0"), ("ci_step", ":\nmake db\n", f"{job}.0"),
+        ("ci_step", "make setup", f"{job}.1"), ("test", ["pytest", "unit"], f"{job}.2"),
+        ("test", ["pytest", "integration"], f"{job}.3")]
+
+
 def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of_the_interface(tmp_path):
     """The core is independent of the interface: the run of the modules says each phase and its data on the bus,
     with a technical line as every other step's; the words a person reads are the App's (`viewer/app/notices.ts`)."""
@@ -558,7 +831,7 @@ def test_a_phase_of_the_modules_run_is_an_event_with_its_data_and_no_sentence_of
     def explored(*_args, report, **_options):
         report("prepare")
         report("test", **test)
-        return {"state": "ran", "apps": [{}], "kept": 1, "gaps": []}
+        return {"state": "ran", "apps": [{"root": "web", "state": "ready"}], "kept": 1, "gaps": []}
 
     with mock.patch.object(premap, "ensure", return_value={"starts": [start]}), \
             mock.patch.object(app, "explore", explored):
@@ -664,7 +937,13 @@ def test_retry_only_the_interrupted_suite_and_keep_its_earlier_edges(tmp_path, i
         hot, _, asked = step(manifest)
     assert calls == [["first", "second"], ["second"]]
     assert first["languages"]["python"]["edges"] == 1
-    assert hot == completed and not asked.called
+    assert first["requested"] is True and first["outcome"] == "partial"
+    assert [(run["root"], run["outcome"], run["state"]) for run in first["work"]] == [
+        ("first", "total", "ran"), ("second", "none", interrupted)]
+    assert completed["outcome"] == hot["outcome"] == "total"
+    assert [run["reused"] for run in completed["work"]] == [True, False]
+    assert [run["reused"] for run in hot["work"]] == [True, True]
+    assert hot == {**completed, "work": hot["work"]} and not asked.called
     assert hot["languages"]["python"]["edges"] == 2
     assert hot["ui_controls"] == [{"root": "second", "status": "observed", "documents": 2, "observed": 4, "pending": 2}]
     with code_graph.Snapshot(manifest) as snap:
@@ -771,7 +1050,7 @@ def test_runtime_reports_browser_actions_even_when_no_call_edge_was_placed(tmp_p
     with mock.patch.object(dynamic, "observers", return_value=[stub]):
         result, _, _ = step(manifest)
         warm, _, asked = step(manifest)
-    assert warm == result and not asked.called and stub.observe.call_count == 1
+    assert warm == {**result, "work": warm["work"]} and not asked.called and stub.observe.call_count == 1
     assert result["languages"]["python"]["state"] == "not-observed"
     context = pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL)))
     for analyzed in (result, warm):
@@ -809,7 +1088,7 @@ def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path
         try:
             again, _, cold = step(manifest)
             _, _, warm = step(manifest)
-            assert again == first and cold.called and not warm.called and stub.observe.call_count == 2
+            assert again == {**first, "work": again["work"]} and cold.called and not warm.called and stub.observe.call_count == 2
         finally:
             execution_cache.recorder_fingerprint.cache_clear()
 
@@ -828,7 +1107,7 @@ def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languag
     with mock.patch.object(dynamic, "observers", return_value=[stub]):
         cold, _, _ = step(manifest)
         hot, _, asked = step(manifest)
-    assert cold == hot and stub.observe.call_count == 1 and not asked.called
+    assert cold == {**hot, "work": cold["work"]} and stub.observe.call_count == 1 and not asked.called
     assert hot["languages"]["javascript"]["state"] == "not-observed"
     assert hot["languages"]["python"]["edges"] == 1
     for analyzed in (cold, hot):
@@ -857,6 +1136,87 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
     assert not [edge for edge in edges if edge["confidence"] == "observed"]
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
+
+
+def test_a_malformed_plan_fails_only_that_observer_before_execution(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    broken = fake({})
+    broken.plan = lambda *args: {"runs": [{"root": "."}], "gaps": []}
+    broken.observe = mock.Mock(side_effect=AssertionError("unexpected execution"))
+    with mock.patch.object(dynamic, "observers", return_value=[broken]):
+        result, seen, _ = step(manifest)
+    broken.observe.assert_not_called()
+    assert result["languages"]["python"]["state"] == "failed"
+    assert "invalid observation runs" in gaps(seen, "observer-failed")[0]["detail"]
+
+
+@pytest.mark.parametrize("count", [2, 100])
+def test_pressed_controls_share_one_snapshot_scan_without_sharing_destinations(tmp_path, count):
+    from daodan.core.dynamic import app
+
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    controls = [{"state": "pressed", "server_sites": [GET if i % 2 else PUT]} for i in range(count)]
+    queries = []
+    with code_graph.Snapshot(manifest) as snapshot:
+        snapshot.connection.set_trace_callback(queries.append)
+        with mock.patch.object(code_graph, "Snapshot", return_value=nullcontext(snapshot)):
+            app._join_control_calls(manifest, [{"controls": controls}], "pyproject.toml", "python")
+    assert sum("SELECT id, caller FROM sem_references" in query for query in queries) == 1
+    assert sum("FROM sem_references r JOIN sem_coverage" in query for query in queries) == 1
+    for i, control in enumerate(controls):
+        [edge] = control["joined"]
+        assert edge["callee_name"] == ("lib.py::get" if i % 2 else "lib.py::put")
+
+
+def test_node_controls_join_each_language_once_and_keep_different_ends_at_the_same_position(tmp_path):
+    from daodan.core.dynamic import app
+
+    source = "function first() {}\nfunction second() {}\nfunction use(fn) { fn(); }\n"
+    _, manifest = write_project(tmp_path, {"a.js": source, "b.ts": source})
+    controls, expected = [], []
+    for i in range(100):
+        rel = ("a.js", "b.ts")[i % 2]
+        line = i // 2 % 2
+        name = ("first", "second")[line]
+        end = {**frame(name, line), "file": rel}
+        site = {"file": rel, "line": 2, "column": 19, "name": "fn", "callees": [end]}
+        controls.append({"state": "pressed", "server_sites": [site]})
+        expected.append(f"{rel}::{name}")
+    queries = []
+    with code_graph.Snapshot(manifest) as snapshot:
+        snapshot.connection.set_trace_callback(queries.append)
+        with mock.patch.object(code_graph, "Snapshot", return_value=nullcontext(snapshot)):
+            app._join_control_calls(manifest, [{"controls": controls}], "package.json", "node")
+    assert sum("SELECT id, caller FROM sem_references" in query for query in queries) == 1
+    assert sum("FROM sem_references r JOIN sem_coverage" in query for query in queries) == 2
+    assert [[edge["callee_name"] for edge in control["joined"]] for control in controls] == [[name] for name in expected]
+
+
+def test_one_failed_plan_and_one_observed_language_are_partial(tmp_path):
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
+    store = static_store(manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        edges, binding, _ = rx.read_edge_store(store, snap.store)
+        binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
+        rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
+    good = fake({"state": "ran", "sites": [GET], "runs": [
+        {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}], "gaps": []})
+    broken = fake({}, "dynamic-fake-javascript")
+    broken.LANGUAGES = ("javascript",)
+    broken.plan = lambda *args: {"runs": [{}], "gaps": []}
+    with mock.patch.object(dynamic, "observers", return_value=[good, broken]):
+        result, seen, _ = step(manifest)
+    assert result["outcome"] == "partial"
+    assert result["languages"]["python"]["state"] == "observed"
+    assert result["languages"]["javascript"]["state"] == "failed"
+    assert {"analyzer": broken.NAME, "root": ".", "state": "not_planned", "outcome": "none"} in result["work"]
+    assert gaps(seen, "observer-failed")
+    views = {}
+    pipeline.RunAndObserve.checked(result, views=views)
+    state, outputs = views["run_and_observe"]
+    assert state == "partial" and outputs["observed"] == {"languages": 1}
 
 
 def test_an_observer_that_raises_is_a_failed_language_with_its_cause_and_the_other_observers_run(tmp_path):
@@ -1089,6 +1449,81 @@ def chooser(tmp_path: Path) -> tuple[Path, str, SimpleNamespace, list]:
     return manifest, str(project.resolve()), stub, ran
 
 
+def test_yes_includes_every_suite_even_with_an_override_and_never_approves_a_proposal_implicitly(tmp_path):
+    from daodan.core import commands, premap
+    manifest, project, stub, ran = chooser(tmp_path)
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT, ASSISTANT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        offered = dynamic.offered_of(manifest)
+        override = next(one for one in offered[stub.NAME] if one["root"] == "." and one["source"] == "convention")
+        choices = dynamic.all_commands(offered, [override])
+        assert sorted((one["root"], one["source"]) for one in choices) == [
+            (".", "convention"), ("lib", "convention"), ("svc", "project")]
+        commands.choose(project, choices)
+        result, _, _ = step(manifest, run_commands="chosen")
+        assert result["requested"] is True and result["outcome"] == "total"
+        assert len(result["work"]) == 3 and [root for root, argv in ran[0]] == [".", "lib", "svc"]
+        assert all("argv" not in run for run in result["work"])
+
+
+@pytest.mark.parametrize("mode", ["chosen", "preselected"])
+def test_yes_keeps_two_independent_scripts_of_the_same_runner_in_one_folder(tmp_path, mode):
+    from daodan.core import commands, premap
+    from daodan.core.dynamic import javascript
+    from daodan.core.pipeline import plan
+
+    project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    paths = ["package.json#scripts.test", "package.json#scripts.frontend:test"]
+    record = {"tests": [{"root": ".", "runner": "jest", "declared_in": path} for path in paths]}
+    stub = fake({})
+    stub.plan = javascript.plan
+    stub.observe = mock.Mock(side_effect=lambda root, batch, out, engine: {
+        "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]})
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        offered = dynamic.offered_of(manifest)
+        shown = plan._alternatives(offered[stub.NAME], [], None)
+        assert [one.get("suite") for one in shown] == [None, paths[1]]
+        assert all(one["preselected"] for one in shown)
+        if mode == "chosen":
+            commands.choose(str(project.resolve()), dynamic.all_commands(offered, shown))
+        result, _, _ = step(manifest, run_commands=mode)
+        again, _, _ = step(manifest, run_commands=mode)
+    assert [test["declared_in"] for test in stub.observe.call_args.args[1]["runs"]] == paths
+    assert [test["declared_in"] for test in result["work"]] == paths
+    assert result["outcome"] == "total" and stub.observe.call_count == 1
+    assert all(test["reused"] for test in again["work"])
+
+
+def test_independent_suites_share_neither_custom_values_nor_ci_choices(tmp_path, monkeypatch):
+    import json
+    from daodan.core import commands
+    from daodan.core.pipeline import plan
+
+    monkeypatch.setattr(commands, "shared_cache_dir", lambda: tmp_path / "cache")
+    project = str(tmp_path.resolve())
+    paths = ["package.json#scripts.test", "package.json#scripts.frontend:test"]
+    offers = [{"kind": "tests", "root": ".", "runner": "jest", "source": "project",
+               "declared_in": path, "argv": None} for path in paths]
+    record = {"ci_steps": [{"declared_in": "ci.yml#seed", "tests": paths[1], "cwd": ".", "run": "echo seed"}]}
+    choices = [{**one, "env": {"TOKEN": "user"}, "ci_steps": ["ci.yml#seed"] if i else []}
+               for i, one in enumerate(offers)]
+    shown = plan._alternatives(offers, [], choices)
+    values = commands.set_env_values(project, [{**one, "values": {"TOKEN": f"private-{i}"}}
+                                               for i, one in enumerate(shown)])
+    listed = plan._listed(shown, choices, {"project": project, "user_values": values, "record": record,
+                                            "gaps": [], "examples": {}, "tracked": {}})
+    assert [bundle.get("suite") for bundle in listed["variables"]] == [None, paths[1]]
+    assert "private-" not in json.dumps(listed)
+    for i, one in enumerate(shown):
+        context, _ = dynamic._test_context(record, tmp_path, one, choices, values, {}, one.get("suite"))
+        assert context["secret_env"] == {"TOKEN": f"private-{i}"}
+        assert [row["declared_in"] for row in context["steps"]] == choices[i]["ci_steps"]
+
+
 def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusing_what_ran(tmp_path):
     """Planned always, run only what is chosen: nothing chosen runs nothing; one slot runs it alone; a second slot
     chosen later runs only itself, the first's finished run reused; a slot left out reuses too; a slot switched to
@@ -1124,6 +1559,21 @@ def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusin
         assert dynamic.offered_of(manifest)[stub.NAME] == list(offered.values())  # written at every run
 
 
+def test_changed_project_memory_invalidates_test_results(tmp_path, monkeypatch):
+    from daodan.core import commands, premap
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    manifest, project, stub, ran = chooser(tmp_path)
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest, run_commands="none")
+        offer = next(one for one in dynamic.offered_of(manifest)[stub.NAME] if one["source"] == "project")
+        commands.choose(project, [offer])
+        for memory in (6, 6, 8):
+            commands.set_memory_gb(project, memory)
+            step(manifest, run_commands="chosen")
+        assert ran == [[("svc", tuple(PROJECT["argv"]))]] * 2
+
+
 def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):
     from daodan.core import commands
     from daodan.core import premap
@@ -1138,6 +1588,14 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert (gap["path"], gap["source"], gap["declared_in"]) == ("svc", "ci", gone["declared_in"])
     assert "choose again in the App" in gap["detail"]
     assert ran == [] and asked.call_count == 0
+    assert _result["outcome"] == "none"
+    assert [one["state"] for one in _result["work"]] == ["no_longer_offered"]
+    commands.choose(project, [gone, {**CI, "kind": "tests", "root": "."}])
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        result, _, _ = step(manifest, run_commands="chosen")
+    assert result["outcome"] == "partial"
+    assert {one["root"]: one["outcome"] for one in result["work"]} == {".": "total", "svc": "none"}
 
 
 def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
@@ -1157,7 +1615,7 @@ def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
     def inspect(project, planned, out_dir, engine):
         [run] = planned["runs"]
         _, env, before, _ = container.BESIDE.get()
-        _, secret = container.BESIDE_ENV.get()
+        _, secret, _ = container.BESIDE_ENV.get()
         received[run["declared_in"]] = (env, secret, [item["declared_in"] for item in before])
         return observe(project, planned, out_dir, engine)
 
@@ -1177,6 +1635,32 @@ def test_each_test_batch_gets_only_its_command_environment_and_steps(tmp_path):
                         second["declared_in"]: ({"PROFILE": "svc"}, {}, [steps[1]["declared_in"]])}
 
 
+@pytest.mark.parametrize("selection", [{"file_env": {".env": ["URL"]}}, {"env": {"URL": "user"}}])
+def test_private_choice_does_not_follow_a_replaced_test(tmp_path, selection):
+    from daodan.core import commands
+
+    approved = {"kind": "tests", "source": "user", "declared_in": "project.daodan", "runner": "npm",
+                "root": ".", "argv": ["npm", "test"], **selection}
+    changed = {**approved, "argv": ["npm", "run", "another"]}
+    values = {commands.env_slot_key("tests", ".", "npm"): {"URL": "private-url"}}
+
+    def receives_private(run):
+        context, _ = dynamic._test_context({}, tmp_path, run, [approved], values, {})
+        return bool(context.get("file_env") or context["secret_env"])
+
+    assert receives_private(approved)
+    assert not receives_private(changed)
+    assert dynamic.picked([changed], [approved]) == []
+
+
+@pytest.mark.parametrize("selection", [{"file_env": {".env": ["URL"]}}, {"env": {"URL": "dotenv:.env"}}])
+def test_private_choice_for_an_unsupported_test_stage_is_rejected(tmp_path, selection):
+    from daodan.core import commands
+
+    with pytest.raises(ValueError, match="BuildKit"):
+        commands._choice(str(tmp_path), {"kind": "tests", "runner": "buildkit", "source": "ci", **selection})
+
+
 def test_stage_builds_follow_saved_test_choices(tmp_path):
     from daodan.core import commands, premap
     from daodan.core.dynamic import runner
@@ -1193,6 +1677,13 @@ def test_stage_builds_follow_saved_test_choices(tmp_path):
         step(manifest, run_commands="none")
         [action] = [item for item in plan.current(manifest)["actions"] if item["id"] == "run_and_observe:stages"]
         assert [item["declared_in"] for item in action["alternatives"]] == [first["declared_in"], second["declared_in"]]
+        all_approved = dynamic.all_commands(dynamic.offered_of(manifest), [])
+        assert [item["declared_in"] for item in all_approved if item["runner"] == "buildkit"] == [
+            first["declared_in"], second["declared_in"]]
+        commands.choose(project, all_approved)
+        step(manifest, run_commands="chosen")
+        assert staged.call_args.args[1]["tests"] == [first, second]
+        staged.reset_mock()
         commands.choose(project, [])
         step(manifest, run_commands="chosen")
         staged.assert_not_called()
@@ -1278,7 +1769,7 @@ def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environm
     execute = observer.scripts(planned("python"))[1]
     assert 'env PATH="${py%/*}:$PATH" "$@"' in execute
     assert [line for line in execute.splitlines() if line.startswith("script 0 . ")][0].endswith(f" {words}")
-    execute = javascript.scripts(planned("javascript"), [], 2)[1]
+    execute = javascript.scripts(planned("javascript"), [])[1]
     assert f"script 0 . 'exec {words}'" in execute and f'--require {javascript.IN}/' in execute
     assert f"exec timeout -k 30 {go.LIMIT} {words} )" in go.scripts(planned("go"))[1]
     execute = rust.scripts(planned("rust"))[1]

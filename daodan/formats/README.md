@@ -17,7 +17,8 @@ as pinned static data ([ADR](../../docs/adr/2026-11-27-use-github-linguist-only-
   otherwise the extension decides and `decided_by` is `extension`. `language` is `None` for a file the snapshot does
   not read. `detect_language(path, content=None)` returns the language alone. `linguist_name(path)`,
   `linguist_files(name)` and `linguist_type(name)` answer from the catalogue alone (`Unknown` for a language without a
-  type).
+  type). `unambiguous_formats(path)` returns the single matches for accepted formats by extension and then by
+  file name, ignoring case. The app uses that order when choosing file icons.
 - **Catalogue check** (`catalog.check(value=None, *, supported=None) -> list[str]`): one line per broken rule of
   register, catalogue and language rules; an empty list when they hold. With `supported`, it also reports where the
   register's languages and that set differ.

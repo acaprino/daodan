@@ -1,5 +1,7 @@
 # Cross-cutting · Review (`senior-review`)
 
+[← AI touchpoints](ai-touchpoints.md) · [L3 · Inspect the results](../../README.md#shared-services) · [Dependency security →](security.md)
+
 > **Role:** The code behind the `senior-review` plugin: what computes the roster, binds the jobs, guards the worker,
 > keeps the learned facts and renders the report, and what is left to the plugin's operating texts.  
 > **What it is and how to use it:** [`plugins/senior-review/README.md`](../../../plugins/senior-review/README.md) ·
@@ -18,8 +20,9 @@ JSON files. No helper calls a model. The phases of a review, as a person meets t
 ## Contract
 
 **Reads.** A unified diff and its numstat; the map's packets of the candidate (`daodan/edit-impact/v2`,
-`daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`); the reviewer catalog, roles and
-contracts of `daodan/review/`; the run record `.daodan/runs/<run>/work.json`; reviewer results and final reports.
+`daodan/stale-callers/v1`, the technologies record, `codebase-map/files/v1`); the `changes.json` of the map's
+freshness gate, the map run's code-review documents and its current flow links (`flow-links.json`); the reviewer catalog, roles and contracts of
+`daodan/review/`; the run record `.daodan/runs/<run>/work.json`; reviewer results and final reports.
 
 **Writes.**
 
@@ -41,19 +44,19 @@ contracts of `daodan/review/`; the run record `.daodan/runs/<run>/work.json`; re
 - A prepared review names role files by path and SHA-256 and never copies role text (`composition.bind`).
 - A coverage cell is `covered` only by a result bound to its job that lists the file as read
   (`composition.account`).
-- While a guard file is active, or for the isolated worker, a read of a file Secretlint flags and a write outside
+- While a guard file is active, or for the isolated worker, a read of a file the secret check flags and a write outside
   the allowed roots are refused before the tool runs (`review_guard.evaluate`).
 - A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
 
 Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md),
-[waves on one isolated worker without a shell](../../adr/2026-11-08-run-review-jobs-in-waves-on-one-isolated-worker-without-a-shell.md),
+[waves on one isolated worker without a shell, with the gated map documents](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md),
 [findings anchored to file and line](../../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [one adversarial verifier under a dynamic budget](../../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md),
 [attack classes as standalone roles](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
 
 ### Contract departures
 
-None: the [pipeline contract](../../specs/pipeline-contract.md) covers the eight steps of the map, and the review
+None: the [pipeline contract](../../specs/pipeline-contract.md) covers the nine steps of the map, and the review
 runs after them on a finished map. What the code leaves to the operating texts is listed under
 [Verification panel and cost guard](#verification-panel-and-cost-guard-code-and-prompts).
 
@@ -139,7 +142,7 @@ arguments and exit codes of each command are in the [CLI reference](../../refere
 
 ### Guard (`review_guard.py`)
 
-`review_guard write` walks the target under Daodan's perimeter, scans its text files with Secretlint
+`review_guard write` walks the target under Daodan's perimeter, scans its text files with the secret check
 (`scan_target`) and writes the guard file: `active`, the root, the writable roots, the flagged files as
 `forbidden_paths`, optional `forbidden_globs`, the scan summary and the size and modification time of every scanned
 file. `close` sets `active` to false.
@@ -153,7 +156,7 @@ standard error to refuse, 0 to allow. It acts when a guard file is found and act
 |---|---|
 | Read, Write, Edit, NotebookEdit | the path is a forbidden path or matches a forbidden glob |
 | Write, Edit, NotebookEdit | the target is the guard file; or it lies outside the writable roots (unless the policy says `allow_writes`) |
-| Read | the file is not known clean and a live Secretlint scan finds a secret, cannot run, or the file exceeds the scan limit |
+| Read | the file is not known clean and a live secret check finds a secret, cannot run, or the file exceeds the scan limit |
 | Grep, Glob | the search path is forbidden |
 | Grep | the path is outside the reviewed root and the writable roots; the scan at the review's start did not complete; or the folder holds a forbidden file the `glob` or `type` does not exclude |
 
@@ -161,7 +164,7 @@ The writable roots are the policy's `writable_roots`; for an isolated worker wit
 `.team-review/` and `.daodan/` under its working folder. A file is known clean when it lies in a writable root,
 when it is one of Daodan's own packaged review files, or when its size and modification time equal those recorded
 by the scan (`_is_verified_clean`). No file is refused for its name
-([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 
 ### Learned facts (`review_experience.py`)
 
@@ -183,7 +186,7 @@ linked worktree shares the ledger of its main checkout (`checkout_home`).
 writes one standalone HTML page: an index by finding and by file, each finding ordered by severity, file and line,
 the coverage gaps, and a block the reader pastes back with the fixes accepted or rejected. It adds no finding and
 no judgement; an absent field is shown as `unknown`. With `--root` it shows the cited line and two lines around it,
-masked by Secretlint. A page built from reviewer results says that it precedes verification.
+masked by the secret check. A page built from reviewer results says that it precedes verification.
 
 ### `doc_review.py`
 
@@ -196,6 +199,29 @@ The session reads the map through the MCP server of `codebase-map` ([MCP tools](
 the plugin's preparation texts direct. The code takes four of those answers as files: the impact packet, the
 stale-callers delta inside the context file, the technologies record (all `review_roster`) and the file inventory
 (`review_roster`, and `composition` for coverage and the stack filter). The isolated worker calls no map tool.
+
+With coverage, `composition bind` also binds the map run's code-review documents, read as files and not through the
+MCP server. Its bindings must name `map`: the `changes.json` that the map's freshness gate writes
+(`daodan snapshot diff .daodan/map/runs/<run-id> <target> --out <dir> --verify`), or `null` (`--no-context`, or the
+coordinator's choice). A non-null `map` without coverage is refused. `bind` takes the map only when its run is the one
+the file inventory came from, the run is `complete`, the gate's `parent_run` names that run, its `recommendation` is
+`none` or `incremental`, and the run holds at least one of `REVIEW_DOCUMENTS` (`02-interfaces.md`, `05-risks.md`).
+Every discovery job that has `paths` (`review_experience.discovery_jobs`) lists those documents by path, SHA-256 and
+size, with the lines the gate's `claims` cite as `stale`. No other job gets them: verification and full-context jobs,
+other scopes. `premise-auditor` gets them as a discovery role of a deep roster, and never in Mode 1, which has no job.
+No document text enters the prepared review. `estimate_tokens` adds each job's document bytes divided by four to its
+initial context, which every turn reads again. `account` keeps every cell of a job open, noted
+`map changed: <path>` while a listed document no longer matches its SHA-256, and `map not read: <path>` while it is in
+neither `read` nor `partial` of the job's result. The worker reads
+the documents with `Read`, as hypotheses
+([ADR](../../adr/2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)).
+
+The same discovery jobs carry `passive`: the alerts the map run's links gave a handler (`passive.bind`), each with
+its `handler`, for the job whose `paths` hold the handler's file (`passive.held`). The flow card and the MCP answer
+show the same items. `bind` reads the links only when they are current (`flows.read_cached_links`) and computes
+none. A handler whose file the gate lists as modified or removed delivers nothing. The prompts give each item as a
+lead to confirm in the handler's code, never a finding alone: an HTTP 500 alone shows no traceback
+([measure](../../../benchmarks/zap-proxy/README.md#reviewer-delivery-before-measurement)).
 
 ### Verification panel and cost guard: code and prompts
 
@@ -224,8 +250,11 @@ The review emits no gap kind of the pipeline. It reports its own, as text:
 | Unmatched content signals | applicability unknown; preparation must ground a skip | roster `gaps` |
 | Identity absent from the catalog, or role file missing | the job is `unbound` | prepared review `gaps` |
 | A file of the perimeter absent from the inventory | its cell stays open with no job | coverage cells |
+| `map` bound to `null` in a review with coverage | discovery reads no map document | prepared review `gaps` (`map withheld`) |
+| Passive alerts withheld: links not current while a passive record exists, or a handler changed since the run | no job carries those alerts | prepared review `gaps` |
+| A passive scan not complete, or alerts without a single handler | those alerts reach no reviewer | prepared review `gaps` |
 | A cell left `open` | the reason `account` gives | coverage |
-| Secretlint did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
+| The secret check did not scan at the review's start | Grep is refused until the guard is written again | guard file `secretlint.status` |
 | No project home, no ledger, unreadable ledger lines | no facts offered | facts `gaps` |
 
 Limits of the guard: it does not match Bash, and a Grep reads the list of flagged files made at the review's start,

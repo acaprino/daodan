@@ -1,0 +1,93 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "porcupine",
+  "commit": "f077e630b35078e894a9824266f170e0fa998518",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "porcupine",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements-dev.txt"
+      ],
+      "declared_in": "CONTRIBUTING.md:33",
+      "has": "pip install -r requirements-dev.txt",
+      "what": "Installs the development requirements in the checkout's venv.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "porcupine",
+      "kind": "starts",
+      "argv": [
+        "porcu"
+      ],
+      "declared_in": "README.md:64",
+      "has": "porcu",
+      "what": "Short console script of porcupine.__main__:main; opens the editor window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "pyproject.toml:68",
+      "interactive": true
+    },
+    {
+      "unit": "porcupine",
+      "kind": "starts",
+      "argv": [
+        "porcupine"
+      ],
+      "declared_in": "pyproject.toml:69",
+      "has": "porcupine = \"porcupine.__main__:main\"",
+      "what": "Long console script of the same function.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "pyproject.toml:69",
+      "interactive": true
+    },
+    {
+      "unit": "porcupine",
+      "kind": "starts",
+      "argv": [
+        "python3",
+        "-m",
+        "porcupine"
+      ],
+      "declared_in": "CONTRIBUTING.md:34",
+      "has": "python3 -m porcupine",
+      "what": "Developer start from the checkout.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "porcupine/__main__.py:169",
+      "interactive": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements-dev.txt"
+          ],
+          "declared_in": "CONTRIBUTING.md:33"
+        }
+      ]
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

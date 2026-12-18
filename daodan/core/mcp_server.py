@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20"]
+# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema>=4.20", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "cryptography>=43", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
 # ///
 """Local stdio access to the project-bound Codebase Map service.
 
@@ -88,9 +88,9 @@ def create_server(
         comments: bool = False, docs_only: bool = False,
         phase: int | None = None, stop_after: int | None = None,
         format: Literal["sqlite", "json"] = "sqlite", engine: bool = True,
-        run_commands: Literal["none", "preselected"] = "none",
+        run_commands: Literal["none", "preselected"] | None = None,
     ) -> dict:
-        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers. run_commands=preselected also runs the project's tests and starts its apps in Daodan's container, each folder's preselected command, to observe the calls they make: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
+        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers. The pass always runs the project's tests and starts its apps in Daodan's container, to observe the calls they make: with run_commands not given, what the person chose in the App, or each folder's preselected command. It costs time and memory. run_commands=none turns that off for this analysis: pass it only when the person asked for it before the analysis starts; run_commands=preselected runs each folder's preselected command whatever the person chose."""
         return await _invoke(ctx, service.create_run, target, run_id, depth=depth,
                              critical=critical, comments=comments, docs_only=docs_only,
                              phase=phase, stop_after=stop_after, format=format, engine=engine,
@@ -103,7 +103,7 @@ def create_server(
 
     @expose(annotations=read_only)
     async def codebase_map_status(ctx: Context, run_id: str) -> dict:
-        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total), the one plan (`plan`: the eight steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
+        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total), the one plan (`plan`: the nine steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
         return await _invoke(ctx, service.status, run_id)
 
     @expose(annotations=writes)
@@ -150,8 +150,8 @@ def create_server(
     @expose(annotations=writes)
     async def codebase_map_index(ctx: Context, run_id: str, check: bool = False, break_lock: bool = False,
                                  targets: list[str] | None = None,
-                                 run_commands: Literal["none", "preselected"] = "none") -> dict:
-        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running. targets (working run only): paths of the project inside the run's target (no path::symbol) to index again at once, after you edit them: a changed one is read again into the snapshot and only what its change moves is indexed again; each target comes back with its language's edge state (fresh, running, ...) and, when fresh, its edges and holes by class with their cause. run_commands=preselected restarts the pass, even on a fresh store, its fresh static steps reused, to run the project's tests and start its apps in Daodan's container, each folder's preselected command: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
+                                 run_commands: Literal["none", "preselected"] | None = None) -> dict:
+        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running. targets (working run only): paths of the project inside the run's target (no path::symbol) to index again at once, after you edit them: a changed one is read again into the snapshot and only what its change moves is indexed again; each target comes back with its language's edge state (fresh, running, ...) and, when fresh, its edges and holes by class with their cause. A pass that restarts always runs the project's tests and starts its apps in Daodan's container (with run_commands not given, what the person chose in the App, or each folder's preselected command), which costs time and memory; run_commands=none turns that off for this restart: pass it only when the person asked for it. run_commands=preselected restarts the pass even on a fresh store, its fresh static steps reused, to run each folder's preselected command."""
         return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock, targets=targets,
                              run_commands=run_commands)
 
@@ -164,7 +164,12 @@ def create_server(
                                  shape_answers: dict | None = None, trace_offset: int | None = None,
                                  trace_id: str | None = None, trace_decision: dict | None = None,
                                  next_question: bool = False, effect_offset: int | None = None) -> dict:
-        """Flows of the bound run, from the project's link rules. Without recorded rules it returns the rule format (status needs_rules) and the technologies the registry recognizes in each build unit: read the few files that decide how the project reads and writes its state, calls and declares its routes, reaches its stores and binds user actions, then pass rules to record them. Without start: entry points (routes, user actions, scheduled work), stores with their writers and readers, routes linked and declared gaps. With start, a node as file::symbol, store:name/key or module:name: direction from follows what it causes, to follows where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli (the same code by module), dati (store accesses) or persone (user actions and who shows the data). Links are direct (in the code), deduced (a rule pairs both ends) or declared (an external module); a value a rule cannot read is a gap, never a guess. card {name, type (dati, ux, servizio, dispositivo, misto), text} records your card of the flow at start: read the steps, open the source only where the data is written, read or changed, and write what happens to the data at each step; every line cites a file:line that is a step of this flow, or the card is refused. A flow answer carries its card, with fresh false when its files or supporting flow evidence changed. The system map (named nodes, flows, areas): brief=true returns the system brief, the map format and the areas to go through; map={...} records a proposal and reports accepted and refused evidence and flags incomplete flows with the missing steps, and the coverage; about="name" answers for an area, a flow or a node by id or current name, and with levels, the natures of its nodes (persone, logico, dati, codice, fisico), shows that flow at those levels. level is for a flow from start, levels for the system map. entry_offset=0 pages through unclassified AST entry candidates, even before rules; continue at next_offset. shape_offset pages the unknown forms; classify their rows with shape_answers. trace_offset pages the path cards; trace_id reads one card by numbered steps. next_question returns the next unreviewed card. trace_decision records a named chain by step numbers or an unresolved/excluded reason. These queries reuse snapshot evidence, even before custom link rules."""
+        """Flows of the bound run, from the project's link rules. Without recorded rules it returns the rule format (status needs_rules) and the technologies the registry recognizes in each build unit: read the few files that decide how the project reads and writes its state, calls and declares its routes, reaches its stores and binds user actions, then pass rules to record them. Without start: entry points (routes, user actions, scheduled work), stores with their writers and readers, routes linked and declared gaps. With start, a node as file::symbol, store:name/key or module:name: direction from follows what it causes, to follows where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli (the same code by module), dati (store accesses) or persone (user actions and who shows the data). Links are direct (in the code), deduced (a rule pairs both ends) or declared (an external module); a value a rule cannot read is a gap, never a guess. card {name, type (dati, ux, servizio, dispositivo, misto), text} records your card of the flow at start: read the steps, open the source only where the data is written, read or changed, and write what happens to the data at each step; every line cites a file:line that is a step of this flow, or the card is refused. A flow answer carries its card, with fresh false when its files or supporting flow evidence changed. The system map (named nodes, flows, areas): brief=true returns the system brief, the map format and the areas to go through; map={...} records a proposal and reports accepted and refused evidence and flags incomplete flows with the missing steps, and the coverage; about="name" answers for an area, a flow or a node by id or current name, and with levels, the natures of its nodes (persone, logico, dati, codice, fisico), shows that flow at those levels. level is for a flow from start, levels for the system map. entry_offset=0 pages through unclassified AST entry candidates, even before rules; continue at next_offset. shape_offset pages the unknown forms; classify their rows with shape_answers. trace_offset pages the path cards; trace_id reads one card by numbered steps. next_question returns the next unreviewed card. trace_decision records a named chain by step numbers or an unresolved/excluded reason. These queries reuse snapshot evidence, even before custom link rules.
+
+        For a recorded passive result the summary includes passive coverage and risk counts per app.
+        A uniquely matched entry and its trace card carry passive evidence with origin tool-reported,
+        record_key, locator and the sanitised alert. Check gaps for incomplete coverage and unmatched
+        alerts. Reading a flow never starts the app or ZAP. A tool report requires independent review."""
         return await _invoke(ctx, service.flows, run_id, rules=rules, start=start, direction=direction,
                              level=level, limit=limit, card=card, brief=brief, map=map, about=about, levels=levels,
                              entry_offset=entry_offset, shape_offset=shape_offset, shape_answers=shape_answers,
@@ -265,7 +270,7 @@ def create_server(
 
     @expose(annotations=writes)
     async def codebase_map_publish(ctx: Context, run_id: str) -> dict:
-        """Publish through canonical freshness/delivery gates after the host verifies requested views."""
+        """Publish after delivery checks. Read project.state for the separate result of saving the revision."""
         return await _invoke(ctx, publish, run_id)
 
     explorer: list = []
@@ -300,8 +305,14 @@ def create_server(
 
     @expose(annotations=read_only)
     async def codebase_map_stack(ctx: Context, run_id: str, module: str | None = None) -> dict:
-        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog."""
+        """Get the stack for every module or a named module. Includes languages, toolchains, frameworks, declared libraries, cataloged services and tools. configured_services lists Compose and CI declarations with their source, including services outside the catalog. Global host_review proposals are unconfirmed and never establish configuration or use."""
         return await _invoke(ctx, service.stack, run_id, module=module)
+
+    @expose(annotations=read_only)
+    async def codebase_map_security(ctx: Context, run_id: str) -> dict:
+        """Recheck selected dependency versions in this run against local advisories and release cycles.
+        A match is evidence of a version only. Inspect the gaps, the feed age and the package source."""
+        return await _invoke(ctx, service.security, run_id)
 
     @server.resource("daodan://project/live")
     def codebase_map_live_resource() -> str:

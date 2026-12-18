@@ -11,21 +11,18 @@ project shows of the registry's technologies is recognized by `stack_recognition
 """
 from __future__ import annotations
 
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import sys
 import threading
 from pathlib import Path, PurePosixPath
-from typing import NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import premap  # noqa: E402
 from daodan.core.premap.module_graph import declared_image, package_facts  # noqa: E402
 from daodan.core.mark_svg import MAX_MARK, clean_svg, safe_member  # noqa: E402
-from daodan.core.module_inventory import _Inventory  # noqa: E402
 
 REGISTRY = SCRIPT_DIR.parent / "data" / "service-registry.json"
 _CACHE_LOCK = threading.Lock()
@@ -147,32 +144,51 @@ def step1_packages(manifest: Path, facts: dict) -> list[tuple[str, str, str | No
     """(ecosystem, name, path, line, version) from the pre-map's `packages`, `services` and `docker_builds`; `version`,
     the package fact's (as its manifest writes it), None for none and for an image. A package a central file
     declares is also at each file that uses it (`used_in`), with the central version: the module's link to it."""
-    raw = facts.get("packages")
-    if raw is None and "sources" not in facts:
-        raw = package_facts(manifest)
-    out: list[tuple[str, str, str | None, int | None, str | None]] = []
+    return [(eco, name, path, line, item.get("version")) for eco, name, path, line, item in package_sites(manifest, facts)]
+
+
+def package_declarations(raw) -> list[tuple[str, str, str | None, int | None, dict]]:
+    """Expand only recorded declarations and their central use sites. No snapshot or project access."""
+    out: list[tuple[str, str, str | None, int | None, dict]] = []
     for item in raw or ():
         for place in [item.get("declared_in"), *(item.get("used_in") or ())]:
             path, line = _split_declared_in(place)
-            out.append((item["ecosystem"], item["name"], path, line, item.get("version")))
+            sites = (item.get("use_sites") or {}).get(path)
+            if sites:
+                for site in sites:
+                    use_path, use_line = _split_declared_in(site["declared_in"])
+                    out.append((item["ecosystem"], item["name"], use_path, use_line,
+                                {**item, **site, "version_from": item["declared_in"]}))
+            else:
+                out.append((item["ecosystem"], item["name"], path, line, item))
+    return out
+
+
+def package_sites(manifest: Path, facts: dict) -> list[tuple[str, str, str | None, int | None, dict]]:
+    """Each declaration site with the package fact that supplied its version, conditions and sources."""
+    raw = facts.get("packages")
+    if raw is None and "sources" not in facts:
+        raw = package_facts(manifest)
+    out = package_declarations(raw)
     seen = {("docker", declared_image(name), path) for eco, name, path, *_ in out if eco == "docker"}
+    for image, path, line, _ in image_sites(facts):
+        if ("docker", image, path) not in seen:
+            seen.add(("docker", image, path))
+            out.append(("docker", image, path, line, {}))
+    return out
+
+
+def image_sites(facts: dict):
+    """External image references from recorded service declarations and BuildKit stages."""
     for service in facts.get("services") or ():
-        if service.get("image"):
+        if (reference := service.get("image")) and (image := declared_image(reference)):
             path, _ = service_site(service)
-            img = declared_image(service["image"])
-            if img and ("docker", img, path) not in seen:
-                seen.add(("docker", img, path))
-                out.append(("docker", img, path, None, None))
+            yield image, path, None, reference
     for build in facts.get("docker_builds") or ():
         dockerfile = build.get("dockerfile")
         for stage in premap.dockerfile.external_stages(build):
-            base = stage.get("base")
-            if dockerfile and base:
-                img = declared_image(base)
-                if img and ("docker", img, dockerfile) not in seen:
-                    seen.add(("docker", img, dockerfile))
-                    out.append(("docker", img, dockerfile, stage.get("line"), None))
-    return out
+            if dockerfile and (base := stage.get("base")) and (image := declared_image(base)):
+                yield image, dockerfile, stage.get("line"), base
 
 
 def entry_category(entry: dict) -> str:
@@ -180,24 +196,8 @@ def entry_category(entry: dict) -> str:
     return entry.get("category") or ("service" if entry.get("kind") == "service" else "framework")
 
 
-class Project(NamedTuple):
-    """What a checker reads, without what the pre-map excludes: the declared packages and images
-    (`step1_packages`), the files, and a file's lines."""
-    packages: list[tuple[str, str, str | None, int | None, str | None]]
-    files: list[str]
-    lines: Callable[[str], list[str]]
-
-
 def package_key(ecosystem: str, name: str) -> str:
     """Compare PyPI distribution names by PEP 503 and Docker images by repository identity."""
     if ecosystem == "docker":
         return declared_image(name)
     return premap.normalize_pypi_name(name) if ecosystem == "pypi" else name.lower()
-
-
-def _lines(inventory: _Inventory, rel: str) -> list[str]:
-    """A file's lines; none from a file changed since the inventory or that cannot be read."""
-    try:
-        return inventory.text(rel).split("\n")
-    except ValueError:
-        return []

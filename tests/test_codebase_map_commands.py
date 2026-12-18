@@ -114,6 +114,7 @@ def test_a_command_of_another_author_is_proposed_never_preselected_until_the_per
     commands.choose(checkout, [{"kind": "tests", "root": ".", "runner": "pytest", "source": "user",
                                 "declared_in": commands.FILE, "argv": ["pytest", "-x"]}])
     monkeypatch.setattr(egress, "person", lambda: me)
+    (egress.shared_cache_dir() / egress.APPROVALS_FILE).unlink()  # received: this computer approved none of them
     assert [(row["kind"], row["by"], row["grade"], row["author"]) for row in commands.listed(checkout)] == [
         ("starts", "user", "proposto", f"not-{me}"), ("tests", "user", "proposto", f"not-{me}")]
     assert commands.chosen(checkout) is None
@@ -129,6 +130,25 @@ def test_a_command_of_another_author_is_proposed_never_preselected_until_the_per
     assert app.chosen(commands.merged({"starts": [NPM_START]}, checkout))["web"]["argv"] == ["npm", "run", "serve"]
     with pytest.raises(ValueError, match="nothing to confirm"):
         commands.confirm(checkout, "starts", "web")
+
+
+def test_a_document_confirms_only_the_row_shown_and_rejects_invalid_commands(tmp_path):
+    path = tmp_path / "opened.daodan"
+    project_file.create(path)
+    start = {"kind": "starts", "root": "web", "argv": ["npm", "start"], "by": "user",
+             "author": "other", "stated_at": "2026-12-10T12:00:00Z"}
+    with closing(project_file.open_project(path, write=True)) as db:
+        rows = [start, {**start, "root": "./web", "argv": ["npm", "run", "dev"]},
+                {**start, "root": "../outside"}, {**start, "root": "server", "argv": [42]}]
+        for row in rows:
+            project_file.add_command(db, lambda _, row=row: ("set", row))
+        with pytest.raises(ValueError, match="outside the project"):
+            commands.confirm(db, "starts", "../outside")
+        with pytest.raises(ValueError, match="argv"):
+            commands.confirm(db, "starts", "server")
+        assert project_file.commands_kept(db) == rows
+        commands.confirm(db, "starts", "./web")
+        assert [row["argv"] for row in commands.listed(db) if row["grade"] == "confermato"] == [["npm", "run", "dev"]]
 
 
 def test_the_assistant_proposes_never_replaces_the_user_s_and_the_user_confirms_or_removes(project):
@@ -233,6 +253,24 @@ def test_a_proposed_build_never_runs_before_a_start(project):
 
 CHOICE = {"kind": "tests", "root": "./", "runner": "pytest", "source": "ci",
           "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1", "argv": ["pytest", "-q"]}
+
+
+def test_passive_choice_is_local_explicit_and_revocable(checkout):
+    start = {"kind": "starts", "root": "web", "runner": None, "source": "project",
+             "declared_in": "web/package.json", "argv": ["npm", "start"]}
+    yes = {**start, "passive_scan": True}
+    commands.choose(checkout, [yes])
+    assert commands.chosen(checkout) == [yes]
+    for bad in ({"passive_scan": 1}, {"passive_scan": "true"}, {"source": None}, {"argv": None},
+                {"source": "assistant"}, {"kind": "tests"}):
+        with pytest.raises(ValueError, match="passive_scan"):
+            commands.choose(checkout, [{**yes, **bad}])
+    commands.choose(checkout, [{**start, "passive_scan": False}])
+    assert commands.chosen(checkout) == [start]
+    # A new row in a file brought from elsewhere has no matching local approval.
+    with closing(project_file.open_project(egress.project_file_of(checkout), write=True)) as db:
+        project_file.keep_choice(db, [yes], "elsewhere")
+    assert commands.chosen(checkout) is None
 
 
 def test_the_choice_is_none_until_the_button_is_pressed_and_an_empty_one_is_kept_apart_from_the_commands(checkout):

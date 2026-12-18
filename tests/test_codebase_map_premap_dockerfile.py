@@ -1,11 +1,12 @@
 """BuildKit's reading of each Dockerfile, the declaration of a build that only its Dockerfile writes.
 
-The answers under fixtures/premap/dockerfile are the helper's (`premap/dockerfile_stages.go`, built with BuildKit
-v0.34.2 and Go 1.27.3) on two real Dockerfiles kept beside them: robot-shop's dispatch (instana/robot-shop
-55292e21, Apache-2.0) and OpenTelemetry Demo's currency (open-telemetry/opentelemetry-demo b825c7c2, Apache-2.0),
+The answers under fixtures/premap/dockerfile are the helper's (`premap/dockerfile_stages.go`, built with the BuildKit
+and the Go its `go.mod` pins; a smoke test runs it again and compares) on two real Dockerfiles kept beside them:
+robot-shop's dispatch (instana/robot-shop 55292e21, Apache-2.0) and OpenTelemetry Demo's currency (open-telemetry/opentelemetry-demo b825c7c2, Apache-2.0),
 the latter with Compose's OPENTELEMETRY_CPP_VERSION (1.28.0, its `.env`) and without it.
 """
 import json
+import os
 import sys
 import tarfile
 from pathlib import Path
@@ -16,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
-from daodan.core import container, container_runner, engine_tools, preparation  # noqa: E402
+from daodan.core import container, container_runner, engine_tools, preparation, service_registry  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.premap import command_nodes, compose, dockerfile  # noqa: E402
 
@@ -24,7 +25,7 @@ FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
 
 
 def context(*files):
-    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files)), stated={})
+    return SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=lambda rel: ""), stated={})
 
 
 def command(rel, args="{}"):
@@ -123,8 +124,8 @@ def test_what_a_build_s_dockerignore_leaves_out_is_read_by_buildkit_s_own_matche
 
 
 def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_it_found_unset():
-    """OpenTelemetry Demo's compose.yaml without the `.env` Daodan never reads (Compose 5.6.1 on Modal, 16 November
-    2026): Compose stops on a volume its blank HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
+    """OpenTelemetry Demo's compose.yaml without its `.env` file. Compose stops on a volume its blank
+    HOST_FILESYSTEM leaves `:/hostfs:ro`, after warning of each
     variable it interpolates blank; the warnings come after the error."""
     files = ("compose.yaml", "src/currency/Dockerfile")
     commands = dockerfile.commands(context(*files))
@@ -140,21 +141,21 @@ def test_a_compose_file_compose_does_not_read_says_its_error_and_the_variables_i
     [gap] = [g for g in out["gaps"] if g["path"] == "compose.yaml"]
     assert gap == {"kind": "model_failed", "path": "compose.yaml", "detail": (
         "buildkit: docker compose config: invalid spec: :/hostfs:ro: empty section between colons; not set, so "
-        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION (Daodan reads no .env: it may "
-        "hold secrets)")}
+        "blank: CURRENCY_DOCKERFILE, ENVOY_ADMIN_PORT, OPENTELEMETRY_CPP_VERSION. Check the tracked .env file "
+        "or set defaults in Compose.")}
     # The Dockerfile is then read as `docker build` of its folder reads it.
     assert [(b["dockerfile"], b["context"]) for b in out["facts"]["docker_builds"]] == [
         ("src/currency/Dockerfile", "src/currency")]
 
 
 def placeholder(file, name):
-    """`container.named`'s placeholder of a tracked .env file's variable, as Compose interpolates it."""
+    """`compose_env.placeholder` for a tracked .env file's variable, as Compose interpolates it."""
     return f"./daodan-dotenv-{file.encode().hex()}-{name.encode().hex()}"
 
 
 def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
     """OpenTelemetry Demo's currency: the helper runs Compose with the tracked .env's values the pre-map's container
-    keeps (`container.named`), and once without interpolating, which says what names a variable. It reads the
+    keeps (`container.DOTENV_VALUES`), and once without interpolating, which says what names a variable. It reads the
     Dockerfile CURRENCY_DOCKERFILE gives, a tracked path, and says the variable; an argument, and the words BuildKit
     expanded with it, keep `${NAME}`: no value reaches the fact. A value that names no file of the checkout is a gap
     naming the variable, as is a placeholder in Compose's own error (`compose._named`)."""
@@ -183,7 +184,7 @@ def test_a_build_s_values_from_a_tracked_env_file_are_named_never_given():
 
 def test_buildkit_s_stages_of_a_dockerfile_are_its_build_fact():
     answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
-    out = dockerfile.read(context("dispatch/Dockerfile"), [command("dispatch/Dockerfile")],
+    out = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")],
                           [{"returncode": 0, "stdout": answer, "stderr": ""}])
     [build] = out["facts"]["docker_builds"]
     assert build == {"dockerfile": "dispatch/Dockerfile", "context": "dispatch", "args": {},
@@ -207,6 +208,20 @@ def test_a_build_argument_without_a_value_stays_unset_and_a_given_one_is_expande
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": "1.28.0"}]
     [arg] = [c for c in unset[1]["commands"] if c["kind"] == "ARG"]
     assert arg["args"] == [{"OPENTELEMETRY_CPP_VERSION": None}] and arg["line"] == 26
+
+
+def test_a_dockerfile_no_one_builds_is_no_start_where_its_folder_lacks_a_source_it_copies():
+    """robot-shop's dispatch copies `*.go`: with them in its folder it is a start; without them `docker build` of
+    the folder would stop at the COPY, so it is a gap naming the line and the source, and the fact stays."""
+    answer = (FIXTURES / "robot-shop-dispatch.json").read_text(encoding="utf-8")
+    run = [{"returncode": 0, "stdout": answer, "stderr": ""}]
+    held = dockerfile.read(context("dispatch/Dockerfile", "dispatch/main.go"), [command("dispatch/Dockerfile")], run)
+    assert [start["declared_in"] for start in held["facts"]["starts"]] == ["dispatch/Dockerfile"]
+    lacking = dockerfile.read(context("dispatch/Dockerfile", "main.go"), [command("dispatch/Dockerfile")], run)
+    assert "starts" not in lacking["facts"] and lacking["facts"]["docker_builds"][0]["context"] == "dispatch"
+    [gap] = lacking["gaps"]
+    assert gap["kind"] == "image_build_unstated" and gap["path"] == "dispatch/Dockerfile"
+    assert "line 5 copies *.go, which dispatch does not hold" in gap["detail"]
 
 
 def test_a_dockerfile_buildkit_does_not_read_is_a_gap_naming_it():
@@ -244,6 +259,39 @@ def test_the_helper_s_build_reaches_no_host_its_modules_are_carried_in():
     assert "go get" not in script and "go mod init" not in script
     for name in ("dockerfile_stages.go", "go.mod", "go.sum"):
         assert container_runner.fetched(None, None, name) == container_runner.BUILD_SCRIPTS / name
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_PREMAP_SMOKE") != "1",
+                    reason="set DAODAN_PREMAP_SMOKE=1 to run the helper and its Go test in a real container")
+def test_smoke_the_helper_s_go_test_passes_and_its_answers_are_the_fixtures(tmp_path):
+    """In one container, where the helper is built and never on the host: its own Go test, offline with the modules
+    the build verified, then its answers on the Dockerfiles kept beside the fixtures, which must be those fixtures."""
+    from daodan.core import snapshot
+    project = tmp_path / "proj"
+    for source, rel in (("robot-shop-dispatch.Dockerfile", "dispatch/Dockerfile"),
+                        ("otel-demo-currency.Dockerfile", "src/currency/Dockerfile")):
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text((FIXTURES / source).read_text(encoding="utf-8"), encoding="utf-8")
+    (project / ".env").write_text("ENV_TEST_KEY=helper-only\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    test = (container_runner.BUILD_SCRIPTS / "dockerfile_stages_test.go").read_text(encoding="utf-8")
+    script = (f"test -s {container_runner.STATE}/dotenv-values.json && "
+              f"cp {container_runner.IN}/dockerfile_stages_test.go {container_runner.STATE}/dockerfile/main_test.go"
+              f" && cd {container_runner.STATE}/dockerfile && export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOPROXY=off"
+              " GOTOOLCHAIN=local && go vet . && go test .")
+    cases = [("dispatch/Dockerfile", {}, "robot-shop-dispatch.json"),
+             ("src/currency/Dockerfile", {"OPENTELEMETRY_CPP_VERSION": "1.28.0"}, "otel-demo-currency.json"),
+             ("src/currency/Dockerfile", {}, "otel-demo-currency-no-args.json")]
+    tested, *answers = container_runner.runner(manifest, engine=container.find_engine())([
+        {"tool": "daodan-dockerfile", "argv": ["sh", "-c", script], "cwd": ".", "env": {}, "phase": "execute",
+         "inputs": {"dockerfile_stages_test.go": test}},
+        *(command(rel, json.dumps(args)) for rel, args, _ in cases)])
+    assert tested["returncode"] == 0, tested
+    for (rel, _, fixture), answer in zip(cases, answers):
+        assert answer["returncode"] == 0, answer
+        assert json.loads(answer["stdout"])["stages"] == json.loads(
+            (FIXTURES / fixture).read_text(encoding="utf-8"))["stages"], (fixture, answer["stdout"])
 
 
 def test_go_sum_names_the_files_of_the_module_proxy():
@@ -295,12 +343,12 @@ def test_the_modules_are_downloaded_once_on_the_host_into_one_archive(tmp_path, 
 
 
 def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked_dotenv():
-    """`T3.B.25`: standalone Dockerfiles emit `starts` from `EXPOSE` (both BuildKit `ports` and pre-recorded fixtures);
+    """`T3.B.25`: standalone Dockerfiles emit `starts` from the `ports` BuildKit expands for `EXPOSE`;
     Compose files emit `starts` even without any CI step, keeping sibling non-build services and `${NAME}` placeholders
     without adding unstarted services to `facts["services"]`."""
     from daodan.core.premap import compose as compose_src
 
-    # 1. Standalone Dockerfile with explicit `ports` (from `dockerfile_stages.go`) and pre-recorded `EXPOSE ${VAR}`
+    # 1. Standalone Dockerfiles with the `ports` of `dockerfile_stages.go`, one of them `EXPOSE ${VAR}`
     answer = {"stages": [{"name": "run", "base": "python:3.12-slim", "base_stage": None, "line": 1,
                           "commands": [{"kind": "EXPOSE", "line": 3, "end_line": 3, "original": "EXPOSE 53/udp 8080/tcp",
                                         "ports": ["53/udp", "8080/tcp"]}]}]}
@@ -311,11 +359,8 @@ def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked
         "declared_in": "api/Dockerfile", "port": 8080, "needs_build": False,
         "image": {"dockerfile": "api/Dockerfile", "context": "api", "args": {}},
     }]
-    currency_out = dockerfile.read(context("src/currency/Dockerfile"), [command("src/currency/Dockerfile")],
-                                   [{"returncode": 0,
-                                     "stdout": (FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"),
-                                     "stderr": ""}])
-    assert currency_out["facts"]["starts"][0]["port"] == 7001
+    currency = json.loads((FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"))["stages"]
+    assert dockerfile._exposed_port(currency) == 7001
 
     # 2. Unstarted Compose file (no CI step in `stated`)
     ctx = context("docker-compose.yml", "Dockerfile")
@@ -454,10 +499,20 @@ def test_the_dynamic_step_builds_each_stage_the_ci_builds_by_name_and_says_how_i
 
 
 def test_only_external_buildkit_stage_bases_are_packages():
+    """A base BuildKit cannot name (an argument without a value: the helper's `base` empty, `unmatched` naming it) is
+    a gap, and no reader of the stages takes it for an image: the stack's packages are the pre-map's. A base whose tag
+    alone lacks its value keeps its repository, and the gap."""
     stages = [{"line": 2, "base": "docker.io/library/node:22", "name": "builder"},
               {"line": 4, "base": "builder", "base_stage": 0}, {"line": 6, "base": "scratch"},
-              {"line": 8, "base": ""}]
+              {"line": 8, "base": ""}, {"line": 10, "base": "", "unmatched": ["REGISTRY"]},
+              {"line": 12, "base": "", "unmatched": ["TARGETARCH"]},
+              {"line": 14, "base": "python:-slim", "unmatched": ["PY"]}]
     out = dockerfile.read(context("Dockerfile"), [command("Dockerfile")],
                           [{"returncode": 0, "stdout": json.dumps({"stages": stages}), "stderr": ""}])
-    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"}]
-    assert out["gaps"][0]["kind"] == "model_partial" and out["gaps"][0]["remedy"]
+    assert out["facts"]["packages"] == [{"ecosystem": "docker", "name": "node", "declared_in": "Dockerfile#L2"},
+                                        {"ecosystem": "docker", "name": "python", "declared_in": "Dockerfile#L14"}]
+    assert [g["kind"] for g in out["gaps"]] == ["model_partial"] * 4 and all(g["remedy"] for g in out["gaps"])
+    assert [g["detail"].partition(": ")[2] for g in out["gaps"]] == [
+        "", "REGISTRY without a value", "TARGETARCH without a value", "PY without a value"]
+    assert service_registry.step1_packages(Path("unused"), out["facts"]) == [("docker", "node", "Dockerfile", 2, None),
+                                                                             ("docker", "python", "Dockerfile", 14, None)]

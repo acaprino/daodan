@@ -284,6 +284,18 @@ class Occurrence(NamedTuple):
     enclosing: tuple | None  # a definition's enclosing range, when the indexer writes one
 
 
+def read_index(path: Path):
+    """Decode a SCIP file for the graph or the component position mapper."""
+    from google.protobuf.message import DecodeError
+    from daodan.core import scip_pb2
+
+    path = Path(path)
+    try:
+        return scip_pb2.Index.FromString(path.read_bytes())
+    except (DecodeError, OSError) as error:
+        raise ValueError(f"cannot read SCIP index {path.name}: {error}") from error
+
+
 class Index:
     """Every document, occurrence and SymbolInformation of one or more SCIP files, by checkout-relative path."""
 
@@ -308,13 +320,18 @@ class Index:
 
     def load(self, path: Path, prefix: str = "") -> None:
         """The documents, occurrences and SymbolInformation of one SCIP file."""
-        from daodan.core import scip_pb2  # protobuf: only reading an index needs it
-        self.sources.append((Path(path), prefix))
-        index = scip_pb2.Index()
-        index.ParseFromString(Path(path).read_bytes())
+        index = read_index(path)
         _unknown(self.unknown, "index", index)
         if index.HasField("metadata"):
             self.tools.append((index.metadata.tool_info.name, index.metadata.tool_info.version))
+        # A run inside a module may still emit checkout-relative documents. Use the SCIP root when
+        # available. Otherwise prefer the run's directory over an unrelated root file of the same name.
+        if prefix and index.metadata.project_root:
+            from urllib.parse import unquote, urlsplit
+            base = unquote(urlsplit(index.metadata.project_root).path).rstrip("/")
+            if base in ("/work", self.root.resolve().as_posix().rstrip("/")):
+                prefix = ""
+        self.sources.append((Path(path), prefix))
         for document in index.documents:
             self._document(document, prefix)
         for information in index.external_symbols:
@@ -326,7 +343,7 @@ class Index:
         if not rel:
             return
         # A run in a module directory may name its documents from that directory or from the checkout.
-        if prefix and not (self.root / rel).is_file():
+        if prefix and ((self.root / prefix / rel).is_file() or not (self.root / rel).is_file()):
             rel = f"{prefix}/{rel}"
         self.repeated[rel] += 1
         self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
@@ -604,12 +621,48 @@ class Snapshot:
         return self.functions.get(rel, {}).get((line, column))
 
 
+class _Hop:
+    """A shared chain suffix inside Traversal. Tuple concatenation copies every remaining hop."""
+
+    __slots__ = ("tag", "tail", "_hash")
+
+    def __init__(self, tag: str, tail: tuple | _Hop):
+        self.tag, self.tail = tag, tail
+        self._hash = hash((tag, tail))
+
+    def __hash__(self):
+        return self._hash
+
+    def __eq__(self, other):
+        # Equivalent paths from independent branches must still deduplicate, even at arbitrary depth.
+        left, right = self, other
+        while isinstance(left, _Hop) and isinstance(right, _Hop):
+            if left is right:
+                return True
+            if left.tag != right.tag:
+                return False
+            left, right = left.tail, right.tail
+        return isinstance(left, tuple) and isinstance(right, tuple) and left == right
+
+    def __iter__(self):
+        node = self
+        while isinstance(node, _Hop):
+            yield node.tag
+            node = node.tail
+        yield from node
+
+
+def _prepend(tag: str, tail: tuple | _Hop) -> tuple | _Hop:
+    # Single hops also originate at literal targets and rebindings. Keep one canonical representation.
+    return _Hop(tag, tail) if tail else (tag,)
+
+
 class End(NamedTuple):
     cls: str  # project-callable, project-value, external, namespace, dead-end
     key: str  # the symbol the chain ends at
     target: str | None  # the snapshot's declaration, for a project-callable end
     detail: str  # a value's kind, an external's package, a dead end's reason
-    chain: tuple = ()  # hop kinds, in order
+    chain: tuple | _Hop = ()  # hop kinds, in order. Only internal memo entries use linked suffixes.
     binding: str | None = None  # a project value: the snapshot's binding declaration, when the index names it once
 
 
@@ -645,9 +698,34 @@ class Traversal:
         return stated if isinstance(stated, dict) else package(key)
 
     def ends(self, key: str) -> list[End]:
-        return self._ends(key)[0]
+        found = self.memo.get(key)
+        if found is None:
+            found = self._traverse(key)
+        return [end._replace(chain=tuple(end.chain)) if isinstance(end.chain, _Hop) else end for end in found]
 
-    def _ends(self, key: str) -> tuple[list[End], frozenset[int]]:
+    def _traverse(self, key: str) -> list[End]:
+        # Iterative depth-first search. Each suspended frame retains the adapter's ordering and the
+        # ancestor dependencies used to scope cyclic answers. Unwind even when a classifier fails.
+        frames = [self._ends(key)]
+        answer = None
+        try:
+            while frames:
+                try:
+                    child = frames[-1].send(answer)
+                except StopIteration as done:
+                    frames.pop()
+                    answer = done.value
+                else:
+                    frames.append(self._ends(child))
+                    answer = None
+            return answer[0]
+        finally:
+            if frames:
+                self.active.clear()
+                self._scoped_memo.clear()
+                self._scoped_owners.clear()
+
+    def _ends(self, key: str):
         """`(ends, ancestor_depths)` — results depending on any active strict ancestor are stored only in
         `_scoped_memo` and evicted when their deepest ancestor pops, preventing both cycle-memoization poisoning
         and exponential blowup on reconvergent diamonds inside cycles."""
@@ -685,9 +763,9 @@ class Traversal:
             defined = {item.key for item in here if item.definition}
             same = sorted({item.key for item in here if self.same_range.get((key, item.key), item.key not in defined)})
             for other in same:
-                sub_ends, sub_deps = self._ends(other)
+                sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in sub_ends]
+                found += [end._replace(chain=_prepend("same-range", end.chain), binding=None) for end in sub_ends]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
             for target, tag in self.hops.get(key, ()):
@@ -695,9 +773,9 @@ class Traversal:
                     continue
                 aliased = True
                 if isinstance(target, str):
-                    sub_ends, sub_deps = self._ends(target)
+                    sub_ends, sub_deps = yield target
                     deps.update(sub_deps)
-                    found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in sub_ends]
+                    found += [end._replace(chain=_prepend(tag, end.chain), binding=None) for end in sub_ends]
                 else:
                     rel, line, column = target
                     identity = self.snapshot.function_at(self.snapshot.rel.get(rel, rel), line, column)
@@ -712,9 +790,9 @@ class Traversal:
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
-                sub_ends, sub_deps = self._ends(other)
+                sub_ends, sub_deps = yield other
                 deps.update(sub_deps)
-                found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in sub_ends
+                found += [end._replace(chain=_prepend("implementation", end.chain), binding=None) for end in sub_ends
                           if end.cls in CALLABLE]
         self.active.pop(key, None)
         for evicted in self._scoped_owners.pop(depth, ()):
@@ -771,7 +849,7 @@ class Traversal:
                 reader = languages.get_adapter(language)
             except (ImportError, ValueError, TypeError, AttributeError):
                 reader = None
-            self._readers[language] = getattr(reader, "assignment_targets_are_reads", True) is False
+            self._readers[language] = reader is not None and not reader.assignment_targets_are_reads
         return self._readers[language]
 
     def _read_sites(self) -> None:
@@ -921,7 +999,7 @@ def adapter_traversal(module, index: Index, snapshot: Snapshot) -> tuple[dict, T
     module defines it, then its hops, and the traversal with its `same_range`, `classify` and `unanswered`, each
     when the module defines it. Returns the hops, the traversal and what `prepare` reported (None without it)."""
     from daodan.core.analyzer_strategy import TraversalHooks
-    hooks = TraversalHooks.from_module(module)
+    hooks = module if isinstance(module, TraversalHooks) else TraversalHooks.from_module(module)
     prepared = hooks.prepare(index, snapshot) if hooks.prepare is not None else None
     hops = hooks.hops(index) if hooks.hops is not None else {}
     options = {name: hook(index) for name, hook in (
@@ -946,9 +1024,9 @@ def _enclosing(occurrences: list[Occurrence]) -> dict[int, str]:
             cursor += 1
         while stack and stack[-1][1] <= here:
             stack.pop()
-        holders = [span for span in stack if span[0] <= here < span[1]]
-        if holders:
-            out[i] = holders[-1][2]
+        # Sweep line: every open range starts before here. The last unexpired one wins even for overlaps.
+        if stack:
+            out[i] = stack[-1][2]
     return out
 
 
@@ -1137,7 +1215,7 @@ def _refined(index: Index, graph: dict, refine) -> None:
 
 
 def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows: dict | None = None,
-                *, options_digest: str | None = None) -> Path:
+                *, options_digest: str | None = None, incomplete: str | None = None) -> Path:
     """Save `build`'s graphs, `{language: (graph, references)}`, as the snapshot's edge store, beside what it
     already holds for other languages (`resolve_edges.kept_languages`). `rows` holds the graphs that bring their own
     store rows, no index (`indexers.css.rows`): `{language: (edges, holes, coverage, indexer)}`, each row's `file`
@@ -1218,6 +1296,9 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
                              "edges_removed": {}}
     from daodan.core.engine_pass import ENGINE_LANGUAGES, adapter_fingerprint
     for language, entry in entries.items():
+        if incomplete:
+            entry.update(state="partial", reason=incomplete)
+            entry["coverage"] = {**entry["coverage"], "state": "lower-bound"}
         if language in ENGINE_LANGUAGES:
             entry["adapter_digest"] = adapter_fingerprint(ENGINE_LANGUAGES[language].indexer)
             if options_digest is not None:
@@ -1236,19 +1317,28 @@ def _sites(snapshot: Snapshot, language: str) -> list[dict]:
             for identity, rel, kind, resolution, _target, span, parts, _reason in snapshot.references(language)]
 
 
-def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict], facts: dict) -> dict:
+def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict], facts: dict,
+                   run: str | None = None) -> dict:
     """Save a run's rows (`dynamic.join`) in the store's entry of `language`, in place of the ones of a run it
     held, and return the entry's coverage, counted again over the same sites: the static rows and the holes stay
     as the analyzer wrote them, the ends of the run are counted apart by provenance
     (`resolve_edges.language_coverage`), and `facts`, what the run says of itself (its resolver, its tests, what
     it did not join or execute, its conflicts with proven edges), join the coverage's `observed`. The store must
-    hold the language: an observed edge answers a reference of a graph that is there."""
+    hold the language: an observed edge answers a reference of a graph that is there.
+
+    `run` names a run other than the tests' (one of `edge_store.RUNS`): its rows carry it in their payload and
+    replace only the rows of the same run, and its facts stay under its name in `observed`, so the tests and the
+    start of an app, each run again on its own, never erase each other."""
     from daodan.core import resolve_edges as rx
-    from daodan.core.edge_store import OBSERVED
+    from daodan.core.edge_store import OBSERVED, RUNS
+    if run is not None and run not in RUNS:
+        raise ValueError(f"unknown run {run!r}")
     edges, binding, reason = rx.read_edge_store(out, snapshot.store)
     if reason is not None or language not in binding["languages"]:
         raise ValueError(reason or f"the edge store holds no {language} graph")
-    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED] + rows
+    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED
+             or (edge.get("payload") or {}).get("run") != run]
+    edges += [{**row, "payload": {**(row.get("payload") or {}), "run": run}} for row in rows] if run else rows
     holes = rx.read_edge_holes(out)
     entry = binding["languages"][language]
     coverage = rx.language_coverage(_sites(snapshot, language),
@@ -1256,7 +1346,12 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
                                     [hole for hole in holes if hole["language"] == language],
                                     (entry.get("coverage") or {}).get("files"))
     none = {"sites": 0, "edges": 0, "closed": {}}
-    coverage[OBSERVED] = {**facts, **coverage.get(OBSERVED, none)}
+    if entry.get("state") == "partial":
+        coverage["state"] = "lower-bound"
+    held = {key: value for key, value in ((entry.get("coverage") or {}).get(OBSERVED) or {}).items()
+            if key not in ("sites", "edges", "closed", "by_run")}  # counted again below, never kept
+    said = {**held, run: facts} if run else {**facts, **{key: held[key] for key in RUNS if key in held}}
+    coverage[OBSERVED] = {**said, **coverage.get(OBSERVED, none)}
     entries = {**binding["languages"], language: {**entry, "coverage": coverage}}
     fresh = rx.store_binding(snapshot.store, snapshot.manifest, binding["parser_fingerprint"], entries,
                              binding.get("engine_reports") or {})

@@ -1,7 +1,9 @@
 # Step 02 · `read_code` — Code reader
 
+[← List files](01-list-files.md) · [L3 · Pipeline 2 of 9](../../README.md#l3--architecture) · [Recognize stack →](03-recognize-stack.md)
+
 > **Pipeline position:** Step 2 (`read_code`, runs before `pipeline.STEPS` via `snapshot.read_project` / `snapshot.write_reading`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-2-of-8--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-2-of-9--read_code-parse-symbols-imports-and-call-sites) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
@@ -28,7 +30,7 @@ failed index leaves the snapshot usable: `mcp_service` emits `index_failed`.
 
 ### Contract departures
 
-None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
 
 ## Mechanics
 
@@ -62,7 +64,13 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - Python: the standard library's `ast`. A file it rejects, in a folder that states a newer Python
      (`.python-version` or `requires-python`), is parsed by the interpreter `uv` provides for that statement, outside
      the project and for syntax only (`languages/python_newer.py`).
-   - JavaScript, TypeScript and TSX, Java, Kotlin, Go, Rust, C#, C, C++: tree-sitter.
+   - Tree-sitter reads JavaScript, TypeScript and TSX, Java, Kotlin, Go, Rust, C# and C/C++.
+     The outline and external call categories share the call targets, assembled from the innermost call out.
+     The API tables distinguish the name called from its receiver. A match such as `http.Get` suggests a possible
+     effect without establishing which library provides the function or whether it ran. Kotlin declaration kinds
+     come from keywords and modifiers. The Rust outline and binding resolver share the nodes for imports and
+     attributes. Tauri registrations use the names visible at the registration site. Ambiguous bindings and
+     unresolved build conditions leave the destination unproven.
    - Vue, Svelte, Astro: `sfc.py` gives the script blocks and the frontmatter to the TypeScript reader and reads Vue
      and Svelte templates with the framework's grammar; an Astro template is not read, and the file's notes say so.
    - Stylesheets and markup: `stylesheet.py` reads CSS, SCSS, Sass, LESS and PostCSS, with a recovery tokenizer
@@ -101,16 +109,20 @@ What a file's reading could not do is not a gap record: it is the entry's `statu
 | Tree-sitter syntax error: every fact outside the `ERROR` nodes is kept, with the unread line ranges | `parse-error` | `partial` (`syntax-error`) |
 | Stylesheet with a line over `MAX_STYLESHEET_LINE` (10,000 characters): no rule symbols | `file-level` | |
 
-A reference with no lexical caller never proves dead code: Steps 6 and 7 supply compiler and runtime evidence.
+A reference with no lexical caller never proves dead code: Steps 5 and 7 supply compiler and runtime evidence.
 
 ## Handoffs
 
 - [Pipeline orchestration](../services/pipeline-orchestration.md) reads `sem_coverage` (`pipeline.plan.stored`) to
   plan `link_calls`; a missing grammar blocks the analyzers that depend on it (`engine_pass.unparsed`).
-- [03](03-recognize-stack.md), [04](04-find-modules.md) and [05](05-find-entry-points.md) bind their records to
+- [03](03-recognize-stack.md), [04](04-find-modules.md) and [06](06-find-entry-points.md) bind their records to
   `inventory_digest`, which is the same value on the inventory and on the snapshot.
-- [05 · `find_entry_points`](05-find-entry-points.md) binds routes to the snapshot's functions.
-- [06 · `link_calls`](06-link-calls.md) refuses a store that holds only its inventory and anchors compiler
+- [05 · `link_calls`](05-link-calls.md) refuses a store that holds only its inventory and anchors compiler
   occurrences on the snapshot's call sites.
+- [06 · `find_entry_points`](06-find-entry-points.md) binds routes to the snapshot's functions.
 - [08 · `assemble_graph`](08-assemble-graph.md) derives the `imports` and `calls` edges between modules from the
   symbols.
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How does Daodan recognize the technology stack? →](03-recognize-stack.md)

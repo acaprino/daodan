@@ -1,6 +1,6 @@
 // What both pages say while something is read, and where it could not be.
 import type { ReactNode } from 'react';
-import { focusContent } from '@acaprino/imago';
+import { focusContent } from '@acaprino/sigrid/shell';
 import { Button, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
 import { Note } from '@acaprino/sigrid/components';
 

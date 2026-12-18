@@ -171,8 +171,6 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("pypi", "click", "py/pyproject.toml"): "^8.1",
         ("pypi", "pydantic", "py/pyproject.toml"): "^2.0",
         ("pypi", "attrs", "cfg/setup.cfg"): ">=23",
-        ("crates", "serde", "rs/Cargo.toml"): "1.0",
-        ("crates", "tokio", "rs/Cargo.toml"): "1",
         ("composer", "symfony/console", "php/composer.json"): "^7.0",
         ("pub", "dio", "dart/pubspec.yaml"): "^5.0.0",
         ("pub", "http", "dart/pubspec.yaml"): "^1.2.0",
@@ -181,17 +179,57 @@ def test_module_graph_packages_carry_the_version_each_manifest_writes(tmp_path):
         ("rubygems", "thor", "gem/acme.gemspec"): "~> 1.3",
         ("hex", "phoenix", "ex/mix.exs"): "~> 1.7.0",
         ("hex", "jason", "ex/mix.exs"): ">= 0.0.0",
-        ("swiftpm", "swift-nio", "swift/Package.swift"): 'from: "2.62.0"',
+        ("swiftpm", "swift-nio", "swift/Package.swift"): "from 2.62.0",
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "jvm/pom.xml"): "2.17.0",
         ("maven", "com.google.guava:guava", "jvm/pom.xml"): "33.0.0-jre",
     }
+    # Cargo's tables are the stack scanner's declarations (`test_build_unit_evidence`), no reader's.
+    assert not any(key[0] == "crates" for key in got)
+    for unstated in [("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
+                     ("npm", "oak", "deno/deno.json")]:
+        assert unstated not in got, unstated  # Deno specifiers name packages JSON does not read
     for absent in [("npm", "lodash", "web/package.json"), ("npm", "left", "web/package.json"),
-                   ("npm", "preact", "deno/deno.json"), ("npm", "assert", "deno/deno.json"),
-                   ("npm", "oak", "deno/deno.json"), ("pypi", "rich", "py/pyproject.toml"),
-                   ("pypi", "wheel", "py/pyproject.toml"), ("crates", "shared", "rs/Cargo.toml"),
+                   ("pypi", "rich", "py/pyproject.toml"),
+                   ("pypi", "wheel", "py/pyproject.toml"),
                    ("rubygems", "pry", "rb/Gemfile"), ("maven", "org.slf4j:slf4j-api", "jvm/pom.xml"),
                    ("maven", "org.springframework:spring-web", "jvm/pom.xml")]:
         assert absent in got and got[absent] is None, absent
+
+
+def test_a_repository_dependency_is_a_package_of_its_ecosystem_and_never_a_unit_of_the_same_name(tmp_path):
+    """Repository dependencies keep their ecosystem and any declared requirement."""
+    files = {
+        "ex/mix.exs": 'defmodule Ex.MixProject do\n  def project, do: [app: :ex, deps: [{:plug, github: "elixir-plug/plug"}]]\nend\n',
+        "plug/mix.exs": 'defmodule Plug.MixProject do\n  def project, do: [app: :plug]\nend\n',
+        "rb/Gemfile": 'gem "tool", git: "https://example.test/tool.git"\n',
+        "tool/tool.gemspec": 'Gem::Specification.new do |s|\n  s.name = "tool"\nend\n',
+        "sw/Package.swift": 'let package = Package(name: "App", dependencies: ['
+                            '.package(url: "https://repo.example/Lib.git", from: "1.0.0")])\n',
+        "lib/Package.swift": 'let package = Package(name: "Lib")\n',
+    }
+    assert _versions(tmp_path, files, module_graph) == {
+        ("hex", "plug", "ex/mix.exs"): None, ("rubygems", "tool", "rb/Gemfile"): None,
+        ("swiftpm", "Lib", "sw/Package.swift"): "from 1.0.0"}
+    with open_snapshot(tmp_path / "out" / "manifest.sqlite") as store:
+        units = module_graph.run(premap.Context(tmp_path / "out" / "manifest.sqlite", store))["facts"]["units"]
+    assert {(u["kind"], u["name"]) for u in units} >= {("mix-project", "plug"), ("gem", "tool"),
+                                                      ("swift-package", "Lib")}
+    assert all(unit["depends_on"] == [] for unit in units)  # the repository gives them, not the folder
+
+
+def test_pub_explicit_sources_keep_their_packages_and_only_the_path_links(tmp_path):
+    files = {
+        "app/pubspec.yaml": "name: app\ndependencies:\n  kit:\n    git: {url: https://repo.example/kit.git}\n"
+                            "  core: {path: ../core}\ndev_dependencies:\n"
+                            "  util: {hosted: https://pub.example, version: ^2.0.0}\n",
+        "kit/pubspec.yaml": "name: kit\n", "util/pubspec.yaml": "name: util\n", "core/pubspec.yaml": "name: core\n",
+    }
+    assert _versions(tmp_path, files, module_graph) == {
+        ("pub", "kit", "app/pubspec.yaml"): None, ("pub", "util", "app/pubspec.yaml"): "^2.0.0"}
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    with open_snapshot(manifest) as store:
+        units = module_graph.run(premap.Context(manifest, store))["facts"]["units"]
+    assert {u["name"]: u["depends_on"] for u in units} == {"app": ["core"], "core": [], "kit": [], "util": []}
 
 
 def test_requirements_files_carry_each_line_s_specifier(tmp_path):
@@ -209,6 +247,40 @@ def test_requirements_files_carry_each_line_s_specifier(tmp_path):
                    ("pypi", "pytest", "dev.txt"): "~=8.0"}
 
 
+def test_gradle_dependencies_of_any_configuration_are_read_and_other_forms_are_one_gap(tmp_path):
+    """A call by a bare name in a `dependencies` block names a configuration, but for DependencyHandler's own methods
+    and print; a form that is no literal coordinate, no catalog use and no project or file dependency is Gradle's to
+    resolve: one gap with its lines."""
+    script = ('dependencies {\n  detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.6")\n'
+              '  kaptTest("com.google.dagger:dagger-compiler:2.51")\n  implementation(project(":core"))\n'
+              '  implementation(projects.shared)\n  testImplementation(kotlin("test"))\n'
+              '  implementation(group = "a.b", name = "c", version = "1")\n  implementation(other.lib)\n'
+              '  logger.info("x:y:1")\n  "custom"("p.q:r:1")\n}\n')
+    files = {"settings.gradle.kts": 'rootProject.name = "g"\n', "build.gradle.kts": script,
+             "groovy/build.gradle": "dependencies {\n  developmentOnly 'org.springframework.boot:spring-boot-devtools'\n"
+                                    "  implementation group: 'a.b', name: 'd', version: '2'\n"
+                                    "  implementation files('libs/x.jar')\n  add('implementation', 'e.f:g:5')\n"
+                                    "  implementation('h.i:j:6', 'k.l:m:7')\n  println 'x:y:1'\n}\n"}
+    assert _versions(tmp_path / "v", files, jvm_files) == {
+        ("maven", "io.gitlab.arturbosch.detekt:detekt-formatting", "build.gradle.kts"): "1.23.6",
+        ("maven", "com.google.dagger:dagger-compiler", "build.gradle.kts"): "2.51",
+        ("maven", "p.q:r", "build.gradle.kts"): "1",
+        ("maven", "org.springframework.boot:spring-boot-devtools", "groovy/build.gradle"): None,
+        ("maven", "e.f:g", "groovy/build.gradle"): "5", ("maven", "h.i:j", "groovy/build.gradle"): "6",
+        ("maven", "k.l:m", "groovy/build.gradle"): "7"}
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    with open_snapshot(manifest) as store:
+        gaps = [g for g in jvm_files.run(premap.Context(manifest, store))["gaps"] if g["kind"] == "manifest_partial"]
+    assert {g["path"]: g["detail"].split(" are ")[0] for g in gaps} == {
+        "build.gradle.kts": "Dependencies at lines 6, 7, 8", "groovy/build.gradle": "Dependencies at lines 3"}
+    assert {g["remedy"] for g in gaps} == {"Declare the dependency as a literal coordinate or a libs catalog entry."}
+
+
 def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
     files = {
         "pom.xml": '<project xmlns="http://maven.apache.org/POM/4.0.0">'
@@ -220,8 +292,13 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
                    "<dependency><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId>"
                    "<version>${slf4j.version}</version></dependency>"
                    "<dependency><groupId>org.springframework</groupId><artifactId>spring-web</artifactId></dependency>"
-                   "</dependencies><build><plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
-                   "<version>3.13.0</version></plugin></plugins></build></project>\n",
+                   "<dependency><groupId>org.springframework</groupId><artifactId>spring-core</artifactId></dependency>"
+                   "</dependencies><dependencyManagement><dependencies><dependency><groupId>org.springframework</groupId>"
+                   "<artifactId>spring-core</artifactId><version>6.1.0</version></dependency></dependencies>"
+                   "</dependencyManagement><build><plugins><plugin><artifactId>maven-compiler-plugin</artifactId>"
+                   "<version>3.13.0</version></plugin><plugin><artifactId>maven-surefire-plugin</artifactId></plugin>"
+                   "</plugins><pluginManagement><plugins><plugin><artifactId>maven-surefire-plugin</artifactId>"
+                   "<version>3.2.5</version></plugin></plugins></pluginManagement></build></project>\n",
         "g/settings.gradle.kts": 'rootProject.name = "g"\n',
         "g/gradle/libs.versions.toml": (
             '[versions]\nktor = "3.0.0"\n[libraries]\n'
@@ -246,7 +323,9 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "com.fasterxml.jackson.core:jackson-databind", "pom.xml"): "2.17.0",
         ("maven", "org.slf4j:slf4j-api", "pom.xml"): None,
         ("maven", "org.springframework:spring-web", "pom.xml"): None,
+        ("maven", "org.springframework:spring-core", "pom.xml"): "6.1.0",  # the managed section's version
         ("maven", "org.apache.maven.plugins:maven-compiler-plugin", "pom.xml"): "3.13.0",
+        ("maven", "org.apache.maven.plugins:maven-surefire-plugin", "pom.xml"): "3.2.5",
         ("maven", "io.ktor:ktor-server-core", toml): "3.0.0",
         ("maven", "org.junit.jupiter:junit-jupiter", toml): "5.11.0",
         ("maven", "org.slf4j:slf4j-api", toml): None,
@@ -332,20 +411,28 @@ def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_pat
     }}}})
     got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
     assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in")) for p in got["facts"]["packages"]) == [
-        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/old/package.json", "apps/web/package.json"]),
+        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json"]),
+        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json"]),
         ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
         ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
         ("zod", "apps/web/package.json", None, None)]
-    # one fact per package and file (the pre-map's identity): the legacy catalog's use joins the first catalog's entry
-    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3"},
+    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3",
+               "group": "peerDependencies"},
               {"ecosystem": "crates", "name": "serde", "declared_in": "crates/core/Cargo.toml#L7"},
               {"ecosystem": "crates", "name": "serde", "declared_in": "Cargo.toml#L4", "version": "1.0.210"}]
     joined = premap.join([{"source": "renovate@1", "rank": "reader", "facts": {"packages": got["facts"]["packages"]}},
                           {"source": "modules.py@1", "rank": "reader", "facts": {"packages": reader}}])["packages"]
     assert [(p["name"], p["declared_in"], p.get("used_in")) for p in joined if p["name"] != "zod"] == [
-        ("react", "pnpm-workspace.yaml", ["apps/old/package.json", "apps/web/package.json#L3"]),
+        ("react", "pnpm-workspace.yaml", ["apps/web/package.json#L3"]),
+        ("react", "pnpm-workspace.yaml", ["apps/old/package.json"]),
         ("react", "tools/pnpm-workspace.yaml", ["tools/cli/package.json"]),
         ("serde", "Cargo.toml#L4", ["crates/core/Cargo.toml#L7"])]
+    sites = service_registry.package_sites(Path("unused"), {"packages": joined})
+    assert {(path, p["version"], p.get("group")) for _, name, path, _, p in sites
+            if name == "react" and path.startswith("apps/")} == {
+        ("apps/web/package.json", "^18.3.1", "peerDependencies"),
+        ("apps/old/package.json", "^17.0.2", None),
+    }
 
 
 def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
@@ -506,6 +593,7 @@ def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_no
             {"depName": "is-number", "currentValue": "7.0.0", "skipReason": "github-token-required",
              "currentRawValue": "git+https://github.com/jonschlinkert/is-number.git#7.0.0"},
             {"depName": "left", "currentValue": "^1.0.0", "currentRawValue": "npm:right@^1.0.0"},
+            {"depName": "short", "currentValue": "NPM:@scope/right@^1.0.0"},
             {"depName": "vitest"}]}],
         "gradle": [{"packageFile": "gradle/libs.versions.toml", "deps": [
             {"depName": "io.coil-kt.coil3:coil-compose", "currentValue": "3.6.3", "sharedVariableName": "coil"}]}],
@@ -516,7 +604,7 @@ def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_no
     }}}})
     got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
     assert {(p["name"], p.get("version")) for p in got["facts"]["packages"]} == {
-        ("react", "^18.2.0"), ("@acme/lib", None), ("is-number", None), ("left", None), ("vitest", None),
+        ("react", "^18.2.0"), ("@acme/lib", None), ("is-number", None), ("vitest", None),
         ("io.coil-kt.coil3:coil-compose", None), ("postgres", "16-alpine"),
         ("registry.internal:5000/library/postgres", "16"), ("redis", None)}
 
@@ -582,3 +670,22 @@ def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_
     arrows = sorted(unit["technology_evidence"]["jackson"]["path"] for unit in stack["modules"]
                     if "jackson" in unit["technology_evidence"])
     assert arrows == ["api/build.gradle.kts", "domain/build.gradle.kts"]
+
+
+def test_julia_dependency_uuid_is_not_a_release(tmp_path):
+    project = 'name = "App"\n[deps]\nExample = "7876af07-990d-54b4-ab0e-23690620f79a"\n'
+    packages = _versions(tmp_path, {"Project.toml": project}, module_graph)
+    assert packages["julia", "Example", "Project.toml"] is None
+
+
+def test_composer_platform_names_match_without_backtracking_on_a_long_requirement():
+    import time
+
+    from daodan.core.premap.renovate import COMPOSER_PLATFORM
+
+    start = time.perf_counter()
+    assert not COMPOSER_PLATFORM.match("ext-" + "a" * 5000 + "!")
+    assert time.perf_counter() - start < 1
+    assert all(COMPOSER_PLATFORM.match(name) for name in ("php", "ext-pdo_mysql", "lib-icu-uc", "composer-plugin-api"))
+    assert not any(COMPOSER_PLATFORM.match(name) for name in ("ext-", "ext-a__b", "ext-a-", "monolog/monolog",
+                                                               "ext-\u017f", "ext-json\n"))

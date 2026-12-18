@@ -1,5 +1,7 @@
 # Cross-cutting · Views and the project file
 
+[← Algorithms](../algorithms.md) · [L3 · Understand the graph](../../README.md#shared-services) · [Arrows through hidden nodes →](hidden-node-projection.md)
+
 > **Role:** How the map leaves the run folder and reaches a person: the envelope, the views computed from it, the
 > servers that answer the two pages, and the `.daodan` file that keeps the map between analyses.  
 > **Formats:** [Visual envelope](../../specs/visual-envelope.md) · [Project file](../../specs/project-file.md) ·
@@ -11,7 +13,7 @@
 Turn the artifacts of a run ([data model](../../concepts/data-model.md)) into one document, the envelope
 `daodan/visual@1`, compute on the service every view a page draws from it, serve those views on `127.0.0.1` to the
 explorer (the map page) and to the App, and record the envelope as revisions of the repository's project file,
-where a person's manual edits live. Nothing here analyses the project: every module composes what the eight steps wrote.
+where a person's manual edits live. Nothing here analyses the project: every module composes what the nine steps wrote.
 
 ## Contract
 
@@ -26,7 +28,7 @@ service registry and its marks, the recorded and the declared system map (`syste
 |---|---|---|
 | A published envelope | `<store>/views/<run>/<digest>/visual.json` | `visual.export` |
 | The system map | `system-map.json` beside the snapshot's manifest | `system_map.record` |
-| Revisions, manual edits, conflicts | the repository's `project.daodan` | `project_file` |
+| Revisions, manual edits, conflicts | the repository's or local target's `project.daodan` | `project_file` |
 | Cards | `cards.sqlite` of the analysis root | `card_store.write_cards` |
 | The explorer's requests | Daodan's shared cache folder, `explorer/<hash of the store path>.json` | `MapService.ui_request` |
 | Run events and the store pulse | `runs/<id>/mcp-events.json`, `<store>/live-pulse.jsonl` | `MapService._event` |
@@ -36,7 +38,7 @@ It also derives the module graph and the stack record when they are not fresh (`
 **Guarantees.**
 
 - A view is computed in one place, `app_view`, for every server
-  ([ADR](../../adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md)).
+  ([ADR](../../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md)).
   The pages draw what they receive.
 - A node's species comes from a closed list and its natures are derived, never stored
   ([ADR](../../adr/2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)).
@@ -135,12 +137,16 @@ part, and the limits of a view, are in [Depth](../../concepts/map-model.md#depth
 3. `levels` reads the natures to build: `persone`, `codice` and `fisico` (`SUPPORTED_LEVELS`), and `fisico` only
    beside `codice`. Without `levels` the view shows `codice` and `fisico`, plus `persone` when the envelope has UI
    nodes.
-4. `_edges` lifts each relation to the node that shows each of its ends and sums the relations between the same
-   two shown nodes.
-5. `_filter` applies the nature filter: `mode` `highlight` marks the other nodes `dim`; `hide` drops them and
-   contracts the arrows through them with `system_levels._contract`, within `MAX_PATHS` steps.
-6. With `profile`, only relations common to all profiles or of that profile enter, and what the profile deploys
-   comes with the view (`_deployments`).
+4. `_view_relations` selects the named profile's relations and the common ones. With no profile selected,
+   all profiles enter the view. A selected profile also supplies its deployments (`_deployments`).
+5. `_edges` lifts each relation to the node that shows each end. It computes the
+   [summary](../../concepts/map-model.md#summarised-arrows) from every relation in the group. It orders
+   relations by reference before taking the first 20 sites. Calls with the same reference are ordered
+   by path, line and resolver. The graph and the flow use the same arrow identifier (`_edge_key`).
+6. `_filter` applies the nature filter. `highlight` dims the other nodes. `hide` retains dense junctions
+   as dim nodes and calls `system_levels._contract` to [project arrows through hidden nodes](hidden-node-projection.md).
+   Each path uses at most one named profile. Within an open group, hidden steps left outside
+   the projected paths can connect to the group's frame. The frame ends the path.
 
 `flows_list` answers the summary of every flow and `flow` one flow step by step with the same opening; a closed
 group the flow crosses lists in `to_prove` the paths no arc inside it joins
@@ -148,10 +154,12 @@ group the flow crosses lists in `to_prove` the paths no arc inside it joins
 file's symbols and calls for the inspector. `premap`, `entries` and `unlinked` shape the pre-map, the entry points
 and the unlinked calls for the App.
 
-`ViewCache` keeps, for one run or one `.daodan` file, the envelope without symbols and up to `LEVELS` (64) answers,
-least recently asked dropped first, under one lock. The envelope is rebuilt when `inputs_stamp` or a verified
-source changes. `view_params` and `opened` parse and validate the query (`levels`, `open`, `natures`, `mode`,
-`profile`).
+`ViewCache` keeps the envelope without symbols and up to `LEVELS` (64) answers for one run or one
+`.daodan` file. It evicts the least recently used answer first. Concurrent requests for the same
+view share a computation. Different views can run in parallel. The envelope is rebuilt when
+`inputs_stamp` or a verified source changes. `view_params` and `flow_params` parse `open`, `natures`,
+`mode` and `profile`. Only the graph accepts `levels`. When both requests use the same filters,
+the flow can identify a step's projected `via` arrow while preserving its original proof.
 
 ### System map (`system_map.py`, `system_levels.py`, `system_brief.py`)
 
@@ -168,15 +176,15 @@ App, through `/api/app/map`.
   `path:line`.
 - `system_map.load` answers the recorded map with the project's declared records (`codebase-system-map.json`) over
   it, verified again on the current snapshot.
-- `system_levels.view(system, flow, levels, links)` shows one flow at the asked natures: a node at the first asked
-  nature it has, an arrow between two shown nodes through hidden ones (`_contract`) at the grade of its weakest
-  step. `inside` opens one node.
+- `system_levels.view(system, flow, levels, links)` shows each node at the first requested nature it has.
+  It uses the [same projection](hidden-node-projection.md#contract) to combine steps of the named flow,
+  checking the storage keys at hidden entities. `inside` opens one node.
 
 ### Project file (`project_rows.py`, `project_file.py`)
 
 The format and its rules are in the [project file specification](../../specs/project-file.md); the decisions are
 [one SQLite file](../../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md) and
-[one format version](../../adr/2026-11-28-keep-the-daodan-format-at-version-1-without-migrations-until-the-first-release.md).
+[one format version](../../adr/2026-12-12-change-the-daodan-format-in-place-without-migrations-and-raise-its-version-at-each-change.md).
 
 `project_rows` holds no connection to the file; it converts.
 
@@ -197,7 +205,7 @@ The format and its rules are in the [project file specification](../../specs/pro
 | `edit`, `release`, `resolve` | set one field by JSON Pointer (the App allows `name` and `description`, `FIELDS`), let it follow the analysis again, settle a conflict | the same |
 | `confirm`, `pair` | settle an identity proposal | [Recognising the same node](../../specs/project-file.md#recognising-the-same-node-at-re-analysis) |
 | `applied`, `history`, `conflicts`, `changes` | lay the manual edits on a run's envelope; read the revisions | |
-| `copy` | consistent copy; with `received_by`, an import | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md) |
+| `copy` | consistent, whole copy; nothing in it is approved at the new place | [Copies](../../specs/project-file.md#copies), [ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md) |
 
 ### Card store (`card_store.py`)
 
@@ -220,13 +228,17 @@ repository is selected». Opening a `.daodan` file replaces the selection with a
 come from `ViewCache.for_project_file`, and the source of a file cannot be read.
 
 **After the pass.** When the selected run's pass ends `fresh`, `_follow` finds the links, maps the system, then
-`_record` writes the graph to the project file: `project_file.create` for the first revision, `analyse` after.
+`_record` passes the cached envelope to `project_recording.record`. After the delivery and freshness checks and
+the mirror write, `snapshot.publish_run` uses that same writer with `visual.build_envelope(symbols=False)`.
+Both paths add the records beside the graph and call `project_file.create` for the first revision and
+`project_file.analyse` thereafter. [Recording a published run](../../specs/project-file.md#recording-a-published-run)
+describes the destination and the independent result of the project write.
 
 | Purpose | Endpoints under `/api/app/` |
 |---|---|
 | Repository | `check`, `select`, `retry`, `state` |
 | Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
-| Project file | `project/history`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
+| Project file | `project/history`, `project/object`, `project/records`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
 | Running the project | `command`, `run`, `egress` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 
@@ -263,22 +275,21 @@ seconds for reads, never for posts.
 
 ## Gaps
 
-This service emits no gap kind of the pipeline. Its gaps are `{refs, reason}` records
-([meaning](../../concepts/gaps.md)). Those of the envelope are listed in its
-[specification](../../specs/visual-envelope.md#gaps), with one more for a file whose calls reach `LIMIT`
-(`file_symbols`). The views add two:
+The service reports [gaps](../../concepts/gaps.md) in the answer where they arise.
 
-| Reason | Cause |
+| Answer | Where to look |
 |---|---|
-| `path budget of 2000 steps spent: paths not followed` | the contraction of hidden paths stopped (`MAX_PATHS`) |
-| `no arc inside <group> joins what enters it to what leaves it` | a flow crosses a closed group unproved |
+| Graph (`app_view.view`) | `gaps` carries the [envelope gaps](../../specs/visual-envelope.md#gaps) and any gaps from reading opened files, including the call limit in `file_symbols`. The graph uses `refs` and `reason` for a projection gap. |
+| Flow (`app_view.flow`) | `gaps` comes from the flow or its selected variant. [`to_prove`](../../concepts/map-model.md#following-a-flow-across-groups) lists unconnected entries and exits inside closed groups. A step's `edge_reason` explains why it has no unique visible arrow. |
+| System map (`system_levels.view`) | A refused step or incompatible storage keys on a path appear in [projection gaps](hidden-node-projection.md#gaps) with endpoints, intermediate nodes and cause. |
 
-Limits that are not gaps in the data:
+Both the graph and the system map report a projection gap if a cyclic witness search exceeds
+`WITNESS_BUDGET`. The following limits apply independently of data gaps.
 
-- The views build three natures. `logico` and `dati` are refused by `app_view.levels`; they are shown only for a
-  flow of the system map (`system_levels.view`).
+- The graph builds three levels (`persone`, `codice`, `fisico`). The `natures` filter and the system
+  map flow accept all five natures, including `logico` and `dati`.
 - An envelope read from a project file has no symbols and no calls between them.
-- The explorer's HTTP answers and the `.daodan` file are not masked by Secretlint
+- The explorer's HTTP answers and the `.daodan` file are not masked by the secret check
   ([Secrets and masking](secrets-and-masking.md)).
 - In the project file a gap of the envelope becomes one `gaps` row per entity it names, with the reason as cause
   and no remedy (`project_rows.from_envelope`); an unsettled identity is a gap too (`reconcile`).

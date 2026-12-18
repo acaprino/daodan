@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0"]
+# dependencies = ["mcp>=2.0.0,<3", "networkx>=3.4,<4", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "keyring>=25", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "packaging>=26.4", "semver==3.0.4", "node-semver==0.9.2", "poetry-core==2.5.0", "google-re2==1.1.20261208", "pyahocorasick==2.3.1"]
 # ///
 """The standalone app: one local server, from the address of a public repository to its graph.
 
@@ -33,12 +33,14 @@ answers «always» and «block» (`egress`); those of a file received from someo
 (`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
 file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
 before.
+The UI exploration talks to the person through its conversation (`ui_dialogue`): the page reads it and answers what it
+asks at `/api/app/dialogue`.
+An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
+each slot's preselection); only the person turns that off, before it starts (`_off`).
 """
 from __future__ import annotations
 
 import argparse
-import getpass
-import importlib.metadata
 import json
 import os
 import secrets
@@ -47,7 +49,6 @@ import sys
 import tempfile
 import threading
 import time
-import tomllib
 from contextlib import closing
 from pathlib import Path
 
@@ -57,10 +58,11 @@ from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import project_file  # noqa: E402
-from daodan.core import project_rows  # noqa: E402
+from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
@@ -81,18 +83,6 @@ LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
 
 
-def _version() -> str:
-    """The version of Daodan an analysis records: the installed package's, else `pyproject.toml`'s, else `unknown`."""
-    try:
-        return importlib.metadata.version("daodan")
-    except importlib.metadata.PackageNotFoundError:
-        pass
-    try:
-        return tomllib.loads((PACKAGE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    except (OSError, KeyError, tomllib.TOMLDecodeError):
-        return "unknown"
-
-
 _listed = view_cache.listed
 _opened = view_cache.opened
 
@@ -106,6 +96,15 @@ _refusals = llm_orchestrator.capture_refusals
 _why = llm_orchestrator.failure_reason
 
 
+def _author() -> str:
+    """Who signs a revision made by hand: the person's one label, the same that signs a command and a network
+    answer (`egress.person`). A person the system does not name signs nothing: no attribution is made up."""
+    person = egress.person()
+    if not person:
+        raise ValueError("the system gives no user name: a change made by hand needs its author")
+    return person
+
+
 def _mcp_launch(context: dict | None) -> dict | None:
     """The command that starts Daodan's MCP server on the checkout of `context`, None without one. `-m` alone puts
     the folder the command is started in first on `sys.path`, and a harness starts it in the analysed project's
@@ -115,6 +114,16 @@ def _mcp_launch(context: dict | None) -> dict | None:
         return None
     return {"command": sys.executable, "args": ["-I" if sys.flags.isolated else "-P", "-m", "daodan.core.mcp_server",
                                                 "--project", Path(context["path"]).parent.as_posix()]}
+
+
+def _off(body: dict) -> dict:
+    """What `MapService` is told of the dynamic step for the analysis `body` starts: nothing, so it runs, or
+    `{"run_commands": "none"}` where the person turned it off before the start (`{"run_commands": "none"}` in the
+    body); any other word is refused."""
+    asked = body.get("run_commands")
+    if asked not in (None, "none"):
+        raise ValueError('run_commands is "none", which turns the dynamic step off for this analysis, or absent')
+    return {"run_commands": asked} if asked else {}
 
 
 class App:
@@ -148,8 +157,9 @@ class App:
         return repository.branches(body["url"], self.work)
 
     def select(self, body: dict) -> dict:
-        """Start preparing `branch` of the repository at `url`; the state says how it goes."""
-        found, branch = repository.parse(body["url"]), body["branch"]
+        """Start preparing `branch` of the repository at `url`; the state says how it goes. Its analysis runs the
+        project's commands unless the person turned that off (`_off`)."""
+        found, branch, off = repository.parse(body["url"]), body["branch"], _off(body)
         if not isinstance(branch, str):
             raise ValueError("the branch is a name")
         with self._lock:
@@ -162,10 +172,10 @@ class App:
             self.mapped = {"state": "idle", "cause": None}
             self.recorded = {"state": "idle", "rev": None, "cause": None}
             self.mcp_ready = "not prepared"
-        threading.Thread(target=self._prepare, args=(found["url"], branch), daemon=True).start()
+        threading.Thread(target=self._prepare, args=(found["url"], branch, off), daemon=True).start()
         return self.state({})
 
-    def _prepare(self, url: str, branch: str) -> None:
+    def _prepare(self, url: str, branch: str, off: dict | None = None) -> None:
         try:
             checked = repository.checkout(url, branch, self.work)
             with self._lock:
@@ -174,11 +184,12 @@ class App:
             service = MapService(checkout.parent)  # the analysis beside the checkout, never inside the project
             run_id = f"app-{checked['commit'][:12]}"
             if run_id not in [run["run_id"] for run in service.runs()["runs"]]:
-                service.create_run(checkout.name, run_id)
+                service.create_run(checkout.name, run_id, **(off or {}))
             else:
-                service.index(run_id)  # a run already there: a pass that failed starts again
+                service.index(run_id, **(off or {}))  # a run already there: a pass that failed starts again
             with self._lock:
                 self.service, self.context = service, {**checked, "run_id": run_id,
+                                                       "initiated_by": egress.person(),
                                                        "project": str(repository.project_path(checkout))}
                 self.job = {"state": "ready", "step": None, "detail": ""}
         except Exception as error:  # noqa: BLE001 - the page reads why the preparation failed
@@ -190,10 +201,13 @@ class App:
 
     def retry(self, body: dict) -> dict:
         """Make the selected run's analysis again, whatever the end of the last one: what did not change is reused, and
-        what the person chose to run runs again, so the graph keeps what a run observes. Refused while it runs."""
+        what the person chose to run runs again (each slot's preselection where they chose nothing), so the graph
+        keeps what a run observes; nothing of the project runs where they turned that off (`_off`). Refused while it
+        runs."""
         service, run_id = self._active()
+        how = _off(body) or {"run_commands": "chosen"}
         self._idle("start it again when it ends")
-        self._start(service.index(run_id, run_commands="chosen", again=True)["engine"])
+        self._start(service.index(run_id, **how, again=True)["engine"])
         return self.state({})
 
     def _idle(self, what: str) -> None:
@@ -207,6 +221,7 @@ class App:
         if engine.get("action") != "started":
             raise ValueError(f"the analysis did not start ({engine.get('state')}: {engine.get('reason') or ''}){kept}")
         with self._lock:
+            self.context["initiated_by"] = egress.person()
             self._followed = None  # this pass's end is followed again
         threading.Thread(target=self._follow, daemon=True).start()
 
@@ -303,16 +318,23 @@ class App:
         has_checkout = context is not None and bool(context.get("path"))
         mcp = _mcp_launch(context)
         project = str(Path(context["path"]).resolve()) if has_checkout else None
+        if context and "opened_file" in context:
+            with self._opened(Path(context["project"])) as db:
+                kept = commands.listed(db)
+        else:
+            kept = commands.listed(project) if project is not None else []
         return {"job": job, "context": context, "engine": engines.described(engine, self.environment), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
-                "commands": commands.listed(project) if project is not None else []}
+                "dialogue": ui_dialogue.summary(project) if project is not None else None,
+                "commands": kept}
 
-    def _project(self) -> str:
+    def _project(self, context: dict | None = None) -> str:
         """The name `egress` knows the selected checkout by: its folder, the snapshot's root."""
-        with self._lock:
-            context = self.context
+        if context is None:
+            with self._lock:
+                context = self.context
         if context is None or not context.get("path"):
             raise ValueError("no repository is selected")
         return str(Path(context["path"]).resolve())
@@ -323,13 +345,41 @@ class App:
         egress.reply(self._project(), body.get("hosts"), body.get("reply"))
         return self.state({})
 
+    def dialogue(self, query: dict) -> dict:
+        """The conversation of the selected checkout's UI exploration after message `after` (`ui_dialogue.messages`)."""
+        return ui_dialogue.messages(self._project(), int(query.get("after", 0)))
+
+    def dialogue_reply(self, body: dict) -> dict:
+        """What the person says in that conversation: `{"ask": id, "value": text | null}` answers or declines a
+        request (`ui_dialogue.reply`), `{"say": text}` writes to the exploration (`ui_dialogue.tell`). Only this
+        action answers: MCP and the command line only read."""
+        if "ask" in body:
+            ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
+        else:
+            ui_dialogue.tell(self._project(), body.get("say"))
+        return self.state({})
+
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
         `{"action": "set", "command": {kind, root, argv, port?, surface?}}`, or `{"action": "confirm" | "remove", kind,
         root, runner?}` for the one kept, `confirm` making the person's a `proposto` one, the assistant's or another
         author's. They are kept in the repository's project file (`commands.FILE`). The run's alternatives
-        are planned again with it (`_replan`); it runs when chosen (`run`), in the container."""
-        project, action = self._project(), body.get("action")
+        are planned again with it (`_replan`); it runs when chosen (`run`), in the container. A received document
+        allows only confirmation in the opened copy. It has no run to plan or start."""
+        with self._lock:
+            context = self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if "run_id" in body and body["run_id"] != context["run_id"]:
+            raise ValueError("La selezione è cambiata. Controlla il comando nel progetto aperto.")
+        action = body.get("action")
+        if "opened_file" in context:
+            if action != "confirm":
+                raise ValueError("Nel file aperto puoi solo confermare i comandi.")
+            with self._opened(Path(context["project"]), write=True) as db:
+                commands.confirm(db, body.get("kind"), body.get("root"), body.get("runner"))
+            return self.state({})
+        project = self._project(context)
         if action == "set":
             commands.set(project, body.get("command"), "user")
         elif action in ("confirm", "remove"):
@@ -356,45 +406,32 @@ class App:
             self.offered = result
 
     def run(self, body: dict) -> dict:
-        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv,
-        env_profile?, env?, ci_steps?}], "env_values"?: [{kind, root, runner?, values: {name: value | null}}]}`
-        keeps the person's choice (`commands.choose`, `source` null for none in that slot; only variable source ids
-        enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
-        `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
-        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
-        With `"memory_gb"`, a whole number of GB or null, each container that builds, tests and starts the project
-        gets that memory from this run on (`commands.set_memory_gb`: kept on this machine, null the runner's own).
-        Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
-        (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
-        and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
+        """One decision for all observation. Overrides select alternatives and variable sources.
+        The local approval still names concrete commands. Typed values stay on this computer."""
+        from daodan.core import dynamic
         service, run_id = self._active()
-        project, preselect = self._project(), body.get("preselected")
-        if preselect not in (None, True) or (preselect is True) == ("choices" in body):
-            raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
-        if preselect is True and "env_values" in body:
-            raise ValueError('env_values cannot be sent with {"preselected": true}')
+        project, enabled = self._project(), body.get("enabled")
+        if not isinstance(enabled, bool) or "preselected" in body:
+            raise ValueError("the body needs a boolean enabled")
         self._idle("run the commands when it ends")
+        if enabled:
+            overrides = body.get("choices", [])
+            if not isinstance(overrides, list):
+                raise ValueError("the choices are a list")
+            reviewed = [commands._choice(project, one) for one in overrides]
+            choices = dynamic.all_commands(service.offer(run_id, check=True)["offered"], reviewed)
+            if "choices" in body and (len(choices) != len(reviewed) or any(one not in reviewed for one in choices)):
+                raise ValueError("L’elenco dei comandi è cambiato. Controlla i comandi e riprova.")
+        else:
+            if "choices" in body or "env_values" in body:
+                raise ValueError("a disabled run takes no commands or variables")
+            choices = None
         if "memory_gb" in body:
             commands.set_memory_gb(project, body["memory_gb"])
-        choices = body.get("choices")
-        env_values = body.get("env_values")
-        if preselect:
-            from daodan.core import dynamic
-            offered = service.offer(run_id, check=True)["offered"]
-            choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
-            if not choices:
-                raise ValueError("the last analysis offered no command to run")
-        if env_values is not None:
-            if choices is not None:
-                if not isinstance(choices, list):
-                    raise ValueError("the choices are a list, or null")
-                for one in choices:
-                    commands._choice(project, one)
-            commands.set_env_values(project, env_values)
+        if body.get("env_values") is not None:
+            commands.set_env_values(project, body["env_values"])
         commands.choose(project, choices)
-        if choices is None:
-            return self.state({})
-        self._start(service.index(run_id, run_commands="chosen")["engine"], "; the choice is kept for the next run")
+        self._start(service.index(run_id, run_commands="chosen" if enabled else "none", again=True)["engine"])
         return self.state({})
 
     def state(self, query: dict) -> dict:
@@ -494,6 +531,10 @@ class App:
         return service.flows(run, trace_id=query.get("id"), trace_offset=int(query.get("offset", 0)),
                              limit=int(query.get("limit", 20)))
 
+    def security(self, query: dict) -> dict:
+        service, run = self._active()
+        return service.security(run)
+
     def premap(self, query: dict) -> dict:
         """The pre-map as the page draws it: the stack's units and libraries beside the snapshot's files."""
         service, run = self._active()
@@ -520,15 +561,17 @@ class App:
 
     def flow(self, query: dict) -> dict:
         """The run's flow `id` (a `flow:` ref of the envelope) step by step with the groups of `open` open in place,
-        and optional `profile` (`app_view.flow`); without `id`, returns the summary list of flows (`app_view.flows_list`)."""
-        ref, groups = query.get("id"), _opened(query)
-        profile = app_view._check_profile(query.get("profile") or None)
+        and optional `natures`, `mode` and `profile` (`app_view.flow`); without `id`, returns the summary list of flows
+        (`app_view.flows_list`)."""
+        ref = query.get("id")
+        groups, natures, mode, profile = view_cache.flow_params(query)
         if ref is None or ref == "":
             return self._kept(("flows", profile), lambda envelope, _symbols_of: app_view.flows_list(envelope, profile=profile))
         if not isinstance(ref, str):
             raise ValueError("id is the ref of a flow")
-        return self._kept(("flow", ref, groups, profile), lambda envelope, symbols_of: app_view.flow(
-            envelope, ref, groups, symbols_of, profile=profile))
+        return self._kept(("flow", ref, groups, natures, mode, profile), lambda envelope, symbols_of: app_view.flow(
+            envelope, ref, groups, symbols_of, profile=profile,
+            natures=None if natures is None else list(natures), mode=mode))
 
     def symbols(self, query: dict) -> dict:
         """The inspector's data of the run's `file` (a node id), open or not: its symbols and their calls, with lines
@@ -598,33 +641,16 @@ class App:
         return None if found is None else Path(found)
 
     def _record(self, context: dict) -> None:
-        """Record the selected run's graph in the repository's project file: a revision `analysis`
-        (`project_file.analyse`: the same objects keep their ids, the choices made by hand stay, a value changed under
-        one is a conflict), or the file with its first revision. Its sources are the snapshot's inventory with the
-        checkout's commit and date (`project_rows.source`), its analysis the version of Daodan and the run with the
-        digests of the envelope's `meta`. How it went is the state's `project`."""
+        """Append the graph at the end of the selected pass, preserving choices made by hand."""
         try:
             service, run = self._active()
             run_dir = service.root / "runs" / run
-            envelope = self._views.envelope(run_dir)
-            from daodan.core.snapshot_store import resolve_run_snapshot
-            manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
-            hashes = project_rows.inventory(manifest)
             found = context.get("repository") or {}
-            source = project_rows.source(manifest, context.get("commit"), context.get("committed_at"), found.get("url"))
-            analysis = {"daodan_version": _version(),
-                        "config": {"run_id": run, **{key: envelope["meta"].get(key)
-                                                     for key in ("snapshot_digest", "modules_digest", "cards_digest")}}}
-            rows, path = project_rows.from_envelope(envelope, hashes), Path(context["project"])
-            if project_file.started(path):
-                with self._opened(path, write=True) as db:
-                    rev = project_file.analyse(db, rows=rows, hashes=hashes, source=source, analysis=analysis,
-                                               author="daodan", summary=f"analisi di {run}")
-            else:
-                name = f"{found['owner']}/{found['name']}" if found.get("owner") else Path(context["path"]).name
-                project_file.create(path, name=name, source=source, analysis=analysis,
-                                    rows=project_rows.assign(rows, {}), author="daodan")
-                rev = 1
+            name = f"{found['owner']}/{found['name']}" if found.get("owner") else Path(context["path"]).name
+            rev = project_recording.record(
+                run_dir, self._views.envelope(run_dir), path=Path(context["project"]), name=name, via="app",
+                initiated_by=context.get("initiated_by"), commit=context.get("commit"),
+                committed_at=context.get("committed_at"), repository_uri=found.get("url"))
             with self._lock:
                 self.recorded = {"state": "done", "rev": rev, "cause": None}
         except Exception as error:  # noqa: BLE001 - the page reads why the graph was not recorded
@@ -647,6 +673,71 @@ class App:
         with self._reading() as db:
             return {"head": project_file.head(db), "revisions": project_file.history(db)}
 
+    def project_logs(self, query: dict) -> dict:
+        """The two append-only logs for the file history. Reading them grants no approval."""
+        with self._reading() as db:
+            return {"commands": project_file.command_log(db), "answers": project_file.answer_log(db)}
+
+    @staticmethod
+    def _field_path(field) -> str | None:
+        """The field a history or a confirmation names: `name` or `description` of a node or a flow
+        (`project_file.FIELDS`), or a field of a record's payload as its pointer (`/payload/purpose`), whole."""
+        if not isinstance(field, str):
+            return None
+        if field in project_file.FIELDS:
+            return project_file.FIELDS[field]
+        from jsonpointer import JsonPointer, JsonPointerException
+        try:
+            parts = JsonPointer(field).parts
+        except JsonPointerException:
+            return None
+        return field if len(parts) == 2 and parts[0] == "payload" and parts[1] else None
+
+    @staticmethod
+    def _pointer_of(field) -> str | None:
+        """The field a history, a confirmation or a release names: `name` or `description` (`project_file.FIELDS`), or
+        the pointer of any other field, which `project_file.fact` checks on the object (`/status`,
+        `/attributes/module_kind`, `/payload/purpose`)."""
+        return project_file.FIELDS.get(field, field) if isinstance(field, str) else None
+
+    def project_records(self, query: dict) -> dict:
+        """The records of the head of `kind` (`project_records.KINDS`, `card` if left out), each with who wrote and
+        who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer), and the
+        fields of the kind a person changes by hand (`project_records.EDITABLE`), with the closed lists some are chosen
+        from (`project_records.choices`): `{"head", "editable", "choices", "records": [{id, kind, key, payload,
+        provenance, sources, fields}]}`. Cards also give `updated_at` when the analysis recorded it."""
+        from daodan.core import project_records
+        kind = query.get("kind", "card")
+        if kind not in project_records.KINDS:
+            raise ValueError(f"a kind of record is one of {', '.join(project_records.KINDS)}")
+        with self._reading() as db:
+            rev = project_file.head(db)
+            details = project_file.edit_details(db, rev)
+            return {"head": rev, "editable": list(project_records.EDITABLE[kind]), "choices": project_records.choices(kind),
+                    "records": [{**item, "fields": details.get(item["id"], {}).get("field_provenance", {})}
+                                             for item in project_records.kept(db, rev, kind)]}
+
+    def project_field(self, query: dict) -> dict:
+        """The history of one field of a node, a flow, an edge or a record active at the head, `ref` (its id in the
+        graph, or its key) and `field` (`_pointer_of`): who produced, changed and confirmed its value, revision by
+        revision (`project_file.field_history`)."""
+        field = self._pointer_of(query.get("field"))
+        if field is None or not isinstance(query.get("ref"), str):
+            raise ValueError(f"a field's history is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
+        with self._reading() as db:
+            return {"head": project_file.head(db),
+                    "history": project_file.field_history(db, project_file.find(db, query["ref"]), field)}
+
+    def project_object(self, query: dict) -> dict:
+        """The history of a node, a flow, an edge or a record active at the head, `ref` (its id in the graph, or its
+        key): every revision that changed it, an analysis's as well as a person's (`project_file.object_history`)."""
+        if not isinstance(query.get("ref"), str):
+            raise ValueError("an object's history is a ref")
+        with self._reading() as db:
+            object_id = project_file.find(db, query["ref"])
+            return {"head": project_file.head(db), **project_file.object_fields(db, object_id),
+                    "history": project_file.object_history(db, object_id)}
+
     def project_conflicts(self, query: dict) -> dict:
         """The conflicts of the head, open or settled, each with the key of its object (the graph's node id)."""
         with self._reading() as db:
@@ -659,31 +750,64 @@ class App:
                                   if row["kind"] == "record" and row["fields"]["kind"] == "identity_match"]}
 
     def project_edit(self, body: dict) -> dict:
-        """A choice made by hand: `{"ref": <node or flow id of the graph>, "field": "name" | "description", "value":
-        <text>, "base_rev": <the head it was made on, the head if left out>}`, by the person using the app."""
-        field, value = project_file.FIELDS.get(body.get("field")), body.get("value")
-        if field is None or not isinstance(value, str) or not isinstance(body.get("ref"), str):
-            raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}) and a text")
+        """A choice made by hand: `{"ref": <node or flow id of the graph, or a record's key>, "field": "name" |
+        "description" | "/payload/<field>", "value": <a text, or a list of texts for a card's list>, "base_rev": <the
+        head it was made on, the head if left out>, "summary": <optional reason on one line>}`, by the person using the app. A node or a flow takes a text in its
+        name or description; a record a value its store would take (`project_records.checked`)."""
+        field, value = self._field_path(body.get("field")), body.get("value")
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}, /payload/<field>) and a value")
+        summary = body.get("summary", "")
+        if not isinstance(summary, str) or len(summary.strip().splitlines()) > 1:
+            raise ValueError("the reason for an edit is a single line of text")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if type(base) is not int:
                 raise ValueError("base_rev is a revision number")
-            rev = project_file.edit(db, object_id=project_file.find(db, body["ref"]), field_path=field, value=value,
-                                    author=getpass.getuser(), base_rev=base)
+            object_id = project_file.find(db, body["ref"])
+            row = project_file.state(db, base, [object_id]).get(object_id)
+            allowed = ("record",) if field.startswith("/payload/") else ("node", "flow")
+            if row is not None and row["kind"] not in allowed:
+                raise ValueError("a node or a flow takes a name or a description, a record a field of its payload")
+            if field.startswith("/payload/"):
+                value = self._record_value(db, base, object_id, row, field, value)
+            elif not isinstance(value, str):
+                raise ValueError("a name or a description is a text")
+            rev = project_file.edit(db, object_id=object_id, field_path=field, value=value,
+                                    author=_author(), base_rev=base, summary=summary.strip())
         return {"rev": rev}
 
+    def _record_value(self, db, base: int, object_id: str, row: dict | None, field: str, value):
+        """The value written by hand in a field of a record, as its store would take it (`project_records.checked`):
+        with the other records of its kind at `base`, and, for a flow card's text, the active run that checks it on the
+        flow's steps (`MapService.check_flow_card`)."""
+        from daodan.core import project_records
+        fields = row and row["fields"]
+        kind = fields.get("kind") if isinstance(fields, dict) else None
+        # only a node's name, and a flow's, is compared with the others of its kind: the rest pays no read of the whole file
+        siblings = [item["payload"] for item in project_records.kept(db, base, kind) if item["id"] != object_id] \
+            if kind == "map_node" or (kind == "map_flow" and field == "/payload/name") else []
+        with self._lock:
+            service, context = self.service, self.context
+        check = None
+        if kind == "flow_card" and service is not None and context and context.get("run_id"):
+            start, run = fields["payload"].get("start"), context["run_id"]
+            check = lambda card: service.check_flow_card(run, start, card)  # noqa: E731
+        return project_records.checked(fields, field, value, siblings=siblings, flow_card=check)
+
     def project_release(self, body: dict) -> dict:
-        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph>, "field": "name" |
-        "description", "base_rev": <the head it was made on, the head if left out>}`."""
-        field = project_file.FIELDS.get(body.get("field"))
+        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph, or a record's key>,
+        "field": "name" | "description" | <a pointer, `project_file.fact`>, "base_rev": <the head it was made on, the
+        head if left out>}`."""
+        field = self._pointer_of(body.get("field"))
         if field is None or not isinstance(body.get("ref"), str):
-            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)})")
+            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if not isinstance(base, int) or isinstance(base, bool):
                 raise ValueError("base_rev is a revision number")
             rev = project_file.release(db, object_id=project_file.find(db, body["ref"]), field_path=field,
-                                       author=getpass.getuser(), base_rev=base)
+                                       author=_author(), base_rev=base)
         return {"rev": rev}
 
     def project_resolve(self, body: dict) -> dict:
@@ -691,30 +815,43 @@ class App:
         if type(body.get("conflict_id")) is not int or not isinstance(body.get("keep"), str):
             raise ValueError("a resolution is a conflict id and one of " + ", ".join(project_file.KEEP))
         with self._reading(write=True) as db:
-            return {"rev": project_file.resolve(db, body["conflict_id"], body["keep"], author=getpass.getuser())}
+            return {"rev": project_file.resolve(db, body["conflict_id"], body["keep"], author=_author())}
 
     def project_confirm(self, body: dict) -> dict:
         """Settle an identity proposal, `{"match": <its record's id>, "same": <a candidate's id, or null>}`, or say that
         a node is one of before, `{"new": <its ref>, "same": <the ref of the one before>}`: a file renamed with
-        changes, whose edited original the analysis left with a conflict (`project_file.pair`)."""
+        changes, whose edited original the analysis left with a conflict (`project_file.pair`). Or confirm the value
+        a field has, `{"ref": <node, flow or edge id of the graph, or a record's key>, "field": "name" | "description" |
+        <a pointer, `project_file.fact`>, "base_rev": <the head it was read on, the head if left out>}`: the value and who wrote it
+        stay, the person is who confirmed it (`project_file.confirm_field`)."""
+        if "field" in body:
+            field = self._pointer_of(body.get("field"))
+            if field is None or not isinstance(body.get("ref"), str):
+                raise ValueError(f"a confirmation of a value is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
+            with self._reading(write=True) as db:
+                base = body.get("base_rev", project_file.head(db))
+                if type(base) is not int:
+                    raise ValueError("base_rev is a revision number")
+                return {"rev": project_file.confirm_field(db, object_id=project_file.find(db, body["ref"]),
+                                                          field_path=field, author=_author(), base_rev=base)}
         if isinstance(body.get("new"), str) and isinstance(body.get("same"), str):
             with self._reading(write=True) as db:
                 return {"rev": project_file.pair(db, project_file.find(db, body["new"]), project_file.find(db, body["same"]),
-                                                 author=getpass.getuser())}
+                                                 author=_author())}
         if not isinstance(body.get("match"), str) or not isinstance(body.get("same"), (str, type(None))):
             raise ValueError("a confirmation is a proposal's id and a candidate's id or null, or two refs")
         with self._reading(write=True) as db:
-            return {"rev": project_file.confirm(db, body["match"], body.get("same"), author=getpass.getuser())}
+            return {"rev": project_file.confirm(db, body["match"], body.get("same"), author=_author())}
 
     def project_network(self, query: dict) -> dict:
         """The network's answers of the project file that are someone else's, from a file received
-        (`project_file.answers`): `{"answers": [{host, answer, author, answered_at}]}`. None applies until the person
+        (`egress.answers_of`): `{"answers": [{host, answer, author, answered_at}]}`. None applies until the person
         confirms it (`network_confirm`); a file not written yet has none."""
         path = self._project_path()
         if not path.exists():
             return {"answers": []}
         with self._opened(path) as db:
-            return {"answers": project_file.answers(db, egress.person())[1]}
+            return {"answers": egress.answers_of(db)[1]}
 
     def network_confirm(self, body: dict) -> dict:
         """The person confirms the answers of `{"hosts": [...]}` among those `project_network` lists: they become the
@@ -726,8 +863,8 @@ class App:
         if not path.exists():
             raise ValueError("the project has no file yet: it is written when the analysis ends")
         with self._opened(path, write=True) as db:
-            project_file.adopt(db, hosts, egress.person())
-            return {"answers": project_file.answers(db, egress.person())[1]}
+            egress.adopt(db, hosts)
+            return {"answers": egress.answers_of(db)[1]}
 
     def _busy_locked(self) -> bool:
         """Whether checkout, analysis pipeline, or engine work is currently active (caller holds `self._lock`)."""
@@ -750,7 +887,7 @@ class App:
         target = opened_dir / f"{safe_id}.daodan"
         with tempfile.TemporaryDirectory(prefix=".import-", dir=opened_dir) as temporary:
             staged = Path(temporary) / "project.daodan"
-            project_file.copy(received, staged, received_by=egress.person())
+            project_file.copy(received, staged)
             with self._opened(staged) as db:
                 head_rev = project_file.head(db)
                 project_name = db.execute("SELECT name FROM project").fetchone()[0]
@@ -1299,15 +1436,21 @@ class App:
         routes = {**explorer_routes, "/api/runs": runs_route, "/api/events": events_route,
                   "/api/view": view_route, "/api/flow": flow_route, "/api/symbols": symbols_route,
                   "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
+                  "/api/app/security": self.security,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
                   "/api/app/source": self.source,
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
+                  "/api/app/project/logs": self.project_logs,
                   "/api/app/project/conflicts": self.project_conflicts,
+                  "/api/app/project/field": self.project_field,
+                  "/api/app/project/object": self.project_object, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
-                  "/api/app/engine/harnesses": self.engine_harnesses}
+                  "/api/app/engine/harnesses": self.engine_harnesses,
+                  "/api/app/dialogue": self.dialogue}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
+                   "/api/app/dialogue": self.dialogue_reply,
                    "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
@@ -1350,7 +1493,7 @@ def _when_ended(held: int, stop) -> None:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--work", type=Path, default=Path.home() / ".daodan" / "app",
+    parser.add_argument("--work", type=Path, default=repository.default_work(),
                         help="where checkouts and their analysis live; default: .daodan/app in the home folder")
     parser.add_argument("--port", type=int, default=0, help="the port on 127.0.0.1; default: a free one")
     parser.add_argument("--desktop", action="store_true",

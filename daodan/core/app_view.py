@@ -11,16 +11,17 @@ file's symbols and their calls are also the inspector's, open or not (`symbols`)
 """
 from __future__ import annotations
 
-import functools
 import json
+import posixpath
 from collections import Counter, defaultdict
-from pathlib import Path, PurePosixPath
+from itertools import chain, islice
+from pathlib import PurePosixPath
 
-from daodan.core import graph_algorithms
+from daodan.core import edge_view, graph_algorithms, versions
 from daodan.core import node_model
-from daodan.formats import CATALOGUE_PATH, register as file_formats
+from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
-from daodan.core.service_registry import load as load_registry, marked, package_key
+from daodan.core.service_registry import load as load_registry, marked
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
 from daodan.core.system_levels import NATURES, _contract, natures_asked
 from daodan.core.technologies import module_declaration
@@ -70,42 +71,80 @@ def _inside(path: str, root: str) -> bool:
 
 def _dependencies(module: dict) -> list[dict]:
     """Keep a declaration beside its resolved direct version when the package identity gives a unique pairing."""
+    libraries = module.get("libraries", [])
     rows = [{"name": item["name"], "scope": item["ecosystem"], "state": "declared",
              "source": item["path"] + (f":{item['line']}" if item.get("line") else ""),
+             **{k: item[k] for k in ("marker", "group", "target", "alias", "package_name", "role",
+                                     "catalog", "version_from", "conflicts") if item.get(k)},
+             **({"declaration_sources": item["sources"]} if item.get("sources") else {}),
              **({"version": item["version"]} if item.get("version") else {})}
-            for item in module.get("libraries", [])]
-    resolved = module.get("resolved_libraries") or []
-    if not resolved:
-        return rows
+            for item in libraries]
+    declarations = {}
+    for item, row in zip(libraries, rows):
+        key = versions.library_key(item)
+        declarations[key] = (item, row) if key not in declarations else None
 
-    def key(ecosystem, name):
-        return ecosystem, package_key(ecosystem, name)
+    def paired(item, counts):
+        key = versions.library_key(item)
+        match = declarations.get(key)
+        if match and counts[key] == 1 and versions.library_match(match[0], item) is not False:
+            return match[1]
+        return None
 
-    declarations = {key(row["scope"], row["name"]): row for row in rows}
-    direct = Counter(key(item["ecosystem"], item["name"]) for item in resolved if item["direct"])
+    def resolved_key(item):
+        try:
+            eco, name, _, target = versions.library_key(item)
+            return eco, name, target, versions.release_key(eco, item["version"])
+        except (ValueError, TypeError):
+            return None
+
+    resolved = versions.library_resolutions(module)
+    installed = module.get("installed_libraries", ())
+    by_resolution = defaultdict(list)
+    direct = Counter(versions.library_key(item) for item in resolved if item["direct"])
     for item in resolved:
-        identity = key(item["ecosystem"], item["name"])
-        declared = declarations.get(identity)
-        if declared is not None and item["direct"] and direct[identity] == 1:
-            row = declared
+        row = paired(item, direct)
+        if row is not None:
             row.update(state="declared_resolved", resolution_source=item["path"])
+            if item.get("alias"):
+                row["resolved_name"] = item["name"]
         else:
             row = {"name": item["name"], "scope": item["ecosystem"], "source": item["path"], "state": "resolved"}
             rows.append(row)
         row.update(resolved_version=item["version"], direct=item["direct"])
+        row.update({field: item[field] for field in ("marker", "target", "sources", "location", "alias") if field in item})
+        if installed and item["ecosystem"] == "pypi" and (key := resolved_key(item)):
+            by_resolution[key].append((row, item.get("declared_in") or row["source"], item.get("environment_root")))
+    if not installed:
+        return rows
+    # Match direct requests within the owning manifest. Distinct transitive installations
+    # retain their location even when a direct request has the very same name.
+    direct_counts = Counter(versions.library_key(item) for item in installed if item.get("direct", True))
+    for item in installed:
+        row = paired(item, direct_counts)
+        if row is None and item["ecosystem"] == "pypi":
+            matches = by_resolution[resolved_key(item)]
+            if len(matches) == 1:
+                candidate, path, environment_root = matches[0]
+                if ("installed_version" not in candidate and versions.same_environment(path, item, environment_root)
+                        and (not item.get("marker") or item["marker"] == candidate.get("marker"))):
+                    row = candidate
+        source = item.get("location") or item["source"]
+        if row is None:
+            row = {"name": item["name"], "scope": item["ecosystem"], "state": "installed", "source": source}
+            rows.append(row)
+        row.update(installed_version=item["version"], installation_source=source)
+        row.update({field: item[field] for field in ("direct", "tag", "observed_at", "marker", "target") if field in item})
+        if "alias" in item:
+            row["package_name"] = item["name"]
+            row["alias"] = item["alias"]
+        if "available" in item:
+            row["available_version"] = item["available"]
     return rows
 
 
 _CATEGORY_RANK = {"framework": 0, "service": 1, "library": 2, "tool": 3}
 _LANGUAGE_ALIASES = {"go": "golang", "sass": "scss", "shell": "bash"}
-
-
-@functools.lru_cache(maxsize=4)
-def _linguist_single(path: Path) -> tuple[dict[str, str], dict[str, str]]:
-    """Extensions and file names that Linguist names by one language alone (`linguist-catalog.json`)."""
-    catalog = json.loads(path.read_text(encoding="utf-8"))
-    return ({key.casefold(): names[0] for key, names in (catalog.get("extensions") or {}).items() if len(names) == 1},
-            {key.casefold(): names[0] for key, names in (catalog.get("filenames") or {}).items() if len(names) == 1})
 
 
 def _mark_by_name(logos: set[str]) -> dict[str, str]:
@@ -136,17 +175,15 @@ def _file_signs(technologies: list[dict], logos: set[str]) -> dict[str, str]:
 
 def _file_mark(path: str, language: str | None, by_file: dict[str, str], by_name: dict[str, str]) -> str | None:
     """The registry mark of a file: the technology its own file declares (`sign == 'file'`), else an unambiguous
-    dialect/format from Linguist (more specific than `css`/`markup` and covering non-parsed files), else its detected
+    dialect/format from Daodan Formats (more specific than `css`/`markup` and covering non-parsed files), else its detected
     language (`NAMES`) or stack source (`STACK_SOURCES`); none for an excluded folder (`/`)."""
     if path.endswith("/"):
         return None
     if path in by_file:
         return by_file[path]
     pure = PurePosixPath(path)
-    suffix, name = pure.suffix.casefold(), pure.name.casefold()
-    exts, names = _linguist_single(CATALOGUE_PATH)
-    for candidate in (exts.get(suffix), names.get(name), NAMES.get(language or "", language or ""),
-                      file_formats.STACK_SOURCES.get(suffix)):
+    for candidate in (*unambiguous_formats(pure), NAMES.get(language or "", language or ""),
+                      STACK_SOURCES.get(pure.suffix.casefold())):
         if candidate:
             key = candidate.casefold()
             if found := by_name.get(_LANGUAGE_ALIASES.get(key, key)):
@@ -177,6 +214,10 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             "manifest": next(iter(declared + [item["path"] for item in module.get("libraries", [])]), None),
             "dependencies": _dependencies(module)})
         library_sources = {item["id"]: item for item in module.get("libraries", []) if item.get("id")}
+        installed_versions = defaultdict(set)
+        for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
+            if lib.get("id") and row.get("installed_version"):
+                installed_versions[lib["id"]].add(row["installed_version"])
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -187,6 +228,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
                 sign = library_sources.get(ident) or next((s for s in signs if any(_inside(s["path"], path) for path in paths)), {})
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
+                                 **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
                                  "unit": root, "state": "recognized", **({"mark": ident} if ident in logos else {})})
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}
@@ -304,8 +346,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     nothing to open (an external node, a symbol holding no other), is refused, ending with the id.
 
     `natures` (`system_levels.natures_asked`) filters the same view, computed with the opening and never opening a
-    group (`_filter`): `mode` `highlight` keeps every node and dims the others, `hide` keeps only those of the
-    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
+    group (`_filter`). `highlight` dims other nodes. `hide` contracts paths through them, retaining dense
+    junctions as dim nodes. A nature no node has is `absent`.
 
     With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
     without `profile`, every profile's relations remain visible, kept distinct per profile. With `profile`, what it
@@ -322,13 +364,18 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     unassigned = _unassigned(entities, files, owner)
     nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref]} for ref, item in nodes.items()}
     nodes = {ref: item for ref, item in nodes.items() if item["level"] in effective_shown}
+    if envelope.get("passive"):
+        from daodan.core import passive
+        passive.present(envelope, nodes)
     ends = {**nodes, **{group["id"]: group for group in opened}}
     relations = _view_relations(envelope, read, profile)
     edges = _edges(relations, ends, owner)
     gaps = [*envelope.get("gaps", []), *(gap for found in read.values() for gap in found["gaps"])]
     filtered = {}
     if asked is not None:
-        nodes, edges, absent, lost = _filter(nodes, edges, {group["id"] for group in opened}, entities, asked, mode)
+        frame_parents = {group["id"]: group["parent"] for group in opened}
+        nodes, edges, absent, lost = _filter(nodes, edges, set(frame_parents), entities, asked, mode,
+                                             frame_parents=frame_parents)
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
     profs = _envelope_profiles(envelope)
@@ -361,12 +408,146 @@ def _held(node: dict, entities: dict) -> list[list[str]]:
     return [["codice"]] * len(files) + members
 
 
-def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, mode: str) -> tuple:
+def _junctions(edges, visible):
+    """Keep the original connector when its visible ancestors and descendants would expand into a dense bipartite graph.
+
+    Uses condensation-DAG reachability (`graph_algorithms.condensation_reachability`) so multi-hop hidden adapter layers
+    around a central hub cannot bypass bipartite fan-in × fan-out detection.
+    """
+    profiles = defaultdict(list)
+    for edge in edges:
+        if edge["source"] not in visible or edge["target"] not in visible:
+            profiles[edge.get("profile")].append(edge)
+    common = profiles.pop(None, [])
+    for specific in profiles.values() or [()]:
+        incoming, outgoing = defaultdict(set), defaultdict(set)
+        hidden_out, hidden_in = defaultdict(set), defaultdict(set)
+        hidden_nodes: set[str] = set()
+        hidden_edges: list[tuple[str, str]] = []
+        for edge in chain(common, specific):
+            source, target = edge["source"], edge["target"]
+            if source in visible and target in visible:
+                continue
+            if source in visible:
+                incoming[target].add(source)
+                hidden_nodes.add(target)
+            elif target in visible:
+                outgoing[source].add(target)
+                hidden_nodes.add(source)
+            else:
+                hidden_nodes.add(source)
+                hidden_nodes.add(target)
+                hidden_out[source].add(target)
+                hidden_in[target].add(source)
+                hidden_edges.append((source, target))
+        if not hidden_nodes:
+            continue
+        vis_in, vis_out = graph_algorithms.condensation_reachability(
+            hidden_nodes, hidden_edges, incoming, outgoing
+        )
+        for node in hidden_nodes:
+            left = vis_in.get(node, set())
+            right = vis_out.get(node, set())
+            if len(left) < 2 or len(right) < 2:
+                continue
+            pairs = len(left) * len(right) - len(left & right)
+            if pairs <= max(BLOCK, len(left) + len(right)):
+                continue
+            in_branches = len(incoming[node]) + sum(1 for pred in hidden_in[node] if vis_in.get(pred))
+            out_branches = len(outgoing[node]) + sum(1 for succ in hidden_out[node] if vis_out.get(succ))
+            if in_branches >= 2 or out_branches >= 2:
+                yield node
+
+
+def _enclosing_frame(ref: str, nodes: dict, frames: set, frame_parents: dict) -> str | None:
+    cur = nodes.get(ref, {}).get("group")
+    while cur is not None:
+        if cur in frames:
+            return cur
+        cur = frame_parents.get(cur)
+    return None
+
+
+def _anchor_steps(steps: list[dict], holder: dict) -> list[dict]:
+    """Anchor the first and last components of each open frame, including internal cycles."""
+    internal = defaultdict(set)
+    for step in steps:
+        src, dst = step["from"], step["to"]
+        if holder.get(src) and holder[src] == holder.get(dst):
+            internal[src].add(dst)
+    members = set(internal).union(*internal.values())
+    components = graph_algorithms.strongly_connected_components(members, internal.__getitem__)
+    component = {ref: group[0] for group in components for ref in group}
+    incoming, outgoing = set(), set()
+    for src, targets in internal.items():
+        for dst in targets:
+            if component[src] != component[dst]:
+                outgoing.add(component[src])
+                incoming.add(component[dst])
+
+    anchored = []
+    for step in steps:
+        src, dst = step["from"], step["to"]
+        through = list(step["through"])
+        if holder.get(src) and component.get(src) not in incoming:
+            through.append(src)
+            src = holder[src]
+        if holder.get(dst) and component.get(dst) not in outgoing:
+            through.append(dst)
+            dst = holder[dst]
+        if src != dst:
+            anchored.append({**step, "from": src, "to": dst, "through": through})
+    return anchored
+
+
+def _projected_edge(arrow: dict, by_id: dict) -> dict:
+    parts = [by_id[item["edge"]] for item in arrow["proof"]]
+    status, profile, conflict = arrow["status"], arrow.get("profile"), arrow.get("conflict")
+    condition = arrow.get("condition")
+    suffix = (f" {status}" if status != "confirmed" or conflict else "") + (" conflict" if conflict else "")
+    counts: Counter = Counter()
+    for part in parts:
+        counts.update(part["counts"])
+    gens = {g for part in parts for g in part.get("generators", ())}
+    provs = {part["provenance"] for part in parts if part.get("provenance")}
+    return {"id": f"{arrow['from']}->{arrow['to']} via{suffix}" + (f" @{profile}" if profile else ""),
+            "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
+            **({"profile": profile} if profile else {}),
+            **({"condition": condition} if condition else {}),
+            **({"generators": [g for g in edge_view.GENERATORS if g in gens]} if gens else {}),
+            **({"provenance": next(iter(provs))} if len(provs) == 1 else {}),
+            "evidence": list(islice((site for part in parts for site in part["evidence"]), EVIDENCE)),
+            "relations": list(dict.fromkeys(ref for part in parts for ref in part["relations"])),
+            "through": arrow["through"], "steps": parts, **({"conflict": True} if conflict else {})}
+
+
+def _merge_grades(arrows: list[dict]) -> list[dict]:
+    """Projected arrows grouped as `_edge_key` groups relations: `confirmed` and `inferred` share one arrow with the
+    weaker status; `uncertain`, `observed`, `declared` and each status in conflict stay apart."""
+    merged: dict[tuple, dict] = {}
+    for arrow in arrows:
+        status, conflict = arrow["status"], bool(arrow.get("conflict"))
+        family = status if conflict or status in ("uncertain", "observed", "declared") else ""
+        key = (arrow["from"], arrow["to"], family, arrow.get("profile"), conflict)
+        found = merged.get(key)
+        if found is None:
+            merged[key] = {**arrow, "proof": list(arrow["proof"]), "through": list(arrow["through"])}
+            continue
+        found["status"] = min(found["status"], status, key=node_model.certainty)
+        found["proof"] = list({item["edge"]: item for item in found["proof"] + arrow["proof"]}.values())
+        found["through"] = list(dict.fromkeys(found["through"] + arrow["through"]))
+        if found.get("condition") != arrow.get("condition"):
+            found.pop("condition", None)
+    return list(merged.values())
+
+
+def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, mode: str,
+            *, frame_parents: dict | None = None) -> tuple:
     """The view filtered by the natures `asked`, never opening a group: a node is admitted when it has one of them,
     and a closed node holding admitted ones says how many (`lit`). `highlight` keeps every node and dims (`dim`)
-    those neither admitted nor lit; `hide` keeps only admitted or lit ones and draws an arrow between two of them
+    those neither admitted nor lit. `hide` keeps admitted or lit nodes and draws an arrow between two of them
     (or an open group's frame) through hidden nodes as `system_levels._contract` does (`through`, and the arrows it
-    passes in `steps`, with their sites), its grade the weakest (`GRADES`), a spent path budget a gap. The natures
+    passes in `steps`, with their sites), its grade the weakest (`GRADES`). Dense junctions stay dim. The natures
     no node has nor holds are `absent`."""
     own = {ref: set(_natures(item, entities)) for ref, item in nodes.items()}
     held = {ref: _held(item, entities) for ref, item in nodes.items()}
@@ -379,25 +560,44 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     if mode == "highlight":
         return shown, edges, absent, []
     visible = admitted | frames
+    junctions = set(_junctions(edges, visible))
+    for ref in sorted(junctions):
+        if ref in nodes:
+            shown[ref] = {**nodes[ref], "dim": True}
+    visible.update(junctions)
     kept = [edge for edge in edges if edge["source"] in visible and edge["target"] in visible]
     by_id = {edge["id"]: edge for edge in edges}
     steps = [{"from": edge["source"], "to": edge["target"], "data": "", "asserts": [], "via": [], "through": [],
-              "status": edge["status"] + (" conflict" if edge.get("conflict") else ""), "proof": [{"edge": edge["id"]}]}
+              "status": edge["status"], "conflict": edge.get("conflict"), "profile": edge.get("profile"),
+              "condition": edge.get("condition"), "proof": [{"edge": edge["id"]}]}
              for edge in edges if edge["source"] not in visible or edge["target"] not in visible]
     arrows, gaps = _contract(visible, steps, set(), GRADES)
-    for arrow in arrows:
-        parts = [by_id[item["edge"]] for item in arrow["proof"]]
-        status, _, conflict = arrow["status"].partition(" ")
-        counts = Counter()
-        for part in parts:
-            counts.update(part["counts"])
-        kept.append({"id": f"{arrow['from']}->{arrow['to']} via" + ("" if arrow["status"] == "confirmed" else f" {arrow['status']}"),
-                     "source": arrow["from"], "target": arrow["to"], "counts": dict(counts), "status": status,
-                     "evidence": [site for part in parts for site in part["evidence"]][:EVIDENCE],
-                     "relations": list(dict.fromkeys(ref for part in parts for ref in part["relations"])),
-                     "through": arrow["through"], "steps": parts, **({"conflict": True} if conflict else {})})
+    if frames:
+        holder_of = {ref: _enclosing_frame(ref, nodes, frames, frame_parents or {})
+                     for ref in nodes if ref not in visible}
+        certified = {item["edge"] for arrow in arrows for item in arrow["proof"]}
+        residual = [step for step in steps if step["proof"][0]["edge"] not in certified]
+        if residual and any(holder_of.values()):
+            frame_arrows, frame_gaps = _contract(visible, _anchor_steps(residual, holder_of), set(), GRADES)
+            arrows.extend(frame_arrows)
+            gaps.extend(frame_gaps)
+    seen_ids = {edge["id"] for edge in kept}
+    for arrow in _merge_grades(arrows):
+        proj = _projected_edge(arrow, by_id)
+        if proj["id"] not in seen_ids:
+            seen_ids.add(proj["id"])
+            kept.append(proj)
     lost = [{"refs": [end for end in (gap["from"], gap["to"]) if end], "reason": gap["reason"]} for gap in gaps]
     return shown, sorted(kept, key=lambda edge: edge["id"]), absent, lost
+
+
+def _flow_display(item: dict, entities: dict) -> tuple[str, str, str | None]:
+    entry = item.get("entry") or ""
+    entry_name = entities.get(entry, {}).get("name") or entry
+    site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
+    head = item.get("event") or item.get("shape") or entry_name
+    name = item.get("label") or " · ".join(part for part in (head, site) if part)
+    return entry, name, site
 
 
 def flows_list(envelope: dict, profile: str | None = None) -> dict:
@@ -407,11 +607,7 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
     entities = {item["ref"]: item for item in envelope.get("entities", [])}
     rows = []
     for item in envelope.get("flows", []):
-        entry = item["entry"]
-        entry_name = entities.get(entry, {}).get("name") or entry
-        site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
-        head = item.get("event") or item.get("shape") or entry_name
-        name = item.get("label") or " · ".join(part for part in (head, site) if part)
+        entry, name, site = _flow_display(item, entities)
         variants = item.get("variants") or []
         selected_variant = (
             next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
@@ -443,7 +639,15 @@ def flows_list(envelope: dict, profile: str | None = None) -> dict:
             **({"profiles": profs} if profs else {})}
 
 
-def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile: str | None = None) -> dict:
+def flow(
+    envelope: dict,
+    ref: str,
+    groups: tuple = (),
+    symbols_of=None,
+    profile: str | None = None,
+    natures: list | None = None,
+    mode: str = "highlight",
+) -> dict:
     """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
 
     Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
@@ -452,21 +656,43 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
     site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
     where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
     variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
-    `variants` and `divergences`. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
+    arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
     leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
     enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
     the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
-    rule of `system_levels._close`; with one such arc the flow follows it and the path is its steps."""
+    rule of `system_levels._contract`; with one such arc the flow follows it and the path is its steps."""
     from daodan.core.visual import _site
     profile = _check_profile(profile)
+    if mode not in MODES:
+        raise ValueError(f"mode is one of {', '.join(MODES)}")
+    asked = None if natures is None else natures_asked(natures)
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
-    _, _, _, nodes, owner, _, opened, read = _open(
-        envelope, groups, symbols_of, include_ui=_has_persone(envelope)
+    include_ui = _has_persone(envelope)
+    _, entities, _, nodes, owner, holder, opened, read = _open(
+        envelope, groups, symbols_of, include_ui=include_ui
     )
     ends = {**nodes, **{group["id"]: group for group in opened}}
-    by_ends = _index_step_edges(_view_relations(envelope, read, profile), ends, owner)
+    relations = _view_relations(envelope, read, profile)
+    by_ends = _index_step_edges(relations, ends, owner)
+    projected_map: dict[str, list[dict]] = defaultdict(list)
+    visible_edge_ids: set[str] | None = None
+    if asked is not None and mode == "hide":
+        effective_shown = ("persone", "codice", "fisico") if include_ui else BUILT
+        view_nodes = {r: {**item, "level": _node_level(item), "group": holder[r]} for r, item in nodes.items()}
+        view_nodes = {r: item for r, item in view_nodes.items() if item["level"] in effective_shown}
+        view_ends = {**view_nodes, **{group["id"]: group for group in opened}}
+        pre_edges = _edges(relations, view_ends, owner)
+        frame_parents = {group["id"]: group["parent"] for group in opened}
+        _, hide_edges, _, _ = _filter(
+            view_nodes, pre_edges, set(frame_parents), entities, asked, "hide", frame_parents=frame_parents
+        )
+        visible_edge_ids = {e["id"] for e in hide_edges}
+        for h_edge in hide_edges:
+            for part in h_edge.get("steps") or ():
+                projected_map[part["id"]].append(h_edge)
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -500,6 +726,18 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
             if cfg_site not in proof:
                 proof.append(cfg_site)
         edge_id, edge_reason = _match_step_edge(step, source, target, proof, ends, by_ends)
+        if edge_id is not None and visible_edge_ids is not None and edge_id not in visible_edge_ids:
+            cands = projected_map.get(edge_id, ())
+            if step.get("profile"):
+                cands = [c for c in cands if c.get("profile") == step["profile"]] or cands
+            if len(cands) > 1:
+                cands = [c for c in cands if bool(c.get("conflict")) == bool(step.get("conflict"))] or cands
+            if len(cands) == 1:
+                edge_id, edge_reason = cands[0]["id"], None
+            elif cands:
+                edge_id, edge_reason = None, "più frecce proiettate portano lo stesso passo"
+            else:
+                edge_id, edge_reason = None, "nascosto dal filtro per natura"
         steps.append({"n": n, "parent": reached.get(step["source"]), "source": source, "target": target,
                       "edge": edge_id,
                       **({"edge_reason": edge_reason} if edge_id is None and edge_reason else {}),
@@ -587,11 +825,7 @@ def _screen_flows(item: dict, flows_by_ref: dict[str, dict], entities: dict) -> 
         if fl is None:
             rows.append({"ref": ref, "name": ref, "entry": "", "entry_kind": "", "complete": False, "steps": 0})
             continue
-        entry = fl.get("entry") or ""
-        entry_name = entities.get(entry, {}).get("name") or entry
-        site = f"{fl['site']}:{fl['column']}" if fl.get("site") and fl.get("column") is not None else fl.get("site")
-        head = fl.get("event") or fl.get("shape") or entry_name
-        name = fl.get("label") or " · ".join(part for part in (head, site) if part)
+        entry, name, site = _flow_display(fl, entities)
         rows.append({
             "ref": ref,
             "name": name,
@@ -644,7 +878,8 @@ def _open(envelope: dict, groups, symbols_of, *, include_ui: bool = False) -> tu
             opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
                            "parent": holder[ref],  # a module its stack, an application its UI metadata
                            **{key: node[key] for key in ("projects", "other_dependencies", "surface", "ui_kind",
-                                                         "technology", "root", "analysis_name",
+                                                         "technology", "root", "analysis_name", "provenance",
+                                                         "generators", "field_provenance",
                                                          "module_category", "module_kind", "surfaces", "runnable")
                               if key in node}})
         for child, item in children.items():
@@ -688,23 +923,25 @@ def _lift_system_nodes(envelope: dict, entities: dict, nodes: dict, owner: dict)
         elif member in hidden:
             children_of[group].append(member)
 
-    sorted_hidden = sorted(hidden)
     lifted: dict[str, str] = {}
-    for _ in range(8):
-        next_lifted: dict[str, str] = {}
-        for ref in sorted_hidden:
-            counts = Counter(votes.get(ref, ()))
-            for child in children_of.get(ref, ()):
-                if child in lifted:
-                    counts[lifted[child]] += 1
-            if counts:
-                next_lifted[ref] = min(counts, key=lambda target: (-counts[target], target))
-        if next_lifted == lifted:
-            break
-        lifted = next_lifted
+    for component in graph_algorithms.strongly_connected_components(hidden, lambda ref: children_of.get(ref, ())):
+        while True:
+            changed = False
+            for ref in component:
+                counts = Counter(votes.get(ref, ()))
+                for child in children_of.get(ref, ()):
+                    if child in lifted:
+                        counts[lifted[child]] += 1
+                if counts:
+                    chosen_owner = min(counts, key=lambda target: (-counts[target], target))
+                    if lifted.get(ref) != chosen_owner:
+                        lifted[ref] = chosen_owner
+                        changed = True
+            if not changed or len(component) == 1:
+                break
 
     # Fallback for internal system nodes with root `.` membership (no direct file member edge): lift via proof files.
-    for ref in sorted_hidden:
+    for ref in sorted(hidden):
         if ref in lifted or entities[ref].get("location") != "internal":
             continue
         ev_counts: Counter = Counter()
@@ -791,7 +1028,8 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],
             **{key: item[key] for key in ("surface", "ui_kind", "technology", "root", "analysis_name",
-                                          "module_category", "module_kind", "surfaces", "runnable")
+                                          "module_category", "module_kind", "surfaces", "runnable",
+                                          "generators", "field_provenance")
                if item.get(key) is not None},
             # a name or a description chosen by hand (`project_file.applied`), and an open conflict on it
             **{key: True for key in ("manual", "conflict") if item.get(key)}}
@@ -984,15 +1222,7 @@ def _index_step_edges(relations: list[dict], ends: dict, owner: dict) -> dict[tu
     return by_ends
 
 
-def _step_status(step: dict) -> str:
-    if step.get("confidence"):
-        return step["confidence"]
-    origin = step.get("origin")
-    if origin == "osservato":
-        return "observed"
-    if origin == "dichiarato":
-        return "declared"
-    return "confirmed"
+_step_status = node_model.step_status
 
 
 def _site_matches(evidence: list[dict], site: dict | None, exact_line: bool) -> bool:
@@ -1067,10 +1297,16 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
     """The relations between `nodes`, each end lifted to the node that shows it now (`owner`: a file's group, a
     symbol's outermost shown holder): one between two files counts once, with the pair as its site; any
     other keeps its counts and sites (a module's, a use, a symbol's call), a deduced link its key too; an uncertain one
-    is its own edge. Each edge lists the `ref` of every relation it sums up (`relations`), however many sites it
-    keeps: the way back to the original arcs."""
+    is its own edge. A summary takes the weakest status and only a condition shared by all its relations.
+    It lists every relation ref even when the displayed sites reach EVIDENCE."""
+    def relation_order(item):
+        # Match the envelope's ref order before taking the first EVIDENCE sites. Calls read on
+        # demand can share a ref across sites in the same symbol.
+        site = (item.get("evidence") or [{}])[0]
+        return (item.get("ref") or "", site.get("path") or "", site.get("line") or 0, site.get("resolver") or "")
+
     edges: dict[tuple, dict] = {}
-    for relation in relations:
+    for relation in sorted(relations, key=relation_order):
         if relation["kind"] in ("contains", "defines"):
             continue
         source, target = (_lift(relation[end], nodes, owner) for end in ("source", "target"))
@@ -1086,28 +1322,42 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
         edge = edges.setdefault((source, target, separate, rel_profile), {
             "id": edge_id, "source": source, "target": target,
             "counts": {}, "status": relation["status"], "evidence": [], "relations": [],
+            "_seen": False, "_gens": set(), "_provs": set(),
             **({"profile": rel_profile} if rel_profile else {}),
             **({"condition": relation["condition"]} if relation.get("condition") else {}),
             **({"conflict": True} if conflict else {})})
-        if relation.get("ref") and relation["ref"] not in edge["relations"]:
-            edge["relations"].append(relation["ref"])
+        edge["status"] = min(edge["status"], relation["status"], key=node_model.certainty)
+        if edge["_seen"] and edge.get("condition") != relation.get("condition"):
+            edge.pop("condition", None)
+        edge["_seen"] = True
+        if relation.get("generators"):
+            edge["_gens"].update(relation["generators"])
+        if relation.get("provenance"):
+            edge["_provs"].add(relation["provenance"])
+        # Equal refs are adjacent, even when several call sites share the same ref.
+        ref = relation.get("ref")
+        if ref and (not edge["relations"] or edge["relations"][-1] != ref):
+            edge["relations"].append(ref)
         for kind, count in counts.items():
             edge["counts"][kind] = edge["counts"].get(kind, 0) + count
         sites = relation.get("evidence", []) if site is None else [site]
         edge["evidence"].extend([{"kind": relation["kind"], **item, **key} for item in sites][:EVIDENCE - len(edge["evidence"])])
-    return sorted(edges.values(), key=lambda edge: edge["id"])
+    out = []
+    for edge in edges.values():
+        edge.pop("_seen", None)
+        gens = edge.pop("_gens", set())
+        provs = edge.pop("_provs", set())
+        if gens:
+            edge["generators"] = [g for g in edge_view.GENERATORS if g in gens]
+        if len(provs) == 1:
+            edge["provenance"] = next(iter(provs))
+        out.append(edge)
+    return sorted(out, key=lambda edge: edge["id"])
 
 
 def _base(files: list) -> str:
     """The deepest directory that holds all `files`; '' is the root of the checkout."""
-    common = PurePosixPath(files[0]).parent.parts
-    for path in files[1:]:
-        parts = PurePosixPath(path).parent.parts
-        size = 0
-        while size < min(len(common), len(parts)) and common[size] == parts[size]:
-            size += 1
-        common = common[:size]
-    return "/".join(common)
+    return posixpath.commonpath([posixpath.dirname(path) for path in files])
 
 
 def _contents(top: str, files: list, entities: dict) -> dict:

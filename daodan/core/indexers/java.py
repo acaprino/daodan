@@ -27,12 +27,17 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core.indexers import jvm
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-java", ("java",), jvm.BUILD_KINDS, True
+MODELS = jvm.MODELS
+INDEX_VERSION = jvm.VERSION
+ADAPTER_FILES = ("indexers/jvm.py",)
 MIN_FREE = 2 * 2**30  # the container's memory: 1,360 MB for all its processes on javapoet (13 November 2026)
 OLDEST_JDK = 17  # the oldest javac scip-java's compiler plugin runs on (0.12.4 still ran on 8 and 11)
 
@@ -211,7 +216,7 @@ def structure(record: dict) -> dict:
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, external_classes: dict | None = None,
           *, roots, tools=None, toolchains=(), modules=(), other_builds=(), engine=None,
-          memory: int = MIN_FREE, declared=None, excluded=None, outside=None) -> dict:
+          memory: int = MIN_FREE, declared=None, excluded=None, outside=None) -> IndexResult:
     """The forward index of each build in `roots` (the pre-map's build folders, built by their `tools`), each in
     a container of its own, with its runs and the indexer's time and memory (`files` is not used: a build compiles
     every module); the member order of all of them in `javap.json`. The preparation also reaches the hosts the

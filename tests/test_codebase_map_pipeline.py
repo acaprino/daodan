@@ -137,6 +137,17 @@ def test_a_warning_or_an_error_carries_its_cause_and_remedy():
     assert event["data"] == {"cause": "no container engine answers", "remedy": "start Kiri"}
 
 
+def test_a_failed_command_discovery_is_a_warning_with_its_remedy_and_stops_nothing(tmp_path):
+    bus, seen = events.Bus(), []
+    bus.subscribe(seen.append)
+    context = pipeline.Context(tmp_path / "manifest.sqlite", bus)
+    with mock.patch("daodan.core.script_discovery.assist", side_effect=RuntimeError("tool down")):
+        pipeline.RunAndObserve.discover_commands(context)
+    warning, = [event for event in seen if event["kind"] == "log"]
+    assert warning["level"] == "warning" and warning["data"]["cause"] == "RuntimeError: tool down"
+    assert warning["data"]["remedy"]
+
+
 def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_path):
     """Scan, analysis, the dynamic step, then the union: each step starts and finishes, the dynamic step, off by
     default, is skipped with its cause, each analyzer of a technology the pre-map found says it started and finished
@@ -170,10 +181,10 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
             mock.patch.object(subprocess, "run", side_effect=stage), \
             mock.patch.object(go, "index", side_effect=index), \
             mock.patch.object(engine_pass, "free_memory", return_value=64 * 2**30):
-        result = pipeline.run(manifest, listeners=[seen.append])
+        result = pipeline.run(manifest, listeners=[seen.append], run_commands="none")
     steps = [(e["kind"], e["step"]) for e in seen if e["kind"].startswith("step.")]
     assert steps == [(kind, step.NAME) for step in pipeline.STEPS for kind in (
-        "step.started", "step.skipped" if step is pipeline.RunAndObserve else "step.finished")]  # off by default
+        "step.started", "step.skipped" if step is pipeline.RunAndObserve else "step.finished")]  # turned off here
     analyzers = [(e["kind"], e["analyzer"]) for e in seen if e["kind"].startswith("analyzer.")
                  and e["step"] == "link_calls"]
     assert analyzers == [("analyzer.started", "scip-go"), ("analyzer.finished", "scip-go")]
@@ -183,8 +194,7 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
     assert len(ready) == 1 and ready[0]["data"]["languages"]["go"]["state"] == "fresh"
     unobserved = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["step"] == "assemble_graph"
                   and e["data"].get("language") == "go"]
-    assert [gap["kind"] for gap in unobserved] == ["not-observed"]  # with the cause the dynamic step gave
-    assert "the dynamic step is off" in unobserved[0]["detail"]
+    assert unobserved == []  # choosing a static analysis is not a gap
     assert result["assemble_graph"]["languages"]["go"]["state"] == "fresh"
     journal, _cursor = events.read(manifest.with_name(events.JOURNAL))
     assert [e["kind"] for e in journal] == [e["kind"] for e in seen]
@@ -192,7 +202,8 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
 
 def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp_path):
     """The snapshot runs the scan and leaves the rest to the analysis in its own process, which goes from the
-    analysis to the union; a step that fails stops what comes after it and says why."""
+    analysis to the union; a step that fails stops what comes after it and says why, except `find_entry_points`,
+    which needs no edge of `link_calls` and still runs."""
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -201,10 +212,14 @@ def test_a_run_can_start_and_stop_at_a_step_and_a_failed_step_stops_the_rest(tmp
     result = pipeline.run(manifest, listeners=[seen.append], stop="find_modules")
     assert list(result) == ["recognize_stack", "find_modules"]
     assert [e["step"] for e in seen if e["kind"].startswith("step.")] == ["recognize_stack", "recognize_stack", "find_modules", "find_modules"]
-    with mock.patch.object(pipeline.LinkCalls, "run", side_effect=pipeline.StepFailed("no store", "write it")):
+    with mock.patch.object(pipeline.LinkCalls, "run", side_effect=pipeline.StepFailed("no store", "write it")), \
+            mock.patch.object(pipeline.FindEntryPoints, "fresh", return_value=None), \
+            mock.patch.object(pipeline.FindEntryPoints, "run", return_value={"gaps": 0}):
         result = pipeline.run(manifest, listeners=[seen.append], start="link_calls")
-    assert result == {"link_calls": {"failed": "no store", "remedy": "write it"}}
-    assert seen[-1]["kind"] == "step.failed" and seen[-1]["data"]["remedy"] == "write it"
+    assert result == {"link_calls": {"failed": "no store", "remedy": "write it"}, "find_entry_points": {"gaps": 0}}
+    failed = [e for e in seen if e["kind"] == "step.failed"]
+    assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["remedy"] == "write it"
+    assert (seen[-1]["kind"], seen[-1]["step"]) == ("step.finished", "find_entry_points")
 
 
 def test_an_analysis_with_every_host_allowed_warns_when_it_starts_and_records_the_answers_when_it_ends(tmp_path):
@@ -254,7 +269,8 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
 
     def analysis() -> tuple[dict, list[dict]]:
         seen = []
-        with mock.patch.object(resolve_edges, "run_pass", return_value={}), mock.patch.object(dynamic, "run", return_value={}):
+        with mock.patch.object(resolve_edges, "run_pass", return_value={"available": True, "languages": {}}), \
+                mock.patch.object(dynamic, "run", return_value={}):
             result = pipeline.run(manifest, listeners=[seen.append])
         return result, [e for e in seen if e["kind"].startswith("step.")]
 
@@ -262,10 +278,10 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
     assert not [e for e in steps if e["kind"] == "step.skipped"]
     second, steps = analysis()
     assert [(e["kind"], e["step"]) for e in steps] == [
-        *(("step.skipped", name) for name in fresh),
-        *((kind, step.NAME) for step in pipeline.STEPS[3:] for kind in ("step.started", "step.finished"))]
-    assert [e["data"] for e in steps[:3]] == [{"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"}
-                                             for step in pipeline.STEPS[:3]]
+        (kind, step.NAME) for step in pipeline.STEPS
+        for kind in (("step.skipped",) if step.NAME in fresh else ("step.started", "step.finished"))]
+    assert [e["data"] for e in steps if e["kind"] == "step.skipped"] == [
+        {"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"} for step in pipeline.STEPS if step.NAME in fresh]
     assert first["find_modules"]["action"] != "none"
     assert {name: second[name] for name in fresh} == {
         name: {**first[name], **({"action": "none"} if name == "find_modules" else {})} for name in fresh}
@@ -278,9 +294,7 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
 
 
 def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_path):
-    """The choice changes at any time: a first analysis with nothing chosen skips the dynamic step with its cause; a
-    second on the same snapshot with `preselected` reuses the fresh static steps 3–5 (`step.skipped`) and the dynamic
-    step runs, told what to run."""
+    """A static first analysis can reuse steps 3, 4 and 6 on a second pass that uses the dynamic default."""
     from daodan.core import dynamic
     project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"
     project.mkdir()
@@ -288,30 +302,31 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
     snapshot.read_project(project, manifest)
     asked, real = [], dynamic.run
 
-    def observe(manifest, bus, run_commands="none"):  # the real step when it runs nothing, else a run that ended
+    def observe(manifest, bus, run_commands):  # the real step when it runs nothing, else a run that ended
         asked.append(run_commands)
         return real(manifest, bus, run_commands) if run_commands == "none" else {"languages": {}}
 
     def analysis(**given) -> list[tuple]:
         seen = []
-        with mock.patch.object(resolve_edges, "run_pass", return_value={}), \
+        with mock.patch.object(resolve_edges, "run_pass", return_value={"available": True, "languages": {}}), \
                 mock.patch.object(dynamic, "run", side_effect=observe):
             pipeline.run(manifest, listeners=[seen.append], **given)
         return [(e["kind"], e["step"], e["data"]) for e in seen if e["kind"].startswith("step.")]
 
-    first = analysis()
+    first = analysis(run_commands="none")
     [(kind, data)] = [(kind, data) for kind, step, data in first if step == "run_and_observe" and kind != "step.started"]
-    assert asked == ["none"] and kind == "step.skipped" and "run_commands=none" in data["cause"] and data["remedy"]
-    second = analysis(run_commands="preselected")
-    assert asked == ["none", "preselected"]
+    assert asked == ["none"] and kind == "step.skipped" and data["requested"] is False
+    second = analysis()
+    assert asked == ["none", dynamic.DEFAULT]
+    fresh = ("recognize_stack", "find_modules", "find_entry_points")
     assert [(kind, step) for kind, step, _data in second] == [
-        *(("step.skipped", step.NAME) for step in pipeline.STEPS[:3]),
-        *((kind, step.NAME) for step in pipeline.STEPS[3:] for kind in ("step.started", "step.finished"))]
-    assert [data for _kind, _step, data in second[:3]] == [{"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"}
-                                                         for step in pipeline.STEPS[:3]]
+        (kind, step.NAME) for step in pipeline.STEPS
+        for kind in (("step.skipped",) if step.NAME in fresh else ("step.started", "step.finished"))]
+    assert [data for kind, _step, data in second if kind == "step.skipped"] == [
+        {"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"} for step in pipeline.STEPS if step.NAME in fresh]
 
 
-def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(tmp_path):
+def test_a_failure_of_the_dynamic_step_is_said_and_the_security_check_still_ends_the_run(tmp_path):
     """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
     and the pipeline goes on to the union."""
     from daodan.core import dynamic
@@ -321,11 +336,17 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
     with mock.patch.object(dynamic, "run", side_effect=RuntimeError("the recorder's file is gone")):
-        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
-    assert list(result) == ["run_and_observe", "assemble_graph"] and "the recorder's file is gone" in result["run_and_observe"]["failed"]
+        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="preselected")
+    assert list(result) == ["run_and_observe", "assemble_graph", "check_dependencies"]
+    assert "the recorder's file is gone" in result["run_and_observe"]["failed"]
+    from daodan.core.pipeline import plan
+    saved = plan.current(manifest, history=True)["steps"]
+    assert saved[6]["requested"] is True and saved[6]["state"] == "failed" and saved[6]["outcome"] == "none"
+    assert saved[7]["outcome"] == "partial"
+    assert any(gap.get("remedy") == pipeline.RunAndObserve.WITHOUT for gap in saved[7]["problems"])
     [said] = [e for e in seen if e["level"] == "error"]
     assert said["step"] == "run_and_observe" and "RuntimeError" in said["data"]["cause"] and said["data"]["remedy"]
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
 
 
 def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fresh(tmp_path):
@@ -340,7 +361,8 @@ def test_a_run_is_complete_only_when_no_step_failed_and_the_module_graph_is_fres
     snapshot.read_project(tmp_path / "p", manifest)
 
     def report(**patched) -> dict:
-        with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {"pass": True, "languages": {}}), \
+        with mock.patch.object(resolve_edges, "run_pass", side_effect=lambda *given, **named: {
+                "pass": True, "available": True, "languages": {}}), \
                 mock.patch.object(resolve_edges, "edge_state", return_value={"languages": {}}), \
                 mock.patch.object(flows, "cached_links", return_value={"routes": {"offered": 0, "called": 0, "linked": 0}}), \
                 mock.patch.object(dynamic, "run", **patched.get("dynamic", {"return_value": {"languages": {}}})), \
@@ -372,17 +394,16 @@ def test_a_tool_of_the_stack_that_failed_is_a_gap_the_step_says(tmp_path):
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
-    with mock.patch.object(stack_analyser, "run", side_effect=RuntimeError("no Node")):
+    with mock.patch.object(stack_analyser, "run", side_effect=RuntimeError("https://user:canary@api.telegram.org/")):
         result = pipeline.run(manifest, listeners=[seen.append], stop="recognize_stack")
     assert "failed" not in result["recognize_stack"]
     said = [e for e in seen if e["kind"] == "gap" and e["step"] == "recognize_stack"
             and e["data"]["gap"]["kind"] == "checker_failed"]
-    assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError: no Node", "stack-analyser")]
+    assert [(e["message"], e["data"]["gap"]["checker"]) for e in said] == [("RuntimeError", "stack-analyser")]
+    assert "canary" not in str(seen) and "canary" not in str(result)
 
 
-def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_shows_them(tmp_path):
-    """Off by default (`run_commands="none"`), the dynamic step starts, runs nothing and ends `step.skipped` with the
-    cause and the remedy its result gives; the plan's step carries them, and began when it started."""
+def test_the_dynamic_step_off_is_skipped_by_choice_without_an_outcome_or_a_remedy(tmp_path):
     from daodan.core.pipeline import plan as planning
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
@@ -390,17 +411,21 @@ def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
     with mock.patch("daodan.core.container.find_engine", side_effect=AssertionError("an engine was asked for")):
-        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
+        result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe", run_commands="none")
     said = result["run_and_observe"]
-    assert said["languages"] == {} and "run_commands=none" in said["skipped"] and said["remedy"]
+    assert said["languages"] == {} and "run_commands=none" in said["skipped"]
     started, skipped = [e for e in seen if e["step"] == "run_and_observe" and e["kind"].startswith("step.")]
     assert (started["kind"], skipped["kind"]) == ("step.started", "step.skipped")
-    assert skipped["data"] == {"outputs": ["commands_box", "observed"], "cause": said["skipped"], "remedy": said["remedy"]}
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert skipped["data"] == {"outputs": ["commands_box"], "cause": said["skipped"], "requested": False}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     steps, _begun = planning._steps({"reading": "done"}, None, events.read(manifest.with_name(events.JOURNAL))[0])
     [entry] = [entry for entry in steps if entry["id"] == "run_and_observe"]
-    assert (entry["state"], entry["cause"], entry["remedy"]) == ("skipped", said["skipped"], said["remedy"])
+    assert entry["state"] == "skipped" and entry["cause"] == said["skipped"] and entry["requested"] is False
+    assert "remedy" not in entry and "outcome" not in entry
     assert (entry["started_at"], entry["ended_at"]) == (started["at"], skipped["at"])
+    previous = {"languages": {"python": {"coverage": {"observed": {"edges": 3}}}}}
+    with mock.patch.object(resolve_edges, "edge_state", return_value=previous):
+        assert pipeline.runtime(manifest) == {"state": "not-run", "languages": {}, "gaps": []}
 
 
 def test_writing_a_snapshot_runs_the_scan_through_the_pipeline_and_the_pass_runs_the_rest():
@@ -423,7 +448,7 @@ def test_a_failing_stack_step_says_why_and_does_not_stop_the_steps_after_it(tmp_
     seen = []
     with mock.patch.object(stack_recognition, "ensure", side_effect=OSError("disk full")):
         result = pipeline.run(manifest, listeners=[seen.append], stop="find_modules", fast_scan=True)
-    assert result["recognize_stack"] == {"failed": "OSError: disk full"}
+    assert result["recognize_stack"] == {"failed": "OSError: disk full", "remedy": pipeline.RecognizeStack.WITHOUT}
     assert "failed" not in result["find_modules"] and result["find_modules"]["technologies_failed"] == "OSError: disk full"
     said = [e for e in seen if e["level"] == "error"]
     assert [(e["kind"], e["step"], e["data"]["remedy"]) for e in said] == [
@@ -485,7 +510,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     assert assembly["state"] == "partial"
     [gap] = [gap for gap in assembly["gaps"] if gap["kind"] == "routes-unavailable"]
     assert "ValueError" in gap["detail"] and gap["remedy"]
-    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
+    assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "check_dependencies"}
     assert any(e["kind"] == "graph.ready" for e in seen)
 
 
@@ -582,7 +607,7 @@ def test_the_pass_records_how_long_each_stage_took(tmp_path):
 def test_a_start_or_stop_that_names_no_step_is_refused_before_any_event(tmp_path):
     seen = []
     with pytest.raises(ValueError, match="no step 'analyse': the steps are recognize_stack, find_modules, "
-                                         "find_entry_points, link_calls, run_and_observe, assemble_graph"):
+                                         "link_calls, find_entry_points, run_and_observe, assemble_graph, check_dependencies"):
         pipeline.run(tmp_path / "manifest.sqlite", listeners=[seen.append], start="analyse")
     assert seen == [] and not (tmp_path / events.JOURNAL).exists()
 
@@ -611,23 +636,27 @@ def test_a_stage_whose_program_does_not_start_or_reports_no_report_fails_alone(t
 
 def test_an_error_a_step_the_others_need_does_not_foresee_is_said_before_it_leaves(tmp_path):
     """A step the pipeline cannot do without (`WITHOUT` is None) that raises anything else than `StepFailed` still
-    says `step.failed` with the cause, and the error reaches the caller as before."""
+    says `step.failed` with the cause, and the error reaches the caller as before; `find_entry_points`, which needs
+    no edge, runs first."""
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
     with mock.patch.object(pipeline.LinkCalls, "run", side_effect=RuntimeError("the index is gone")), \
+            mock.patch.object(pipeline.FindEntryPoints, "fresh", return_value=None), \
+            mock.patch.object(pipeline.FindEntryPoints, "run", return_value={"gaps": 0}), \
             pytest.raises(RuntimeError):
         pipeline.run(manifest, listeners=[seen.append], start="link_calls")
-    assert seen[-1]["kind"] == "step.failed" and seen[-1]["step"] == "link_calls"
-    assert seen[-1]["data"]["cause"] == "RuntimeError: the index is gone"
+    failed = [e for e in seen if e["kind"] == "step.failed"]
+    assert failed[-1]["step"] == "link_calls" and failed[-1]["data"]["cause"] == "RuntimeError: the index is gone"
+    assert (seen[-1]["kind"], seen[-1]["step"]) == ("step.finished", "find_entry_points")
 
 
 def test_the_pipeline_declares_its_steps_in_one_place():
-    assert [step.NAME for step in pipeline.STEPS] == ["recognize_stack", "find_modules", "find_entry_points", "link_calls",
-                                                      "run_and_observe", "assemble_graph"]
-    # the eight ids: the first two run before the pipeline (`snapshot.read_project`)
+    assert [step.NAME for step in pipeline.STEPS] == ["recognize_stack", "find_modules", "link_calls", "find_entry_points",
+                                                      "run_and_observe", "assemble_graph", "check_dependencies"]
+    # the nine ids: the first two run before the pipeline (`snapshot.read_project`)
     assert pipeline.IDS == ("list_files", "read_code", *(step.NAME for step in pipeline.STEPS))
     assert pipeline.RecognizeStack.INPUTS == ("inventory",)  # the stack takes no fact of the pre-map
 
@@ -636,17 +665,17 @@ def test_the_pipeline_declares_its_steps_in_one_place():
     # what the pipeline does without a step that fails; None: the steps after it need it, and it stops them
     assert {step.NAME: bool(step.WITHOUT) for step in pipeline.STEPS} == {
         "find_modules": False, "recognize_stack": True, "find_entry_points": True, "link_calls": False,
-        "run_and_observe": True, "assemble_graph": False}
-    # the entry points are a step of their own, after the pre-map they read: `link_calls` does not read them
+        "run_and_observe": True, "assemble_graph": False, "check_dependencies": True}
+    # Routes still work without edges. Desktop entries use them when available.
     assert "entry_points" not in pipeline.FindModules.OUTPUTS + pipeline.LinkCalls.INPUTS
     assert (pipeline.FindEntryPoints.INPUTS, pipeline.FindEntryPoints.OUTPUTS) == (
-        ("inventory", "stack", "premap", "snapshot"), ("entry_points",))
+        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points",))
     # the reading is `read_project`'s alone (the owner's decision of 24 November 2026): the pipeline is given the snapshot
     assert pipeline.INPUTS == ("inventory", "snapshot")
 
 
 def test_link_calls_stops_on_a_store_that_holds_only_its_inventory(tmp_path):
-    """The reading is `snapshot.read_project`'s alone (`docs/specs/pipeline-contract.md`, «The eight steps»): a store
+    """The reading is `snapshot.read_project`'s alone (`docs/specs/pipeline-contract.md`, «The nine steps»): a store
     with the inventory and no reading («Order and dependencies») stops `link_calls`, the first step that needs it, with its remedy; no
     one reads it, and no analyzer starts."""
     from daodan.core import file_inventory
@@ -705,26 +734,27 @@ def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):
     assert said and said[0]["message"].startswith("the snapshot cannot be read: broken")
 
 
-def test_the_command_line_runs_the_project_s_commands_only_when_asked(tmp_path):
-    """`snapshot.py write` starts the pass with `--run-commands`, `none` unless given; the person's choice, `chosen`,
-    is the app's and the command line refuses it."""
+def test_the_command_line_runs_the_project_s_commands_unless_told_none(tmp_path):
+    """`snapshot.py write` starts the pass with `--run-commands`: nothing said (None) leaves the pass its own default,
+    which runs; `none` turns it off; the person's choice by name, `chosen`, is the app's and the command line refuses
+    it."""
     project = tmp_path / "src"
     project.mkdir()
     (project / "a.py").write_text("x = 1\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     with mock.patch.object(resolve_edges, "ensure_edges", return_value={"state": "running", "edges_store": "e"}) as ensure:
-        for given in ([], ["--run-commands", "preselected"]):
+        for given in ([], ["--run-commands", "preselected"], ["--run-commands", "none"]):
             snapshot.main(["write", str(project), "--out", str(manifest), "--no-index", "--no-modules", *given])
         with pytest.raises(SystemExit):
             snapshot.main(["write", str(project), "--out", str(manifest), "--run-commands", "chosen"])
-    assert [call.kwargs["run_commands"] for call in ensure.call_args_list] == ["none", "preselected"]
+    assert [call.kwargs["run_commands"] for call in ensure.call_args_list] == [None, "preselected", "none"]
 
 
 def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarations():
     """An analyzer is one adapter module under `indexers/`: it says its name, the languages it indexes, the unit
     kinds it takes its structure from and whether its build runs only in a container, and gives its index. No
     hand-written list names them: a module that declares itself is an analyzer of the pass. Its name is `NAME`, as
-    every adapter's, the observers' too (`docs/architecture/steps/06-link-calls.md`, «Mechanics»), not `ENTRY`."""
+    every adapter's, the observers' too (`docs/architecture/steps/05-link-calls.md`, «Mechanics»), not `ENTRY`."""
     import importlib
     from daodan.core import dynamic
     from daodan.core import indexers
@@ -792,7 +822,7 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
     seen = []
     with mock.patch.object(container, "find_engine", return_value=engine) as found, \
             mock.patch.object(container_runner, "runner", side_effect=runner):
-        result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points")
+        result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points", discovery_only=True)
     assert "failed" not in result["find_modules"] and "failed" not in result["find_entry_points"]
     assert found.call_count == 1
     assert [tool for tool, _ in asked] == ["renovate", "go", "noir"]
@@ -814,7 +844,7 @@ def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_a
     seen = []
     with mock.patch.object(container, "find_engine", side_effect=gap) as found, \
             mock.patch.object(container, "run_commands", side_effect=AssertionError("a container started")):
-        result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points")
+        result = pipeline.run(manifest, listeners=[seen.append], stop="find_entry_points", discovery_only=True)
     assert "failed" not in result["find_modules"] and found.call_count == 1  # once for the pre-map and the entry points
     record, found = premap.ensure(manifest), entry_points.ensure(manifest)
     model = [s for s in (*record["sources"], *found["sources"]) if s["state"] not in ("ran", "not_needed")]

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+from collections import Counter
 import configparser
 from pathlib import PurePosixPath
 import tomllib
@@ -12,7 +13,19 @@ from packaging.requirements import InvalidRequirement, Requirement
 def uv_roots(inventory) -> list[str]:
     """The directories in which the pre-map can ask uv for a frozen model."""
     return [str(PurePosixPath(rel).parent) for rel in inventory.files
-            if PurePosixPath(rel).name == "pyproject.toml" and (inventory.root / rel).with_name("uv.lock").is_file()]
+            if PurePosixPath(rel).name == "pyproject.toml" and str(PurePosixPath(rel).with_name("uv.lock")) in inventory.headers]
+
+
+def document(inventory, rel: str, text: str):
+    """Share one read-only parse of a verified Python manifest among readers of this inventory."""
+    parse = {"pyproject.toml": tomllib.loads, "setup.cfg": setup_cfg, "setup.py": setup_keywords}[PurePosixPath(rel).name]
+    if inventory is None:
+        return parse(text)
+    if not hasattr(inventory, "_python_documents"):
+        inventory._python_documents = {}
+    if rel not in inventory._python_documents:
+        inventory._python_documents[rel] = parse(text)
+    return inventory._python_documents[rel]
 
 
 def uv_manifests(inventory) -> set[str]:
@@ -26,7 +39,7 @@ def uv_manifests(inventory) -> set[str]:
         rel = str(PurePosixPath(folder) / "pyproject.toml")
         files.add(rel)
         try:
-            data = tomllib.loads(inventory.text(rel))
+            data = document(inventory, rel, inventory.text(rel))
         except tomllib.TOMLDecodeError:
             continue  # the declaration reader reports the syntax error
         workspace = table(table(table(data.get("tool")).get("uv")).get("workspace"))
@@ -80,8 +93,48 @@ def poetry_tables(data: dict):
         yield f"tool.poetry.group.{name}.dependencies", table(table(group).get("dependencies"))
 
 
+def sources(data: dict):
+    """Source tables, including each alternative of a conditional uv or Poetry dependency."""
+    uv = table(table(data.get("tool")).get("uv"))
+    for where, group in [("tool.uv.sources", table(uv.get("sources"))), *poetry_tables(data)]:
+        for name, value in group.items():
+            for entry in value if isinstance(value, list) else [value]:
+                if isinstance(entry, dict):
+                    yield where, name, entry
+
+
+def setup_lines(value):
+    """A literal setup() requirement value as logical lines, keeping computed or invalid items for gaps."""
+    from pip_requirements_parser import TextLine, preprocess
+
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, (tuple, list)):
+        return value
+    lines = []
+    for item in value:
+        if isinstance(item, str):
+            # Only pip's line handling here. The consumers validate each requirement with packaging.
+            lines.extend(row.line for row in preprocess(item) if isinstance(row, TextLine))
+        else:
+            lines.append(item)
+    return lines
+
+
+def setup_groups(values: dict):
+    """Split literal setup() requirements into logical lines (`setup_lines`)."""
+    if "install_requires" in values:
+        yield "setup.install_requires", setup_lines(values["install_requires"])
+    extras = values.get("extras_require", {})
+    if isinstance(extras, dict):
+        for name, items in extras.items():
+            yield f"setup.extras_require.{name}", setup_lines(items)
+    else:
+        yield "setup.extras_require", None
+
+
 def setup_cfg(text: str):
-    """Read setup.cfg once per consumer. A URL fragment is part of the requirement."""
+    """Parse setup.cfg. A URL fragment is part of the requirement."""
     parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=("#",))
     parser.read_string(text)
     options = [("options.install_requires", parser.get("options", "install_requires", fallback=""))]
@@ -97,6 +150,10 @@ def setup_keywords(text: str) -> dict:
 
     Select calls and assignments by Python syntax. Decode each value with Python's literal parser.
     A present keyword with a computed value maps to None. Several calls cannot identify one distribution.
+    A constant is a name bound once in the module, at its top level and before the call. A list, a dict
+    or a set is a constant only when the file names it nowhere else outside the call, since a method can
+    change it. A name a function binds is its own local, unless the function declares it global.
+    A star import can bind any name, so the file then has no constants: only running it tells.
     """
     from daodan.core.manifest_syntax import tree
     root, said, picked = tree("python", text)
@@ -114,27 +171,80 @@ def setup_keywords(text: str) -> dict:
             parent = parent.parent
         return parent.type == "module"
 
-    constants = {}
-    calls = []
-    for node in picked(root, ["assignment", "call"]):
-        if node.type == "assignment":
-            if not at_module_scope(node):
-                continue
-            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
-            if left and left.type == "identifier" and right:
-                constants[said(left)] = literal(right)
-            continue
+    scopes = [(scope.start_byte, scope.end_byte)
+              for scope in picked(root, ["function_definition", "class_definition", "lambda"])]
+
+    def enclosed(node):
+        return any(start < node.start_byte < end for start, end in scopes)
+
+    def is_setup(node):
         function = node.child_by_field_name("function")
         if function.type == "attribute":
             function = function.child_by_field_name("attribute")
-        if function.type != "identifier" or said(function) != "setup":
-            continue
-        values = {}
-        for arg in node.child_by_field_name("arguments").named_children:
-            if arg.type != "keyword_argument":
-                continue
-            value = arg.child_by_field_name("value")
-            values[said(arg.child_by_field_name("name"))] = (
-                constants.get(said(value)) if value.type == "identifier" and at_module_scope(node) else literal(value))
-        calls.append(values)
+        return function.type == "identifier" and said(function) == "setup"
+
+    def names(target):
+        """The names a target binds: itself or what it unpacks, never an attribute or a subscript."""
+        if target is None or target.type == "identifier":
+            return [target] if target is not None else []
+        return [name for name in picked(target, ["identifier"])
+                if name.parent.type in ("pattern_list", "tuple_pattern", "list_pattern", "list_splat_pattern",
+                                        "as_pattern_target", "dotted_name", "expression_list")
+                and (name.parent.type != "dotted_name" or name.parent.start_byte == name.start_byte)]
+
+    def bindings(node):
+        if node.type in ("global_statement", "nonlocal_statement", "delete_statement"):
+            return [name for part in node.named_children for name in names(part)]
+        if enclosed(node):
+            return []  # a local of a function or class
+        if node.type in ("assignment", "augmented_assignment", "for_statement"):
+            return names(node.child_by_field_name("left"))
+        if node.type == "named_expression":
+            return names(node.child_by_field_name("name"))
+        if node.type in ("function_definition", "class_definition"):
+            return names(node.child_by_field_name("name"))
+        if node.type in ("as_pattern", "aliased_import", "except_clause"):
+            return names(node.child_by_field_name("alias"))
+        if node.type in ("import_statement", "import_from_statement"):
+            return [name for part in node.children_by_field_name("name") if part.type == "dotted_name"
+                    for name in names(part)]
+        return []
+
+    def read(node):
+        parent = node.parent
+        field = {"keyword_argument": "name", "attribute": "attribute"}.get(parent.type)
+        return not (field and parent.child_by_field_name(field).start_byte == node.start_byte)
+
+    binders = ["assignment", "augmented_assignment", "for_statement", "named_expression", "function_definition",
+               "class_definition", "as_pattern", "aliased_import", "except_clause", "import_statement",
+               "import_from_statement",
+               "delete_statement", "global_statement", "nonlocal_statement"]
+    nodes = picked(root, binders + ["call", "identifier", "wildcard_import"])
+    setups = [node for node in nodes if node.type == "call" and is_setup(node)]
+    passed = [(given.start_byte, given.end_byte) for node in setups if (given := node.child_by_field_name("arguments"))]
+    bound = [name for node in nodes if node.type in binders for name in bindings(node)]
+    targets = {name.start_byte for name in bound}
+    bound = Counter(said(name) for name in bound)
+    mentions = Counter(said(node) for node in nodes if node.type == "identifier" and node.start_byte not in targets
+                       and read(node) and not any(start <= node.start_byte < end for start, end in passed))
+    starred = any(node.type == "wildcard_import" for node in nodes)
+    constants = {}
+    calls = []
+    for node in nodes:  # in source order: a name bound after the call is unknown at the call
+        if node.type == "assignment" and at_module_scope(node):
+            left, right = node.child_by_field_name("left"), node.child_by_field_name("right")
+            if left and left.type == "identifier" and right:
+                value = literal(right)
+                changeable = isinstance(value, (list, dict, set)) and mentions[said(left)] > 0
+                constants[said(left)] = None if starred or bound[said(left)] != 1 or changeable else value
+        elif node.type == "call" and is_setup(node):
+            values = {}
+            for arg in node.child_by_field_name("arguments").named_children:
+                if arg.type != "keyword_argument":
+                    continue
+                value = arg.child_by_field_name("value")
+                values[said(arg.child_by_field_name("name"))] = (
+                    constants.get(said(value)) if value.type == "identifier" and at_module_scope(node)
+                    else literal(value))
+            calls.append(values)
     return calls[0] if len(calls) == 1 else {}

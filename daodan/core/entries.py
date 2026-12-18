@@ -26,8 +26,7 @@ from daodan.core import flows  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
 from daodan.core import semantic_store  # noqa: E402
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
-from daodan.core.languages.sfc import mask_non_script  # noqa: E402
-from daodan.core.snapshot_store import _unpack, logical_digest, open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, inventory_digest, logical_digest, open_snapshot  # noqa: E402
 
 RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
@@ -112,7 +111,7 @@ def _file(facts: flows.Facts, file: str, template: bool, section: str | None = N
     """A file's verified text and the grammar it is read with: the snapshot's (`parser_profile`), its template's when
     `template` and it has one, else the data's for its language; with `section` (`queries` when `template`), only
     a grammar that has a query there. A script inside markup is read with the markup blanked, as its adapter reads
-    it (`mask_non_script`)."""
+    it (`LanguageAdapter.script_text`)."""
     header = facts.store.get_file_header(file) or {}
     profile, language = header.get("parser_profile") or {}, header.get("language")
     grammar = (template and (profile.get("template") or {}).get("grammar")) or profile.get("grammar") \
@@ -122,8 +121,8 @@ def _file(facts: flows.Facts, file: str, template: bool, section: str | None = N
     if lines is None:
         return b"", None
     text, adapter = "\n".join(lines), None if template or language is None else get_adapter(language)
-    if hasattr(adapter, "frontmatter"):
-        text = mask_non_script(text, adapter.frontmatter)[0]
+    if adapter is not None:
+        text = adapter.script_text(text)
     return text.encode("utf-8"), grammar
 
 
@@ -345,10 +344,11 @@ def _control_label(facts, classes, parsed, ref, on: dict, assigned: dict) -> str
     return label
 
 
-def _passed(facts, references, names, classes, anonymous, parsed):
+def _passed(facts, references, names, classes, anonymous, parsed, signs):
     """A function of the project given as an argument of a call, read from the call's node in the file's tree
     (`_function`), with the label of its control (`_control_label`). Its shape is the callee as written
     (`_written`) and the argument's position, `argN` or the keyword."""
+    from daodan.core.entry_points import desktop
     on, assigned, out = defaultdict(list), {}, []
     for ref in references:
         if ref.get("parts"):
@@ -359,14 +359,24 @@ def _passed(facts, references, names, classes, anonymous, parsed):
         if not parts or None in span[:4]:
             continue
         arguments = _arguments(_call(root, span), source) if root else []
+        tech = desktop.toolkit(ref, signs) if signs and grammar == "python" and ref["kind"] == "call" else None
         found = []
         form = QUERIES["event_methods"].get(parts[-1])
         for index, (keyword, node) in enumerate(arguments):
+            shape = f"{_written(parts, names.get(file, set()))}#{keyword or f'arg{index}'}"
+            if tech and (ident := desktop.target(facts, file, node)):
+                # Registry decisions apply to the whole shape. Keep unverified lookalikes and control labels separate.
+                # A lambda is its own declaration, so its own node (`flows.links`' callbacks), owned by where it is written.
+                written = {"symbol": ident, "handler_source": "inline",
+                           "owner": facts.node(ref.get("caller")) or f"{file}::{flows.MODULE}"} if node.type == "lambda" else None
+                out.append({"reader": ARGUMENT, "shape": f"desktop:{tech}:{shape}", "site": f"{file}:{span[0]}",
+                            "column": span[1], **(written or {"symbol": facts.node(ident), "handler_source": ref["resolver"]}),
+                            "kind": observed_entries.KIND, "handler_confidence": "inferred"})
+                continue
             event_arg = keyword == "command" or (form == "signal" and index == 0) or (form == "first_literal" and index == 1)
             inline = facts.written_function(file, *_at(node)) if event_arg and (file, *_at(node)) in anonymous else None
             symbol, gap, origin = (inline["id"], None, "inline") if inline else _function(
                 facts, classes, anonymous, parsed, assigned, ref, node)
-            shape = f"{_written(parts, names.get(file, set()))}#{keyword or f'arg{index}'}"
             if symbol:
                 event = "command" if keyword == "command" else None
                 if form == "signal" and index == 0 and len(parts) > 1:
@@ -479,18 +489,11 @@ def _props(function, source: bytes) -> tuple[dict[str, str], str | None]:
         return {}, None
     if first.type == "identifier":
         return {}, _text(source, first)
-    names = {}
-    for node in first.named_children if first.type == "object_pattern" else ():
-        if node.type == "object_assignment_pattern":
-            node = node.child_by_field_name("left")
-        if node.type == "shorthand_property_identifier_pattern":
-            names[_text(source, node)] = _text(source, node)
-        elif node.type == "pair_pattern":
-            local = node.child_by_field_name("value")
-            local = local.child_by_field_name("left") if local is not None and local.type == "assignment_pattern" else local
-            if local is not None and local.type == "identifier":
-                names[_text(source, local)] = _text(source, node.child_by_field_name("key"))
-    return names, None
+    if first.type != "object_pattern":
+        return {}, None
+    from daodan.core.languages.javascript import object_bindings
+    return {_text(source, local): _text(source, key)
+            for key, local in object_bindings(first) if local is not None}, None
 
 
 def _prop(node, source: bytes, name: str | None = None, member: tuple[str, str] | None = None):
@@ -939,9 +942,11 @@ def _error_line(root) -> int:
 
 def _read_syntax(facts, db, view):
     """Use one tree for all readers of a grammar and release it before the next file."""
+    from daodan.core.entry_points import desktop
+    signs = desktop.signs(facts.store.path, inventory_digest(facts.store)) if view["profile"]["engine_available"] else []
     classes, names = _classes(facts), _project_names(db)
     anonymous = {(d["file"], d["line"], d["column"]) for d in facts.declarations.values()
-                 if d["kind"] in ("function", "method") and d["name"] == "(anonymous)"}
+                 if d["kind"] in ("function", "method") and d["name"] in flows.NAMELESS}
     references = defaultdict(list)
     for ref in view["references"]:
         references[ref["file"]].append(ref)
@@ -957,7 +962,7 @@ def _read_syntax(facts, db, view):
         root = _parse(source, grammar)
         if root is not None:
             if refs:
-                out.extend(_passed(facts, refs, names, classes, anonymous, (source, root, grammar)))
+                out.extend(_passed(facts, refs, names, classes, anonymous, (source, root, grammar), signs))
             if grammar in QUERIES["decorators"]:
                 out.extend(_decorated(facts, file, source, grammar, root))
         template, markup_grammar = _file(facts, file, template=True)
@@ -1010,7 +1015,7 @@ def compiled(rows: list[dict], manifest: Path) -> list[dict]:
     return sorted(merged, key=lambda row: (row["site"], row.get("column", 0), row["reader"], row["shape"], row.get("symbol", "")))
 
 
-def _stored_rows(manifest: Path, inputs=None) -> list[dict]:
+def _stored_rows(manifest: Path, inputs=None, *, cached_only: bool = False) -> list[dict] | None:
     """Persist verified AST bindings once, including unbound names that a store rule may resolve later."""
     from daodan.core import snapshot
     manifest = Path(manifest)
@@ -1025,6 +1030,8 @@ def _stored_rows(manifest: Path, inputs=None) -> list[dict]:
             return saved["candidates"]
     except (OSError, ValueError, KeyError, TypeError):
         pass
+    if cached_only:
+        return None
     languages = flows._links_languages(manifest, inputs[0].store if inputs is not None else None)
     key = flows._links_key([], stamp, languages)
     found = _syntax(manifest, inputs=inputs)

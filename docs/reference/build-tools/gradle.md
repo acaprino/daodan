@@ -8,11 +8,11 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, container model, start commands, restore, step 6 index (Java, Kotlin, Android), step 7 observed tests and starts |
+| Capabilities | static read, container model, start commands, restore, step 5 index (Java, Kotlin, Android), step 7 observed tests and starts |
 | Official site | [gradle.org](https://gradle.org/) |
-| Pinned version | Gradle `9.9.1`: `GRADLE` in `daodan/core/preparation/jvm.py` (steps 6 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/gradle.py` (step 4) |
+| Pinned version | Gradle `9.9.1`: `GRADLE` in `daodan/core/preparation/jvm.py` (steps 5 and 7 without a wrapper), `VERSION` and `DOWNLOAD` in `daodan/core/premap/gradle.py` (step 4) |
 | Android SDK | command-line tools `15859902`: `CMDLINE_TOOLS_NEED` in `preparation/jvm.py` |
-| Trigger files | `settings.gradle`, `settings.gradle.kts`, `build.gradle`, `build.gradle.kts`; `gradle/wrapper/gradle-wrapper.properties` for the version of steps 6 and 7; `gradle/gradle-daemon-jvm.properties` and `gradle/libs.versions.toml`, read by `jvm-files` |
+| Trigger files | `settings.gradle`, `settings.gradle.kts`, `build.gradle`, `build.gradle.kts`; `gradle/wrapper/gradle-wrapper.properties` for the version of steps 5 and 7; `gradle/gradle-daemon-jvm.properties` and `gradle/libs.versions.toml`, read by `jvm-files` |
 | `build-tools.json` gate | `"gradle": ["gradle"]` |
 
 ## In the pipeline
@@ -21,7 +21,7 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
 | 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each top folder with a settings or build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`) | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
-| 6 `link_calls` | container | as the [family](families/jvm.md#step-6-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
+| 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
 
 The init script reports only the Java and Kotlin targets the build sets, never a default: the toolchain's
@@ -31,8 +31,9 @@ Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when 
 
 ## Fast scan
 
-The fast scan reads literal package arguments and catalog uses in `plugins` and `dependencies` from the Kotlin
-and Groovy syntax trees. Dependency calls cover JVM configurations, their source sets and explicit `add` calls.
+The fast scan reads literal package arguments and catalog uses in `plugins`, `dependencies` and `constraints` from
+the Kotlin and Groovy syntax trees, in any configuration a call names ([family](families/jvm.md)). A dependency in
+another form is a `manifest_partial` gap in both scans: the background run's model states only the platforms.
 The TOML catalog supplies versions and declaration lines. A missing grammar or syntax
 error leaves a `manifest_unreadable` gap for that file. Check the reported syntax or grammar and repeat the scan.
 
@@ -45,7 +46,8 @@ The wrapper can state a tool version before Gradle supplies the root unit that o
 Step 4 (`GRADLE_OPTS=-Xmx512m`, `LC_ALL=C.UTF-8`; `$1` is the init script's text):
 
 ```sh
-i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --init-script "$i" help
+i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --no-configure-on-demand \
+  --init-script "$i" help
 ```
 
 Restore, and the Android packages the pre-map states:
@@ -57,7 +59,7 @@ sdkmanager 'platforms;android-<level>'
 sdkmanager 'build-tools;<version>'
 ```
 
-Step 6:
+Step 5:
 
 ```sh
 "$SCIP_JAVA" index --output "$OUT/index.scip" --build-tool=gradle -- \
@@ -92,7 +94,7 @@ gradle <path>:run
 
 - A build whose settings did not evaluate is `model_failed`. One that failed while configuring keeps its projects
   and is `model_partial`: its edges, targets and starts are unknown.
-- Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 6, as the
+- Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 5, as the
   [family](families/jvm.md#official-distributions-and-wrappers) says.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
   `jdk_from_build_error`.
@@ -101,8 +103,11 @@ gradle <path>:run
 - An Android value the plugin's model does not give is `toolchain_undeclared`; an SDK package whose version is not a
   plain name, or that `sdkmanager` does not install, is `toolchain_unavailable`.
 - A Gradle build's Java version lives in scripts only Gradle runs: `jvm-files` states it only from
-  `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared`.
-- Step 6: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
+  `gradle/gradle-daemon-jvm.properties`, else `toolchain_undeclared` at the build's folder. A build that configures
+  in the background run closes that gap: Gradle's model states the targets the build sets, or the build sets none.
+  The model runs with configure on demand off, so every project of the root build is configured; an included build
+  that no project record shows configured (one the root build does not need) keeps its gap.
+- Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.
 - Gradle scripts (`.kts`) and `buildSrc` have no document in the Kotlin index: no Kotlin compile task scip-java reads
@@ -111,7 +116,9 @@ gradle <path>:run
 
 ## Tests
 
-- `tests/test_codebase_map_premap_versions.py`
+- `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
+  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` on Modal and
+  replace the recordings with the files from `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`

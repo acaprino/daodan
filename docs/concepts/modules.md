@@ -1,21 +1,17 @@
 # Modules
 
-A module is a named part of the analyzed project. This page says what counts as a module, how a module is identified
-and classified, which properties it carries, and how modules relate to each other. The step that builds the records
-is [04 · Module discovery](../architecture/steps/04-find-modules.md); the files they live in are described in the
-[data model](data-model.md); the words are in the [glossary](glossary.md).
+[← Gaps](gaps.md) · [L2 · Concepts 4 of 5](../README.md#l2--concepts) · [Data model →](data-model.md)
 
-Modules are described in two places, with two vocabularies. This page keeps them apart:
+A **module** is a named part of a project. In the [example shop](../overview/what-is-daodan.md), the web app
+and the API are separate modules. Each has its own build configuration.
 
-| | The product | The reference corpus |
-|---|---|---|
-| What it is | what Daodan writes for a run | the answer a correct analysis should give for a public repository, written by hand |
-| Files | `modules.json` (`daodan/module-graph/v1`) beside the snapshot | `graph.json` and `commands.json` in `examples/<case>/`, checked by `tests/references/` |
-| Key of a module | `id`, a slug of the name | `unit_key` |
-| Edges between modules | `declares`, `contains`, `imports`, `calls`, `uses` | the 18 kinds of `MODULE_EDGE_KINDS` |
+**Is “Orders” a module too?** A folder of order handlers inside the API still belongs to the API's build.
+If the team wants to group the web form and its server handlers by responsibility, it can declare a logical
+module called “Orders”. The files keep their original owners.
 
-Everything below describes the product, except [The reference corpus](#the-reference-corpus). The two share the
-classification of a unit and `unit_key`, both defined in `daodan/core/module_taxonomy.py`.
+To follow a request between the two modules, see [Flows and links](flows-and-links.md). To see how Daodan
+finds the modules themselves, see [Module discovery](../architecture/steps/04-find-modules.md) and the
+[data model](data-model.md).
 
 ## What a module is
 
@@ -55,7 +51,7 @@ for declarations outside those models. The following manifests identify the proj
 | Rust, Go, Zig | `Cargo.toml`, `go.mod`, `go.work`, `build.zig.zon` |
 | JVM | `pom.xml`, `build.gradle`, `build.gradle.kts`, `settings.gradle`, `settings.gradle.kts`, `build.sbt`, `deps.edn` |
 | .NET, C, C++ | `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `*.vbproj`, `*.vcxproj`, `*.vcproj`, `CMakeLists.txt` |
-| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `plugin.toml` |
+| Others | `composer.json`, `Gemfile`, `*.gemspec`, `pubspec.yaml`, `melos.yaml`, `Package.swift`, `mix.exs`, `*.cabal`, `stack.yaml`, `Project.toml` (Julia), `dune-project`, `buf.yaml`, `*.tf`, `*.tf.json`, `plugin.toml` |
 
 During a [fast scan](../architecture/steps/04-find-modules.md#fast-scan), a project awaiting its tool has
 a gap with the manifest, cause and remedy. The full pass adds the model's units, such as npm packages, Go modules
@@ -111,7 +107,7 @@ root.
 
 A name counts as taken also when an unnamed unit sits in a folder of that name. `tool` is the tool as written, not
 its family. In `modules.json` every module has a name, so the tasks use only the first three forms. See the
-[ADR](../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
 
 ## File membership
 
@@ -195,7 +191,7 @@ A record of `modules.json` carries these fields. How the envelope shows a module
 | `members`, `excluded`, `files`, `paths` | What the module is made of (for a physical module, its folder); nested units' folders; the inventoried files it owns; the paths to read it by. |
 | `languages` | The number of owned files per language, manifests left out. |
 | `toolchains` | `{tool, version, declared_in}` for each runtime, SDK or build tool the module needs, including those a file of an enclosing folder declares. |
-| `dependencies`, `external` | The dependencies the manifest declares; those that match no build unit of the project. |
+| `dependencies`, `external` | The dependencies the manifest declares and those the project does not provide. Remote PEP 508 references, Poetry `git` and `url` tables, uv `git`, `url` or `index` sources, pub `git` and `hosted` sources, SwiftPM `.package(url:)`, Bundler git sources, Mix `git:` or `github:` options, Zig URLs and local paths with no unit there remain external even when a unit has their name. |
 | `description`, `responsibility` | What the manifest says of the unit; what a declared or proposed module is responsible for. |
 | `evidence`, `gaps`, `conflicts`, `coverage` | The lines that prove the module; what could not be established for it; members shared with another module; counts of members and files. |
 
@@ -247,9 +243,10 @@ A command of the person has the grade `confermato` (confirmed); one of the assis
 the confirmation are fixed by [How commands are known](../specs/pipeline-contract.md#how-commands-are-known). Every
 command runs in the container ([safety model](../overview/safety-model.md)).
 
-`runnable` can name the units left for `commands` (every unit it did not mark `runnable: false`), as the
-[ADR](../adr/2026-12-05-choose-the-modules-to-start-with-a-model-before-asking-their-commands.md) decides; the
-pipeline does not apply that selection.
+`commands` is asked for every module. `runnable` judges each module, and selecting among the commands gathered
+by that judgement is what the
+[ADR](../adr/2026-12-12-gather-the-commands-of-every-module-then-let-the-model-select.md) decides; the
+pipeline does not apply that selection yet.
 
 ## Edges between modules
 
@@ -260,7 +257,7 @@ pipeline does not apply that selection.
 | `declares` | a build unit → the build unit it depends on | a dependency in the manifest that resolves to one unit of the project, by path or by name within the family; a dependency between two units of the pre-map |
 | `contains` | a workspace → its member | the workspace's member pattern |
 | `imports` | a module → the module that owns the imported file or symbol | resolved imports of the snapshot |
-| `calls` | a module → the module that owns the called symbol | resolved calls, read only where the graph has a declared or proposed module |
+| `calls` | a module → the module that owns the called symbol | resolved and observed calls between physical units or between responsibility modules, deduplicated by reference and target |
 | `uses` | a module → an external module | the evidence lines of the external module |
 
 An edge never joins the physical level to the logical one, except `uses`, which reaches an external module from
@@ -276,6 +273,16 @@ modules of `modules.json`, unless the project declares an external module: see t
 also holds the edge families.
 
 ## The reference corpus
+
+The product and the reference corpus share the classification of a unit and `unit_key`, defined in
+`daodan/core/module_taxonomy.py`. Their records differ.
+
+| | The product | The reference corpus |
+|---|---|---|
+| What it is | what Daodan writes for a run | the answer a correct analysis should give for a public repository, written by hand |
+| Files | `modules.json` (`daodan/module-graph/v1`) beside the snapshot | `graph.json` and `commands.json` in `examples/<case>/`, checked by `tests/references/` |
+| Key of a module | `id`, a slug of the name | `unit_key` |
+| Edges between modules | `declares`, `contains`, `imports`, `calls`, `uses` | the 18 kinds of `MODULE_EDGE_KINDS` |
 
 A case of the corpus names the same things as a person would; the files of a case and the rules they satisfy are
 in [Reference corpus](../reference/reference-corpus.md). Its `graph.json` (`daodan/real-graph-expected/v1`)
@@ -354,3 +361,7 @@ A reference case for the same repository names the units by the same keys and wr
   {"from": "@acme/web", "to": "acme-api", "kind": "http", "declared_in": "apps/web/src/api/orders.ts:14"}
 ]}
 ```
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Where does Daodan keep the evidence? →](data-model.md)

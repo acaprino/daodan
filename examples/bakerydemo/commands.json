@@ -1001,7 +1001,10 @@
         ]
       },
       "what": "Installs the lint and format tools of the front end.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:18"
+      ]
     },
     {
       "kind": "prepares",
@@ -1136,6 +1139,147 @@
       "what": "Starts the development server under debugpy, listening for a debugger on port 5678.",
       "note": "debugpy is not among the project's dependencies; --noreload avoids the second process of the reloader.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "uv",
+        "tool",
+        "install",
+        "wagtail-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:198",
+      "has": "uv tool install wagtail-cli",
+      "what": "Install the command line client for the v3 API examples.",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "uv",
+        "venv",
+        "${VIRTUAL_ENV}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:47",
+      "has": "uv venv ${VIRTUAL_ENV}",
+      "what": "Create the Python environment in the image.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "update",
+        "-y"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:14",
+      "has": "apt-get update -y",
+      "what": "Update the package lists for Vagrant.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "-y",
+        "python3-pip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:16",
+      "has": "apt install -y python3-pip",
+      "what": "Install pip in the Vagrant machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "virtualenv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:17",
+      "has": "pip3 install virtualenv",
+      "what": "Install virtualenv in the Vagrant machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "su",
+        "-",
+        "$DEV_USER",
+        "-c",
+        "virtualenv --python=python3 $VIRTUALENV_DIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:20",
+      "has": "su - $DEV_USER -c \"virtualenv --python=python3 $VIRTUALENV_DIR\"",
+      "what": "Create the virtual environment.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "su",
+        "-",
+        "$DEV_USER",
+        "-c",
+        "$PIP install --upgrade pip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:28",
+      "has": "su - $DEV_USER -c \"$PIP install --upgrade pip\"",
+      "what": "Upgrade pip.",
+      "in_daodan": "not measured",
+      "shell": true
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@pip",
+      "root": ".",
+      "argv": [
+        "su",
+        "-",
+        "$DEV_USER",
+        "-c",
+        "$PIP install \"psycopg2-binary>=2.7,<3\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "vagrant/provision.sh:55",
+      "has": "su - $DEV_USER -c \"$PIP install \\\"psycopg2-binary>=2.7,<3\\\"\"",
+      "what": "Install the PostgreSQL adapter when the database is enabled.",
+      "in_daodan": "not measured",
+      "shell": true
     }
   ],
   "environment": [
@@ -1156,7 +1300,10 @@
         "bakerydemo/wsgi.py:17"
       ],
       "required": false,
-      "default_in": "manage.py:10",
+      "default_in": [
+        "manage.py:10",
+        "bakerydemo/wsgi.py:17"
+      ],
       "set_in": [
         {
           "where": "ci",
@@ -1200,7 +1347,8 @@
       ],
       "read_in": [
         "bakerydemo/settings/base.py:129",
-        "docker-entrypoint.sh:4"
+        "docker-entrypoint.sh:4",
+        "bakerydemo/settings/base.py:131"
       ],
       "required": false,
       "feature": "database from an address, instead of the SQLite file",
@@ -1260,7 +1408,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:291",
+      "read_in": [
+        "bakerydemo/settings/base.py:291",
+        "bakerydemo/settings/base.py:300"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1282,7 +1433,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:301",
+      "read_in": [
+        "bakerydemo/settings/base.py:301",
+        "bakerydemo/settings/base.py:302"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1304,7 +1458,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:303",
+      "read_in": [
+        "bakerydemo/settings/base.py:303",
+        "bakerydemo/settings/base.py:304"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1326,7 +1483,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:305",
+      "read_in": [
+        "bakerydemo/settings/base.py:305",
+        "bakerydemo/settings/base.py:306"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1348,7 +1508,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:307",
+      "read_in": [
+        "bakerydemo/settings/base.py:307",
+        "bakerydemo/settings/base.py:308"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1370,7 +1533,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:309",
+      "read_in": [
+        "bakerydemo/settings/base.py:309",
+        "bakerydemo/settings/base.py:310"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1386,7 +1552,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:311",
+      "read_in": [
+        "bakerydemo/settings/base.py:311",
+        "bakerydemo/settings/base.py:312"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1402,7 +1571,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:313",
+      "read_in": [
+        "bakerydemo/settings/base.py:313",
+        "bakerydemo/settings/base.py:314"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1418,7 +1590,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:315",
+      "read_in": [
+        "bakerydemo/settings/base.py:315",
+        "bakerydemo/settings/base.py:316"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1440,7 +1615,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/base.py:317",
+      "read_in": [
+        "bakerydemo/settings/base.py:317",
+        "bakerydemo/settings/base.py:318"
+      ],
       "required": false,
       "feature": "report-only Content-Security-Policy headers",
       "default_in": null,
@@ -1456,10 +1634,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:11",
+      "read_in": [
+        "bakerydemo/settings/production.py:11",
+        "bakerydemo/settings/production.py:12"
+      ],
       "required": false,
       "feature": "a secret key that stays the same across restarts",
-      "default_in": null,
+      "default_in": "bakerydemo/settings/production.py:18",
       "set_in": [
         {
           "where": "compose",
@@ -1493,7 +1674,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:34",
+      "read_in": [
+        "bakerydemo/settings/production.py:34",
+        "bakerydemo/settings/production.py:35"
+      ],
       "required": false,
       "feature": "absolute addresses in the admin's notification e-mails",
       "default_in": null,
@@ -1679,7 +1863,10 @@
         "starts",
         "prepares"
       ],
-      "read_in": "bakerydemo/settings/production.py:147",
+      "read_in": [
+        "bakerydemo/settings/production.py:147",
+        "bakerydemo/settings/production.py:148"
+      ],
       "required": false,
       "feature": "uploaded files on S3",
       "default_in": null,
@@ -1695,7 +1882,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:154",
+      "read_in": [
+        "bakerydemo/settings/production.py:154",
+        "bakerydemo/settings/production.py:155"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1710,7 +1900,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:156",
+      "read_in": [
+        "bakerydemo/settings/production.py:156",
+        "bakerydemo/settings/production.py:157"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1726,7 +1919,10 @@
         "starts",
         "prepares"
       ],
-      "read_in": "bakerydemo/settings/production.py:159",
+      "read_in": [
+        "bakerydemo/settings/production.py:159",
+        "bakerydemo/settings/production.py:160"
+      ],
       "required": false,
       "feature": "uploaded files on Cloud Storage",
       "default_in": null,
@@ -1772,7 +1968,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:194",
+      "read_in": [
+        "bakerydemo/settings/production.py:194",
+        "bakerydemo/settings/production.py:205",
+        "bakerydemo/settings/production.py:214"
+      ],
       "required": false,
       "feature": "purge of the Cloudflare cache",
       "default_in": null,
@@ -1788,7 +1988,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:195",
+      "read_in": [
+        "bakerydemo/settings/production.py:195",
+        "bakerydemo/settings/production.py:223"
+      ],
       "required": false,
       "feature": "purge of the Cloudflare cache",
       "default_in": null,
@@ -1882,7 +2085,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:243",
+      "read_in": [
+        "bakerydemo/settings/production.py:243",
+        "bakerydemo/settings/production.py:244",
+        "bakerydemo/settings/production.py:245"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -1927,7 +2134,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "bakerydemo/settings/production.py:286",
+      "read_in": [
+        "bakerydemo/settings/production.py:285",
+        "bakerydemo/settings/production.py:286"
+      ],
       "required": false,
       "default_in": "bakerydemo/settings/production.py:286",
       "set_in": [],
@@ -2110,7 +2320,21 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "vagrant/provision.sh:31",
+      "read_in": [
+        "vagrant/provision.sh:5",
+        "vagrant/provision.sh:24",
+        "vagrant/provision.sh:31",
+        "vagrant/provision.sh:35",
+        "vagrant/provision.sh:38",
+        "vagrant/provision.sh:40",
+        "vagrant/provision.sh:56",
+        "vagrant/provision.sh:67",
+        "vagrant/provision.sh:68",
+        "vagrant/provision.sh:69",
+        "vagrant/provision.sh:90",
+        "vagrant/provision.sh:92",
+        "vagrant/provision.sh:97"
+      ],
       "required": false,
       "default_in": "vagrant/provision.sh:5",
       "set_in": [],
@@ -2123,11 +2347,89 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": "vagrant/provision.sh:7",
+      "read_in": [
+        "vagrant/provision.sh:6",
+        "vagrant/provision.sh:7",
+        "vagrant/provision.sh:20",
+        "vagrant/provision.sh:22",
+        "vagrant/provision.sh:24",
+        "vagrant/provision.sh:28",
+        "vagrant/provision.sh:31",
+        "vagrant/provision.sh:46",
+        "vagrant/provision.sh:51",
+        "vagrant/provision.sh:55",
+        "vagrant/provision.sh:67",
+        "vagrant/provision.sh:74",
+        "vagrant/provision.sh:89"
+      ],
       "required": false,
       "default_in": "vagrant/provision.sh:6",
       "set_in": [],
       "what": "User of the Vagrant machine the script works as."
+    },
+    {
+      "name": "WAGTAIL_CLI_TOKEN",
+      "secret": true,
+      "units": [
+        ".@pip"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "readme.md:204",
+        "readme.md:206",
+        "readme.md:208",
+        "readme.md:210"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:2",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "readme.md:200",
+          "how": "literal"
+        }
+      ],
+      "what": "Setting exported by the documented client setup and consumed by the external Wagtail CLI when requesting the v3 API.",
+      "feature": "Wagtail CLI example requests"
+    },
+    {
+      "name": "WAGTAIL_CLI_BASE_URL",
+      "secret": false,
+      "units": [
+        ".@pip"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "readme.md:204",
+        "readme.md:206",
+        "readme.md:208",
+        "readme.md:210"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:3",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "readme.md:201",
+          "how": "literal"
+        }
+      ],
+      "what": "Setting exported by the documented client setup and consumed by the external Wagtail CLI when requesting the v3 API.",
+      "feature": "Wagtail CLI example requests"
     }
   ],
   "logins": [
@@ -2331,8 +2633,8 @@
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "WAGTAIL_CLI_TOKEN and WAGTAIL_CLI_BASE_URL (.env.example:2 and :3) are not among the variables.",
-      "why": "The external tool wagtail-cli reads them, no file of the project does."
+      "what": "Internal environment reads of the external Wagtail CLI.",
+      "why": "Only the export and consuming commands at readme.md:200-210 are in the checkout. The client implementation is outside the project."
     },
     {
       "class": "outside_repository",

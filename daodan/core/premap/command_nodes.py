@@ -44,6 +44,7 @@ import json
 import posixpath
 import tomllib
 
+from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
 from daodan.core.premap import compose, make
@@ -464,8 +465,7 @@ def _yaml(text: str):
     try:  # nodes, also for the lines, without constructing user-tagged values (`compose.file_services`)
         return yaml, yaml.compose(text, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
     except (yaml.YAMLError, RecursionError) as error:
-        mark = getattr(error, "problem_mark", None)
-        raise ValueError(f"invalid YAML on line {mark.line + 1}" if mark else "invalid YAML") from None
+        raise ValueError(parse_error(error) if isinstance(error, yaml.YAMLError) else "invalid YAML") from None
 
 
 def _line_of(node) -> int:
@@ -583,7 +583,7 @@ def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, li
     try:
         nodes, variables, gaps = one(rel, text, npm)
     except (ValueError, LookupError, ImportError, RecursionError, configparser.Error) as error:
-        return [], {}, [_flat(f"{type(error).__name__}: {error}")[:200]]  # a text its format's parser refuses
+        return [], {}, [_flat(f"{type(error).__name__}: {parse_error(error)}")[:200]]  # a text its parser refuses
     # a node is cited by its place: one whose line no parser gave is not kept
     return ([node for node in nodes if node["line"]], variables,
             gaps + [f"`{node['name']}`: its line is not found" for node in nodes if not node["line"]])

@@ -3,6 +3,29 @@
 How a change to Daodan is checked, released and tested. The rules themselves are the owner's, in
 [`AGENTS.md`](../AGENTS.md); this page describes the workflows and files that carry them.
 
+For a new language, native tool, recorder or graph service, follow the
+[analysis service playbook](architecture/analysis-playbook.md). It covers adapter selection, data contracts,
+the Python API, AI calls and conformance tests.
+
+## Local agents
+
+Choose a profile by the source you want to maintain. Name it in your request and say whether you
+want a report or an update. These profiles run on request. They do not schedule upstream checks.
+
+| Profile | Example request |
+| --- | --- |
+| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with our Stack Analyzer fork and flag changes to [service IDs](reference/service-registry.md). |
+| [secret-catalog](../.claude/agents/secret-catalog.md) | Check new Gitleaks rules against the [secret catalog](../daodan/secrets/README.md#maintenance) and report duplicates. |
+| [startup-skills](../.claude/agents/startup-skills.md) | Compare `run-this-repo` and `repo-runner` with the revisions in the [startup skill register](reference/startup-skills.md). Report changes without editing files. |
+| [planner-cards](../.claude/agents/planner-cards.md) | Recheck Daodan's [pytest card](reference/planner-cards.md) against the official pytest documentation. |
+| [reference-intake](../.claude/agents/reference-intake.md) | Review a [reference case](reference/reference-corpus.md) against its pinned project commit. |
+
+The first four have profiles in both Claude Code and Codex. The instructions live in
+[.claude/agents](../.claude/agents). Each [Codex profile](../.codex/agents) points to the same brief
+and inherits the session's permissions in a trusted project. `reference-intake` has a Claude profile only.
+For direct maintenance, follow the relevant [catalog brief](../AGENTS.md#agenti-locali-per-i-cataloghi).
+For corpus work, follow the [reference intake rules](../AGENTS.md#corpus-di-riferimento-examples).
+
 ## Nothing is built on the developer's machine
 
 No build, lint or test that needs a build runs locally: no `cargo`, `tsc`, bundler, `npm run build` or `npm test`.
@@ -28,7 +51,7 @@ fails when any did.
 
 | Job | Runner | Prepare | Checks |
 | --- | --- | --- | --- |
-| `linux` | `ubuntu-latest` | `npm ci` in `viewer/`; a virtual environment with `pytest` and `jsonpointer` | In `viewer/`: `npm run typecheck`, `npm test`, `sigrid-check` on `src`, `app`, `start` and `pipeline`, `imago-check`. Then `pytest` on `tests/test_module_taxonomy.py` and the five test files of `tests/references/` |
+| `linux` | `ubuntu-latest` | `npm ci` in `viewer/` and a Python environment with pytest, NetworkX and the dependencies in [`verify.json`](../.github/verify.json) | Viewer type checks, tests, and `sigrid-check` on `src`, `app`, `start` and `pipeline`. Python checks cover module taxonomy, the reference corpus, security and versions, excluding `security_integration`. |
 | `windows` | `windows-latest` (the default) | Creates `apps\desktop\start` | In `apps\desktop\src-tauri`: `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` |
 
 Verify stays small on purpose: the Python suites that need real tools run on Modal, and builds and browser tests run
@@ -110,6 +133,16 @@ Modal's Linux containers, not on the developer's machine and not in Verify.
 | `corpus` | `benchmarks/module-runtime/modal_corpus.py` in shards, then `summarize.py`, with the artifact `kiri-corpus-report` |
 | `report` | Only the summary, from the artifacts of an earlier corpus run (`corpus_run`) |
 
+### Checking projection through hidden nodes
+
+1. To test the current checkout, run the [projection suites on Modal](../benchmarks/codebase-explorer/README.md#bounded-cycle-checks-on-modal-14-december-2026).
+   They cover cycles, refusals, evidence, profiles and conditions.
+2. To reproduce the [NetworkX comparison](../benchmarks/codebase-explorer/README.md#paired-projection-benchmark),
+   run `modal run benchmarks/codebase-explorer/modal_projection.py` from the repository root.
+   The launcher reads the two commits in `REVISIONS` from local Git history. Uncommitted changes
+   to the projection modules do not enter this comparison. Omit `--out` to print the new measurements
+   without overwriting the [recorded result](../benchmarks/codebase-explorer/results/projection.json).
+
 ## Live model tests through the internal gateway
 
 Tests that call a real model are opt-in and go through Mukade, the suite's model gateway client
@@ -129,8 +162,8 @@ Tests that call a real model are opt-in and go through Mukade, the suite's model
 
 ## Suite update
 
-[`suite.yml`](../.github/workflows/suite.yml) keeps the pins of Sigrid (the suite's design system) and Imago (the
-suite's application shell) at their latest releases. It runs every day, on demand (`gh workflow run suite.yml`) and on
+[`suite.yml`](../.github/workflows/suite.yml) keeps the pins of Sigrid (the suite's design system and desktop
+application shell) at its latest release. It runs every day, on demand (`gh workflow run suite.yml`) and on
 a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`](../.github/suite.json), it:
 
 1. moves the pins in `viewer/package.json`, `viewer/package-lock.json` and the `Cargo.toml` and `Cargo.lock` of
@@ -139,5 +172,6 @@ a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`
    committed pages in `daodan/assets` and `docs/pipeline`;
 3. commits to `develop` and starts `verify.yml` there, because a push made by a workflow starts none by itself.
 
-[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv`, the
-table of Ubuntu's system libraries, rebuilt with `python3 -m daodan.core.preparation.libraries`.
+[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv` and
+`daodan/data/system-pkgconfig.tsv`, the tables of Ubuntu's system libraries and pkg-config modules, rebuilt with
+`python3 -m daodan.core.preparation.libraries`.

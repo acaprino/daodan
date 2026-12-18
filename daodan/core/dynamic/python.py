@@ -42,8 +42,11 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, versions
+from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
 from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
 
@@ -54,22 +57,20 @@ from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
 # unittest needs none: it loads each module apart, and a failed import is a test in error.
 KEEP_GOING = "--continue-on-collection-errors"
-PYTHON, PYTHON3 = (3, 13, 18), "/usr/local/bin/python3"  # IMAGE's: its version, and where it is
+PYTHON, PYTHON3 = (3, 12, 3), "/usr/bin/python3"  # CPython in the pinned Ubuntu Noble image
 MONITORING = (3, 12)  # sys.monitoring, which the recorder is built on
 VERIFIED = ((3, 12), (3, 13))  # the releases the recorder's placing of a `with` block's exit is verified on
-NEWER = ((3, 12, 0), (3, 12, 99), (3, 13, 0), (3, 14, 0), (3, 15, 0), (3, 20, 0), (4, 0, 0))
 PYTEST = "9.1.1"  # brought where the project declares pytest and its environment does not hold it
 MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
 IN, VENVS = preparation.IN, preparation.VENVS
-BARE = re.compile(r"^v?(\d+(?:\.\d+){0,2})(?:[-+][0-9A-Za-z.-]+)?$")  # a version alone, an image's tag included
-CLAUSE = re.compile(r"\s*(~=|===?|!=|<=|>=|<|>|\^|~)?\s*v?(\d+(?:\.\d+)*)(?:\.\*)?\s*,?")
 UNREACHABLE = re.compile(r"ConnectionRefusedError|Connection refused|Network is unreachable|"
                          r"Temporary failure in name resolution|Name or service not known")
 MARK = re.compile(r"^DAODAN-DYNAMIC (\d+) (\S+) ?(.*)$", re.M)
 COLLECTING = re.compile(r"^_+ ERROR collecting (.+?) _+$", re.M)  # pytest's header of a module it could not collect
 SUMMARY = re.compile(r"^=*\s*((?:\d+ \w+, )*\d+ \w+) in [\d.]+s\b", re.M)  # pytest's last line: `1 failed, 2 passed`
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")  # a terminal's colours: pytest's with --color=yes or FORCE_COLOR
 RAN = ("passed", "failed", "xfailed", "xpassed")
 # what the preparation could not install for a run: the project, or its tests' dependencies; then the install's tail
 NOT_INSTALLED = re.compile(r"DAODAN-DYNAMIC (\d+) (not-installed|deps-failed)\n((?:.*\n)*?)DAODAN-DYNAMIC-END")
@@ -97,31 +98,6 @@ def external(callee: dict) -> dict:
     return {"manager": "python", "package": package.lower().replace("_", "-"), "version": callee.get("version")}
 
 
-def admits(stated: str, version: tuple) -> bool | None:
-    """Whether a stated Python (a version, a range of PEP 440 or Poetry clauses) admits `version`; None when it
-    is not written as versions and operators."""
-    text = BARE.sub(r"\1", stated.strip())
-    found, at = [], 0
-    while at < len(text):
-        clause = CLAUSE.match(text, at)
-        if clause is None or clause.end() == at:
-            return None
-        found.append(clause.group(1, 2))
-        at = clause.end()
-    for operator, numbers in found:
-        want = tuple(int(number) for number in numbers.split("."))
-        whole, same = want + (0,) * (3 - len(want)), version[:len(want)] == want
-        # the numbers a release keeps: all but the last for `~=`, the minor at most for Poetry's `~`, the major for `^`
-        compatible, tilde = max(1, len(want) - 1), min(2, len(want))
-        if not {None: same, "==": same, "===": same, "!=": not same, ">=": version >= whole, ">": version > whole,
-                "<=": version <= whole, "<": version < whole,
-                "~=": version >= whole and version[:compatible] == want[:compatible],
-                "~": version >= whole and version[:tilde] == want[:tilde],
-                "^": version >= whole and version[0] == want[0]}[operator]:
-            return False
-    return bool(found)
-
-
 def _inside(folder: str, root: str) -> bool:
     return root == "." or folder == root or folder.startswith(root + "/")
 
@@ -143,18 +119,19 @@ def _python(stated: list[dict], picked: bool = False) -> tuple[dict | None, dict
     install = None
     for item in stated:
         version, where = str(item["version"]), item.get("declared_in")
-        bare = BARE.match(version.strip())
+        # A single PEP 440 equality such as ==3.13.* names a toolchain just like the version file's 3.13.
+        bare = versions.python_series(version)
         admitted = admits(version, PYTHON)
         if bare:
-            numbers = tuple(int(number) for number in bare.group(1).split("."))
+            numbers = tuple(int(number) for number in bare.split("."))
             if numbers[:2] < MONITORING[:len(numbers[:2])]:
                 admitted = False
             elif not admitted:
-                install = install or {**item, "version": bare.group(1)}
+                install = install or {**item, "version": bare}
                 continue
         if admitted is not False:
             continue
-        if bare or not any(admits(version, newer) for newer in NEWER):
+        if bare or versions.python_at_least(version, MONITORING) is False:
             return {"kind": "python_too_old", "path": where,
                     "detail": f"the project states Python {version} ({where}): the recorder needs sys.monitoring, "
                               "Python 3.12 or later, and the tests are not run on a Python the project does not "
@@ -183,9 +160,21 @@ def _request(stated: list[dict], env: str) -> dict | None:
     return item if item and admits(str(item["version"]), PYTHON) is False else None
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def _runner_args(argv: list[str], runner: str) -> list[str] | None:
+    """Arguments after `runner` when `argv` invokes `pytest` or `unittest` directly (or behind an environment's
+    `run`, such as `uv run pytest -v`), else None (run `argv` as a script)."""
+    from daodan.core.premap import python_tests
+    words = list(argv)
+    if words[:2] in (["uv", "run"], ["poetry", "run"], ["pdm", "run"], ["pipenv", "run"], ["hatch", "run"]):
+        words = words[2:]
+    matched, rest = python_tests.runner(words)
+    return list(rest) if matched == runner else None
+
+
+def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)`, a file's
-    text: see the module's docstring. A run is `{root, runner, declared_in, argv, env, manager, install}`:
+    text: see the module's docstring. Without the `recorder` (the module's test gate runs the command, records
+    nothing) the recorder's refusals of a Python (`_python`) do not drop a run. A run is `{root, runner, declared_in, argv, env, manager, install}`:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
     entry's, and `python_request` is said where uv picks the Python (`_request`)."""
@@ -235,7 +224,7 @@ def plan(record: dict, files: list[str], read) -> dict:
                   and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
         picked = held.get(env) == "uv"
         gap, install = _python(stated, picked)
-        if gap:
+        if gap and recorder:
             gaps.append(gap)
             continue
         if install and install not in toolchains:
@@ -257,10 +246,11 @@ def plan(record: dict, files: list[str], read) -> dict:
         manifest = posixpath.normpath(f"{env}/pyproject.toml") if env is not None else None
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
+        parsed = _runner_args(test["argv"], test["runner"]) if test.get("argv") and not test.get("script") else None
+        as_script = bool(test.get("script") or (test.get("argv") and parsed is None))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     **({"argv": test["argv"], "script": True} if test.get("script") else {"argv": [
-                         "-m", test["runner"], *(dynamic.arguments(test["argv"], test["runner"])
-                                                 if test.get("argv") else test.get("args", ())), *(
+                     **({"argv": list(test["argv"]), "script": True} if as_script else {"argv": [
+                         "-m", test["runner"], *(parsed if parsed is not None else test.get("args", ())), *(
                              [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})
@@ -388,25 +378,37 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                        *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]))})
 
 
-def sites(folder: Path, run: int | None = None) -> list[dict]:
+CONTROL_FAMILY = "python"
+
+
+def control_sites(control: dict) -> list[dict]:
+    return [site for site in control.get("server_sites") or () if dynamic.well_formed(site)]
+
+
+def sites(folder: Path, run: int | None = None, pattern: str | None = None) -> list[dict]:
     """The sites of the observation files in `folder` (one per process, `observed-<run>-<pid>.json`; of one run
-    or of all), each site once with every callee a process saw there. The project's processes write in that
-    folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not as the recorder writes
-    it is left out."""
-    merged: dict = {}
-    for path in sorted(Path(folder).glob(f"observed-{'*' if run is None else run}-*.json")):
+    or of all; or the files `pattern` names), each site once with every callee a process saw there. The project's
+    processes write in that folder too, so a file is untrusted (`dynamic.recorded`): a file or a site that is not
+    as the recorder writes it is left out."""
+    found = []
+    for path in sorted(Path(folder).glob(pattern or f"observed-{'*' if run is None else run}-*.json")):
         try:
             data = dynamic.decoded(dynamic.recorded(path))
         except (OSError, ValueError):
             continue  # a process killed while it wrote: its file is no observation
-        found = data.get("sites") if isinstance(data, dict) else None
-        for site in found if isinstance(found, list) else ():
-            if not dynamic.well_formed(site):
-                continue
-            key = (site["file"], site["line"], site["column"], site["name"], site["role"])
-            entry = merged.setdefault(key, {**site, "callees": {}})
-            entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})
-    return [{**entry, "callees": list(entry["callees"].values())} for _key, entry in sorted(merged.items())]
+        listed = data.get("sites") if isinstance(data, dict) else None
+        found += [site for site in listed if dynamic.well_formed(site)] if isinstance(listed, list) else []
+    return merged(found)
+
+
+def merged(found: list[dict]) -> list[dict]:
+    """Each site of well-formed `found` once, with every callee seen there, in the order of their places."""
+    held: dict = {}
+    for site in found:
+        key = (site["file"], site["line"], site["column"], site["name"], site["role"])
+        entry = held.setdefault(key, {**site, "callees": {}})
+        entry["callees"].update({json.dumps(callee, sort_keys=True): callee for callee in site["callees"]})
+    return [{**entry, "callees": list(entry["callees"].values())} for _key, entry in sorted(held.items())]
 
 
 def _text(path: Path) -> str:
@@ -422,6 +424,26 @@ def _uncollected(log: str) -> list[dict]:
         error = next((line[1:].strip() for line in block.splitlines() if line.startswith("E ")), "")
         found.append({"file": header.group(1), "error": error[:200]})
     return found
+
+
+def _summaries(log: str) -> list[dict[str, int]]:
+    """What each pytest summary line of a log counts (`1 failed, 2 passed`), by outcome, its colours removed."""
+    return [{{"errors": "error"}.get(name, name): int(count) for count, name in re.findall(r"(\d+) (\w+)", summary)}
+            for summary in SUMMARY.findall(ANSI.sub("", log))]
+
+
+def summary_counts(log: str) -> dict[str, int]:
+    """What pytest's last summary line counts, by outcome; empty without one."""
+    summaries = _summaries(log)
+    return summaries[-1] if summaries else {}
+
+
+def ran_none(log: str) -> bool:
+    """Whether pytest's summaries count outcomes and none of them a test that ran (`RAN`): all skipped or deselected.
+    A log with several sessions (tox's environments, a script that runs pytest twice) ran none only if none of them
+    did; without a summary line nothing is said."""
+    summaries = _summaries(log)
+    return bool(summaries) and not any(counts.get(name) for counts in summaries for name in RAN)
 
 
 def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
@@ -448,6 +470,10 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                                              "recorder needs sys.monitoring, Python 3.12 or later")]
     if not code:
         return entry, [gap("tests_not_started", f"{command}: the run ended before the tests' exit ({ended})")]
+    from daodan.core.dynamic import module_runtime
+    from daodan.core.premap import python_tests
+    # An arbitrary command's codes and log are its own, unless it is pytest's or unittest's own command.
+    said = python_tests.runner(run["argv"])[0] if run.get("script") else run["runner"]
     gaps = []
     stop = dynamic.stopped(entry["exit_code"], entry["seconds"], LIMIT)
     if stop == "timeout":
@@ -457,21 +483,23 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed after {entry['seconds']} s, as a process is when the "
                                         f"container's memory limit ({memory / 2**30:g} GB) is reached: {tail}"))
-    elif entry["exit_code"] == 5 and not run.get("script"):  # an arbitrary command's codes are its own
+    elif entry["exit_code"] == 5 and (not run.get("script") or said in module_runtime.QUIT_EMPTY):
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
     elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):
         entry["state"] = "ran"
         uncollected = _uncollected(log) if run["runner"] == "pytest" else []
-        summary = SUMMARY.findall(log)
-        counts = {{"errors": "error"}.get(name, name): int(count)
-                  for count, name in re.findall(r"(\d+) (\w+)", summary[-1] if summary else "")}
+        counts = summary_counts(log)
         beyond = counts.get("failed") or counts.get("error", 0) > len(uncollected)  # more than the modules' errors
         if entry["exit_code"] and (not uncollected or beyond):
             gaps.append(gap("tests_failed", f"{command}: some tests failed, and a test that fails may stop before "
                                             f"its calls: {tail}"))
+        if entry["exit_code"] == 0 and not uncollected and said in module_runtime.SUMMARISED and ran_none(log):
+            # Code 0 with no test run is not a pass: pytest's summary says what ran (`12 skipped`).
+            entry["state"] = "no_tests"
+            gaps.append(gap("no_tests", f"{command} ran no test: {tail}"))
         if uncollected:
-            if counts and not any(counts.get(name) for name in RAN):
+            if ran_none(log):
                 entry["state"] = "not_started"
             said = "; ".join(f"{item['file']} ({item['error']})" for item in uncollected[:5])
             gaps.append({**gap("tests_not_collected",
@@ -486,14 +514,14 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str, memor
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
                         "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
-    if version and tuple(int(number) for number in version.split(".")[:2]) not in VERIFIED:
+    if version and versions.numeric_release(version)[:2] not in VERIFIED:
         gaps.append(gap("recorder_unverified",
                         f"{command} ran on Python {version}: the recorder is verified on CPython 3.12 and 3.13, and "
                         "may misplace a with block's exit on another"))
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""
@@ -505,6 +533,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     prepare, execute, needs = scripts(planned)
     runs = planned["runs"]
+    interpreters = {run["root"]: _interpreter(i, run) for i, run in enumerate(runs) if run["runner"] != "tox"}
 
     def inputs() -> dict:
         return {f"{IN}/{RECORDER.name}": RECORDER,
@@ -512,9 +541,10 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env={**preparation.ENV, "LANG": "C.UTF-8"}, timeout=len(runs) * (LIMIT + 120), memory=MEMORY,
+        **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),
+        timeout=len(runs) * (LIMIT + 120),
         registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
-        tools=needs["tools"])
+        tools=needs["tools"], prepare_steps=lambda steps: preparation.python.install_steps(steps, interpreters))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}

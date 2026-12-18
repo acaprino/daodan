@@ -73,7 +73,7 @@ jobs:
           function Latest([string] $prefix) {
             $tag = gh api "repos/$repo/releases/latest" --jq .tag_name 2>&1
             if ($LASTEXITCODE) { if ("$tag" -match 'Not Found') { return $null }; Fail "the latest release could not be read: $tag" }
-            if ($tag.StartsWith($prefix)) { $tag.Substring($prefix.Length) } else { $tag }
+            if ($tag.StartsWith($prefix)) { $tag.Substring($prefix.Length) } else { $tag -replace '^\D+', '' }
           }
 
           $mode = if ($env:EVENT -eq 'pull_request') { 'pull-request' } elseif ($env:BRANCH -in 'develop', 'main') { $env:BRANCH }

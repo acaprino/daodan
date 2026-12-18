@@ -23,8 +23,9 @@ three tools; `find_modules` runs them in one container run ([step 4](../../../ar
 - **Tools.** `TOOLS["profiles"]` in `daodan/core/container_runner.py` installs the three pinned static Linux amd64
   binaries, each checked by its SHA-256, into the run's tool folder, so Skaffold finds `kustomize` and `helm` on
   `PATH`.
-- **Isolation.** Every command has `phase: "execute"` and runs over a copy of the project. Each value of a tracked
-  environment file is replaced by a placeholder before the commands run (`container.named`).
+- **Isolation.** Every command has `phase: "execute"` and runs on a
+  [pre-map copy](../../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking).
+  Environment files use placeholders except for empty values, boolean words and numbers of up to five digits.
 - **Output.** `_parse_k8s_manifests` reads the rendered YAML as data: PyYAML nodes, nothing tagged is constructed,
   and a text that expands past `MAX_YAML_NODES` (1,000,000 nodes) through aliases and merge keys reads as empty.
 - **Facts.** Each successful command with content becomes one `profiles` fact
@@ -49,7 +50,7 @@ folder becomes a profile fact with `tool: "kubernetes"` and the `file:line` of e
 
 ## Dependencies, index and run
 
-The family restores no dependency, has no language to index in step 6 and runs nothing in step 7. Remote chart
+The family restores no dependency, has no language to index in step 5 and runs nothing in step 7. Remote chart
 repositories and remote Kustomize bases are not fetched; a profile that needs one fails to render.
 
 ## What a profile contributes to the map

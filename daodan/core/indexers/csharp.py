@@ -86,6 +86,8 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.languages._treesitter import descendants
@@ -116,6 +118,9 @@ LISTED = re.compile(r'"([^"]+\.(?:cs|vb)proj)"')  # the projects a solution list
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True
+INDEX_VERSION = BUILD
+ADAPTER_FILES = ("indexers/jvm.py", "indexers/clang.py")
+MODELS = ("dotnet",)  # the pre-map source of UNIT_KINDS
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -527,7 +532,7 @@ def workspace_failures(log: str) -> dict[str, list[str]]:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots, units=(), toolchains=(),
-          engine=None, memory: int = MIN_FREE, timeout: float = 3600, declared: dict | None = None) -> dict:
+          engine=None, memory: int = MIN_FREE, timeout: float = 3600, declared: dict | None = None) -> IndexResult:
     """The index of each solution in `roots` and of each project of `units` no solution lists, in one container
     run, with its runs, each run's state (`builds`) and what `missing` reads (`configs`); `files` is not used:
     MSBuild decides what a project compiles. `gaps` says what the preparation could not install or restore and
@@ -545,7 +550,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
         said = "".join(f"; {item['root'] or '.'}: {item['reason']}" for item in states)
         return {**unavailable(f"no solution or C# project in the pre-map: nothing builds these files{said}",
                               "declare the project (a .csproj, or a solution that lists it)"),
-                **({"builds": states} if states else {})}
+                **({"builds": states} if states else {"no_unit": True})}
     out_dir = work_dir / "container"
     back = out_dir / Path(OUT).name
     shutil.rmtree(back, ignore_errors=True)
@@ -556,7 +561,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     prepare, execute = scripts(sdk["lines"], wanted)
     result = container.run_in_container(
         project_dir, ["bash", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["bash", "-c", prepare],
-        outputs=[OUT], env=dict(ENV), timeout=timeout, memory=memory, pids=PIDS,
+        outputs=[OUT], **preparation.resources(preparation.dotnet, project=project_dir, least=memory, env=ENV),
+        timeout=timeout, pids=PIDS,
         registries=(*REGISTRIES, *sdk["hosts"], *(declared or {}).get("hosts", ())), engine=engine,
         inputs=lambda: {
             f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)

@@ -4,12 +4,17 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 import posixpath
+import re
 import shlex
 import tomllib
 
+from packaging.utils import canonicalize_name
+
+from daodan.core import versions
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
+    PreparationPlan,
     STATE,
     T,
     TAR,
@@ -30,6 +35,45 @@ from .base import (
     sq,
 )
 
+PLANNING = {
+    # https://docs.astral.sh/uv/concepts/projects/sync/
+    "uv": "Restore: uv run --no-sync assumes an environment already synced for the selected project. "
+          "Check the declared groups and extras before choosing the restore.",
+    # https://docs.pytest.org/en/stable/reference/exit-codes.html
+    "pytest": "Tests: keep the configured working directory, paths and selectors. Exit 5 means no tests "
+              "collected. Check discovery and selection before changing dependencies.",
+    # https://docs.djangoproject.com/en/stable/topics/testing/overview/
+    "django": "Tests: confirm the settings and database backend for this suite. Django's test runner normally "
+              "creates its own test database. Check access first and never migrate a live database.",
+    # https://pip.pypa.io/en/stable/cli/pip_install/
+    "pip": "Restore: install the requirements file or the project the module declares. An editable install "
+           "of the project itself is what makes its package and console scripts available.",
+    # https://python-poetry.org/docs/cli/#install
+    "poetry": "Restore: poetry install also installs the project itself unless --no-root. --with, --only and "
+              "--extras select groups and extras. Run commands with poetry run in that environment.",
+    # https://flask.palletsprojects.com/en/stable/cli/
+    "flask": "Start: flask run finds the application from --app or FLASK_APP, else app.py or wsgi.py, as app, "
+             "application or a create_app factory. Cite where the project sets it.",
+    # https://fastapi.tiangolo.com/fastapi-cli/
+    "fastapi": "Start: fastapi dev reloads and listens on 127.0.0.1:8000. fastapi run is production mode on "
+               "0.0.0.0. Either needs the module that holds the app. Cite where it is defined.",
+    # https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+    "streamlit": "Start: streamlit run <script> serves on port 8501. Its first run can prompt for an email "
+                 "and wait unless server.headless is set. Check .streamlit/config.toml.",
+    # https://gunicorn.org/reference/settings/
+    "gunicorn": "Start: gunicorn <module>:<application> binds 127.0.0.1:8000 by default and reads "
+                "./gunicorn.conf.py when present. Read that file before choosing a bind or workers.",
+    # https://docs.celeryq.dev/en/stable/userguide/workers.html
+    "celery": "A Celery worker (celery -A <app> worker) is a background process, not a web start, and needs "
+              "its broker reachable. Check which service supplies the broker.",
+    # https://alembic.sqlalchemy.org/en/latest/tutorial.html
+    "alembic": "alembic upgrade head changes the database that sqlalchemy.url or env.py names. It is a "
+               "migration, not a build. Run it only against a service this run created.",
+    # https://www.gradio.app/docs/gradio/blocks#launch
+    "gradio": "Start: run the script that calls launch(). It blocks and serves on the first free port from "
+              "7860, or GRADIO_SERVER_PORT. Read the port it prints.",
+}
+
 UV_VERSION = "0.11.28"
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 UV_NEED = {"files": [UV], "setup": [UNPACK_UV], "version": UV_VERSION, "caps": TAR}
@@ -45,16 +89,51 @@ POETRY_NEED = {
 }
 NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
 ENV = None
+# Python 3.13+ honours PYTHON_CPU_COUNT. Earlier os.cpu_count() can report the host, so
+# bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
+WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
-PYTHON = ("pyproject.toml", "requirements.txt")
+# a folder pip installs (a `setup.py` alone too: pip and uv build it with setuptools' legacy backend, PEP 517's
+# fallback) or whose requirements it reads
+PYTHON = ("pyproject.toml", "requirements.txt", "setup.py")
+PIP = (("pip", "install"), ("pip3", "install"), ("python", "-m", "pip", "install"),
+       ("python3", "-m", "pip", "install"))
+# The Ubuntu packages the source build of a distribution asks, as its own guide lists them: neither has a Linux wheel
+# on PyPI (pycairo 1.29.2 has Windows wheels alone, PyGObject 3.58.1 its sdist alone), so a restore that holds one
+# builds it (`benchmarks/gui-python/README.md`, «System packages of a toolkit»). Evaluated: PEP 725's `[external]`
+# table, where a distribution would state them for a tool to read; it is a draft and pycairo's `pyproject.toml` has
+# none, so the guide's line is the source.
+# pycairo: https://pycairo.readthedocs.io/en/latest/getting_started.html («Ubuntu/Debian»).
+# PyGObject: https://pygobject.gnome.org/getting_started.html («Installing from PyPI with pip», Ubuntu / Debian).
+# shortcut: the names the project declares, not the ones a dependency brings; read the lockfiles when a case asks.
+SOURCE_BUILDS = {
+    "pycairo": ("libcairo2-dev", "pkg-config", "python3-dev"),
+    "pygobject": ("libgirepository-2.0-dev", "gcc", "libcairo2-dev", "pkg-config", "python3-dev", "gir1.2-gtk-4.0"),
+}
 VENVS = f"{STATE}/venvs"
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
 UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 PIP_FILES = (
-    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; a="-r $r"; for x in *requirements*.txt'
+    'r=requirements.txt; [ -f $r ] || r=pyproject.toml; [ -f $r ] || [ ! -f setup.py ] || r=setup.py; a="-r $r"; for x in *requirements*.txt'
     ' requirements/*.txt; do [ -f "$x" ] && [ "$x" != "$r" ] && a="$a -r $x"; done'
+)
+
+
+# Poetry installs no Python: on a project that admits none of those on the path it stops and names `env use`
+# (measured on Gaphor, `>=3.13,<3.16` on the image's 3.12: `benchmarks/gui-python/README.md`). Where uv finds none
+# there for the folder's request (`uv python find --no-managed-python`: a version file, else `requires-python`, as
+# `uv sync` reads them), Poetry is given the one uv finds among its own, or downloads as it does for pip's environment
+# above (`uv venv`, the command of uv 0.11 that follows the project's request when it downloads; `uv python install`
+# without a version installs the latest). The test reads the path alone, so Poetry is told of a Python uv holds
+# among its own too: whether Poetry would find that one by itself is not measured.
+# shortcut: `tool.poetry.dependencies.python` alone is no request uv reads, so such a project keeps Poetry's stop;
+# upgrade when a case has it.
+POETRY_PYTHON = (
+    "{ uv python find --no-managed-python > /dev/null 2>&1 || { { p=$(uv python find 2> /dev/null)"
+    ' || { UV_NO_PROGRESS=1 UV_PYTHON_DOWNLOADS=automatic uv venv -q "$(mktemp -d)" && p=$(uv python find); }; }'
+    ' && poetry env use "$p"; }; } && '
 )
 
 
@@ -89,6 +168,7 @@ RESTORES = {
         "error": "poetry.lock|Error|error",
         "hosts": (),
         "line": "poetry install --no-root --no-interaction",
+        "project_line": POETRY_PYTHON + "poetry install --no-root --no-interaction",
     },
     "pip": {
         "marks": PYTHON,
@@ -106,6 +186,46 @@ RESTORES = {
 
 
 PYTHON_PROGRAMS = ("python", "python3", "pip3", *(runner for runner in PYTHON_RUNNERS if runner != "tox"))
+# The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
+# `crates/uv/src/commands/python/list.rs`), which uv has already filtered by the specifier; none is said as
+# `DAODAN-MISSING` with its cause. uv lists pre-releases with every request, so a final release is one whose
+# version is its own major, minor and patch.
+NEWEST = (
+    "import json, subprocess, sys\n"
+    "said, spec, *others = sys.argv[1:]\n"
+    "listed = json.loads(sys.stdin.read() or '[]')\n"
+    "for other in others:\n"
+    f"    listed.extend(json.loads(subprocess.check_output(['{T}/bin/uv', 'python', 'list', '--only-downloads', "
+    "'--all-versions', '--output-format', 'json', '--no-config', '--offline', other])))\n"
+    "final = [d['version_parts'] for d in listed if d['implementation'] == 'cpython'"
+    " and d['variant'] == 'default' and d['version'] == '{major}.{minor}.{patch}'.format(**d['version_parts'])]\n"
+    "best = max(final, key=lambda p: (p['major'], p['minor'], p['patch']), default=None)\n"
+    "if best is None:\n"
+    f"    sys.exit('DAODAN-MISSING ' + said + ' uv {UV_VERSION} lists no CPython release for the request '"
+    " + spec)\n"
+    "print('{major}.{minor}.{patch}'.format(**best))\n"
+)
+
+
+def newest(_tool: str, ranges: list[str], said: str, mise: str, *, named=None) -> tuple[list, str]:
+    """`(files, command)`: the command prints the newest CPython release that every PEP 440 specifier of `ranges`
+    admits, judged by the pinned uv over the download list built into it (`uv python list`; no network)."""
+    # uv accepts PEP 440 intersections. Expand Poetry unions before crossing into Kiri.
+    specs = [""]
+    for request in ranges:
+        try:
+            options = versions.python_specs(request, tool=True)
+        except (ValueError, TypeError, OverflowError):
+            options = (request,)  # let uv report a syntax it alone understands
+        if len(specs) * len(options) > 32:
+            return [], f"echo {shlex.quote('DAODAN-MISSING ' + said + ' too many version alternatives')} >&2; false"
+        specs = [",".join(filter(None, (spec, option))) for spec in specs for option in options]
+    specs = [spec or ">=0" for spec in specs]
+    resolve = f'channel=$({mise} latest {shlex.quote(f"python@{named}")}) && ' if named else ""
+    requests = [shlex.quote(spec) + (',=="$channel"' if named else "") for spec in specs]
+    return [UV], (f"{{ {UNPACK_UV}; }} >&2 && {resolve}{T}/bin/uv python list --only-downloads --all-versions"
+                  f" --output-format json --no-config --offline {requests[0]}"
+                  f" | python3 -I -c {shlex.quote(NEWEST)} {shlex.quote(said)} {' '.join(requests)}")
 
 
 def used(one: dict) -> bool:
@@ -160,6 +280,49 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     return shlex.quote(f"{VENVS}/{env}/bin/python")
 
 
+def pip_prefix(words):
+    return next((p for p in PIP if tuple(words[:len(p)]) == p), None)
+
+
+def _installers(script):
+    """Direct pip and uv invocations. Only pip needs its program name rewritten."""
+    from daodan.core.premap import shell
+    for group in shell.direct_commands(script):
+        for node, words in group:
+            prefix = pip_prefix(words)
+            if prefix or words[:3] == ["uv", "pip", "install"] or words[:2] == ["uv", "sync"]:
+                yield node, prefix
+
+
+def install_steps(steps, interpreters: dict[str, str]) -> list[dict]:
+    """Target the interpreter chosen by the restore. Keep the arguments and shell control flow of linked CI steps."""
+    unique = set(interpreters.values())
+    fallback = next(iter(unique)) if len(unique) == 1 else None
+
+    def bind(step):
+        script = step.get("run")
+        root = step.get("root") or step.get("cwd") or "."
+        python = interpreters.get(root, fallback)
+        if not script or not python:
+            return step
+        commands = list(_installers(script))
+        if not commands:
+            return step
+        text = script.encode()
+        for node, prefix in reversed(commands):
+            if prefix:
+                # Replace through the 'install' argument only. Preserve quotes, expansions and continuations.
+                end = node.children_by_field_name("argument")[len(prefix) - 2].end_byte
+                text = text[:node.start_byte] + b"uv pip install" + text[end:]
+        # python_interpreter returns a shell word, including Poetry's environment lookup.
+        setup = (f'_daodan_py={python}\n'
+                 'export VIRTUAL_ENV="${_daodan_py%/bin/*}"\n'
+                 'export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"\n')
+        return {**step, "run": setup + text.decode()}
+
+    return [bind(step) for step in steps]
+
+
 def packaged(project: Path, rel_folder: str) -> bool:
     """Whether `rel_folder` declares a PEP 518 `[build-system]` or `setup.py`."""
     if (project / rel_folder / "setup.py").is_file():
@@ -168,6 +331,75 @@ def packaged(project: Path, rel_folder: str) -> bool:
         return "build-system" in tomllib.loads((project / rel_folder / "pyproject.toml").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
+
+
+def source_builds(packages) -> list[dict]:
+    """`{name, declared_in}` of the declared packages among `packages` (the pre-map's, their names as written) whose
+    source build asks system packages (`SOURCE_BUILDS`), by PyPI's normalized name: what `plan` reads as
+    `planned["source_builds"]`."""
+    return [{"name": name, "declared_in": one["declared_in"]} for one in packages or ()
+            if one.get("ecosystem") == "pypi" and one.get("declared_in")
+            and (name := canonicalize_name(str(one.get("name") or ""))) in SOURCE_BUILDS]
+
+
+# A call `gi.require_version(<string>, <string>)`: PyGObject's «Ensures the namespace gets loaded with the given
+# version» (https://pygobject.gnome.org/guide/api/api.html). Evaluated: PyGObject resolves a namespace only when the
+# line runs, and no tool of PyGObject or of GObject Introspection was found that lists the namespaces a program
+# asks, so the calls are read from the syntax tree. The bare name counts too (`from gi import require_version`); it
+# is not resolved, so a project's own function of that name counts as well (gtimelog's wraps PyGObject's), and a
+# name that is no typelib ends as a line of the log.
+# shortcut: two plain strings alone, not `require_versions` or a call through another name; read them when a case
+# has one.
+REQUIRE_VERSION = "require_version"
+TYPELIB_PART = re.compile(r"[A-Za-z0-9_.-]+")  # GI namespace / version identifier (no whitespace or newlines)
+
+
+def typelibs(project: Path, files) -> list[str]:
+    """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
+    `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
+    parsed asks none here: the start then names the typelib it lacks."""
+    from daodan.core import confinement, source_files
+    from daodan.core.languages._treesitter import get_parser, nodes_of_types
+
+    root = Path(project).resolve()
+    asked: set[str] = set()
+    for rel in files:
+        if not rel.endswith(".py"):
+            continue
+        try:
+            path = confinement.safe_subpath(root, rel)
+            read = confinement.read_source(root, path, source_files.MAX_PARSE_BYTES)
+        except (OSError, confinement.ConfinementError):
+            continue
+        if read is None:
+            continue
+        source = read[1]
+        if REQUIRE_VERSION.encode() not in source or (pair := get_parser("python")) is None:
+            continue
+        for call in nodes_of_types("python", pair[0].parse(source).root_node, ["call"]):
+            function, arguments = call.child_by_field_name("function"), call.child_by_field_name("arguments")
+            if function is None or arguments is None:
+                continue
+            named = function
+            if function.type == "attribute":  # gi.require_version
+                owner, named = function.child_by_field_name("object"), function.child_by_field_name("attribute")
+                if owner is None or owner.type != "identifier" or owner.text != b"gi":
+                    continue
+            if named is None or named.type != "identifier" or named.text != REQUIRE_VERSION.encode():
+                continue
+            texts = []
+            for one in arguments.named_children[:2]:
+                if [child.type for child in one.children] != ["string_start", "string_content", "string_end"]:
+                    continue
+                prefix = (one.children[0].text or b"").decode("ascii", "ignore").lower().rstrip("'\"")
+                if "b" in prefix:  # bytes literals are not GI namespace/version strings
+                    continue
+                value = one.children[1].text.decode("utf-8", "replace")
+                if TYPELIB_PART.fullmatch(value):
+                    texts.append(value)
+            if len(texts) == 2:
+                asked.add(f"{texts[0]}-{texts[1]}.typelib")
+    return sorted(asked)
 
 
 def python_vcs(files, read) -> dict:
@@ -243,18 +475,28 @@ def plan(
     *,
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
-) -> dict:
-    """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks."""
+) -> PreparationPlan:
+    """Plan Python virtual environments, dependency restores, editable installs, `PATH` prefixes, and checks. A start
+    that names extras of its project (`extras`, `script_discovery.launchers`: the one that installs the toolkit it
+    shows) gets them, with their dependencies (`uv pip install -e 'folder[extra]'`). An environment whose manifests
+    declare a distribution of `SOURCE_BUILDS` (`planned["source_builds"]`) gets that distribution's system packages
+    before the restores, from APT as root (`setup`, `keep_root`); one that declares PyGObject also gets the package
+    of each typelib its sources ask (`typelibs`, the table of `libraries`)."""
     py_apps = [one for one in planned.get("apps") or () if used(one)]
     if not py_apps:
         return {}
-    held = python_environments(perimeter_files(project))
-    resolved: list[tuple[dict, str, str]] = []
+    files = perimeter_files(project)
+    held = python_environments(files)
+    resolved: list[tuple[dict, str, str | None]] = []
     required: set[tuple[str, str]] = set()
     for one in py_apps:
         root = posixpath.normpath(one.get("root") or ".")
         env = python_environment(held, root)
         if env is None:
+            # A script without a manifest still needs a private environment for selected pip installs.
+            if any((step.get("cwd") or ".") == root and next(_installers(step["run"]), None)
+                   for step in (planned.get("beside") or {}).get("steps", ()) if step.get("run")):
+                resolved.append((one, root, None))
             continue
         resolved.append((one, env, held[env]))
         if "verify" in one:
@@ -267,14 +509,22 @@ def plan(
     paths: dict[str, str] = {}
     checks_map: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    empty = set()
+    extras: dict[str, set[str]] = {}
     target_log = restore_log()
     for one, env, manager in resolved:
-        python_bin = python_interpreter(env, manager, "/work")
+        python_bin = python_interpreter(env, manager or "pip", "/work")
+        interpreters[one["root"]] = python_bin
+        paths[one["root"]] = f'"$(dirname {python_bin})"'
+        if manager is None:
+            empty.add(env)
+            checks_map[one["root"]] = f"test -x {python_bin}"
+            continue
         if "verify" in one:
             marker = failure_marker(manager, env)
             checks_map[one["root"]] = f"test ! -f {marker} && test -x {python_bin}"
-            interpreters[one["root"]] = python_bin
-        paths[one["root"]] = f'"$(dirname {python_bin})"'
+        if one.get("extras") and packaged(project, env):
+            extras.setdefault(env, set()).update(one["extras"])
         folders = restores.setdefault(manager, [])
         if env not in folders:
             folders.append(env)
@@ -285,17 +535,52 @@ def plan(
                     f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
                     f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2"
                 )
+    for env, names in sorted(extras.items()):
+        manager = held[env]
+        python_bin = python_interpreter(env, manager, "/work")
+        wanted = shlex.quote(f"{posixpath.normpath(posixpath.join('/work', env))}[{','.join(sorted(names))}]")
+        mark = f"touch {failure_marker(manager, env)}; " if (manager, env) in required else ""
+        uv_env = "UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1 " if manager == "poetry" else ""
+        overrides = f"$([ -s {WITHOUT} ] && printf '%s ' --overrides {WITHOUT})"
+        installs.append(f"{uv_env}uv pip install -q --python {python_bin} -e {wanted} {overrides}"
+                        f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                        f" {shlex.quote(env)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2")
     build_restore = restore_fn or _default_restore
     restore_lines: list[str] = []
     for manager, folders in restores.items():
         entries = [(env, (manager, env) in required) for env in folders]
         restore_lines.extend(restore_manager_folders(build_restore, manager, entries, project_python=True))
     needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
+    if empty:
+        needs.append("uv")
+        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
     hosts = (
-        *(RESTORES["uv"]["hosts"] if any(manager == "pip" for manager, _ in required) else ()),
+        *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),
     )
+    declaring: dict[str, set[str]] = {}  # the environments that declare each distribution of SOURCE_BUILDS
+    for one in planned.get("source_builds") or ():
+        for _, env, _ in resolved:
+            if inside(folder_of(one["declared_in"].split("#", 1)[0]), env):
+                declaring.setdefault(one["name"], set()).add(env)
+    built = sorted(declaring)
+    system: dict = {}
+    if built:
+        from . import libraries, system_packages  # system_packages imports this module
+        names = list(dict.fromkeys(name for distribution in built for name in SOURCE_BUILDS[distribution]))
+        asked = libraries.packages(typelibs(project, [
+            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))]))
+        names += sorted({owners[0] for owners in asked.values() if len(owners) == 1} - set(names))
+        unknown = sorted(name for name, owners in asked.items() if len(owners) != 1)
+        system = {"keep_root": True, "setup": [
+            *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
+              for name in unknown),
+            f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.install(names)}"
+            f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
+            " not install (prepare.log)' >&2"]}
+        hosts = (*hosts, *system_packages.ARCHIVES)
     return {
+        **system,
         "needs": needs,
         "lines": [f"mkdir -p {VENVS}", *restore_lines, *installs],
         "hosts": hosts,

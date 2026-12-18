@@ -1,5 +1,7 @@
 # Cross-cutting · Container isolation and egress firewall
 
+[← Orchestration](pipeline-orchestration.md) · [L3 · Run an analysis](../../README.md#shared-services) · [Secrets and masking →](secrets-and-masking.md)
+
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Summary:**
 > [Safety model](../../overview/safety-model.md) · **Index:** [Architecture](../README.md) · **Related:**
 > [Secrets and masking](secrets-and-masking.md)
@@ -15,7 +17,7 @@ detail behind the [safety model](../../overview/safety-model.md); environment-fi
 |---|---|
 | [`daodan/core/container.py`](../../../daodan/core/container.py) | The run (`run_in_container`, `run_once`, `run_commands`, `build_image`), the copy (`copy_perimeter`), phases, the proxy and pod containers, the run registry, and Kiri in WSL 2 on Windows |
 | [`daodan/core/kiri_linux.py`](../../../daodan/core/kiri_linux.py) | Kiri on Linux as root: host checks, engine root, namespaces, entry checks |
-| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 5 (`runner`, `TOOLS`, `IMAGE`) |
+| [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) | The launcher of the commands of steps 4 and 6 (`runner`, `TOOLS`, `IMAGE`) |
 | [`daodan/core/sandbox_factory.py`](../../../daodan/core/sandbox_factory.py) | `SandboxSession`: preflight, then one engine lease shared by several runs |
 | [`daodan/core/preparation/`](../../../daodan/core/preparation/), `node_preparation.py`, `docker_build.py` | Toolchains and dependency restores, the Node restore shared by one analysis, a Dockerfile's build stage replayed as a preparation |
 | [`daodan/core/egress.py`](../../../daodan/core/egress.py) | The host policy: canonical list, kept and session answers, pending requests, `preflight` |
@@ -80,7 +82,7 @@ and the two Node seed volumes for a whole analysis.
 
 Symbols are in `container.py` unless another module is named.
 
-1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 5,
+1. **Preflight** (`egress.preflight`, before any engine is acquired). Called by `container_runner` for steps 4 and 6,
    by each analyzer stage (`engine_pass`, `SandboxSession.preflight`) and by `dynamic` for step 7. A declared host
    nobody decided gives `approval_required`; in the App the call waits for the answer instead.
 2. **Size and engine.** `_sized` sets the memory limit from the host's free memory (`granted`, `shape`: up to 4 CPUs
@@ -91,13 +93,14 @@ Symbols are in `container.py` unless another module is named.
    removes what the entries of ended processes name on this engine; a removal that fails stays on record.
 4. **Copy** (`copy_perimeter`, `carried`). A tar of the files the snapshot perimeter walks and the files Git tracks,
    with Git's executable bit. No file is left out for its name or content
-   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)). What Git
+   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). What Git
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
    `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
    answer is a `Gap`.
-5. **Environment files** (`dotenv_values`, `_named_copy`). A reader container with no network reads the tracked `.env`
-   files; the copy then carries placeholders in the non-example ones. Details and failure modes are in
-   [Secrets and masking](secrets-and-masking.md).
+5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). The secret check reads each environment
+   file in the copy, including examples. A flagged or unchecked example becomes an empty file with a gap.
+   A failed scan of a private file stops the copy. A reader with no network resolves the values and checks
+   selected assignments. Preparation gets placeholders in private files.
 6. **Service images** (`filled`, `pin`). Each service image is pulled by the engine and run by the digest its registry
    gave. A failed pull is a failed service row; the run goes on without it.
 7. **Volumes.** With a preparation, the run creates `daodan-work-<token>` (`/work`) and `daodan-state-<token>`
@@ -118,24 +121,39 @@ Symbols are in `container.py` unless another module is named.
     when `tools` is given and there are no CI steps and no `keep_root`; otherwise as the image's default user with
     `ROOT_PREPARE` (seven capabilities). Node restores pass `--ignore-scripts` and their lifecycle scripts run in
     `generate` ([ADR](../../adr/2026-11-28-install-node-packages-without-lifecycle-scripts-then-rebuild.md)); toolchains
-    come from `mise` ([ADR](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)). A CI job's steps
+    come from `mise` ([ADR](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)). A CI job's steps
     run at the end, beside the services. With `keep_root` (`docker_build.run`) the preparation's container is committed
     as `daodan-prepared-<token>` and execution starts from it. A failed preparation ends the run before execution
     ([ADR](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
+    A Dockerfile build can receive its own declared arguments. It cannot inherit private start inputs.
 12. **Execution** (`phase` `execute`). `--cap-drop ALL`, plus `DAC_OVERRIDE` where the copy belongs to `65532`; the
     image's default user. `attached` counts the phase's seconds without the time a held connection waits for the
     person, and kills the container at the limit. A phase log is cut at `LOG_CAP` (64 MiB).
+    When a process start has private inputs, its build and verification run first in a separate container.
+    Only after success does `deliver` place selected assignments in the disposable copy. The `dotenv`
+    helper runs offline when it must update a prepared volume. The process receives only its own exports.
+    See [file delivery and image starts](secrets-and-masking.md#reading-a-private-file-at-start).
 13. **Outputs** (`fetch`, `unpack`). Each declared output comes back with `cp <container>:<path> -`: regular files
     and folders only, names valid on every system, at most `OUTPUT_CAP` (1 GiB) per run and 300 s per output, never
-    over an existing file.
+    over an existing file. With a folder mapped to filenames, `output_requests` asks
+    for each file separately. Each archive must contain exactly one regular file of
+    the requested name. Missing files are skipped. All copies share the same byte
+    budget. The browser uses this mode for a group with an explicit passive request.
 14. **Record** (`append_record`). One row per phase (`own`, `tools`, `node-restore`, `node-generate`, `clone-node`,
-    `prepare`, `generate`, `steps`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine, limits,
-    duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. Environment values are not recorded; known
-    secret values are masked (`mask_row`, `scrubbed`).
+    `prepare`, `generate`, `steps`, `dotenv`, `execute`, `service`, `ci_step`, `image_build`) with command, image, engine,
+    limits, duration and outcome, and the copy's SHA-256 on `prepare` and `execute`. The row omits the environment.
+    For private runs, [output checks](secrets-and-masking.md#container-environment-protection-and-output-masking)
+    cover the command, image, failure messages and staged files before publication. The phase starts reporting
+    immediately. Its log text reaches progress listeners only after the check.
+    Before asking about a refused or held connection, Daodan checks the destination. If displaying it
+    would expose a private value, the connection stays closed and the run reports `output_withheld`.
+    No request for that destination enters the pending list.
 15. **Cleanup** (`finally`). Reads the proxy's refusals, removes what the registry names (`clean_run`), stops the
     engine unless the caller keeps it, and turns refusals into pending requests and gaps (`egress.collect`). In the
-    App, `Asked.settle` waits for answers the tool did not wait for; if one was allowed, `run_in_container` runs once
-    more.
+    App, `Asked.settle` waits for answers the tool did not wait for. A late approval
+    normally permits one more run. With `replay_execution=False` only a run that
+    ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
+    output and reports `execution_not_repeated`.
 
 `run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
 verified by SHA-256 before it runs
@@ -158,7 +176,7 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
 - **Only the App takes a person's answer** (`egress.reply`). MCP and the command line list the pending requests
   (`egress.groups`) and take no answer. `egress.answerable` is true in processes the App starts
   (`DAODAN_ANSWERS=app`) and in an analysis started with the flag below
-  ([ADR](../../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - **Every public host for one analysis** (`--dangerously-allow-all-hosts`, on `daodan snapshot write` and
   `daodan resolve_edges MANIFEST --pass`). The flag sets `allow_all_hosts` on `pipeline.run`, which enters
   `egress.analysis(project, allow_all_hosts=True)`; the detached pass and each analyzer stage receive the flag in
@@ -171,13 +189,14 @@ image with a rootless BuildKit daemon and `buildctl`, both on the internal netwo
   carries a `warning` event when the analysis starts and one when it ends, with the answers (`pipeline._flagged`). No
   App setting, MCP tool argument or environment variable sets it. `benchmarks/module-runtime/modal_corpus.py`, which
   calls Python and no command, enters the same `egress.analysis`
-  ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)).
+  ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - **Held connections** (`Asked`). Where a person answers, the proxy holds a `CONNECT` to an undecided host. A thread
   reads the proxy's log every `egress.POLL` seconds, makes the request pending, and copies the answer into the proxy's
   container with `cp`. Elsewhere the proxy refuses at once and the request stays pending.
-- **Answers of another author.** Only rows whose author is `egress.person()` (user name and a machine-local token)
-  apply. The App shows the rows of a received `.daodan` and asks to confirm them (`/api/app/project/network`)
-  ([ADR](../../adr/2026-11-28-keep-network-answers-in-the-project-file-trusted-only-from-their-author.md)).
+- **Answers not approved here.** Only the rows the person approved on this computer apply (`egress.approved`, kept
+  in the person's own folder by the place of the file; the author named in a row authorizes nothing). The App shows
+  the other rows of a `.daodan`, as those of a received one, and asks to confirm them (`/api/app/project/network`)
+  ([ADR](../../adr/2026-12-12-keep-network-answers-as-a-log-in-the-daodan-applied-only-where-the-person-approved-them.md)).
 - **No project file.** A folder that is not a checkout of the App has no lists: `egress.keep` refuses `always` and
   `block` for it.
 - **No host lookup by default.** `egress.collect` resolves the name of an undecided host on the host machine only when
@@ -278,7 +297,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Execution, a preparation that is not a restore as `65532` (with its `generate` and `steps`), `own`, `tools`, `clone-node` and services run as the image's default user | medium | `ROOT_PREPARE`, `OWN`, `SERVICE`, `run_once` | Pass `--user` on execution where the image allows | Yes ([ADR][perimeter]) |
 | Tools installed inside the container are pinned by version, not by SHA-256: the npm packages of the indexers and observers (`scip-typescript`, `scip-python` with `pyright`, `@vue/language-core`), and `conan`, `poetry` and `tox` from `uv pip`. The `vcpkg` repository is cloned at its default branch (its tool binary is hash-checked), and `passt` comes from Alpine's `apk` | medium | `indexers/typescript.py`, `python.py`, `components.py`; `preparation/cmake.py`, `python.py`, `tox.py`; `INSTALL_PASTA` | Install from a lockfile with integrity hashes; clone `vcpkg` at a commit | Yes ([ADR][perimeter]) |
 | The MCP tools `codebase_map_create_run` and `codebase_map_index` start container runs on request and accept `run_commands="preselected"`; nothing checks that a person was asked | medium | `mcp_server.py`, `mcp_service.py` | Ask for a confirmation in the App before a run an MCP caller starts | No |
-| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md)) |
+| With `--dangerously-allow-all-hosts` the project's code reaches every public host for that analysis: an install script, a build or a test can send out what the container holds | high | `egress.analysis`, `collect` | Run a repository that is not trusted without the flag | Yes ([ADR](../../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)) |
 | Pending requests and session answers are plain files any process of the same user can write; `begin` does not clear session answers, so `once` and `no` outlive a killed analysis | medium | `egress.begin`, `end` | Clear the session rows in `begin` | Yes ([ADR][perimeter]) |
 | `project_file_of` accepts any `repositories/<a>/<b>/<c>/source` layout, and the author label is not a signature | medium | `egress.person`, `project_file_of` | Accept project files only under the App's work folder | No |
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
@@ -295,9 +314,9 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 
 ## Handoffs
 
-- **Steps 4 and 5** call `container_runner.runner`: [04](../steps/04-find-modules.md),
-  [05](../steps/05-find-entry-points.md).
-- **Step 6** analyzers call `run_in_container` or `SandboxSession`: [06](../steps/06-link-calls.md).
+- **Steps 4 and 6** call `container_runner.runner`: [04](../steps/04-find-modules.md),
+  [06](../steps/06-find-entry-points.md).
+- **Step 5** analyzers call `run_in_container` or `SandboxSession`: [05](../steps/05-link-calls.md).
 - **Step 7** observers, services and the app run through `beside` and `run_in_container`:
   [07](../steps/07-run-and-observe.md).
 - **The plan** reads `container.unavailable`, `egress.load` and `egress.pending` for its policy and for

@@ -1,0 +1,125 @@
+{
+ "stage": "finished",
+ "passed": true,
+ "guest_path_checks": [
+  "control",
+  "complete",
+  "transfer",
+  "unmounted"
+ ],
+ "orphan_removed_live_peer_preserved": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "alpine": {
+  "base": "alpine-minirootfs-3.24.4-x86_64.tar.gz",
+  "sha256": "cdaa38cb8de3537967ee5b6c9b6cd00cc962da2b018e6eea48696bb274923012",
+  "missing_before": [
+   "java",
+   "python3",
+   "bash",
+   "ss"
+  ],
+  "packages": [
+   "bash-5.3.9-r1",
+   "iproute2-7.0.0-r0",
+   "openjdk17-jre-17.0.21.1_p2-r0",
+   "passt-2026.05.26-r0",
+   "python3-3.14.11-r0",
+   "util-linux-2.42.3-r1"
+  ]
+ },
+ "preflight": {
+  "java": "openjdk 17.0.21.1 2026-11-17",
+  "zap": "2.17.1",
+  "zip_sha256": "128968bed4afebc7bc4d6170d34d31927f69e2b52913b164450c8567eef7100e",
+  "linux_only": false
+ },
+ "browser_image": "mcr.microsoft.com/playwright@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f",
+ "browser_sha256": "c3e50596aef52c58f8fda3c6b3411c33d34c88b177b3ed1c2243359fd3b8ba20",
+ "playwright": "1.64.1",
+ "registry": {
+  "host": "mcr.microsoft.com",
+  "reply": "once",
+  "after": "ask"
+ },
+ "complete": {
+  "execution": {
+   "state": "done",
+   "code": 0,
+   "events": [
+    "exit",
+    "handoff",
+    "fetch"
+   ]
+  },
+  "visits": {
+   "closed": 3,
+   "visits": 3,
+   "peak": 2,
+   "browserClosed": true,
+   "chrome": "156.0.8078.4"
+  },
+  "pressed": 2,
+  "responses": 5,
+  "service_denials": 4,
+  "scanner": {
+   "complete": {
+    "uid": 65532,
+    "guest_listener": false,
+    "imported": 5,
+    "blocked_control": 1,
+    "nonlocal_packets": 0,
+    "local_packets": 244,
+    "scope_removed": true
+   },
+   "import": {
+    "uid": 65532,
+    "guest_listener": false,
+    "blocked_control": 1,
+    "nonlocal_packets": 0,
+    "local_packets": 168,
+    "scope_removed": true
+   },
+   "queue": {
+    "uid": 65532,
+    "guest_listener": false,
+    "pending": 6,
+    "blocked_control": 1,
+    "nonlocal_packets": 0,
+    "local_packets": 198,
+    "scope_removed": true
+   }
+  }
+ },
+ "write": {
+  "execution": {
+   "state": "done",
+   "code": 91,
+   "events": [
+    "exit",
+    "fetch"
+   ]
+  },
+  "truncated_har_bytes": 1024
+ },
+ "transfer": {
+  "execution": {
+   "state": "done",
+   "code": 0,
+   "events": [
+    "exit",
+    "cancelled",
+    "fetch"
+   ]
+  },
+  "visits": {
+   "closed": 3,
+   "visits": 3,
+   "peak": 2,
+   "browserClosed": true,
+   "chrome": "156.0.8078.4"
+  },
+  "pressed": 2
+ },
+ "private_runs_remaining": 0,
+ "modal_tunnels": 0
+}

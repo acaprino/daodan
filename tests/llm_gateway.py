@@ -41,6 +41,7 @@ KEY_ENV = "DAODAN_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"
+MUKADE_TAG = "v0.1.8"  # `MUKADE_VERSION` of `daodan/core/engines.py`
 
 _MIN_CONTEXT_WINDOW = 1024
 _MAX_CONTEXT_WINDOW = 100_000_000
@@ -161,7 +162,8 @@ def _fetch_bytes(url: str, *, accept: str, timeout: int) -> bytes:
         return response.read()
 
 
-def _verify_mukade_binary(binary: Path) -> str:
+def _verify_mukade_binary(binary: Path, name: str = "mukade") -> str:
+    """`--identity` of a `mukade`, or of the `mukade-chat` beside it, names the program `name`."""
     with tempfile.TemporaryDirectory(prefix="daodan-mukade-check-", ignore_cleanup_errors=True) as scratch:
         env = {
             **os.environ,
@@ -180,13 +182,14 @@ def _verify_mukade_binary(binary: Path) -> str:
             check=True,
         )
     identity = json.loads(completed.stdout)
-    if identity.get("name") != "mukade":
+    if identity.get("name") != name:
         raise RuntimeError(f"unexpected mukade --identity output: {identity!r}")
     return str(identity.get("version") or "")
 
 
 def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: int = 120) -> Path:
-    """Ensure a verified `mukade` CLI binary exists, downloading the release asset on demand on Windows.
+    """Ensure a verified `mukade` CLI binary exists, with the `mukade-chat` beside it that runs `ask remote` and
+    `models remote` for it, downloading the release asset on demand on Windows.
 
     Never compiles locally and never extracts `mukade-ui.exe`.
     """
@@ -200,14 +203,10 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
             "binaries only. On Linux use `python tests/modal_pytest.py --live-llm` or set DAODAN_MUKADE."
         )
 
-    release_url = (
-        f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag, safe='')}"
-        if tag
-        else f"https://api.github.com/repos/{MUKADE_REPO}/releases/latest"
-    )
+    release_url = f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag or MUKADE_TAG, safe='')}"
     release = json.loads(_fetch_bytes(release_url, accept="application/vnd.github+json", timeout=timeout))
-    if tag is None and (release.get("prerelease") or release.get("draft")):
-        raise RuntimeError(f"{MUKADE_REPO}: latest release {release.get('tag_name')} is prerelease/draft")
+    if release.get("prerelease") or release.get("draft"):
+        raise RuntimeError(f"{MUKADE_REPO}: release {release.get('tag_name')} is prerelease/draft")
 
     asset = next(
         (item for item in release.get("assets") or () if str(item.get("name", "")).lower().endswith("-windows-x64.zip")),
@@ -234,22 +233,23 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
         zip_path = Path(scratch) / str(asset["name"])
         zip_path.write_bytes(data)
         with zipfile.ZipFile(zip_path) as archive:
-            bin_member = next((m for m in archive.namelist() if Path(m).name.lower() == "mukade.exe"), None)
             lic_member = next((m for m in archive.namelist() if Path(m).name.lower() == "license"), None)
-            if bin_member is None:
-                raise RuntimeError(f"{asset['name']}: archive does not contain mukade.exe")
-            staged = dest_dir / "mukade.exe.tmp"
-            staged.write_bytes(archive.read(bin_member))
-            _verify_mukade_binary(staged)
-            target = dest_dir / "mukade.exe"
-            os.replace(staged, target)
+            # `mukade-chat.exe` first: `mukade.exe` in place means the pair is complete.
+            for name in ("mukade-chat.exe", "mukade.exe"):
+                member = next((m for m in archive.namelist() if Path(m).name.lower() == name), None)
+                if member is None:
+                    raise RuntimeError(f"{asset['name']}: archive does not contain {name}")
+                staged = dest_dir / f"{name}.tmp"
+                staged.write_bytes(archive.read(member))
+                _verify_mukade_binary(staged, name.removesuffix(".exe"))
+                os.replace(staged, dest_dir / name)
             if lic_member is not None:
                 (dest_dir / "Mukade-LICENSE.txt").write_bytes(archive.read(lic_member))
     return (dest_dir / "mukade.exe").resolve()
 
 
 def mukade_capabilities(mukade_path: str | Path) -> dict[str, bool]:
-    """Inspect `mukade ask --help` to detect supported remote flags (`--endpoint`, `--schema`, `--mcp`)."""
+    """Report remote flags supported by the CLI. Model and endpoint capabilities are separate."""
     with tempfile.TemporaryDirectory(prefix="daodan-mukade-caps-", ignore_cleanup_errors=True) as scratch:
         env = {
             **os.environ,
@@ -272,6 +272,8 @@ def mukade_capabilities(mukade_path: str | Path) -> dict[str, bool]:
         "endpoint": "--endpoint" in help_text,
         "schema": "--schema" in help_text,
         "mcp": "--mcp" in help_text,
+        "vision": "--vision" in help_text,
+        "max_vision_bytes": "--max-vision-bytes" in help_text,
     }
 
 
@@ -316,10 +318,10 @@ def mukade_env(
     return env
 
 
-def live_enabled(environment: Mapping[str, str] | None = None) -> bool:
-    """Return True when opt-in live LLM tests are enabled (`DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` set)."""
+def live_enabled(environment: Mapping[str, str] | None = None, *, key_env: str = KEY_ENV) -> bool:
+    """Require the live opt-in and the selected profile's key (Janura by default)."""
     env = os.environ if environment is None else environment
-    return (env.get(LIVE_FLAG_ENV) or "").strip() == "1" and bool((env.get(KEY_ENV) or "").strip())
+    return (env.get(LIVE_FLAG_ENV) or "").strip() == "1" and bool((env.get(key_env) or "").strip())
 
 
 def remote_engine(
@@ -344,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     setup_p = sub.add_parser("setup", help="Download and verify mukade CLI into .mukade/bin/ (Windows).")
-    setup_p.add_argument("--tag", default=None, help="Optional GitHub release tag (default: latest release).")
+    setup_p.add_argument("--tag", default=None, help=f"Optional GitHub release tag (default: {MUKADE_TAG}).")
 
     sub.add_parser("check", help="Validate .mukade/endpoints.json, mukade binary, and key env status.")
 

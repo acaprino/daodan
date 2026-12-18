@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, recordedStep, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -13,18 +13,40 @@ const of = (plan: Plan | null, more: object = {}, server: object = {}) => ({
   serverError: '', events: [], graph: null,
 }) as unknown as Snapshot;
 
+test('a skipped step has no outcome and a requested one shows every recorded run', () => {
+  const step = PLAN.steps.find(one => one.id === 'run_and_observe')!;
+  const off = { ...step, requested: false, state: 'skipped' as const };
+  assert.equal(recordedStep(off).name, 'Esecuzione · Non eseguita per scelta');
+  const on = { ...step, requested: true, state: 'done' as const, outcome: 'partial' as const };
+  assert.equal(planSteps(of({ ...PLAN, steps: [on] }))[0].said, 'Completata in parte');
+  const saved = recordedStep({ ...on, work: [
+    { root: 'api', runner: 'pytest', analyzer: 'python', state: 'ran', outcome: 'total', reused: true },
+    { root: 'web', analyzer: 'app', state: 'not_started', outcome: 'none',
+      tests: [{ path: 'unit', state: 'passed', exit: 0 }, { path: 'check', state: 'failed', exit: 1 }, { path: 'end', state: 'not_run' }] },
+    { root: 'api', runner: 'pytest', analyzer: 'commands', declared_in: 'old.yml', state: 'no_longer_offered', outcome: 'none' },
+  ] });
+  assert.equal(saved.name, 'Esecuzione · Richiesta · Esito parziale');
+  assert.match(saved.about, /api · pytest · Esito totale · Risultato riutilizzato/);
+  assert.match(saved.about, /web · app · Esito nullo/);
+  assert.match(saved.about, /unit · Superato · Codice di uscita 0/);
+  assert.match(saved.about, /check · Fallito · Codice di uscita 1/);
+  assert.match(saved.about, /end · Non eseguito/);
+  assert.match(saved.about, /old.yml · Esito nullo · Comando non più disponibile/);
+});
+
 test('the steps are those of the plan, in its order, with the words of the page of the pipeline', () => {
   const rows = planSteps(of(PLAN), Date.parse('2026-11-28T10:02:10Z'));
   assert.deepEqual(rows.map(row => row.id), PLAN.steps.map(step => step.id));
-  assert.deepEqual(rows.map(row => row.label), ['Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate',
-    'Esecuzione', 'Grafo finale']);
-  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo']);
-  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '0 s', '1 min 0 s', '', '']);
-  assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
-  // A plan of seven has seven steps: the app keeps no list of its own.
-  const seven = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
-  assert.deepEqual(planSteps(of(seven)).map(row => row.id), seven.steps.map(step => step.id));
-  assert.equal(planCount(of(seven)), '5 di 7 passi completati');
+  assert.deepEqual(rows.map(row => row.label), ['Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso',
+    'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze']);
+  assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'running', 'todo', 'todo', 'todo', 'todo']);
+  assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '1 min 0 s', '', '', '', '']);
+  const reused = planSteps(of({ ...PLAN, steps: PLAN.steps.map(step => (step.id === 'recognize_stack' ? { ...step, state: 'skipped' as const } : step)) }))[2];
+  assert.deepEqual([reused.note, reused.said, reused.tone, reused.why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
+  // A plan of eight has eight steps: the app keeps no list of its own.
+  const eight = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
+  assert.deepEqual(planSteps(of(eight)).map(row => row.id), eight.steps.map(step => step.id));
+  assert.equal(planCount(of(eight)), '4 di 8 passi completati');
   // A step the page has no words for is named by its id; no plan, no steps.
   assert.deepEqual(wordsOf('publish'), { title: 'publish', what: '' });
   assert.deepEqual(planSteps(of(null)), []);
@@ -34,10 +56,10 @@ test('a step under way says how far it is, and one that failed says why and what
   const failed = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'find_modules' ? { ...step, state: 'failed' as const, cause: 'disco pieno', remedy: 'libera spazio' } : step)) };
   const rows = planSteps(of(failed, { progress: { step: 'link_calls', done: 2, total: 4 } }));
   assert.equal(rows[3].note, 'Non riuscita · disco pieno · Rimedio: libera spazio');
-  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone, rows[5].count, rows[5].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
+  assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].count, rows[4].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
   assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
-  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / 8));
+  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 4.5 / PLAN.steps.length));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');
 });
@@ -64,13 +86,13 @@ test('memory that lacks is said in words, with what to do', () => {
 });
 
 test('a step that ran nothing says why and what to do, not that it is up to date', () => {
-  const cause = 'no command was chosen to run for this project (run_commands=chosen): no command of the project runs, the graph stays static';
-  const remedy = 'choose the commands to run in the App, or analyze with run_commands=preselected';
+  const cause = 'the dynamic step was turned off for this analysis (run_commands=none): no command of the project runs, the graph stays static';
+  const remedy = 'start the analysis again with the dynamic step on: in the App, or without run_commands=none';
   const left = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state: 'skipped' as const, cause, remedy } : step)) };
   const row = planSteps(of(left)).find(step => step.id === 'run_and_observe')!;
   assert.deepEqual([row.status, row.said, row.tone, row.why], ['skipped', 'Saltata', undefined, `${cause} · Rimedio: ${remedy}`]);
   assert.equal(row.note, `Saltata · ${cause} · Rimedio: ${remedy}`);
-  assert.equal(planCount(of(left)), '6 di 8 passi completati');
+  assert.equal(planCount(of(left)), '5 di 9 passi completati');
 });
 
 test('an action says what it does, where it runs, and an action waiting names its hosts', () => {
@@ -127,7 +149,7 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
 });
 
 test('the status row follows the plan, and the policy is said before anything runs', () => {
-  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / 8) });
+  assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 4 / PLAN.steps.length) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
   assert.deepEqual(statusOf(over), { state: 'Analisi incompleta', tone: 'warning', text: 'Un passo non è riuscito', percent: null });
   const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));
@@ -159,4 +181,15 @@ test('the end of an analysis says its outcome for Windows notices, and nothing w
   assert.equal(finishedNotice(failedPass)?.title, 'Analisi incompleta.');
   const failedStep = of({ ...donePlan, steps: donePlan.steps.map((step, i) => (i === 0 ? { ...step, state: 'failed' as const } : step)) }, { pass: { state: 'fresh' } });
   assert.equal(finishedNotice(failedStep)?.title, 'Analisi incompleta.');
+});
+
+test('the final receipt distinguishes missing coverage from warnings on a registry tag', () => {
+  const security = { state: 'partial' as const, checked: 1, alerts: [], findings: 0, possible: 0, releases: 0 };
+  const result = (registry: number) => of({ ...PLAN, gaps: [], actions: [], steps: [
+    { ...PLAN.steps.at(-1)!, state: 'done' as const, security: { ...security, registry } },
+  ] }, { pass: { state: 'fresh' } });
+  assert.equal(finishedNotice(result(0))?.title, 'Analisi completata con lacune.');
+  assert.equal(finishedNotice(result(1))?.title, 'Analisi completata con avvisi sulle dipendenze.');
+  assert.equal(planSteps(result(1))[0].tone, 'warning');
+  assert.equal(gapRows(result(1))[0].detail, 'Copertura parziale');
 });

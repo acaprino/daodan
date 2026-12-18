@@ -68,21 +68,30 @@ Daodan's own Node is pinned in `daodan/core/preparation/node.py`: `VERSION = "24
 `nodejs.org` and verified by SHA-256 (`NODE`), unpacked to `/daodan/state/tools/node`. npm and npx are the ones
 this Node ships.
 
-The project's Node or Bun is installed by mise when the pre-map states an exact version
-([ADR](../../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)):
+The project's Node or Bun is installed by mise when the pre-map states a version, a name or a range, at the most
+specific release the declaration allows
+([ADR](../../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)):
+
+- A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
+  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
+- A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
+  `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
+  of the same tool beside the range is installed instead, and the range is only checked by `verify`.
 
 - `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
   wins over a Dockerfile.
 - `plan_runtime` builds, for step 7's builds, tests and starts, one scope per folder: the `bin` directory of the
-  exact versions it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of versions), the manager
-  that restores it, the pnpm version, and the declarations to verify.
+  versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
+  manager that restores it, the pnpm version, and the declarations to verify. An image's tag that names no release
+  installs nothing there: the folder runs on Daodan's Node, and the tag is only verified.
 - `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
   installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
-  `process.release.lts`. Two exact versions of one tool for one folder fail the check. A failed check is the
+  `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
   `module_environment_failed` gap.
-- A version mise cannot install is a `toolchain_unavailable` gap.
+- A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
-scip-typescript always runs on Daodan's Node, whatever Node the project states.
+scip-typescript always runs on Daodan's Node, whatever Node the project states. The TypeScript analyzer installs the
+project's Node only for a whole or partial version.
 
 ## Corepack
 
@@ -140,7 +149,7 @@ a manager's row names, and mise's hosts for a stated toolchain.
 | `toolchain_unavailable` | Node, Corepack, a manager's version or a tool could not be installed |
 | `local_dependency_refused` | a local dependency outside the copy |
 | `lifecycle_scripts_not_run` | Bun only ([Bun](../bun.md)) |
-| `host_unreachable` | steps 6 and 7: the failed restore's detail names a host the project declares |
+| `host_unreachable` | steps 5 and 7: the failed restore's detail names a host the project declares |
 
 ## Shared seed volumes
 
@@ -164,7 +173,7 @@ analysis session, when a Bun restore is planned, or when the run has CI variable
 beside it.
 
 Consumers are the step 4 tools with `"restores": "node"` in `container_runner.TOOLS` (`tsc`, `angular-workspace`,
-`nx`, `lerna`, `turbo`), the step 5 extractors (`next`, `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`),
+`nx`, `lerna`, `turbo`), the step 6 extractors (`next`, `react-router`, `nuxt`, `sveltekit`, `angular`, `astro`),
 the scip-typescript index, the JavaScript recorder, and step 7's builds and starts.
 
 ## Workspaces
@@ -177,9 +186,9 @@ the scip-typescript index, the JavaScript recorder, and step 7's builds and star
   another depends on, is mapped by its package name to its folder in the generated `paths`.
 - Lerna's bootstrap and the Nx and Turborepo environments are on [JavaScript monorepos](js-monorepos.md).
 
-## Index (step 6): scip-typescript
+## Index (step 5): scip-typescript
 
-[Step 6](../../../architecture/steps/06-link-calls.md) indexes JavaScript, TypeScript, Vue and Svelte with
+[Step 5](../../../architecture/steps/05-link-calls.md) indexes JavaScript, TypeScript, Vue and Svelte with
 `@sourcegraph/scip-typescript`, pinned as `VERSION = "0.6.2"` in `daodan/core/indexers/typescript.py`
 (`NEEDS_CONTAINER = True`; unit kinds `npm-package` and `nx-project`).
 
@@ -253,7 +262,7 @@ has less memory free
 | Tests under the recorder | the shape's, pinned with `taskset -c` | the shape's, exact | `cpus` of `javascript.scripts`; `memory` with `memory_exact` |
 | Builds, module tests, starts | the shape's, or 4 with the memory the person set | the shape's, or the person's setting | the variable `DAODAN_CPUS` (`runner.CPUS_ENV`), applied with `taskset -cp`; `memory` with `memory_exact` |
 | scip-typescript | not pinned | at least 3 GB (`MIN_FREE`), more where the host gives it | none for the shape; Node's heap is `--max-old-space-size`, four fifths of the analyzer's `memory` argument (3 GB by default), in MB |
-| Step 4 and 5 tools | not pinned | at least the tool's `memory` in `container_runner.TOOLS` (3 GB for the tools that restore, 2 GB for `npm`) | none: these commands read a model and are given no shape |
+| Step 4 and 6 tools | not pinned | at least the tool's `memory` in `container_runner.TOOLS` (3 GB for the tools that restore, 2 GB for `npm`) | none: these commands read a model and are given no shape |
 | Restore and `rebuild` | the consumer's | the consumer's limit | none |
 
 Node counts its parallelism by the CPU affinity, so a pinned process starts as many workers as the step is given.
@@ -291,7 +300,7 @@ is free, with the remedy to close programs.
 - `daodan/core/node_preparation.py`: the shared seed volumes.
 - `daodan/core/premap/npm.py`, `npm_lock.py`, `npm_start.py`, `npm_tests.py`, `tsc.py`, `angular_workspace.py`,
   `renovate.py`, and `daodan/core/build_units.py`: the model.
-- `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 5 tool.
+- `daodan/core/container_runner.py`: `TOOLS`, the container setup of each step 4 and 6 tool.
 - `daodan/core/indexers/typescript.py`, `components.py`: the index.
 - `daodan/core/dynamic/javascript.py`, `runner.py`, `app.py`, `module_runtime.py`: tests, builds and starts.
 

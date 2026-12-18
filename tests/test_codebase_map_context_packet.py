@@ -13,7 +13,6 @@ TESTS_DIR = Path(__file__).resolve().parent
 if str(TESTS_DIR) not in sys.path:
     sys.path.insert(0, str(TESTS_DIR))
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
-import fake_secretlint
 from daodan.core import context_packet as packets
 from daodan.core import secret_mask
 from daodan.core import snapshot
@@ -310,32 +309,41 @@ class ProjectPacketTests(unittest.TestCase):
         self.assertIn('return value + OFFSET', packet['input'])
         self.assertFalse(packet['budget']['dispatch_verified'])
 
+    def test_path_scoped_mask_reaches_both_source_and_recipient_input(self):
+        from daodan.secrets import engine
+        # A rule that never runs on tool-output.txt. The two forms use different line numbering.
+        scanner = engine.Engine([engine.Rule('fixture.password', r'OFFSET = ([0-9]+)', path=r'core\.py\z')])
+        with mock.patch.object(secret_mask, '_engine', return_value=scanner):
+            result = self.packet()
+            output = self.manifest.parent / 'named.json'
+            packets.persist_packet(result, output, authority=self.authority)
+        written = json.loads(output.read_text(encoding='utf-8'))
+        for body in (written['input'], json.dumps(written['blocks'])):
+            self.assertIn('OFFSET = *', body)
+            self.assertNotIn('OFFSET = 1', body)
+
     def test_persist_packet_masks_secrets_before_writing_to_disk(self):
-        fake_key = '-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----'
+        fake_key = 'ghp_' + 'a1B2' * 9
         (self.root / 'core.py').write_bytes(
             f'KEY = """{fake_key}"""\n\ndef helper(value):\n    return value\n\ndef run(value):\n    return helper(value)\n'.encode('utf-8')
         )
         snapshot.read_project(self.root, self.manifest)
         self.plan = scope.prepare_scope(self.request, authority=self.authority)
         result = self.packet()
-        program = fake_secretlint.install(self.root / '.fake-secretlint')
         output = self.manifest.parent / 'masked-packet.json'
-        with mock.patch.object(secret_mask, 'executable', lambda: program):
-            saved = packets.persist_packet(result, output, authority=self.authority)
+        saved = packets.persist_packet(result, output, authority=self.authority)
         raw_written = output.read_text(encoding='utf-8')
-        self.assertNotIn('MIIB0gIBAAJBAKj3', raw_written)
+        self.assertNotIn(fake_key, raw_written)
         written = json.loads(raw_written)
         self.assertGreaterEqual(written.get('masked_secrets', 0), 1)
         self.assertIn('*****', written['input'])
         self.assertEqual(Path(saved['path']), output)
 
-    def test_persist_packet_fails_closed_without_writing_when_secretlint_fails(self):
+    def test_persist_packet_fails_closed_without_writing_when_the_secret_check_fails(self):
         result = self.packet()
-        program = fake_secretlint.install(self.root / '.fake-secretlint-fail')
         output = self.manifest.parent / 'withheld-packet.json'
-        with mock.patch.object(secret_mask, 'executable', lambda: program), \
-                mock.patch.dict(os.environ, {'FAKE_SECRETLINT': 'fail'}):
-            with self.assertRaisesRegex(ValueError, 'Secretlint'):
+        with mock.patch.object(secret_mask, '_engine', side_effect=secret_mask.Gap('no rules here', 'build them')):
+            with self.assertRaisesRegex(ValueError, 'secret check'):
                 packets.persist_packet(result, output, authority=self.authority)
         self.assertFalse(output.exists())
 

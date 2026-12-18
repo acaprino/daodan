@@ -2,10 +2,159 @@
 
 ## Question
 
+When a filter hides nodes, does the service keep the same connections and supporting edges?
+How much time and memory does projection add on the 12 reference projects?
+
 With an archive of 80,001 entities and 300 nodes in the first graph:
 
 1. How long does the service take to compute a view, and how many bytes does it send?
 2. How long does the page take to lay the view out and draw it, and how fast does a selection answer?
+
+## Hidden node projection
+
+These cases measure how the service [projects arrows through hidden nodes](../../docs/architecture/services/hidden-node-projection.md)
+before layout. The [decision record](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
+explains the alternatives. Run the cases on Modal from the repository root.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_map_contraction.py -q -s"
+```
+
+### Method and decision rule
+
+Use the 12 reference graphs with the most `module_edges` in the corpus at `57bb46f0`.
+The fixed cases are in [the test](../../tests/test_map_contraction.py). Sort the endpoint names
+and show every second, third, fifth or seventh name from the first. Treat each directed edge as
+proved. This measures topology on reference data, independent of extraction and classification.
+Compare against ordinary reachability stopping at the first visible node and excluding returns to
+the source. Count each ordered pair once per view.
+
+Require zero missing or spurious pairs in these views. Compare the endpoint, grade, profile,
+conflict and exact proof set of every arrow with exhaustive enumeration on small graphs.
+
+- Use 250 directed multigraphs (seed 36), both plain and with profile and conflict labels (seed 37).
+- Generate two batches of 2,500 graphs (seed 3613 per batch) with 6–11 hidden vertices and edge
+  probability sampled uniformly from 0.16–0.53. Give each internal edge a 16% chance of being
+  declared. In the second batch include refusals (28%) and representation labels (60%).
+- Check dense cycles against their exact contributing edges. Verify that unrelated arrows retain
+  all their evidence. Record the peak Python allocation during contraction with `tracemalloc`,
+  excluding input construction. For a shared junction, measure the edge array with `json.dumps`.
+
+### Results on Modal, 13 December 2026
+
+| Service algorithm | Views with missing pairs | Returned of 1,153 expected | Extra | Gaps |
+|---|---:|---:|---:|---:|
+| [Global 2,000-step limit](https://modal.com/apps/alfio-caprino/main/ap-Vrlt6qZ7hHyBLRaQvq7B7s) | 9 of 48 | 1,014 | 0 | 44 |
+| [Shared prefixes and simple path checks](https://modal.com/apps/alfio-caprino/main/ap-RTDcpGcxmDMhDwFG6Oz8Ym) | 0 of 48 | 1,153 | 0 | 0 |
+
+The missing pairs spanned four projects. Yazi lost 65 across its four views, Iced 65, eShop 8
+and PDFsam 1. The control failed the reachability assertions as expected.
+
+| Synthetic input | Observed outcome |
+|---|---|
+| 40 consecutive diamonds and a disjoint two-step chain | Both arrows and all 162 proofs. The diamonds represent 2⁴⁰ paths. |
+| 10,000-step chain, then a separate 10,000-node ring | Endpoints joined with all intermediate nodes in order. |
+| 100 consecutive cyclic components | 401 contributing edges. Edges that require a repeated vertex stay out. |
+| Complete directed graph on 50 hidden nodes with one exit vertex | All detours that must revisit the exit pruned. No gap. |
+| Same dense graph with two exit vertices and a separate chain | All three pairs, every contributing edge and zero gaps. The separate chain retains both proofs. |
+| [5,000 random graphs](https://modal.com/apps/alfio-caprino/main/ap-nPYkiVewbPkslNvRQilvTR) | Zero missing or extra proofs or grades in either batch. |
+| 32,000 hidden vertices in a bidirectional chain | One arrow, 32,001 proofs and a traced peak of 44.75 MiB. |
+| 200 visible inputs and 200 visible outputs at one hidden vertex | The connector stays dim. All 400 original edges fit in 55,740 bytes. |
+
+In the [earlier implementation with visited sets](https://modal.com/apps/alfio-caprino/main/ap-enyCkoCgkNdEj1lqic8CVo)
+the chain required 108.09 MiB of traced allocations at peak. The shared junction expanded into
+40,000 edges and 18,656,000 bytes. These synthetic cases isolate specific costs. Other directed
+cycles can require exponential search and other graph shapes can produce quadratic output.
+Timings are diagnostics. Rendering and layout are measured separately below.
+
+### Paired projection benchmark
+
+Compare the two projection modules immediately before and after the NetworkX change in one
+Modal container. Both versions use the same 48 inputs above and run once to warm up. Require
+the expected pairs, one proved arrow per pair, identical supporting edges irrespective of order,
+and zero gaps. Time only `system_levels._contract`. Alternate which version runs first over
+20 rounds. Measure peak Python allocations per call separately with `tracemalloc` after garbage
+collection. This excludes imports, reading the inputs, rendering and layout.
+
+For this comparison, investigate a slowdown further if the median time per view rises by both
+20% and 5 ms in at least two projects. Flag an increase in peak allocations of at least 1 MiB
+per view in at least two projects. Report absolute costs as well as ratios for small inputs.
+
+Run from the repository root with both commits available in Git. The launcher exports only
+the two modules and their package initializer from each revision. The container uses the same
+reference data, dependencies and test helpers for both revisions.
+
+```sh
+modal run benchmarks/codebase-explorer/modal_projection.py --out benchmarks/codebase-explorer/results/projection.json
+```
+
+In the [14 December 2026 run](https://modal.com/apps/alfio-caprino/main/ap-VwypoSzcgLoCX2atZ8oN5i)
+both revisions returned all 1,153 expected pairs with identical proof sets and zero gaps.
+The [per-view measurements](results/projection.json) used Python 3.13.3 and NetworkX 3.7 on
+two CPUs with 4,096 MB of memory.
+
+| Metric | Before (`72cb979ca`) | After (`6477fdd87`) |
+|---|---:|---:|
+| Median time for all 48 views | 52.37 ms | 70.79 ms |
+| Median of the 48 view medians | 0.64 ms | 0.92 ms |
+| Largest view median, Iced at stride 3 | 6.13 ms | 7.86 ms |
+| Largest allocation peak, same view | 153.91 KiB | 178.73 KiB |
+
+Every view took longer. The median round increased by 35.2%. Subtracting the earlier median
+from the later one for each view gives a median increase of 0.27 ms and a maximum of 1.73 ms.
+Peak allocations rose by at most 24.83 KiB. Both increases stayed below the thresholds, so
+[Daodan keeps NetworkX](../../docs/adr/2026-12-11-give-each-graph-algorithm-one-named-implementation.md).
+
+These measurements cover the whole projection change, including evidence ordering and cycle
+checks. The graphs contain only proved module edges. The synthetic cases below exercise refusals
+and larger cycles.
+
+### Bounded cycle checks on Modal, 14 December 2026
+
+The [three suites passed all 100 tests](https://modal.com/apps/alfio-caprino/main/ap-CUxshm7O0UqQu4vKI45eH1)
+after the benchmark and tests began sharing the same reference inputs and expected pairs.
+
+Run the same two batches of 2,500 graphs, the traced bidirectional chain, a chain of 3,000
+refusals and the shared bottleneck with 12 diamonds on each side. The bottleneck must finish
+within five seconds without a gap. The refused chain must retain all causes in one gap.
+
+```sh
+modal run tests/modal_pytest.py --args "tests/test_map_contraction.py tests/test_graph_algorithms.py tests/test_projection_semantics.py -q -n 4 --durations=15"
+```
+
+| Test duration in seconds | [develop at 231013c03](https://modal.com/apps/alfio-caprino/main/ap-FGf9tgTgf5vMWSeWGvi9dc) | [Before search pruning](https://modal.com/apps/alfio-caprino/main/ap-c9UqipZ2KIhudnwIWpGowW) | [After pruning](https://modal.com/apps/alfio-caprino/main/ap-ypG39VKtiyHbqZmDj1d5hR) |
+|---|---:|---:|---:|
+| Cycles with refusals and representations | 2.09 | 9.64 | 4.36 |
+| Cycles without representations | 5.57 | 8.62 | 8.50 |
+| Bidirectional chain | 2.58 | 7.90 | 4.61 |
+| Refused chain | 0.03 | 0.09 | 0.09 |
+| Shared bottleneck | No test | 0.05 | 0.08 |
+
+These are individual pytest call times with four workers. The baseline predates the projection
+semantics suite. All four cases with a baseline remain slower. The cyclic tests include
+the independent exhaustive comparison, which accounts for most of the time in the batch without
+representations in the [profile](https://modal.com/apps/alfio-caprino/main/ap-nKlB6IFcygircoOxcLOlbv).
+All 48 reference views matched. Forty diamonds with independent optional conditions kept all 160
+proofs and no common condition. The test stops any one search that expands more than 160 states.
+
+### Grouping before projection
+
+The exhaustive comparison starts at `system_levels._contract`. The
+[grouping tests](../../tests/test_codebase_map_app.py) also check the input to projection.
+Reversing the relations must give identical grouped and projected edges, including references and sites.
+
+Use the first two relations from [`natured()`](../../tests/test_codebase_map_app.py). Give the gateway
+call profile `prod` and condition `first`. Copy it with a new reference, target `file:api/main.py`,
+status `inferred` and condition `second`. Leave the API module closed. Run both orders of the two calls,
+followed by the common edge to Stripe, with `natures=["logico"]` and `mode="hide"`.
+
+| Modal run on 14 December 2026 | Module call first | File call first |
+|---|---|---|
+| [First relation supplied the summary](https://modal.com/apps/alfio-caprino/main/ap-glSmIvZpK6RPHv5WhX5ol2) | `confirmed`, condition `first` | `inferred`, condition `second` |
+| [Weakest status and shared condition](https://modal.com/apps/alfio-caprino/main/ap-LJQrCprn0ONYZ58iGDa33L) | `inferred`, no shared condition | `inferred`, no shared condition |
+
+Both orders now give the same [grouped edge](../../docs/concepts/map-model.md#summarised-arrows).
+The projected arrow keeps all three references.
 
 ## Component
 
@@ -18,9 +167,9 @@ With an archive of 80,001 entities and 300 nodes in the first graph:
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
 The decisions these measures support are
-[Compute every map view on the service, in one place](../../docs/adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md),
-[Draw and navigate graphs with Sigrid's GraphCanvas](../../docs/adr/2026-11-24-draw-graphs-with-sigrid-graphcanvas.md) and
-[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-01-keep-node-positions-with-elks-interactive-layout.md).
+[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md),
+[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) and
+[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Method
 

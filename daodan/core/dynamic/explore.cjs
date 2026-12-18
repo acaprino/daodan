@@ -14,11 +14,15 @@
 // Writes <out dir>/explore-<name>.json.
 // Each press starts from a first visit: a browser context of its own, with no storage or cookie of the others (an
 // onboarding or a cookie notice that an app remembers would change what the next control meets).
+// CPU and memory follow the container's cgroup (runner.shape). The browser needs no separate size flag here.
+// The launcher reports a cgroup OOM kill as memory_limit_reached (module_runtime.memory_kills).
 // With a pilot (`electron`) the app is not started and waited for: Playwright launches it (`_electron.launch`, the project's own
 // binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way. With
 // `tauri` the app's development command runs for the whole exploration (its first window, its dev server), and each visit is the
 // app's program again, in a window driven through WebKit's inspector (`webkit.cjs`).
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const http = require('node:http');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -29,16 +33,40 @@ const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_
 const app = require('./app.cjs');
 const loginWall = require('./login_wall.cjs');
 
+// ZAP's isolated path (`daodan/core/dynamic/zap.py`): the launcher gives the router as the only proxy and a file with the
+// run's secret. Chromium (Playwright's own `proxy` option, loopback not bypassed) and the script reader (Node's
+// `http.Agent` `proxyEnv`, which follows no redirect) then reach the app only through ZAP, and each exchange with the
+// app leaves as an HMAC of `[method, url, status]` under the secret, as `zap_reader.digest` computes ZAP's: no URL.
+// Without the variable nothing changes.
+const ZAP = process.env.DAODAN_ZAP_PROXY ? { server: process.env.DAODAN_ZAP_PROXY, bypass: '<-loopback>',
+  secret: fs.readFileSync(process.env.DAODAN_ZAP_SECRET_FILE, 'utf8').trim(), seen: [], reads: [] } : null;
+const digest = row => crypto.createHmac('sha256', ZAP.secret).update(JSON.stringify(row)).digest('hex');
+const zapAgent = ZAP && new http.Agent({ proxyEnv: { HTTP_PROXY: ZAP.server } });
+// One script read through ZAP: its text, or a throw; the read counts among the exchanges ZAP must hold.
+const zapGet = address => new Promise((resolve, reject) => {
+  http.get(address, { agent: zapAgent, signal: AbortSignal.timeout(6000) }, response => {
+    ZAP.reads.push(digest(['GET', new URL(address).href, response.statusCode]));
+    const chunks = [];
+    response.on('data', chunk => chunks.push(chunk));
+    response.on('end', () => response.statusCode === 200 ? resolve(Buffer.concat(chunks).toString('utf8'))
+      : reject(new Error('source unavailable')));
+    response.on('error', reject);
+  }).on('error', reject);
+});
+
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const VALUE = new Set(['textbox', 'combobox', 'searchbox', 'spinbutton', 'slider']); // they ask for a value: not pressed
 const LIBRARY = /\/node_modules\/|\/@vite\/|\/@react-refresh|\/@id\//; // a dependency's or the dev server's own script
 const DECLARED = ['a control a press reveals is read after the press and pressed after the presses that show it, up to `depth` deep',
-  'pages behind a login are not reached without a test credential',
+  'a password form submission leads to an in-place observation only. A missing login form does not prove access',
   'a field is filled only to submit the form of a button, with a value of its HTML type (a proposal, not a decision); a field alone is not',
   'the presses of a page run in tabs at once: the answer is the same for an app with no state on a server, and may not be for one that has it',
   'each control is pressed once, from a freshly loaded page',
-  'a function that also runs by itself while the page is still is not attributed to a press'];
+  'a function that also runs by itself while the page is still is not attributed to a press',
+  'a visit counts the responses its browser context reports from the app\'s origin, by network, cache and service worker, ' +
+  'and its failed requests: Chromium can fetch without such an event (a worker updating its own script) and a cache hit ' +
+  'inside a worker counts as network, so the counts never establish that every exchange was seen'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Where an app's pages are: its HTTP origin; a window that shows a file, or a scheme of the app's own, has none (`null`): the scheme
@@ -140,11 +168,27 @@ async function fillForm(page, locator) {
       else if (field.type.startsWith('select')) await target.selectOption(field.options.find(value => value) || { index: 0 }, { timeout: LIMITS.click });
       else await target.fill(field.type === 'number' || field.type === 'range' ? (field.min || '1') : (VALUES[field.type] || 'test'), { timeout: LIMITS.click });
       filled.push({ type: field.type, name: field.name });
-    } catch (error) { filled.push({ type: field.type, name: field.name, error: String(error.message).split('\n')[0].slice(0, 160) }); }
+    } catch (error) { filled.push({ type: field.type, name: field.name, error: hide(String(error.message).split('\n')[0]).slice(0, 160) }); }
   }
-  const invalid = await locator.evaluate(button => button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
-    .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : []);
-  return { filled, invalid };
+  const { submit, invalid } = await locator.evaluate(button => ({
+    submit: !!button.form && ['submit', 'image'].includes(button.type),
+    invalid: button.form ? [...button.form.elements].filter(f => f.willValidate && !f.checkValidity())
+      .map(f => ({ name: f.getAttribute('aria-label') || (f.labels && f.labels[0] && f.labels[0].textContent.trim()) || f.name || f.id || '', message: f.validationMessage })) : [],
+  }));
+  return { filled, invalid, passwordSubmit: submit && !invalid.length && filled.some(f => f.type === 'password' && !f.error) };
+}
+
+// Reading the current tab retains even in-memory state. Reopening its URL can lose it or repeat a server action.
+// Keep this view on the original press, separate from the worklist and the clean visits counted in pages.
+async function observeArrival(tab, origin, landed) {
+  const controls = await controlsAfter(tab.page, still);
+  const evidence = await tab.wall.read();
+  if (where(tab.page.url(), origin) !== landed || tab.wall.exit()?.protocol) return null;
+  const shown = controls.slice(0, LIMITS.revealed).map(({ role, name, occurrence }) => ({
+    role, name: name.replaceAll(VALUES.email, '[email]').replaceAll(VALUES.password, '[password]'), occurrence,
+  }));
+  return { url: reported(landed), login: !!loginWall.judge({ ...evidence, landed }), controls: shown,
+    ...(controls.length > shown.length ? { omitted: controls.length - shown.length } : {}) };
 }
 
 const offsetToLine = (text, offset) => { // V8 gives an offset into the script; the source map wants line and column
@@ -152,14 +196,32 @@ const offsetToLine = (text, offset) => { // V8 gives an offset into the script; 
   return [line, offset - (before.lastIndexOf('\n') + 1)];
 };
 
-// The scripts' texts and their source maps, once per script (an inline map, or the file the comment names).
-function scriptReader(api) {
+// A port prefix, inherited blob origin or embedded credentials grant no read.
+function ownScript(address, origin) {
+  try {
+    const url = new URL(address);
+    return !url.username && !url.password && url.protocol + '//' + url.host === origin;
+  } catch { return false; }
+}
+
+// Each auxiliary read is a new request. Playwright follows redirects by
+// default, without an origin check between hops. Leave such scripts unmapped.
+function scriptReader(api, origin) {
   const cache = new Map();
-  return async url => {
-    if (!cache.has(url)) {
+  const get = async from => {
+    if (!ownScript(from, origin)) throw new Error('outside the application');
+    if (origin === 'file://') return fs.readFileSync(fileURLToPath(from), 'utf8');
+    if (ZAP) return zapGet(from);
+    const response = await api.get(from, { maxRedirects: 0 });
+    if (!response.ok()) throw new Error('source unavailable');
+    return response.text();
+  };
+  return url => {
+    // Own the pending read before another tab can request the script or its map.
+    // Keep the original result (including an unmapped script) only for this reader.
+    if (!cache.has(url)) cache.set(url, (async () => {
       let text = '', map = null;
-      const file = url.startsWith('file:'); // the script is the file itself: read where it lies, as its map is
-      const get = async from => from.startsWith('file:') ? fs.readFileSync(fileURLToPath(from), 'utf8') : (await api.get(from)).text();
+      const file = origin === 'file://' && ownScript(url, origin);
       try {
         text = await get(url);
         const comment = /\/\/# sourceMappingURL=(\S+)\s*$/m.exec(text);
@@ -170,8 +232,8 @@ function scriptReader(api) {
           map = new SourceMap(JSON.parse(payload));
         }
       } catch (error) { /* a script without its text or map is unmapped */ }
-      cache.set(url, { text, map, file });
-    }
+      return { text, map, file };
+    })());
     return cache.get(url);
   };
 }
@@ -182,7 +244,7 @@ async function ran(cdp, read, origin, unmapped) {
   const { result } = await cdp.send('Profiler.takePreciseCoverage');
   const found = new Map();
   for (const script of result) {
-    if (!script.url || !script.url.startsWith(origin) || LIBRARY.test(script.url)) continue;
+    if (!script.url || !ownScript(script.url, origin) || LIBRARY.test(script.url)) continue;
     const { text, map, file } = await read(script.url);
     for (const fn of script.functions) {
       const range = fn.ranges[0];
@@ -208,11 +270,12 @@ async function ran(cdp, read, origin, unmapped) {
 // A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
 // the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
 async function browserPilot() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    ...(ZAP ? { proxy: { server: ZAP.server, bypass: ZAP.bypass } } : {}) });
   return { first: null, close: () => browser.close(), left: () => [],
     visit: async () => {
       const context = await browser.newContext();
-      return { context, page: await context.newPage(), close: () => context.close() };
+      return { context, page: await context.newPage(), close: () => context.close(), counted: true };
     } };
 }
 
@@ -240,7 +303,7 @@ async function electronPilot(dir, seconds) {
     try {
       const page = await electron.firstWindow({ timeout: seconds * 1000 });
       await page.waitForLoadState('load', { timeout: 15000 });
-      return { page, context: page.context(), close };
+      return { page, context: page.context(), close, counted: true };
     } catch (error) { await close(); throw new Error(`${String(error.message).split('\n')[0]} ${app.tail(said)}`); }
   };
   const one = await visit(); // what it opens by itself, and whether it opens at all
@@ -300,109 +363,141 @@ async function tauriPilot(dir, seconds, command) {
 ${error.message}`); }
 }
 
-const pathOf = address => {
-  try { const parsed = new URL(address); return ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname + parsed.search : address; }
-  catch (error) { return address; }
+// Keep the full URL for Chromium, deduplication and login detection only. The
+// WHATWG parser separates credentials, query and fragment even on relative links.
+const reported = (address, base) => {
+  if (!address) return null;
+  try {
+    const parsed = new URL(address, base);
+    if (!parsed.host && parsed.protocol !== 'file:') return parsed.protocol;
+    parsed.username = parsed.password = parsed.search = parsed.hash = '';
+    return parsed.href;
+  } catch { return null; }
 };
 
-// Signals the app's process group (SIGUSR2) before and after each press so its recorder writes that interval's sites
-// to a numbered file (`interval-<seq>-<pid>*.json`). A recorder that fails to answer leaves `call_tree_not_recorded`.
-function makeRecorder(running, dir) {
-  if (!dir || !running || !running.child || !running.child.pid) return null;
-  const pid = running.child.pid;
+// What one visit's browser context exchanged with the app's origin, from the context's own events (its pages, popups
+// and the service workers Playwright reports) and Chromium's cache events for its page (`Network.requestServedFromCache`,
+// `fromDiskCache`): responses by source, failed requests by Chromium's error, requests to another origin. It adds no
+// request. The extra `Network` domain keeps no bodies (buffers of 0 bytes), and the context closes with the visit.
+// A pilot whose context has no events (Tauri's WebKit window) says `counted: false` by leaving it out: no counts.
+async function exchangesOf(context, cdp, origin) {
+  const counts = { network: 0, worker: 0, failed: {}, other_origin: 0 }, own = new Map(), cached = new Set(), rows = [];
+  const web = address => { try { return ['http:', 'https:'].includes(new URL(address).protocol); } catch { return false; } };
+  context.on('request', request => { if (web(request.url()) && !ownScript(request.url(), origin)) counts.other_origin += 1; });
+  context.on('response', response => {
+    if (!ownScript(response.url(), origin)) return;
+    counts[response.fromServiceWorker() ? 'worker' : 'network'] += 1;
+    if (ZAP && !response.fromServiceWorker()) rows.push([response.request().method(), response.url(), response.status()]);
+  });
+  context.on('requestfailed', request => {
+    if (!ownScript(request.url(), origin)) return;
+    const why = (request.failure() || {}).errorText || 'failed'; // Chromium's error name, never the address
+    counts.failed[why] = (counts.failed[why] || 0) + 1;
+  });
+  cdp.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    if (ownScript(request.url, origin)) own.set(requestId, [request.method, request.url, null]);
+  });
+  cdp.on('Network.requestServedFromCache', ({ requestId }) => { if (own.has(requestId)) cached.add(requestId); });
+  cdp.on('Network.responseReceived', ({ requestId, response }) => {
+    if (own.has(requestId)) own.get(requestId)[2] = response.status;
+    if (own.has(requestId) && !response.fromServiceWorker && (response.fromDiskCache || response.fromPrefetchCache)) cached.add(requestId);
+  });
+  await cdp.send('Network.enable', { maxTotalBufferSize: 0, maxResourceBufferSize: 0, maxPostDataSize: 0 });
+  // Playwright reports a cache hit as a response too: it is taken out of the network's count.
+  // With ZAP, the responses that crossed the network: Playwright's, less one of each the cache served (a multiset difference).
+  const crossed = () => {
+    const left = rows.map(row => JSON.stringify(row));
+    for (const id of cached) { const at = left.indexOf(JSON.stringify(own.get(id))); if (at >= 0) left.splice(at, 1); }
+    return left.map(row => digest(JSON.parse(row))).sort();
+  };
+  return () => ({ ...counts, network: counts.network - cached.size, cache: cached.size, failed: { ...counts.failed },
+    ...(ZAP ? { digest: crossed() } : {}) });
+}
+
+// Every query this run's browser asked for. Text written out of the VM shows it as `?[query]`: Playwright's errors
+// carry the address they failed on, an app logs or throws the URL it was sent. `container.masker` cannot: it runs on
+// the host after the copy and knows the values of `.env` files only. Error text and logs have no grammar to parse.
+// Each query is replaced as written, longest first so a shorter one never cuts a longer one, and before any text is
+// shortened: a cut query no longer equals the one sent.
+// shortcut: the query as the browser sent it; one the app prints decoded, without its `?` or cut stays as written.
+const QUERIES = new Set();
+const sent = address => { try { const { search } = new URL(address); if (search.length > 1) QUERIES.add(search); } catch { /* not a URL */ } };
+const hide = text => [...QUERIES].sort((a, b) => b.length - a.length).reduce((said, query) => said.split(query).join('?[query]'), String(text));
+
+// The served app's recorder (`app.cjs` serve mode) asked over Daodan's own mark channel, never through ZAP: one TCP
+// connection a mark, the request's id echoed back in one JSON line of at most MARK_CAP bytes, within MARK_SECONDS of
+// silence, else a missed mark. The first mark only clears the startup sites, which the app does not send back.
+const MARK_CAP = 64 * 2 ** 20, MARK_SECONDS = 30;
+function remoteRecorder(address) {
+  const at = address.lastIndexOf(':'), host = address.slice(0, at), port = Number(address.slice(at + 1));
   let seq = 0, missed = 0, answered = 0;
-  const liveReady = () => {
-    const group = new Set(app.members(pid, entry => entry));
-    try {
-      return fs.readdirSync(dir)
-        .filter(file => file.startsWith('ready-'))
-        .map(file => file.slice('ready-'.length).split('-')[0])
-        .filter(one => group.has(one));
-    } catch (error) { return []; }
-  };
-  const readInterval = id => {
-    const prefix = `interval-${id}-`, files = [];
-    try {
-      for (const name of fs.readdirSync(dir)) {
-        if (name.startsWith(prefix) && name.endsWith('.json')) files.push(name);
-      }
-    } catch (error) { /* dir gone */ }
-    return files.sort();
-  };
-  const mergeSites = files => {
-    const merged = new Map();
-    let nodeVersion = null, pythonVersion = null;
-    for (const file of files) {
-      let data;
-      try { data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (error) { continue; }
-      if (data.node) nodeVersion = data.node;
-      if (data.python) pythonVersion = data.python;
-      for (const site of data.sites || []) {
-        const role = site.role || 'call';
-        const key = `${site.file}|${site.line}|${site.column}|${site.name}|${role}`;
-        let entry = merged.get(key);
-        if (!entry) { entry = { ...site, role, callees: new Map() }; merged.set(key, entry); }
-        for (const callee of site.callees || []) entry.callees.set(JSON.stringify(callee), callee);
-      }
-    }
-    return {
-      sites: [...merged.values()].map(entry => ({ ...entry, callees: [...entry.callees.values()] })),
-      ...(nodeVersion ? { node: nodeVersion } : {}),
-      ...(pythonVersion ? { python: pythonVersion } : {}),
-    };
-  };
+  const ask = line => new Promise(resolve => {
+    const socket = net.connect({ host, port });
+    let text = '', settled = false;
+    const done = value => { if (!settled) { settled = true; socket.destroy(); resolve(value); } };
+    socket.setEncoding('utf8'); // a character split between two reads stays whole
+    socket.setTimeout(MARK_SECONDS * 1000, () => done(null));
+    socket.on('error', () => done(null));
+    socket.on('end', () => done(null));
+    socket.on('connect', () => socket.write(`${line}\n`));
+    socket.on('data', chunk => {
+      text += chunk;
+      const end = text.indexOf('\n');
+      if (end < 0) return text.length > MARK_CAP ? done(null) : undefined;
+      try { done(JSON.parse(text.slice(0, end))); } catch (error) { done(null); }
+    });
+  });
   return {
     stats: () => ({ missed, answered }),
     async mark() {
-      const id = String(seq++);
-      try {
-        fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, 'seq.tmp'), id);
-        fs.renameSync(path.join(dir, 'seq.tmp'), path.join(dir, 'seq'));
-      } catch (error) { missed += 1; return { ok: false, sites: [] }; }
-      const expected = [...new Set(liveReady())];
-      if (expected.length) {
-        // Signal only the live recorded PIDs in the group so intermediate shells (`sh -c vite`) are never killed.
-        let sent = 0;
-        for (const target of expected) {
-          try { process.kill(Number(target), 'SIGUSR2'); sent += 1; } catch (error) { /* ended */ }
-        }
-        if (!sent) { missed += 1; return { ok: false, sites: [] }; }
-      } else {
-        try { process.kill(-pid, 'SIGUSR2'); } catch (error) { missed += 1; return { ok: false, sites: [] }; }
+      const id = String(seq++), got = await ask(id === '0' ? `${id} clear` : id);
+      if (!got || typeof got !== 'object' || got.id !== id || got.ok !== true || !Array.isArray(got.sites)) {
+        missed += 1;
+        return { ok: false, sites: [] };
       }
-      const until = Date.now() + (expected.length ? 2000 : 500);
-      let files = [];
-      for (;;) {
-        files = readInterval(id);
-        const got = new Set(files.map(name => name.slice(`interval-${id}-`.length).split(/[-.]/)[0]));
-        if (expected.length ? expected.every(one => got.has(one)) : files.length > 0) break;
-        if (Date.now() >= until) break;
-        await sleep(25);
-      }
-      if (!files.length) { missed += 1; return { ok: false, sites: [] }; }
       answered += 1;
-      return { ok: true, interval: id, ...mergeSites(files) };
+      const { id: _id, ...said } = got;
+      return said;
     },
+    stop: () => ask('STOP'),
   };
 }
 
 async function explore(ready, out, name, seeds, pilot, running) {
-  const started = Date.now(), origin = originOf(ready.address), hit = new Set(), cut = [];
-  const recorder = makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
-  if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
-  pilot = pilot || await browserPilot();
-  const api = await apiRequest.newContext(); // the scripts and their maps are fetched apart from any page's state
-  const read = scriptReader(api), unmapped = new Set();
+  const started = Date.now(), origin = originOf(ready.address);
+  // A served app's channel ends it with STOP whatever happens; it answers marks only where its family has a recorder.
+  const remote = process.env.DAODAN_MARKS ? remoteRecorder(process.env.DAODAN_MARKS) : null;
+  const recorder = remote ? (process.env.DAODAN_RECORDER === '0' ? null : remote)
+    : app.makeRecorder(running, app.appEnv().DYN_INTERVAL_DIR || process.env.DYN_INTERVAL_DIR || null);
+  let api;
+  try {
+    if (recorder) await recorder.mark(); // clear startup sites and verify the recorder responds
+    pilot = pilot || await browserPilot();
+    api = await apiRequest.newContext();
+    await explorePages({ out, name, seeds, pilot, recorder, api, origin, started });
+  } finally {
+    try { await api?.dispose(); } finally {
+      try { await pilot?.close(); } finally { if (remote) await remote.stop(); } // the visit is over: the app may end
+    }
+  }
+}
+
+async function explorePages({ out, name, seeds, pilot, recorder, api, origin, started }) {
+  const hit = new Set(), cut = [], visits = { opened: 0, closed: 0 };
+  const read = scriptReader(api, origin), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null };
+    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null,
+      exchanges: null };
+    // what this visit exchanged so far (`exchangesOf`), on the record or the control it is the visit of
+    tab.count = into => { if (tab.exchanges) into.exchanges = tab.exchanges(); };
     const { state } = tab;
     tab.open = async () => { // a clean context: what a first visit meets
       await tab.close();
-      Object.assign(tab, { page: null, cdp: null, wall: null }); // a visit that does not open leaves nothing to read
-      const { context, page } = tab.session = await pilot.visit();
+      Object.assign(tab, { page: null, cdp: null, wall: null, exchanges: null }); // a visit that does not open leaves nothing to read
+      const { context, page, counted } = tab.session = await pilot.visit();
+      visits.opened += 1;
       tab.page = page;
       tab.wall = loginWall.observe(page, origin);
       const cdp = tab.cdp = await context.newCDPSession(page);
@@ -410,24 +505,38 @@ async function explore(ready, out, name, seeds, pilot, running) {
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
       cdp.on('Debugger.paused', event => { // the first pause of a press names the handler; every pause resumes at once
         const top = event.callFrames[0], url = top && scripts.get(top.location.scriptId);
-        if (!state.frame && url && url.startsWith(origin)) state.frame = { frame: top, url };
+        if (!state.frame && url && ownScript(url, origin)) state.frame = { frame: top, url };
         cdp.send('Debugger.resume').catch(() => {});
       });
+      if (counted) tab.exchanges = await exchangesOf(context, cdp, origin);
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
       await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
-      page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) state.requests.push({ method: request.method(), url: request.url(), path: pathOf(request.url()) }); });
+      // a context sees its popups' requests too; Tauri's window has no context events, and no popup
+      (counted ? context : page).on('request', request => sent(request.url()));
+      page.on('request', request => {
+        if (!['fetch', 'xhr'].includes(request.resourceType())) return;
+        const url = reported(request.url());
+        if (!url) return;
+        const parsed = new URL(url);
+        state.requests.push({ method: request.method(), url, path: ['http:', 'https:'].includes(parsed.protocol) ? parsed.pathname : url });
+      });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
-      page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));
-      context.on('page', popup => { if (popup !== page) { state.popups.push(popup.url()); popup.close().catch(() => {}); } });
+      page.on('pageerror', error => state.errors.push(hide(error.message).slice(0, 200)));
+      context.on('page', popup => { if (popup !== page) { state.popups.push(reported(popup.url())); popup.close().catch(() => {}); } });
     };
     tab.load = async url => {
+      sent(url);
       await tab.open();
       if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
     };
-    tab.close = async () => { if (tab.session) await tab.session.close().catch(() => {}); tab.session = null; };
+    tab.close = async () => {
+      if (ZAP && tab.session && tab.exchanges) ZAP.seen.push(...tab.exchanges().digest);
+      if (tab.session) await tab.session.close().then(() => { visits.closed += 1; }, () => {});
+      tab.session = null;
+    };
     // what the tab's page shows of a login; null where it shows none, or cannot be read any more
     tab.login = async () => {
       try { return loginWall.judge({ ...await tab.wall.read(), landed: where(tab.page.url(), origin) }); }
@@ -437,14 +546,14 @@ async function explore(ready, out, name, seeds, pilot, running) {
   };
   const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
   const visited = new Set(), pages = [], gaps = [];
-  let presses = 0, revealedUsed = 0;
+  let presses = 0, revealedUsed = 0, handedOff = false;
   while (queue.length) {
     const url = queue.shift();
     if (visited.has(url)) continue;
     if (visited.size >= LIMITS.pages) { hit.add('pages'); break; }
     if ((Date.now() - started) / 1000 > LIMITS.seconds) { hit.add('seconds'); break; }
     visited.add(url);
-    const record = { url, controls: [], errors: [] };
+    const record = { url: reported(url), controls: [], errors: [] };
     pages.push(record);
     const main = makeTab();
     try {
@@ -454,8 +563,9 @@ async function explore(ready, out, name, seeds, pilot, running) {
       const controls = await controlsAfter(main.page, still);
       const login = await main.login(), landed = where(main.page.url(), origin);
       if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
-        Object.assign(record, landed ? { redirected: landed.split('?')[0] } : { left_the_app: true, ...(login ? { login } : {}) });
+        Object.assign(record, landed ? { redirected: reported(landed) } : { left_the_app: true, ...(login ? { login } : {}) });
         if (landed) queue.push(landed);
+        main.count(record);
         await main.close();
         continue;
       }
@@ -463,10 +573,11 @@ async function explore(ready, out, name, seeds, pilot, running) {
       record.errors = main.state.errors.slice(0, 5);
       if (!controls.length) { // nothing to press: say why (its error, what it shows), not a silence
         const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300);
-        gaps.push({ kind: 'page_without_controls', path: url, errors: record.errors, detail: `${url} shows no control to press ` +
+        gaps.push({ kind: 'page_without_controls', path: record.url, errors: record.errors, detail: `${record.url} shows no control to press ` +
           `(title "${await main.page.title().catch(() => '')}"): ${record.errors.length ? `its first error: ${record.errors[0]}` : 'no page error'}; ` +
           `it shows: ${shown || 'nothing'}` });
       }
+      main.count(record);
       await main.close();
       // A worklist: the page's own controls, then the ones a press reveals (a menu, a dialog), each pressed after the
       // presses that show it, from a page loaded again.
@@ -474,7 +585,7 @@ async function explore(ready, out, name, seeds, pilot, running) {
       const keyOf = c => `${c.role}\0${c.name}\0${c.occurrence}`;
       const work = controls.map(control => ({ control, path: [], owner: record.controls }));
       const press = async (tab, { control, path, owner }) => {
-        const entry = { role: control.role, name: control.name, url: control.url, occurrence: control.occurrence,
+        const entry = { role: control.role, name: control.name, url: reported(control.url, url), occurrence: control.occurrence,
           ...(path.length ? { opened_by: path.map(step => step.name) } : {}) };
         owner.push(entry);
         if (VALUE.has(control.role)) { Object.assign(entry, { state: 'skipped', reason: 'needs_value' }); return; }
@@ -488,7 +599,9 @@ async function explore(ready, out, name, seeds, pilot, running) {
           hit.add(spent ? (path.length ? 'revealed' : 'presses') : 'seconds'); Object.assign(entry, { state: 'skipped', reason: 'cap' }); return;
         }
         if (path.length) revealedUsed += 1; else presses += 1;
+        let loaded = false;
         try {
+          loaded = true;
           await tab.load(url);
           const { page, cdp, state } = tab;
           for (const step of path) { // the presses that show this control
@@ -506,25 +619,88 @@ async function explore(ready, out, name, seeds, pilot, running) {
           if (!await locator.isVisible() || !await locator.isEnabled()) { Object.assign(entry, { state: 'skipped', reason: 'not_operable' }); return; }
           const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
-          Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
-          tab.wall.forget(); // the exit read after the click is the press's own
-          for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
-          await cdp.send('Profiler.takePreciseCoverage');
-          if (recorder) await recorder.mark();
-          await locator.click({ timeout: LIMITS.click });
-          for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
-          await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
-          await sleep(LIMITS.settle);
-          const server = recorder ? await recorder.mark() : null;
-          const after = await ran(cdp, read, origin, unmapped);
-          const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
-          const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
-          Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
-            ...(server && server.sites.length ? { server_sites: server.sites, ...(server.node ? { server_node: server.node } : {}), ...(server.python ? { server_python: server.python } : {}) } : {}),
-            ...(landed && landed !== url ? { navigated: landed } : {}),
-            ...(!landed ? { left_the_app: page.url() } : {}),
-            ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
-            ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
+          // One tab and one observer for both the scripted press and each native gesture that follows.
+          const measure = async (entry, from, dispatch, guided = false) => {
+            Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
+            tab.wall.forget();
+            for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
+            await cdp.send('Profiler.takePreciseCoverage');
+            const { hit } = await app.interval(recorder, async () => {
+              let delivered;
+              try { delivered = await dispatch(); }
+              finally {
+                for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.removeEventListenerBreakpoint', { eventName }).catch(() => {});
+              }
+              await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => {});
+              await sleep(LIMITS.settle);
+              return delivered;
+            }, entry, guided && gaps);
+            if (!hit) return null;
+            const after = await ran(cdp, read, origin, unmapped);
+            const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
+            const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
+            Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
+              ...(landed && landed !== from ? { navigated: reported(landed) } : {}),
+              ...(!landed ? { left_the_app: reported(page.url()) || true } : {}),
+              ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
+              ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
+            return { landed, there };
+          };
+          const { landed, there } = await measure(entry, url, async () => {
+            await locator.click({ timeout: LIMITS.click });
+            return true;
+          });
+          if (form.passwordSubmit) {
+            // Neither a fresh GET nor replaying the form for each new control is a safe observation.
+            if (landed && !there?.protocol) {
+              const arrival = await observeArrival(tab, origin, landed).catch(() => null);
+              if (arrival) {
+                entry.arrival = arrival;
+                // Library pilots can resume this tab after the scripted measurement closes. The CLI has no pilot
+                // with this callback. Keep later events out of the form's exchanges and its successful press.
+                if (!arrival.login && pilot.onArrival && !handedOff) {
+                  handedOff = true;
+                  tab.count(entry);
+                  loaded = false;
+                  // Never enqueue a guided press: the worklist replays the path, including the form.
+                  const opened = [...path.map(step => step.name), entry.name], rested = new Set([url]);
+                  const guidedPress = async ({ role, name, occurrence }, dispatch, onBrowserCalls) => {
+                    if (revealedUsed >= LIMITS.revealedPresses || (Date.now() - started) / 1000 > LIMITS.seconds) {
+                      hit.add(revealedUsed >= LIMITS.revealedPresses ? 'revealed' : 'seconds');
+                      return false;
+                    }
+                    revealedUsed += 1;
+                    const child = { role, name, occurrence, opened_by: [...opened], state: 'failed', reason: 'unverified' };
+                    (entry.revealed ||= []).push(child);
+                    // A previous guided press may already have left the form's arrival page.
+                    const from = where(page.url(), origin);
+                    if (!from) return false;
+                    // `idle` was read on the form's page. On a page a guided press reached, what runs at rest
+                    // (a timer, a poll) is read once before the first press there, or it would count as that press's.
+                    if (!rested.has(from)) {
+                      rested.add(from);
+                      await cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle);
+                      for (const [key, fn] of await ran(cdp, read, origin, unmapped)) idle.set(key, fn);
+                    }
+                    if (!await measure(child, from, dispatch, true)) return false;
+                    delete child.reason;
+                    opened.push(name);
+                    // Send the pilot only a copy of the idle-filtered browser locations and, when the app's recorder
+                    // answered both marks, the file and line of each server site (null: no server interval).
+                    // The full measurement stays in the normal exploration report.
+                    onBrowserCalls?.(child.calls.map(({ source, line, count }) => ({ source, line, count })),
+                      Array.isArray(child.server_sites) ? child.server_sites.map(({ file, line }) => ({ file, line })) : null);
+                    return true;
+                  };
+                  try { await pilot.onArrival(page, origin, guidedPress); }
+                  catch { gaps.push({ kind: 'explore_page_failed', path: arrival.url,
+                    detail: 'The guided visit stopped after the form press.' }); }
+                }
+              } else gaps.push({ kind: 'explore_page_failed', path: entry.navigated || record.url,
+                detail: 'The page changed or could not be read after the password form press. The press was not repeated.' });
+            }
+            return;
+          }
           if (landed && landed !== url) queue.push(landed);
           if (target && target !== url) queue.push(target);
           // what the press drew that the page did not show before; a link navigates or scrolls, it opens nothing
@@ -555,8 +731,8 @@ async function explore(ready, out, name, seeds, pilot, running) {
           // Playwright's call log says why a click waited (`<div id=banner> intercepts pointer events`): keep that line too
           const lines = String(error.message).split('\n').map(line => line.trim()).filter(Boolean);
           const why = lines.find(line => /intercepts pointer events|is not visible|outside of the viewport|is not stable|not enabled/.test(line));
-          Object.assign(entry, { state: 'failed', reason: (lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
-        }
+          Object.assign(entry, { state: 'failed', reason: hide(lines[0] + (why ? ` — ${why}` : '')).slice(0, 320) });
+        } finally { if (loaded) tab.count(entry); }
       };
       let active = 0;
       const worker = async () => {
@@ -574,12 +750,14 @@ async function explore(ready, out, name, seeds, pilot, running) {
     } catch (error) {
       const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
       if (login) record.login = login;
+      main.count(record);
       await main.close();
-      gaps.push({ kind: 'explore_page_failed', path: url, detail: `${url} did not load: ${String(error.message).split('\n')[0].slice(0, 200)}` });
+      // Playwright's message can include a redirected URL with a token.
+      gaps.push({ kind: 'explore_page_failed', path: record.url, detail: `${record.url} did not load: ${error.name}` });
     }
   }
   if (queue.some(item => !visited.has(item))) hit.add('pages');
-  if (unmapped.size) gaps.push({ kind: 'calls_unmapped', files: unmapped.size, examples: [...unmapped].slice(0, 5),
+  if (unmapped.size) gaps.push({ kind: 'calls_unmapped', files: unmapped.size, examples: [...unmapped].slice(0, 5).map(url => reported(url)),
     detail: `${unmapped.size} scripts of the app ran with no source map: their functions are named by script, not by file` });
   if (hit.size) gaps.push({ kind: 'explore_cap', caps: [...hit], detail: `the exploration stopped at its cap (${[...hit].join(', ')}): ` +
     `${LIMITS.pages} pages, ${LIMITS.presses} presses, ${LIMITS.seconds} s, ${LIMITS.revealed} controls revealed by one press` +
@@ -589,15 +767,17 @@ async function explore(ready, out, name, seeds, pilot, running) {
   const logins = pages.filter(item => item.login), providers = all.filter(c => c.login);
   if (logins.length || providers.length) {
     const kinds = [...new Set([...logins.map(item => item.login.kind), ...providers.map(() => 'external')])].sort();
-    const shown = new Set(logins.map(item => item.url.split('?')[0])); // a query may carry a token
+    const shown = new Set(logins.map(item => item.url));
     const sent = pages.filter(item => shown.has(item.redirected)).length;
     const unmarked = logins.filter(item => item.login.marked === false).length;
+    const arrivals = all.filter(c => c.arrival && !c.arrival.login).length;
     gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
       kinds, examples: [...shown].slice(0, 5),
       detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
         `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
-        `identity provider (${kinds.join(', ')}): no credential is given, so ` +
-        (logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
+        `identity provider (${kinds.join(', ')}): ` +
+        (arrivals ? `no login was visible after ${arrivals} password form presses in the same tab. Access was not verified` :
+          logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
   }
   if (recorder) {
     const { missed, answered } = recorder.stats();
@@ -608,9 +788,11 @@ async function explore(ready, out, name, seeds, pilot, running) {
   }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
-  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
-  await api.dispose();
-  await pilot.close();
+  // the multiset ZAP's history must equal: every visit's crossed exchanges and the script reads, as HMACs only
+  const passive = ZAP ? { passive: { digest: [...ZAP.seen, ...ZAP.reads].sort(), reads: ZAP.reads.length } } : {};
+  fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, visits, limits: { ...LIMITS, declared: DECLARED }, gaps,
+    ...passive },
+    (key, value) => typeof value === 'string' ? hide(value) : value));
 }
 
 // The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.
@@ -623,8 +805,8 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
     pilot = await PILOTS[kind](cwd, Number(limit), command);
     Object.assign(record, { state: 'ready', address: pilot.first });
     try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
-    catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
-  } catch (error) { text = String(error && error.message || error); }
+    catch (error) { record.between_error = hide(String(error && error.stack || error)).slice(0, 800); }
+  } catch (error) { text = hide(String(error && error.message || error)); }
   if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
   Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
     tail: app.tail(text) });
@@ -635,7 +817,7 @@ async function launched([out, name, cwd, , limit, command], seeds, kind) {
 if (require.main === module) {
   const argv = process.argv.slice(2), seeds = JSON.parse(argv[6] || '[]');
   (argv[7] ? launched(argv.slice(0, 6), seeds, argv[7])
-    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running)))
-    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
+    : app.run(argv.slice(0, 6), (ready, out, name, running) => explore(ready, out, name, seeds, null, running), hide))
+    .then(() => process.exit(0), error => { console.error('DRIVER FAILED', hide(error && error.stack || error)); process.exit(1); });
 }
-module.exports = { explore, controlsOf, where, originOf, scriptReader };
+module.exports = { explore, browserPilot, controlsOf, where, originOf, scriptReader };

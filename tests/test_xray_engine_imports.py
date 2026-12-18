@@ -94,6 +94,96 @@ class EngineImportTests(unittest.TestCase):
         path = self.write("main.ts", "import { Engine } from '@core/engine';\nexport const e = new Engine();\n")
         self.assertEqual(snapshot.file_entry(path)["imports"], ["@core/engine"])
 
+    def test_standalone_imports_come_from_declarations_only(self):
+        self.write("app.py", "from core import (\n    save as persist,\n)\n")
+        self.write("App.java", "import static core.save;\nclass App {}\n")
+        self.write("app.js", "import {save as persist} from 'core';\n")
+        self.write("fake.py", "# from core import save\ns = 'from core import save'\n")
+        self.write("fake.js", "// import {save} from 'core';\nconst s = \"require('core')\";\n")
+        self.write("Fake.java", "/* import static core.save; */\nclass Fake {}\n")
+        found = usage_finder.find_importing_modules("save", "core", [self.root])
+        self.assertEqual({Path(name).name for name in found}, {"app.py", "App.java", "app.js"})
+        self.assertEqual(usage_finder.find_importing_modules("save", "core", [self.root / "app.py"]), ["app.py"])
+
+    def test_literal_search_never_infers_a_syntax_role(self):
+        path = self.write("main.js", "// save()\nconst msg = 'class A extends save {}';\n// import save from 'lib';\n")
+        for backend in (None, "grep"):
+            with self.subTest(backend=backend), mock.patch.object(
+                usage_finder, "_search_output",
+                return_value=None if backend is None else f"{path}:1:// save()\n{path}:2:class A extends save\n{path}:3:import save\n",
+            ):
+                matches = usage_finder.find_usages_with_grep("save", [self.root])
+                self.assertEqual([(m.usage_type, m.precision) for m in matches], [("reference", "lexical-candidate")] * 3)
+
+    def test_stylesheet_importers_use_the_graph_and_text_hits_stay_unclassified(self):
+        source = self.write("theme.css", ".save { color: red }\n")
+        self.write("site.css", '@import "./theme.css";\n/* save() */\n')
+        self.write("fake.py", "# from theme import save\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save"], source, self.root, manifest=manifest)["save"]
+            self.assertEqual(result.importing_modules, ["site.css"])
+            self.assertEqual([(Path(m.file_path).name, m.usage_type, m.precision) for m in result.usages],
+                             [("site.css", "reference", "lexical-candidate")])
+
+    def test_commonjs_destructuring_uses_exported_keys_and_ignores_defaults_and_comments(self):
+        self.write("package.json", "{}")
+        source = self.write("src/core.js", "export function save() {}\nexport const mode = 1;\nexport const other = 2;\n")
+        self.write("main.cjs", "const { save: persist, /* other */ mode = other } = require(/* source */ './src/core');\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save", "persist", "mode", "other"], source, manifest=manifest)
+            self.assertEqual({name: row.importing_modules for name, row in result.items()},
+                             {"save": ["main.cjs"], "persist": [], "mode": ["main.cjs"], "other": []})
+
+    def test_aliased_import_uses_the_read_part_of_the_tree_only_once(self):
+        source = self.write("core.js", "function save() {}\nexport {save as PublicSave};\n")
+        self.write("app.js", "import { PublicSave as persist } from './core';\npersist();\n// save()\nconst broken = ;\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save"], source, self.root, manifest=manifest)["save"]
+            self.assertEqual(result.coverage["app.js"]["status"], "partial")
+            self.assertEqual(result.importing_modules, ["app.js"])
+            self.assertEqual([(m.usage_type, m.line_number) for m in result.usages], [("import", 1), ("call", 2)])
+
+    def test_default_and_named_exports_can_share_the_same_spelling(self):
+        source = self.write("core.js", "export default function save() {}\n"
+                                      "export function other() {}\nexport {other as save};\n")
+        self.write("default.js", "import run from './core';\nrun();\n")
+        self.write("named.js", "import {save} from './core';\nsave();\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save", "other"], source, self.root, manifest=manifest)
+            self.assertEqual(result["save"].importing_modules, ["default.js"])
+            self.assertEqual(result["other"].importing_modules, ["named.js"])
+            for name, file in (("save", "default.js"), ("other", "named.js")):
+                self.assertEqual([Path(m.file_path).name for m in result[name].usages if m.usage_type == "import"], [file])
+
+    def test_literal_star_properties_are_not_namespace_imports(self):
+        source = self.write("core.cjs", "module.exports = { '*meta': 42, '*': 1, save() {} };\n")
+        self.write("meta.cjs", "const {'*meta': key} = require('./core.cjs');\n")
+        self.write("star.cjs", "const {'*': key} = require('./core.cjs');\n")
+        self.write("named.js", "import { '*' as key } from './core.cjs';\n")
+        self.write("namespace.js", "import * as ns from './core.cjs';\n")
+        self.write("barrel.js", "export * from './core.cjs';\n")
+        self.write("all.cjs", "const core = require('./core.cjs');\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save"], source, self.root, manifest=manifest)["save"]
+            self.assertEqual(set(result.importing_modules), {"namespace.js", "barrel.js", "all.cjs"})
+
+    def test_standalone_imports_resolve_the_default_export_even_when_renamed(self):
+        source = self.write("core.js", "export default function save() {}\n")
+        self.write("app.js", "import renamed from './core';\nrenamed();\n")
+        batch = usage_finder.find_all_usages_batch(["save"], source, self.root)["save"]
+        self.assertEqual(batch.importing_modules, ["app.js"])
+        self.assertEqual(usage_finder.find_importing_modules("save", "./core", [self.root]), [f"{self.root.name}/app.js"])
+        self.assertEqual(usage_finder.find_importing_modules("renamed", "./core", [self.root]), [])
+
+    def test_broken_import_creates_no_binding_or_ast_candidate(self):
+        source = self.write("core.js", "export function save() {}\n")
+        self.write("app.js", "import { save as } from './core';\n")
+        for manifest in (None, read_manifest(self.root)):
+            result = usage_finder.find_all_usages_batch(["save"], source, self.root, manifest=manifest)["save"]
+            self.assertEqual(result.coverage["app.js"]["unread"], [[1, 1]])
+            self.assertEqual(result.ast_candidate_count, 0)
+            self.assertEqual(result.importing_modules, [])
+
     def test_usage_batch_finds_relative_alias_and_commonjs_importers(self):
         self.write("tsconfig.json", '{"compilerOptions":{"paths":{"@core/*":["src/core/*"]}}}')
         source = self.write("src/core/engine.ts", "export class Engine {}\nexport function start() {}\n")

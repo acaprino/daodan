@@ -52,7 +52,7 @@ def test_native_listing_owns_its_invocation_and_falls_back_when_incomplete(tmp_p
     start = command_nodes.tool_node("Taskfile.yml", "Taskfile.yml", 3, "build", ["task", "build"],
                                     needs=["extra:run"])
     linked = module_graph.links([start, native])
-    assert linked[start["id"]][1] == {native["id"]}
+    assert linked[start["id"]][1] == {native["id"]: "needs"}
     pool = {"nodes": [start, native], "edges": {ident: item[1] for ident, item in linked.items()},
             "own": set(linked), "named": set()}
     text, citable, _ = module_graph.text("app", "{}", [], [], {}, pool, {}, [], 10_000)

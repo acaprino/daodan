@@ -15,6 +15,8 @@ import posixpath
 from pathlib import PurePosixPath
 import tomllib
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.build_units import normalize_pypi_name as canonicalize_name
 
@@ -24,7 +26,7 @@ SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "pyproject.toml"}, key=lambda f: (f.count("/"), f))
     return [{"tool": NAME, "argv": [*SHOW, last], "cwd": folder, "env": ENV, "phase": "execute", "needs": [NAME]}
@@ -47,7 +49,7 @@ def _declared(context, manifest: str) -> tuple[str, str | None]:
     return posixpath.basename(posixpath.dirname(manifest)) or ".", None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     answers = {(c["cwd"], c["argv"][-1]): r for c, r in zip(commands, results)}
     graphs, gaps = [], []
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):

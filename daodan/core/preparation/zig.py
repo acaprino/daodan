@@ -6,6 +6,13 @@ import posixpath
 
 from .base import IN, STATE, T, failure_marker, guarded, invocations, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://ziglang.org/learn/build-system/
+    "zig": "zig build runs the default install step. run and test exist only where build.zig defines those "
+           "steps. zig build --help lists them.",
+}
+
 VERSION = "0.16.0"
 ARCHIVE = (f"https://ziglang.org/download/{VERSION}/zig-x86_64-linux-{VERSION}.tar.xz",
            "70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00", "zig.tar.xz")

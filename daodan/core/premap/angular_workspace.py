@@ -26,6 +26,8 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "angular-workspace", "daodan/premap/v3", "model"
@@ -41,12 +43,12 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name in FILES})
     return [{"tool": NAME, "argv": [SCRIPT], "cwd": folder, "env": {}, "phase": "execute"} for folder in folders] or None
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     starts, builds, tests, listed, gaps, units, workspaces = [], [], [], [], [], [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]

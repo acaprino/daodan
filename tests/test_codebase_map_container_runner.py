@@ -327,9 +327,30 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
             container_runner.runner(manifest)([command("go")])
 
 
+def test_installed_packages_use_the_restore_in_kiri(tmp_path, no_download):
+    project, manifest = manifest_of(tmp_path, {
+        "package.json": json.dumps({"name": "demo", "dependencies": {"lib-ciao": "latest"},
+                                    "scripts": {"prepare": "touch executed"}})})
+    sources = (premap.npm_lock, premap.npm_installed)
+    offline = premap.write(manifest, sources=sources)
+    assert not offline.get("node_installations")
+    assert any(g["kind"] == "model_not_run" for g in offline["gaps"])
+    tree = {"root": ".", "installed": [{"name": "lib-ciao", "version": "20.1.7", "direct": True,
+                                        "tag": "latest", "available": "20.1.8", "location": "node_modules/lib-ciao"}]}
+    calls, fake = recorder([{"returncode": 0, "stdout": json.dumps([tree]), "stderr": ""}])
+    with mock.patch.object(container, "run_commands", fake):
+        record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
+    setup, probe = calls[0]["commands"]
+    assert "npm install --ignore-scripts" in setup["argv"][-1]
+    assert probe["tool"] == "npm-installed" and probe["argv"][1].endswith("/npm_installed.cjs")
+    assert record["node_installations"][0]["installed"] == tree["installed"]
+    assert not (project / "executed").exists()
+
+
 def test_every_model_source_of_the_premap_has_a_setup():
     tools = {"go": premap.go, "zig": premap.zig, "clojure": premap.clojure, "cargo": premap.cargo,
-             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
+             "uv": premap.uv, "poetry": premap.poetry, "uv-pip": premap.uv_pip, "tox": premap.tox, "tsc": premap.tsc, "npm": premap.npm,
+             "npm-installed": premap.npm_installed, "nx": premap.nx, "lerna": premap.lerna, "turbo": premap.turbo,
              "renovate": premap.renovate, "compose": premap.compose, "profiles": premap.profiles,
              "angular-workspace": premap.angular_workspace,
              "daodan-dockerfile": premap.dockerfile, "cmake": premap.cmake, "meson": premap.meson,
@@ -352,6 +373,7 @@ CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one pro
     "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
+    "npm-installed": ("js-npm-single", premap.npm_installed),
     "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),
     "cmake": ("sys-cmake-targets", premap.cmake),
     "meson": ("sys-meson", premap.meson), "bazel": ("sys-bazel", premap.bazel),
@@ -363,10 +385,12 @@ FIRST = {"dotnet": (premap.renovate,)}  # global.json pins the SDK: Renovate rea
 
 @pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run each source in a real container")
 @pytest.mark.parametrize("tool", sorted(CASES))
-def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool):
+def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, tool, request):
     name, source = CASES[tool]
     sources = (*FIRST.get(tool, ()), source)  # what states the toolchain the tool runs on, then the tool
-    engine = container.find_engine()
+    found = container.find_engine()
+    request.addfinalizer(found.stop)  # ended once, after the check of what the engine still holds
+    engine = found._replace(stop=lambda: None)  # a run ends the engine it is handed: here every run shares this one
     held = lambda: (container.cli(engine, "ps", "-a", "-q").stdout, container.cli(engine, "volume", "ls", "-q").stdout)  # noqa: E731
     before = held()
     project = tmp_path / "proj"
@@ -375,17 +399,32 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
     snapshot.read_project(project, manifest)
     writer = entry_points if source in entry_points.SOURCES else premap  # Noir and the frameworks write their own record
     record = writer.write(manifest, sources=sources, runner=container_runner.runner(manifest, engine=engine))
-    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record["units"]),
+    print(json.dumps({"tool": tool, "sources": record["sources"], "units": len(record.get("units", ())),
                       "gaps": record["gaps"][:5]}, indent=1)[:3000])
     assert [s["state"] for s in record["sources"]] == ["ran"] * len(sources), record["sources"]
     assert not [g for g in record["gaps"] if g["kind"] in ("source_failed", "model_failed")]
+    if tool == "npm-installed":
+        [tree] = record["node_installations"]
+        assert {(p["name"], p["version"]) for p in tree["installed"]} == {("lodash", "4.17.21"), ("ms", "2.1.3")}
+        from daodan.security import catalog, scan
+        cache = tmp_path / "test" / "catalog.sqlite"
+        advisory = {"id": "MAL-synthetic", "source": "MAL", "versions": ["2.1.3"], "modified": "2026-01-01",
+                    "aliases": [], "ranges": []}
+        with catalog.writer(cache) as db, db:
+            count = catalog.replace(db, "npm", [("ms", advisory)])
+            catalog.record(db, "npm", None, 1, 1, count)
+        report = scan.report(cache, {"modules": []}, record)
+        assert report["checked"] == 2
+        [finding] = report["findings"]
+        assert finding["id"] == "MAL-synthetic" and finding["evidence"][0]["kind"] == "installed"
     if tool == "noir":
         assert any(r["method"] == "GET" and r["path"] == "/api/health" for r in entry_points.noir.recorded(manifest))
     if tool == "next":
         assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
             ("/api/pay", "app/api/pay/route.ts"), ("/checkout", "app/checkout/page.tsx")}
-    if tool == "react-router":
-        assert {(r["path"], r.get("handler")) for r in record["framework_entries"]} >= {("/api/pay", "action"), ("/checkout", "default")}
+    if tool == "react-router":  # a row is the route's module; the links bind its exports (`binder`)
+        assert {(r["path"], r["site"]) for r in record["framework_entries"]} >= {
+            ("/api/pay", "app/routes/api/pay.ts"), ("/checkout", "app/routes/shop/checkout.tsx")}
     if tool == "nuxt":
         assert {(r["path"], r.get("method"), r["site"].split(":")[0]) for r in record["framework_entries"]} >= {
             ("/api/hello", "GET", "server/api/hello.get.ts"), ("/api/users", "POST", "server/api/users/index.post.ts")}
@@ -401,7 +440,7 @@ def test_the_stated_toolchains_are_installed_by_mise_at_their_version_and_the_re
     assert [line.split(" install ")[1].split(" ")[0] for line in installs] == ["go@1.22", "node@20.11.0"]
     assert all("DAODAN-MISSING" in line for line in installs)  # a failed install leaves the run going
     assert {"nodejs.org", "go.dev", "mise-versions.jdx.dev"} <= set(plan["hosts"])
-    assert sorted((g["tool"], g["version"]) for g in plan["gaps"]) == [("fortran", "2018"), ("node", ">=20")]
+    assert [(g["tool"], g["version"]) for g in plan["gaps"]] == [("fortran", "2018")]  # the range beside 20.11.0: none
     assert preparation.toolchains([]) == {"files": [], "lines": [], "hosts": (), "gaps": []}
 
 
@@ -747,3 +786,31 @@ def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path,
     with pytest.raises(container.Gap, match="no engine"):
         container_runner.runner(manifest)([command("noir")])
     assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()
+
+
+@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 in a Modal Kiri VM")
+def test_kiri_resolves_a_node_channel_before_restoring_a_moving_npm_tag(tmp_path, undecided, request):
+    from daodan.core import preparation, versions
+    project, manifest = manifest_of(tmp_path, {
+        "package.json": '{"name":"example","dependencies":{"semver":"latest"},"engines":{"node":">=20"}}',
+        ".nvmrc": "lts/*\n",
+    })
+    engine = container.find_engine()
+    request.addfinalizer(engine.stop)
+    stated = [{"tool": "node", "version": "lts/*", "declared_in": ".nvmrc"},
+              {"tool": "node", "version": ">=20", "declared_in": "package.json#engines"}]
+    root = str(project.resolve())
+    with egress.analysis(root):
+        waiting, _ = egress.preflight(root, preparation.toolchains(stated)["hosts"])
+        if waiting:
+            hosts = [row["host"] for row in waiting]
+            egress.reply(root, hosts, "once")
+            print(json.dumps({"project": root, "hosts": hosts, "answer": "once"}))
+        run = container_runner.runner(manifest, engine=engine, toolchains=stated)
+        record = premap.write(manifest, sources=(premap.npm_installed,), runner=run)
+        assert record.get("node_installations"), record["gaps"]
+        [tree] = record["node_installations"]
+        [direct] = [row for row in tree["installed"] if row["direct"]]
+        assert direct["tag"] == "latest" and direct["name"] == "semver"
+        assert versions.admits("npm", direct["tag"], direct["version"], dist_tags={"latest": direct["available"]})
+        print(json.dumps(direct))

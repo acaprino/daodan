@@ -44,7 +44,8 @@ BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
 def test_packages_have_their_native_identity_and_source_in_the_archive(real_stack, tmp_path, fixture, ecosystem, labels):
     with gzip.open(BENCH / "results/premap-runs" / f"{fixture}.json.gz", "rt", encoding="utf-8") as stream:
         runs = json.load(stream)["runs"]
-    context = SimpleNamespace(inventory=SimpleNamespace(text=lambda _: ""), stated={})  # the pre-map's reader of Renovate's answer
+    # This archive has the Renovate report alone, with no snapshot to verify toolchain constraints.
+    context = SimpleNamespace(inventory=SimpleNamespace(files=(), headers={}, text=lambda _: ""), stated={})
     packages = [{**p, "sources": ["renovate@1"]} for run in runs
                 if run["command"]["argv"][0] == "renovate" and run["result"]["returncode"] == 0
                 for p in renovate.read(context, [], [run["result"]])["facts"].get("packages", ())

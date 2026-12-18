@@ -5,6 +5,13 @@ import posixpath
 
 from .base import IN, JDK_IN, T, TEMURIN, UNPACK_JDK, runs, unpacked
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://ant.apache.org/manual/running.html
+    "ant": "With no target Ant runs the default attribute of build.xml's project element. ant -projecthelp "
+           "lists the targets. Use only targets the build file defines.",
+}
+
 VERSION = "1.10.18"
 HOME = f"{T}/ant"
 ARCHIVE = (

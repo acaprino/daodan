@@ -37,6 +37,18 @@ def test_screens_count_the_pages_reached_as_themselves():
     assert measure.screens(OBSERVED) == {"reached": 2, "with_login": 1}
 
 
+def test_arrivals_keep_controls_out_of_press_counts_and_new_visits():
+    arrival = {"url": "/", "login": False, "controls": [{"role": "link", "name": "History", "occurrence": 0}],
+               "omitted": 2}
+    action = {"state": "pressed", "arrival": arrival}
+    page = {"url": "/", "login": {"kind": "form"}, "controls": [
+        {"state": "pressed", "revealed": [action, {**action, "arrival": {**arrival, "login": True}}]}]}
+    [row] = measure.per_app({"apps": [{"pages": [page]}]})
+    assert row["screens"] == {"reached": 1, "with_login": 1}
+    assert row["presses"]["pressed"] == 3
+    assert row["arrivals"] == {"observed": 2, "with_login": 1, "controls": 2, "omitted": 4}
+
+
 def test_no_exploration_counts_nothing():
     assert measure.presses({"apps": []})["pressed"] == 0
     assert measure.screens({}) == {"reached": 0, "with_login": 0}

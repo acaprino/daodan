@@ -305,9 +305,7 @@ def test_the_structure_names_the_modules_scip_go_runs_in():
                                     "docker": record["docker_builds"]}  # `declared` and the engine are the pass's
 
 
-@pytest.mark.parametrize(("cpus", "jobs"), [(22, "4"), (2, "2"), (None, "1")])
-def test_the_container_builds_scip_go_and_fetches_the_modules_then_indexes_with_no_network(monkeypatch, cpus, jobs):
-    monkeypatch.setattr(os, "cpu_count", lambda: cpus)
+def test_the_container_builds_scip_go_and_fetches_the_modules_then_indexes_with_no_network():
     prepare, execute, needs = go.scripts(
         [(".", ["./...", "./_examples/demo"]), ("tools", ["./..."])],
         [(".", {"GOOS": "darwin", "GOARCH": "amd64", "CGO_ENABLED": "1"}, ["./store"], ["store/backend_other.go"])])
@@ -316,8 +314,8 @@ def test_the_container_builds_scip_go_and_fetches_the_modules_then_indexes_with_
     tools = preparation.setup(["go"])  # Daodan's Go, as root before the preparation, which runs as 65532 (`T3.A.6b`)
     assert needs["tools"] == {"lines": tools["lines"], "caps": tools["caps"]} and tools["lines"][0] not in prepare
     assert "mise" not in prepare
-    # scip-go's build is no build of the project: Daodan's Go alone, at most four compilers at once.
-    assert (f"GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install -p {jobs} "
+    # go install uses GOMAXPROCS from its phase. An explicit -p here would bypass that limit.
+    assert (f"GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install "
             f"github.com/scip-code/scip-go/cmd/scip-go@{go.VERSION}") in prepare
     assert f"echo 'DAODAN-MISSING scip-go@{go.VERSION}'" in prepare
     # A `toolchain` line brings no other Go, in the preparation or after it; no module is fetched after it.
@@ -336,6 +334,7 @@ def test_the_container_builds_scip_go_and_fetches_the_modules_then_indexes_with_
 
 @played
 def test_scip_go_runs_in_each_folder_and_names_the_directories_go_ignores(tmp_path, monkeypatch):
+    monkeypatch.setattr(container, "free_memory", lambda: 6 * 2**30)
     project = modules(tmp_path / "project")
     fixture = (FIXTURES / "go/index.scip").read_bytes()
     result, asked, runs = boxed(tmp_path, monkeypatch, project, {"": fixture, "tools": b""}, roots={"", "tools"},
@@ -344,7 +343,8 @@ def test_scip_go_runs_in_each_folder_and_names_the_directories_go_ignores(tmp_pa
     assert [(run["which"], run["patterns"]) for run in runs] == [("", ["./...", "./_examples/demo"]),
                                                                  ("tools", ["./..."])]
     assert [run["prefix"] for run in result["runs"]] == ["", "tools"]
-    assert (asked["image"], asked["memory"], asked["engine"]) == (go.IMAGE, go.MEMORY, "the pass's engine")
+    assert (asked["image"], asked["memory"], asked["engine"]) == (go.IMAGE, max(go.MEMORY, 5 * 2**30), "the pass's engine")
+    assert asked["workers"] == {"count": 2, "variables": ("GOMAXPROCS",)} and asked["memory_exact"]
     assert asked["outputs"] == [go.OUT] and list(asked["inputs"]()) == [f"{preparation.IN}/go.tar.gz"]
     # The preparation reaches Go's proxy and the hosts the project declares; `go mod download` runs in each folder.
     assert {"proxy.golang.org", "sum.golang.org", "git.example.com"} <= set(asked["registries"])

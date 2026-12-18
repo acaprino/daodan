@@ -45,7 +45,7 @@ Loading `codebase-map:map` starts no analysis or run.
 | `references/snapshot.md` | snapshot ownership, scope, write, diff, carry and check commands | whoever owns the run's snapshot |
 | `references/update.md` | incremental re-derivation | analyst on accepted updates |
 | `references/deepen.md` | cards an area lacks | area deepening; analyst in `cards` mode |
-| `references/evidence.md` | evidence, forbidden files, commands, source reading, classification; maintained-document verification separately | every phase worker and every consumer that reads source |
+| `references/evidence.md` | evidence, Secretlint, commands, source reading, classification and maintained-document verification | every phase worker and every consumer that reads source |
 | `references/reading.md` | analysis reading | every consumer of a bound analysis |
 | `references/standalone.md` | shared read-only map discovery, navigation, impact and fallback | every map consumer, including analysis and composed workflows |
 | `references/locate.md` | the measured loop for finding the code a request is about: search by name, expand with outline and graph, read by symbol, reproduce, then fix | every agent that changes code with a map |
@@ -73,8 +73,7 @@ repeats this table.
 
 ## Consumer map
 
-- Every map consumer, including analyze and composed workflows: `references/standalone.md` and `references/reading.md` section `Task views`. Ordinary standalone source reads add `references/evidence.md` sections `CRITICAL PRINCIPLE: EVIDENCE-ANCHORED OUTPUT` and `Forbidden Files`; composed consumers keep their own authorized evidence and producer procedures.
-- Forbidden files: `references/evidence.md`.
+- Every map consumer loads `references/standalone.md` and the `Task views` section of `references/reading.md`. For project text, follow `references/evidence.md` section `Secretlint`. Standalone source reads also use its `CRITICAL PRINCIPLE: EVIDENCE-ANCHORED OUTPUT` section. Composed consumers keep their own authorized evidence and producer procedures.
 - Consuming a bound analysis: `references/reading.md`, plus `references/evidence.md` before Maintained documentation for source. For durable-document verification, read its Maintained documentation section. Snapshot verification/refresh uses `references/snapshot.md` before Prerequisites.
 - Run analyses through `references/entry-analyze.md`; composed callers declare isolated `codebase-map/map-analyst`.
 

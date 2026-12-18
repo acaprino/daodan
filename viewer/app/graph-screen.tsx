@@ -1,7 +1,7 @@
 // The graph of the code: its filters, the canvas with its groups opened in place, and the details of the one chosen in the inspector.
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Cell, Cluster, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Popover, PopoverContent, PopoverTrigger, Progress, ScrollArea, Section, Select, Separator, Switch, Text } from '@acaprino/sigrid/primitives';
 import { Empty, FormField, ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
@@ -25,7 +25,7 @@ import type { Detail } from './frame.tsx';
 import { filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
 import type { Graph } from './graph.ts';
 import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './group-details.tsx';
-import { PROJECT_HISTORY } from './project-screen.tsx';
+import { PROJECT_HISTORY, RECORDS } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
 import { centralNode, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -147,10 +147,11 @@ function Filters({ ready, compactFlows, onPickFlow }: {
   </>;
 }
 
-// The details the whole graph has. Under 620 px the header has no room for both beside the title: they go in one menu (Sigrid's
+// The details the whole graph has. Under 620 px the header has no room for them beside the title: they go in one menu (Sigrid's
 // `mobile.md`, «More than that goes in one menu»), whose button takes the focus back when the details close.
-const WHOLE: readonly { detail: Detail; icon: 'history' | 'file'; label: string }[] = [
+const WHOLE: readonly { detail: Detail; icon: 'history' | 'file' | 'code'; label: string }[] = [
   { detail: PROJECT_HISTORY, icon: 'history', label: 'Cronologia' }, { detail: PROVENANCE, icon: 'file', label: 'Provenienza' },
+  { detail: RECORDS, icon: 'code', label: 'Schede' },
 ];
 function GraphActions({ ready }: { ready: boolean }) {
   const { detail: active, show, close, asking } = useFrame();

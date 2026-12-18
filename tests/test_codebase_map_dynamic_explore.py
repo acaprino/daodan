@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -85,7 +86,8 @@ def beside(driver: str) -> str:
     return driver
 
 
-def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None) -> dict:
+def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None,
+            env: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
     port = port or free_port()
     project = write(tmp_path / "proj", {**files, "server.js": files.get("server.js", SERVER).replace("PORT", str(port))})
@@ -101,7 +103,7 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
         driver.write_text(beside(text), encoding="utf-8")
     done = subprocess.run(["node", str(driver), str(out), "0", str(project), str(port), "30",
                            "node server.js", json.dumps(list(seeds))], capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), **(env or {})})
     assert done.returncode == 0, done.stderr[-1500:]
     assert closed(port)
     return json.loads((out / "explore-0.json").read_text(encoding="utf-8"))
@@ -117,6 +119,102 @@ def names(control: dict) -> set[str]:
 
 
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
+
+
+@pytest.mark.parametrize("case", ["external", "redirect", "local", "file"])
+def test_auxiliary_reads_stay_on_the_app_origin(tmp_path, browser, case):
+    """Two private listeners. A script's source map cannot grant the second one a visit."""
+    program = r"""
+    const http = require('node:http'), fs = require('node:fs'), { pathToFileURL } = require('node:url');
+    const { request } = require(process.env.DAODAN_PLAYWRIGHT);
+    const { scriptReader } = require(process.argv[1]);
+    const mode = process.argv[2], file = process.argv[3];
+    const serve = handler => new Promise(ok => {
+      const server = http.createServer(handler).listen(0, '127.0.0.1', () => ok(server));
+    });
+    const origin = server => 'http://127.0.0.1:' + server.address().port;
+    (async () => {
+      const hits = [], side = [];
+      const other = await serve((req, res) => { side.push(req.url); res.end(fs.readFileSync(file)); });
+      const target = origin(other) + '/other.map';
+      const source = await serve((req, res) => {
+        hits.push(req.url);
+        const refs = { external: target, redirect: '/jump', local: '/index.map', file: pathToFileURL(file).href };
+        if (req.url === '/app.js') return res.end('function f() {}\n//# sourceMappingURL=' + refs[mode]);
+        if (req.url === '/jump') return res.writeHead(302, { Location: target }).end();
+        res.end(fs.readFileSync(file));
+      });
+      const api = await request.newContext();
+      try {
+        const read = scriptReader(api, origin(source));
+        const url = origin(source) + '/app.js';
+        const [a, b] = await Promise.all([read(url), read(url)]);
+        console.log(JSON.stringify({ hits, side, same: a === b, source: !!a.text, mapped: !!a.map }));
+      } finally { await api.dispose(); source.close(); other.close(); }
+    })().catch(error => { console.error(error); process.exit(1); });
+    """
+    file = tmp_path / "toy.map"
+    file.write_text(json.dumps({"version": 3, "sources": ["a.js"], "names": [], "mappings": "AAAA"}))
+    result = subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs"), case, str(file)],
+                            env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True,
+                            capture_output=True, text=True, timeout=30)
+    expected = {"local": ["/index.map"], "redirect": ["/jump"]}.get(case, [])
+    assert json.loads(result.stdout) == {"hits": ["/app.js", *expected], "side": [], "same": True,
+                                         "source": True, "mapped": case == "local"}
+
+
+def test_script_origin_includes_the_whole_host_and_effective_port(browser):
+    program = """
+    const assert = require('node:assert/strict');
+    const { scriptReader } = require(process.argv[1]);
+    const calls = [];
+    const api = { get: async (url, opts) => {
+      calls.push([url, opts]);
+      return { ok: () => true, text: async () => 'ok' };
+    }};
+    (async () => {
+      const read = scriptReader(api, 'http://localhost:300');
+      for (const address of ['http://localhost:3000/app.js', 'http://localhost:300@other.test/',
+        'http://user:pass@localhost:300/', 'http://127.0.0.1:300/', 'https://localhost:300/',
+        'blob:http://localhost:300/id', 'not an address']) assert.equal((await read(address)).text, '');
+      const own = 'http://localhost:300/ok.js';
+      assert.equal((await read(own)).text, 'ok');
+      const standard = scriptReader(api, 'http://localhost');
+      const explicit = 'http://localhost:80/file.js';
+      assert.equal((await standard(explicit)).text, 'ok');
+      assert.deepEqual(calls, [[own, {maxRedirects: 0}], [explicit, {maxRedirects: 0}]]);
+    })().catch(e => { console.error(e); process.exit(1); });
+    """
+    subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs")],
+                   env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True, timeout=30)
+
+
+def test_pilot_closes_on_context_setup_output_and_disposal_errors(tmp_path, browser):
+    program = """
+    const assert = require('node:assert/strict');
+    const pw = require(process.env.DAODAN_PLAYWRIGHT);
+    const { explore } = require(process.argv[1]);
+    (async () => {
+      for (const stage of ['setup', 'output', 'dispose']) {
+        const events = [];
+        pw.request.newContext = async () => {
+          if (stage === 'setup') throw new Error('setup');
+          return { dispose: async () => {
+            events.push('dispose');
+            if (stage === 'dispose') throw new Error('dispose');
+          } };
+        };
+        const pilot = { visit: async () => { throw new Error('interrupted'); }, left: () => [],
+          close: async () => events.push('close') };
+        const out = process.argv[2] + (stage === 'output' ? '/absent' : '');
+        await assert.rejects(explore({address:'http://localhost:3000/'}, out, 'test', [], pilot, null),
+          stage === 'output' ? /ENOENT/ : new RegExp(stage));
+        assert.deepEqual(events, stage === 'setup' ? ['close'] : ['dispose', 'close']);
+      }
+    })();
+    """
+    subprocess.run(["node", "-e", program, str(SCRIPTS / "dynamic/explore.cjs"), str(tmp_path)],
+                   env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)}, check=True, timeout=30)
 
 
 def test_the_handler_of_a_page_already_loaded_when_it_is_visited_is_found_too(tmp_path, browser):
@@ -162,7 +260,7 @@ def test_a_page_of_a_file_is_its_own_origin_and_its_script_is_the_project_s_own_
                      "console.log(JSON.stringify([o, e.where('file:///work/index.html?a=1#x', o), e.where('https://example.com/', o),"
                      " e.originOf('http://localhost:3000/a'), e.where('/b?c=1', 'http://localhost:3000'),"
                      " e.originOf('app://bundle/index.html')]));\n"
-                     "e.scriptReader(null)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
+                     "e.scriptReader(null, o)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
                      % (json.dumps(str(SCRIPTS / "dynamic/explore.cjs")), json.dumps((tmp_path / "a.js").as_uri())),
                      encoding="utf-8")
     done = subprocess.run(["node", str(probe)], capture_output=True, text=True, timeout=60,
@@ -403,10 +501,10 @@ def test_the_checkbox_that_is_pressed_is_not_ticked_first_so_the_press_ticks_it(
     """The fields are filled, never the control about to be pressed: a box ticked by the fill would be unticked by the click."""
     page = form_page("<input type=checkbox aria-label=Agree><input type=text aria-label=Name>")
     script = ("document.querySelector('input[type=checkbox]').addEventListener('change', event =>"
-              " fetch('/api/agree?on=' + event.target.checked));" + chr(10))
+              " fetch('/api/agree/' + event.target.checked));" + chr(10))
     found = explore(tmp_path, browser, {**APP_FILES, "server.js": page, "src/form.js": script}, seeds=["/form"])
     agree = controls(found, "/form")[("checkbox", "Agree")]
-    assert agree["state"] == "pressed" and [request["url"].rpartition("/")[2] for request in agree["requests"]] == ["agree?on=true"]
+    assert agree["state"] == "pressed" and [request["path"] for request in agree["requests"]] == ["/api/agree/true"]
     assert [field["type"] for field in agree["filled"]] == ["text"]  # the box is not one of the fields it filled
 
 
@@ -599,6 +697,199 @@ def test_a_route_sent_to_the_login_is_not_pressed_and_says_where_it_landed_witho
     assert (orders["redirected"], orders["controls"], "login" in orders) == (f"{logins['origin']}/login", [], False)
     landed = [page for page in logins["pages"] if page["url"].split("?")[0].endswith("/login")]
     assert landed and all(page["login"] == MARKED and page["controls"] for page in landed)  # explored as itself
+
+
+def test_login_query_is_private_in_the_whole_exploration(logins):
+    assert "s3cret" not in json.dumps(logins)
+
+
+def test_private_addresses_still_drive_distinct_visits_and_requests(tmp_path, browser):
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.url === '/') return res.end(`<!doctype html>
+        <a href="/detail?token=PRIVATE-A#PRIVATE-HASH">First</a>
+        <a href="/detail?token=PRIVATE-B">Second</a>
+        <a href="https://PRIVATE-USER:PRIVATE-PASSWORD@id.invalid/start?state=PRIVATE-C">Outside</a>`);
+      if (req.url.startsWith('/detail?')) {
+        const label = req.url.endsWith('PRIVATE-A') ? 'One' : req.url.endsWith('PRIVATE-B') ? 'Two' : 'Lost';
+        return res.end(`<!doctype html><button onclick="fetch('/saved?value=PRIVATE-X',{method:'POST'})">${label}</button>`);
+      }
+      res.end('done');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server})
+    details = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    assert sorted(c["name"] for p in details for c in p["controls"]) == ["One", "Two"]
+    requests = [r for p in details for c in p["controls"] for r in c["requests"]]
+    assert [(r["method"], urlsplit(r["url"]).path) for r in requests] == [("POST", "/saved")] * 2
+    assert "PRIVATE-" not in json.dumps(result)
+    assert all(r["path"] == "/saved" for r in requests)
+
+
+def test_query_values_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A failed navigation, a page error and the app's request log all print the address with its query."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>home</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/detail?token=PRIVATE-Q"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = page["controls"]
+    assert press["state"] == "failed" and "net::ERR_" in press["reason"] and "?[query]" in press["reason"], press
+    assert any("?[query]" in error for error in page["errors"]), page
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /detail?[query]" in log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
+def test_bracketed_long_and_popup_queries_stay_out_of_errors_and_the_app_log(tmp_path, browser):
+    """A query with brackets, one longer than the text the driver keeps, and one only a popup sends."""
+    server = """const http = require('http');
+    let served = 0;
+    http.createServer((req, res) => {
+      console.log(req.method, req.url);
+      res.setHeader('content-type', 'text/html');
+      if (req.url.startsWith('/list?')) return res.end(`<!doctype html><title>list</title>
+        <button onclick="window.open('/share?filter[owner]=PRIVATE-P')">Share</button>`);
+      if (!req.url.startsWith('/detail?')) return res.end('<!doctype html><title>other</title>');
+      if (served++) return req.socket.destroy();  // the press reloads the page: its navigation fails
+      res.end(`<!doctype html><title>detail</title><button>Press</button>
+        <script>addEventListener('load', () => { throw new Error('failed at ' + location.href); });</script>`);
+    }).listen(PORT, '127.0.0.1');"""
+    seeds = ["/detail?token=PRIVATE-Q&pad=" + "x" * 400, "/list?ids[]=PRIVATE-B"]
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=seeds)
+    [detail] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/detail"]
+    [press] = detail["controls"]
+    assert press["state"] == "failed" and "?[query]" in press["reason"] and detail["errors"], press
+    log = (tmp_path / "out/app-0.log").read_text(encoding="utf-8")
+    assert "GET /list?[query]" in log and "GET /share?[query]" in log, log
+    for text in (json.dumps(result), log, (tmp_path / "out/app-0.json").read_text(encoding="utf-8")):
+        assert "PRIVATE-" not in text
+
+
+def test_each_visit_counts_its_exchanges_by_source_without_adding_requests(tmp_path, browser):
+    """Network, cache, service worker, a cut body and another origin, in the press's own visit."""
+    server = """const http = require('http'), fs = require('fs');
+    const seen = {};
+    const page = `<!doctype html><title>sw</title><button id=go>Load</button><script>
+      navigator.serviceWorker.register('/sw/worker.js', { scope: '/sw/' });
+      document.getElementById('go').addEventListener('click', async () => {
+        for (let i = 0; i < 2; i++) await (await fetch('/cache')).text();
+        await fetch('/cut').then(r => r.text()).catch(() => {});
+        const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+        new Image().src = 'http://' + other + ':' + location.port + '/pixel';
+        if (!navigator.serviceWorker.controller) await new Promise(done => {
+          navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }); setTimeout(done, 1000); });
+        await (await fetch('/sw/generated')).text();
+        await (await fetch('/sw/echo')).text();
+        document.title = 'done';
+      });
+    </script>`;
+    const worker = `self.addEventListener('install', () => self.skipWaiting());
+      self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+      self.addEventListener('fetch', event => {
+        const { pathname } = new URL(event.request.url);
+        if (pathname === '/sw/generated') event.respondWith(new Response('local'));
+        else if (pathname === '/sw/echo') event.respondWith(fetch(event.request));
+      });`;
+    http.createServer((req, res) => {
+      const path = req.url.split('?')[0];
+      seen[path] = (seen[path] || 0) + 1;
+      fs.writeFileSync('seen.json', JSON.stringify(seen));
+      if (path === '/sw/worker.js') { res.setHeader('content-type', 'text/javascript'); return res.end(worker); }
+      if (path === '/cache') { res.setHeader('cache-control', 'max-age=600'); return res.end('cached'); }
+      if (path === '/cut') { res.setHeader('content-length', '10'); res.write('abc'); return setTimeout(() => res.socket.destroy(), 50); }
+      if (path === '/sw/echo') return res.end('echo');
+      res.setHeader('content-type', 'text/html'); res.end(path === '/sw/page' ? page : 'other');
+    }).listen(PORT, '127.0.0.1');"""
+    result = explore(tmp_path, browser, {"server.js": server}, seeds=["/sw/page"])
+    [page] = [p for p in result["pages"] if urlsplit(p["url"]).path == "/sw/page"]
+    [press] = page["controls"]
+    counts = press["exchanges"]
+    assert press["state"] == "pressed" and (counts["cache"], counts["worker"]) == (1, 2), press
+    assert counts["network"] >= 3 and counts["other_origin"] >= 1, counts
+    assert [why for why in counts["failed"] if why.startswith("net::ERR_")] and sum(counts["failed"].values()) == 1, counts
+    assert page["exchanges"]["network"] >= 1 and result["visits"] == {"opened": 3, "closed": 3}
+    seen = json.loads((tmp_path / "proj/seen.json").read_text(encoding="utf-8"))
+    assert (seen.get("/cache"), seen.get("/sw/generated")) == (1, None)  # the counts asked for nothing
+    assert "passive" not in result and "digest" not in counts  # no ZAP path, nothing of it
+
+
+def test_behind_zap_the_exchanges_that_crossed_leave_as_hmacs_equal_to_the_proxy_s(tmp_path, browser):
+    """The browser and the script reader reach the app only through the proxy ZAP would be, and their multiset of
+    `[method, url, status]` (cache hits left out) equals the proxy's, as HMACs under the run's secret: no URL."""
+    from daodan.core.dynamic import zap_reader
+    proxy = free_port()
+    relay = """
+    const crossed = [];
+    http.createServer((req, res) => {  // a recording forward proxy, where ZAP stands on the isolated path
+      const target = new URL(req.url);
+      const upstream = http.request({ host: '127.0.0.1', port: target.port, path: target.pathname + target.search,
+        method: req.method, headers: req.headers }, answer => {
+        crossed.push([req.method, req.url, answer.statusCode]);
+        fs.writeFileSync('crossed.json', JSON.stringify(crossed));
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');"""
+    pages = {"/cached.js": "document.title = 'cached';"}
+    server = SERVER.replace("res.setHeader('content-type', 'text/html'); res.end(pages",
+                            "if (req.url === '/cached.js') { res.setHeader('cache-control', 'max-age=600'); "
+                            f"return res.end({json.dumps(pages['/cached.js'])}); }}\n  "
+                            "res.setHeader('content-type', 'text/html'); res.end(pages")
+    server = server.replace("<script src=\"/src/app.js\"></script>", "<script src=\"/src/app.js\"></script>"
+                            "<script src=\"/cached.js\"></script>")
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {**APP_FILES, "server.js": server + relay.replace("PROXY", str(proxy))},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    crossed = json.loads((tmp_path / "proj/crossed.json").read_text(encoding="utf-8"))
+    assert crossed and all(urlsplit(url).hostname in ("localhost", "127.0.0.1") for _, url, _ in crossed)
+    passive = result["passive"]
+    assert passive["digest"] == zap_reader.digest(crossed, "s" * 64) and passive["reads"] >= 1
+    assert all(len(item) == 64 and set(item) <= set("0123456789abcdef") for item in passive["digest"])
+    assert zap_reader.digest(crossed, "t" * 64) != passive["digest"]
+
+
+def test_a_proxy_lost_during_the_exploration_keeps_what_was_seen_and_says_why(tmp_path, browser):
+    proxy = free_port()
+    server = """const http = require('http');
+    http.createServer((req, res) => {
+      res.setHeader('content-type', 'text/html');
+      if (req.url === '/api/save') return res.end('{}');
+      res.end(`<!doctype html><button onclick="fetch('/api/save', { method: 'POST' })">Save</button>
+        <button onclick="document.title = 'reset'">Reset</button>`);
+    }).listen(PORT, '127.0.0.1');
+    const sockets = new Set();
+    const relay = http.createServer((req, res) => {  // the run's proxy, which goes away after the first save
+      const target = new URL(req.url);
+      const upstream = http.request({ host: target.hostname === 'localhost' ? '127.0.0.1' : target.hostname, port: target.port,
+        path: target.pathname + target.search, method: req.method, headers: req.headers }, answer => {
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+        if (target.pathname === '/api/save') res.on('finish', () => { relay.close(); for (const s of sockets) s.destroy(); });
+      });
+      req.pipe(upstream);
+    }).listen(PROXY, '127.0.0.1');
+    relay.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });"""
+    secret = tmp_path / "secret"
+    secret.write_text("s" * 64, encoding="utf-8")
+    result = explore(tmp_path, browser, {"server.js": server.replace("PROXY", str(proxy))}, spoil={"workers: 4": "workers: 1"},
+                     env={"DAODAN_ZAP_PROXY": f"http://127.0.0.1:{proxy}", "DAODAN_ZAP_SECRET_FILE": str(secret)})
+    found = controls(result, "/")
+    save, reset = found[("button", "Save")], found[("button", "Reset")]
+    assert save["state"] == "pressed" and [(r["method"], r["path"]) for r in save["requests"]] == [("POST", "/api/save")]
+    assert reset["state"] == "failed" and "ERR_PROXY_CONNECTION_FAILED" in reset["reason"], reset
+    assert any("ERR_PROXY_CONNECTION_FAILED" in why for why in reset["exchanges"]["failed"]), reset
+    assert result["visits"] == {"opened": 3, "closed": 3}
 
 
 def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):
@@ -812,6 +1103,63 @@ def test_server_interval_call_tree_is_recorded_for_a_python_app_and_joined_to_sn
             flatten(n.get("calls") or ())
     flatten(save_row["calls"])
     assert any("handle_save" in caller and "persist" in callee and ref for caller, callee, ref in edges), edges
+
+
+@pytest.mark.parametrize("recorded", [True, False])
+def test_a_served_app_answers_each_press_over_daodan_s_mark_channel_as_its_local_recorder_does(tmp_path, browser,
+                                                                                               recorded):
+    """A passive process app (`passive_run.Visits.served`): `app.cjs` serve mode starts it and prints its port and a
+    mark port; the browser, in another process with no handle on the app, gets each press's server sites over that
+    channel (`remoteRecorder`) as the local recorder gives them, and its STOP ends the app. A stranger's line gets no
+    sites. An app whose family has no recorder (`DAODAN_RECORDER=0`) is asked for no mark and still ended."""
+    port = free_port()
+    project = write(tmp_path / "proj", {"server.py": PY_CALL_SERVER.replace("PORT", str(port)),
+                                        "service.py": PY_CALL_SERVICE})
+    out, seen, site_dir = tmp_path / "out", tmp_path / "seen", tmp_path / "py-site"
+    out.mkdir()
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site_dir)], check=True)
+    app_env = {"PYTHONPATH": str(site_dir), "DYN_ROOT": str(project),
+               "DYN_OUT": str(out / "server-0-%p.json"), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
+    served = subprocess.Popen(["node", str(SCRIPTS / "dynamic/app.cjs"), str(out), "0", str(project), str(port), "30",
+                               f"{sys.executable} server.py"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                              env={**os.environ, "DAODAN_SERVE": "0", "DAODAN_SERVE_SECONDS": "120",
+                                   "DAODAN_VERIFY_HTTP": "1", **({"DAODAN_APP_ENV": json.dumps(app_env)} if recorded else {})})
+    try:
+        said = served.stdout.readline().split()
+        assert said[:2] == ["DAODAN-READY", str(port)], (said, served.stderr.read() if served.poll() is not None else "")
+        marks = int(said[2])
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as stranger:
+            stranger.sendall(b"not-an-id\n")
+            try:
+                answer = stranger.recv(100)
+            except ConnectionResetError:
+                answer = b""
+            assert answer == b""  # refused: no sites, no answer
+        with socket.create_connection(("127.0.0.1", marks), timeout=5) as daodan:  # Daodan's check of the line
+            daodan.sendall(b"PORT\n")
+            assert json.loads(daodan.makefile().readline()) == {"port": port}
+        done = subprocess.run(["node", str(SCRIPTS / "dynamic/explore.cjs"), str(seen), "0", str(project), str(port),
+                               "30", "--pod", "[]"], capture_output=True, text=True, timeout=180,
+                              env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser), "DAODAN_MARKS": f"127.0.0.1:{marks}",
+                                   "DAODAN_RECORDER": "1" if recorded else "0",
+                                   "DAODAN_READY_ADDRESS": f"http://localhost:{port}/"})
+        assert done.returncode == 0, done.stderr[-1500:]
+        assert served.wait(timeout=60) == 0  # the browser's STOP ended the served app
+    finally:
+        if served.poll() is None:
+            served.kill()
+    assert closed(port)
+    record = json.loads((out / "app-0.json").read_text(encoding="utf-8"))
+    assert record["state"] == "ready" and record["stopped"] != "external", record
+    found = json.loads((seen / "explore-0.json").read_text(encoding="utf-8"))
+    assert "call_tree_not_recorded" not in {gap["kind"] for gap in found["gaps"]}
+    shown = controls(found, "/")
+    save, ping = shown[("button", "Save")], shown[("button", "Ping")]
+    if not recorded:
+        assert not save.get("server_sites") and not ping.get("server_sites")
+        return
+    assert any(site["file"] == "service.py" and site["name"] == "persist" for site in save.get("server_sites", ()))
+    assert not any(site["name"] == "persist" for site in ping.get("server_sites", ()))
 
 
 def test_an_unresponsive_recorder_leaves_the_call_tree_not_recorded_gap(tmp_path, browser):

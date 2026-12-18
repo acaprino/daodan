@@ -2,7 +2,7 @@
 // what is chosen of them, kept by step.
 import { useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Button, Cell, Cluster, Column, Grid, Icon, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
 import type { IconName } from '@acaprino/sigrid/primitives';

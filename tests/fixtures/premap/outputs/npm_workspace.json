@@ -249,6 +249,29 @@
     "stderr": "",
     "root": "/work/npm_workspace"
    }
+  },
+  {
+   "command": {
+    "tool": "npm-installed",
+    "cwd": ".",
+    "env": {},
+    "phase": "execute",
+    "argv": [
+     "/daodan/state/tools/node/bin/node",
+     "/daodan/state/in/npm_installed.cjs",
+     "/daodan/state/tools/node/lib/node_modules/npm",
+     "/daodan/state/in/npm_roots.json"
+    ],
+    "inputs": {
+     "npm_roots.json": "[\".\", \"packages/a\", \"packages/b\"]"
+    }
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "[{\"root\":\".\",\"installed\":[],\"missing\":0},{\"root\":\"packages/a\",\"installed\":[],\"missing\":0},{\"root\":\"packages/b\",\"installed\":[],\"missing\":0}]",
+    "stderr": "",
+    "root": "/work"
+   }
   }
  ]
 }

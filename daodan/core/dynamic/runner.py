@@ -22,18 +22,24 @@ import shlex
 import shutil
 from pathlib import Path
 
+from daodan.core.analysis_services import StageResult
+
+from daodan import secrets
 from daodan.core import container
 from daodan.core import preparation
-from daodan.core.preparation import node_runtime
+from daodan.core.preparation import node_runtime, pkgconfig
 from daodan.core.preparation.base import OUT, folder
-from daodan.core.dynamic import javascript, module_runtime
+from daodan.core.dynamic import module_runtime
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 WINDOW_PROBE = Path(__file__).with_name("window_probe.py").resolve()
+WINDOW_READER = Path(__file__).with_name("window_reader.py").resolve()
+WINDOW_TK = Path(__file__).with_name("window_tk.py").resolve()
 IN, T = preparation.IN, preparation.T
 PY_SITE = f"{T}/py-site"
 READY = 90
-CPUS_ENV = "DAODAN_CPUS"  # the CPUs of the run's shape, given to the modules' script (`build_scripts`)
+SERVE = 1500  # seconds a served process app waits for its visit behind ZAP, which ends it sooner (`passive_run`)
+CPUS_ENV = preparation.CPUS_ENV
 BUILD = 900
 TOOLCHAINS = preparation.NODE_TOOLCHAINS
 NODE_PROGRAMS = preparation.NODE_PROGRAMS
@@ -51,19 +57,13 @@ COMPILE = preparation.JVM_COMPILE
 
 
 def automatic() -> tuple[int, int]:
-    """`(cpus, memory)` of a container of a project's own commands on this host as it is now: the shape of the tests
-    under the recorder (`container.shape`: a CI's runner, or as many CPUs as the free memory carries), and one
-    process's where not even one fits: the container then says the memory that is free."""
-    return container.shape(container.free_memory()) or (1, container.WORKER)
+    """The default the plan shows before the user overrides this machine's memory budget."""
+    return container.granted(container.WORKER)
 
 
 def shape(project: Path) -> tuple[int, int]:
-    """`(cpus, memory)` of a container that builds, tests or starts `project`, read when it starts: the memory the
-    person set for it on this machine (`commands.memory_gb`) with the CPUs of a CI's runner, else what this host
-    gives now (`automatic`)."""
-    from daodan.core import commands
-    kept = commands.memory_gb(str(Path(project).resolve()))
-    return (container.CPUS, kept * 2**30) if kept else automatic()
+    """Same project budget for builds, tests and starts as for the observers."""
+    return container.granted(container.WORKER, project)
 
 
 def memory(project: Path) -> int:
@@ -127,6 +127,20 @@ def beside(
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
     folders = {posixpath.normpath(one["root"] or ".") for one in apps}
+    restricted = [c for c in choices or () if dynamic.slot(c)[0] in folders and dynamic.private_choice(c)]
+    private = [c for c in restricted if c.get("kind") == "starts"]
+    checks = {(dynamic.slot(suite), suite["path"]) for one in apps for suite in one.get("verify") or ()}
+    blocked = next((c for c in restricted if c.get("kind") == "tests" and c.get("source")
+                    and (dynamic.slot(c), c.get("declared_in") or dynamic.slot(c)[0]) in checks), None)
+    if (private or blocked) and len(apps) > 1:
+        # A shell subscope cannot isolate a file or revoke access from a background process.
+        separate = [beside(record, [one], project, choices) for one in apps]
+        gaps = [gap for config in separate for gap in config.pop("gaps")]
+        return {"per_app": separate, "gaps": gaps}
+    if blocked:
+        return {"gaps": [], "unavailable": f"{blocked['root']}: pre-start verification cannot isolate private "
+                f"settings for {blocked.get('declared_in') or blocked['runner']}",
+                "remedy": "run the selected suite separately and start without shared verification"}
     ran = {item.get("tests") for item in record.get("ci_steps") or ()}
     declared = services(record)
     stepped = ci_steps(
@@ -149,17 +163,22 @@ def beside(
     all_user = commands.env_values(str(Path(project).resolve())) if project is not None else {}
     env: dict[str, str] = {}
     dotenv_env: list[tuple[str, str]] = []
+    file_env: dict[str, list[str]] = {}
     user_vars: list[tuple[str, str]] = []
     chosen_steps: list[dict] = []
     explicit_steps = False
     for one in apps:
         root = posixpath.normpath(one["root"] or ".")
         c = dynamic._slot_choice(choices, "starts", root)
+        if private and (len(private) != 1 or c != private[0] or not dynamic._same(
+                c, {**one, "root": root, "kind": "starts", "source": dynamic.source(one)})):
+            return {"gaps": [], "unavailable": f"{root}: the start no longer matches the private environment selection"}
         uvals = all_user.get(commands.env_slot_key("starts", root)) or {}
-        ex_files = dynamic._example_files(project, root, tracked=tracked)
         bundle = dynamic.variables_of(record, project, "starts", root, choice=c, user_values=uvals, tracked=tracked)
-        resolved = dynamic.resolve_env(bundle, record, uvals, ex_files)
+        stepped["gaps"].extend(gap for gap in bundle.get("gaps", ()) if gap not in stepped["gaps"])
+        resolved = dynamic.resolve_env(bundle, record, uvals)
         env.update(resolved["env"])
+        file_env.update(resolved.get("file_env", {}))
         for pair in resolved["dotenv_env"]:
             if pair not in dotenv_env:
                 dotenv_env.append(pair)
@@ -168,6 +187,16 @@ def beside(
                 user_vars.append((root, var_name))
         if c and "ci_steps" in c:
             explicit_steps = True
+        elif one.get("verify") and choices:
+            # A selected suite may require an extra installation before verification in the same container.
+            paths = {suite["path"] for suite in one["verify"]}
+            selected = {path for choice in choices if choice.get("kind") == "tests" and choice.get("source")
+                        and choice.get("root") == root and choice.get("declared_in") in paths
+                        for path in choice.get("ci_steps") or ()}
+            roots = dynamic._test_roots(record)
+            for step in record.get("ci_steps") or ():
+                if step.get("optional") and dynamic.offer_root(step, roots) == root and step["declared_in"] in selected:
+                    resolved["steps"].append(dynamic._runnable_step(step))
         for st in resolved["steps"]:
             if st not in chosen_steps:
                 chosen_steps.append(st)
@@ -178,6 +207,7 @@ def beside(
         "paths": _service_paths(record),
         "gaps": [*declared["gaps"], *stepped["gaps"]],
         "dotenv_env": dotenv_env,
+        **({"file_env": file_env} if file_env else {}),
     }
     if user_vars:
         out["user_vars"] = user_vars
@@ -206,7 +236,7 @@ def chains(planned: dict) -> dict:
         item for item in planned.get("toolchains") or ()
         if ("node_toolchains" not in planned or item.get("tool") not in TOOLCHAINS
             or any(one.get("family") == "mise" for one in planned["apps"]))
-        and (item.get("tool") == "go" or preparation.EXACT.match(str(item.get("version") or "")))
+        and item.get("version")
     ], bundled={"go": preparation.NEEDS["go"]["version"]})
 
 
@@ -227,6 +257,7 @@ def restored(project: Path, planned: dict) -> dict:
     paths: dict[str, str] = {}
     checks: dict[str, str] = {}
     interpreters: dict[str, str] = {}
+    steps = (planned.get("beside") or {}).get("steps") or []
     gaps: list[dict] = []
     jvm_scripts: list[str] = []
     jvm_files: list[tuple] = []
@@ -246,6 +277,8 @@ def restored(project: Path, planned: dict) -> dict:
         paths.update(part.get("paths") or {})
         checks.update(part.get("checks") or {})
         interpreters.update(part.get("interpreters") or {})
+        if part and steps and (bind := getattr(technology, "install_steps", None)):
+            steps = bind(steps, part.get("interpreters") or {})
         gaps.extend(part.get("gaps", ()))
         jvm_scripts.extend(part.get("jvm", ()))
         jvm_files.extend(part.get("jvm_files", ()))
@@ -262,6 +295,7 @@ def restored(project: Path, planned: dict) -> dict:
         "paths": paths,
         "checks": checks,
         "interpreters": interpreters,
+        "steps": steps,
         "gaps": gaps,
         "jvm": jvm_scripts,
         "jvm_files": jvm_files,
@@ -300,7 +334,7 @@ def build_scripts(
                      for line in preparation.base.after_prepare_lines(technology, planned["apps"])]
 
     prepare = [
-        "set -u", f'mkdir -p {T}/bin "$HOME"', "echo 'DAODAN-PREPARE toolchains'",
+        "set -u", f'mkdir -p {T}/bin "$HOME"', pkgconfig.SETUP, "echo 'DAODAN-PREPARE toolchains'",
         *preparation.setup(["node"])["lines"], *own["setup"],
         *tc["lines"], *runtime.get("lines", ()), *extra_prepare, "cd /work || exit 70",
         *(["echo 'DAODAN-PREPARE dependencies'"] if restores or corepack or own["lines"] else []),
@@ -313,22 +347,25 @@ def build_scripts(
         "set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if mgrs else []),
         *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
-        # Builds, tests and starts run on the CPUs the run gives them with its memory (`shape`, `CPUS_ENV`), as the tests
-        # under the recorder do: a tool starts its workers by the CPUs it sees, and on all those of the machine they do
-        # not fit in the container's memory (paperless-ngx's Jest, whose CI gives it two workers: killed at 12 GB on
-        # the twenty CPUs it saw).
-        javascript.pinned(f'"${{{CPUS_ENV}:-{container.CPUS}}}"'), '[ -z "$cpus" ] || taskset -cp "$cpus" $$ > /dev/null',
         module_runtime.CPUS_LINE,
     ]
+    # A passive process app is served once more after the execution, by this same script in a phase of its own with
+    # `DAODAN_SERVE=<n>` (`passive_run`): there it runs its module's lines, its build and its start alone.
+    served_any = any(one.get("passive") and not one.get("image") for one in planned["apps"])
     for idx, one in enumerate(planned["apps"]):
         number = one.get("_index", idx)
         cwd = folder(one["root"])
         scope = scopes.get(posixpath.normpath(one["root"] or "."), {})
         node_env = node_runtime.prefix(scope) if _node_app(one) else ""
+        serving = bool(one.get("passive") and not one.get("image"))
+        if served_any:
+            execute.append('if [ -z "${DAODAN_SERVE:-}" ]' + (f' || [ "$DAODAN_SERVE" = {number} ]' if serving else "")
+                           + "; then")
+        execute.append("(")  # module-specific overrides expire with the module, including Next's CI setting
         for technology in preparation.TECHNOLOGIES.values():
             execute.extend(preparation.base.module_lines(technology, one))
         execute.append("s=$(date +%s); c=0")
-        verify = "verify" in one
+        verify = "verify" in one and planned.get("_phase") != "start"
         requirements = [
             item
             for name, technology in (preparation.TECHNOLOGIES.items() if verify else ())
@@ -340,10 +377,11 @@ def build_scripts(
             execute += [
                 f"if ! ( cd {cwd} && {check} ); then",
                 f"  echo 'DAODAN-ENVIRONMENT {number} failed'; c=1",
+                f"else echo 'DAODAN-ENVIRONMENT {number} passed'",
                 "fi",
             ]
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
-        if one.get("build") and not one.get("image"):
+        if one.get("build") and not one.get("image") and planned.get("_phase") != "start":
             command = f"{node_env}{path_prefix}timeout -k 30 {BUILD} {_exec_command(one['build'])}"
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
@@ -361,10 +399,11 @@ def build_scripts(
         more = spec.get("more", "")
         app_env = spec.get("app_env", "")
         extra_timeout = int(spec.get("extra_timeout", 0))
-        execute.extend(spec.get("pre_lines") or ())
+        if planned.get("_phase") != "checks":
+            execute.extend(spec.get("pre_lines") or ())
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)
         cmd_word = "--pod" if one.get("image") else _exec_command(one)
-        http_probe = "DAODAN_VERIFY_HTTP=1 " if verify and one.get("surface") == "web" else ""
+        http_probe = "DAODAN_VERIFY_HTTP=1 " if "verify" in one and one.get("surface") == "web" else ""
         window_probe = "DAODAN_READY_WINDOW=1 " if by_window(one) else ""
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = (
@@ -373,19 +412,38 @@ def build_scripts(
             f" {IN}/{driver.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}{more}"
             f" > {OUT}/driver-{number}.log 2>&1"
         )
+        if one.get("passive"):  # its visit runs after the execution, behind ZAP, in a phase of its own (`passive_run`)
+            line = f"echo 'DAODAN-PASSIVE {number}'"
+        started = jvm_started(one["jvm"], line, number=number if verify else None) if "jvm" in one else line
+        if serving:  # the start alone, by `app.cjs`, which prints `DAODAN-READY <port> <marks>` and waits for the visit
+            served = (f"{node_env}{path_prefix}{app_env}{http_probe}DAODAN_SERVE_SECONDS={SERVE}"
+                      f" timeout -k 30 {SERVE + ready + 60} {screen}{T}/node/bin/node"
+                      f" {IN}/{DRIVER.name} {OUT} {number} {cwd} {port} {ready} {shlex.quote(cmd_word)}"
+                      f" 2> {OUT}/driver-{number}.log")
+            if "jvm" in one:
+                served = jvm_started(one["jvm"], served)
+            started = f'if [ -n "${{DAODAN_SERVE:-}}" ]; then {served}; else {started}; fi'
         if verify:
             wrap = (lambda cmd: jvm_started(one["jvm"], cmd)) if "jvm" in one else None
             for technology in preparation.TECHNOLOGIES.values():
                 execute.extend(preparation.base.version_lines(technology, one, number, own))
-            execute += ['if [ "$c" = 0 ]; then',
+            execute += ['if [ "$c" = 0 ]' + (' && [ -z "${DAODAN_SERVE:-}" ]' if serving else "") + "; then",
                         *module_runtime.test_lines(one, number, scope, OUT, wrap=wrap, path_prefix=path_prefix), "  :",
                         "fi", f'if [ "$c" = 0 ]; then echo "DAODAN-MODULE {number} start -"; fi']
+        if planned.get("_phase") == "checks":
+            # One selected module per private run. Its exit status gates delivery in the next container.
+            execute += ['exit "$c"', ")", "exit $?"]
+            if served_any:
+                execute.append("fi")
+            continue
         execute += [
             'if [ "$c" = 0 ]; then',
-            f"  {jvm_started(one['jvm'], line, number=number if verify else None) if 'jvm' in one else line}",
+            f"  {started}",
             f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"',
             f"  {module_runtime.memory_line(number, 'start')}",
             "fi",
+            ")",
+            *(["fi"] if served_any else []),
         ]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
 
@@ -408,6 +466,75 @@ def memory_gap(one: dict, step: str, path: str, limit: int, log: str, cpus: tupl
                       "commands again"}
 
 
+# The driver's record of one start (`app.cjs`), as `outcome` reads it. The project's processes share the output
+# folder, so the file is checked before use: a wrong type is no record, never an exception of the whole step.
+RECORD = {
+    "type": "object", "required": ["state"],
+    "properties": {
+        "state": {"type": "string"}, "tail": {"type": "string"}, "detail": {"type": "string"},
+        "address": {"type": ["string", "null"]}, "port": {"type": ["integer", "null"]},
+        "port_source": {"type": "string"}, "exit": {"type": ["integer", "null"]}, "signal": {"type": ["string", "null"]},
+        "seconds": {"type": "number"}, "stopped": {"type": "string"}, "window": {"type": "object"},
+        "left": {"type": "array", "items": {"type": "string"}}, "between_error": {"type": "string"},
+        "unverified_listener": {"type": "boolean"},
+    },
+    "if": {"properties": {"state": {"const": "port_in_use"}}},
+    "then": {"required": ["port"], "properties": {"port": {"type": "integer"}}},
+}
+
+
+def checked_json(path: Path, schema: dict):
+    """The JSON value of `path` when it meets `schema` (`jsonschema`, Draft 2020-12), else None. Too deep a value
+    raises `RecursionError` in the parser or the validator: none either."""
+    from jsonschema import Draft202012Validator
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+        if schema is RECORD and isinstance(found, dict):
+            # A hidden port, duration or exit code is unavailable. The driver can still attest readiness.
+            for key in ("port", "seconds", "exit", "unverified_listener"):
+                value = found.get(key)
+                if isinstance(value, str) and "[" in value and ":" in value and "]" in value:
+                    del found[key]
+        return found if Draft202012Validator(schema).is_valid(found) else None
+    except (OSError, ValueError, RecursionError):
+        return None
+
+
+def module_voices(one: dict, number: int, environment: str | None, exec_marks: dict, checked: list[dict],
+                  killed: set, entry: dict, gaps: list[dict]) -> list[dict]:
+    """The report of a module voice by voice (`module_runtime.voices`), from what the execute script printed;
+    `environment` is how its environment check ended, None for a module no technology checks: `not_run`."""
+    planned = [{"voice": "environment", "state": environment or "not_run",
+                "gap": "module_environment_failed" if environment == "failed" else None}]
+    if one.get("build") and not one.get("image"):
+        built = exec_marks.get((number, "build"))
+        planned.append({"voice": "build", "state": "not_run" if built is None else "passed" if built == "0" else "failed",
+                        "exit_code": int(built) if built and built.isdigit() else None,
+                        "gap": None if built in (None, "0") else "memory_limit_reached"
+                        if (number, "build", None) in killed else "build_failed"})
+    for index, test in enumerate(checked):
+        failed = test["state"] == "failed"
+        planned.append({"voice": f"test:{index}", "path": test["path"], "state": test["state"],
+                        "exit_code": test.get("exit"),
+                        "gap": "no_tests" if test["state"] == "no_tests" else None if not failed
+                        else "module_test_unresolved" if not one["verify"][index].get("argv")
+                        else "memory_limit_reached" if (number, "test", index) in killed else "module_test_failed"})
+    started = entry["state"] in ("ready", "not_verified")
+    own = next((gap["kind"] for gap in gaps if gap.get("path") == one["declared_in"]
+                and gap["kind"] not in ("module_environment_failed", "build_failed")), None)
+    planned.append({"voice": "start", "state": "passed" if started else "failed",
+                    "gap": None if started else own})
+    return module_runtime.voices(planned)
+
+
+def voice_log(voice: str, number: int) -> str | None:
+    """Per-module logs only. The environment check shares execute.log across modules. A start without an
+    app log still has its gap's detail. The app log can include CLI usage truncated from that detail."""
+    kind, _, index = voice.partition(":")
+    return {"build": f"build-{number}.log", "test": f"verify-{number}-{index}.log",
+            "start": f"app-{number}.log"}.get(kind)
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")
@@ -420,7 +547,8 @@ def marks(log: str) -> dict[tuple[int, str], str]:
     found: dict[tuple[int, str], str] = {}
     for line in log.splitlines():
         parts = line.split()
-        if len(parts) == 5 and parts[0] == "DAODAN-APP" and parts[1].isdigit() and parts[2] in ("build", "exit"):
+        if (len(parts) == 5 and parts[0] == "DAODAN-APP" and parts[1].isdigit() and parts[2] in ("build", "exit")
+                and parts[3].isdigit() and len(parts[3]) <= 3):
             found[(int(parts[1]), parts[2])] = parts[3]
     return found
 
@@ -451,14 +579,15 @@ def outcome(
             f"{command_text(one['build'])} in {one['root']} exited with code {built}: "
             f"{tail(read_text(back / f'build-{number}.log'))}",
         )
-    try:
-        found = json.loads((back / f"app-{number}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    found = checked_json(back / f"app-{number}.json", RECORD)
+    if found is None:
         return {**entry, "state": "not_started"}, gap(
             "app_not_started",
             f"{command}: the driver wrote nothing ({ended}): {tail(read_text(back / f'driver-{number}.log'))}",
         )
     state, log_tail = found.get("state"), found.get("tail") or ""
+    if len(log_tail) > 1000:
+        log_tail = log_tail[:400] + " | " + log_tail[-600:]
     if state == "not_launched":
         detail = " | ".join(filter(None, (found.get("detail"), log_tail)))
         return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {detail}")
@@ -477,6 +606,10 @@ def outcome(
     if state == "not_ready":
         port = found.get("port") or one.get("port")
         probe = {key: found[key] for key in ("address", "port_source") if found.get(key)}
+        if found.get("unverified_listener"):
+            return {**entry, "state": "not_started", "port": port}, gap(
+                "not_ready", f"{command}: could not verify that port {port} belongs to a process of the start"
+            )
         return {**entry, "state": "not_started", "port": port, **probe}, gap(
             "not_ready", f"{command}: readiness check failed on port {port} after {READY} s: {log_tail}"
         )
@@ -509,12 +642,12 @@ def outcome(
 def examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
     """Git-tracked example environment files (`secrets.is_env_example`) in the folders of `apps`, passed to
     `container.run_in_container`."""
-    from daodan import secrets
+    from daodan.core import secret_mask
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [
         ("*", path) for path in sorted(tracked)
-        if secrets.is_env_example(posixpath.basename(path)) and posixpath.dirname(path) in folders
+        if posixpath.dirname(path) in folders and secret_mask.example_text(project, path) is not None
     ]
 
 
@@ -528,9 +661,10 @@ def image_service(
 ) -> dict:
     """Create a `container.beside` service spec for a BuildKit-built project image: it starts after its siblings
     with the conditions Compose's `depends_on` gives (`after`), else once each is healthy."""
+    from daodan.core.dynamic import _healthcheck
+
     spec = one["image"]
-    declared = {name: how for name, how in (spec.get("after") or {}).items() if name in sibling_names}
-    after = declared if spec.get("after") else {name: "service_healthy" for name in sibling_names}
+    after = spec.get("after") or {name: "service_healthy" for name in sibling_names}
     ep = spec.get("entrypoint")
     ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
     cmd = spec.get("command")
@@ -542,17 +676,19 @@ def image_service(
     ]
     return {
         "name": f"daodan-app-{number}",
+        **({"aliases": [spec["compose_service"]]} if spec.get("compose_service") else {}),
         "image": tag,
         "local_image": True,
         "proxied": True,
         "host": "localhost",
         "env": {**(spec.get("env") or {}), **beside_env},
-        "args": ["--entrypoint", ep_list[0]] if ep_list else [],
+        "args": [*_healthcheck(spec.get("healthcheck")), *(("--entrypoint", ep_list[0]) if ep_list else ())],
         "command": [*ep_list[1:], *cmd_list],
         "wait": "ports",
         "ports": [str(port)],
         "wait_seconds": READY,
         **({"after": after} if after else {}),
+        **({"optional_after": spec["optional_after"]} if spec.get("optional_after") else {}),
         **({"files": files} if files else {}),
         **({"dotenv": dict(spec["dotenv"])} if spec.get("dotenv") else {}),
     }
@@ -580,12 +716,14 @@ def _build_images(
     out_dir: Path,
     beside_cfg: dict,
     eng,
-) -> tuple[list[tuple[str, str | None]], dict[int, tuple[dict, list[dict]]], list[dict], list[dict], dict[str, str], list[dict], dict | None]:
+    built_images: list[tuple[str, str | None]],
+) -> tuple[dict[int, tuple[dict, list[dict]]], list[dict], list[dict], dict[str, str], list[dict], dict | None]:
     from daodan.core.dynamic import services as plan_services
-    built_images: list[tuple[str, str | None]] = []
+    # A Compose service selected for exploration may also be another app's dependency or a CI service.
+    selected = {}
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
     build_gaps: list[dict] = []
-    extra_services: list[dict] = []
+    extra_services: list[dict] = list(beside_cfg.get("services") or ())
     extra_paths: dict[str, str] = {}
     runnable: list[dict] = []
 
@@ -608,7 +746,9 @@ def _build_images(
         )
         build_gaps += list(built.get("gaps") or ())
         if built["state"] == "gap":
-            return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, built
+            return pre_outcomes, build_gaps, extra_services, extra_paths, runnable, built
+        if img_spec.get("compose_service"):
+            selected[img_spec["compose_file"], img_spec["compose_service"]] = (built.get("image"), None)
         entry_base = {key: one[key] for key in ("root", "mode", "declared_in")}
         if built["state"] != "built":
             if built.get("asked"):
@@ -644,10 +784,23 @@ def _build_images(
             extra_services = merge_services(extra_services, sib["services"])
             sibling_names = [s["name"] for s in sib["services"]]
         app_svc = image_service(number, one, tag, int(port), beside_cfg.get("env") or {}, sibling_names)
-        extra_services = merge_services(extra_services, [app_svc])
+        if img_spec.get("compose_service"):
+            selected[img_spec["compose_file"], img_spec["compose_service"]] = (tag, app_svc["name"])
+        extra_services.append(app_svc)
         runnable.append({**one, "_index": number, "port": int(port), "_service": app_svc["name"]})
 
-    return built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable, None
+    services = []
+    for service in extra_services:
+        build = service.get("build") or {}
+        key = (build.get("compose_file"), build.get("compose_service"))
+        if key in selected:
+            tag, primary = selected[key]
+            if primary or not tag:
+                continue  # already present under its Compose alias, or the build failed
+            # A worker with no port can still satisfy depends_on.
+            service = {**service, "image": tag, "local_image": True}
+        services.append(service)
+    return pre_outcomes, build_gaps, services, extra_paths, runnable, None
 
 
 STAGE_RUNNER = "buildkit"  # the `tests` entries of a stage a CI step builds by name (`premap/dockerfile.py`)
@@ -658,7 +811,7 @@ def stage_entries(record: dict) -> list[dict]:
 STAGE_LIMIT = 3600  # the seconds one stage may take: it runs tests, which have the observers' limit (`clang.LIMIT`)
 
 
-def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> dict:
+def stage_tests(project: Path, record: dict, out_dir: Path, engine=None) -> StageResult:
     """Each `tests` entry of `record` whose runner is `STAGE_RUNNER`: the stage the CI builds by name, built as it does
     (`container.build_image`: BuildKit rootless, its Dockerfile, context, arguments and `--target`), the image then
     removed; its RUN instructions are the step's check, which no recorder enters. `{runs, gaps}`, a run `{root,
@@ -708,26 +861,48 @@ def run_processes(
     service_label: str = "the app",
     report=None,
 ) -> dict:
-    """Run all planned container processes in one isolated container run and return `{state, apps, gaps}`."""
+    """Run processes together unless a private environment requires separate disposable copies."""
     from daodan.core import node_preparation
     from daodan.core.dynamic import APP, _service_gaps, _step_gaps
 
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)
+    shutil.rmtree(out_dir / "checks", ignore_errors=True)
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
     for old in out_dir.glob("build-*.log"):
         old.unlink(missing_ok=True)
+    for old in out_dir.glob("served-*"):  # a served app's folder an interrupted run left (`passive_run`)
+        shutil.rmtree(old, ignore_errors=True)
     unrun = list(planned.get("gaps") or ())
     if not planned["apps"]:
         return {"state": "ran", "apps": [], "gaps": unrun}
 
     beside_cfg = planned.get("beside") or {}
+    if separate := beside_cfg.get("per_app"):
+        entries = []
+        for number, (one, config) in enumerate(zip(planned["apps"], separate, strict=True)):
+            part = {**planned, "apps": [one], "beside": config, "gaps": []}
+            result = run_processes(project, part, out_dir / f"module-{number}", engine, script_builder=script_builder,
+                                   run_options=run_options, extra_outcome=extra_outcome, service_label=service_label,
+                                   report=report)
+            unrun.extend(result["gaps"])
+            if result["state"] == "ran":
+                entries.extend(result["apps"])
+            else:
+                entries.append({key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"})
+                unrun.append({"kind": "app_not_started", "path": one["declared_in"],
+                              "detail": f"{one['root']}: {result['cause']}", "remedy": result["remedy"]})
+        return {"state": "ran", "apps": entries, "gaps": unrun}
+    if beside_cfg.get("unavailable"):
+        return {"state": "gap", "cause": beside_cfg["unavailable"],
+                "remedy": beside_cfg.get("remedy", "select the command again"),
+                "apps": [], "gaps": unrun}
     has_images = any(one.get("image") for one in planned["apps"])
     built_images: list[tuple[str, str | None]] = []
     pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
     build_gaps: list[dict] = []
-    extra_services: list[dict] = []
+    all_services: list[dict] = list(beside_cfg.get("services") or ())
     extra_paths: dict[str, str] = {}
     runnable_apps: list[dict] = []
     eng = engine
@@ -747,8 +922,8 @@ def run_processes(
                         pass
 
             stack.callback(_cleanup_built)
-            built_images, pre_outcomes, build_gaps, extra_services, extra_paths, runnable_apps, gap_res = _build_images(
-                project, planned, out_dir, beside_cfg, eng
+            pre_outcomes, build_gaps, all_services, extra_paths, runnable_apps, gap_res = _build_images(
+                project, planned, out_dir, beside_cfg, eng, built_images
             )
             if gap_res is not None:
                 return {
@@ -780,8 +955,10 @@ def run_processes(
             all_user = commands.env_values(str(project))
             for root, var_name in beside_cfg["user_vars"]:
                 val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
-                if val is not None:
-                    secret_env[var_name] = val
+                if val is None:
+                    return {"state": "gap", "cause": f"{root}: missing selected value for {var_name}",
+                            "remedy": "supply the value or change the selection", "apps": [], "gaps": unrun}
+                secret_env[var_name] = val
 
         node_roots = [one["root"] for one in runnable_apps if _node_app(one)]
         scoped = "node_toolchains" in run_plan and bool(node_roots)
@@ -793,7 +970,7 @@ def run_processes(
             toolchains=run_plan.get("node_toolchains") or (),
         )
         restore_lines, shared = node_preparation.options(
-            restored_node, () if scoped else run_plan.get("toolchains") or (), ())
+            restored_node, () if scoped else run_plan.get("toolchains") or (), (), steps=beside_cfg.get("steps"))
         others = restored(project, run_plan)
         runtime = restored_node.get("runtime") or {}
         others["node"] = runtime
@@ -812,6 +989,19 @@ def run_processes(
                        toolchains=requirements, services=[service["name"] for service in beside_cfg.get("services", ())],
                        dependency_manager=scope.get("manager"), tests=[test["path"] for test in one.get("verify", ())])
         make_scripts = script_builder or build_scripts
+        file_env = beside_cfg.get("file_env")
+        private = bool(file_env or secret_env or any(not secrets.is_env_example(p) for _, p in dotenv_env))
+        before_start = None
+        if private:
+            run_plan = {**run_plan, "_private": True}
+            if len(runnable_apps) != 1:
+                return {"state": "gap", "cause": "private environment shared by multiple starts",
+                        "remedy": "choose each start separately", "apps": [], "gaps": unrun}
+            one = runnable_apps[0]
+            if not one.get("image") and (one.get("build") or "verify" in one):
+                _, checks = make_scripts({**run_plan, "_phase": "checks"}, restore_lines, others)
+                before_start = ["sh", "-c", checks]
+                run_plan = {**run_plan, "_phase": "start"}
         prepare, execute = make_scripts(run_plan, restore_lines, others)
         tc = chains(run_plan)
         opts = run_options(run_plan) if run_options else {}
@@ -824,7 +1014,7 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{WINDOW_PROBE.name}": WINDOW_PROBE}
+                **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER, WINDOW_TK)}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),
                 **{f"{IN}/{name}": file for name, file in (others.get("inputs") or {}).items()},
@@ -841,39 +1031,70 @@ def run_processes(
             }
             return base
 
-        all_services = merge_services(beside_cfg.get("services") or [], extra_services)
         all_paths = {**(beside_cfg.get("paths") or {}), **extra_paths}
         progress = module_runtime.Progress(runnable_apps, report) if report else None
-        cpus, limit = shape(project)  # read once: the script's CPUs, the container's memory and the limit a gap says
-        with container.phase_reporting(progress), \
-                container.beside(all_services, beside_cfg.get("env") or {}, beside_cfg.get("steps") or []) as said:
-            result = container.run_in_container(
-                project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-                outputs=[OUT],
-                env={**preparation.ENV, "TERM": "dumb", "CI": "true", CPUS_ENV: str(cpus), **extra_env},
-                timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
-                         + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
-                prepare_timeout=3600,
-                memory=limit, memory_exact=True,
-                engine=eng,
-                inputs=inputs,
-                keep_root=keep_root,
-                dotenv_env=dotenv_env,
-                **({"keep_engine": True} if has_images else {}),
-                **({"secret_env": secret_env} if secret_env else {}),
-                **shared,
-                **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
-                registries=tuple(dict.fromkeys([
-                    *preparation.NODE_REGISTRIES,
-                    *extra_registries,
-                    *restored_node["hosts"],
-                    *tc["hosts"],
-                    *runtime.get("hosts", ()),
-                    *(container.REGISTRIES if others["lines"] else ()),
-                    *others["hosts"],
-                    *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
-                ])),
-            )
+        cpus, limit = shape(project)
+        experts = [expert for expert in preparation.TECHNOLOGIES.values()
+                   if any(expert.used(one) for one in runnable_apps)]
+        status = []
+
+        def read_status(log: str) -> None:
+            # Read only our bounded status markers before a private digit obscures a test or module index.
+            status.extend(line for line in log.splitlines() if module_runtime.module_mark(line)
+                          or module_runtime.environment_mark(line) or marks(line))
+
+        said = None
+
+        def start(packages: list[str]) -> dict:
+            nonlocal said
+            status.clear()
+            with container.phase_reporting(progress, read_status=read_status), \
+                    container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
+                return container.run_in_container(
+                    project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir,
+                    prepare=["sh", "-c", "\n".join([*pkgconfig.install(packages), prepare])],
+                    outputs=opts.get("outputs", [OUT]),
+                    replay_execution=opts.get("replay_execution", True),
+                    **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
+                    **({"in_pod": True} if opts.get("in_pod") else {}),
+                    **preparation.resources(*experts, shape=(cpus, limit),
+                                            env={**preparation.ENV, "TERM": "dumb", "CI": "true", **extra_env}),
+                    timeout=(len(runnable_apps) * (BUILD + READY + extra_timeout + 300)
+                             + sum(len(one.get("verify", ())) for one in runnable_apps) * (module_runtime.TEST_TIMEOUT + 30)),
+                    prepare_timeout=3600,
+                    engine=eng,
+                    inputs=inputs,
+                    keep_root=keep_root or bool(packages),
+                    dotenv_env=dotenv_env,
+                    **({"file_env": file_env} if file_env else {}),
+                    **({"before_start": before_start} if before_start else {}),
+                    **({"app_service": runnable_apps[0]["_service"]} if private and has_images else {}),
+                    **({"keep_engine": True} if has_images else {}),
+                    **({"secret_env": secret_env} if secret_env else {}),
+                    **shared,
+                    **({"pids": preparation.JVM_PIDS} if others["jvm"] else {}),
+                    registries=tuple(dict.fromkeys([
+                        *preparation.NODE_REGISTRIES,
+                        *extra_registries,
+                        *restored_node["hosts"],
+                        *tc["hosts"],
+                        *runtime.get("hosts", ()),
+                        *(container.REGISTRIES if others["lines"] else ()),
+                        *others["hosts"],
+                        *(pkgconfig.HOSTS if packages else ()),
+                        *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
+                    ])),
+                )
+
+        def stopped() -> bool:
+            if not opts.get("replay_execution", True):
+                return False
+            log = "\n".join(status) if status else read_text(out_dir / "execute.log")
+            return any(code != "0" for (_, step), code in marks(log).items() if step == "build") or any(
+                test["state"] == "failed" for idx, one in enumerate(runnable_apps)
+                for test in module_runtime.results(log, one.get("_index", idx), one.get("verify", [])))
+
+        result, package_gaps = pkgconfig.runs(start, out_dir / Path(OUT).name, stopped)
         if result["state"] == "gap":
             return {
                 "state": "gap", "cause": result["cause"], "remedy": result["remedy"],
@@ -883,7 +1104,7 @@ def run_processes(
         gaps = [
             *unrun, *build_gaps, *tc["gaps"], *others["gaps"], *runtime.get("gaps", ()), *restored_node["gaps"],
             *preparation.missing(prepared_log), *preparation.restore_gaps(prepared_log),
-            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()),
+            *preparation.generation_gaps(prepared_log), *(result.get("gaps") or ()), *package_gaps,
         ]
         if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
             from daodan.core import egress
@@ -902,11 +1123,14 @@ def run_processes(
         if non_app_planned:
             gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, service_label)
         gaps += _step_gaps(said.ci_steps, service_label)
-        execute_log = read_text(out_dir / "execute.log")
-        failed_environments = module_runtime.failed_environments(execute_log)
-        exec_marks = marks(execute_log)
+        execute_log = (read_text(out_dir / "checks/execute.log") if before_start else "") + read_text(out_dir / "execute.log")
+        status_log = "\n".join(status) if status else execute_log
+        checked_environments = module_runtime.environments(status_log)
+        failed_environments = {number for number, state in checked_environments.items() if state == "failed"}
+        exec_marks = marks(status_log)
         killed, cpus_seen = module_runtime.memory_kills(execute_log), module_runtime.cpus_seen(execute_log)
         back = out_dir / Path(OUT).name
+        checks_back = out_dir / "checks" / Path(OUT).name if before_start else back
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
         ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
         run_ctx = {**run_plan, "_ready_siblings": ready_siblings}
@@ -918,7 +1142,8 @@ def run_processes(
         for idx, one in enumerate(runnable_apps):
             number = one.get("_index", idx)
             svc_row = app_svc_rows.get(one.get("_service", ""))
-            checked = module_runtime.results(execute_log, number, one.get("verify", []))
+            checked = module_runtime.results(status_log, number, one.get("verify", []),
+                                             lambda index: read_text(checks_back / f"verify-{number}-{index}.log"))
             failed = [test for test in checked if test["state"] == "failed"]
             if number in failed_environments:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
@@ -961,7 +1186,8 @@ def run_processes(
                 }]
             else:
                 entry, own_gaps = outcome(
-                    one, number, exec_marks.get((number, "build")), result["state"], back,
+                    one, number, exec_marks.get((number, "build")), result["state"],
+                    checks_back if exec_marks.get((number, "build")) not in (None, "0") else back,
                     extra_outcome=bound_extra,
                 )
                 step = "build" if exec_marks.get((number, "build")) not in (None, "0") else "start"
@@ -970,10 +1196,19 @@ def run_processes(
                     own_gaps = [memory_gap(one, step, one["declared_in"], limit, log, cpus_seen)]
             if "verify" in one:
                 entry["tests"] = checked
+                own_gaps += [{"kind": "no_tests", "path": test["path"],
+                              "detail": f"{one['root']}: the test ran no test (exit {test['exit']}), so it verifies "
+                                        f"nothing; see verify-{number}-{index}.log"}
+                             for index, test in enumerate(checked) if test["state"] == "no_tests"]
                 if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
                     entry["state"] = "not_verified"
-                    own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
-                                     "detail": f"{one['root']}: the launch did not record every required test result"})
+                    if any(test["state"] not in ("passed", "no_tests") for test in checked):
+                        own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
+                                         "detail": f"{one['root']}: the launch did not record every required test "
+                                                   "result"})
+            if "verify" in one:  # a module's run, with its environment check and its required tests
+                entry["voices"] = module_voices(one, number, checked_environments.get(number), exec_marks, checked,
+                                                killed, entry, own_gaps)
             versions = module_runtime.versions(execute_log, number)
             if versions:
                 entry["versions"] = versions

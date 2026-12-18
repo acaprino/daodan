@@ -39,7 +39,7 @@ it uploaded and the paths where the two differ.
 each case says the hosts it approved and the requests its run left (`egress`).
 
 The last form runs the pipeline on a folder of this PC and brings its snapshot, pre-map, edge store and events
-back into DIR; `--folder-stop link_calls` ends it after that step, without the tests of the dynamic step.
+back into DIR; `--folder-stop find_entry_points` ends it after the static steps, without the tests of the dynamic step.
 """
 from __future__ import annotations
 
@@ -267,7 +267,7 @@ def _hosts(box, pinned) -> None:
         box.exec("sh", "-c", f"echo 127.0.0.1 {shlex.quote(name)} >> /etc/hosts").wait()
 
 
-def _dotenv(token: str, files: list, options: dict) -> tuple[dict, set]:
+def _dotenv(files: list, options: dict, blind: bool) -> tuple[dict, set, dict]:
     """`container.dotenv_values` on Modal: `container.RESOLVE` in a Sandbox of Python's with no network, over the
     tracked files of this run's copy on the volume that `reader.list` names (the .env files and the others, where
     their values may stand)."""
@@ -275,12 +275,14 @@ def _dotenv(token: str, files: list, options: dict) -> tuple[dict, set]:
     box = modal.Sandbox.create(image=modal.Image.debian_slim(python_version="3.13"), block_network=True,
                                app=options["app"], volumes=options["volumes"], timeout=600, cpu=0.25, memory=256)
     try:
-        process = box.exec("sh", "-c", f"tar -xf {IN}/copy.tar -C / --verbatim-files-from --null -T "
-                           f"{IN}/reader.list && cd {container.WORKDIR} && DAODAN_PUBLIC="
-                           f"{container.PUBLIC_SECONDS} exec python3 -c {shlex.quote(container.RESOLVE)} "
-                           + " ".join(map(shlex.quote, files)), timeout=container.PUBLIC_SECONDS + 300)
+        flag = "DAODAN_BLIND=1" if blind else f"DAODAN_PUBLIC={container.PUBLIC_SECONDS}"
+        process = box.exec("sh", "-c", f"install -m 555 {IN}/docker-compose /docker-compose && "
+                           f"tar -xf {IN}/copy.tar -C / --verbatim-files-from --null -T "
+                           f"{IN}/reader.list && cd {container.WORKDIR} && {flag} "
+                           f"exec python3 -I -c {shlex.quote(container.RESOLVE)} /docker-compose "
+                           + shlex.join(container.dotenv_args(files)), timeout=container.PUBLIC_SECONDS + 300)
         said = process.stdout.read()
-        return container.dotenv_answer(said, process.wait()), container.published(said)
+        return container.dotenv_answer(said, process.wait()), container.published(said), container._named_answer(said)
     finally:
         box.terminate()
 
@@ -303,7 +305,7 @@ def prepare_line(unpack: str, run: list[str], tools: dict | None) -> str:
 
 def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), env=None, timeout=600,
                 prepare_timeout=1800, memory=2 * 2**30, inputs=None, dotenv_env=(), blind=False, node_restore=None,
-                registries=None, tools=None, **_):
+                registries=None, tools=None, real_env=False, helper_values=False, **_):
     """`container.run_in_container` on Modal Sandboxes: the same arguments and result (the module's docstring),
     `container.beside`'s services, variables and steps included. With steps and services, the services start in
     the preparation's sandbox, the steps beside them, and start again from what they kept (the snapshot holds
@@ -321,6 +323,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": "modal"}
     token = uuid.uuid4().hex[:12]
     scratch = Path("/results") / SCRATCH / token
+    reader = scratch.with_name(token + "-reader")  # never mounted by a sandbox that runs project code
     services, variables, steps, said = container.BESIDE.get() or ((), {}, (), container.Said([], [], []))
     if steps and not prepare:  # they run at the end of a preparation, which this run has not
         result["ci_steps"] = [{"declared_in": step["declared_in"], **({"name": step["name"]} if step.get("name") else {}),
@@ -362,19 +365,30 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
         if bundle:  # in the run's own folder: a sandbox mounts that and nothing else of the volume
             shutil.copyfile(bundle, scratch / "docker.tgz")
             bundle = f"{IN}/docker.tgz"
-        digest = container.copy_perimeter(Path(project), scratch / "copy.tar", given)
-        if digest["gaps"]:  # what the copy left out of the project, as `run_in_container` says it
+        reader.mkdir()
+        copy = reader / "copy.tar"
+        digest = container.copy_perimeter(Path(project), copy, given)
+        if digest["gaps"] or digest.get("dotenv"):
             result["gaps"] = digest["gaps"]
-        read = digest.get("dotenv") and not (blind and not services and not dotenv_env)  # as `run_in_container`
-        if read:  # what the reader of the .env files reads (`container.dotenv_values`), beside the copy
-            (scratch / "reader.list").write_bytes(b"".join(f"work/{rel}".encode() + b"\0"
-                                                           for rel in (*digest["dotenv"], *digest["published"])))
+        values, public = {}, set()
+        if files := digest.get("dotenv"):
+            only_names = blind and not services and not dotenv_env
+            paths = files if only_names else (*files, *digest["published"])
+            (reader / "reader.list").write_bytes(b"".join(f"work/{rel}".encode() + b"\0" for rel in paths))
+            shutil.copyfile(container.dotenv_program(), reader / "docker-compose")
+            volume.commit()
+            values, public, named = _dotenv(files, {**options, "volumes": mounts(reader.name)}, only_names)
+            copy = container.dotenv_copy(copy, files, named, gaps=digest["gaps"], blind=blind, real_env=real_env,
+                                         helper_values=values if helper_values else None)
+        copy.replace(scratch / "copy.tar")
         volume.commit()
-        values, public = _dotenv(token, digest["dotenv"], options) if read else ({}, set())
         secret = container.secret(values, public)
         hide = container.masker(secret)
-        if said_partial := container.partial(secret):  # what the masks leave, said once
-            result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
+        def protect_log(row):
+            _, withheld = container.scrubbed([row["log"]], hide, secret, out_dir)
+            if withheld:
+                result.setdefault("gaps", []).extend(withheld)
+
         services = [container.filled(item, values) for item in services]  # the values only here, never on record
         exported = container.exported(dotenv_env, values)  # `("*", file)`: every variable of an example file
         base = modal.Image.from_registry(image)
@@ -384,12 +398,11 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                 result["gaps"] = [*(result.get("gaps") or ()), *open_gaps]
             if node_restore:  # as `node_preparation._seed` and `clone`: the tools stay the restore's own
                 from daodan.core import preparation
-                hidden = container.named() if blind and digest.get("dotenv") else ""
                 tools = "".join(f"{line}\n" for line in node_restore["tools"]["lines"])  # `container.tool_phase`'s
-                script = f'mkdir -p {preparation.T}/bin "$HOME"\n' + tools + hidden + node_restore["script"]
+                script = f'mkdir -p {preparation.T}/bin "$HOME"\n' + tools + node_restore["script"]
                 row = _phase(boxes[-1], "node-restore", f"{unpack} && sh -ec {shlex.quote(script)}"
                              f" && rm -rf {preparation.T}", preparation.ENV, prepare_timeout, out_dir)
-                container.mask_file(row["log"], hide)
+                protect_log(row)
                 container.append_record(record, {**container.mask_row(row, hide), "image": image})
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
                     result["cause"] = row.get("cause") or "Node dependency preparation failed (node-restore.log)"
@@ -430,7 +443,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                 run = ["sh", "-c", container.steps_script(steps, timeout, token), "sh", *prepare] if steps else prepare
                 row = _phase(boxes[-1], "prepare", prepare_line(unpack, run, tools),
                              {**env, **exported}, prepare_timeout + (timeout if steps else 0), out_dir)
-                container.mask_file(row["log"], hide)
+                protect_log(row)
                 container.append_record(record, {**container.mask_row(row, hide), "image": image,
                                                  "command": list(prepare), "copy": digest})
                 for item in container.stepped(Path(row["log"]).read_text(encoding="utf-8", errors="replace")
@@ -463,7 +476,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             said.services.extend(result["services"])
         row = _phase(boxes[-1], "execute", f"{unpack} && exec {shlex.join(command)}", {**env, **exported}, timeout,
                      out_dir)
-        container.mask_file(row["log"], hide)
+        protect_log(row)
         container.append_record(record, {**container.mask_row(row, hide), "image": image, "command": list(command),
                                          "copy": digest})
         if outputs and row["outcome"] != "failed":
@@ -485,6 +498,9 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
         if "cause" in row:
             result["cause"] = row["cause"]
         return result
+    except container.Gap as gap:
+        gaps = [*(result.get("gaps") or ()), *gap.gaps]
+        return {**container.declared(record, image, command, gap), "engine": "modal", **({"gaps": gaps} if gaps else {})}
     except Exception as error:  # noqa: BLE001 - as `run_in_container`: a run that cannot happen says why
         result["cause"] = f"{type(error).__name__}: {error}"
         return result
@@ -496,6 +512,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
                 box.terminate()
             except Exception:  # noqa: BLE001, S110 - already gone
                 pass
+        shutil.rmtree(reader, ignore_errors=True)
         shutil.rmtree(scratch, ignore_errors=True)
         volume.commit()
 

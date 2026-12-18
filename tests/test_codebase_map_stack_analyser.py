@@ -1,4 +1,4 @@
-"""The pinned stack-analyser release installs on first use, checked by its sha256, and starts outside the analysed
+"""The bundled stack-analyser installs on first use, checked by its sha256, and starts outside the analysed
 project (AGENTS.md): no path into the project but its argument, no `NODE_` variable of the caller.
 
 The stand-in `fake_stack_analyser` takes the place of Node; no test needs Node, the network or a container. That the
@@ -8,7 +8,6 @@ real release runs nothing of a project is proved on the real tool, not here.
 """
 from __future__ import annotations
 
-import ast
 import hashlib
 import http.client
 import io
@@ -19,8 +18,6 @@ import tarfile
 from pathlib import Path
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import container  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
@@ -43,14 +40,15 @@ def started(tmp_path, monkeypatch):
     return project, program, cli
 
 
-def test_the_fork_is_started_outside_the_project_without_the_caller_s_node_variables(started, monkeypatch):
+def test_the_recognizer_is_started_outside_the_project_without_the_caller_s_node_variables(started, monkeypatch):
     project, program, cli = started
     monkeypatch.setenv("NODE_OPTIONS", f"--require {project / 'trap.js'}")
     monkeypatch.setenv("NODE_PATH", str(project / "node_modules"))
     result = stack_analyser.run(project, declarations=[DECLARATION], skip_dirs=(), ignore=("gen",))
     [call] = fake_stack_analyser.calls(program)
-    assert Path(call["argv"][0]) == cli and cli.is_absolute() and program.is_absolute()
-    assert call["argv"][1] == str(project.resolve())
+    assert call["argv"][0] == f"--max-old-space-size={stack_analyser.MAX_HEAP_MIB}"
+    assert Path(call["argv"][1]) == cli and cli.is_absolute() and program.is_absolute()
+    assert call["argv"][2] == str(project.resolve()) and "--evidence-only" in call["argv"]
     assert not {"--skip-dirs", "--ignore"} & set(call["argv"])
     assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": ["gen"]}
     assert not Path(call["cwd"]).resolve().is_relative_to(project.resolve())
@@ -76,7 +74,7 @@ def test_without_declarations_the_option_is_not_passed(started):
     stack_analyser.run(project)
     [call] = fake_stack_analyser.calls(program)
     assert not {"--declarations", "--skip-dirs", "--ignore"} & set(call["argv"])
-    assert call["argv"][2:4] == ["--output", call["argv"][3]] and not (program.parent / "declarations.json").exists()
+    assert call["argv"][3] == "--output" and not (program.parent / "declarations.json").exists()
     assert json.loads((program.parent / "perimeter.json").read_bytes()) == {"skipDirs": [], "ignore": []}
 
 
@@ -96,7 +94,7 @@ def test_the_catalogue_is_what_the_fork_writes(started):
     _project, program, cli = started
     assert stack_analyser.catalogue() == fake_stack_analyser.CATALOGUE
     [call] = fake_stack_analyser.calls(program)
-    assert Path(call["argv"][0]) == cli and call["argv"][1] == "--catalogue" and len(call["argv"]) == 3
+    assert call["argv"][:3] == [stack_analyser.HEAP_OPTION, str(cli), "--catalogue"] and len(call["argv"]) == 4
     assert not {"--output", "--perimeter"} & set(call["argv"])
 
 
@@ -156,7 +154,21 @@ def test_nothing_is_left_in_the_temporary_folder(started, monkeypatch):
     assert len(folders) == 2 and not any(folder.exists() for folder in folders)
 
 
-@pytest.mark.parametrize("mode, words", [("fail", ("exit 1", "the fake failed")), ("garbage", ("not JSON",)),
+def test_failed_cleanup_is_visible_in_the_gap(started, monkeypatch):
+    project, _, _ = started
+    clean = stack_analyser.tempfile.TemporaryDirectory.cleanup
+
+    def failed(folder):
+        clean(folder)
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(stack_analyser.tempfile.TemporaryDirectory, "cleanup", failed)
+    with pytest.raises(container.Gap, match="could not be removed") as gap:
+        stack_analyser.run(project)
+    assert "daodan-stack-" in gap.value.remedy
+
+
+@pytest.mark.parametrize("mode, words", [("fail", ("exit 1", "heap limit")), ("garbage", ("not JSON",)),
                                          ("sleep", ("no answer", "2 s"))])
 def test_a_run_that_fails_is_a_gap_with_its_cause(mode, words, started, monkeypatch):
     project, _program, _cli = started
@@ -165,6 +177,41 @@ def test_a_run_that_fails_is_a_gap_with_its_cause(mode, words, started, monkeypa
     with pytest.raises(container.Gap) as gap:
         stack_analyser.run(project)
     assert all(word in gap.value.cause for word in words) and gap.value.remedy
+    assert "the fake failed" not in gap.value.cause  # never echo project-controlled stderr
+
+
+def test_output_budget_is_checked_before_json_decoding(started, monkeypatch):
+    project, _, _ = started
+    monkeypatch.setattr(stack_analyser, "MAX_OUTPUT_BYTES", 1)
+    for call in (lambda: stack_analyser.run(project), stack_analyser.catalogue):
+        with pytest.raises(container.Gap, match="exceeds 1 bytes"):
+            call()
+
+
+def test_over_budget_is_a_failed_checker_without_partial_package_facts(started, tmp_path, monkeypatch):
+    from daodan.core import stack_recognition
+    from test_codebase_map_stack_recognition import snapshot_of
+
+    manifest = snapshot_of(tmp_path, {"package.json": '{"name":"demo"}'})
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 1)
+    record = stack_recognition.ensure(manifest)
+    assert "stack-analyser" not in record["ran"] and record["tools"] is None
+    assert record["ran"] == [] and "packages" not in record
+    assert any(g["kind"] == "checker_failed" and "exceeds" in g["detail"] for g in record["gaps"])
+
+
+def test_item_budget_includes_every_nested_component_before_normalization(monkeypatch):
+    answer = {"evidence": [{}], "hostGaps": [{}], "childs": [{"declarations": [{}]},
+              {"childs": [{"mentions": [{}, {}], "declarations": [{}]}]}]}
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 10)
+    stack_analyser._check_size(answer)
+    with pytest.raises(container.Gap, match="exceeds 10 items"):
+        stack_analyser._check_size({**answer, "hostHints": [{}]})
+    monkeypatch.setattr(stack_analyser, "MAX_ITEMS", 9)
+    with pytest.raises(container.Gap, match="exceeds 9 items"):
+        stack_analyser._check_size(answer)
+    with pytest.raises(container.Gap, match="exceeds 9 items"):
+        stack_analyser.npm_aliases([(f"alias{i}", "npm:real@^1") for i in range(10)])
 
 
 def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):
@@ -175,10 +222,10 @@ def test_a_program_that_cannot_start_is_a_gap(started, monkeypatch):
     assert "could not start" in gap.value.cause and gap.value.remedy
 
 
-# ------------------------------------------------------------------ the release: download, check, unpack, publish
+# ------------------------------------------------------------------ the archive: check, unpack, publish
 
-def _release(tmp_path: Path, program: str = "package/dist/cli.mjs") -> tuple[str, str]:
-    """`(file:// URL, sha256)` of a small release archive, as the real one is laid out: everything under `package/`."""
+def _release(tmp_path: Path, program: str = "package/dist/cli.mjs") -> tuple[Path, str]:
+    """A small archive with the same layout as the bundled recognizer, and its digest."""
     archive = tmp_path / "source" / "release.tgz"
     archive.parent.mkdir()
     with tarfile.open(archive, "w:gz") as bundle:
@@ -186,28 +233,26 @@ def _release(tmp_path: Path, program: str = "package/dist/cli.mjs") -> tuple[str
         member = tarfile.TarInfo(program)
         member.size = len(body)
         bundle.addfile(member, io.BytesIO(body))
-    return archive.as_uri(), hashlib.sha256(archive.read_bytes()).hexdigest()
+    return archive, hashlib.sha256(archive.read_bytes()).hexdigest()
 
 
 @pytest.fixture
 def installed_under(tmp_path, monkeypatch):
     """The shared tool folder is `tmp_path`; `cli()` starts without an earlier call's answer and leaves none."""
     monkeypatch.setattr(engine_tools, "shared_engine_dir", lambda name: tmp_path / name)
-    monkeypatch.setattr(engine_tools.time, "sleep", lambda _seconds: None)  # `download` waits between its attempts
     stack_analyser.cli.cache_clear()
-    yield tmp_path / "stack-analyser" / stack_analyser.VERSION
+    yield tmp_path / "stack-analyser"
     stack_analyser.cli.cache_clear()
 
 
 def test_a_release_with_another_sha256_is_not_installed(tmp_path, monkeypatch, installed_under):
-    url, _digest = _release(tmp_path)
-    monkeypatch.setattr(stack_analyser, "URL", url)
+    archive, _digest = _release(tmp_path)
+    monkeypatch.setattr(stack_analyser, "ARCHIVE", archive)
     monkeypatch.setattr(stack_analyser, "SHA256", "0" * 64)
     with pytest.raises(container.Gap) as gap:
         stack_analyser.cli()
     assert "checksum mismatch" in gap.value.cause and gap.value.remedy
-    assert not installed_under.exists()
-    assert not any(tmp_path.joinpath("stack-analyser").iterdir())  # not even a partial install
+    assert not any(installed_under.iterdir())  # not even a partial install
 
 
 def test_an_install_that_failed_is_not_tried_again_in_the_same_process(tmp_path, monkeypatch, installed_under):
@@ -252,55 +297,36 @@ def test_a_remembered_failure_does_not_grow_its_traceback(tmp_path, monkeypatch,
     assert len(set(lengths[1:])) == 1 and lengths[-1] <= lengths[1], lengths
 
 
-def test_a_download_cut_off_is_tried_again(tmp_path, monkeypatch, installed_under):
-    url, digest = _release(tmp_path)
-    monkeypatch.setattr(stack_analyser, "URL", url)
-    monkeypatch.setattr(stack_analyser, "SHA256", digest)
-    opened, open_url = [], engine_tools.open_url
-
-    def cut_off_once(*args, **kwargs):
-        opened.append(1)
-        if len(opened) == 1:
-            raise http.client.IncompleteRead(b"")
-        return open_url(*args, **kwargs)
-
-    monkeypatch.setattr(engine_tools, "open_url", cut_off_once)
-    assert stack_analyser.cli().is_file() and len(opened) == 2
+def test_missing_archive_is_an_installation_gap_without_a_network_fallback(tmp_path, monkeypatch, installed_under):
+    monkeypatch.setattr(stack_analyser, "ARCHIVE", tmp_path / "missing.tgz")
+    monkeypatch.setattr(engine_tools, "download", lambda *a, **kw: pytest.fail("unexpected download"))
+    with pytest.raises(container.Gap) as gap:
+        stack_analyser.cli()
+    assert "missing.tgz" in gap.value.cause and "reinstall Daodan" in gap.value.remedy
+    assert not any(installed_under.iterdir())
 
 
-def test_the_release_is_installed_once_and_found_again(tmp_path, monkeypatch, installed_under):
-    url, digest = _release(tmp_path)
-    monkeypatch.setattr(stack_analyser, "URL", url)
-    monkeypatch.setattr(stack_analyser, "SHA256", digest)
-    downloads, download = [], engine_tools.download
-    monkeypatch.setattr(engine_tools, "download",
-                        lambda *args, **kwargs: downloads.append(args[0]) or download(*args, **kwargs))
+def test_the_bundled_cli_installs_offline_and_is_reused(monkeypatch, installed_under):
+    monkeypatch.setattr(engine_tools, "download", lambda *a, **kw: pytest.fail("unexpected download"))
     first = stack_analyser.cli()
-    assert first == installed_under / "package" / "dist" / "cli.mjs" and first.is_file()
-    assert not (installed_under / "release.tgz").exists()  # the archive is not kept
+    home, = installed_under.iterdir()
+    assert first == home / "package" / "dist" / "cli.mjs" and first.is_file()
+    package = json.loads((home / "package/package.json").read_text(encoding="utf-8"))
+    assert package["version"] == stack_analyser.VERSION
+    assert (home / "package/LICENSE").is_file()
+    assert not (home / "release.tgz").exists()
     stack_analyser.cli.cache_clear()  # a new process: only the folder remembers the install
+    monkeypatch.setattr(engine_tools, "unpack", lambda *a: pytest.fail("unexpected second extraction"))
     assert stack_analyser.cli() == first
-    assert downloads == [url]
 
 
 def test_a_release_without_the_program_is_a_gap(tmp_path, monkeypatch, installed_under):
-    url, digest = _release(tmp_path, program="package/README.md")
-    monkeypatch.setattr(stack_analyser, "URL", url)
+    archive, digest = _release(tmp_path, program="package/README.md")
+    monkeypatch.setattr(stack_analyser, "ARCHIVE", archive)
     monkeypatch.setattr(stack_analyser, "SHA256", digest)
     with pytest.raises(container.Gap) as gap:
         stack_analyser.cli()
-    assert "package/dist/cli.mjs" in gap.value.cause and str(installed_under) in gap.value.remedy
-
-
-def test_the_test_image_pins_the_same_release():
-    """The launcher of the Modal tests cannot import `daodan/core`, so it repeats the release's URL and sha256, and the
-    path of the program the real proof (test_codebase_map_host_programs.py) is given. They are read from its source:
-    it imports `modal`."""
-    source = (ROOT / "tests" / "modal_pytest.py").read_text(encoding="utf-8")
-    [pinned] = [ast.literal_eval(node.value) for node in ast.parse(source).body
-                if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "STACK_ANALYSER"]
-    assert pinned[:2] == (stack_analyser.URL, stack_analyser.SHA256)
-    assert f'"DAODAN_STACK_ANALYSER": "{pinned[2]}/{stack_analyser.PROGRAM}"' in source
+    assert "package/dist/cli.mjs" in gap.value.cause and not any(installed_under.iterdir())
 
 
 # ------------------------------------------------------------------ Node
@@ -354,8 +380,8 @@ def test_a_node_that_cannot_be_installed_is_a_gap(tmp_path, monkeypatch):
 def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, installed_under, capfd):
     """The stdio MCP server and `snapshot.py hook` reach `run` (`technologies.ensure`): their stdout is a protocol
     stream, so the release's and Node's lines of a first install go to stderr."""
-    url, digest = _release(tmp_path)
-    monkeypatch.setattr(stack_analyser, "URL", url)
+    archive, digest = _release(tmp_path)
+    monkeypatch.setattr(stack_analyser, "ARCHIVE", archive)
     monkeypatch.setattr(stack_analyser, "SHA256", digest)
     program = fake_stack_analyser.install(tmp_path / "tool")
 
@@ -368,7 +394,7 @@ def test_a_first_install_writes_nothing_on_stdout(tmp_path, monkeypatch, install
     project.mkdir()
     stack_analyser.run(project)
     stack_analyser.cli.cache_clear()
-    for item in installed_under.parent.iterdir():  # another machine: the release is installed again
+    for item in installed_under.iterdir():  # another machine: the release is installed again
         shutil.rmtree(item)
     stack_analyser.catalogue()
     out, err = capfd.readouterr()

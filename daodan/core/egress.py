@@ -7,9 +7,10 @@ answers: "always" and "block" (this project, kept), "once" and "no" (this analys
 
 The project's lists (`load`) are in its project file, the `.daodan` the app keeps beside a checkout of its own
 (`repository.project_path`), never in the analysed project: one row a host with its answer, its author and its instant
-(`project_file.answers`), written by the app's answer alone (`reply`). Only the rows of the person who runs Daodan
-(`person`) apply; those of a file received from someone wait until that person confirms them in the app
-(`project_file.adopt`), and MCP and the command line apply none of them. A folder that is no checkout of the app has no
+(`project_file.answers`), added to a log by the app's answer alone (`reply`). Only the rows the person approved on
+this computer apply (`approved`, kept in the person's own folder, by the place of the file); those of a file received
+from someone wait until that person confirms them in the app (`adopt`), and MCP and the command line apply none of
+them. A folder that is no checkout of the app has no
 project file: no lists, and "always" and "block" are refused for it.
 
 The requests still to answer and the answers that last for an analysis are shared between processes, which differ:
@@ -156,9 +157,20 @@ def new_session() -> dict:
     return {"allow": [], "deny": []}
 
 
+_HOLDING = threading.local()  # this thread's depth inside `locked`
+
+
 @contextlib.contextmanager
 def locked():
-    """The shared files for this process alone (the OS releases the lock if its holder dies)."""
+    """The shared files for this process alone (the OS releases the lock if its holder dies). A thread that holds
+    it enters again at once: the OS lock is by descriptor and would wait for itself."""
+    if getattr(_HOLDING, "depth", 0):
+        _HOLDING.depth += 1
+        try:
+            yield
+        finally:
+            _HOLDING.depth -= 1
+        return
     folder = shared_cache_dir()
     descriptor = None
     try:
@@ -169,9 +181,11 @@ def locked():
             time.sleep(0.02)
     except OSError:
         pass
+    _HOLDING.depth = 1
     try:
         yield
     finally:
+        _HOLDING.depth = 0
         if descriptor is not None:
             os.close(descriptor)  # closing the descriptor releases its lock
 
@@ -338,8 +352,8 @@ def _local_token() -> str:
 def person() -> str:
     """Local authorship label, including a machine-specific suffix to distinguish equal usernames.
 
-    The label can travel in a project document. It identifies locally authorized rows only in the private file
-    of a checkout. An imported copy always starts with its approvals pending.
+    The label can travel in a project document, where it says who did something. It authorizes nothing: what the
+    person approved is kept on this computer (`approved`).
     """
     try:
         user = getpass.getuser()
@@ -373,24 +387,91 @@ def project_file_of(project: str | None) -> Path | None:
     return target
 
 
+APPROVALS_FILE = "local-approvals.json"  # what the person approved on this computer, outside every `.daodan` file
+AREAS = ("network", "commands", "choice")  # the logs of a project file whose rows wait for an approval
+
+
+def approved(path: Path | str, area: str) -> frozenset[str]:
+    """The rows of the log `area` of the project file at `path` that the person approved on this computer, by
+    fingerprint (`project_file.fingerprint`). A project file carries who gave an answer, stated a command or chose
+    what runs, never the permission to apply it: a label in a file can be written by anyone, so a row applies only
+    when it is named here, in the person's own folder (beside `_local_token`), under the place of the file. A file
+    received, copied or moved is at another place and starts with nothing approved."""
+    held = _read(APPROVALS_FILE).get(str(Path(path).resolve()))
+    found = held.get(area) if isinstance(held, dict) else None
+    return frozenset(item for item in found if isinstance(item, str)) if isinstance(found, list) else frozenset()
+
+
+def approve(path: Path | str, area: str, holding: list[str], add: list[str] = ()) -> None:
+    """The person's approvals of the log `area` of the file at `path` become those among `holding` (the fingerprints
+    of the rows that hold now) that were approved, and `add`: read and written under the lock, whole. The places
+    whose file is no longer there are dropped. An OSError says the approval was not kept: the row then waits."""
+    if area not in AREAS:
+        raise ValueError(f"unknown area: {area!r}")
+    key = str(Path(path).resolve())
+    with locked():
+        held = {place: areas for place, areas in _read(APPROVALS_FILE).items()
+                if isinstance(areas, dict) and (place == key or Path(place).is_file())}
+        before = held.get(key, {}).get(area)
+        kept = (set(before) if isinstance(before, list) else set()) & set(holding)
+        held[key] = {**held.get(key, {}), area: sorted(kept | set(add))}
+        _replace(shared_cache_dir() / APPROVALS_FILE, held)
+
+
+def answers_of(db: sqlite3.Connection) -> tuple[list[dict], list[dict]]:
+    """The network's answers that hold in the open project file, `{host, answer, author, answered_at}` each: those the
+    person approved on this computer, which apply, and the others, which wait for the person (`adopt`)."""
+    from daodan.core import project_file
+    rows, mine = project_file.answers(db), approved(project_file.path_of(db), "network")
+    return ([row for row in rows if project_file.fingerprint("network", row) in mine],
+            [row for row in rows if project_file.fingerprint("network", row) not in mine])
+
+
+def _approve_answers(db: sqlite3.Connection, added: list[dict]) -> None:
+    from daodan.core import project_file
+    approve(project_file.path_of(db), "network",
+            [project_file.fingerprint("network", row) for row in project_file.answers(db)],
+            [project_file.fingerprint("network", row) for row in added])
+
+
+def adopt(db: sqlite3.Connection, hosts: list[str]) -> None:
+    """The person confirms the waiting answers about `hosts`: each is given again as the person's and approved here;
+    the other waiting ones are forgotten and their hosts ask again (`project_file.adopt`). The earlier rows stay in
+    the log with their authors."""
+    from daodan.core import project_file
+    _, waiting = answers_of(db)
+    _approve_answers(db, project_file.adopt(db, hosts, _signer(), [row["host"] for row in waiting]))
+
+
+def _signer() -> str:
+    """The person's label, to sign a row: a person the system does not name signs nothing."""
+    label = person()
+    if not label:
+        raise ValueError("the system gives no user name: an answer that lasts needs its author")
+    return label
+
+
 def load(project: str | None) -> dict:
-    """The project's lists, `{"always": [<host>], "block": [<host>]}`: the rows of its project file that are `person`'s
-    (`project_file.answers`). A project with no file, or one that cannot be read, has none: a run asks again."""
+    """The project's lists, `{"always": [<host>], "block": [<host>]}`: the answers of its project file that hold and
+    that the person approved on this computer (`answers_of`). A project with no file, or one that cannot be read, has
+    none: a run asks again."""
     from daodan.core import project_file
     path = project_file_of(project)
     if path is None or not path.exists():
         return {key: [] for key in EMPTY}
     try:
         with contextlib.closing(project_file.open_project(path)) as db:
-            own, _ = project_file.answers(db, person())
+            own, _ = answers_of(db)
     except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
         return {key: [] for key in EMPTY}
     return {key: [row["host"] for row in own if row["answer"] == key] for key in EMPTY}
 
 
 def keep(project: str, host: str, reply: str) -> None:
-    """`person`'s `reply` ("always" or "block") about `host`, in the project file (`project_file.keep_answer`): a file
-    with the schema alone where there is none yet, which the first analysis fills (`project_file.ensure`)."""
+    """The person's `reply` ("always" or "block") about `host`: added to the project file's log
+    (`project_file.keep_answer`) and approved on this computer; a file with the schema alone where there is none yet,
+    which the first analysis fills (`project_file.ensure`). The row is written first: if the approval is not kept,
+    the answer waits and nothing applies by mistake."""
     from daodan.core import project_file
     path = project_file_of(project)
     if path is None:
@@ -398,7 +479,7 @@ def keep(project: str, host: str, reply: str) -> None:
                          "answer for this analysis")
     project_file.ensure(path)
     with contextlib.closing(project_file.open_project(path, write=True)) as db:
-        project_file.keep_answer(db, host, reply, person())
+        _approve_answers(db, [project_file.keep_answer(db, host, reply, _signer())])
 
 
 def decide(host: str, project: str, state: dict, session: dict | None = None, *,

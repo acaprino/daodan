@@ -1,0 +1,1447 @@
+{
+ "rule": "benchmarks/README.md, Rune coverage, as amended on 29 November 2026",
+ "catalogue": "runeicons-brands 0.1.0",
+ "lists": {
+  "source": "packages.ecosyste.ms",
+  "fetched": "2026-11-29T09:44:00.754Z",
+  "share": 0.01
+ },
+ "matcher": "1.27.6-daodan.7",
+ "counts": {
+  "candidates": 139,
+  "new": 27,
+  "joins": 21,
+  "first 50 new": 15
+ },
+ "brands": {
+  "meta": {
+   "rank": 1,
+   "share": 0.990724,
+   "keep": false,
+   "reason": "Dart's meta package of annotations, not Meta's."
+  },
+  "ruby-on-rails": {
+   "rank": 2,
+   "share": 0.961384,
+   "keep": false,
+   "reason": "the fork has a rule (rails); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "dotnet": {
+   "rank": 3,
+   "share": 0.925893,
+   "keep": false,
+   "reason": "golang.org/x/net, Go's networking module."
+  },
+  "fresh": {
+   "rank": 4,
+   "share": 0.870717,
+   "keep": false,
+   "reason": "the npm package fresh, an HTTP freshness test, not Deno's Fresh."
+  },
+  "babel": {
+   "rank": 5,
+   "share": 0.810635,
+   "keep": false,
+   "reason": "the fork has a rule (babel); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "symfony": {
+   "rank": 6,
+   "share": 0.77761,
+   "keep": false,
+   "reason": "the fork has a rule (symfony); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "toml": {
+   "rank": 7,
+   "share": 0.619252,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "rubygems": {
+   "rank": 8,
+   "share": 0.615199,
+   "keep": false,
+   "reason": "rb-fsevent, whose homepage is on rubygems.org."
+  },
+  "carbon": {
+   "rank": 9,
+   "share": 0.606745,
+   "keep": false,
+   "reason": "nesbot/carbon, a PHP date library, not IBM's Carbon."
+  },
+  "go": {
+   "rank": 10,
+   "share": 0.524358,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "json": {
+   "rank": 11,
+   "share": 0.494648,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "jest": {
+   "rank": 12,
+   "share": 0.486079,
+   "keep": false,
+   "reason": "the fork has a rule (jest); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "javascript": {
+   "rank": 13,
+   "share": 0.444982,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "react": {
+   "rank": 14,
+   "share": 0.442165,
+   "keep": false,
+   "reason": "the fork has a rule (react); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "faker": {
+   "rank": 15,
+   "share": 0.418314,
+   "keep": true,
+   "tech": "faker",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "faker"
+    }
+   ],
+   "reason": "Faker.js, the npm package of the brand (fakerjs.dev); the PyPI, Packagist and RubyGems packages of the same name are other projects."
+  },
+  "semver": {
+   "rank": 16,
+   "share": 0.391484,
+   "keep": false,
+   "reason": "libraries of the Semantic Versioning specification, which is no technology a project chooses."
+  },
+  "spring": {
+   "rank": 17,
+   "share": 0.353628,
+   "keep": false,
+   "reason": "the fork has a rule (spring-security); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "lodash": {
+   "rank": 18,
+   "share": 0.335814,
+   "keep": true,
+   "tech": "lodash",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "lodash"
+    }
+   ],
+   "reason": "the library; @types/lodash is DefinitelyTyped's."
+  },
+  "eslint": {
+   "rank": 19,
+   "share": 0.331037,
+   "keep": false,
+   "reason": "the fork has a rule (eslint); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "webpack": {
+   "rank": 20,
+   "share": 0.317683,
+   "keep": false,
+   "reason": "the fork has a rule (webpack); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "prettier": {
+   "rank": 21,
+   "share": 0.303341,
+   "keep": false,
+   "reason": "the fork has a rule (prettier); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "typescript": {
+   "rank": 22,
+   "share": 0.299441,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "express": {
+   "rank": 23,
+   "share": 0.265049,
+   "keep": false,
+   "reason": "the fork has a rule (express); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "rollupjs": {
+   "rank": 24,
+   "share": 0.236452,
+   "keep": false,
+   "reason": "the fork has a rule (rollup); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "dotenv": {
+   "rank": 25,
+   "share": 0.213127,
+   "keep": true,
+   "tech": "dotenv",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "dotenv"
+    }
+   ],
+   "reason": "the npm package of motdotla/dotenv, the site the brand gives; @next/env is Next.js's, and the crates.io, Packagist and RubyGems packages are other projects."
+  },
+  "firestore": {
+   "rank": 26,
+   "share": 0.192972,
+   "keep": true,
+   "tech": "firebase.firestore",
+   "joins": true,
+   "packages": [
+    {
+     "type": "pub",
+     "name": "cloud_firestore",
+     "tech": "firebase.firestore"
+    },
+    {
+     "type": "golang",
+     "name": "cloud.google.com/go/firestore",
+     "tech": "firebase.firestore"
+    }
+   ],
+   "reason": "FlutterFire's Firestore plugin and Google Cloud's Go client of Firestore; the rest are Firebase's, decided under firebase."
+  },
+  "kotlin": {
+   "rank": 27,
+   "share": 0.175313,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "momentjs": {
+   "rank": 28,
+   "share": 0.174526,
+   "keep": true,
+   "tech": "momentjs",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "moment"
+    },
+    {
+     "type": "npm",
+     "name": "moment-timezone"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "jquery": {
+   "rank": 29,
+   "share": 0.173236,
+   "keep": true,
+   "tech": "jquery",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "jquery"
+    },
+    {
+     "type": "maven",
+     "name": "org.webjars:jquery"
+    },
+    {
+     "type": "php",
+     "name": "components/jquery"
+    }
+   ],
+   "reason": "jQuery and its WebJars and Components distributions, which hold jQuery itself, as components/bootstrap does for Bootstrap; @types/jquery is DefinitelyTyped's."
+  },
+  "firebase": {
+   "rank": 30,
+   "share": 0.169463,
+   "keep": true,
+   "tech": [
+    "firebase",
+    "firebase.messaging",
+    "firebase.analytics"
+   ],
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "firebase-admin",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_core",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_auth",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_storage",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_database",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase",
+     "tech": "firebase"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_messaging",
+     "tech": "firebase.messaging"
+    },
+    {
+     "type": "pub",
+     "name": "firebase_analytics",
+     "tech": "firebase.analytics"
+    }
+   ],
+   "reason": "Firebase's own SDKs: the Admin SDK for Node.js, and FlutterFire's plugins and FirebaseExtended's Dart library on pub.dev; _flutterfire_internals is internal."
+  },
+  "redux": {
+   "rank": 31,
+   "share": 0.161816,
+   "keep": true,
+   "tech": "redux",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "redux"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "tsnode": {
+   "rank": 32,
+   "share": 0.153254,
+   "keep": true,
+   "tech": "tsnode",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "ts-node"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "void": {
+   "rank": 33,
+   "share": 0.144939,
+   "keep": false,
+   "reason": "the void crate of Rust."
+  },
+  "docker": {
+   "rank": 34,
+   "share": 0.134191,
+   "keep": true,
+   "tech": "docker",
+   "joins": true,
+   "packages": [
+    {
+     "type": "python",
+     "name": "docker",
+     "tech": "docker"
+    },
+    {
+     "type": "golang",
+     "name": "github.com/docker/docker",
+     "tech": "docker"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "base": {
+   "rank": 35,
+   "share": 0.132233,
+   "keep": false,
+   "reason": "the npm packages base and @mui/base, not Coinbase's Base."
+  },
+  "windows": {
+   "rank": 36,
+   "share": 0.125821,
+   "keep": false,
+   "reason": "Microsoft's Rust bindings of the Windows API: an operating system, no type of the fork."
+  },
+  "grunt": {
+   "rank": 37,
+   "share": 0.124989,
+   "keep": true,
+   "tech": "grunt",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "grunt"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "angular": {
+   "rank": 38,
+   "share": 0.113561,
+   "keep": false,
+   "reason": "the fork has a rule (angular); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "protractor": {
+   "rank": 39,
+   "share": 0.1068,
+   "keep": true,
+   "tech": "protractor",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "protractor"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "vue": {
+   "rank": 40,
+   "share": 0.100937,
+   "keep": false,
+   "reason": "the fork has a rule (vuejs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "seaborn": {
+   "rank": 41,
+   "share": 0.098569,
+   "keep": true,
+   "tech": "seaborn",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "seaborn"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "ssh": {
+   "rank": 42,
+   "share": 0.08966,
+   "keep": false,
+   "reason": "gliderlabs/ssh, a Go library of the SSH protocol."
+  },
+  "npm": {
+   "rank": 43,
+   "share": 0.086936,
+   "keep": false,
+   "reason": "the fork has a rule (npm); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "jwt": {
+   "rank": 44,
+   "share": 0.085384,
+   "keep": false,
+   "reason": "JWT libraries of other authors: a standard, not the brand's technology."
+  },
+  "chai": {
+   "rank": 45,
+   "share": 0.083425,
+   "keep": true,
+   "tech": "chai",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "chai"
+    }
+   ],
+   "reason": "the library; @types/chai is DefinitelyTyped's."
+  },
+  "networkx": {
+   "rank": 46,
+   "share": 0.082036,
+   "keep": true,
+   "tech": "networkx",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "networkx"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "laravel": {
+   "rank": 47,
+   "share": 0.080237,
+   "keep": false,
+   "reason": "the fork has a rule (laravel); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "axios": {
+   "rank": 48,
+   "share": 0.078654,
+   "keep": true,
+   "tech": "axios",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "axios"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "styled-components": {
+   "rank": 49,
+   "share": 0.077712,
+   "keep": true,
+   "tech": "styled-components",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "styled-components"
+    }
+   ],
+   "reason": "the library; its Babel plugin counts with it and @types/styled-components is DefinitelyTyped's."
+  },
+  "mypy": {
+   "rank": 50,
+   "share": 0.077623,
+   "keep": true,
+   "tech": "mypy",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "mypy"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "gulp": {
+   "rank": 51,
+   "share": 0.077561,
+   "keep": true,
+   "tech": "gulp",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "gulp"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "graphql": {
+   "rank": 52,
+   "share": 0.071636,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "cmake": {
+   "rank": 53,
+   "share": 0.069736,
+   "keep": false,
+   "reason": "the cmake crate, a Rust build helper by another author, not Kitware's."
+  },
+  "kubernetes": {
+   "rank": 54,
+   "share": 0.068141,
+   "keep": true,
+   "tech": "kubernetes",
+   "joins": true,
+   "packages": [
+    {
+     "type": "golang",
+     "name": "k8s.io/kubernetes",
+     "tech": "kubernetes"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "swc": {
+   "rank": 55,
+   "share": 0.062613,
+   "keep": false,
+   "reason": "the fork has a rule (swc); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "tower": {
+   "rank": 56,
+   "share": 0.062139,
+   "keep": false,
+   "reason": "the tower crate of Rust, not the Git client Tower."
+  },
+  "redis": {
+   "rank": 57,
+   "share": 0.06099,
+   "keep": true,
+   "tech": "redis",
+   "joins": true,
+   "packages": [
+    {
+     "type": "golang",
+     "name": "github.com/go-redis/redis",
+     "tech": "redis"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "adobe": {
+   "rank": 58,
+   "share": 0.060848,
+   "keep": false,
+   "reason": "Adobe's CSS parser, a library no project chooses as Adobe's technology."
+  },
+  "esbuild": {
+   "rank": 59,
+   "share": 0.058505,
+   "keep": false,
+   "reason": "the fork has a rule (esbuild); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "bolt": {
+   "rank": 60,
+   "share": 0.057678,
+   "keep": false,
+   "reason": "boltdb/bolt, a Go key/value store, not bolt.new."
+  },
+  "xcode": {
+   "rank": 61,
+   "share": 0.055588,
+   "keep": false,
+   "reason": "the npm parser of Xcode project files, Cordova's."
+  },
+  "swift": {
+   "rank": 62,
+   "share": 0.053799,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "pre-commit": {
+   "rank": 63,
+   "share": 0.052489,
+   "keep": true,
+   "tech": "pre-commit",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "pre-commit"
+    }
+   ],
+   "reason": "the PyPI package of pre-commit.com; the npm package pre-commit is another project."
+  },
+  "grpc": {
+   "rank": 64,
+   "share": 0.050512,
+   "keep": true,
+   "tech": "grpc",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "@grpc/proto-loader",
+     "tech": "grpc"
+    },
+    {
+     "type": "npm",
+     "name": "grpc",
+     "tech": "grpc"
+    }
+   ],
+   "reason": "gRPC's own Node.js packages."
+  },
+  "coveralls": {
+   "rank": 65,
+   "share": 0.049932,
+   "keep": true,
+   "tech": "coveralls",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "coveralls",
+     "tech": "coveralls"
+    }
+   ],
+   "reason": "node-coveralls, by Coveralls' founder; the PyPI package is a community project."
+  },
+  "eclipse-ide": {
+   "rank": 66,
+   "share": 0.048383,
+   "keep": false,
+   "reason": "Eclipse Foundation projects (Paho, AspectJ), not the Eclipse IDE."
+  },
+  "loom": {
+   "rank": 67,
+   "share": 0.04573,
+   "keep": false,
+   "reason": "the loom crate of Rust, not Loom."
+  },
+  "git": {
+   "rank": 68,
+   "share": 0.045353,
+   "keep": false,
+   "reason": "libraries that run git, which is no technology a project declares."
+  },
+  "material-ui": {
+   "rank": 69,
+   "share": 0.045289,
+   "keep": false,
+   "reason": "the fork has a rule (materialui); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "markdown": {
+   "rank": 70,
+   "share": 0.044802,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "editorconfig": {
+   "rank": 71,
+   "share": 0.041119,
+   "keep": false,
+   "reason": "the library that reads .editorconfig files; a project uses EditorConfig through the file."
+  },
+  "influxdb": {
+   "rank": 72,
+   "share": 0.03659,
+   "keep": true,
+   "tech": "influxdb",
+   "joins": true,
+   "packages": [
+    {
+     "type": "golang",
+     "name": "github.com/influxdata/influxdb",
+     "tech": "influxdb"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "tensorflow": {
+   "rank": 73,
+   "share": 0.035466,
+   "keep": true,
+   "tech": "tensorflow",
+   "joins": true,
+   "packages": [
+    {
+     "type": "python",
+     "name": "tensorflow-gpu",
+     "tech": "tensorflow"
+    },
+    {
+     "type": "python",
+     "name": "tensorflow-estimator",
+     "tech": "tensorflow"
+    }
+   ],
+   "reason": "TensorFlow's own former GPU package and its Estimator."
+  },
+  "mocha": {
+   "rank": 74,
+   "share": 0.035414,
+   "keep": false,
+   "reason": "the fork has a rule (mochajs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "stylelint": {
+   "rank": 75,
+   "share": 0.034759,
+   "keep": true,
+   "tech": "stylelint",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "stylelint",
+     "tech": "stylelint"
+    }
+   ],
+   "reason": "Stylelint itself; the @stylelint/postcss-* packages are its syntaxes."
+  },
+  "font-awesome": {
+   "rank": 76,
+   "share": 0.034425,
+   "keep": true,
+   "tech": "fontawesome",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "@fortawesome/fontawesome-svg-core",
+     "tech": "fontawesome"
+    },
+    {
+     "type": "npm",
+     "name": "@fortawesome/free-solid-svg-icons",
+     "tech": "fontawesome"
+    },
+    {
+     "type": "npm",
+     "name": "font-awesome",
+     "tech": "fontawesome"
+    },
+    {
+     "type": "npm",
+     "name": "@fortawesome/fontawesome-free",
+     "tech": "fontawesome"
+    },
+    {
+     "type": "npm",
+     "name": "@fortawesome/free-brands-svg-icons",
+     "tech": "fontawesome"
+    }
+   ],
+   "reason": "Font Awesome's packages; fontawesome-common-types is internal."
+  },
+  "chartjs": {
+   "rank": 77,
+   "share": 0.033448,
+   "keep": true,
+   "tech": "chartjs",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "chart.js"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "nodejs": {
+   "rank": 78,
+   "share": 0.033189,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "matrix-org": {
+   "rank": 79,
+   "share": 0.030892,
+   "keep": false,
+   "reason": "matrix libraries of mathematics."
+  },
+  "nextjs": {
+   "rank": 80,
+   "share": 0.030833,
+   "keep": false,
+   "reason": "the fork has a rule (nextjs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "nextdotjs": {
+   "rank": 81,
+   "share": 0.030833,
+   "keep": false,
+   "reason": "the fork has a rule (nextjs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "mongodb": {
+   "rank": 82,
+   "share": 0.030233,
+   "keep": true,
+   "tech": "mongodb",
+   "joins": true,
+   "packages": [
+    {
+     "type": "nuget",
+     "name": "mongocsharpdriver",
+     "tech": "mongodb"
+    }
+   ],
+   "reason": "MongoDB's legacy C# driver; bson is a serialisation library and @types/mongodb DefinitelyTyped's."
+  },
+  "commitlint": {
+   "rank": 83,
+   "share": 0.030052,
+   "keep": true,
+   "tech": "commitlint",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "@commitlint/cli"
+    },
+    {
+     "type": "npm",
+     "name": "@commitlint/config-conventional"
+    }
+   ],
+   "reason": "the two packages a project declares; the other @commitlint packages are the CLI's internals."
+  },
+  "capistrano": {
+   "rank": 84,
+   "share": 0.029315,
+   "keep": true,
+   "tech": "capistrano",
+   "joins": false,
+   "packages": [
+    {
+     "type": "ruby",
+     "name": "capistrano"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "react-router": {
+   "rank": 85,
+   "share": 0.028241,
+   "keep": false,
+   "reason": "the fork has a rule (reactrouterdom); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "expo": {
+   "rank": 86,
+   "share": 0.027601,
+   "keep": false,
+   "reason": "the fork has a rule (expojs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "mui": {
+   "rank": 87,
+   "share": 0.026901,
+   "keep": false,
+   "reason": "the fork has a rule (materialui); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "scala": {
+   "rank": 88,
+   "share": 0.026855,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "assemblyscript": {
+   "rank": 89,
+   "share": 0.025439,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "codecov": {
+   "rank": 90,
+   "share": 0.023797,
+   "keep": true,
+   "tech": "codecov",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "codecov",
+     "tech": "codecov"
+    },
+    {
+     "type": "python",
+     "name": "codecov",
+     "tech": "codecov"
+    }
+   ],
+   "reason": "Codecov's own uploaders for Node.js and Python."
+  },
+  "oauth": {
+   "rank": 91,
+   "share": 0.023742,
+   "keep": false,
+   "reason": "OAuth libraries of other authors: a standard."
+  },
+  "d3dotjs": {
+   "rank": 92,
+   "share": 0.023208,
+   "keep": true,
+   "tech": "d3js",
+   "joins": true,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "d3-color",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-array",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-interpolate",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-format",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-path",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-time-format",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-time",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-scale",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-timer",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-ease",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-dispatch",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-collection",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-hierarchy",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-geo",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-transition",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-quadtree",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-force",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-dsv",
+     "tech": "d3js"
+    },
+    {
+     "type": "npm",
+     "name": "d3-drag",
+     "tech": "d3js"
+    }
+   ],
+   "reason": "D3's own modules, which a project declares one by one."
+  },
+  "android": {
+   "rank": 93,
+   "share": 0.023057,
+   "keep": true,
+   "tech": "android",
+   "joins": true,
+   "packages": [
+    {
+     "type": "maven",
+     "name": "com.google.android:android",
+     "tech": "android"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "reactnative": {
+   "rank": 94,
+   "share": 0.02305,
+   "keep": false,
+   "reason": "the fork has a rule (react-native); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "abstract": {
+   "rank": 95,
+   "share": 0.022678,
+   "keep": false,
+   "reason": "the Ruby library abstract, not Abstract."
+  },
+  "less": {
+   "rank": 96,
+   "share": 0.021225,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "react-aria": {
+   "rank": 97,
+   "share": 0.020444,
+   "keep": false,
+   "reason": "the list holds only @react-aria/ssr, an internal package that other UI libraries depend on."
+  },
+  "aws": {
+   "rank": 98,
+   "share": 0.019378,
+   "keep": true,
+   "tech": "aws",
+   "joins": true,
+   "packages": [
+    {
+     "type": "python",
+     "name": "awscli",
+     "tech": "aws"
+    }
+   ],
+   "reason": "the AWS CLI on PyPI; the OpenCensus exporter is OpenCensus's."
+  },
+  "sentry": {
+   "rank": 99,
+   "share": 0.019159,
+   "keep": false,
+   "reason": "the fork has a rule (sentry); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "flux": {
+   "rank": 100,
+   "share": 0.01915,
+   "keep": false,
+   "reason": "InfluxData's Flux module, not Flux CD."
+  },
+  "sqlite": {
+   "rank": 101,
+   "share": 0.019096,
+   "keep": false,
+   "reason": "GORM's SQLite driver, GORM's package."
+  },
+  "ant-design": {
+   "rank": 102,
+   "share": 0.018667,
+   "keep": false,
+   "reason": "the fork has a rule (antd); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "xstate": {
+   "rank": 103,
+   "share": 0.018634,
+   "keep": true,
+   "tech": "xstate",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "xstate"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "prometheus": {
+   "rank": 104,
+   "share": 0.018538,
+   "keep": true,
+   "tech": "prometheus",
+   "joins": true,
+   "packages": [
+    {
+     "type": "golang",
+     "name": "github.com/prometheus/prometheus",
+     "tech": "prometheus"
+    }
+   ],
+   "reason": "Prometheus's own Go module; the OpenCensus exporter is OpenCensus's."
+  },
+  "xgboost": {
+   "rank": 105,
+   "share": 0.018535,
+   "keep": true,
+   "tech": "xgboost",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "xgboost"
+    }
+   ],
+   "reason": "kept under the id of Daodan's registry, which has XGBoost from the CNCF Landscape without a rule."
+  },
+  "socket-io": {
+   "rank": 106,
+   "share": 0.018528,
+   "keep": false,
+   "reason": "the fork has a rule (socketio); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "mdx": {
+   "rank": 107,
+   "share": 0.018397,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "parcel": {
+   "rank": 108,
+   "share": 0.018307,
+   "keep": false,
+   "reason": "the fork has a rule (parceljs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "algolia": {
+   "rank": 109,
+   "share": 0.017705,
+   "keep": true,
+   "tech": "algolia",
+   "joins": true,
+   "packages": [
+    {
+     "type": "ruby",
+     "name": "algoliasearch",
+     "tech": "algolia"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "optimism": {
+   "rank": 110,
+   "share": 0.017699,
+   "keep": false,
+   "reason": "Apollo's caching library optimism, not the Optimism network."
+  },
+  "lexical": {
+   "rank": 111,
+   "share": 0.016948,
+   "keep": false,
+   "reason": "the lexical crate of Rust, not Meta's Lexical."
+  },
+  "bedrock-aws": {
+   "rank": 112,
+   "share": 0.016711,
+   "keep": false,
+   "reason": "awscli, decided under aws."
+  },
+  "amazon-q": {
+   "rank": 113,
+   "share": 0.016711,
+   "keep": false,
+   "reason": "awscli, decided under aws."
+  },
+  "amazon-web-services": {
+   "rank": 114,
+   "share": 0.016711,
+   "keep": false,
+   "reason": "awscli, decided under aws."
+  },
+  "fastlane": {
+   "rank": 115,
+   "share": 0.016569,
+   "keep": true,
+   "tech": "fastlane",
+   "joins": false,
+   "packages": [
+    {
+     "type": "ruby",
+     "name": "fastlane"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "nuxt": {
+   "rank": 116,
+   "share": 0.016154,
+   "keep": false,
+   "reason": "the fork has a rule (nuxtjs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "react-hook-form": {
+   "rank": 117,
+   "share": 0.016087,
+   "keep": true,
+   "tech": "react-hook-form",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "react-hook-form"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "cypress": {
+   "rank": 118,
+   "share": 0.015989,
+   "keep": false,
+   "reason": "the fork has a rule (cypressci); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "latex": {
+   "rank": 119,
+   "share": 0.015155,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "github": {
+   "rank": 120,
+   "share": 0.015098,
+   "keep": false,
+   "reason": "@actions/github, the toolkit an action is written with; the fork reads GitHub Actions from the workflows."
+  },
+  "gleam": {
+   "rank": 121,
+   "share": 0.013893,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "commitizen": {
+   "rank": 122,
+   "share": 0.013025,
+   "keep": true,
+   "tech": "commitizen",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "commitizen"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "onnx": {
+   "rank": 123,
+   "share": 0.012821,
+   "keep": true,
+   "tech": "onnx",
+   "joins": false,
+   "packages": [
+    {
+     "type": "python",
+     "name": "onnx"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "html5": {
+   "rank": 124,
+   "share": 0.012738,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "nestjs": {
+   "rank": 125,
+   "share": 0.012725,
+   "keep": false,
+   "reason": "the fork has a rule (nestjs); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "yarn": {
+   "rank": 126,
+   "share": 0.012465,
+   "keep": false,
+   "reason": "the npm package of Yarn, which a project does not declare to use Yarn."
+  },
+  "postgresql": {
+   "rank": 127,
+   "share": 0.012084,
+   "keep": true,
+   "tech": "postgresql",
+   "joins": true,
+   "packages": [
+    {
+     "type": "maven",
+     "name": "postgresql:postgresql",
+     "tech": "postgresql"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "storybook": {
+   "rank": 128,
+   "share": 0.011812,
+   "keep": false,
+   "reason": "the fork has a rule (storybook); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "elasticsearch": {
+   "rank": 129,
+   "share": 0.011714,
+   "keep": true,
+   "tech": "elasticsearch",
+   "joins": true,
+   "packages": [
+    {
+     "type": "maven",
+     "name": "org.elasticsearch:elasticsearch",
+     "tech": "elasticsearch"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  },
+  "pino": {
+   "rank": 130,
+   "share": 0.011525,
+   "keep": true,
+   "tech": "pino",
+   "joins": false,
+   "packages": [
+    {
+     "type": "npm",
+     "name": "pino"
+    }
+   ],
+   "reason": "the brand's own package"
+  },
+  "apollo-graphql": {
+   "rank": 131,
+   "share": 0.01143,
+   "keep": false,
+   "reason": "two internal packages of Apollo's tools."
+  },
+  "ghost": {
+   "rank": 132,
+   "share": 0.011231,
+   "keep": false,
+   "reason": "the ghost crate of Rust, not Ghost."
+  },
+  "solidity": {
+   "rank": 133,
+   "share": 0.011091,
+   "keep": false,
+   "reason": "a language or a data format, which is go-enry's for Daodan"
+  },
+  "signal": {
+   "rank": 134,
+   "share": 0.010959,
+   "keep": false,
+   "reason": "moby's signal package, not Signal."
+  },
+  "twitter": {
+   "rank": 135,
+   "share": 0.010599,
+   "keep": false,
+   "reason": "the community Ruby client sferik/twitter, not X's."
+  },
+  "vercel": {
+   "rank": 136,
+   "share": 0.010444,
+   "keep": false,
+   "reason": "@vercel/ncc, Vercel's compiler, which says nothing of hosting on Vercel."
+  },
+  "tailwindcss": {
+   "rank": 137,
+   "share": 0.010418,
+   "keep": false,
+   "reason": "the fork has a rule (tailwind); the packages are its internal, type, plugin or config packages, which count with it"
+  },
+  "letsencrypt": {
+   "rank": 138,
+   "share": 0.010356,
+   "keep": false,
+   "reason": "rsc.io/letsencrypt, a superseded Go library by another author."
+  },
+  "consul": {
+   "rank": 139,
+   "share": 0.010069,
+   "keep": true,
+   "tech": "consul",
+   "joins": true,
+   "packages": [
+    {
+     "type": "golang",
+     "name": "github.com/hashicorp/consul",
+     "tech": "consul"
+    }
+   ],
+   "reason": "the brand's own package, which the rule missed"
+  }
+ }
+}

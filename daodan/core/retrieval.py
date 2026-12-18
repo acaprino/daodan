@@ -12,12 +12,13 @@ import tempfile
 import time
 
 from daodan.core import confinement
+from daodan.core import file_inventory
 from daodan.core import snapshot
 from daodan.core import source_reader
 from daodan.core.snapshot_store import open_snapshot, logical_digest, artifact_digest
 
 SCHEMA = "daodan/retrieval-index/v1"
-DOCUMENT_VERSION = 1
+DOCUMENT_VERSION = 2  # Rebuild indexes whose source blocks could contain private environment assignments.
 TOKENIZER_VERSION = "subtokens-unicode-v1"
 RANKING_VERSION = "exact-fts5-bm25-v1"
 
@@ -62,7 +63,7 @@ def _binding(store):
 
 def _verify_tree(store):
     root, target, perimeter = source_reader._binding(store)
-    actual = {p.relative_to(root).as_posix() for p in snapshot.iter_files(target, perimeter)}
+    actual = set(file_inventory.inventoried_paths(target, root, store.get("gaps"), perimeter))
     if actual != set(store.iter_paths()):
         raise ValueError("source inventory changed; refresh the snapshot before retrieval")
     # Verify every dependency in one reader pass, including empty files and

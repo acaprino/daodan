@@ -14,7 +14,7 @@ that also covers JSX/TSX. We detect TSX via file path suffix when called.
 from __future__ import annotations
 
 from ._treesitter import get_parser
-from .base import ParseResult
+from .base import LanguageAdapter, ParseResult
 from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 
@@ -60,10 +60,10 @@ def _ts_parse(content: str, is_tsx: bool) -> ParseResult | None:
     return js_result
 
 
-class _TypeScriptAdapter:
+class _TypeScriptAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         from . import javascript as _js  # lazy import
 
         _js._TS_ERROR_HOLDER.pop("last", None)

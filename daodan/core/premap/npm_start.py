@@ -30,11 +30,12 @@ exploration's failure gaps carry the log); the executor ignores the module's `to
 """
 from __future__ import annotations
 
-import json
 import posixpath
 from pathlib import Path, PurePosixPath
 
-from daodan.core.premap import shell
+from daodan.core.analysis_services import FactContext, FactResult
+
+from daodan.core.premap import npm_lock, shell
 
 NAME, VERSION, RANK = "npm-start", "daodan/premap/v7", "reader"
 MODES = ("dev", "start")
@@ -170,25 +171,9 @@ def named(manifests: dict[str, dict]) -> dict[str, str]:
             for name in [str(manifest.get("packageManager") or "").split("@")[0].strip()] if name}
 
 
-def _manifests(context) -> dict[str, dict]:
-    """Each readable `package.json` of the snapshot by its folder (`.` the root), in the order of their paths."""
-    found = {}
-    for rel in sorted(context.inventory.files):
-        if PurePosixPath(rel).name != "package.json":
-            continue
-        text = context.inventory.text(rel)
-        try:
-            manifest = json.loads(text)
-        except ValueError:
-            continue  # npm-files reports an unreadable manifest
-        if isinstance(manifest, dict):
-            found[PurePosixPath(rel).parent.as_posix() if "/" in rel else "."] = manifest
-    return found
-
-
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     starts, builds, gaps = [], [], []
-    manifests = _manifests(context)
+    manifests = npm_lock.manifests(context)
     managers = named(manifests)
     for root, manifest in manifests.items():
         rel = "package.json" if root == "." else f"{root}/package.json"

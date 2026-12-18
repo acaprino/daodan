@@ -30,7 +30,7 @@ The owner accepted that profile for the BuildKit daemon alone. `container.build_
 - never `--privileged`.
 
 The client `buildctl` runs with the full `UNPRIVILEGED` profile. Both sit only on the run's `--internal` network,
-whose one exit is the egress proxy. The copy the build reads carries the `.env` placeholders of [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md); a build
+whose one exit is the egress proxy. The copy the build reads carries the `.env` placeholders of [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md); a build
 argument that names a tracked `.env` variable receives its value.
 
 ## Alternatives considered
@@ -65,4 +65,4 @@ argument that names a tracked `.env` variable receives its value.
 - [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
 - [Start Kiri on Linux as root with `pivot_root` and a `daemon` cgroup leaf](2026-12-08-start-kiri-on-linux-as-root-with-pivot-root-and-a-cgroup-leaf.md)
 - [Accept hardening gaps inside the container perimeter, never at the host boundary](2026-12-09-accept-hardening-gaps-inside-the-perimeter-never-at-the-host-boundary.md)
-- [Leave no project file out for its name; mask secrets with Secretlint where a text leaves](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)
+- [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

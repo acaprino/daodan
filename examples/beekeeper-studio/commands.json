@@ -30,7 +30,10 @@
       "also_in": [
         ".github/workflows/e2e-tests.yml:51",
         ".github/workflows/e2e-smoke-test.yml:71",
-        ".github/workflows/ui-kit-publish.yml:22"
+        ".github/workflows/ui-kit-publish.yml:22",
+        ".github/workflows/studio-test.yml:97",
+        ".github/workflows/studio-test.yml:174",
+        ".github/workflows/windows-login-tests.yaml:148"
       ],
       "needs": {
         "tools": [
@@ -785,7 +788,8 @@
       "declared_in": ".github/workflows/e2e-smoke-test.yml:104",
       "has": "pnpm -F beekeeper-studio test:e2e:smoke",
       "also_in": [
-        "apps/studio/package.json:25"
+        "apps/studio/package.json:25",
+        ".github/workflows/e2e-smoke-test.yml:115"
       ],
       "configured_in": "apps/studio/playwright.smoke.config.ts:1",
       "before": [
@@ -839,11 +843,754 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/studio-test.yml:132",
       "has": "pnpm -F @beekeeperstudio/ui-kit run test --silent",
-      "also_in": [
-        ".github/workflows/ui-kit-publish.yml:25"
-      ],
       "what": "Runs UI Kit Vitest unit tests in GitHub Actions CI.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "bks:config:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:11",
+      "has": "\"bks:config:build\":",
+      "what": "Generates the Studio configuration types.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lib:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:12",
+      "has": "\"lib:dev\":",
+      "what": "Runs the UI Kit library build in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "lib:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:13",
+      "has": "\"lib:build\":",
+      "what": "Builds the UI Kit from the workspace root.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/studio-test.yml:123"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "electron:build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:14",
+      "has": "\"electron:build\":",
+      "what": "Delegates to the workspace desktop packaging script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "electron:serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:15",
+      "has": "\"electron:serve\":",
+      "what": "Starts the desktop app through the workspace alias.",
+      "in_daodan": "not measured",
+      "interface": "Desktop shell",
+      "port": 3003,
+      "port_in": "apps/studio/vite.config.mjs:67",
+      "surface": "webview"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:integration:setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"test:integration:setup\":",
+      "what": "Prepares the database integration suite.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "postinstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "\"postinstall\":",
+      "what": "Installs the workspace Git hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "build:esbuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:13",
+      "has": "\"build:esbuild\":",
+      "what": "Bundles the Electron processes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "build:vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:14",
+      "has": "\"build:vite\":",
+      "what": "Builds the Vite renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "build:deps"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:15",
+      "has": "\"build:deps\":",
+      "what": "Builds workspace dependencies for Studio.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "dev:esbuild"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:33",
+      "has": "\"dev:esbuild\":",
+      "what": "Watches and rebuilds the Electron processes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "postinstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:30",
+      "has": "\"postinstall\":",
+      "what": "Installs native dependencies for Electron.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "lib:dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:159",
+      "has": "\"lib:dev\":",
+      "what": "Builds the UI Kit library in watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "lib:types"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:160",
+      "has": "\"lib:types\":",
+      "what": "Builds the UI Kit type declarations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": "apps/ui-kit",
+      "argv": [
+        "pnpm",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/package.json:163",
+      "has": "\"preview\":",
+      "what": "Serves the built Vite site for preview.",
+      "in_daodan": "not measured",
+      "port": null,
+      "surface": "web"
+    },
+    {
+      "kind": "starts",
+      "unit": "html",
+      "root": "apps/ui-kit/examples/html",
+      "argv": [
+        "npm",
+        "run",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/html/package.json:10",
+      "has": "\"preview\":",
+      "what": "Serves the built Vite site for preview.",
+      "in_daodan": "not measured",
+      "port": null,
+      "surface": "web"
+    },
+    {
+      "kind": "starts",
+      "unit": "react",
+      "root": "apps/ui-kit/examples/react",
+      "argv": [
+        "yarn",
+        "preview"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/ui-kit/examples/react/package.json:10",
+      "has": "\"preview\":",
+      "what": "Serves the built Vite site for preview.",
+      "in_daodan": "not measured",
+      "port": null,
+      "surface": "web"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "vitest:unit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"vitest:unit\":",
+      "what": "Runs the Studio unit tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "vitest:integration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"vitest:integration\":",
+      "what": "Runs the Studio integration tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "\"test:ci\":",
+      "what": "Runs the Studio CI tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:integration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:18",
+      "has": "\"test:integration\":",
+      "what": "Runs the Studio integration tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "vitest:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "\"vitest:ci\":",
+      "what": "Runs the Studio CI tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:codemirror"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:25",
+      "has": "\"test:codemirror\":",
+      "what": "Runs the Studio CodeMirror tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:e2e:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:17",
+      "has": "\"test:e2e:ci\":",
+      "what": "Runs the desktop Playwright suite.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "webview",
+      "interface": "Desktop shell"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "test:e2e"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:16",
+      "has": "\"test:e2e\":",
+      "what": "Runs the desktop Playwright suite.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "webview",
+      "interface": "Desktop shell"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "vitest:unit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:20",
+      "has": "\"vitest:unit\":",
+      "what": "Runs the Studio unit tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "vitest:integration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:21",
+      "has": "\"vitest:integration\":",
+      "what": "Runs the Studio integration tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:18",
+      "has": "\"test:ci\":",
+      "what": "Runs the Studio CI tests.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:e2e:ci"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:24",
+      "has": "\"test:e2e:ci\":",
+      "what": "Runs the desktop Playwright suite.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "webview",
+      "interface": "Desktop shell"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "test:e2e:smoke"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/studio/package.json:25",
+      "has": "\"test:e2e:smoke\":",
+      "what": "Runs the desktop Playwright smoke test.",
+      "in_daodan": "not measured",
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "webview",
+      "interface": "Desktop shell"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "run",
+        "test:integration:setup"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-test.yml:194",
+      "has": "pnpm -F beekeeper-studio run test:integration:setup",
+      "what": "Prepares the CI database test matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "xvfb-maybe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-smoke-test.yml:76",
+      "has": "npm install -g xvfb-maybe",
+      "what": "Installs the smoke test display helper.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "exec",
+        "playwright",
+        "install-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-smoke-test.yml:94",
+      "has": "pnpm -F beekeeper-studio exec playwright install-deps chromium",
+      "what": "Installs Chromium system dependencies.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/e2e-tests.yml:100"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "beekeeper-studio",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-smoke-test.yml:97",
+      "has": "pnpm -F beekeeper-studio build",
+      "what": "Builds Studio before the browser tests.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/e2e-tests.yml:103"
+      ]
+    },
+    {
+      "kind": "tests",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "@beekeeperstudio/ui-kit",
+        "run",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ui-kit-publish.yml:25",
+      "has": "pnpm -F @beekeeperstudio/ui-kit run test",
+      "what": "Runs the UI Kit tests before publication.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "unit"
+    },
+    {
+      "kind": "builds",
+      "unit": "@beekeeperstudio/ui-kit",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "-F",
+        "@beekeeperstudio/ui-kit",
+        "run",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ui-kit-publish.yml:28",
+      "has": "pnpm -F @beekeeperstudio/ui-kit run build",
+      "what": "Builds the UI Kit before publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        "dev/docker_mongodb_kerberos/run.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mongodb-kerberos-tests.yaml:45",
+      "has": "bash dev/docker_mongodb_kerberos/run.sh",
+      "what": "Runs the containerized mongodb Kerberos integration suite.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "bash",
+        "dev/docker_sqlserver_kerberos/run.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/sqlserver-kerberos-tests.yaml:44",
+      "has": "bash dev/docker_sqlserver_kerberos/run.sh",
+      "what": "Runs the containerized sqlserver Kerberos integration suite.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "tests",
+      "unit": "beekeeper-studio",
+      "root": "apps/studio",
+      "argv": [
+        "pnpm",
+        "vitest:integration",
+        "sqlserver-winauth",
+        "--testTimeout=90000"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows-login-tests.yaml:159",
+      "has": "pnpm vitest:integration sqlserver-winauth --testTimeout=90000",
+      "what": "Runs the Windows authentication integration suite.",
+      "in_daodan": "not measured",
+      "runner": "vitest",
+      "scope": "integration"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bks-root",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "ci",
+        "--fetch-timeout",
+        "100000"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:103",
+      "has": "pnpm ci --fetch-timeout 100000",
+      "what": "Installs dependencies for packaging.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/studio-publish.yml:228"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--publish",
+        "never"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:116",
+      "has": "pnpm run electron:build --publish never",
+      "what": "Packages an unpublished desktop build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--publish",
+        "never",
+        "--linux",
+        "deb"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-build-non-production.yml:124",
+      "has": "pnpm run electron:build --publish never --linux deb",
+      "what": "Packages an unpublished desktop build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "beekeeper-studio",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "electron:build",
+        "--publish",
+        "always"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/studio-publish.yml:288",
+      "has": "pnpm run electron:build --publish always",
+      "what": "Packages and publishes the signed desktop release.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/studio-publish.yml:302"
+      ]
     }
   ],
   "environment": [
@@ -871,6 +1618,41 @@
         {
           "where": "script",
           "at": "bin/integration-tests.sh:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows-login-tests.yaml:153",
           "how": "literal"
         }
       ],
@@ -906,6 +1688,36 @@
           "where": "ci",
           "at": ".github/workflows/studio-build-non-production.yml:99",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/package.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:113",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:238",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows-login-tests.yaml:154",
+          "how": "literal"
         }
       ],
       "what": "Runs the bundled Electron binary in plain Node.js mode so Vitest executes against Electron-compiled native modules."
@@ -923,11 +1735,26 @@
       ],
       "read_in": [
         "apps/studio/src/common/platform_info/mainPlatformInfo.ts:39",
-        "apps/studio/esbuild.mjs:87"
+        "apps/studio/esbuild.mjs:87",
+        "apps/studio/src-commercial/entrypoints/main.ts:159",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:215",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:115",
+        "apps/studio/src/lib/log/logLevel.ts:16"
       ],
       "required": false,
       "default_in": "apps/studio/esbuild.mjs:77",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:220",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:227",
+          "how": "reference"
+        }
+      ],
       "what": "Selects development or production build and logging behavior."
     },
     {
@@ -941,7 +1768,8 @@
         "debug"
       ],
       "read_in": [
-        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:37"
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:37",
+        "apps/studio/src/lib/log/logLevel.ts:14"
       ],
       "required": false,
       "default_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:40",
@@ -959,7 +1787,10 @@
         "debug"
       ],
       "read_in": [
-        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:122"
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:122",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:39",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:123",
+        "apps/studio/src/lib/log/logLevel.ts:16"
       ],
       "required": false,
       "default_in": null,
@@ -1056,7 +1887,10 @@
       ],
       "read_in": [
         "apps/studio/src/common/platform_info/mainPlatformInfo.ts:72",
-        "apps/studio/src-commercial/entrypoints/preload.ts:18"
+        "apps/studio/src-commercial/entrypoints/preload.ts:18",
+        "apps/studio/src-commercial/entrypoints/preload.ts:19",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:73",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:105"
       ],
       "required": false,
       "feature": "Windows portable mode data directory",
@@ -1075,7 +1909,9 @@
       ],
       "read_in": [
         "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:82",
-        "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:11"
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:11",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:297",
+        "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:318"
       ],
       "required": false,
       "feature": "Oracle thick-mode integration tests",
@@ -1108,6 +1944,36 @@
           "where": "ci",
           "at": ".github/workflows/studio-test.yml:61",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:73",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-tests.yml:53",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-test.yml:99",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-test.yml:176",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:118",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:117",
+          "how": "literal"
         }
       ],
       "what": "Set to 0 in CI to skip husky Git hook installation during pnpm install."
@@ -1135,6 +2001,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/e2e-smoke-test.yml:107",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-smoke-test.yml:117",
           "how": "literal"
         }
       ],
@@ -1219,6 +2090,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/studio-publish.yml:299",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/rc-branch-prs.yml:38",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:98",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:103",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:150",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:212",
           "how": "secret"
         }
       ],
@@ -1414,6 +2310,1814 @@
         }
       ],
       "what": "npm publish token used by CI to release @beekeeperstudio/ui-kit."
+    },
+    {
+      "name": "R2_ENDPOINT",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/scripts/mirror_release_downloads.js:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:183",
+          "how": "secret"
+        }
+      ],
+      "what": "Input to mirror_release_downloads.js."
+    },
+    {
+      "name": "LATEST_TAG",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/scripts/mirror_release_downloads.js:133",
+        ".github/scripts/mirror_release_downloads.js:134"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:104",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to mirror_release_downloads.js."
+    },
+    {
+      "name": "JSIGN_JAR",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "apps/studio/build/win/sign.js:17"
+      ],
+      "required": false,
+      "default_in": "apps/studio/build/win/sign.js:17",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:139",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to sign.js."
+    },
+    {
+      "name": "BKS_E2E_SCREENSHOT_DIR",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/e2e/tests/confirmWindowClose.test.ts:7"
+      ],
+      "required": false,
+      "default_in": "apps/studio/e2e/tests/confirmWindowClose.test.ts:7",
+      "set_in": [],
+      "what": "Input to confirmWindowClose.test.ts."
+    },
+    {
+      "name": "ELECTRON_BUILDER_7Z_FILTER",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "apps/studio/electron-builder-config.js:35"
+      ],
+      "required": false,
+      "default_in": "apps/studio/electron-builder-config.js:36",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/electron-builder-config.js:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to electron-builder-config.js."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src-commercial/entrypoints/main.ts:157",
+        "apps/studio/src-commercial/entrypoints/main.ts:167"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to main.ts."
+    },
+    {
+      "name": "IS_TEST",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src-commercial/entrypoints/main.ts:233"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to main.ts."
+    },
+    {
+      "name": "BKS_TEST_WINDOW_CLOSE_LISTENERS",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/background/WindowBuilder.ts:31"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to WindowBuilder.ts."
+    },
+    {
+      "name": "APPIMAGE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/background/update_manager.ts:22",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:108"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/src/background/update_manager.ts:25",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to update_manager.ts."
+    },
+    {
+      "name": "ARGV0",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/background/update_manager.ts:23",
+        "apps/studio/src/background/update_manager.ts:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to update_manager.ts."
+    },
+    {
+      "name": "DESKTOPINTEGRATION",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:109"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to mainPlatformInfo.ts."
+    },
+    {
+      "name": "BKS_LOG_NO_REDACT",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/lib/log/redact.ts:53",
+        "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:232"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:233",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/log/redact.spec.ts:243",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to redact.ts."
+    },
+    {
+      "name": "SSH_USERNAME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ],
+      "required": false,
+      "default_in": "apps/studio/src/vendor/node-ssh-forward/index.ts:75",
+      "set_in": [],
+      "what": "Input to index.ts."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to index.ts."
+    },
+    {
+      "name": "SSH_AUTH_SOCK",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/src/vendor/node-ssh-forward/index.ts:202",
+        "apps/studio/tests/vitest/unit/vendor/node-ssh-forward.spec.ts:42",
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:110"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/unit/vendor/node-ssh-forward.spec.ts:50",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to index.ts."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:91",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/tool-path-symlink.spec.ts:99",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to tool-path-symlink.spec.ts."
+    },
+    {
+      "name": "MONGODB_KERBEROS_TEST",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:111",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "MONGODB_KERBEROS_HOST",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:27"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:27",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:112",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "MONGODB_KERBEROS_PORT",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:28"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:28",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:113",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "KRB_REALM",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:29",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:29",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:22",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:30",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:29",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:108",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:108",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "KRB_TEST_USER",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:30",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:30",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:22",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:30",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:17",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:30",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:109",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:109",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "KRB_TEST_PASS",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:31",
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:31",
+        "dev/docker_mongodb_kerberos/tests/entrypoint.sh:18",
+        "dev/docker_sqlserver_kerberos/tests/entrypoint.sh:18"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:31",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:110",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:110",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "MONGODB_KERBEROS_SERVICE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:32"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb-kerberos.spec.ts:32",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_mongodb_kerberos/docker-compose.yml:114",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "SQLSERVER_KERBEROS_TEST",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:111",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "SQLSERVER_KERBEROS_HOST",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:27"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:27",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:112",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "SQLSERVER_KERBEROS_PORT",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:28"
+      ],
+      "required": false,
+      "default_in": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver-kerberos.spec.ts:28",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:113",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to the Kerberos database tests."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:76",
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:221",
+        "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:77",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh-agent.spec.js:127",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:222",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:278",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:52",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/unit/backend/lib/connection-provider.spec.ts:60",
+          "how": "reference"
+        }
+      ],
+      "what": "Input to ssh-agent.spec.js."
+    },
+    {
+      "name": "VITEST",
+      "secret": false,
+      "units": [
+        "@beekeeperstudio/ui-kit"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/ui-kit/vite.config.ts:17",
+        "apps/ui-kit/vite.config.vue.ts:19"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Input to vite.config.ts."
+    },
+    {
+      "name": "OS_OVERRIDE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:48"
+      ],
+      "required": false,
+      "default_in": "apps/studio/src/common/platform_info/mainPlatformInfo.ts:48",
+      "set_in": [],
+      "what": "Platform detection for the Electron desktop process."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:82"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform detection for the Electron desktop process."
+    },
+    {
+      "name": "ELECTRON_SNAP",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:103"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform detection for the Electron desktop process."
+    },
+    {
+      "name": "FLATPAK_ID",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "apps/studio/src/common/platform_info/mainPlatformInfo.ts:104"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform detection for the Electron desktop process."
+    },
+    {
+      "name": "WIN_CODESIGN_CERT",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:148"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:145",
+          "how": "secret"
+        }
+      ],
+      "what": "Input to Windows signing setup."
+    },
+    {
+      "name": "JSIGN_VERSION",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:132"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:128",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to Windows signing setup."
+    },
+    {
+      "name": "JSIGN_SHA256",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:133"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:129",
+          "how": "literal"
+        }
+      ],
+      "what": "Input to Windows signing setup."
+    },
+    {
+      "name": "NETLIFY_AUTH_TOKEN",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docs-deploy.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-deploy.yml:41",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "NETLIFY_SITE_ID",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/docs-deploy.yml:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docs-deploy.yml:42",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "SLACK_WEBHOOK",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:64",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:250",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:260",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "R2_BUCKET",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:105"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:105",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:182",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "PUBLIC_BASE_URL",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:107"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:107",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:108"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:162",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:184",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:325",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:109"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:109",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:163",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:185",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:326",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "AWS_DEFAULT_REGION",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:110"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:110",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:164",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:186",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:328",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "AWS_REQUEST_CHECKSUM_CALCULATION",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:115"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:115",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:169",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:191",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "AWS_RESPONSE_CHECKSUM_VALIDATION",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:116"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:116",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:170",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:192",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "GPG_KEY_ID",
+      "secret": false,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:181"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:181",
+          "how": "reference"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "SNAPCRAFT_STORE_CREDENTIALS",
+      "secret": true,
+      "units": [
+        "bks-root"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-published.yml:199"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-published.yml:199",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "PYTHON_VERSION",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/studio-build-non-production.yml:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:30",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "SNAPCRAFT_BUILD_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-build-non-production.yml:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:119",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:127",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:287",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:301",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "USE_SYSTEM_FPM",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-build-non-production.yml:120"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:120",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-build-non-production.yml:128",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:286",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:300",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "APPLE_ID_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:294"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:294",
+          "how": "secret"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "APPLE_TEAM_ID",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:296"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:296",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "CSC_LINK",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/studio-publish.yml:297"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-publish.yml:297",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the build or publication tools."
+    },
+    {
+      "name": "TESTCONTAINERS_RYUK_DISABLED",
+      "secret": false,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/studio-test.yml:208"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/studio-test.yml:208",
+          "how": "literal"
+        }
+      ],
+      "what": "Workflow input supplied to the integration test runner."
+    },
+    {
+      "name": "MONGO_INITDB_ROOT_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh-mongo.yml:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:13",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/codemirror/mongodb.spec.ts:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mongodb.spec.ts:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh-mongo.yml:34"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:34",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh-mongo.yml:53",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:48",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:208",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/docker/ssh.yml:15"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "apps/studio/tests/docker/ssh.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:66",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:81",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:94",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:107",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:119",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:141",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/postgres-backup.spec.ts:114",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/postgres.spec.ts:808",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/postgres/container.ts:20",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh.spec.js:227",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:36",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/trino/container.ts:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "MSSQL_SA_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "dev/docker_sqlserver_kerberos/docker-compose.yml:76",
+        "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:59",
+        "dev/docker_sqlserver_kerberos/mssql/entrypoint.sh:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "dev/docker_sqlserver_kerberos/docker-compose.yml:76",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:55",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:107",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "ORACLE_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle/roleTests.ts:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "APP_USER_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:54",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/oracle.spec.js:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:179"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:179",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:191",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:203",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/backup-clients/mysql-backup.spec.ts:75",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mariadb.spec.js:17",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/mysql.spec.js:36",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:60",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:84",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "SA_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:224"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:224",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:236",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/sqlserver.spec.ts:54",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "ISC_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:296"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:296",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/firebird.spec.ts:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "CLICKHOUSE_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "docker-compose.yml:316"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:316",
+          "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker-compose.yml:333",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/clickhouse.spec.ts:37",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:123",
+          "how": "literal"
+        }
+      ],
+      "what": "Password passed to a development or integration-test service."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [
+        "beekeeper-studio"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:59",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "apps/studio/tests/vitest/integration/lib/db/clients/ssh/SshEnvironment.ts:83",
+          "how": "literal"
+        }
+      ],
+      "what": "Password used by the database test harness."
     }
   ],
   "logins": [
@@ -1447,8 +4151,8 @@
     {
       "class": "port_not_declared",
       "unit": "@beekeeperstudio/ui-kit",
-      "what": "Dev server ports for @beekeeperstudio/ui-kit, html, and react are not pinned in config",
-      "why": "vite.config.dev.ts and the example vite configs rely on Vite's default port (5173) without declaring server.port."
+      "what": "Development and preview ports for the UI Kit and both examples.",
+      "why": "The Vite configurations and preview scripts do not pin the ports."
     },
     {
       "class": "no_test_account",
@@ -1466,13 +4170,13 @@
       "class": "other_kind",
       "unit": "bks-root",
       "what": "Lint, script checks, release scripts, and MkDocs documentation commands",
-      "why": "Root package.json declares all:lint, postinstall, prepack, postpack; bin/ holds check-* and release scripts; docs-check.yml runs python -m mkdocs build --strict."
+      "why": "Root package.json declares all:lint, prepack, postpack; bin/ holds check-* and release scripts; docs-check.yml runs python -m mkdocs build --strict."
     },
     {
       "class": "other_kind",
       "unit": "beekeeper-studio",
       "what": "ESLint and code-signing/packaging helper scripts",
-      "why": "apps/studio/package.json declares lint and postinstall; apps/studio/build/ holds packaging and signing hooks."
+      "why": "apps/studio/package.json declares lint; apps/studio/build/ holds packaging and signing hooks."
     },
     {
       "class": "other_kind",
@@ -1485,6 +4189,12 @@
       "unit": "beekeeper-studio",
       "what": "No current launch or attach configuration established for the Electron desktop app.",
       "why": "The declared VS Code entries at .vscode/launch.json:5 and :23 depend on an obsolete launch path. The main configuration points at dist_electron and calls vue-cli-service through .vscode/tasks.json, while electron:serve now starts Vite and esbuild from apps/studio/package.json:28."
+    },
+    {
+      "class": "other_kind",
+      "unit": "beekeeper-studio",
+      "what": "Dynamic CI matrix arguments, environment inherited from external service images and third-party Actions.",
+      "why": "The workflow supplies the matrix at run time. The images and actions are not part of this checkout."
     }
   ]
 }

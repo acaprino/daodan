@@ -13,7 +13,7 @@ pins of the tools. What each one is for is a line of Italian written here, by it
 not there, and a page's data that is not what `build` writes. The page is `viewer/pipeline/` (Sigrid's `Steps` and `ItemList`),
 built by the Viewer workflow into `docs/pipeline/`.
 
-Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The eight steps»). The tie
+Today's order is the code's; the plan's is `docs/specs/pipeline-contract.md` («The nine steps»). The tie
 between a language and its build tools, and between a framework and its languages, is this file's own (`CHOICES`).
 
     python pipeline_tree.py build
@@ -22,10 +22,11 @@ between a language and its build tools, and between a framework and its language
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import sys
 from pathlib import Path
+
+from daodan.core import languages
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -48,15 +49,14 @@ def declared() -> dict:
     from daodan.core import dynamic
     from daodan.core import engine_tools
     from daodan.core import entry_points
-    from daodan.core import indexers
-    from daodan.core import languages
+    from daodan.core import analyzer_strategy
     from daodan.core import premap
     from daodan.core import preparation
     from daodan.core import registry_build
     from daodan.core import secret_mask
     from daodan.core import stack_analyser
     from daodan.core.dynamic import app as dynamic_app, callgrind
-    from daodan.core.indexers import components, jvm, python as scip_python, runtime
+    from daodan.core.indexers import components, python as scip_python, runtime
     from daodan.formats import catalog as format_catalog, detection as detect, register as file_formats
     sources = (*premap.SOURCES, *entry_points.SOURCES)
     reader_paths = set(registry_build.READERS.values())
@@ -66,20 +66,19 @@ def declared() -> dict:
     )
     versions = {source.NAME: str(source.VERSION) for source in sources if _is_release(str(source.VERSION))}
     analyzers = []
-    for analyzer in indexers.analyzers():
-        module = analyzer.__name__.rsplit(".", 1)[-1]
-        analyzers.append({"module": module, "name": analyzer.NAME, "languages": list(analyzer.LANGUAGES), "container": analyzer.NEEDS_CONTAINER})
-        version = getattr(analyzer, "VERSION", None) or {"java": jvm.VERSION, "kotlin": jvm.VERSION,
-                                                         "rust": engine_tools.RUST_ANALYZER_RELEASE}.get(module)
+    for strategy in analyzer_strategy.strategies():
+        d = strategy.descriptor
+        analyzers.append({"module": d.indexer, "name": d.name, "languages": list(d.emits_languages),
+                          "container": d.policy.required})
+        version = d.release or strategy.version()
         if version:
-            versions[analyzer.NAME] = str(version)
+            versions[d.name] = str(version)
     observers = [{"module": observer.__name__.rsplit(".", 1)[-1], "name": observer.NAME, "languages": list(observer.LANGUAGES)}
                  for observer in dynamic.observers()]
     for observer in observers:
         if "callgrind" in observer["name"]:
             versions[observer["name"]] = "Valgrind " + callgrind.VALGRIND_VERSION
-    readers = {language: importlib.import_module("daodan.core.languages." + module).__name__.removeprefix("daodan.core.").replace(".", "/") + ".py"
-               for language, module in READERS.items()}
+    readers = {language: f"languages/{module}.py" for language, module in READERS.items()}
     read = [{"id": language, "extensions": [e for e, l in file_formats.SOURCES.items() if l == language], "reader_module": readers[language]}
             for language in languages.SUPPORTED_LANGUAGES if language in readers]
     mise = next((part for part in preparation.MISE[0].split("/") if part.startswith("v") and _is_release(part)), None)
@@ -87,16 +86,14 @@ def declared() -> dict:
                      "componenti": "Volar " + components.PIN.rsplit("@", 1)[1], "esplorazione": "Playwright " + dynamic_app.PLAYWRIGHT,
                      "mascheratura dei segreti": secret_mask.VERSION, "ambienti Python": engine_tools.UV_VERSION,
                      "Node di Daodan": runtime.NODE_VERSION, "motore di container": "Kiri " + container.KIRI_VERSION,
-                     "catalogo base Linguist": "Linguist " + format_catalog.VERSION, **({"toolchain del progetto": mise} if mise else {})})
+                     **({"toolchain del progetto": mise} if mise else {})})
     return {"sources": [source.NAME for source in sources], "gated": gated, "analyzers": analyzers, "observers": observers,
+            "formats_source": f"GitHub Linguist {format_catalog.VERSION}",
             "languages": read, "supported": list(languages.SUPPORTED_LANGUAGES),
             "rules": sorted({rule.id for group in detect.RULES.values() for rule in group}), "versions": versions}
 
 
-# The module of `languages/` that reads each language.
-READERS = {"python": "python", "java": "java", "javascript": "javascript", "typescript": "typescript", "sql": "sql", "plsql": "plsql",
-           "rust": "rust", "go": "go", "css": "stylesheet", "kotlin": "kotlin", "csharp": "csharp", "vue": "sfc", "svelte": "sfc",
-           "astro": "sfc", "markup": "markup", "c": "cfamily", "cpp": "cfamily"}
+READERS = {name: entry[0] for name, entry in languages.READERS.items()}
 
 
 def tree(decl: dict) -> dict:
@@ -111,9 +108,10 @@ def tree(decl: dict) -> dict:
     n_langs = len(decl["supported"])
     n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
-    row("s1", "p1", "anagrafica dei formati", "formats/data/file-formats.json", "dato", "host", "Modulo autonomo daodan.formats (anagrafica nostra)", f"Quali file si registrano, con quale linguaggio ({n_langs} linguaggi, {n_exts} estensioni); quali nomi non si aprono mai.", all=True)
-    row("s1", "p1", "catalogo base Linguist", "formats/data/linguist-catalog.json", "dato", "host", "Estratto statico dai YAML di github-linguist (nessun codice eseguito)", "Nucleo iniziale delle anagrafiche: nomi e tipi per i file non letti (unread) ed espressioni vendor/documentation.", all=True)
-    row("s1", "p1", "segreti", "source_files.py", "regola", "host", "Elenco di nomi, più entropia del contenuto (scritta a mano)", "Esclude .env, chiavi e file con valori generati prima di leggerli.", all=True)
+    row("s1", "p1", "Daodan Formats", "formats/data/file-formats.json + formats/data/linguist-catalog.json",
+        "strumento", "host", "Registro e regole di daodan.formats",
+        f"Riconosce il formato e il linguaggio dei file ({n_langs} linguaggi, {n_exts} estensioni). "
+        f"Il registro integra dati statici estratti da {decl['formats_source']}.", all=True)
     row("s1", "p1", "ts.xml-document", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .ts che inizia come XML è una traduzione Qt, non TypeScript: non si legge.", langs=["typescript"])
     row("s1", "p1", "sql.oracle-words", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .sql con parole solo di Oracle è PL/SQL.", langs=["sql", "plsql"])
     row("s1", "p1", "sql.anchored-type", "formats/rules/sql_rowtype.py", "regola", "host", "Classe con un'espressione regolare (daodan.formats)", "%TYPE e %ROWTYPE dopo un nome: PL/SQL.", langs=["sql", "plsql"])
@@ -144,11 +142,11 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Framework, librerie, strumenti di build e servizi, ognuno con il file che lo prova. Legge file, non esegue nulla.", all=True)
-    row("s3", "p3", "menzioni di host", "registry_hosts.py", "regola", "host", "Codice nostro sull'anagrafica dei servizi", "Un host di un servizio noto in un URL dei sorgenti è una menzione, non una prova.", all=True)
+    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro fork, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Un URL è solo una menzione del servizio.", all=True)
 
     # 4 moduli (find_modules)
-    row("s4", "p4", "lettori dei manifest", "build_units.py", "lettore", "host", "Circa 35 lettori scritti a mano, uno per tipo di manifest", "Le unità di build da package.json, pyproject.toml, Cargo.toml, go.mod, pom.xml e altri. È ciò che fa i moduli senza container.", fam=["npm", "python", "jvm", "go", "cargo", "dotnet", "native"], status="doppione con lo stack: da decidere", declared="modules.py")
+    row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")
+    row("s4", "p4", "lettori dei manifest", "build_units.py, module_derive.py, premap/module_graph.py", "lettore", "host", "Parser dei formati, Tree-sitter, packaging e poetry-core", "Una lettura dei manifest conserva vincoli, gruppi e posizioni. Le unità npm, Cargo, Go, Maven e .NET richiedono il modello nel container. Se manca, resta la causa.", all=True, declared="modules.py")
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti e gli script di avvio che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),
          ("python-tests", "python_tests.py", "lettore", "host", "pyproject.toml, tox.ini, setup.cfg, Makefile", "Come si lanciano i test.", ["python"]),
@@ -160,6 +158,7 @@ def tree(decl: dict) -> dict:
          ("npm-tests", "npm_tests.py", "lettore", "host", "package.json", "Come si lanciano i test.", ["npm"]),
          ("npm-start", "npm_start.py", "lettore", "host", "package.json", "Come parte e come si costruisce un pacchetto (web, Electron, Tauri e bersagli dichiarati).", ["npm"]),
          ("npm", "npm.py", "comando", "container", "npm: npm query \":root, .workspace\"", "Pacchetti, membri del workspace e script come li vede npm.", ["npm"]),
+         ("npm-installed", "npm_installed.py + premap/npm_installed.cjs", "comando", "container", "npm Arborist e npm-package-arg", "Legge le versioni installate in Kiri e verifica i tag sul registro npm pubblico.", ["npm"]),
          ("nx", "nx.py", "comando", "container", "Nx del workspace, nx show projects e nx show project", "I target dei progetti, compresi quelli inferiti dai plugin.", ["npm"]),
          ("lerna", "lerna.py", "comando", "container", "Lerna: lerna list --all --json e --graph", "Membri del workspace Lerna, dipendenze interne e nodi lerna run.", ["npm"]),
          ("turbo", "turbo.py", "comando", "container", "Turborepo: turbo run --dry=json", "Task dichiarati in turbo.json, dipendenze, build, avvii e test.", ["npm"]),
@@ -193,23 +192,11 @@ def tree(decl: dict) -> dict:
     for name, file, kind, where, tool, does, fam in B:
         row("s4", "p4", name, "premap/" + file, kind, where, tool, does, fam=fam, declared=name)
     row("s4", "p4", "gitmodules", "premap/gitmodules.py", "lettore", "host", ".gitmodules", "I submodule Git dichiarati.", all=True, declared="gitmodules")
-    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "I pacchetti dichiarati per ogni gestore: un terzo lettore degli stessi manifest.", all=True, status="doppione: da misurare", declared="renovate")
+    row("s4", "p4", "renovate", "premap/renovate.py", "comando", "container", "Renovate, estrazione locale", "Integra le dichiarazioni dei gestori di pacchetti e i requisiti dei workflow.", all=True, declared="renovate")
     row("s4", "p4", "tecnologie per modulo", "technologies.py", "regola", "host", "Codice nostro", "Assegna a ogni modulo le tecnologie dichiarate nei suoi file, dopo i moduli.", all=True)
+    row("s4", "p4", "valutazione degli host", "delegated_tasks/hosts.py", "strumento", "host", "Modello scelto tramite Mukade", "Valuta menzioni e ipotesi dinamiche del catalogo. Riceve solo host, servizio, tipo di indizio, file e riga. Le proposte restano separate dai servizi configurati.", all=True)
 
-    # 5 punti di ingresso (find_entry_points)
-    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
-         ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
-         ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
-         ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),
-         ("angular", "angular.py", "Il compilatore di Angular (parseTemplate) e il suo type checker dei template", "Gli eventi dei template e che cosa chiamano.", ["angular"], ["typescript", "markup"]),
-         ("astro", "astro.py", "Il compilatore di Astro (@astrojs/compiler)", "Gli eventi nei file .astro.", ["astro-fw"], JS + ["astro"])]
-    for name, file, tool, does, fw, langs in F:
-        row("s5", "p5", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
-    row("s5", "p5", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
-    row("after", "p5", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
-    row("s5", "p5", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
-
-    # 6 chiamate (link_calls)
+    # 5 chiamate (link_calls)
     A = {"scip-python": ("scip-python (Pyright sotto)", "Dove punta ogni chiamata Python."),
          "scip-typescript": ("scip-typescript (il compilatore TypeScript sotto)", "Dove punta ogni chiamata JS e TS, anche dentro Vue e Svelte."),
          "scip-java": ("scip-java, dentro la build Maven o Gradle", "Dove punta ogni chiamata Java."),
@@ -222,13 +209,26 @@ def tree(decl: dict) -> dict:
     for a in decl["analyzers"]:
         tool, does = A.get(a["name"], ("", ""))
         langs = ["css", "markup", "vue", "svelte", "astro"] if a["name"] == "stylesheet" else a["languages"]
-        row("s6", "p6", a["name"], f"indexers/{a['module']}.py", "analizzatore", "container" if a["container"] else "host", tool, does, langs=langs)
-    row("s6", "p6", "buchi di Python", "indexers/python_unbound.py", "analizzatore", "host", "Il language server di Pyright, interrogato su ogni accesso x.y", "Dà la causa di una chiamata che l'indice non lega (Any, Unknown).", langs=["python"])
-    row("s6", "p6", "buchi di TypeScript", "indexers/typescript_unbound.js", "analizzatore", "container", "Il type checker di TypeScript", "Dà la causa di un membro che l'indice non lega.", langs=JS)
-    row("s6", "p6", "tipi mancanti", "indexers/typescript_types.py", "analizzatore", "container", "npm, pacchetti @types", "Installa a parte i tipi che il progetto non ha, senza toccarne l'albero.", langs=JS)
-    row("s6", "p6", "componenti", "indexers/components.py", "analizzatore", "container", "Vue: @vue/language-core (Volar). Svelte: svelte2tsx", "Traduce i componenti in TypeScript perché scip-typescript li indicizzi.", langs=["vue", "svelte"], fw=["nuxt", "sveltekit"])
-    row("s6", "p6", "dialetti CSS", "indexers/css_*.py", "analizzatore", "host", "Sass, Less, Stylus, Tailwind, css-tree", "Compila ogni dialetto per leggere le regole che produce.", langs=["css", "markup", "vue", "svelte", "astro"])
-    row("s6", "p6", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
+        row("s5", "p5", a["name"], f"indexers/{a['module']}.py", "analizzatore", "container" if a["container"] else "host", tool, does, langs=langs)
+    row("s5", "p5", "buchi di Python", "indexers/python_unbound.py", "analizzatore", "host", "Il language server di Pyright, interrogato su ogni accesso x.y", "Dà la causa di una chiamata che l'indice non lega (Any, Unknown).", langs=["python"])
+    row("s5", "p5", "buchi di TypeScript", "indexers/typescript_unbound.js", "analizzatore", "container", "Il type checker di TypeScript", "Dà la causa di un membro che l'indice non lega.", langs=JS)
+    row("s5", "p5", "tipi mancanti", "indexers/typescript_types.py", "analizzatore", "container", "npm, pacchetti @types", "Installa a parte i tipi che il progetto non ha, senza toccarne l'albero.", langs=JS)
+    row("s5", "p5", "componenti", "indexers/components.py", "analizzatore", "container", "Vue: @vue/language-core (Volar). Svelte: svelte2tsx", "Traduce i componenti in TypeScript perché scip-typescript li indicizzi.", langs=["vue", "svelte"], fw=["nuxt", "sveltekit"])
+    row("s5", "p5", "dialetti CSS", "indexers/css_*.py", "analizzatore", "host", "Sass, Less, Stylus, Tailwind, css-tree", "Compila ogni dialetto per leggere le regole che produce.", langs=["css", "markup", "vue", "svelte", "astro"])
+    row("s5", "p5", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
+
+    # 6 punti di ingresso (find_entry_points)
+    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
+         ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
+         ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
+         ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),
+         ("angular", "angular.py", "Il compilatore di Angular (parseTemplate) e il suo type checker dei template", "Gli eventi dei template e che cosa chiamano.", ["angular"], ["typescript", "markup"]),
+         ("astro", "astro.py", "Il compilatore di Astro (@astrojs/compiler)", "Gli eventi nei file .astro.", ["astro-fw"], JS + ["astro"])]
+    for name, file, tool, does, fw, langs in F:
+        row("s6", "p6", name, "entry_points/" + file, "comando", "container", tool, does, langs=langs, fw=fw, fam=["npm"], declared=name)
+    row("s6", "p6", "noir", "entry_points/noir.py", "comando", "container", "Noir, scanner di rotte (OWASP)", "Le rotte dei backend, senza eseguire il progetto.", all=True, declared="noir")
+    row("after", "p6", "lettori degli ingressi", "entries.py + data/entry-queries.json", "lettore", "host", "tree-sitter, una query per grammatica (le query sono dati)", "Dove può partire un flusso: un onClick nel JSX, un decoratore, un gestore di evento.", langs=JS + ["vue", "svelte", "python", "java", "kotlin", "go", "rust", "csharp"], fw=["react", "next", "react-router", "nuxt", "sveltekit", "angular", "astro-fw", "backend"])
+    row("s6", "p6", "legatore", "binder.py", "regola", "host", "Codice nostro", "Lega ogni rotta o evento trovato alla funzione dello snapshot.", all=True)
 
     # 7 esecuzione (run_and_observe)
     APP_LANGS = NPM + ["python", "rust", "go", "csharp", "java", "kotlin"]
@@ -256,9 +256,14 @@ def tree(decl: dict) -> dict:
     row("s8", "p8", "legami HTTP statici", "flows.py, http_wrappers.py, data/http-clients.json", "regola", "host", "Tabella client HTTP (data/http-clients.json) e wrapper provati dal compilatore (http_wrappers.py)", "Collega le chiamate HTTP statiche alle rotte offerte da find_entry_points e segnala le chiamate senza rotta.", all=True)
     row("s8", "p8", "lacune", "pipeline/__init__.py", "regola", "host", "Codice nostro", "Dice cosa manca: file fuori dall'indice, linguaggi senza analizzatore, chiamate fra linguaggi separati, copertura osservata e controlli UI.", all=True)
 
+    # 9 sicurezza delle dipendenze (check_dependencies)
+    row("s9", "p9", "sicurezza delle dipendenze", "../security/scan.py, versions.py", "regola", "host", "Catalogo locale di sicurezza", "Distingue versioni installate, risolte e dichiarate. Segnala compromissioni, vulnerabilità, aggiornamenti e limiti della verifica.", all=True)
+
     # dopo la pipeline
     row("after", "pafter", "schede e regole di collegamento", "engines.py", "strumento", "host", "Un motore LLM a scelta tramite Mukade CLI (servizio API o harness locale scoperta da Vago CLI)", "Scrive le schede semantiche e le regole dei collegamenti, legate all'impronta dello snapshot.", all=True)
-    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py", "strumento", "host", "Secretlint", "Trova e maschera i segreti in ogni testo che lascia la macchina o va a un modello.", all=True)
+    row("after", "pafter", "mascheratura dei segreti", "secret_mask.py, ../secrets/engine.py, ../secrets/catalog.py", "regola", "host",
+        "Motore Python di Daodan (RE2) e catalogo unico delle regole",
+        "Maschera i segreti prima di inviare testo a un modello. Integra regole proprie e di Secretlint, Betterleaks, Gitleaks, Kingfisher e Titus.", all=True)
     row("after", "pafter", "flussi", "flows.py", "regola", "host", "Codice nostro", "Collega chi scrive, chi legge e le azioni dell'utente lungo il grafo.", all=True)
     row("after", "pafter", "file di progetto .daodan", "project_file.py, project_schema.sql", "dato", "host", "SQLite (schema versionato project_schema.sql)", "Salva grafo, flussi, storia delle revisioni, edit manuali, risposte di rete e comandi del progetto.", all=True)
     row("after", "pafter", "embedding", "embedding_worker.py", "strumento", "host", "onnxruntime e tokenizers, facoltativi e offline", "Ricerca per significato sulla mappa.", all=True, status="facoltativo")
@@ -282,13 +287,13 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "catalogo base Linguist": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
+    WHEN = {"sicurezza delle dipendenze": ALWAYS, "perimetro": ALWAYS, "Daodan Formats": ALWAYS, "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
             "requirements": "se c'è un file requirements", "python-tests": "se c'è pyproject.toml, tox.ini, setup.cfg o un Makefile", "uv": "se c'è uv.lock",
             "poetry": "se c'è poetry.lock", "uv-pip": "se c'è un file requirements", "tox": "se c'è tox.ini o [tool.tox] in pyproject.toml",
-            "npm-files": "se c'è package.json", "npm-tests": "se c'è package.json", "npm-start": "se c'è package.json", "npm": "se c'è package.json", "nx": "se c'è nx.json",
+            "npm-files": "se c'è package.json", "npm-tests": "se c'è package.json", "npm-start": "se c'è package.json", "npm": "se c'è package.json", "npm-installed": "se package.json dichiara dipendenze", "nx": "se c'è nx.json",
             "lerna": "se c'è lerna.json", "turbo": "se c'è turbo.json o turbo.jsonc",
             "tsc": "se c'è un tsconfig", "angular-workspace": "se c'è angular.json", "jvm-files": "se c'è una build Gradle o un pom.xml", "gradle": "se c'è settings.gradle o build.gradle",
             "maven": "se c'è pom.xml", "ant": "se c'è build.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "dotnet": "se c'è un progetto .NET",
@@ -308,7 +313,9 @@ def tree(decl: dict) -> dict:
             "sveltekit": "se un package.json dichiara @sveltejs/kit", "angular": "se un package.json dichiara @angular/core",
             "astro": "se un package.json dichiara astro", "noir": "sempre, se c'è il container",
             "lettori degli ingressi": "per ogni file letto",
-            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS, "menzioni di host": "per ogni URL nei sorgenti",
+            "legatore": "per ogni rotta o evento trovato", "stack-analyser": ALWAYS,
+            "dipendenze dello stack": "se il passo 3 ha trovato dipendenze in questo inventario",
+            "valutazione degli host": "se il modello è configurato e ci sono menzioni o indizi verificati",
             "tecnologie per modulo": ALWAYS, "buchi di Python": "dopo scip-python", "buchi di TypeScript": "dopo scip-typescript",
             "tipi mancanti": "se un pacchetto non ha i suoi tipi", "componenti": "se ci sono file .vue o .svelte",
             "dialetti CSS": "se ci sono fogli Sass, Less, Stylus o Tailwind", "lettore dell'indice": "per ogni indice prodotto",
@@ -316,7 +323,7 @@ def tree(decl: dict) -> dict:
             "archi fra moduli": ALWAYS, "legami HTTP statici": ALWAYS, "lacune": ALWAYS,
             "test Playwright del progetto": "se il progetto dichiara test Playwright", "controlli nei test Playwright": "durante i test Playwright del progetto",
             "funzioni partite": "a ogni controllo premuto", "schede e regole di collegamento": "quando la mappa è pronta",
-            "mascheratura dei segreti": "per ogni testo che lascia la macchina o va a un modello", "flussi": "quando gli archi sono freschi",
+            "mascheratura dei segreti": "prima di inviare un testo fuori dalla macchina o a un modello", "flussi": "quando gli archi sono freschi",
             "file di progetto .daodan": "nell'App o con un file .daodan aperto", "embedding": "se attivati",
             "motore di container": "per ogni comando che esegue il progetto", "immagine di base": "per ogni container",
             "proxy e firewall di rete": "per ogni container (preparazione ed esecuzione)",
@@ -325,7 +332,7 @@ def tree(decl: dict) -> dict:
             "JDK": "se c'è una build JVM", "SDK Android": "se una build dichiara Android", "dipendenze native": "se una radice CMake dichiara vcpkg o Conan",
             "lanciatore dei comandi": "per ogni comando di una sorgente"}
     FOUND = {"requirements": "Python", "python-tests": "Python", "uv": "uv", "poetry": "Poetry", "uv-pip": "Python o pip", "tox": "Python",
-             "npm-files": "Node.js", "npm-tests": "Node.js", "npm-start": "Node.js", "npm": "Node.js", "lerna": "Lerna", "turbo": "Turborepo",
+             "npm-files": "Node.js", "npm-tests": "Node.js", "npm-start": "Node.js", "npm": "Node.js", "npm-installed": "Node.js", "lerna": "Lerna", "turbo": "Turborepo",
              "tsc": "TypeScript", "angular-workspace": "Angular", "jvm-files": "Gradle o Maven", "gradle": "Gradle", "maven": "Maven", "ant": "Ant", "sbt": "sbt",
              "go": "Go", "cargo": "Cargo", "dotnet": ".NET", "project-files": ".NET o Swift", "cmake": "CMake", "meson": "Meson", "bazel": "Bazel",
              "make": "Make", "zig": "Zig", "autotools": "Autotools", "autotools-model": "Autotools", "vcpkg": "vcpkg", "compose": "Docker Compose", "buildkit": "Docker", "next": "Next.js", "react-router": "React Router o Remix",
@@ -346,12 +353,12 @@ def tree(decl: dict) -> dict:
             r["when"] = WHEN.get(name, "")
         r["when_plan"] = ("se il passo 3 ha trovato " + FOUND[name]) if name in FOUND else r["when"]
     WRITES = {"pafter": "flussi, schede e file .daodan", "common": "", "s1": "l'elenco dei file", "s2": "lo snapshot: simboli, import, chiamate",
-              "s3": "stack-recognition.json, con il file che prova ogni voce", "s4": "modules.json, premap.json e technologies.json",
-              "s5": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s6": "gli archi provati (engine-edges.sqlite)",
-              "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "after": "flussi, schede e file .daodan",
+              "s3": "stack.json, con tecnologie e dipendenze per file", "s4": "modules.json, premap.json, technologies.json e hosts-box.json",
+              "s6": "entry-points.json (rotte, eventi dei template e legami alle funzioni)", "s5": "gli archi provati (engine-edges.sqlite)",
+              "s7": "gli archi osservati e observed-controls.json", "s8": "il grafo completo", "s9": "security.json", "after": "flussi, schede e file .daodan",
               "p1": "l'elenco dei file", "p2": "lo snapshot: simboli, import, chiamate", "p3": "le tecnologie, con il file che prova ogni voce",
-              "p4": "il modello di build: moduli, dipendenze, comandi", "p5": "i punti di ingresso, legati alle funzioni",
-              "p6": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo"}
+              "p4": "il modello di build: moduli, dipendenze, comandi", "p6": "i punti di ingresso, legati alle funzioni",
+              "p5": "gli archi provati", "p7": "gli archi osservati e i controlli premuti", "p8": "il grafo completo", "p9": "security.json"}
 
     for r in rows:
         r["ver"] = decl["versions"].get(r["name"], "")
@@ -360,20 +367,22 @@ def tree(decl: dict) -> dict:
                        ("s2", "Lettura del codice", "read_code", "Apre ogni file dell'elenco: simboli, import, chiamate."),
                        ("s3", "Tecnologie", "recognize_stack", "Riconosce strumenti di build, framework, librerie e servizi dai file, senza moduli."),
                        ("s4", "Moduli", "find_modules", "Moduli, pre-mappa (le sorgenti in build-tools.json solo se trovate al passo 3) e tecnologie per modulo."),
-                       ("s5", "Punti di ingresso", "find_entry_points", "Noir e gli strumenti dei framework trovati al passo 3; lega le rotte alle funzioni dello snapshot."),
-                       ("s6", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
-                       ("s7", "Esecuzione", "run_and_observe", "Facoltativo (spento di partenza): test e app scelti nel container, ciò che viene chiamato davvero."),
+                       ("s5", "Chiamate", "link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                       ("s6", "Punti di ingresso", "find_entry_points", "Noir e gli strumenti dei framework trovati al passo 3; lega le rotte alle funzioni dello snapshot."),
+                       ("s7", "Esecuzione", "run_and_observe", "Esegue test e app nel container e registra le chiamate. Puoi disattivarlo prima di avviare l’analisi."),
                        ("s8", "Grafo finale", "assemble_graph", "Unisce archi fra moduli, legami HTTP statici, copertura osservata e dice cosa manca."),
+                       ("s9", "Sicurezza dipendenze", "check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),
                        ("after", "Dopo la pipeline", "flussi, schede e file .daodan", "Ingressi tree-sitter, flussi, schede del modello, mascheratura segreti, file .daodan."),
                        ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")],
              "plan": [("p1", "Elenco dei file", "1_list_files", "Percorre la cartella. Di ogni file: hash e linguaggio."),
                       ("p2", "Lettura del codice", "2_read_code", "Apre ogni file dell'elenco: simboli, import, chiamate."),
                       ("p3", "Tecnologie", "3_recognize_stack", "Solo analisi: quali strumenti di build, framework e tecnologie ci sono, e dove. Nessun modulo."),
                       ("p4", "Moduli", "4_find_modules", "Per ogni strumento di build trovato al 3, il suo adattatore dà moduli, dipendenze, comandi."),
-                      ("p5", "Punti di ingresso", "5_find_entry_points", "Per ogni framework trovato al 3, il suo strumento dà rotte, pagine ed eventi, legati alle funzioni."),
-                      ("p6", "Chiamate", "6_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
-                      ("p7", "Esecuzione", "7_run_and_observe", "Facoltativo: test e app scelti nel container, ciò che viene chiamato davvero."),
+                      ("p5", "Chiamate", "5_link_calls", "Per ogni linguaggio, l'analizzatore ufficiale dice dove punta ogni chiamata."),
+                      ("p6", "Punti di ingresso", "6_find_entry_points", "Per ogni framework trovato al 3, il suo strumento dà rotte, pagine ed eventi, legati alle funzioni."),
+                      ("p7", "Esecuzione", "7_run_and_observe", "Esegue test e app nel container e registra le chiamate. Puoi disattivarlo prima di avviare l’analisi."),
                       ("p8", "Grafo finale", "8_assemble_graph", "Unisce e dice cosa manca."),
+                      ("p9", "Sicurezza dipendenze", "9_check_dependencies", "Confronta le versioni raccolte con il catalogo locale anche quando il passo 7 non viene eseguito."),
                       ("pafter", "Dopo la pipeline", "flussi, schede e file .daodan", "Flussi, schede del modello e file .daodan, sul grafo completo."),
                       ("common", "Servizi comuni", "container, rete e piano", "Ciò che ogni step usa: motore di container, immagine, firewall di rete con approvazione, piano unico, comandi, toolchain.")]}
     LANG_NAMES = {"python": "Python", "java": "Java", "javascript": "JavaScript", "typescript": "TypeScript", "sql": "SQL", "plsql": "PL/SQL", "rust": "Rust", "go": "Go", "css": "CSS e dialetti", "kotlin": "Kotlin", "csharp": "C#", "vue": "Vue (.vue)", "svelte": "Svelte (.svelte)", "astro": "Astro (.astro)", "markup": "HTML e template", "c": "C", "cpp": "C++"}

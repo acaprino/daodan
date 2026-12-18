@@ -84,10 +84,10 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
-        "buildkit": "not_needed",
+        "buildkit": "not_needed", "stack-analyser": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
-        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "npm-installed": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "autotools-model": "not_needed", "ant": "not_needed", "zig": "not_needed", "clojure": "not_needed",
         "project-files": "not_needed",
@@ -220,6 +220,28 @@ def test_a_source_that_covers_a_folder_supersedes_the_units_it_does_not_state_th
     assert gap["path"] == "." and "calc" in gap["detail"] and "cmake@4" in gap["detail"]
 
 
+def test_a_source_that_covers_a_kind_at_a_path_closes_the_other_sources_gaps_of_that_kind_there(tmp_path):
+    """`covers` holds for gaps as for units: a gap of that kind at that path that another source states goes; the
+    covering source's own gap, a gap at another path and one of another kind stay; with the model deferred, nothing
+    goes."""
+    stated = [{"kind": "toolchain_undeclared", "path": ".", "detail": "read"},
+              {"kind": "toolchain_undeclared", "path": "api/pom.xml", "detail": "read"},
+              {"kind": "manifest_partial", "path": ".", "detail": "read"}]
+    files = fake("files", "reader", lambda context: {"facts": {}, "gaps": stated})
+    answered = model("answered", lambda context: [{"tool": "go", "argv": ["go"], "cwd": ".", "env": {}}],
+                     lambda context, commands, results: {
+                         "facts": {}, "covers": {"toolchain_undeclared": ["."]},
+                         "gaps": [{"kind": "toolchain_undeclared", "path": ".", "detail": "its own"}]})
+    _, _, record = build(tmp_path, "mixed", sources=(files, answered), runner=lambda commands: [
+        {"returncode": 0, "stdout": "", "stderr": "", "root": "/p"} for _ in commands])
+    assert sorted((g["kind"], g["path"], g["source"]) for g in record["gaps"]
+                  if g["kind"] in ("toolchain_undeclared", "manifest_partial")) == [
+        ("manifest_partial", ".", "files@1"), ("toolchain_undeclared", ".", "answered@1"),
+        ("toolchain_undeclared", "api/pom.xml", "files@1")]
+    _, _, fast = build(tmp_path / "fast", "mixed", sources=(files, answered))
+    assert ("toolchain_undeclared", ".", "files@1") in {(g["kind"], g.get("path"), g["source"]) for g in fast["gaps"]}
+
+
 def test_two_entries_of_one_source_never_merge():
     joined = premap.join([part("cmake@3", "model", units=[unit("lib", "cmake-target", "core"), unit("lib", "cmake-target", "cli")]),
                           part("reader@1", "reader", units=[unit("lib", "cmake-target", "core")])])
@@ -253,6 +275,18 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
     assert not any(s in ("tool@1", "other@1") for item in record["units"] for s in item["sources"])
 
 
+@pytest.mark.parametrize("kind", ["command_origin_missing", "config_outside_units", "no_start_command",
+                                  "build_command_missing"])
+def test_a_source_gap_with_no_remedy_takes_the_one_of_its_kind_and_a_stated_one_stays(kind):
+    """`_explain`: a source's gap that states no remedy takes its kind's (`_REMEDIES`), its detail the cause; a remedy
+    or cause the source states is kept. A kind whose remedy depends on the site is not in the table."""
+    bare = {"kind": kind, "path": "a/b.json", "detail": "why", "source": "s@1"}
+    assert premap._explain(bare) == {**bare, "cause": "why", "remedy": premap._REMEDIES[kind]}
+    stated = {**bare, "cause": "its cause", "remedy": "its remedy"}
+    assert premap._explain(stated) == stated
+    assert not {"toolchain_undeclared", "model_not_run"} & set(premap._REMEDIES)
+
+
 def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
     no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
@@ -271,15 +305,43 @@ def test_a_source_with_nothing_to_read_is_not_needed(tmp_path):
     assert {s["source"]: s["state"] for s in record["sources"]}["extra@1"] == "not_needed"
 
 
+def test_a_manifest_its_failed_model_names_is_one_gap_and_the_remedy_follows_the_state():
+    inventory = SimpleNamespace(files=["api/App.csproj", "web/package.json", "go.mod"], headers={}, _uv_manifests=set())
+    record = {"units": [], "sources": [{"source": "dotnet@1", "state": "ran"}, {"source": "npm@1", "state": "not_run"}]}
+    failed = [{"kind": "model_failed", "source": "dotnet@1", "path": "api/App.csproj", "detail": "dotnet msbuild: error"}]
+    missing = {gap["path"]: gap for gap in module_graph.missing_units(record, inventory, failed)}
+    assert set(missing) == {"web/package.json", "go.mod"}  # the csproj's cause is the model's own gap
+    assert missing["web/package.json"]["remedy"] == module_graph.REMEDIES["not_run"]
+    assert missing["go.mod"]["remedy"] == module_graph.REMEDIES["not selected"]
+
+
+def test_a_manifest_a_source_cannot_read_is_that_gap_until_its_build_tool_answers():
+    """While the build tool has not answered, a `manifest_unreadable` of any source at the file is its cause; once it ran,
+    its own answer decides. A declaration inside the file (`#`) or another file of its folder is not the manifest."""
+    inventory = SimpleNamespace(files=["web/package.json", "app/package.json", "lib/package.json", "pom.xml",
+                                       "core/pom.xml", "Cargo.toml"], headers={}, _uv_manifests=set())
+    record = {"units": [], "sources": [{"source": "npm@1", "state": "not_run"}, {"source": "maven@1", "state": "ran"}]}
+    unread = [{"kind": "manifest_unreadable", "source": source, "path": path, "detail": "does not parse"}
+              for source, path in (("npm-files@1", "web/package.json"), ("npm-files@1", "app/package-lock.json"),
+                                   ("npm-start@1", "lib/package.json#scripts.dev"), ("jvm-files@1", "core/pom.xml"),
+                                   ("modules.py@1", "Cargo.toml"))]
+    missing = {gap["path"]: gap for gap in module_graph.missing_units(record, inventory, unread)}
+    assert set(missing) == {"app/package.json", "lib/package.json", "pom.xml", "core/pom.xml"}
+    assert missing["core/pom.xml"]["remedy"] == module_graph.REMEDIES["ran"]  # Maven ran: its answer decides
+    assert missing["app/package.json"]["remedy"] == module_graph.REMEDIES["not_run"]
+
+
 def test_model_commands_without_a_runner_are_not_run_and_a_gap(tmp_path):
     _, manifest, record = build(tmp_path, "go_nested")
     states = {s["source"].split("@")[0]: s for s in record["sources"]}
     assert states["go"]["state"] == "not_run" and states["go"]["commands"] > 0
     [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(go)]
-    assert "container" in gap["detail"]
+    assert "container" in gap["detail"] and gap["cause"] == premap.DEFERRED_CAUSE
+    assert gap["remedy"] == module_graph.REMEDIES["not_run"] and gap["remedy"] not in gap["detail"]
     assert not by_root(record, "go-module")
     assert any(g.get("remedy") and g["path"] == "go.mod" for g in gaps(record, "model_unit_missing"))
-    assert premap.state(manifest)["state"] == "fresh"
+    fresh = premap.state(manifest)
+    assert fresh["state"] == "fresh" and fresh["pending_sources"] == len(gaps(record, "model_not_run"))
     assert premap.state(manifest, runner=replay("go_nested"))["state"] == "stale"
 
 
@@ -378,11 +440,14 @@ def test_a_build_that_runs_project_code_says_so_with_its_reason(tmp_path):
 
 
 def test_setup_py_read_and_not_run_is_a_gap(tmp_path):
+    from daodan.core.delegated_tasks import commands
     _, _, record = build(tmp_path, "setup_py")
     [legacy] = [u for u in record["units"] if u["kind"] == "python-project"]
     assert legacy["run"]["executes_project_code"] is False
     [gap] = gaps(record, "not_executed")
     assert gap["unit"] == "legacy" and gap["path"] == "setup.py"
+    [missing] = commands.declared(record)["prepares"]
+    assert missing["partial"] and missing["path"] == "setup.py" and "install_requires" in missing["cause"]
 
 
 def test_install_scripts_not_run_are_a_gap_and_the_lock_names_the_registry(tmp_path):
@@ -447,7 +512,9 @@ def test_package_folders_come_only_from_what_a_build_configuration_declares(tmp_
 
 def test_the_indexes_and_the_url_dependencies_a_python_build_configuration_declares_are_registries(tmp_path):
     """pyproject.toml's direct references (dependencies, extras, groups), uv's and Poetry's indexes and their git
-    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out."""
+    and URL sources, setup.cfg's requirements: where the restore fetches from, credentials left out. The setup.cfg
+    whose requirements setuptools reads goes to step 5's environment, with the fields it reads there alone, and one
+    setuptools' versions read differently is a gap."""
     pyproject = """[project]
 name = "svc"
 dependencies = ["mylib @ git+https://github.com/acme/mylib.git@v1", "click"]
@@ -470,9 +537,45 @@ url = "https://corp.example/simple"
 pkg = { git = "https://git.corp.example/pkg.git" }
 """
     setup = "[metadata]\nname = old\n\n[options]\ninstall_requires =\n    old @ git+https://hg.example.org/old\n"
-    _, _, record = build(tmp_path, "python_nested", extra={"svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n",
-                                                          "old/setup.cfg": setup, "old/old.py": "Y = 2\n"})
+    backend = '[build-system]\nrequires = ["setuptools>=77"]\nbuild-backend = "setuptools.build_meta"\n'
+    extras = f"{setup}\n[options.extras_require]\ngui = PySide6\n"
+    dynamic = '[project]\nname = "{}"\ndynamic = ["dependencies"]\n[project.optional-dependencies]\ndev = ["pytest"]\n'
+    _, _, record = build(tmp_path, "python_nested", extra={
+        "svc/pyproject.toml": pyproject, "svc/app.py": "X = 1\n", "old/setup.cfg": extras, "old/old.py": "Y = 2\n",
+        "tap/pyproject.toml": backend, "tap/setup.cfg": setup, "tap/tap.py": "Z = 3\n",
+        "new/pyproject.toml": '[project]\nname = "new"\ndependencies = ["click"]\n', "new/setup.cfg": setup,
+        "dyn/pyproject.toml": dynamic.format("dyn"), "dyn/setup.cfg": extras,
+        "pydyn/pyproject.toml": dynamic.format("pydyn"),
+        "pydyn/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'], extras_require={'gui': ['PySide6']})\n",
+        "pysetup/setup.py": (
+            "from setuptools import setup\n"
+            "setup(name='pysetup', extras_require={'gui': ['PySide6'], \"gui:sys_platform=='linux'\": ['PyQt6'],"
+            " \":python_version<'3.11'\": ['tomli']})\n"
+        ),
+        "pybare/pyproject.toml": '[project]\nname = "pybare"\n',
+        "pybare/setup.py": "from setuptools import setup\nsetup(install_requires=['dearpygui'])\n",
+        "filed/pyproject.toml": dynamic.format("filed") + '[tool.setuptools.dynamic]\ndependencies = {file = ["r.txt"]}\n',
+        "filed/setup.cfg": setup, "hatch/pyproject.toml": '[build-system]\nbuild-backend = "hatchling.build"\n',
+        "hatch/setup.cfg": setup, "bare/pyproject.toml": '[project]\nname = "bare"\n', "bare/setup.cfg": setup})
     units = by_root(record, "python-project")
+    # step 5's environment gets the setup.cfg and setup.py setuptools reads: alone, or beside a pyproject.toml with no [project]
+    runs = {run["root"]: run for run in premap.python_runs(record)}
+    assert "old/setup.cfg" in runs["old"]["manifests"] and runs["tap"]["manifests"] == ["tap/pyproject.toml", "tap/setup.cfg"]
+    old = "old @ git+https://hg.example.org/old"
+    assert runs["old"]["wheel_requirements"]["old/setup.cfg"] == sorted([old, "PySide6"])
+    assert runs["pysetup"]["wheel_requirements"] == {"pysetup/setup.py": ["PyQt6", "PySide6", "tomli"]}
+    # [project.optional-dependencies] replaces setup.cfg/setup.py extras; `dynamic` lets them give dependencies alone
+    assert runs["dyn"]["wheel_requirements"] == {"dyn/setup.cfg": [old]}
+    assert "pydyn/setup.py" in runs["pydyn"]["manifests"] and runs["pydyn"]["wheel_requirements"] == {"pydyn/setup.py": ["dearpygui"]}
+    for root in ("new", "filed", "hatch", "bare"):  # [project]'s own, a file of tool.setuptools.dynamic, another backend
+        assert f"{root}/setup.cfg" not in runs[root]["manifests"]
+    assert "pybare/setup.py" not in runs["pybare"]["manifests"]
+    # each extra's distributions: [project.optional-dependencies]'s, or the extras_require setuptools reads (markers stripped)
+    assert (units["old"]["config"]["extras"], units["dyn"]["config"]["extras"], units["pysetup"]["config"]["extras"]) == (
+        {"gui": ["pyside6"]}, {"dev": ["pytest"]}, {"gui": ["pyqt6", "pyside6"]})
+    # beside a [project] that neither declares nor names them, setuptools 61 to 68 install them, 69 onward do not
+    assert sorted(gap["path"] for gap in gaps(record, "manifest_partial") if gap["cause"] == "requirements not read") == [
+        "bare/setup.cfg", "pybare/setup.py"]
     assert units["svc"]["registries"] == [
         "https://corp.example", "https://extra.example", "https://files.example.net", "https://git.corp.example",
         "https://git.example.org", "https://github.com", "https://pypi.internal.example", "ssh://gitlab.example.com"]
@@ -485,8 +588,12 @@ def test_the_jvm_files_give_the_wrapper_and_the_java_a_pom_declares(tmp_path):
     assert not by_root(record, "gradle-project")
     [gap] = [g for g in gaps(record, "model_not_run") if g["source"] == premap.label(premap.gradle)]
     assert "container" in gap["detail"]
+    # Gradle evaluated the settings and configured no project (an included build the root build did not need)
+    unconfigured = premap.write(manifest, sources=(premap.jvm_files, premap.gradle),
+                                runner=gradle_answer("shop", {":": "build.gradle.kts"}))
+    assert {g["path"] for g in gaps(unconfigured, "toolchain_undeclared")} == {"api/pom.xml", "."}
     loaded = premap.write(manifest, sources=(premap.jvm_files, premap.gradle),
-                          runner=gradle_answer("shop", {":": "build.gradle.kts"}))
+                          runner=gradle_answer("shop", {":": "build.gradle.kts"}, configured=True))
     [shop] = [u for u in loaded["units"] if u["kind"] == "gradle-project"]
     assert shop["name"] == ":" and shop["display_name"] == "shop"
     assert shop["sources"] == [premap.label(premap.gradle)]
@@ -499,6 +606,10 @@ def test_the_jvm_files_give_the_wrapper_and_the_java_a_pom_declares(tmp_path):
     assert versions[("java", "api/pom.xml#properties.maven.compiler.release")] == ("17", 7)
     undeclared = {g["path"]: g["detail"] for g in gaps(record, "toolchain_undeclared")}
     assert "${jdk}" in undeclared["api/pom.xml"] and "Gradle" in undeclared["."]
+    remedies = {g["path"]: g["remedy"] for g in gaps(record, "toolchain_undeclared")}  # each the source's own
+    assert remedies["api/pom.xml"].endswith("in this POM.") and "daemon JVM" in remedies["."]
+    # Gradle's model configured the build: it answers for the build's Java version, and the reader's gap there goes
+    assert {g["path"] for g in gaps(loaded, "toolchain_undeclared")} == {"api/pom.xml"}
 
 
 DAEMON_JVM = ("#This file is generated by updateDaemonJvm\n"
@@ -716,6 +827,23 @@ def test_uv_reader_makes_one_unit_without_a_name_of_a_root_that_is_no_package():
     assert facts["workspace"] == [{"tool": "uv", "root": ".", "members": ["backend"]}]
 
 
+def test_a_failed_uv_export_is_the_cause_of_the_projects_of_its_root_alone(monkeypatch):
+    """The projects under a root whose export failed have that failure as their cause; a project that a root which
+    answered does not report is missing from it."""
+    from daodan.core import python_manifests
+    monkeypatch.setattr(python_manifests, "uv_manifests", lambda inventory: {
+        "pyproject.toml", "pkg/pyproject.toml", "nested/pyproject.toml", "nested/inner/pyproject.toml"})
+    commands = [{"tool": "uv", "argv": argv, "cwd": cwd, "env": uv.ENV, "phase": "execute"}
+                for cwd in (".", "nested") for argv in (uv.EXPORT, uv.TREE)]
+    lock = 'lock-version = "1.0"\n[[packages]]\nname = "nested"\ndirectory = { path = ".", editable = true }\n'
+    failed = {"returncode": 1, "stdout": "", "stderr": "uv.lock needs to be updated"}
+    answers = [failed, failed, {"returncode": 0, "stdout": lock, "stderr": ""},
+               {"returncode": 0, "stdout": "nested v0.1.0\n", "stderr": ""}]
+    gaps = uv.read(SimpleNamespace(inventory=None), commands, answers)["gaps"]
+    assert [(g["path"], g["cause"]) for g in gaps] == [(".", "uv command failed"),
+                                                       ("nested/inner/pyproject.toml", "missing uv project")]
+
+
 def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp_path):
     _, _, record = build(tmp_path, "tsc_alias", runner=replay("tsc_alias"))
     [web] = by_root(record, "npm-package").values()
@@ -885,12 +1013,20 @@ def _renovate(tmp_path, files: dict, package_files: dict) -> dict:
 
 def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_package(tmp_path):
     """Poetry's `python`, Composer's `php`, pub's `dart` and `flutter`, global.json's SDK: the same file states
-    them as constraints. Not packages a unit uses: `rich` is one."""
-    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n'}
-    facts = _renovate(tmp_path, files, {"poetry": [{"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
-                                                    "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
-                                                             {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]}]})
-    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"}],
+    them as constraints. Not packages a unit uses: `rich` is one. Renovate's poetry manager reports no constraint for
+    a `[project]` table's `requires-python` and supersedes the manager that does (as on Gaphor): the reader states it
+    from the file; a poetry file without the field states none."""
+    files = {"pyproject.toml": '[tool.poetry]\nname = "app"\n[tool.poetry.dependencies]\npython = "^3.10"\nrich = "^13"\n',
+             "gui/pyproject.toml": '[project]\nname = "gui"\nrequires-python = ">=3.13,<3.16"\ndependencies = ["rich"]\n',
+             "old/pyproject.toml": '[tool.poetry]\nname = "old"\n[tool.poetry.dependencies]\nrich = "^13"\n'}
+    facts = _renovate(tmp_path, files, {"poetry": [
+        {"packageFile": "pyproject.toml", "extractedConstraints": {"python": "^3.10"},
+         "deps": [{"depName": "python", "currentValue": "^3.10", "depType": "dependencies"},
+                  {"depName": "rich", "currentValue": "^13", "depType": "dependencies"}]},
+        {"packageFile": "gui/pyproject.toml", "extractedConstraints": {}, "deps": []},
+        {"packageFile": "old/pyproject.toml", "extractedConstraints": {}, "deps": []}]})
+    assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"},
+                                    {"tool": "python", "version": ">=3.13,<3.16", "declared_in": "gui/pyproject.toml"}],
                      "packages": [{"ecosystem": "pypi", "name": "rich", "declared_in": "pyproject.toml",
                                    "version": "^13"}]}
 
@@ -1179,6 +1315,7 @@ def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     [gap] = gaps(record, "manifest_unreadable")
     assert gap["path"] == "broken/package.json" and gap["source"].startswith("npm-files@")
     assert gap["cause"] and gap["remedy"]
+    assert {g["path"] for g in gaps(record, "model_unit_missing")} == {"web/package.json"}  # broken's cause is its gap
 
 
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):
@@ -1403,7 +1540,7 @@ def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
     assert {source.NAME for source in premap.SOURCES} - named <= kept  # renovate, compose, noir, cmake...
     assert premap._chosen(None, None) == premap.SOURCES
     assert {source.NAME for source in premap._chosen(None, ["nodejs"])} & named == {"npm", "npm-files", "npm-tests",
-                                                                                   "npm-start"}
+                                                                                   "npm-start", "npm-installed"}
 
 
 def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventory(tmp_path):
@@ -1417,14 +1554,14 @@ def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventor
         digest = inventory_digest(store)
 
     def stack(tools, inventory=digest):
-        stack_recognition.path(manifest).write_text(json.dumps({
-            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory, "tools": tools}), encoding="utf-8")
+        stack_recognition._publish(manifest, {
+            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory, "tools": tools})
 
     stack(["golang"])
     assert premap.state(manifest)["state"] == "stale"
     record = premap.ensure(manifest)
     stated = {s["source"].partition("@")[0] for s in record["sources"]}
-    assert not {"npm", "npm-files", "npm-tests", "npm-start"} & stated and {"go", "renovate"} <= stated
+    assert not {"npm", "npm-files", "npm-tests", "npm-start", "npm-installed"} & stated and {"go", "renovate"} <= stated
     assert premap.state(manifest)["state"] == "fresh"
     stack(["golang"], inventory="another")
     assert premap.state(manifest)["state"] == "stale"  # every source again

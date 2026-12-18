@@ -4,14 +4,18 @@ from __future__ import annotations
 import json
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 
 NAME, VERSION, RANK = "noir", "1.5.0", "scanner"
+CACHE_KEYS = ("noir-entry-paths-v3",)
+ENTRY_KIND = "scanner"
 # The release asset's digest from api.github.com/repos/owasp-noir/noir/releases/tags/v1.5.0.
 DOWNLOAD = (f"https://github.com/owasp-noir/noir/releases/download/v{VERSION}/noir-v{VERSION}-linux-x86_64",
             "4e176c92ee16f60fafd3be7ea6f605d82d3f27c39704a3f875cbed5bd050dc70", "noir")
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     from daodan.core.container import WORKDIR
     if context.inventory.files:
         return [{"tool": NAME, "argv": [NAME, "scan", WORKDIR, "-f", "json", "--no-log"],
@@ -58,7 +62,7 @@ def rows(report: dict, root: str, *, gaps: list[dict] | None = None) -> list[dic
     return out
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     [result] = results
     if result["returncode"] != 0:
         raise ValueError(f"Noir exited with {result['returncode']}: {result['stderr'].strip()[-400:]}")

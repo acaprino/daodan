@@ -1,0 +1,12 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [out, w, h, wait] = [process.argv[2], +process.argv[3], +process.argv[4], +(process.argv[5]||8000)];
+const b = await chromium.launch({ headless: false, args: ['--enable-unsafe-webgpu','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--disable-vulkan-surface'] });
+const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage();
+await p.goto('http://localhost:8765/retro/');
+await p.waitForSelector('.hero__holo.is-live', { timeout: 30000 }); await p.waitForTimeout(wait);
+await p.evaluate(() => document.querySelector('.hud__btn')?.click());
+await p.waitForTimeout(400); await p.addStyleTag({ content: '.hero .wrap * { color: transparent !important; } .hero .btn, .hero .cmd, .hero .scene { visibility: hidden !important; } .hero__row { border-color: transparent !important; }' }); await p.waitForTimeout(100);
+await p.screenshot({ path: out });
+const r = await p.evaluate(() => { const o = {}; for (const [k, s] of [['lede', '.lede'], ['hud', '.hud'], ['kicker', '.hero__kicker'], ['h1', 'h1'], ['stagecap', '.stagecap']]) { const el = document.querySelector(s); if (!el) continue; const e = el.getBoundingClientRect(); if (e.height && e.top < innerHeight) o[k] = [e.left, e.top, e.right, Math.min(e.bottom, innerHeight - 1)]; } return o; });
+console.log(JSON.stringify(r));
+await b.close();

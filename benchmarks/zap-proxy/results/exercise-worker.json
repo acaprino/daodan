@@ -1,0 +1,91 @@
+{
+ "case": "worker",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 5.401,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 3.825,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.609,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 653732,
+  "reader": {
+   "server": "88bb0765c563780e61cf4b698b514e1898b83e08355875bf93d76621e9ba6527",
+   "served": 3,
+   "passed": true
+  },
+  "seconds": 13.328,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "local": true,
+   "forwarded": true,
+   "workers": 2,
+   "pageNetwork": 1,
+   "network": 3,
+   "history": "88bb0765c563780e61cf4b698b514e1898b83e08355875bf93d76621e9ba6527"
+  },
+  "completed": true
+ },
+ "isolated": {
+  "vm_kib": 1268288,
+  "tmp_kib": 194472,
+  "reader": {
+   "server": "88bb0765c563780e61cf4b698b514e1898b83e08355875bf93d76621e9ba6527",
+   "served": 3,
+   "enabled": 62,
+   "messages": 3,
+   "empty": true,
+   "history": "88bb0765c563780e61cf4b698b514e1898b83e08355875bf93d76621e9ba6527",
+   "by_rule": {
+    "10020": 2,
+    "10036": 3,
+    "10038": 2,
+    "10021": 3
+   },
+   "passed": true
+  },
+  "seconds": 28.622,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "local": true,
+   "forwarded": true,
+   "workers": 2,
+   "pageNetwork": 1,
+   "network": 3,
+   "history": "88bb0765c563780e61cf4b698b514e1898b83e08355875bf93d76621e9ba6527"
+  },
+  "completed": true
+ },
+ "checks": {
+  "browser": true,
+  "context": true,
+  "server": true,
+  "scanner": true
+ },
+ "modal_tunnels": 0
+}

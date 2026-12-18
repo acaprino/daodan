@@ -1,11 +1,16 @@
 # Glossary
 
-The terms Daodan's documentation and records use, in alphabetical order. Each entry says what the term is and links
-the page that explains it in depth. The last section lists the Italian words the code stores or emits as data.
+[← Reading guide](../README.md#reading-guide) · [L2 · Concepts](../README.md#l2--concepts) · [The map model →](map-model.md)
+
+On a first reading, start with the [map](map-model.md). Its **nodes** are things like files and functions.
+Its **links** connect them. Following links from an **entry point** gives a [flow](flows-and-links.md).
+A [gap](gaps.md) explains what Daodan could not establish.
+
+The terms below are in alphabetical order. The last section lists the Italian words the code stores or emits as data.
 
 ## Terms
 
-**`.daodan` file (project file).** One SQLite database per repository, format version 1, that holds the map, its
+**`.daodan` file (project file).** One SQLite database per repository, format version 4, that holds the map, its
 revisions, the manual edits, the gaps, the network answers and the commands. The App keeps it as `project.daodan`
 beside its checkouts, never inside the analyzed project. Its schema is `daodan/core/project_schema.sql`. See the
 [project file specification](../specs/project-file.md) and the
@@ -18,7 +23,7 @@ runner. See [07 · Dynamic observation](../architecture/steps/07-run-and-observe
 **`unit_key`.** The unique, deterministic identifier of a build unit in a project. It is the unit's `name` when that
 is unique, else `name@root`, else `name@root@tool`; an unnamed unit takes its `root`, or `root@tool` when the folder
 holds more than one. See [Identity](modules.md#identity-id-and-unit_key) and the
-[ADR](../adr/2026-12-08-classify-build-units-on-four-orthogonal-axes-with-a-deterministic-key.md).
+[ADR](../adr/2026-12-12-make-each-build-unit-a-module-and-classify-modules-on-four-orthogonal-axes-with-a-deterministic-key.md).
 
 **Action.** One unit of work the plan lists for a step: a kind (`read`, `model`, `resolve`, `observe`, ...), a
 target, whether it needs the container, and a state. See [The plan](../specs/pipeline-contract.md#the-plan).
@@ -27,19 +32,19 @@ target, whether it needs the container, and a state. See [The plan](../specs/pip
 model command, an entry-point source, a SCIP indexer, a call recorder. The plan picks the adapters that match the
 project. See [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
-**Analyzer.** A call-resolution engine: the adapter of one compiler's indexer that step 6 runs for its languages.
-See *Engine* and [06 · Call resolution](../architecture/steps/06-link-calls.md#analyzers).
+**Analyzer.** A call-resolution engine: the adapter of one compiler's indexer that step 5 runs for its languages.
+See *Engine* and [05 · Call resolution](../architecture/steps/05-link-calls.md#analyzers).
 
 **Arrow.** An edge as it is drawn or named above the code. In the system map, a statement that one node acts on
 another, proved by links, declared with a cited line, or refused; in a view, one drawn line that may sum several
 relations. See [Flows](map-model.md#flows) and [Summarised arrows](map-model.md#summarised-arrows).
 
-**Barrier.** An uncertain link met while a flow is traced: it is listed with its reason and not followed. See
-[Tracing a flow](flows-and-links.md#tracing-a-flow).
+**Barrier.** A link with conflicting destinations. The trace lists the link, records its reason in the gaps
+and stops that branch. See [Where a trace stops](flows-and-links.md#where-a-trace-stops).
 
 **Binder.** The one place where a route or handler that a tool reports is tied to a function of the snapshot
 (`daodan/core/binder.py`). A row it cannot tie is a gap. See
-[05 · Entry points](../architecture/steps/05-find-entry-points.md).
+[06 · Entry points](../architecture/steps/06-find-entry-points.md).
 
 **Box.** The record of a delegated task, in the format `daodan/box/v1`: its `state` (`ran`, `stub`, `failed`), the
 engine that answered, the checked `output` and the `gaps`. `commands-box.json` and `runnable-box.json`, kept beside
@@ -49,11 +54,11 @@ the snapshot, are boxes. See
 **Build unit.** A module that a build tool's manifest declares, such as a `package.json` or a `Cargo.toml`. It is a
 module of provenance `build`. See [Modules](modules.md#the-build-unit).
 
-**Call site.** A place in a file where a call is written, with its line; step 2 records them and step 6 resolves
+**Call site.** A place in a file where a call is written, with its line; step 2 records them and step 5 resolves
 them. See [02 · Read code](../architecture/steps/02-read-code.md).
 
-**Candidate link, proven link.** A candidate link is an `uncertain` one: drawn with its candidates, and crossed by
-no flow. A proven link is `confirmed`. See
+**Candidate link, proven link.** When several handlers tie, the map can show each candidate as `uncertain`.
+The trace has no link to follow there. A proven link is `confirmed`. See
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links).
 
 **Card.** A model's reading of one symbol, kept in `cards.sqlite` and shared by the runs of a project. A *path card*
@@ -68,8 +73,9 @@ kept in the pre-map's `command_files`. See [Modules](modules.md) and
 **Compilation database.** `compile_commands.json`: the compiler command of each C or C++ file, which the C and C++
 analyzer needs. See [C and C++](../reference/build-tools/families/c-cpp.md).
 
-**Conflict.** In the `.daodan` file, a value a person chose that a later analysis disagrees with, kept until the
-person resolves it. See [Manual edits and conflicts](../specs/project-file.md#manual-edits-and-conflicts).
+**Conflict.** At a call site, incompatible destinations cause a [barrier](flows-and-links.md#where-a-trace-stops).
+In the `.daodan` file, a conflict arises when a later analysis disagrees with a manual edit. The file keeps the
+edit until the person resolves it. See [Manual edits and conflicts](../specs/project-file.md#manual-edits-and-conflicts).
 
 **Connection point.** A place where code leaves its module without calling a symbol: an HTTP route, a store, a Tauri
 command or event. The two sides meet only on a key both write. See
@@ -122,7 +128,7 @@ an HTTP call that reaches a route, a write or a read of a store. The edge's kind
 `Dipendenza`, `Comunicazione`, `Flusso`). A model writes no edge directly; the two cases where its output decides
 one, marked by the edge's *Generator*, are in the [safety model](../overview/safety-model.md). See
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
-[ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 
 **Egress proxy.** Daodan's own HTTP CONNECT proxy, the container's only way out to the network
 (`daodan/core/egress_proxy.py`). It opens the package registries and toolchain hosts without asking. Any other host
@@ -140,8 +146,8 @@ asks (`daodan/core/engine_pass.py`). See
 - the *container engine*: Kiri;
 - a *model engine*: the endpoint or local harness a person configures for reasoning tasks (`daodan/core/engines.py`),
   see [AI touchpoints](../architecture/services/ai-touchpoints.md);
-- a *call-resolution engine* (analyzer): a compiler's indexer that step 6 runs, see
-  [06 · Call resolution](../architecture/steps/06-link-calls.md).
+- a *call-resolution engine* (analyzer): a compiler's indexer that step 5 runs, see
+  [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Entity, relation, membership.** The envelope's names for a node, an edge, and the fact that a node lies in a group.
 See the [visual envelope specification](../specs/visual-envelope.md).
@@ -149,7 +155,7 @@ See the [visual envelope specification](../specs/visual-envelope.md).
 **Entry point.** A place where a request or an action enters the code, bound to the function it reaches: a route, a
 UI control, a command, a message, a scheduled job. The closed list of entry kinds is in the last section. See
 [Flows and links](flows-and-links.md#entry-points); how they are found is in
-[05 · Entry points](../architecture/steps/05-find-entry-points.md).
+[06 · Entry points](../architecture/steps/06-find-entry-points.md).
 
 **Envelope (`daodan/visual@1`).** The JSON document the App draws, built from a run by `daodan/core/visual.py`:
 `meta`, `entities` (nodes), `relations` (edges), `memberships`, `gaps`, `flows`, `technologies` and, where the
@@ -179,20 +185,21 @@ the same page as the App's map. See [Surfaces](../overview/surfaces.md#mcp-serve
 build manifest, the group of build tools that share one ecosystem; see
 [Manifests that share a folder](modules.md#manifests-that-share-a-folder).
 
-**Fast scan.** A run of steps 3 to 5 with the host readers only: every container command is left `not_run`. See
+**Fast scan.** A run of steps 3, 4, 6 and 9 with the host readers only: every container command is left `not_run`. See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
-**Flow.** A path through the map that starts at an entry point and follows links: calls, routes, store writes and
-reads. A flow holds references to nodes and edges that already exist, never copies. See
+**Flow.** An automatic trace follows links from an entry point and can branch. A named process in the system
+map is also a flow. [Reading the result](flows-and-links.md#reading-the-result) explains the difference between
+a complete trace and verified reachability. A flow holds references to existing nodes and edges. See
 [Map model](map-model.md#flows), [Tracing a flow](flows-and-links.md#tracing-a-flow) and the
-[ADR](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md).
+[ADR](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md).
 
 **Freshness.** Whether a derived record still matches the inputs it stores a digest of; a fresh record is reused and
 a stale one is derived again. See [Freshness and reuse](data-model.md#freshness-and-reuse).
 
 **Gap.** A record of what Daodan could not do or establish, with its cause and, where there is one, a remedy. Whatever
 is skipped, blocked or unresolved becomes a gap instead of being dropped; the envelope and the `.daodan` file carry
-gaps. A hole is the narrower record of step 6. See [Gaps](gaps.md); every identifier is in
+gaps. A hole is the narrower record of step 5. See [Gaps](gaps.md); every identifier is in
 [Gap kinds](../reference/gap-kinds.md).
 
 **Gated query.** A query that answers only while the snapshot matches the source, and otherwise answers
@@ -214,7 +221,7 @@ and that can serve as an engine. See *Vago* and [AI touchpoints](../architecture
 **Hole.** A reference the index of a call-resolution engine does not answer, kept with its class and reason in the
 `holes` table of `engine-edges.sqlite`, beside the resolved edges. A hole is no answer: it never reads as "this call
 goes nowhere". See [Gap and hole](gaps.md#gap-and-hole) and
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Imago.** The application shell the App's pages run in, the package `@acaprino/imago` at a pinned release. The app
 is defined once with Imago's `defineApp` (`viewer/src/page.ts`) and each page fills the shell's regions with Sigrid
@@ -305,8 +312,9 @@ recorder. See [07 · Dynamic observation](../architecture/steps/07-run-and-obser
 folders, most dot folders and links, and says what it left out. See
 [01 · File inventory](../architecture/steps/01-list-files.md).
 
-**Pipeline.** The eight steps of an analysis, always in the same order: `list_files`, `read_code`,
-`recognize_stack`, `find_modules`, `find_entry_points`, `link_calls`, `run_and_observe`, `assemble_graph`. See
+**Pipeline.** The nine steps of an analysis, always in the same order: `list_files`, `read_code`,
+`recognize_stack`, `find_modules`, `link_calls`, `find_entry_points`, `run_and_observe`, `assemble_graph`,
+`check_dependencies`. See
 [How Daodan works](../overview/how-daodan-works.md) and the [pipeline contract](../specs/pipeline-contract.md).
 
 **Plan.** The list of what an analysis will run on this project: which adapter on which files, whether it needs the
@@ -335,7 +343,8 @@ is never `confirmed`. See [Declared and proposed modules](modules.md#declared-an
 `dedotto` (deduced by analysis), `dichiarato` (declared in a file) or `osservato` (observed in a run). An edge also
 has a status, weakest first: `uncertain`, `declared`, `observed`, `inferred`, `confirmed`
 ([Candidate and proven links](flows-and-links.md#candidate-and-proven-links)). In the `.daodan` file every object
-version has a provenance too: `analysis`, `declared`, `manual`, `resolution` or `identity`
+version has a provenance too, such as `analysis`, `declared`, `proposed`, `resolution` or `identity`, and a field
+whose value has another producer names it (origin, tool, version, model) in `version_fields`
 ([project file](../specs/project-file.md#identity-and-versions)).
 
 **Published run, working run.** The published run is the latest run of a store whose delivery passed its checks;
@@ -349,15 +358,15 @@ a manifest, an observation. See [Entry points](flows-and-links.md#entry-points).
 [The artifacts](data-model.md#the-artifacts).
 
 **Refresh.** The update of the working run after the source changed: only the changed files are read again, then
-steps 3 to 5 run and the engine pass starts. See
+steps 3, 4, 6 and 9 run and the engine pass starts. See
 [Working run and published run](data-model.md#working-run-and-published-run).
 
 **Registry (service registry).** The shipped catalog of technologies, frameworks, tools and external services that
 gives each recognized technology its id, category and type (`daodan/data/service-registry.json`). See the
-[ADR](../adr/2026-11-12-build-the-service-registry-from-pinned-public-catalogs.md).
+[ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md).
 
 **Resolver.** The name, stored on an edge, of the analyzer, observer or rule that produced it. See
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Restore.** The download of a project's dependencies, done in the preparation of a container run. See
 [Container and egress](../architecture/services/container-and-egress.md).
@@ -371,7 +380,7 @@ reviewers computed for a change, and the rigor (`quick`, `standard`, `deep`) say
 review terms (job, wave, coordinator, isolated worker, verifier, critic, guard, ledger, learned fact) are defined in
 [Review](../architecture/services/review.md).
 
-**Router.** The selection of the sources of steps 4 and 5 from the recognized stack (`CatalogRouter`). See
+**Router.** The selection of the sources of steps 4 and 6 from the recognized stack (`CatalogRouter`). See
 [Pipeline orchestration](../architecture/services/pipeline-orchestration.md).
 
 **Run.** One analysis of one project and the folder that holds its records: the snapshot `manifest.sqlite`, the
@@ -387,9 +396,10 @@ referenced. Compilers' indexers write it in the container and Daodan reads it as
 `codebase_map_scope` returns the target's inventory and what its perimeter leaves out, and starts no analysis. See
 *Perimeter* and [MCP tools](../reference/mcp-tools.md).
 
-**Secretlint.** A secret scanner. Daodan runs a pinned release outside the project and masks what it finds in every
-text that goes to a model or leaves the machine. See
-[Secrets and masking](../architecture/services/secrets-and-masking.md).
+**Secret check.** Daodan's engine (`daodan.secrets.engine`) with the rules of Secretlint, Betterleaks, Kingfisher
+and Titus: it checks environment files, including examples, and masks recognised secrets in guarded prompts and
+results. A clean scan never authorises a private value.
+See [Secrets and masking](../architecture/services/secrets-and-masking.md).
 
 **Seed volume.** A volume holding a restored Node dependency tree that the containers of a run share. See
 [Node](../reference/build-tools/families/node.md).
@@ -403,7 +413,7 @@ memory a run gets (`container.shape`); see the
 [03 · Recognize stack](../architecture/steps/03-recognize-stack.md).
 
 **Sigrid.** The design system whose components the App's screens are composed of, the package `@acaprino/sigrid`
-at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-11-24-draw-graphs-with-sigrid-graphcanvas.md).
+at a pinned release (`viewer/package.json`). See the [ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 **Slot, alternative.** In step 7, a slot is a folder with a runner, and its alternatives are the commands offered for
 it. See [07 · Run and observe](../architecture/steps/07-run-and-observe.md).
@@ -434,7 +444,7 @@ its own Node, outside the analyzed project. See
 [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
 **Stage.** One analyzer's run inside the engine pass. See
-[06 · Call resolution](../architecture/steps/06-link-calls.md).
+[05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 **Status.** How far Daodan vouches for a fact. A module or node is `confirmed`, `inferred` or `incomplete`; an edge
 is `uncertain`, `declared`, `observed`, `inferred` or `confirmed`, weakest first, and never more certain than the
@@ -444,7 +454,7 @@ weaker of its two nodes. See
 
 **Step.** Two meanings. A *pipeline step* is one of the eight stages of the pipeline: it answers one question, owns
 its facts and declares whether it executes anything in the container; see
-[The eight steps](../specs/pipeline-contract.md#the-eight-steps) and
+[The nine steps](../specs/pipeline-contract.md#the-nine-steps) and
 [the architecture index](../architecture/README.md). A *flow step* is one edge a flow walks, from a source to a
 target, with its verb and its site; see [Map model](map-model.md#flows).
 
@@ -561,7 +571,7 @@ vocabularies: `LEVELS` for a flow traced through the code, the natures for a flo
 
 | Value | Field or enum | English meaning | Defined in |
 |---|---|---|---|
-| `confermato`, `proposto` | `grade` of a stated command (`GRADES`) | confirmed: stated by the person who runs Daodan; proposed: stated by an assistant or by another author | `daodan/core/commands.py` |
+| `confermato`, `proposto` | `grade` of a stated command (`GRADES`) | confirmed: stated by the person and approved on their computer; proposed: stated by an assistant, or not approved on this computer | `daodan/core/commands.py` |
 | `dichiarato`, `proposto` | `grade` of a command in a case of the reference corpus | declared by the project; proposed | `tests/references/real_references.py` |
 
 ### Labels

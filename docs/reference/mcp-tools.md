@@ -1,5 +1,7 @@
 # MCP tools reference
 
+[← Configuration](configuration.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Codebase Map →](plugins/codebase-map.md)
+
 The tools and the resource of Daodan's MCP server (`daodan/core/mcp_server.py`; the operations are the methods of
 `MapService` in `daodan/core/mcp_service.py`). The server's role among the surfaces is in
 [Surfaces](../overview/surfaces.md#mcp-server); terms are in the [glossary](../concepts/glossary.md). The code
@@ -46,14 +48,18 @@ a result, not an error):
 | `reason` | why: the files that changed, or the state of the last refresh |
 | `action` | what to run, then to query the run `working` |
 
-**Masking.** Every result, every error message and the resource pass through Secretlint
+**Masking.** Every result, every error message and the resource pass through the secret check
 ([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+
+Source reads apply an earlier check. A private environment file, or an example that fails verification,
+returns numbered lines without their text and a note. Allowing a program to read a key in Kiri does not
+give the MCP client access to the value. The table describes the final check on the response.
 
 | Case | What the client receives |
 |---|---|
 | No secret found | The result unchanged |
 | A secret found | The same JSON shape with the secret replaced, plus `masked_secrets`: the number found |
-| The response cannot be verified or redacted without changing its shape | `{"status": "withheld", "error": "Project content withheld: Secretlint could not verify the response."}` |
+| The response cannot be verified or redacted without changing its shape | `{"status": "withheld", "error": "Project content withheld: the secret check could not verify the response."}` |
 
 **Errors.** A failed call is an MCP tool error whose text is the message; the session continues.
 
@@ -86,14 +92,14 @@ The status record, returned by several tools below, has these keys:
 | Tool | Kind | Parameters (type, default) | Returns | Errors of its own |
 |---|---|---|---|---|
 | `codebase_map_scope` | read-only | `target` (string, `"."`) | `target`, `files`, `sets`, `languages`, `scope`, `project_root` | A target that does not exist or lies outside the project or inside the analysis store |
-| `codebase_map_create_run` | writing | `target` (string, required); `run_id` (string, required); `depth` (`"full"` or `"lite"`, `"full"`); `critical` (boolean, false); `comments` (boolean, false); `docs_only` (boolean, false); `phase` (integer or null, null; 1 to 6); `stop_after` (integer or null, null; 1 to 6); `format` (`"sqlite"` or `"json"`, `"sqlite"`); `engine` (boolean, true); `run_commands` (`"none"` or `"preselected"`, `"none"`) | The full status record | `run already exists…`; `stop_after` with `phase` or `docs_only`; `docs_only` with `phase`; the run id `working` |
+| `codebase_map_create_run` | writing | `target` (string, required); `run_id` (string, required); `depth` (`"full"` or `"lite"`, `"full"`); `critical` (boolean, false); `comments` (boolean, false); `docs_only` (boolean, false); `phase` (integer or null, null; 1 to 6); `stop_after` (integer or null, null; 1 to 6); `format` (`"sqlite"` or `"json"`, `"sqlite"`); `engine` (boolean, true); `run_commands` (`"none"`, `"preselected"` or `null`, default `null` for saved choices or preselection) | The full status record | `run already exists…`; `stop_after` with `phase` or `docs_only`; `docs_only` with `phase`; the run id `working` |
 | `codebase_map_runs` | read-only | none | `runs`: one status record per run, without the full-form keys, with `readable` true, or `{"run_id", "readable": false, "error"}`; `registry`: the store's registry or null | |
 | `codebase_map_status` | read-only | `run_id` (string, required) | The full status record | |
 | `codebase_map_checkpoint` | writing | `run_id` (string, required); `phase` (integer, required; 0 to 8); `event` (`"phase_started"`, `"phase_completed"` or `"blocked"`, required); `message` (string, `""`; at most 10000 characters) | The status record without the full-form keys | The run is not in progress; the phase is not selected for this invocation; on `phase_completed`, the phase's declared outputs are missing, empty or stale; the run id `working` |
 | `codebase_map_events` | read-only | `run_id` (string, required); `after` (integer, 0); `limit` (integer, 100; 1 to 1000); `pipeline_after` (integer, 0) | `run_id`, `events`, `next_cursor`, `has_more`, and `pipeline`: `{"events", "next_cursor", "has_more"}` of the analysis pipeline's own journal | A cursor ahead of its journal |
 | `codebase_map_resume` | writing | `run_id` (string, required); `phase` (integer or null, null; 1 to 7) | The status record without the full-form keys | A published run; a missing target; the run id `working` |
 | `codebase_map_stop` | writing | `run_id` (string, required); `reason` (string, required, not blank) | The full status record. The run becomes `partial` and its background pass is ended | A published run; a blank reason; the run id `working` |
-| `codebase_map_publish` | writing | `run_id` (string, required) | `published` (true), `run_id`, `mirror` | `Publication refused: {…}` with the delivery check; a missing target; the run id `working` |
+| `codebase_map_publish` | writing | `run_id` (string, required) | `published` (true), `run_id`, `mirror` and [`project`](../specs/project-file.md#recording-a-published-run). Check `project.state` before opening `project.path`. A recording failure leaves the run published. | `Publication refused: {…}` with the delivery check; a missing target; the run id `working` |
 
 ## Navigate and read
 
@@ -104,7 +110,7 @@ The status record, returned by several tools below, has these keys:
 | `codebase_map_graph` | read-only, gated | `run_id` (string, required); `paths` (list of strings or null, null); `hops` (integer, 2; 1 to 3); `limit` (integer, 100; 1 to 1000); `engine_store` (string or null, null: `snapshot/engine-edges.sqlite` of the run) | `schema` (`xray/source-graph/v1`), `root`, `target`, `scope`, `inventory`, `manifest_digest`, `query`, `totals`, `truncated`, `calls`, `declarations`, `imports`, `coverage`, `diagnostics`, `run_id`; for a SQLite snapshot also `edge_view`, `requests`, `notes` | A path that is not in the inventory; an `engine_store` that is not an engine SQLite file inside the run |
 | `codebase_map_modules` | writing, gated | `run_id` (string, required); `query` (string or null, null; at most 1000 characters); `refresh` (boolean, false); `brief` (boolean, false); `limit` (integer, 10; 1 to 100); `proposals` (list of objects or null, null); `replace_proposals` (boolean, false) | With no option: `run_id`, `graph_state`, `state`, and for a fresh or stale graph `binding`, `coverage`, `changes`, `modules`, `edges`, `gaps`, `notes`. `query`: the candidates for the name. `brief`: what a model needs before proposing. `proposals` alone: `schema`, `manifest`, `accepted`, `modules`, `graph`, `changes`. Each with `run_id` | An invalid proposal record |
 | `codebase_map_search` | read-only, gated | `run_id` (string, required); `query` (string, required; at most 16384 characters); `anchors` (list of objects or null, null; at most 100); `limit` (integer, 20; 1 to 100) | `schema`, `document_digest`, `exact`, `exact_total`, `exact_truncated`, `ambiguous`, `matched`, `returned`, `truncated`, `limit`, `gaps`, `ranking_policy`, `capabilities`, `results` (each `entity_id`, `kind`, `path`, `start_line`, `end_line`, `signatures`, `provenance`, `score`), `run_id`, `index_state`. An index that is not fresh gives no results and a gap that names `codebase_map_index` | |
-| `codebase_map_index` | writing | `run_id` (string, required); `check` (boolean, false); `break_lock` (boolean, false); `targets` (list of strings or null, null; 1 to 1000 paths); `run_commands` (`"none"` or `"preselected"`, `"none"`) | The index state (`index`, `manifest`, `state`, `reason` or `documents`, `action`), `engine` (the state of the background pass and its coverage per language), `run_id`, and with `targets` a `targets` list (each `path`, `file`, `language`, `state`, and when fresh `edges` and `holes`) | `targets` on a run other than `working`; `check` with `run_commands="preselected"`; a target outside the run's target |
+| `codebase_map_index` | writing | `run_id` (string, required); `check` (boolean, false); `break_lock` (boolean, false); `targets` (list of strings or null, null; 1 to 1000 paths); `run_commands` (`"none"`, `"preselected"` or `null`, default `null` for saved choices or preselection) | The index state (`index`, `manifest`, `state`, `reason` or `documents`, `action`), `engine` (the state of the background pass and its coverage per language), `run_id`, and with `targets` a `targets` list (each `path`, `file`, `language`, `state`, and when fresh `edges` and `holes`) | `targets` on a run other than `working`; `check` with `run_commands="preselected"`; a target outside the run's target |
 | `codebase_map_read` | read-only, gated | `run_id` (string, required); `requests` (list of objects, required; 1 to 1000). A request has `path` and any of `symbols`, `ranges`, `full_file`, `context` | `schema`, `root`, `target`, `scope`, `inventory`, `files` (each `path`, `raw_hash`, `hash`, `status`, `parser_profile`, `parser_notes`, `notes`, `blocks`), `metrics`, `run_id` | A source that changed since the snapshot; an unknown symbol; a result over 4000000 characters |
 | `codebase_map_artifact` | read-only | `run_id` (string, required); `name` (string, required) | `run_id`, `name`, `content`, `bytes`, `truncated` (true past 2000000 bytes), `sha256` | `artifact is not declared by this run`; `declared artifact has not been delivered`; the run id `working` |
 

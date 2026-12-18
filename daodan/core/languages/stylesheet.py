@@ -38,7 +38,7 @@ from typing import Callable, Iterator
 from urllib.parse import urlsplit
 
 from . import _treesitter
-from .base import ClassInfo, FunctionInfo, ImportInfo, ParameterInfo, ParseResult
+from .base import MAX_SYMBOL_LINE, LanguageAdapter, ClassInfo, FunctionInfo, ImportInfo, ParameterInfo, ParseResult
 from .comments import CommentToken
 
 __all__ = [
@@ -1628,10 +1628,16 @@ def _decode_escapes(name: str) -> str:
     return "".join(out)
 
 
-class _StylesheetAdapter:
+class _StylesheetAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def file_level_reason(self, lines: list[str]) -> str | None:
+        # In a minified sheet every rule would hash the whole line and change on every edit.
+        if any(len(line) > MAX_SYMBOL_LINE for line in lines):
+            return "minified stylesheet; precise rule selection disabled"
+        return None
+
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         dialect = dialect_for(file_path)
         sheet = parse_sheet(content, dialect)
         result = ParseResult(

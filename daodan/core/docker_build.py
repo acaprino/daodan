@@ -26,7 +26,7 @@ the Dockerfile's line, and the stage is not run: a build argument without a valu
 or a tmpfs, a heredoc, an insecure RUN, a COPY or ADD from another stage or image, of a remote source or an
 archive, with --parents, --exclude, --checksum, --chown or --chmod, a source outside the context or not in it, a
 USER other than root, a word that expands a variable the Dockerfile does not set (the base image's environment
-may), FROM scratch, and a last RUN that does not run the build.
+may), FROM scratch, a FROM whose base BuildKit left unresolved or empty, and a last RUN that does not run the build.
 """
 from __future__ import annotations
 
@@ -179,6 +179,12 @@ def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[st
     pre-map's, relative to the context, a folder ending in /)."""
     from daodan.core import container
     walked, kept, links, _ = container.carried(Path(project))
+    return within([item[0] for item in (*kept, *links)], context, excluded, walked)
+
+
+def within(paths, context: str, excluded=(), walked=()) -> tuple[set[str], set[str]]:
+    """The files and folders of the build context `context`, relative to it, from the checkout's `paths` and the
+    folders `walked` (each file's own folders besides), less what its .dockerignore leaves out (`excluded`)."""
     base = posixpath.normpath(context)
 
     def inside(rel: str) -> str | None:
@@ -188,7 +194,7 @@ def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[st
 
     left = [entry.rstrip("/") for entry in excluded]
     out = lambda rel: any(rel == entry or rel.startswith(entry + "/") for entry in left)  # noqa: E731
-    files = {rel for rel in (inside(item[0]) for item in (*kept, *links)) if rel is not None and not out(rel)}
+    files = {rel for rel in (inside(path) for path in paths) if rel is not None and not out(rel)}
     folders = {rel for rel in (inside(folder) for folder in walked) if rel is not None}
     folders |= {rel[:at] for rel in files for at, char in enumerate(rel) if char == "/"}  # each file's folders
     return files, {rel for rel in folders if rel == "." or not out(rel)} | {"."}
@@ -216,6 +222,15 @@ def _sources(pattern: str, files: set[str], folders: set[str]) -> list[tuple[str
     parts = path.split("/")
     return sorted((rel, rel in folders) for rel in files | (folders - {"."}) if len(rel.split("/")) == len(parts)
                   and all(fnmatch.fnmatchcase(a, b) for a, b in zip(rel.split("/"), parts)))
+
+
+def absent_sources(stages: list[dict], files: set[str], folders: set[str]) -> list[tuple[dict, str]]:
+    """Each COPY or ADD from the build context (`files`, `folders`: the context's, relative to it) with a source that
+    names nothing in it or leaves it, `(instruction, source)`: BuildKit's build stops there. A copy from another
+    stage or image, a heredoc and a remote source read no context."""
+    return [(item, source) for stage in stages for item in stage.get("commands") or ()
+            if item["kind"] in ("COPY", "ADD") and not item.get("from") and not item.get("files")
+            for source in item.get("sources") or () if not URL.search(source) and not _sources(source, files, folders)]
 
 
 def _under(files: set[str], folder: str) -> list[str]:
@@ -272,6 +287,11 @@ def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: st
 
     if image == "scratch":
         gap({"line": stages[chain[0]]["line"], "original": f"FROM {image}"}, "an empty filesystem has no shell")
+    for stage in (stages[index] for index in chain):  # a FROM BuildKit left unresolved names no sure image or stage
+        if stage.get("unmatched") or not stage["base"]:
+            gap({"line": stage["line"], "original": f"FROM {stage['base']}".rstrip()},
+                f"BuildKit left the base unresolved: {', '.join(stage['unmatched'])} without a value"
+                if stage.get("unmatched") else "BuildKit names no base image")
     if not runs or not re.search(builds, " ".join(runs[-1].get("cmd") or ())):
         item = runs[-1] if runs else {"line": last["line"], "original": f"FROM {last['base']}"}
         gap(item, f"the stage's last RUN does not run the build the analyzer replaces (`{builds}`)")
@@ -511,6 +531,7 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
         entrypoint="", prepare=["sh", "-c", "\n".join([*plan["lines"], *setup])],
         registries=tuple(dict.fromkeys((*container.REGISTRIES, *plan["hosts"]))),
         dotenv_env=sorted((plan.get("dotenv") or {}).items()),
+        prepare_dotenv=sorted((plan.get("dotenv") or {}).items()),
         inputs=lambda: {**{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                            for url, digest, name in files}, **(carried() if carried else {})}, **options)
 

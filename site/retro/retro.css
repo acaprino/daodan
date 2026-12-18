@@ -1,0 +1,355 @@
+/* Daodan landing, the alternative look: turn-of-the-millennium futurism. A cobalt blue field,
+   very large uppercase type, small mono labels like an instrument readout, pixel lettering, white line drawings in
+   isometric view with one fluorescent accent. Three grounds: the blue field, cool white, deep navy. Square corners. */
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-sans-latin-500.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+
+html, body { margin: 0; background: #2546a6; overflow-x: clip; }
+
+:root {
+  --blue: #2546a6;        /* the field: a muted cobalt, not a vivid electric blue */
+  --blue-deep: #1b3687;
+  --blue-dark: #132766;
+  --fluo: #6ff6ff;        /* the one fluorescent accent: what is lit */
+  --white: #ffffff;
+  --paper: #eef3fb;       /* cool white */
+  --navy: #040a1c;
+  --ink: #06103a;         /* text on the cool white */
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);        /* entering, landing */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* moving from one place to another */
+  --rule: #ffffff59;       /* every hairline on the blue field and on navy */
+  --text-mute: #ffffffc7;  /* labels on blue */
+  --mute-navy: #c3cff0;    /* quieter text on navy */
+  --hover: #ffffff26;
+  --press: #ffffff40;
+  --gutter: clamp(20px, 4.4vw, 64px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 1rem/1.5 var(--sans); color: var(--white); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; }
+code { font-family: var(--mono); font-size: 0.8125rem; }
+:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; } /* a target of the skip link, focused by script only */
+.light :focus-visible { outline-color: var(--blue); }
+.sprite { position: absolute; }
+.icon { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: 8px; top: 8px; transform: translateY(calc(-100% - 16px)); z-index: 30; background: var(--white); color: var(--blue); padding: 8px 12px; font-weight: 500; text-decoration: none; }
+.skip:focus { transform: none; }
+
+/* The small mono label: uppercase, tracked, like a readout. */
+.nav__links a, .brand, .hero__kicker, .hud, .btn, .cell__n, .step__n, .term__bar, .closing__row, .cta__status { font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ------------------------------------------------------------ type */
+
+h1 { font-size: clamp(2rem, 1rem + min(7vw, 9.4vh), 10.2vw); font-weight: 400; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; }
+h2 { font-size: clamp(2.4rem, 1rem + min(4.2vw, 6.5vh), 4.5rem); font-weight: 400; line-height: 0.98; letter-spacing: -0.035em; text-transform: uppercase; text-wrap: balance; }
+h3 { font-size: 1.5rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+.lede { font-size: 1.0625rem; line-height: 1.45; max-width: 30em; text-wrap: pretty; }
+
+/* pixel lettering */
+.px { display: block; fill: currentColor; shape-rendering: crispEdges; }
+
+/* ------------------------------------------------------------ the blue field and corner marks */
+
+.field, .topbar { background-color: var(--blue); }
+.field { position: relative; }
+.field::before, .field::after { content: "+"; position: absolute; top: 12px; font: 400 1rem/1 var(--mono); color: var(--text-mute); pointer-events: none; }
+.field::before { left: calc(var(--gutter) / 2 - 5px); }
+.field::after { right: calc(var(--gutter) / 2 - 5px); }
+
+/* ------------------------------------------------------------ nav */
+
+.nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 64px; border-bottom: 1px solid var(--rule); }
+.brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; letter-spacing: 0.16em; text-decoration: none; transition: color 150ms ease; }
+.brand__led { width: 10px; height: 10px; background: var(--fluo); }
+.nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(14px, 2.4vw, 32px); }
+.nav__links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; transition: color 150ms ease, background-color 150ms ease; }
+/* GitHub is a way out, not the action: drawn in line, so the install button stays the one solid control on the first screen */
+.nav__links .nav__gh { position: relative; min-height: 32px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--rule); font-weight: 500; }
+.nav__links .nav__gh::after, .closing__links a::after { content: ""; position: absolute; inset: -6px 0; } /* a 44px hit area round the 32px box */
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* ------------------------------------------------------------ the action */
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--white); background: var(--white); color: var(--blue); font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color 200ms, border-color 200ms, color 200ms; }
+.btn--line { background: none; color: var(--white); }
+a.btn .btn__icon { display: none; } /* without the script the first button is a link to the guide, not a copy */
+.btn__icon { display: inline-flex; }
+.cta { display: grid; gap: 12px; width: min(100%, 520px); margin-top: 24px; }
+.cta__row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+.cta .i-check, .cta .i-alert, .cta[data-state] .i-copy { display: none; }
+.cta[data-state="copied"] .i-check, .cta[data-state="error"] .i-alert { display: block; }
+.cmd { display: flex; align-items: baseline; gap: 12px; min-height: 44px; padding: 12px 16px; background: var(--blue-dark); }
+.cmd code, .term code { font-size: 0.8125rem; line-height: 1.5; user-select: all; overflow-wrap: anywhere; }
+.cmd__p { font: 400 0.8125rem/1.5 var(--mono); color: var(--fluo); user-select: none; }
+.cta__status { min-height: 1.5em; color: var(--fluo); } /* always there, so the live region is heard and nothing below moves */
+.cta[data-state="error"] .cta__status { color: var(--white); }
+
+/* ------------------------------------------------------------ hero */
+
+.hero { display: flex; flex-direction: column; min-height: calc(100svh - 64px); }
+.hero__top { position: relative; flex: 1 1 auto; display: grid; padding-block: 20px 8px; }
+.hero__kicker { width: fit-content; margin-bottom: 12px; } /* the typing steps one character at a time */
+.stagefig { display: grid; place-items: center; min-height: 0; }
+.scene { display: block; width: auto; height: min(40svh, 600px); max-width: 100%; overflow: visible; }
+.hero__bottom { padding-bottom: clamp(24px, 4vw, 40px); }
+.hero__row { display: grid; gap: 28px; margin-top: clamp(20px, 3vw, 32px); padding-top: clamp(20px, 3vw, 32px); border-top: 1px solid var(--rule); }
+.hud { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; align-content: start; }
+.hud dt { color: var(--text-mute); }
+/* the one control that stops the drawing: shown by the script while the drawing moves */
+.hud__btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: 24px; margin-left: 8px; padding: 0 8px; box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.hud__btn[hidden] { display: none; }
+.hud__btn[aria-pressed="true"] { background: var(--white); color: var(--blue); }
+.hud__btn:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px; }
+.hud dd { min-height: 1.5em; overflow-wrap: anywhere; }
+.hud code, .stagecap code { overflow-wrap: anywhere; font-size: 1em; color: var(--fluo); text-transform: none; letter-spacing: 0; }
+/* On a phone the readout is under the fold: the caption under the drawing names the file the trace ends on. */
+.stagecap { margin-top: 10px; min-height: 1.5em; font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ------------------------------------------------------------ the isometric drawings. White lines; the map in white; the accent on what is lit. */
+
+.scene polygon, .scene path, .scene ellipse, .mini polygon, .mini path { stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plane, .post, .cage { fill: none; stroke: var(--d-line); stroke-width: 1; stroke-dasharray: 3 5; }
+.pane { fill: var(--d-pane); stroke: var(--d-line); stroke-width: 1; }
+.edge { fill: none; stroke: var(--d-line); stroke-width: 1.25; }
+.slab polygon { stroke: var(--d-line); stroke-width: 1; transition: fill 400ms; }
+.slab .f-t { fill: var(--d-top); } .slab .f-l { fill: var(--d-left); } .slab .f-r { fill: var(--d-right); }
+.node .f-t, .finding .f-t { fill: var(--white); } .node .f-l, .finding .f-l { fill: #c9d6ff; } .node .f-r, .finding .f-r { fill: #9db3ff; }
+.node polygon, .finding polygon { stroke: var(--blue-dark); }
+.slab.is-on .f-t, .gate .f-t { fill: var(--d-lit); } .slab.is-on .f-l, .gate .f-l { fill: var(--d-lit-l); } .slab.is-on .f-r, .gate .f-r { fill: var(--d-lit-r); }
+.ink { fill: none; stroke: var(--blue); stroke-width: 2; }
+.route { fill: none; stroke: var(--d-lit); stroke-width: 2.5; opacity: 0; }
+.route--drop { stroke-width: 2; }
+.route.is-on { opacity: 1; }
+/* the small drawings move a few times and stop, within 5s (WCAG 2.2.2) */
+.exit { fill: none; stroke: var(--d-lit); stroke-width: 1.5; stroke-dasharray: 4 6; animation: march 1.6s linear 3; }
+.pulse .f-t { animation: pulse 3.2s ease-in-out 1; animation-delay: calc(var(--d) * 0.4s); }
+@keyframes march { to { stroke-dashoffset: -20; } }
+@keyframes pulse { 0%, 70%, 100% { fill: var(--d-top); } 82% { fill: var(--d-lit-l); } }
+.field { --d-line: #ffffffd9; --d-pane: #2546a640; --d-top: #3a5bbd; --d-left: #213f9a; --d-right: #183280; --d-lit: var(--fluo); --d-lit-l: #21c4e0; --d-lit-r: #1296b4; }
+.scene .slab.is-on, .scene .route { filter: drop-shadow(0 0 6px #6ff6ffcc); }
+/* What only the script draws: the pulse running a route, the rings it leaves, the finding flashing as a trace starts. */
+.packet { fill: var(--white); filter: drop-shadow(0 0 4px var(--fluo)) drop-shadow(0 0 10px var(--fluo)); }
+.trail { fill: none; stroke: var(--white); stroke-width: 3.5; filter: drop-shadow(0 0 3px var(--fluo)) drop-shadow(0 0 8px var(--fluo)); }
+.ripple { fill: none; stroke: var(--fluo); stroke-width: 1.5; opacity: 0; }
+.scene .node polygon { transition: fill 150ms ease; }
+.scene .tile polygon { transition-duration: 250ms; }
+.scene[data-ready] .edge { stroke-dasharray: 1 1; } /* the paths have pathLength 1: the script draws them in */
+.finding-wrap.is-hot .f-t { fill: var(--fluo); }
+.finding-wrap .f-t { transition: fill 150ms ease; }
+/* the foil on the finding (only where WebGPU draws it): under the face's outline, which turns clear; the flash shows the face again */
+.holo-slot { overflow: visible; pointer-events: none; }
+.holo { width: 100%; height: 100%; opacity: 0; transition: opacity 150ms ease; }
+.holo__gl { display: block; width: 100% !important; height: 100% !important; } /* over the pixel size the library writes */
+.holo.is-live { opacity: 1; }
+.finding-wrap.is-hot .holo { opacity: 0; }
+.finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 0; transition: fill 150ms ease, fill-opacity 0s 150ms; } /* clear once the foil is back, so nothing shows through */
+.finding-wrap.has-holo.is-hot .f-t { transition: none; } /* straight to the fluorescent face, under the foil that fades */
+/* The opening frame stays underneath the live graph while WebGPU starts. */
+.hero__holo { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__holo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.hero__gl { position: absolute; inset: 0; z-index: 1; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 240ms var(--ease); }
+.hero__holo.is-live .hero__gl { opacity: 1; }
+.hero > .wrap { position: relative; z-index: 1; }
+/* The headline enters once, in CSS, so it plays even if the script never comes; the drawing's opening waits for it.
+ *    0  the kicker types itself out (560ms, 17 steps)
+ *   80  a fluorescent block covers line 1 from the left (340ms), then uncovers it to the right (280ms)
+ *  200  the same on line 2
+ *  820  the full stop lands (280ms, eased out)
+ *  700  the lede with the action, then the readout, rise 8px and fade in (380ms, 60ms apart)
+ *  820  the drawing starts its own opening, timed from the full stop (retro.js) */
+h1 .line { display: block; }
+h1 .line__in { position: relative; display: inline-block; }
+h1 .stop { display: inline-block; color: var(--fluo); }
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__kicker { animation: type 560ms steps(17, end) both; }
+  .js h1 .line__in { animation: ink 620ms linear calc(80ms + var(--i) * 120ms) both; }
+  .js h1 .line__in::after { content: ""; position: absolute; inset: 0.08em -0.06em 0.05em; background: var(--fluo); transform: scaleX(0); pointer-events: none; animation: wipe 620ms calc(80ms + var(--i) * 120ms) both; }
+  .js h1 .stop { transform-origin: 0 100%; animation: stop 280ms var(--ease) 820ms both; }
+  .js .hero__row > * { animation: rise 380ms var(--ease) 700ms both; }
+  .js .hero__row > * + * { animation-delay: 760ms; }
+  .js .stagecap { animation: rise 380ms var(--ease) 700ms both; }
+  /* held until the headline's face has loaded (the head script, at most 800ms); never replayed by a late script */
+  .wait .hero__kicker, .wait h1 .line__in, .wait h1 .line__in::after, .wait h1 .stop, .wait .hero__row > *, .wait .stagecap { animation-play-state: paused; }
+  .nointro .hero__kicker, .nointro h1 .line__in, .nointro h1 .line__in::after, .nointro h1 .stop, .nointro .hero__row > *, .nointro .stagecap { animation: none; }
+}
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ink { 0%, 54.9% { color: transparent; } 55%, 100% { color: var(--white); } }
+@keyframes wipe {
+  0% { transform: scaleX(0); transform-origin: 0 50%; animation-timing-function: var(--ease-in-out); }
+  55% { transform: scaleX(1); transform-origin: 0 50%; }
+  55.01% { transform: scaleX(1); transform-origin: 100% 50%; animation-timing-function: var(--ease-in-out); }
+  100% { transform: scaleX(0); transform-origin: 100% 50%; }
+}
+@keyframes stop { from { opacity: 0; transform: scale(0); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+/* The script starts the drawing collapsed; until it has, the finished drawing waits unseen (the 4s fallback in
+   index.html takes the class "js" away if the script never runs). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .scene:not([data-ready]) { opacity: 0; }
+}
+.light { --d-line: var(--blue); --d-pane: none; --d-top: var(--white); --d-left: #d5e0ff; --d-right: #b4c6ff; --d-lit: var(--blue); --d-lit-l: var(--blue-deep); --d-lit-r: var(--blue-dark); }
+
+/* ------------------------------------------------------------ sections */
+
+.section { padding-block: clamp(64px, 9vw, 128px); }
+.light { background: var(--paper); color: var(--ink); }
+.dark { background: var(--navy); color: var(--paper); }
+.sechead { display: grid; gap: 16px; align-items: end; padding-bottom: clamp(24px, 3vw, 40px); }
+.light h2 { color: var(--blue); }
+.sechead__note { max-width: 26em; font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; } /* the section's promise, read as a lede */
+
+/* the four modules: cells ruled with dashes, a pixel number on each */
+#modules { padding-bottom: 0; }
+.grid { display: grid; border-top: 1px dashed var(--blue); }
+.cell { display: flex; flex-direction: column; padding: 24px 0 32px; border-bottom: 1px dashed var(--blue); min-width: 0; }
+.cell__n { display: flex; align-items: flex-end; justify-content: space-between; color: var(--blue); }
+.px--n { height: 28px; }
+.cell h3 { margin-top: 28px; }
+.cell__body { margin-top: 12px; font-size: 0.9375rem; line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+.mini { display: block; width: 100%; max-width: 360px; height: auto; margin: 28px auto 0; overflow: visible; }
+.facts { display: grid; gap: 8px; margin-top: 20px; font: 400 0.8125rem/1.5 var(--mono); }
+.facts li { display: flex; align-items: baseline; gap: 12px; }
+.facts li::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--blue); translate: 0 -1px; }
+
+/* One checkout change, read from each reviewer's perspective. */
+.risk-review, .setup { display: grid; gap: 32px; }
+.risk-review p { max-width: 27em; margin-top: 20px; text-wrap: pretty; }
+.risk-review a { display: inline-block; padding-block: 12px; margin-top: 8px; color: var(--blue); text-underline-offset: 0.2em; }
+.risk-checks { border-top: 1px dashed var(--blue); }
+.risk-checks > div { display: grid; gap: 6px; padding-block: 16px; border-bottom: 1px dashed var(--blue); }
+.risk-checks dt { font: 500 0.75rem/1.5 var(--mono); color: var(--blue); letter-spacing: 0.06em; text-transform: uppercase; }
+.risk-checks dd { text-wrap: pretty; }
+
+/* set up: the steps, and the command of the chosen one */
+.steps { border-top: 1px solid var(--rule); }
+.step { padding: 20px 0 20px 24px; border-bottom: 1px solid var(--rule); border-left: 2px solid transparent; transition: border-left-color 150ms ease; }
+.step h3, .step__btn { display: flex; align-items: baseline; gap: 20px; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; transition: color 150ms ease; }
+.step__btn { all: unset; display: flex; align-items: baseline; gap: 20px; width: 100%; cursor: pointer; }
+.step__btn:focus-visible { outline: 2px solid var(--fluo); outline-offset: 3px; }
+.step__n { flex: none; width: 20px; } /* 20 + the 20px gap: the description hangs at 40px, under the title */
+.step p { margin: 12px 0 0 40px; font-size: 0.9375rem; color: var(--mute-navy); max-width: 34em; }
+.term { border: 1px solid var(--rule); align-self: start; min-width: 0; }
+.term__bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--rule); color: var(--mute-navy); text-transform: none; }
+.term__body { display: grid; gap: 8px; padding: 16px; min-height: 148px; align-content: start; }
+.term__line { display: flex; align-items: baseline; gap: 12px; }
+/* With the script one step is open at a time and the terminal shows its command. */
+.js .step p { display: none; }
+.js .step { cursor: pointer; }
+.js .step.is-on { border-left-color: var(--fluo); cursor: default; }
+.js .step.is-on .step__n { color: var(--fluo); } /* only the chosen step is lit */
+.js .step.is-on p { display: block; }
+.js .step:not(.is-on) h3 { color: var(--mute-navy); }
+.js .term__line { display: none; }
+.js .term__line.is-on { display: flex; }
+.js .term__line.is-on code::after { content: ""; display: inline-block; width: 0.55em; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; background: var(--fluo); animation: blink 1.1s steps(1) 4; }
+
+/* faq */
+.faqgrid { display: grid; gap: clamp(24px, 4vw, 48px); }
+.faq { border-top: 1px dashed var(--blue); min-width: 0; }
+.faq__item { border-bottom: 1px dashed var(--blue); }
+.faq__item summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 16px 0; font-size: 1.0625rem; cursor: pointer; list-style: none; transition: color 150ms ease; }
+.faq__item summary:active { color: var(--blue-deep); }
+.light .faq__item summary:focus-visible { outline-offset: -2px; } /* inside the row, clear of the dashed rules */
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary .icon { color: var(--blue); transition: transform 250ms var(--ease); }
+.faq__item[open] summary .icon { transform: rotate(180deg); }
+.faq__item p { padding: 0 32px 20px 0; font-size: 0.9375rem; max-width: 64ch; }
+.faq code { color: var(--blue); }
+
+/* the closing field: the action once more, over the name in pixels */
+.band { padding-top: clamp(64px, 9vw, 128px); }
+.band::before, .band::after { top: 28px; }
+.band__in { display: grid; gap: 28px; }
+.band h2 { max-width: 12em; }
+.band .cta { margin-top: 0; }
+.band__mark { margin-top: clamp(48px, 7vw, 96px); }
+.px--mark { width: 100%; height: auto; color: #ffffff2e; } /* the name stays behind the action */
+.band__mark { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 3vw, 40px); }
+/* the foil seal beside the name, like the hologram on a boxed program of 2000: a CSS foil, then the WebGPU one over it */
+.seal { position: relative; width: clamp(84px, 12vw, 168px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 34% 28%, #ffffffd9, #fff0 38%), conic-gradient(from 210deg, #f6d2ff, #c9efff, #d6ffe9, #fff4c9, #ffd6e8, #d9d2ff, #f6d2ff);
+  box-shadow: 0 0 0 1px #ffffff8c, 0 12px 32px -12px #0a184d99; }
+.seal__gl { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border-radius: 50%; /* over the pixel size the library writes on the canvas, so the canvas follows the seal */ opacity: 0; transition: opacity 400ms var(--ease); }
+.seal.is-live .seal__gl { opacity: 1; }
+.seal__ink { position: absolute; inset: 0; width: 100%; height: 100%; color: #16245e; }
+.seal__ink text { font: 500 7.2px/1 var(--mono); letter-spacing: 0.12em; fill: currentColor; opacity: 0.78; }
+.seal__rim { fill: none; stroke: currentColor; stroke-width: 0.6; opacity: 0.45; }
+.seal__tick { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: square; opacity: 0.82; }
+.closing__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 24px 28px; }
+.closing__links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.closing__links a { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; text-underline-offset: 4px; transition: color 150ms ease; }
+
+@media (hover: hover) {
+  .btn:hover { background: var(--fluo); border-color: var(--fluo); color: var(--blue-dark); }
+  .btn--line:hover { background: var(--hover); border-color: var(--white); color: var(--white); }
+  .nav__links a:hover, .closing__links a:hover, .brand:hover { color: var(--fluo); }
+  .nav__links .nav__gh:hover { background: var(--fluo); color: var(--blue-dark); }
+  .hud__btn:hover { background: var(--hover); }
+  .js .step:not(.is-on):hover { border-left-color: #6ff6ff66; }
+  .js .step:not(.is-on):hover h3 { color: #e2e9fb; }
+  .faq__item summary:hover { color: var(--blue); }
+}
+/* pressed comes after hover, so a press shows while the pointer is over the control */
+.btn:active { background: #3fd9e6; border-color: #3fd9e6; color: var(--blue-dark); }
+.btn--line:active { background: var(--press); border-color: var(--white); color: var(--white); }
+.nav__links a:active, .closing__links a:active { color: #3fd9e6; }
+@media (max-width: 480px) {
+  .nav__links a:first-child { display: none; }
+  .cta__row { grid-template-columns: 1fr; }
+  .sechead h2 { font-size: clamp(2rem, 10.2vw, 2.4rem); }
+}
+@media (min-width: 800px) {
+  .hero__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .sechead { grid-template-columns: minmax(0, 1fr) auto; }
+  .sechead__note { max-width: min(26em, 35vw); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); }
+  .facts { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  /* Hero, review, set up and questions share one split. */
+  .setup, .risk-review { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .faqgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
+  .band__in { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
+  .facts { grid-template-columns: 1fr; }
+  .risk-checks > div { grid-template-columns: 9rem 1fr; gap: 24px; align-items: baseline; }
+  .cell--fig .mini { margin-top: auto; padding-top: 28px; }
+}
+/* The drawing stands beside the headline only from 1200px, where the two fit without touching; below, they stack. */
+@media (min-width: 1200px) {
+  .hero { --scene-height: min(52svh, 600px, 32vw); }
+  .hero__holo img { object-position: 80% top; }
+  .hero__top { padding-block: 24px 0; min-height: 28svh; }
+  .hero__kicker { position: absolute; top: 24px; left: var(--gutter); margin: 0; }
+  .stagecap { display: none; }
+  .stagefig { position: absolute; top: 20px; right: var(--gutter); height: var(--scene-height); z-index: 0; }
+  .scene { height: 100%; }
+  .hero__bottom { position: relative; z-index: 1; container-type: inline-size; }
+  /* The longer line takes 8.32em in Plex. Reserve the drawing's full height to leave a gap beside it. */
+  h1 { font-size: clamp(2.75rem, 1rem + 9.4vh, (100cqw - var(--scene-height)) / 8.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .exit, .pulse .f-t, .js .term__line.is-on code::after { animation: none; }
+  .slab polygon, .faq__item summary .icon, .seal__gl, .holo, .hero__gl, .finding-wrap .f-t { transition: none; }
+}
+@media (forced-colors: active) {
+  .seal, .holo-slot, .hero__holo { display: none; } /* decorative foil: nothing to keep in a system palette */
+  .finding-wrap.has-holo:not(.is-hot) .f-t { fill-opacity: 1; }
+  h1 { line-height: 1.1; }
+  .step { border-left-color: Canvas; }
+  .js .step.is-on { border-left-color: Highlight; }
+  .faq__item summary .icon { color: CanvasText; }
+}

@@ -19,7 +19,7 @@ Decisions: [Model Makefiles with Make's own database](../../docs/adr/2026-12-11-
 [List Mise tasks from the shared configuration files](../../docs/adr/2026-12-11-list-mise-tasks-from-the-shared-configuration-files.md),
 [Start Compose services from the resolved model](../../docs/adr/2026-11-28-start-compose-services-from-the-resolved-model-in-daodans-pod.md),
 [Build the Dockerfile stage a CI names as a test](../../docs/adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md),
-[Name environment files with one rule](../../docs/adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md).
+[Name environment files with one rule](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md).
 
 ## Method
 

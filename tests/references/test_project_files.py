@@ -517,6 +517,34 @@ def test_project_files_write_runs_no_git_fsmonitor_or_hook_on_host(tmp_path, mon
     assert list(marks.iterdir()) == []
 
 
+def test_a_file_of_an_earlier_schema_is_written_again_from_the_files_its_own_nodes_name(tmp_path, monkeypatch):
+    import json
+    import sqlite3
+    import pytest
+
+    fixtures = tmp_path / "fixtures"
+    case_dir = fixtures / "demo"
+    case_dir.mkdir(parents=True)
+    (case_dir / "source.json").write_text(json.dumps({"repo": "https://example.invalid/demo", "commit": "a" * 40}), encoding="utf-8")
+    (case_dir / "system.json").write_text(json.dumps({"nodes": [{"name": "Demo", "type": "altro", "what": "w", "members": ["."]}], "flows": [], "gaps": []}), encoding="utf-8")
+    (case_dir / "graph.json").write_text(json.dumps({"modules": [{"name": "demo", "root": ".", "manifest": "src/app.py", "languages": ["python"], "technologies": []}], "module_edges": [], "externals": [], "routes": [], "external_calls": [], "stores": {}, "gaps": []}), encoding="utf-8")
+    (case_dir / "commands.json").write_text(json.dumps({"commands": [], "gaps": []}), encoding="utf-8")
+    monkeypatch.setattr(project_files.real_references, "FIXTURES", fixtures)
+    first = project_files.write_from_tree("demo", ["src/app.py", "README.md"], "2026-12-01T10:00:00+01:00")
+    with closing(project_file.open_project(first)) as db:
+        before = {row["id"]: project_file._content(row) for row in project_file.state(db).values()}
+    files, folders, when = project_files.existing_tree(first)
+    assert "src/app.py" in files and "src" in folders and when == "2026-12-01T09:00:00Z"
+    with closing(sqlite3.connect(first)) as raw:  # another schema: Daodan refuses the file, SQLite still reads it
+        raw.execute("CREATE TABLE earlier (x INTEGER) STRICT")
+        raw.commit()
+    with pytest.raises(project_file.ProjectError, match="schema"):
+        project_file.open_project(first).close()
+    assert project_files.main(["--from-existing", "demo"]) == 0
+    with closing(project_file.open_project(first)) as db:  # the same objects, with the same ids and content
+        assert {row["id"]: project_file._content(row) for row in project_file.state(db).values()} == before
+
+
 def test_app_view_top_keeps_files_on_code_modules_and_does_not_keyerror_on_ui_app(tmp_path):
     """UI `applicazione` nodes in `outside` must never steal files from code modules or raise KeyError on open."""
     import pytest

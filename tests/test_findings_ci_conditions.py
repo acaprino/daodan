@@ -1,0 +1,213 @@
+"""Which GitHub jobs and steps the workflow evaluator (`premap/workflow_linux.mjs`) resolves as running on Daodan's
+Ubuntu, and what the CI reader keeps of the others. A test marked `xfail` asserts the correct behaviour of a defect
+still open (its reason says which); once the defect is fixed it passes, the strict marker fails the run, and the marker
+goes. A test whose name says `documents` pins today's behaviour where the correct one waits for an owner's decision,
+named beside it.
+
+The evaluator runs for real: Node (Modal's image) runs `workflow_linux.mjs` over the `@actions/expressions` tarball
+that `renovate.EXPRESSIONS` pins, unpacked as `renovate.EACH` unpacks it. Downloading that tarball is the only network
+these tests use; without Node, tar or the download they are skipped, with the cause."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import subprocess
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+from daodan.core import dynamic
+from daodan.core.premap import renovate
+
+WORKFLOW = ".github/workflows/tests.yml"
+PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
+APT = {"run": "sudo apt-get install -y jq"}
+OS_MATRIX = {"strategy": {"matrix": {"os": ["windows-latest", "ubuntu-latest"]}}, "runs-on": "${{ matrix.os }}"}
+
+
+@pytest.fixture(scope="module")
+def evaluate(tmp_path_factory):
+    """`evaluate(doc)`: the workflow `doc` as `workflow_linux.mjs` annotates it, `daodanUbuntu` on each job and
+    step."""
+    node = shutil.which("node") or "/usr/local/bin/node"
+    if not Path(node).exists() or shutil.which("tar") is None:
+        pytest.skip("the workflow evaluator needs node and tar (Modal's image)")
+    url, digest, name = renovate.EXPRESSIONS
+    home = tmp_path_factory.mktemp("daodan-workflow")
+    try:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            data = response.read()
+    except Exception as error:  # noqa: BLE001 - any network failure skips the evaluator's tests, with its cause
+        pytest.skip(f"download of {url} failed: {type(error).__name__}: {error}")
+    if hashlib.sha256(data).hexdigest() != digest:
+        pytest.skip(f"the tarball at {url} is not the pinned one ({digest})")
+    (home / name).write_bytes(data)
+    (home / "expressions").mkdir()
+    done = subprocess.run(["tar", "--no-same-owner", "-xzf", str(home / name), "-C", str(home / "expressions"),
+                           "--strip-components=1"], capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        pytest.skip(f"tar did not unpack the tarball: {done.stderr[-300:]}")
+    shutil.copyfile(Path(renovate.__file__).with_name("workflow_linux.mjs"), home / "workflow_linux.mjs")
+
+    def run(doc: dict) -> dict:
+        ran = subprocess.run([node, str(home / "workflow_linux.mjs")], input=json.dumps(doc), capture_output=True,
+                             text=True, timeout=120, check=False)
+        if ran.returncode != 0:
+            pytest.fail(f"setup: workflow_linux.mjs exited {ran.returncode}: {ran.stderr[-800:]}")
+        return json.loads(ran.stdout)
+    return run
+
+
+def marks(evaluate, job: dict) -> tuple:
+    """`(the job's daodanUbuntu, [each step's])` as the evaluator writes them, in a workflow on `push` only."""
+    annotated = evaluate({"on": "push", "jobs": {"j": job}})["jobs"]["j"]
+    return (annotated.get("daodanUbuntu", "missing"),
+            [step.get("daodanUbuntu", "missing") for step in annotated["steps"]])
+
+
+def read(doc: dict, tests=()) -> tuple[dict, list[dict]]:
+    return renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+                               lambda _: None, list(tests))
+
+
+# ------------------------------------------------------------------------------------------------ runners
+
+def test_the_evaluator_resolves_the_runner_and_condition_forms_it_knows(evaluate):
+    """An `ubuntu-latest` or `windows-latest` label, a matrix keyed `os`, and conditions on `runner.os` and on that
+    matrix: each job and step is true or false."""
+    assert marks(evaluate, {"runs-on": "ubuntu-latest", "steps": [APT]}) == (True, [True])
+    assert marks(evaluate, {"runs-on": "windows-latest", "steps": [APT]}) == (False, [False])
+    assert marks(evaluate, {**OS_MATRIX, "steps": [APT, {**APT, "if": "runner.os == 'Windows'"}]}) == (True, [True, False])
+    assert marks(evaluate, {"runs-on": "ubuntu-latest", "steps": [{**APT, "if": "runner.os == 'Linux'"}]}) == (True, [True])
+    assert marks(evaluate, {**OS_MATRIX, "steps": [{**APT, "if": "matrix.os == 'ubuntu-latest'"}]}) == (True, [True])
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "The evaluator resolves a runner only as a literal `ubuntu-*` label or a matrix keyed `os` without `include`: a "
+    "matrix under another key, a matrix with `include` and a `runs-on` list naming ubuntu-latest stay unresolved, so "
+    "the job's steps, services and tests are dropped (F3, C01.2, R1-A.3)"))
+@pytest.mark.parametrize("job", [
+    {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": {"platform": ["windows-latest", "ubuntu-latest"]}}},
+    {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": {"os": ["ubuntu-latest"],
+                                                           "include": [{"os": "ubuntu-latest", "python": "3.12"}]}}},
+    {"runs-on": "${{ matrix.os }}", "strategy": {"matrix": {"include": [{"os": "ubuntu-latest"}]}}},
+    {"runs-on": ["ubuntu-latest"]},
+], ids=["matrix-platform", "matrix-os-with-include", "matrix-include-only", "runs-on-list-ubuntu"])
+def test_a_job_whose_matrix_or_runner_list_names_ubuntu_latest_is_resolved(evaluate, job):
+    """Each job runs on ubuntu-latest in at least one of its forms (as the `os` matrix of the control does).
+    Correct: the job and its unconditional step are true."""
+    assert marks(evaluate, {**job, "steps": [APT]}) == (True, [True])
+
+
+@pytest.mark.parametrize("job", [
+    {"runs-on": ["self-hosted", "linux"]},
+    {"runs-on": "ubuntu-latest", "container": "node:22"},
+], ids=["runs-on-self-hosted-linux", "container"])
+def test_a_self_hosted_runner_and_a_container_job_are_not_taken_for_the_image(evaluate, job):
+    """A self-hosted Linux runner (any distribution) and a job in `container: node:22` (Debian) do not run on the
+    Ubuntu of Daodan's image: neither is true. What the reader keeps of them is
+    `test_a_container_job_annotated_by_the_evaluator_keeps_its_services_and_tests_or_is_told`."""
+    job_mark, step_marks = marks(evaluate, {**job, "steps": [APT]})
+    assert job_mark is not True and True not in step_marks, (job_mark, step_marks)
+
+
+# --------------------------------------------------------------------------------------------- conditions
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A condition with a status function (`always()`, `success()`, `!cancelled()`) or on the event of a workflow that "
+    "has only that event stays unresolved, so a job or step that runs in every replayed run is dropped (F3, C01.1, "
+    "R1-B.1)"))
+@pytest.mark.parametrize("condition,on_job", [
+    ("always()", True),
+    ("github.event_name == 'push'", True),
+    ("always()", False),
+    ("success()", False),
+    ("${{ !cancelled() }}", False),
+], ids=["job-always", "job-github-event-on-push", "step-always", "step-success", "step-not-cancelled"])
+def test_a_condition_true_in_every_replayed_run_resolves_like_no_condition(evaluate, condition, on_job):
+    """The workflow runs only `on: push`, and a replay runs its steps as a run where the earlier ones succeeded:
+    `success()` is GitHub's default condition, `always()` and `!cancelled()` hold too. Correct: the job and step
+    resolve as they do without the `if`."""
+    step = APT if on_job else {**APT, "if": condition}
+    given = {"runs-on": "ubuntu-latest", **({"if": condition} if on_job else {}), "steps": [step]}
+    assert marks(evaluate, given) == marks(evaluate, {"runs-on": "ubuntu-latest", "steps": [APT]})
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A step guarded on `matrix.os` in a job without a matrix stays unresolved, although GitHub skips it there (the "
+    "matrix context is empty) (F3, C01.1, R1-B.1)"))
+def test_a_step_guarded_on_a_matrix_the_job_does_not_have_is_false(evaluate):
+    """`if: matrix.os == 'ubuntu-latest'` in a job that has no `strategy.matrix`. Correct: the step is false."""
+    assert marks(evaluate, {"runs-on": "ubuntu-latest",
+                            "steps": [{**APT, "if": "matrix.os == 'ubuntu-latest'"}]}) == (True, [False])
+
+
+@pytest.mark.parametrize("condition", ["github.ref == 'refs/heads/main'", "steps.cache.outputs.cache-hit != 'true'"],
+                         ids=["step-github-ref", "step-steps-output"])
+def test_a_step_under_a_condition_the_evaluator_cannot_decide_is_told(evaluate, condition):
+    """An APT step before `pytest` under a condition on the branch or on an earlier step's output. Unresolved, it is
+    told (ADR 2026-12-12, «Unresolved conditions stay visible»): a gap of the plan names the step."""
+    job = {"runs-on": "ubuntu-latest", "steps": [{**APT, "if": condition}, {"run": "pytest"}]}
+    annotated = evaluate({"on": "push", "jobs": {"check": job}})
+    facts, gaps = read(annotated, [PYTEST])
+    if annotated["jobs"]["check"]["steps"][0].get("daodanUbuntu") is None:
+        place = WORKFLOW + "#jobs.check.steps.0"
+        planned = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
+        assert [g for g in gaps + planned["gaps"] if g.get("path") == place], {"gaps": gaps, "plan": planned}
+
+
+def test_documents_that_a_job_on_another_ubuntu_release_counts_as_the_image(evaluate):
+    """`runs-on: ubuntu-20.04` resolves like `ubuntu-latest`, and its `libasound2` (Ubuntu 20.04's name; 24.04 has
+    `libasound2t64`) is a default step of the suite's run on Daodan's Ubuntu 24.04 image."""
+    # Open decision D1: whether checking each package after the install is enough, or the job's release also chooses
+    # the image Daodan installs on; the evaluator's answer for another release follows it.
+    assert marks(evaluate, {"runs-on": "ubuntu-20.04", "steps": [APT]}) == (True, [True])
+    facts, _ = read(evaluate({"jobs": {"j": {"runs-on": "ubuntu-20.04", "steps": [
+        {"run": "sudo apt-get install -y libasound2"}, {"run": "pytest"}]}}}), [PYTEST])
+    [step] = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])["steps"]
+    assert step["packages"] == ["libasound2"]
+
+
+# -------------------------------------------------------------------------------- what the reader keeps
+
+CONTAINER_JOB = {"runs-on": "ubuntu-latest", "container": "node:22", "services": {"db": {"image": "postgres:16"}},
+                 "steps": [{"run": "go test ./..."}]}
+
+
+def container_job(evaluate) -> tuple[dict, list[dict]]:
+    """`unit` runs `go test ./...` in `container: node:22` beside a postgres service, as the evaluator annotates it;
+    the same job without `container:` declares both (the setup)."""
+    plain, _ = read(evaluate({"on": "push", "jobs": {"unit": {k: v for k, v in CONTAINER_JOB.items()
+                                                               if k != "container"}}}))
+    if not {"services", "tests"} <= set(plain):
+        pytest.fail(f"setup: the job without `container:` does not declare its service and tests: {sorted(plain)}")
+    return read(evaluate({"on": "push", "jobs": {"unit": CONTAINER_JOB}}))
+
+
+def test_a_container_job_annotated_by_the_evaluator_keeps_its_services_or_is_told(evaluate):
+    """Correct: the service is kept, or a gap names it (F3, C01.1, R1-A.1)."""
+    facts, gaps = container_job(evaluate)
+    told = [g for g in gaps if g.get("path", "").endswith("#jobs.unit.services.db")]
+    assert "services" in facts or told, {"facts": sorted(facts), "gaps": gaps}
+
+
+def test_a_container_job_annotated_by_the_evaluator_keeps_its_tests_or_is_told(evaluate):
+    """Correct: the test command is kept, or a gap other than the one of its service names the job."""
+    facts, gaps = container_job(evaluate)
+    told = [g for g in gaps if "jobs.unit" in json.dumps(g) and ".services." not in g.get("path", "")]
+    assert "tests" in facts or told, {"facts": sorted(facts), "gaps": gaps}
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "A test step under `if: always()` stays unresolved, so its job binds no suite and the APT install before it is in "
+    "no fact and no gap (F3, C01.1, R1-B.1)"))
+def test_a_test_step_under_always_keeps_the_setup_of_its_job(evaluate):
+    """`sudo apt-get install -y libpq-dev`, then `pytest` under `if: always()`. Correct: `libpq-dev` is in the suite's
+    default steps."""
+    job = {"runs-on": "ubuntu-latest", "steps": [{"run": "sudo apt-get install -y libpq-dev"},
+                                                 {"if": "always()", "run": "pytest"}]}
+    facts, gaps = read(evaluate({"jobs": {"check": job}}), [PYTEST])
+    planned = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
+    assert any(step.get("packages") == ["libpq-dev"] for step in planned["steps"]), {"plan": planned, "gaps": gaps}

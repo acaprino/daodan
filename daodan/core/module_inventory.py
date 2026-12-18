@@ -3,6 +3,7 @@ verified against the snapshot hash, and the path and digest helpers every module
 step shares."""
 from __future__ import annotations
 
+from functools import cached_property
 import hashlib
 import json
 import os
@@ -69,6 +70,11 @@ class _Inventory:
         self._lines: dict[str, dict[str, int]] = {}
         self._perimeter = None
 
+    @cached_property
+    def digest(self) -> str:
+        from daodan.core.snapshot_store import inventory_digest
+        return inventory_digest(self.store, listed=self.headers.items())
+
     def exists(self, path: str) -> bool:
         return path in self.headers or path in self.directories
 
@@ -120,9 +126,17 @@ class _Inventory:
             return "not a project-relative path"
         if any(part.startswith(".") and part not in READ_DOT_DIRECTORIES for part in parts[:-1]):
             return "inside a dot directory, outside the map perimeter"
-        if any(part in DEPENDENCY_DIRS for part in parts):
-            return "inside a dependency or build directory, outside the map perimeter"
         path = self.root / rel
+        if self._perimeter is None:
+            target = (self.root / self.target).resolve()
+            self._perimeter = Perimeter(target) if target.is_dir() else False
+        # a folder of such a name that Git tracks a file in is the project's own (`tree_scope`): asked of the deepest,
+        # when the perimeter holds it; outside the target its name prunes it
+        named = [depth for depth, part in enumerate(parts, 1) if part in DEPENDENCY_DIRS]
+        folder = self.root.joinpath(*parts[:named[-1]]) if named else None
+        if named and not (self._perimeter and folder.resolve().is_relative_to(self._perimeter.base)
+                          and self._perimeter.covers(folder / "probe")):
+            return "inside a dependency or build directory, outside the map perimeter"
         try:
             exists, is_dir = path.exists(), path.is_dir()
         except OSError:
@@ -131,9 +145,6 @@ class _Inventory:
             return "absent from the tree"
         if is_dir and parts[-1].startswith(".") and parts[-1] not in READ_DOT_DIRECTORIES:
             return "inside a dot directory, outside the map perimeter"
-        if self._perimeter is None:
-            target = (self.root / self.target).resolve()
-            self._perimeter = Perimeter(target) if target.is_dir() else False
         probe = path / "probe" if is_dir else path
         if self._perimeter and self._perimeter.git_ignore == "applied" and not self._perimeter.covers(probe):
             return "ignored by Git, outside the map perimeter"

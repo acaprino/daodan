@@ -87,9 +87,10 @@ def check_case(tmp_path, case):
 
 
 def test_every_registered_reader_has_a_case():
-    readers = {*modules.READERS.values(), *modules.SUFFIX_READERS.values()}
-    static = {key for key, case in READERS.items() if "model_manifests" not in case}
-    assert {reader.__name__ for _, reader in readers} == static
+    paths = [Path(rel) for case in READERS.values() for rel in case["files"]]
+    registrations = {*modules.READERS.values(), *modules.SUFFIX_READERS.values()}
+    assert registrations == {modules.READERS.get(p.name) or modules.SUFFIX_READERS.get(p.suffix)
+                             for p in paths if p.name in modules.READERS or p.suffix in modules.SUFFIX_READERS}
 
 
 @pytest.mark.parametrize("reader", sorted(READERS))
@@ -164,7 +165,7 @@ def test_contract_unknown_member_is_an_explicit_gap(tmp_path):
     assert record["gaps"] == [{"kind": "member_missing", "detail": "missing.py: absent from the tree"}]
 
 
-@pytest.mark.parametrize("name,text", [("composer.json", "{"), ("pyproject.toml", "[project"), ("App.slnx", "<Solution>")])
+@pytest.mark.parametrize("name,text", [("composer.json", "{"), ("pyproject.toml", "[project")])
 def test_contract_unreadable_manifest_is_a_gap(tmp_path, name, text):
     _, _, graph = build(tmp_path, {name: text})
     assert graph["modules"] == []
@@ -303,6 +304,32 @@ def test_go_edit_supplies_requirements_independent_of_manifest_whitespace(tmp_pa
                                        "Require": [{"Path": "example/core", "Version": "v1.0.0"}]}})
     app, = modules.sync_with_premap(manifest, record)["modules"]
     assert app["external"] == ["example/core"]
+
+
+def test_compose_modules_show_both_sides_of_each_declared_dependency_within_their_stack(tmp_path):
+    text = "services:\n  web:\n    depends_on: [api]\n  api:\n    depends_on: [db]\n  db:\n    image: postgres:16\n"
+    _, manifest, _ = build(tmp_path, {"compose.yaml": text, "second/compose.yaml": text, "main.py": "pass"})
+    model = {"services": {"web": {"build": {"context": "."}, "depends_on": {"api": {}}},
+                          "api": {"build": {"context": "."}, "depends_on": {"db": {}}},
+                          "db": {"image": "postgres:16"}}}
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "web\napi\ndb\n" if "--services" in cmd["argv"] else json.dumps(model),
+                 "stderr": "", "root": "/work"} for cmd in commands]
+
+    record = premap.write(manifest, sources=(premap.compose,), runner=runner)
+    graph = modules.sync_with_premap(manifest, record)
+    services = {m["id"]: m for m in graph["modules"] if m["kind"] == "compose-service"}
+    assert len(services) == 6 and all(not m["files"] for m in services.values())
+    assert relations(graph, "declares") == [["api", "db"], ["api", "db"], ["web", "api"], ["web", "api"]]
+    apis = modules.query(graph, "api", state="fresh")["candidates"]
+    assert len(apis) == 2
+    for api in apis:
+        assert {(r["direction"], services[r["module"]]["name"]) for r in api["relations"]} == {
+            ("incoming", "web"), ("outgoing", "db")}
+        for relation in api["relations"]:
+            assert services[relation["module"]]["manifests"] == api["manifests"]
+            assert relation["evidence"][0]["path"] == api["manifests"][0] and relation["evidence"][0]["line"]
 
 
 def test_maven_dependency_uses_declared_project_group(tmp_path):

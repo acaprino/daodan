@@ -8,11 +8,11 @@ http.*, mysql/pg/mongoose/sequelize, kafkajs/amqplib/redis, child_process).
 
 from __future__ import annotations
 
-import re
 import threading
 from typing import Any
 
 from ._treesitter import (
+    CallNames,
     check_syntax_errors,
     extract_ast_calls,
     get_parser,
@@ -20,8 +20,8 @@ from ._treesitter import (
     scan_ast_external_calls,
 )
 from .base import (
+    LanguageAdapter,
     ClassInfo,
-    ExternalCallInfo,
     FunctionInfo,
     ImportInfo,
     ParameterInfo,
@@ -31,9 +31,27 @@ from .comments import CommentToken, extract_c_style_comments, extract_tree_comme
 from .reading import code_lines, unread
 from .semantic import javascript_semantics
 
-__all__ = ["adapter"]
+__all__ = ["adapter", "object_bindings"]
 
 _LANGUAGE_NAME = "javascript"
+
+
+def object_bindings(pattern):
+    """Property and local identifier nodes of a destructuring assignment, excluding defaults."""
+    for entry in pattern.named_children:
+        if entry.type == "object_assignment_pattern":
+            entry = entry.child_by_field_name("left")
+        if entry is None:
+            continue
+        if entry.type == "shorthand_property_identifier_pattern":
+            yield entry, entry
+        elif entry.type == "pair_pattern":
+            key = entry.child_by_field_name("key")
+            local = entry.child_by_field_name("value")
+            if local is not None and local.type == "assignment_pattern":
+                local = local.child_by_field_name("left")
+            if key is not None:
+                yield key, local if local is not None and local.type == "identifier" else None
 
 
 _RELATIVE_IMPORT_PREFIXES = ("./", "../", "/", "@/", "~/", "#")
@@ -55,45 +73,22 @@ def _is_internal_module(module: str) -> bool:
     return False
 
 
-_DB_RE = re.compile(
-    r"\b(?:mysql|pg|pg-promise|mongoose|sequelize|prisma|knex|typeorm|"
-    r"mongodb|MongoClient|createConnection|createPool|\.query\(|\.execute\(|"
-    r"\.findOne\(|\.findMany\(|\.findAll\(|\.insertOne\(|\.updateOne\(|\.deleteOne\(|"
-    r"\.save\(|\.aggregate\()"
-)
-_NET_RE = re.compile(
-    r"\b(?:fetch\(|axios|got\(|node-fetch|http\.(?:get|request)\(|https\.(?:get|request)\(|"
-    r"new\s+XMLHttpRequest|new\s+WebSocket|new\s+EventSource|grpc)\b"
-)
-_FS_RE = re.compile(
-    r"\bfs\.(?:readFile|readFileSync|writeFile|writeFileSync|appendFile|unlink|mkdir|rmdir|stat|"
-    r"createReadStream|createWriteStream|promises\.)\b"
-)
-_MSG_RE = re.compile(
-    r"\b(?:kafkajs|amqplib|redis|ioredis|bull|bullmq|nats|mqtt|socket\.io|"
-    r"\.publish\(|\.subscribe\(|\.consume\(|\.sendMessage\()"
-)
-_IPC_RE = re.compile(
-    r"\b(?:child_process|spawn\(|exec\(|fork\(|cluster\.|worker_threads|"
-    r"process\.send\()"
-)
-
-
-def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
-    out: list[ExternalCallInfo] = []
-    for i, line in enumerate(content.splitlines(), start=1):
-        ctx = line.strip()[:100]
-        if _DB_RE.search(line):
-            out.append(ExternalCallInfo("database", "db-api", i, ctx))
-        if _NET_RE.search(line):
-            out.append(ExternalCallInfo("network", "net-api", i, ctx))
-        if _FS_RE.search(line):
-            out.append(ExternalCallInfo("filesystem", "fs-api", i, ctx))
-        if _MSG_RE.search(line):
-            out.append(ExternalCallInfo("messaging", "msg-api", i, ctx))
-        if _IPC_RE.search(line):
-            out.append(ExternalCallInfo("ipc", "ipc-api", i, ctx))
-    return out
+_APIS = {
+    "database": CallNames(("knex", "MongoClient", "createConnection", "createPool"),
+                          receivers=("mysql", "pg", "mongoose", "sequelize", "prisma", "knex", "typeorm", "mongodb",
+                                     "MongoClient"),
+                          methods=("query", "execute", "findOne", "findMany", "findAll", "insertOne", "updateOne",
+                                   "deleteOne", "save", "aggregate")),
+    "network": CallNames(("fetch", "axios", "got", "http.get", "http.request", "https.get", "https.request"),
+                         receivers=("axios", "got", "grpc"),
+                         constructors=("XMLHttpRequest", "WebSocket", "EventSource")),
+    "filesystem": CallNames(("fs.readFile", "fs.readFileSync", "fs.writeFile", "fs.writeFileSync", "fs.appendFile",
+                             "fs.unlink", "fs.mkdir", "fs.rmdir", "fs.stat", "fs.createReadStream", "fs.createWriteStream"),
+                            receivers=("fs.promises",)),
+    "messaging": CallNames(receivers=("kafkajs", "amqplib", "redis", "ioredis", "bull", "bullmq", "nats", "mqtt", "socket.io"),
+                           methods=("publish", "subscribe", "consume", "sendMessage")),
+    "ipc": CallNames(("spawn", "exec", "fork", "process.send"), receivers=("cluster", "child_process", "worker_threads")),
+}
 
 
 # ---------------------------------------------------------------------------
@@ -277,12 +272,15 @@ def _ts_parse(
         for child in node.children:
             t = child.type
             if t == "import_statement":
+                if child.has_error:
+                    continue
                 source_node = child.child_by_field_name("source")
                 if source_node is not None:
                     raw = text(source_node).strip().strip("'\"`")
                     # Collect bound names.
                     names: list[str] = []
                     default_import = None
+                    wildcard = False
                     for c in child.children:
                         if c.type == "import_clause":
                             for sub in c.children:
@@ -293,8 +291,9 @@ def _ts_parse(
                                     for spec in sub.children:
                                         if spec.type == "import_specifier":
                                             id_node = spec.child_by_field_name("name") or spec.children[0]
-                                            names.append(text(id_node))
+                                            names.append(text(id_node).strip("'\""))
                                 elif sub.type == "namespace_import":
+                                    wildcard = True
                                     id_node = sub.children[-1]
                                     names.append("*" + " as " + text(id_node))
                     imports.append(
@@ -304,31 +303,34 @@ def _ts_parse(
                             is_from_import=True,
                             is_internal=_is_internal_module(raw),
                             default_import=default_import,
+                            wildcard=wildcard,
                         )
                     )
             elif t == "lexical_declaration" or t == "variable_declaration":
-                # Detect CommonJS require: const X = require('mod').
-                for sub in child.children:
-                    if sub.type == "variable_declarator":
-                        val = sub.child_by_field_name("value")
-                        if val is not None and val.type == "call_expression":
-                            callee = val.child_by_field_name("function")
-                            if callee is not None and text(callee) == "require":
-                                args = val.child_by_field_name("arguments")
-                                if args is not None and len(args.children) >= 2:
-                                    arg = args.children[1]
-                                    if arg.type == "string":
-                                        raw = text(arg).strip("'\"`")
-                                        n = sub.child_by_field_name("name")
-                                        names_list = [text(n)] if n else []
-                                        imports.append(
-                                            ImportInfo(
-                                                module=raw,
-                                                names=names_list,
-                                                is_from_import=False,
-                                                is_internal=_is_internal_module(raw),
-                                            )
-                                        )
+                # CommonJS names come from the binding pattern, including renamed properties.
+                for sub in child.named_children:
+                    if sub.type != "variable_declarator" or sub.has_error:
+                        continue
+                    val = sub.child_by_field_name("value")
+                    if val is None or val.type != "call_expression":
+                        continue
+                    callee = val.child_by_field_name("function")
+                    args = val.child_by_field_name("arguments")
+                    if callee is None or text(callee) != "require" or args is None:
+                        continue
+                    arg = next((node for node in args.named_children if not node.is_extra), None)
+                    if arg is None or arg.type != "string":
+                        continue
+                    raw = text(arg).strip("'\"")
+                    binding = sub.child_by_field_name("name")
+                    named = binding is not None and binding.type == "object_pattern"
+                    if named:
+                        names = [text(key).strip("'\"") for key, _ in object_bindings(binding)
+                                 if key.type != "computed_property_name"]
+                    else:
+                        names = [text(binding)] if binding else []
+                    imports.append(ImportInfo(module=raw, names=names, is_from_import=named, wildcard=not named,
+                                              is_internal=_is_internal_module(raw)))
                 # Top-level lexical decls produce constants if UPPER_CASE, and
                 # functions when their value is a function: `const f = () => ...`
                 # is how most module-level functions are written now.
@@ -370,6 +372,8 @@ def _ts_parse(
             elif t == "export_statement":
                 # Re-exports: `export { a, b as c } from './mod'` or `export * from './mod'`
                 source_node = child.child_by_field_name("source")
+                if source_node is not None and child.has_error:
+                    continue
                 if not namespace and source_node is None and any(c.type == "default" for c in child.children):
                     value = child.child_by_field_name("declaration") or child.child_by_field_name("value")
                     if value is not None:
@@ -398,7 +402,7 @@ def _ts_parse(
                                     default_export = orig_name
                                     exported.append(orig_name)
                                 if orig_name:
-                                    reexport_names.append(orig_name)
+                                    reexport_names.append(orig_name.strip("'\""))
                     elif sub.type == "namespace_export":
                         id_node = sub.children[-1] if sub.children else None
                         ns_name = text(id_node) if id_node is not None else "*"
@@ -413,6 +417,7 @@ def _ts_parse(
                             module=raw,
                             names=reexport_names,
                             is_from_import=True,
+                            wildcard=any(c.type in ("*", "namespace_export") for c in child.children),
                             is_internal=_is_internal_module(raw),
                         )
                     )
@@ -469,7 +474,7 @@ def _ts_parse(
         functions=functions,
         imports=imports,
         constants=constants,
-        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _scan_external_calls),
+        external_calls=scan_ast_external_calls(tree.root_node, src, content, language, _APIS),
         exported_symbols=list(dict.fromkeys(exported)),
         notes=notes,
         default_export=default_export,
@@ -480,10 +485,10 @@ def _ts_parse(
 # ---------------------------------------------------------------------------
 
 
-class _JavaScriptAdapter:
+class _JavaScriptAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         _TS_ERROR_HOLDER.pop("last", None)
         result = _ts_parse(content, self.language)
         if result is None:
@@ -491,10 +496,10 @@ class _JavaScriptAdapter:
         result.file_path = file_path
         return result
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
         return code_lines(content, self.language)
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
         return extract_tree_comments("javascript", content, extract_c_style_comments)
 
 

@@ -17,6 +17,7 @@ import os
 import sys
 import tempfile
 from collections.abc import Callable
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ SCHEMA = "daodan/box/v1"
 STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
-TASKS = {"commands": "daodan.core.delegated_tasks.commands", "runnable": "daodan.core.delegated_tasks.runnable"}
+TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
 ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 
@@ -37,6 +38,27 @@ class Task:
     schema: dict
     asked: Callable[[dict, Callable[[str, dict, str], dict | None], Any], dict | None]
     check: Callable[[dict, dict, Any], tuple[dict, list[dict]]]
+    private: bool = False  # verified snapshots only, with no free-form provider diagnostics
+    input_schema: dict | None = None
+    auxiliary: dict | None = None
+
+    def accepts(self, given: dict) -> bool:
+        from jsonschema import Draft202012Validator
+        return isinstance(given, dict) and (self.input_schema is None or
+                                           Draft202012Validator(self.input_schema).is_valid(given))
+
+    def contract(self) -> dict:
+        """Local evidence in, provider's answer per call out. The checked record can enrich or drop items."""
+        return deepcopy({"version": self.version, "private": self.private, "input": self.input_schema,
+                         "output": self.schema, "auxiliary": self.auxiliary or {}})
+
+
+def contracts() -> dict:
+    from daodan.core.delegated_tasks import module_commands
+    result = {name: importlib.import_module(module).TASK.contract() for name, module in TASKS.items()}
+    # Module-level inference shares the commands policy but consumes different evidence.
+    result[module_commands.TASK.name]["variants"] = {"module_commands": module_commands.TASK.contract()}
+    return result
 
 
 def gap(kind: str, detail: str, remedy: str | None = None) -> dict:
@@ -111,7 +133,7 @@ def well_formed(answer, schema: dict) -> tuple[dict | None, list[dict]]:
 
 
 def _masked(text: str) -> str | None:
-    """`text` with the secrets Secretlint finds masked, None where masking cannot run (nothing is sent then)."""
+    """`text` with the secrets the secret check finds masked, None where masking cannot run (nothing is sent then)."""
     from daodan.core import secret_mask
     checked = secret_mask.tool_result({"input": {"text": text}}).get("input")
     return checked.get("text") if isinstance(checked, dict) and isinstance(checked.get("text"), str) else None
@@ -126,8 +148,20 @@ def instruction(system: str, schema: dict, engine) -> str:
 
 
 def _record(task: Task, engine, state: str, output: dict | None = None, gaps=()) -> dict:
+    """The record of a run of `task`. `model` is the model the engine's setting names, where it names one: with an
+    endpoint profile and no model of its own, the profile chooses and the record says none, never the profile's name."""
+    model = getattr(engine, "model", None)
+    if task.private:
+        # Schema errors, engine failures and settings can quote whole URLs. Keep only the reason code.
+        from daodan.core.stack_recognition import _identifier
+        if not _identifier(model):
+            model = None
+        gaps = [gap(g["kind"], "host review unavailable or incomplete") if g["kind"] in (
+            "box_answer_malformed", "box_item_malformed", "box_engine_failed", "box_setting_invalid"
+        ) else g for g in gaps]
     return {"schema": SCHEMA, "box": task.name, "version": task.version, "state": state,
-            "engine": getattr(engine, "NAME", None), "output": output, "gaps": list(gaps)}
+            "engine": getattr(engine, "NAME", None), **({"model": model} if isinstance(model, str) and model else {}),
+            "output": output, "gaps": list(gaps)}
 
 
 def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, **data: None,
@@ -137,10 +171,23 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         return _record(task, engine, "stub", gaps=[gap(
             "box_engine_unavailable", f"no engine answers the task {task.name}",
             f"set {ENV}{task.name.upper()} or {ENV_EVERY}: an engine's JSON setting")])
+    if not task.accepts(given):
+        return _record(task, engine, "failed", gaps=[gap("box_input_malformed", f"invalid input for {task.name}")])
     failed: list[dict] = []  # a call's gaps: calls may run side by side, and a list takes each whole
     down: list[bool] = []  # the provider failed a call twice (`unreachable`): no further call is sent
 
     def ask(system: str, schema: dict, text: str) -> dict | None:
+        try:
+            return invoke(system, schema, text)
+        except Exception:
+            if not task.private:
+                raise
+            # A provider exception may quote its request, even for an otherwise valid schema.
+            failed.append(gap("box_engine_failed", "provider failure"))
+            down.append(True)
+            return None
+
+    def invoke(system: str, schema: dict, text: str) -> dict | None:
         from daodan.core import secret_mask
         if down:
             return None
@@ -152,14 +199,15 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
         with tempfile.TemporaryDirectory(prefix="daodan-task-") as folder:
             outcome = engine.run(
                 {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder,
-                 **({"retry_on_transient": True} if task.name == "commands" else {})},
-                say, cancelled,
+                 **({"retry_on_transient": True} if task.name in ("commands", "hosts") else {})},
+                (lambda *_args, **_kwargs: None) if task.private else say, cancelled,
             )
         if outcome["state"] != "done":
             cause = outcome["cause"] or f"the engine was {outcome['state']}"
             if outcome.get("unreachable"):
                 down.append(True)
-                say("unreachable", cause=cause)
+                if not task.private:
+                    say("unreachable", cause=cause)
                 failed.append(gap("box_engine_failed", f"{cause}, twice: no further call of the task was sent"[:GAP_TEXT],
                                   "retry later: the next run asks the task again"))
             else:
@@ -167,7 +215,7 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
             return None
         try:
             answer = answer_of(outcome["text"])
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
             failed.append(gap("box_answer_malformed", f"{error}: {outcome['text'][:200]}"))
             return None
         output, dropped = well_formed(answer, schema)
@@ -184,6 +232,8 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
 
 def first(task: Task, given: dict, project=None) -> list[str]:
     """The texts `task` sends before any answer, nothing asked: what its first calls cost."""
+    if not task.accepts(given):
+        raise ValueError(f"invalid input for {task.name}")
     sent: list[str] = []
     task.asked(given, lambda system, schema, text: sent.append(text), project)
     return sent
@@ -197,7 +247,11 @@ def digest(task: Task, sources: str, raw: str | None) -> str:
 def recorded(path: Path, task: Task) -> dict:
     """The record of `task` kept at `path`, or a `missing` one."""
     try:
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        if task.private:
+            from daodan.core.stack_recognition import verified_record
+            raw = verified_record(path, SCHEMA)
+        else:
+            raw = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raw = None
     if isinstance(raw, dict) and raw.get("schema") == SCHEMA and raw.get("box") == task.name \
@@ -212,6 +266,9 @@ def state(task: Task, path: Path, sources: str, environment=os.environ) -> str:
     there = recorded(path, task)
     if there["state"] == "missing":
         return "missing"
+    if there["state"] == "ran" and (task.private and there["gaps"] or any(
+            g.get("kind") == "box_engine_failed" for g in there["gaps"])):
+        return "stale"
     key = digest(task, sources, raw_setting(task.name, environment))
     return "fresh" if there["state"] != "failed" and there.get("digest") == key else "stale"
 
@@ -235,6 +292,10 @@ def ensure(task: Task, path: Path, sources: str, given: Callable[[], dict], proj
         made = run(task, given(), engine, project, say=say, cancelled=cancelled)
     made = {**made, "digest": key}
     target = Path(path)
+    if task.private:
+        from daodan.core.stack_recognition import publish_record
+        publish_record(target, made)
+        return made
     confinement.reject_link_chain(target)
     descriptor, temporary = tempfile.mkstemp(prefix=f".{task.name}-", dir=target.parent)
     try:
@@ -264,6 +325,8 @@ def main(argv: list[str] | None = None, *, prog: str = "daodan delegate") -> int
     environment = {**os.environ, **({f"{ENV}{args.task.upper()}": args.engine} if args.engine else {})}
     try:
         manifest = Path(args.source) if args.source != "-" and args.source.endswith(".sqlite") else None
+        if module.TASK.private and (manifest is None or args.root):
+            raise ValueError(f"{args.task} requires the verified snapshot of an analysis")
         if manifest is not None and not (args.input or args.prompt):
             print(json.dumps(module.ensure(manifest, environment=environment), ensure_ascii=False, indent=1))
             return 0

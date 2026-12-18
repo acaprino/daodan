@@ -1,4 +1,4 @@
-"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
+"""The plan (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)»): the choice of adapters in one function, executed by the steps.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_plan.py
 """
@@ -263,8 +263,15 @@ def test_a_stylesheet_and_a_page_are_read_without_a_syntax_tree_and_a_missing_gr
         "a.css": ".a { color: red; }\n", "index.html": "<style>.b { color: red; }</style>\n", "billing.go": GO}), manifest)
     with open_snapshot(manifest) as store:
         assert set(engine_pass.unparsed(store.connection)) == {"go"}
-    states = {action["id"]: action["state"] for action in _planning().current(manifest)["actions"]}
+    plan = _planning().current(manifest)
+    states = {action["id"]: action["state"] for action in plan["actions"]}
     assert [states[f"read_code:{language}"] for language in ("css", "markup", "go")] == ["done", "done", "failed"]
+    assert plan["steps"][1]["outcome"] == "partial"
+    saved = _planning().current(manifest, history=True)
+    assert saved["steps"][1]["outcome"] == "partial"
+    assert {one["id"]: one["outcome"] for one in saved["steps"][1]["actions"]} == {
+        "read_code:css": "total", "read_code:markup": "total", "read_code:go": "none"}
+    assert "outcome" not in saved["steps"][-1]
 
 
 def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_language_only(tmp_path, no_go_grammar):
@@ -279,6 +286,14 @@ def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_lan
     observed = results["run_and_observe"]["languages"]
     assert (observed["go"]["state"], observed["go"]["need"]) == ("no-static-graph", "link_calls:scip-go")
     assert observed["python"]["state"] == "not-run"
+    saved = _planning().current(tmp_path / "out" / "manifest.sqlite", recorded=seen, history=True)
+    link, observe = (next(one for one in saved["steps"] if one["id"] == name) for name in ("link_calls", "run_and_observe"))
+    assert link["outcome"] == "partial"
+    assert {one["id"]: one["outcome"] for one in link["actions"]} == {
+        "link_calls:scip-go": "none", "link_calls:scip-python": "total"}
+    assert observe["requested"] is True and observe["outcome"] == "none"
+    blocked = next(one for one in observe["actions"] if one["id"] == "run_and_observe:dynamic-record-go")
+    assert blocked["state"] == "not_possible" and blocked["outcome"] == "none"
 
 
 def test_with_its_parser_the_same_chain_reaches_the_observer_of_each_language(tmp_path):
@@ -327,7 +342,7 @@ def _states(planned: dict, of: str = "steps") -> dict:
     return {entry["id"]: entry["state"] for entry in planned[of]}
 
 
-def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_download_gap(tmp_path, shared):
+def test_the_plan_of_no_snapshot_has_the_nine_steps_to_do_the_policy_and_the_download_gap(tmp_path, shared):
     from daodan.core import container
     planning = _planning()
     planned = planning.current(tmp_path / "out" / "manifest.sqlite")
@@ -336,10 +351,11 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
     assert {step["id"]: (step["executes"], step["stops"]) for step in planned["steps"]} == {
         "list_files": ("no", True), "read_code": ("no", True), "recognize_stack": ("no", False),
         "find_modules": ("container", True), "find_entry_points": ("container", False), "link_calls": ("container", True),
-        "run_and_observe": ("container", False), "assemble_graph": ("no", True)}
+        "run_and_observe": ("container", False), "assemble_graph": ("no", True), "check_dependencies": ("no", False)}
     assert [(action["id"], action["kind"], action["state"]) for action in planned["actions"]] == [
         ("recognize_stack", "recognize", "pending"), ("find_modules", "model", "pending"),
-        ("find_entry_points", "entries", "pending"), ("assemble_graph", "assemble", "pending")]
+        ("find_entry_points", "entries", "pending"), ("assemble_graph", "assemble", "pending"),
+        ("check_dependencies", "security", "pending")]
     assert planned["gaps"] == [planning.DOWNLOADS]
     network = planned["policy"]["network"]
     assert network == {"canonical": list(container.REGISTRIES), "approved": [], "blocked": [], "other": "ask",
@@ -397,13 +413,13 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     with mock.patch.object(egress, "project_file_of", return_value=tmp_path / "project.daodan"):  # the project's lists
         egress.respond("git.example.com", egress.project_of(manifest), "always")
         planned = planning.current(manifest)
     assert _states(planned) == {"list_files": "done", "read_code": "done", "recognize_stack": "done",
                                 "find_modules": "done", "find_entry_points": "done", "link_calls": "pending",
-                                "run_and_observe": "pending", "assemble_graph": "pending"}
+                                "run_and_observe": "pending", "assemble_graph": "pending", "check_dependencies": "pending"}
     actions = {action["id"]: action for action in planned["actions"]}
     assert {action["kind"] for action in planned["actions"]} <= set(planning.ACTIONS)
     assert all(set(action) >= {"id", "step", "kind", "target", "project_code", "container", "state"}
@@ -424,6 +440,22 @@ def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shar
     assert _states(planning.current(manifest))["find_modules"] == "pending"  # of the analysis before
 
 
+def test_history_and_live_plan_count_the_same_readers(tmp_path, shared, monkeypatch):
+    from daodan.core import premap
+    manifest, _ = _offered(tmp_path)
+    model = tmp_path / "model.json"
+    model.write_text(json.dumps({"sources": [
+        {"source": "npm", "rank": "model", "state": "ran"},
+        {"source": "python-tests", "rank": "reader", "state": "failed", "reason": "reader failed"}]}))
+    monkeypatch.setattr(premap, "state", lambda _: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda _: model)
+    recorded = [events.Bus().emit("step.finished", "done", step="find_modules")]
+    live = _planning().current(manifest, recorded=recorded)
+    saved = _planning().current(manifest, recorded=recorded, history=True)
+    assert live["steps"][3]["outcome"] == saved["steps"][3]["outcome"] == "partial"
+    assert [a["outcome"] for a in saved["steps"][3]["actions"]] == ["total", "none"]
+
+
 def test_a_step_carries_its_times_from_the_journal_a_running_one_only_its_start(tmp_path, shared):
     """A step done has `started_at` and `ended_at` from its events, one running only `started_at`, one to do neither;
     `list_files` and `read_code` have no events, so no times."""
@@ -431,7 +463,7 @@ def test_a_step_carries_its_times_from_the_journal_a_running_one_only_its_start(
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     recorded = events.read(manifest.with_name(events.JOURNAL))[0]
     steps = {step["id"]: step for step in planning.current(manifest)["steps"]}
     done = steps["find_modules"]
@@ -571,14 +603,14 @@ def test_the_command_line_prints_the_plan_the_app_and_mcp_show(tmp_path, shared,
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
-    pipeline.run(manifest, stop="find_entry_points", fast_scan=True)
+    pipeline.run(manifest, stop="find_entry_points", discovery_only=True, fast_scan=True)
     capsys.readouterr()
     assert snapshot.main(["plan", str(manifest)]) == 0
     assert json.loads(capsys.readouterr().out) == planning.current(manifest)
 
 
 def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_keys(tmp_path, shared):
-    """`viewer/test/plan.json`, the plan the app's tests read, stays in the server's form: the eight ids in order, the
+    """`viewer/test/plan.json`, the plan the app's tests read, stays in the server's form: the nine ids in order, the
     states, kinds and keys of `plan.STATES`, `ACTION_STATES`, `ACTIONS` and `_action`, and the policy's keys."""
     import json
     planning = _planning()
@@ -623,7 +655,7 @@ def test_an_app_the_person_or_the_assistant_starts_is_an_explore_action_with_who
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "api").mkdir(parents=True)
     (project / "web").mkdir()
@@ -671,7 +703,7 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "api").mkdir(parents=True)
     key = str(project.resolve())
@@ -719,7 +751,7 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, None)
     actions = {action["target"]["root"]: action for action in found["explore"]}
     assert {root: (action["state"], action.get("gap"), action["target"]["surface"])
@@ -777,6 +809,7 @@ def test_an_observe_action_lists_the_runs_the_step_offered_with_source_preselect
         ("tools", "assistant", ["pytest"], None, False, False)]
     assert _observed(planned)[2]["grade"] == "proposto"
     assert all("alternatives" not in action for action in planned["actions"] if action["kind"] != "observe")
+    assert dynamic.base_of(manifest) is None  # a step that wrote no base plan: the alternatives are all the same
 
 
 def test_a_stored_choice_marks_the_alternative_the_person_chose(tmp_path, shared):
@@ -831,7 +864,7 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     project = tmp_path / "project"
     (project / "web").mkdir(parents=True)
     key = str(project.resolve())
@@ -853,6 +886,10 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)
     assert [(one["argv"], one["preselected"]) for one in found["explore"][0]["alternatives"]] == [
         (["npm", "run", "start"], True)]
+    assert dynamic.base_of(manifest) is None
+    for held in ("{", "[]"):  # one that cannot be read, or that holds no plan: the same
+        (tmp_path / dynamic.RUNS / dynamic.BASE).write_text(held, encoding="utf-8")
+        assert dynamic.base_of(manifest) is None
 
 
 def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a_mobile_only_folder(tmp_path, monkeypatch):
@@ -880,15 +917,35 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda manifest: record)
     monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda manifest: None)
     actions = {action["target"]["root"]: action for action in planning._found(manifest, {}, {}, [], lambda *_: None)["explore"]}
     assert actions["desk"]["state"] != "not_possible" and actions["desk"]["target"]["surface"] == "webview"
     assert (actions["mob"]["state"], actions["mob"]["gap"]) == ("not_possible", "ui_execution_deferred:android")
 
 
+def test_plan_retries_only_the_timed_out_example(tmp_path, shared, monkeypatch):
+    from daodan.core import container, dynamic
+    files = {".env.example": "OK=demo", ".env.sample": "LATE=123"}
+    for path, text in files.items():
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(container, "tracked", lambda project: files)
+    calls = []
+
+    def parse(text):
+        calls.append(text)
+        if text == files[".env.sample"] and len(calls) == 2:
+            raise TimeoutError
+        return {"OK": "demo"} if text == files[".env.example"] else {"LATE": "123"}
+
+    monkeypatch.setattr(container, "parse_dotenv", parse)
+    dynamic.prepare_examples(str(tmp_path))
+    dynamic.prepare_examples(str(tmp_path))
+    assert calls == ["OK=demo", "LATE=123", "LATE=123"]
+
+
 def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
     """`T3.B.35`: `plan._found` attaches per-slot `variables` showing CI, `.env.example`, hidden tracked `.env`
-    (`container.named`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
+    (`compose_env.placeholder`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
     CI variables and pre-steps from another folder appear with `other_folder: True` and are never preselected."""
     import json
     import subprocess
@@ -929,9 +986,22 @@ def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_p
     monkeypatch.setattr(premap, "state", lambda m: {"state": "fresh"})
     monkeypatch.setattr(premap, "path", lambda m: record)
     monkeypatch.setattr(entry_points, "state", lambda m: {"state": "stale"})
-    monkeypatch.setattr(stack_recognition, "state", lambda m: "stale")
+    monkeypatch.setattr(stack_recognition, "fresh", lambda m: None)
 
-    found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+    from daodan.core import container, dynamic
+    from unittest.mock import patch
+    with patch.object(container, "dotenv_program", side_effect=AssertionError("status launched Compose")):
+        cold = planning._env_context(manifest, key)
+        planning._found(manifest, {}, {}, [], lambda *_: None, key, env_ctx=cold)
+        assert [gap["path"] for gap in cold["gaps"]] == [".env.example"]
+    dynamic.prepare_examples(key)
+    assert "super-secret-value" not in (shared / dynamic.example_store(key)).read_text(encoding="utf-8")
+    with patch.object(container, "parse_dotenv", side_effect=AssertionError("status launched Compose")):
+        found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+        (project / ".env.example").write_text("CHANGED=value\n", encoding="utf-8")
+        stale = planning._env_context(manifest, key)
+        changed = planning._found(manifest, {}, {}, [], lambda *_: None, key, env_ctx=stale)
+        assert stale["gaps"][0]["remedy"] and "placeholder.invalid" not in json.dumps(changed)
     [explore_action] = found["explore"]
     [bundle] = explore_action["variables"]
     # Exact-folder CI has no values (backend/ is another folder), so default profile is `example`.

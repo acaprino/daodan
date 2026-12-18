@@ -3,12 +3,13 @@ import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
-import type { Project } from './project.ts';
+import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './project.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 
 export type Dependency = {
   name: string; scope: string; state: string; source: string; version?: string; resolved_version?: string; resolution_source?: string; direct?: boolean;
+  installed_version?: string; installation_source?: string; tag?: string; available_version?: string; observed_at?: number; package_name?: string;
 };
 export type Unit = {
   id: string; name: string; kind: string; root: string; manifest?: string; status: string; parent?: string; description?: string; dependencies: Dependency[];
@@ -81,12 +82,18 @@ export type Snapshot = Readonly<{
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
+  dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far
+  dialogueBusy: string;  // the request being answered (its id), or `say` while the person's words are sent
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
+  fieldHistories: Readonly<Record<string, readonly FieldEntry[]>>;  // the field histories read, by `fieldKey`
+  objectHistories: Readonly<Record<string, ObjectHistory>>;  // the object histories read, by `fieldKey` with no field
+  records: Readonly<Records> | null; recordsError: string;  // the records of the file of the kind chosen, read at their `head`
+  recordKind: RecordKind;  // the kind of records chosen in «Schede»: the symbols' cards until another is chosen
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
   projectDialog: 'open' | 'save' | null;  // the open/save project file dialog, null while closed
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed
-  commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
+  commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `skip`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
   envDrafts: EnvDrafts;  // variable profile, per-variable source, CI steps and unsent custom values by slot (`T3.B.35`)
   memoryDraft: string | null;  // what the person typed as the memory of the project's containers, null while nothing (`memoryField`)
@@ -96,6 +103,8 @@ type Run = Pick<Snapshot, 'server'>;
 const FINAL: readonly unknown[] = ['fresh', 'unavailable', 'failed', 'off'];
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
 export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
+// The server remembers the head at opening. The working copy's project.head advances with local edits.
+export const openedRevision = (s: Run) => isOpenedFile(s) ? s.server?.project?.rev ?? null : null;
 export const slug = (c: Context | null) =>
   (!c ? '' : c.repository.owner ? `${c.repository.owner}/${c.repository.name}` : c.name || c.repository.name);
 export const pass = (s: Run): Pass => s.server?.run?.pass ?? {};

@@ -1,5 +1,7 @@
 # Command line reference
 
+[← Getting started](../overview/getting-started.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Configuration →](configuration.md)
+
 Every subcommand of the `daodan` command: synopsis, arguments, options with their defaults, output and exit codes.
 The functional picture of each surface is in [Surfaces](../overview/surfaces.md); terms are in the
 [glossary](../concepts/glossary.md). The tools of the MCP server are in [MCP tools](mcp-tools.md); the environment
@@ -12,6 +14,7 @@ variables in [Configuration](configuration.md).
 | `<name>` | Runs |
 |---|---|
 | `formats` | `daodan.formats.catalog.main` |
+| `security` | [`daodan.security.cli.main`](../architecture/services/security.md). Use `daodan security ecosystems` for the offline registry of names, aliases and advisory sources. |
 | `secrets` | `daodan.secrets.main` |
 | `ui` | `daodan.ui.main` |
 | `delegate`, `box` | `daodan.core.delegated_tasks.main` (`box` is an alias of `delegate`) |
@@ -74,7 +77,7 @@ command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and ex
 | Subcommand | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
 | `scope TARGET` | none | Prints `target`, `files`, `sets`, `languages` and `scope`: what a run would analyze and what its perimeter leaves out. Reads no file content | 0 |
-| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine`: skip the background pass. `--run-commands none\|preselected` (`none`): what the dynamic step runs in the container. `--dangerously-allow-all-hosts`: see [below](#--dangerously-allow-all-hosts) | Writes the snapshot, then the lexical index, then runs the pipeline up to the entry points, then starts the background pass that builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
+| `write TARGET --out FILE` | `--out FILE` (required): the manifest file to write. `--format sqlite\|json` (`sqlite`). `--reuse MANIFEST`: a prior manifest whose parses are reused after each file is verified. `--no-index`: skip the lexical index. `--no-modules`: skip the stack, the pre-map, the modules and the entry points. `--no-engine`: skip the background pass. `--run-commands none\|preselected` overrides the default in the container (saved choices or preselection). `--dangerously-allow-all-hosts`: see [below](#--dangerously-allow-all-hosts) | Writes the snapshot, then the lexical index, then runs the pipeline up to the entry points, then starts the background pass that builds the graph. Prints one text line per part (`snapshot:`, `index:`, `modules:`, `premap:`, `engine:`) | 0; 1 when the index is not fresh, the module step failed or the pass failed; 2 when the manifest cannot be written |
 | `plan MANIFEST` | none | Prints the plan of the snapshot: steps, policy, actions and gaps | 0; 2 on error |
 | `files MANIFEST --out FILE` | `--out FILE` (required) | Writes the inventory (`schema` `codebase-map/files/v1`: per file `path`, `sha256`, `size`, `lines`, `language`, `status`, `imports`) and prints `{"files": n}` | 0; 2 on error |
 | `technologies MANIFEST --out FILE` | `--out FILE` (required) | Writes the stack step's record and prints `{"technologies": n, "units": n}` | 0; 2 on error |
@@ -91,7 +94,7 @@ command prints `{"state": "needs_refresh", "run_id", "reason", "action"}` and ex
 | `carry PARENT_RUN RUN_DIR` | none | Copies the parent's phase files and `knowledge/` into the run, marks the stale claims and writes `carry.json`. Needs `changes.json` from `diff` | 0; 2 on error |
 | `prepare RUN_DIR` | `--phase N`. `--stop-after N`. `--resume-from [N]` (`auto` when given without a value; an explicit value is 1 to 7). `--run-name NAME` (required with `--resume-from`, the exact run id). `--mode classic\|team`. `--flags JSON` | Declares the delivery of a run (which artifacts each phase produces), or resumes it. Writes `state.json` and prints the delivery. `--mode` and `--flags` only assert that they equal the run's | 0; 1 when a resume finds earlier artifacts incomplete; 2 on error |
 | `check RUN_DIR` | `--json`: print the delivery result alone | Verifies the delivery before publishing. Without a declared delivery and without `--json` it applies the change-set gate: no claim still marked stale, every added symbol cited | 0 when the invocation is complete, else 1; 2 on error |
-| `publish RUN_DIR` | none | Publishes the run: replaces the store's mirror of the phase files. Prints `{"published": true, "run_id", "mirror"}` or `{"published": false, "check"}` | 0 when published, 1 when refused, 2 on error |
+| `publish RUN_DIR` | none | Replaces the mirror of the phase files. Returns `published`, `run_id`, `mirror` and the [project revision result](../specs/project-file.md#recording-a-published-run). A refusal returns `published: false` and `check`. | 0 when published (check `project.state` separately), 1 when refused, 2 on error |
 | `register RUN_DIR` | none | Marks the run active in the store's registry (`runs.json`) | 0; 2 on error |
 | `unregister RUN_DIR` | none | Marks the run not active in the registry | 0; 2 on error |
 
@@ -154,7 +157,7 @@ the background pass it starts.
 - **Where it is not.** The App, the MCP tools and the environment have no such option. `daodan resolve_edges
   MANIFEST --engine NAME` refuses it unless a pass that is still running started that stage.
 
-See the [ADR](../adr/2026-12-12-allow-every-public-host-for-one-analysis-only-by-an-explicit-command-line-flag.md).
+See the [ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md).
 
 ### `daodan egress_proxy`
 
@@ -169,7 +172,8 @@ no host is allowed. The proxy is described in
 |---|---|---|---|
 | `daodan formats check` | none | Checks the file-format register, the Linguist catalogue and the language rules. Prints the problems on standard error, or `<catalogue file>: holds` | 0; 1 with problems |
 | `daodan formats build` | `--gem FILE` (downloads the pinned github-linguist gem): a local `.gem`, verified by SHA-256 | Rebuilds `linguist-catalog.json`, then runs `check` | as `check` |
-| `daodan secrets check` | none | Validates `secret-files.json` and the classification invariants. Prints `daodan.secrets: ok (<n> env patterns)` | 0; 1 with problems |
+| `daodan secrets check` | none | Checks classification, source pins, register, catalog integrity and compilation offline. Reports the number of Daodan secret identities | 0 or 1 on error |
+| `daodan secrets build` | `--catalogue FILE` repeatable, `--report FILE` optional | Builds the [canonical secret catalog](../../daodan/secrets/README.md#maintenance) from verified upstream inputs and custom rules. The optional report lists skipped candidates and upstream placeholders | 0 or 1 on error |
 | `daodan secrets classify PATH…` | one or more names or paths | Prints, per path, `kind` (`env_secret`, `env_example` or `none`), `pattern`, `env` and `example`. Reads names only | 0 |
 | `daodan secrets` | no subcommand | Prints the help on standard error | 2 |
 | `daodan ui check` | none | Checks the module's contract invariants. Prints `ok (stub: small UI model not wired)` | 0; 1 with problems |
@@ -199,7 +203,7 @@ text.
 | Command | Subcommands and options (default) | Effect | Exit codes |
 |---|---|---|---|
 | `daodan review_guard --hook` | reads a PreToolUse event on standard input | Evaluates the event against the active review guard. A refusal prints its reason on standard error | 0 allowed; 2 blocked |
-| `daodan review_guard write` | `--out FILE`, `--root DIR`, `--writable DIR` (repeatable), all required. `--forbid PATH` and `--forbid-glob PATTERN` (repeatable) | Scans the target with Secretlint and writes an active guard file. Prints `out`, `forbidden`, `secretlint`, `secretlint_flagged` | 0 |
+| `daodan review_guard write` | `--out FILE`, `--root DIR`, `--writable DIR` (repeatable), all required. `--forbid PATH` and `--forbid-glob PATTERN` (repeatable) | Scans the target with the secret check and writes an active guard file. Prints `out`, `forbidden`, `secretlint`, `secretlint_flagged` | 0 |
 | `daodan review_guard close` | `--guard FILE` (required) | Deactivates a guard file | 0 |
 | `daodan review_guard` | no subcommand | Prints the help on standard error | 2 |
 | `daodan modules build MANIFEST` | `--check`: report only. `--force`: rebuild even when fresh | Derives `modules.json` and `modules.md` beside the manifest | 0 when the graph ends `fresh`, else 1; 2 on error |
@@ -208,7 +212,7 @@ text.
 | `daodan modules propose MANIFEST PROPOSALS` | `PROPOSALS`: a JSON file (a list or `{"modules": […]}`) or `-`. `--replace`: drop earlier proposals first | Validates and records proposals, then rebuilds | 0; 2 on error |
 | `daodan source_reader outline MANIFEST` | `--path PATH`. `--pattern TEXT`. `--limit N` (`100`) | Symbol metadata of the snapshot, without reading sources | 0; 1 when gated or withheld by masking; 2 on error |
 | `daodan source_reader graph MANIFEST` | `--path PATH` (repeatable). `--hops 1\|2\|3` (`2`). `--limit N` (`100`). `--engine-store FILE` | Verified call and import links | as `outline` |
-| `daodan source_reader read MANIFEST` | one of `--path PATH` or `--requests FILE`. `--symbol NAME` (repeatable). `--lines RANGE` (repeatable). `--full` | Source blocks verified against the snapshot | as `outline` |
+| `daodan source_reader read MANIFEST` | one of `--path PATH` or `--requests FILE`. `--symbol NAME` (repeatable). `--lines RANGE` (repeatable). `--full` | Source blocks verified against the snapshot. Even `--full` withholds [private environment assignments](../architecture/services/secrets-and-masking.md#environment-files-by-name) | as `outline` |
 | `daodan flows links\|trace\|units\|candidates\|shapes\|paths\|wrappers MANIFEST` | All: `--rules FILE` (the rules recorded beside the snapshot). `candidates`, `shapes`, `paths`: `--offset N` (`0`), `--limit N` (`20`, 1 to 1000). `paths`: one of `--id ID`, `--decision FILE`, `--about NAME`, `--next`, `--effects`. `units`: `--perimeter PATH` (required, repeatable), `--limit N` (`120000`), `--share N`. `trace`: one of `--from NODE`, `--to NODE`, `--through NODE` (required); `--boundary VALUE` (repeatable); `--level codice\|moduli\|dati\|persone` (`codice`) | The links of a snapshot from its link rules, one flow, the units for workers, and the pages of entry candidates, unknown forms and path cards | 0; 1 when gated, or when `candidates`, `shapes` or `paths` answers with `status` `refused` |
 | `daodan composition catalog` | `--out FILE` (required). Common: `--plugin-root DIR` (`daodan/review`) | Writes the review catalog | 0 |
 | `daodan composition bind` | `--roster FILE`, `--bindings FILE`, `--out FILE` (all required) | Binds a roster's jobs to roles | 0; 1 when a job stays unbound; 2 on error |
@@ -235,7 +239,7 @@ These read and write Daodan's own data. None reads an analysed project.
 
 | Command | Arguments and options (default) | Effect | Exit codes |
 |---|---|---|---|
-| `daodan resolve_edges MANIFEST --pass` | `--run-commands none\|preselected\|chosen` (`none`). `--report-out FILE` (`engine-report.json` beside the manifest). `--dangerously-allow-all-hosts`: see [above](#--dangerously-allow-all-hosts) | Runs the whole pipeline on the snapshot in the foreground, as the background pass does. Prints `available`, `languages`, `assembly` | 0; 1 when the pipeline or the assembly failed, or the snapshot has languages and the pass was not available; 2 when the manifest is missing |
+| `daodan resolve_edges MANIFEST --pass` | `--run-commands none\|preselected\|chosen` (`chosen` uses saved choices or preselection). `--report-out FILE` (`engine-report.json` beside the manifest). `--dangerously-allow-all-hosts`: see [above](#--dangerously-allow-all-hosts) | Runs the whole pipeline on the snapshot in the foreground, as the background pass does. Prints `available`, `languages`, `assembly` | 0; 1 when the pipeline or the assembly failed, or the snapshot has languages and the pass was not available; 2 when the manifest is missing |
 | `daodan resolve_edges MANIFEST --engine NAME` | `--engine NAME`: one analyzer of the pass. `--out FILE` (`engine-edges.sqlite` beside the manifest). `--report-out FILE`. `--compact`: a summary in place of the full report | Runs one analyzer and prints its report | 0 when the analyzer was available, else 1; 2 when the manifest is missing |
 | `daodan pipeline_tree build` | none | Writes `viewer/pipeline/data.ts`, the tree of the pipeline read from the code's own declarations, then checks it | 0; 1 with problems |
 | `daodan pipeline_tree check` | none | Says where the declarations and the written tree disagree; prints `data.ts: holds` when they agree | 0; 1 with problems |

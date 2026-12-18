@@ -48,7 +48,7 @@ def test_a_request_of_another_scheme_than_http_keeps_its_address_whole():
     """A Tauri window's command (`ipc://localhost/greet`, as the window sends it) is no path of a server."""
     asked = [{"method": "POST", "url": "ipc://localhost/greet"}, {"method": "GET", "url": "https://api.example.com/a?b=1"}]
     [row] = observed_entries.candidates(pages(control("Greet", requests=asked)), [], FILES)
-    assert row["requests"] == ["POST ipc://localhost/greet", "GET /a?b=1"]
+    assert row["requests"] == ["POST ipc://localhost/greet", "GET /a"]
 
 
 def test_a_static_candidate_of_the_same_name_and_event_keeps_the_control_its_own():
@@ -82,7 +82,7 @@ def test_each_control_of_a_page_is_its_own_row_with_its_page():
     two = control("Delete", calls=[call("remove", "src/App.tsx", 7)])
     again = {**two, "occurrence": 1}
     found = observed_entries.candidates(pages(two, again, url="http://localhost:5173/details?id=3"), [], FILES)
-    assert [(row["site"], row["occurrence"]) for row in found] == [("/details?id=3", 0), ("/details?id=3", 1)]
+    assert [(row["site"], row["occurrence"]) for row in found] == [("/details", 0), ("/details", 1)]
 
 
 def test_the_rows_are_read_from_the_file_beside_the_manifest_and_none_without_it(tmp_path):

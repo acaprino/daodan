@@ -1,0 +1,2 @@
+# Additional dependency for UI state identity on the benchmark host.
+Pillow==13.0.0

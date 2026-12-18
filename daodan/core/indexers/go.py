@@ -34,6 +34,8 @@ import shutil
 import time
 from pathlib import Path, PurePosixPath
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core import preparation
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
@@ -42,6 +44,7 @@ VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
+MODELS = ("go",)  # the pre-map source of UNIT_KINDS
 # The container's memory, not measured yet: scip-go's build, then its runs (335 MB peak on chi on the host,
 # https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 13 November 2026).
 MIN_FREE = MEMORY = 4 * 2**30
@@ -455,17 +458,16 @@ def _planned(project: Path, files: list[str], roots: set[str]) -> tuple[dict, di
 def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts}`).
     The preparation: Daodan's Go (`tools`, installed as root before it, `container.tool_phase`; the preparation
-    runs as `container.NOBODY`), scip-go built with it by at most `go_jobs` compilers at once, then `go mod
+    runs as `container.NOBODY`), scip-go built with the specialist's GOMAXPROCS, then `go mod
     download` in the folder of each of `runs` (`(folder, patterns)`). The execution, behind the run's proxy and under
     `OWN`: scip-go on each run's patterns, run `n` leaving `index-n.scip`, its log, its exit code and its seconds;
     then each of `further` (`(folder, variables, patterns, files)`), numbered after them: `go list` there under
     `variables`, its files as paths from the folder in `list-n.txt`, and scip-go when one of `files` is among
     them, for the first `PASSES` of them (`capped` after)."""
     from daodan.core import container
-    from daodan.core import engine_tools
     needs = preparation.setup(["go"])
     build = (f"GOBIN={preparation.T}/bin GOPATH={preparation.STATE}/scip-go GOCACHE={preparation.STATE}/scip-go-cache"
-             f" GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install -p {engine_tools.go_jobs()}"
+             f" GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install"
              f" github.com/scip-code/scip-go/cmd/scip-go@{VERSION}")  # no build of the project: Daodan's Go alone
     prepare = ["# scip-go prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                f"{{ {build} ; }} >&2 || echo 'DAODAN-MISSING scip-go@{VERSION}' >&2",
@@ -553,8 +555,9 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
 
     result = container.run_in_container(
         project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=out, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=600 + (len(runs) + min(len(further), PASSES)) * (LIMIT + 60),
-        prepare_timeout=3600, memory=MEMORY, engine=engine, inputs=inputs, tools=needs["tools"],
+        **preparation.resources(preparation.go, project=project_dir, least=MEMORY),
+        timeout=600 + (len(runs) + min(len(further), PASSES)) * (LIMIT + 60),
+        prepare_timeout=3600, engine=engine, inputs=inputs, tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys([*needs["hosts"], *declared.get("hosts", ())])))
     if result["state"] == "gap":
         return {"state": "unavailable", "reason": f"scip-go runs only in Daodan's container: {result['cause']}",
@@ -685,7 +688,7 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots: set[str], docker=(),
-          declared: dict | None = None, engine=None) -> dict:
+          declared: dict | None = None, engine=None) -> IndexResult:
     """The scip-go index of `project_dir` for `files` (default: every `.go` file), in Daodan's container with the
     engine the pass found (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`): `roots` the folders
     of its modules as the pre-map names them, `docker` its Dockerfiles as BuildKit reads them (`_docker`); see the
@@ -705,7 +708,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     found = runtime.outcome("scip-go", VERSION, runs) if runs else runtime.refused(
         "scip-go", VERSION, runtime.Unavailable("no Go module of the pre-map holds a Go file: no module to index",
                                                 "none: the Go files keep their static facts"))
-    return {**found,  # `configs` is for `tasks`
+    return {**found, **({"no_unit": True} if not runs and not roots else {}),  # `configs` is for `tasks`
             "configs": {"roots": sorted(roots), "failed": {run["prefix"]: f"exit code {run['returncode']}"
                                                            for run in runs if not run["index"]
                                                            and "configuration" not in run and "docker" not in run},

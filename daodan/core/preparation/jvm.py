@@ -3,15 +3,41 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import hashlib
-from itertools import takewhile
 from pathlib import Path
 import posixpath
 import shlex
 
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
+from daodan.core.versions import jdk_major, tool_request
 
-from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
+from .base import PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
 from .mise import TOOL_VERSIONS
+
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html
+    # https://maven.apache.org/surefire/maven-failsafe-plugin/
+    "maven": "Use the project's mvnw when present. test runs unit tests. Integration tests bound to Failsafe "
+             "run only up to verify. In a multi-module build select the module from the root.",
+    # https://docs.gradle.org/current/userguide/gradle_wrapper.html and
+    # https://docs.gradle.org/current/userguide/application_plugin.html
+    "gradle": "Use the project's gradlew when present. run exists only with the application plugin. test runs "
+              "unit tests and check the other verification tasks too. Name a task by its project path.",
+    # https://developer.android.com/studio/test/command-line,
+    # https://developer.android.com/training/testing/instrumented-tests,
+    # https://developer.android.com/build/building-cmdline and https://developer.android.com/tools/sdkmanager
+    "android": "./gradlew test runs local unit tests. connectedAndroidTest runs instrumented tests, which run "
+               "on a physical or emulated device: no test this run can make. assembleDebug builds the debug "
+               "APK. The SDK needs its licenses accepted (sdkmanager --licenses).",
+    # https://docs.spring.io/spring-boot/maven-plugin/run.html
+    "spring-boot": "Start: spring-boot:run with Maven, bootRun with Gradle, or java -jar on the packaged "
+                   "archive. Port 8080 unless server.port is set. Startup fails when a configured datasource "
+                   "or broker is unreachable.",
+    # https://quarkus.io/guides/maven-tooling and https://quarkus.io/guides/dev-services
+    "quarkus": "Start: quarkus:dev with Maven, quarkusDev with Gradle. Dev Services start missing databases "
+               "and brokers as containers and need a container runtime. A build runs with java -jar "
+               "target/quarkus-app/quarkus-run.jar.",
+}
 
 JDK = 17  # `TEMURIN`
 DAEMON = "gradle/gradle-daemon-jvm.properties"
@@ -156,6 +182,11 @@ printf '#!/bin/sh\nexec java $JAVA_OPTS -classpath "%s/*" org.scip_code.scip_jav
 chmod +x "$SCIP_JAVA"
 # The JVM reads user.home from the account, not HOME: Maven's repository and Gradle's home follow HOME.
 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"
+# HotSpot sizes the heap from the cgroup and its pools from availableProcessors().
+# Gradle sizes its worker pool separately. A killed test reaches dynamic.jvm as tests_killed.
+if [ -n "${DAODAN_CPUS:-}" ]; then
+  JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -XX:ActiveProcessorCount=$DAODAN_CPUS -Dorg.gradle.workers.max=$DAODAN_CPUS"
+fi
 export GRADLE_USER_HOME="$HOME/.gradle"
 # A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
 # none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
@@ -240,13 +271,6 @@ def vendor_key(name) -> str:
 def mise_version(item: dict) -> str:
     row = JDK_VENDORS.get(jdk_vendor(item.get("vendor")) or "") if item.get("tool") == "java" else None
     return f"{row['mise']}-{item['version']}" if row and row["mise"] else str(item.get("version") or "")
-
-
-def jdk_major(version) -> int | None:
-    """Major version of a project-stated JDK (`21`, `21.0.2`, `21-ea`, `1.8` -> 8), or None."""
-    head = str(version or "").strip().removeprefix("1.")
-    digits = "".join(takewhile(str.isdigit, head))
-    return int(digits) if digits else None
 
 
 def jdk_named(least: int, said: str, stated=(), who: str = "the build", vendor=None) -> tuple[dict, dict | None]:
@@ -617,8 +641,6 @@ def maven_providers(words: list[str]) -> list[str]:
 
 def jvm_build(record: dict, root: str, tool: str) -> dict:
     """Resolve the enclosing Gradle or Maven build folder and declared JDK for a JVM start."""
-    from daodan.core import preparation as _prep
-
     norm = posixpath.normpath(root or ".")
     build = next(
         (held for held, tools in build_tools(record).items() if tool in tools and inside(norm, held)),
@@ -633,7 +655,7 @@ def jvm_build(record: dict, root: str, tool: str) -> dict:
         item for item in stated
         if item["tool"] == "java"
         and item["declared_in"].partition("#")[0] in runtime_files
-        and _prep.EXACT.fullmatch(str(item.get("version") or ""))
+        and tool_request(str(item.get("version") or "")) == "pin"
     ]
     pinned = max(runtime_jdks, key=lambda item: (daemon_jdk(item), item["declared_in"].count("/")), default=None)
     return {"root": build, "jdk": pinned or build_jdk({"root": build, "tool": tool}, stated), "toolchains": stated}
@@ -703,7 +725,7 @@ def plan(
     *,
     mised: set[str] | frozenset[str] = frozenset(),
     restore_fn: Callable[..., str] | None = None,
-) -> dict:
+) -> PreparationPlan:
     """Plan JDK installations, wrapper inputs, registries, and preparation scripts for Gradle/Maven modules."""
     apps = planned.get("apps") or ()
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in apps if "jvm" in one}

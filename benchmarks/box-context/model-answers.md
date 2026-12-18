@@ -101,10 +101,8 @@ Commands found by line, per case:
 
 ## Limits
 
-- The figures are of version 2 of the task, whose instruction asked for every command a file writes. The task
-  (`commands.VERSION` is 6) asks only for the starts and tests the dynamic step runs
-  ([ADR](../../docs/adr/2026-12-05-ask-the-commands-task-only-for-the-starts-and-tests-the-dynamic-step-runs.md)):
-  these counts against the corpus' inventory do not describe it; [starts-and-tests.md](starts-and-tests.md) does.
+- The figures cover version 2, which asked for every command written in a file. Version 6 covered
+  [starts and tests](starts-and-tests.md). Version 7 adds [installations](../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md).
 - The inventory rewards whoever lists more commands; it does not say whether the dynamic step can use them.
 - One run per column, none repeated: the differences between the three index sizes (325, 341, 359) are within the
   variation of the model's choice from one run to the next. The 5% of the rules is an estimate from those three runs.

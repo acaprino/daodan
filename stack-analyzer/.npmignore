@@ -1,0 +1,17 @@
+*.test.js
+*.test.d.ts
+src/
+tests/
+benchmarks/
+*.tgz
+.github
+.eslint*
+TODO.todo
+.env
+coverage/
+action/
+__snapshots__/
+__fixtures__/
+*.ts.map
+.superpowers/
+effectiveness-metrics.json

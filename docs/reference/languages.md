@@ -1,11 +1,13 @@
 # Languages and tools
 
+[← Upstream gaps](../upstream-gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Build tools →](build-tools/README.md)
+
 > **Level:** L4 reference. **Read first:** [How Daodan works](../overview/how-daodan-works.md).
 
 This page lists the languages Daodan reads, what each pipeline step does with them, and the external tools it runs,
 each with its pinned version and the place of the pin. It is the owner of "which version is in use". The mechanics
 are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
-[06 link calls](../architecture/steps/06-link-calls.md),
+[05 link calls](../architecture/steps/05-link-calls.md),
 [07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
 [register of upstream gaps](../upstream-gaps.md).
 
@@ -16,7 +18,7 @@ The register of languages is data: `daodan/formats/data/file-formats.json`, read
 languages and 63 extensions
 ([ADR: Linguist as pinned static data](../adr/2026-11-27-use-github-linguist-only-as-pinned-static-data.md)).
 
-| Language (id) | Extensions | Step 2 reader | Step 6 analyzer | Step 7 observer |
+| Language (id) | Extensions | Step 2 reader | Step 5 analyzer | Step 7 observer |
 |---|---|---|---|---|
 | Python (`python`) | `.py` `.pyi` | standard library `ast` (`python.py`) | `scip-python` | `dynamic-record-python` |
 | Java (`java`) | `.java` | tree-sitter (`java.py`) | `scip-java` | `dynamic-record-jvm` |
@@ -43,7 +45,7 @@ The `stylesheet` analyzer names the languages whose files it reads in `SNAPSHOT_
 Files outside the 17 languages:
 
 - `.pug`, `.jade`, `.styl`, `.stylus` (`presentation` in the register) are recorded as file-level entries, with no
-  symbols. In step 6 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
+  symbols. In step 5 the stylesheet graph reads `.styl` and `.stylus` with the Stylus engine.
 - Swift, Elixir and PHP sources (`stack_sources`: `.swift`, `.ex`, `.exs`, `.php`) are known by language only.
 - The 47 `documents` extensions (configuration, build and text files) are recorded without symbols.
 
@@ -110,10 +112,10 @@ Everything Daodan downloads goes once into the shared folder, verified by checks
 | tree-sitter-language-pack (the grammars) | `1.13.5` | `pyproject.toml`; `PACK_VERSION` and the sha256 of each platform bundle in `daodan/core/languages/_treesitter.py` | — | host, in Daodan's process |
 | sqlglot | `>=30`; `uv.lock` records `30.35.0` | `pyproject.toml`, `uv.lock` | — | host, in Daodan's process |
 | uv | `0.11.28` | `UV_VERSION`, `UV_ASSETS` in `daodan/core/engine_tools.py` | — | host: provides the interpreter that parses newer Python syntax |
-| Secretlint | `14.0.1` | `VERSION`, `ASSETS` in `daodan/core/secret_mask.py` | — | host, in a folder of its own outside the project |
+| Secretlint's rules | `14.1.0` | `SOURCES` in `daodan/secrets/patterns.py`, `VERSION` in `daodan/secrets/secretlint.py` | — | read as data, run by Daodan's engine in its own process |
 
-Secretlint masks secrets in a text that leaves the machine or goes to a model
-([Secrets and masking](../architecture/services/secrets-and-masking.md)).
+The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kingfisher and Titus) reads environment files, including examples, and masks recognised secrets in
+[guarded prompts and results](../architecture/services/secrets-and-masking.md#secret-check-boundary).
 
 ### Recognizing the stack (step 3)
 
@@ -125,15 +127,15 @@ Secretlint masks secrets in a text that leaves the machine or goes to a model
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build
 tools) are in [step 04](../architecture/steps/04-find-modules.md) and in [Build tools](build-tools/README.md).
 
-### Finding entry points (step 5)
+### Finding entry points (step 6)
 
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
 | OWASP Noir | `1.5.0` | `VERSION`, `DOWNLOAD` in `daodan/core/entry_points/noir.py` | — | container |
 
-Mechanics and the framework sources beside Noir: [step 05](../architecture/steps/05-find-entry-points.md).
+Mechanics and the framework sources beside Noir: [step 06](../architecture/steps/06-find-entry-points.md).
 
-### Linking calls (step 6)
+### Linking calls (step 5)
 
 Every analyzer declares `NEEDS_CONTAINER = True`: none runs on the host. `MIN_FREE` is the free memory its stage
 needs to start. All use the same image, `buildpack-deps:noble` pinned by digest (`IMAGE` in
@@ -178,6 +180,7 @@ own recorders:
 | Tool | Version | Pin | Runs |
 |---|---|---|---|
 | Kiri, the container engine | `0.3.2` | `KIRI_VERSION`, `KIRI_PACKAGES` in `daodan/core/container.py` | host |
+| python-dotenv | `1.2.2` | `DOTENV_PARSER` in `daodan/core/container.py` | offline reader container, only for [selected file assignments](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start) |
 | Base image | `buildpack-deps:noble`, by digest | `IMAGE` in `daodan/core/preparation/__init__.py` | container |
 | Node.js for the container | `24.22.3` | `VERSION`, `NODE` in `preparation/node.py` | container |
 | Bun | `1.4.4` | `BUN` in `preparation/node.py` | container |
@@ -214,22 +217,22 @@ Limits that belong to a tool's defect are in the register of upstream gaps: [sci
 [scip-dotnet](../upstream-gaps.md#scip-dotnet), [Noir](../upstream-gaps.md#noir). The gaps each step declares, with
 their identifiers, are in [Gap kinds](gap-kinds.md). The limits below have no other owner.
 
-- **No analyzer.** SQL and PL/SQL have no step 6 analyzer: the plan declares `no-analyzer` for a language no analyzer
+- **No analyzer.** SQL and PL/SQL have no step 5 analyzer: the plan declares `no-analyzer` for a language no analyzer
   lists. Astro scripts are in no SCIP index, so an Astro file whose script was read gets `no-analyzer` too; the
   stylesheet graph reads its styles and class names.
 - **No observer.** Vue and Svelte are resolved by `scip-typescript` and no observer lists them: the plan declares
   `no-observer`.
-- **Markup in step 6.** The stylesheet graph reads `.html`, `.htm` and `.ejs`. The other template suffixes and
+- **Markup in step 5.** The stylesheet graph reads `.html`, `.htm` and `.ejs`. The other template suffixes and
   `.xhtml` are listed as missing with the reason `no reader` (`UNREAD` in `indexers/css.py`).
 - **Go imports in step 2.** The Go reader does not read `go.mod`, so it records imports as not internal and step 2
-  resolves no cross-file import edge for Go; `scip-go` resolves them in step 6.
+  resolves no cross-file import edge for Go; `scip-go` resolves them in step 5.
 - **C and C++ headers.** `rules/header.py` reads a bounded prefix of a `.h` file: a header whose first C++
   declaration lies beyond it is read as C. Without the include context of a file, the C and C++ reader
   (`cfamily.py`) takes an upper-case word where an annotation stands for a macro, which is wrong for a type named so.
 - **C and C++ builds.** An MSBuild build gives no compilation database: its units have no index.
 - **TypeScript declaration files.** Where an `include` matches both `x.ts` (or `x.tsx`) and `x.d.ts`, TypeScript
   keeps the first; the `.d.ts` has no document and says why.
-- **Python 3.14 syntax in step 6.** The parser of `scip-python` `0.6.8` gives no occurrence to the types after the
+- **Python 3.14 syntax in step 5.** The parser of `scip-python` `0.6.8` gives no occurrence to the types after the
   first of an `except A, B:` without parentheses; the site carries that reason.
 - **Java and Kotlin below 17.** The compiler plugin of scip-java runs on javac 17 or newer (`OLDEST_JDK` in
   `indexers/java.py`).

@@ -51,18 +51,25 @@ export type Command = {
   kind: CommandKind; root: string; argv: string[]; by: 'user' | 'assistant'; grade: 'confermato' | 'proposto';
   author: string; stated_at: string; port?: number; surface?: string; runner?: string; proposed_by?: 'assistant';
 };
-// The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the eight steps in order with their state, what a run
+// The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the nine steps in order with their state, what a run
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
 // `plan.ACTION_STATES`, `plan.ACTIONS`); `viewer/test/plan.json` is checked against them.
 export type StepState = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
-export type PlanStep = {
+type Result = { outcome?: 'total' | 'partial' | 'none'; reused?: boolean };
+export type PlanStep = Result & {
   id: string; state: StepState; executes: 'no' | 'container'; stops: boolean; cause?: string | null; remedy?: string | null;
   started_at?: string; ended_at?: string;
+  security?: import('./security.ts').Receipt;
+  requested?: boolean;
+  work?: (Result & { analyzer: string; root: string; runner?: string | null; target?: string; state: string;
+    declared_in?: string | null; tests?: { path: string; state: 'passed' | 'failed' | 'not_run'; exit?: number }[] })[];
+  actions?: Pick<PlanAction, 'id' | 'kind' | 'state' | 'outcome' | 'reused' | 'cause' | 'remedy'>[];
+  problems?: { kind?: string; cause?: string; remedy?: string; analyzer?: string; language?: string }[];
 };
-export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble';
-export type PlanAction = {
+export type ActionKind = 'read' | 'recognize' | 'model' | 'entries' | 'resolve' | 'observe' | 'explore' | 'assemble' | 'security';
+export type PlanAction = Result & {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
-  target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
+  target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string; surface?: string | null };
   state: StepState | 'not_possible' | 'awaiting_approval';
   needs?: string[];  // upstream node ids this action waits on (`plan.plan`)
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
@@ -87,7 +94,7 @@ export type CiStepOption = {
   declared_in: string; name?: string; cwd: string; folder: string; other_folder: boolean; preselected: boolean; chosen: boolean;
 };
 export type SlotVariables = {
-  kind: 'tests' | 'starts'; root: string; runner: string | null;
+  kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string;
   profiles: EnvProfile[]; default_profile: EnvProfile | null; profile: EnvProfile | null;
   items: EnvVariable[]; ci_steps: CiStepOption[];
 };
@@ -95,7 +102,7 @@ export type SlotVariables = {
 // where the project declares it without words (a script of `package.json`); `unit` is the module of the map that holds its folder, null
 // where none does; `preselected` is the one it arrives with (never the assistant's proposal), `chosen` the one the person chose.
 export type Alternative = {
-  kind: 'tests' | 'starts'; root: string; runner?: string | null; source: CommandSource; declared_in: string | null;
+  kind: 'tests' | 'starts'; root: string; runner?: string | null; suite?: string; source: CommandSource; declared_in: string | null;
   argv: string[] | null; unit: { id: string; name: string } | null; preselected: boolean; chosen: boolean;
   by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; author?: string; surface?: string; port?: number | null;
   mode?: string | null;
@@ -119,10 +126,23 @@ export type AppState = {
   links?: Links;
   mapped?: Mapped;
   egress?: HostGroup[];
-  commands?: Command[];  // the selected checkout's, as kept
+  dialogue?: DialogueSummary | null;  // the conversation of the selected checkout's UI exploration, null without a checkout
+  commands?: Command[];  // the selected checkout's or the opened document's
   offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
 };
+
+// The conversation of a UI exploration with the person (`ui_dialogue.py`). The state says how far it is and which requests wait; the
+// messages are read from `/api/app/dialogue`. A screenshot has its PNG in base64; a request its id, what it asks and its state, and
+// of a secret answer only that it was given.
+export type DialogueSummary = { token: string; next: number; waiting: string[] };
+export type DialogueAsk = { kind: 'input' | 'choice' | 'secret'; question: string; context?: string; options?: string[] };
+export type AskState = 'waiting' | 'answered' | 'declined' | 'expired';
+export type DialogueMessage = {
+  n: number; at: string; from: 'explorer' | 'person'; kind: 'update' | 'screenshot' | 'ask' | 'said'; text: string;
+  image?: string; id?: string; ask?: DialogueAsk; state?: AskState; answer?: string;
+};
+export type DialoguePage = { token: string; next: number; messages: DialogueMessage[]; asks: { id: string; state: AskState; answer?: string }[] };
 
 // A phase of the modules' run in Kiri (`run_and_observe`, the analyzer `app`) with what the core says of it: the data alone,
 // the words are `phaseWords`' (`notices.ts`).

@@ -1,0 +1,31 @@
+project,revision,joined,readers,renovate_adapter,shared,lost_without_readers,added_without_readers,changed_without_readers,site_changed,version_changed,conflicts_changed,lost_without_renovate,added_without_renovate,changed_without_renovate,fork_matching_name,fork_same_version,fork_matched_sites_readers,source_gaps
+express,43fca52d28a422c8be48fd489cbd4f2d6152bab6,71,44,71,44,0,0,44,44,0,0,27,0,0,60,44,3,
+solid-hackernews,68add8ebaf1398baa9a072c7c62e6ac3ad02e665,15,15,15,15,0,0,15,15,0,0,0,0,0,15,15,5,
+healthchecks,6c05a7adf266efb70f9517727bef9ea8b2bbf52f,59,26,59,26,0,0,26,26,0,0,33,0,1,40,2,5,
+linkding,27b7303baf41bb28babc610ac8eaa486e1ddfab5,104,38,104,38,0,0,16,16,0,0,66,0,6,52,15,13,npm-files not_executed
+python-semver,b6e83e3e40d3a7570386e8d694ae8011477a55c1,25,18,25,18,0,0,4,3,1,1,7,0,1,21,0,5,renovate model_partial
+rich,3a109ccdffe5b2d0e30684a304fbd388e99ce57b,32,15,32,15,0,0,8,4,4,4,17,0,4,21,0,3,renovate model_partial
+javapoet,b9017a9503b76e11b4ad4c1a9f050e2d29112cb0,17,13,17,13,0,0,13,13,3,0,4,0,1,12,10,2,
+spring-petclinic,500158f732419217507c7656904b8e6aa1bcc0d6,87,72,37,22,50,0,22,22,8,0,15,0,3,69,9,44,jvm-files toolchain_undeclared
+klaxon,1173bdc568a6d339b45cf24a6a9c5c2f6847f42d,18,4,15,1,3,0,1,1,0,0,14,0,0,6,1,1,jvm-files manifest_partial | jvm-files toolchain_undeclared
+ardalis-cleanarchitecture,ecf2f4df89199e5d9e101484c990a6652bcf9065,402,345,393,336,9,0,336,336,186,0,57,0,0,328,300,44,
+eartrumpet,e6d957f75bdba105cf580d379d5f5e2591af652d,13,0,13,0,0,0,0,0,0,0,13,0,0,9,0,0,
+semver,280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe,12,4,11,3,1,0,2,2,0,0,8,0,0,9,6,1,renovate model_partial
+ripgrep,3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f,90,57,89,56,1,0,49,49,0,0,33,0,0,83,59,6,
+fiber-go-template,286d0d84d3373668634fcc30a3cec60740a8f4dc,55,0,55,0,0,0,0,0,0,0,55,0,0,15,15,0,
+lazydocker,596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb,102,1,101,0,1,0,0,0,0,0,101,0,0,38,27,0,
+sys-cpp-vcpkg-conan,fixture,5,2,3,0,2,0,0,0,0,0,3,0,0,0,0,0,
+markers,synthetic,1,1,1,1,0,0,1,1,0,0,0,0,0,1,0,0,
+symfony-demo,f42980c690b4bf335fa41bbafdb075bb67b719c2,56,47,56,47,0,0,45,45,0,0,9,0,0,53,47,7,renovate model_partial
+bookstack,0b6b667e0d84ebb3406de6de9fadbf4230c29c0b,122,71,122,71,0,0,71,71,0,0,51,0,2,74,72,31,npm-files not_executed
+lobsters,28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470,74,59,74,59,0,0,59,59,3,3,15,0,3,63,3,6,
+huginn,c769b539642887c6d7b4ac13e474a402d0a925f5,151,111,151,111,0,0,111,110,26,26,40,0,27,137,36,15,modules.py manifest_partial | npm-files not_executed | renovate model_partial
+hexpm,92147c5982cfdf4fe34f742efbf9ae5ecf069beb,145,117,145,117,0,0,117,117,0,0,28,0,1,130,115,14,
+teslamate,4f4cbfe291d7e85c03fceb02743daeb38d9f7757,160,68,160,68,0,0,68,68,0,0,92,0,0,98,66,12,npm-files not_executed
+localsend,d1e6198f401939a9b76854f406f7dbb27d67a808,301,186,296,181,5,0,152,152,0,0,115,0,0,254,184,28,jvm-files manifest_unreadable | jvm-files toolchain_undeclared
+flutter-wonderous,30ccc36a276223ebbb85dbb290d6ff2facf001ed,56,45,53,42,3,0,41,41,0,0,11,0,1,47,39,0,jvm-files toolchain_undeclared
+mix-swift-spm,fixture,2,1,1,0,1,0,0,0,0,0,1,0,0,1,0,0,
+mix-dotnet-central,fixture,9,9,8,8,1,0,8,8,3,0,0,0,0,8,7,3,
+jvm-gradle-kts-catalog-composite,fixture,12,10,7,5,5,0,5,5,3,0,2,0,0,5,2,0,jvm-files toolchain_undeclared
+py-requirements-includes,fixture,7,7,3,3,4,0,3,3,0,0,0,0,0,7,0,6,
+js-npm-workspaces,fixture,4,4,4,4,0,0,4,4,0,0,0,0,0,4,4,1,

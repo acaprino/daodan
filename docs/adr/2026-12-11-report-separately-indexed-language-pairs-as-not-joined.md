@@ -32,7 +32,7 @@ None recorded.
 ## Evidence
 
 - [Step 08 · `assemble_graph`](../architecture/steps/08-assemble-graph.md), `not-joined`
-- [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md)
+- [Step 05 · `link_calls`](../architecture/steps/05-link-calls.md)
 - [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py) (`AssembleGraph.APART`)
 - [`docs/reference/build-tools/go.md`](../reference/build-tools/go.md), cgo
 

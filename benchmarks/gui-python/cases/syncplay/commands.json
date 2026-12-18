@@ -1,0 +1,91 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "syncplay",
+  "commit": "49e2a1bf36e5be1fc397c5bea14bed350609a9ed",
+  "made": "2026-12-14",
+  "commands": [
+    {
+      "unit": "syncplay",
+      "kind": "starts",
+      "argv": [
+        "syncplay"
+      ],
+      "declared_in": "setup.py:36",
+      "has": "'syncplay = syncplay.ep_client:main',",
+      "what": "gui_scripts entry of the client; with no media file it opens the Syncplay configuration dialog.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "setup.py:35",
+      "interactive": true,
+      "note": "Qt comes through the vendored Qt.py shim; PySide6 needs Python 3.12 or newer (requirements_gui.txt:2)."
+    },
+    {
+      "unit": "syncplay",
+      "kind": "starts",
+      "argv": [
+        "syncplay-server"
+      ],
+      "declared_in": "setup.py:33",
+      "has": "'syncplay-server = syncplay.ep_server:main',",
+      "what": "console_scripts entry of the server: a Twisted TCP listener, no Qt and no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "setup.py:32"
+    },
+    {
+      "unit": "syncplay",
+      "kind": "starts",
+      "argv": [
+        "syncplay",
+        "--no-gui"
+      ],
+      "declared_in": "syncplay/ui/ConfigurationGetter.py:529",
+      "has": "'--no-gui', action='store_true'",
+      "what": "The client in console mode: no window.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "syncplay",
+      "kind": "starts",
+      "argv": [
+        "python3",
+        "syncplayClient.py"
+      ],
+      "declared_in": "GNUmakefile:59",
+      "has": "cp syncplayClient.py $(BIN_PATH)/syncplay",
+      "what": "Source launcher of the client.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interactive": true
+    },
+    {
+      "unit": "syncplay",
+      "kind": "starts",
+      "argv": [
+        "python3",
+        "syncplayServer.py"
+      ],
+      "declared_in": "GNUmakefile:76",
+      "has": "cp syncplayServer.py $(BIN_PATH)/syncplay-server",
+      "what": "Source launcher of the server.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [],
+  "gaps": []
+}

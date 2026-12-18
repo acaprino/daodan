@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import languages, parser_identity
-from daodan.formats import catalog as format_catalog, detection, linguist_name, register as file_formats
+from daodan.formats import catalog as format_catalog, detection, linguist_name, register as file_formats, unambiguous_formats
 
 LANGUAGES = """
 C: {type: programming, extensions: [".c", ".h"]}
@@ -178,10 +178,10 @@ def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, mo
 
 def test_check_names_a_name_without_a_type_and_a_key_in_both_tables():
     catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
-    catalogue["unread_extensions"][".rb"] = ["Nothing"]
+    catalogue["unread_extensions"][".zig"] = ["Nothing"]
     catalogue["unread_extensions"][".py"] = ["Python"]
     problems = format_catalog.check(catalogue)
-    assert "unread_extensions: .rb names Nothing, which has no type in `types`" in problems
+    assert "unread_extensions: .zig names Nothing, which has no type in `types`" in problems
     assert "unread_extensions: .py is also in extensions" in problems
 
 
@@ -239,7 +239,9 @@ def test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_noth
     assert {(entry["path"], entry["why"]) for entry in header["excluded"]} == {
         (".gitattributes", "vendored"), (".gitignore", "vendored"), ("third_party/", "vendored"),
         ("README.md", "documentation"), ("gen/", "generated"), ("assets/", "binary"), ("notes.dat", "binary"),
-        ("vendor/", "vendored")}  # node_modules/ is ignored by Git; build/ has no reason; an empty file is not binary
+        ("vendor/", "vendored")}  # node_modules/ is ignored by Git; an empty file is not binary
+    # build/, which Git tracks nothing in, has no reason to be excluded: the perimeter names it where it pruned it
+    assert header["scope"]["skipped"]["dependency_directories"] == ["build", "vendor"]
     assert "excluded_unknown" not in header  # docs/ is unset by the attributes, gen/ set: Git answered
     assert list(marks.iterdir()) == []
 
@@ -363,10 +365,30 @@ def test_rules_that_contradict_each_other_or_the_catalogue_are_named():
 
 def test_linguist_name_is_read_from_the_catalogue_alone():
     assert linguist_name(Path("src/Dockerfile")) == ["Dockerfile"]  # a file name
-    assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # a suffix Daodan does not read
+    assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # inventoried for the stack, without symbols
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case
     assert linguist_name(Path("a.m")) == ["Limbo", "M", "MATLAB", "MUF", "Mercury", "Objective-C", "Wolfram Language"]
     assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []
+
+
+def test_unambiguous_formats_follow_the_accepted_catalogue_and_refresh_with_it(tmp_path, monkeypatch):
+    assert unambiguous_formats(Path("src/BUILD.XML")) == ("XML", "Ant Build System")
+    assert unambiguous_formats(Path("a.h")) == ()  # several languages
+    assert unambiguous_formats(Path("a.rb")) == ("Ruby",)
+    assert unambiguous_formats(Path("a.dart")) == ("Dart",)
+    assert unambiguous_formats(Path("a.pyw")) == ("Python",)
+    assert unambiguous_formats(Path("GEMFILE")) == ("Ruby",)
+
+    replacement = tmp_path / "catalogue.json"
+    replacement.write_text('{"extensions": {".xml": ["XML", "Other"]}, "filenames": {"build.xml": ["Ant"]}, '
+                           '"unread_extensions": {".unread": ["Other"]}}', encoding="utf-8")
+    monkeypatch.setattr(detection, "CATALOGUE_PATH", replacement)
+    detection.clear_catalogue_cache()
+    try:
+        assert unambiguous_formats(Path("src/BUILD.XML")) == ("Ant",)
+        assert unambiguous_formats(Path("a.unread")) == ()
+    finally:
+        detection.clear_catalogue_cache()
 
 
 def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():

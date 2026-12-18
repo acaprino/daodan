@@ -1,7 +1,7 @@
-"""The pinned release of stack-analyser, installed on first use and started outside the analysed project.
+"""Daodan's bundled stack recognizer, installed on first use and started outside the analysed project.
 
 The release is a Node program (`package/dist/cli.mjs` of its `.tgz`): the recogniser of the project's technologies,
-a fork of Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
+based on Specfy's. A project's files are its data, so it runs in a folder of its own outside every project, in
 Daodan's own pinned Node, with the project named only by its argument and without the caller's `NODE_` variables
 (`NODE_OPTIONS` and `NODE_PATH` lead Node to code of the caller's choosing). The declarations Daodan already read go
 in files of that folder, not on the command line. Nothing of the folder outlives the run.
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import contextlib
 import functools
-import http.client
 import json
 import os
 import subprocess
@@ -20,13 +19,22 @@ import tempfile
 import threading
 from pathlib import Path
 
+from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.10"
-URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
-SHA256 = "d420af94280dedf96aa677c076f4f690555ee6b645f21b71634789204664574d"  # of the `.tgz` above
+VERSION = "1.27.6-daodan.18"
+ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
+SHA256 = "0cbd6601de4ca9c6a16905a901930b5d3248eb57f8037b5bde0913c84bc5b5a7"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
+ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
+              "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
+              "terraform.resource": "terraform-resource", "deno": "deno", "nuget": "nuget", "maven": "maven",
+              "pub": "pub", "hex": "hex", "swiftpm": "swiftpm"}
 TIMEOUT = 300  # seconds for one project, start included; the real run time is not measured yet
+MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed checker, never an empty stack.
+HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
+MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
+MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
 UNSET = "NODE_"  # what Node reads as its own options or module paths
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
@@ -62,23 +70,24 @@ def _remembered(function):
 @_remembered
 @functools.cache
 def cli() -> Path:
-    """The release's `cli.mjs`, downloaded on the first call into Daodan's shared tool folder, checked against the
-    release's sha256 and published whole. `Gap` when it cannot be had."""
+    """Unpack the verified CLI from Daodan's own package into the shared tool folder on first use."""
     from daodan.core import engine_tools
 
     def fill(partial: Path) -> None:
-        archive = engine_tools.download(URL, partial / "release.tgz", sha256=SHA256)
-        engine_tools.unpack(archive, partial)
-        archive.unlink()
+        if engine_tools._sha256(ARCHIVE) != SHA256:
+            raise ValueError(f"checksum mismatch for {ARCHIVE.name}")
+        engine_tools.unpack(ARCHIVE, partial)
+        if not (partial / PROGRAM).is_file():
+            raise ValueError(f"archive is missing {PROGRAM}")
 
     try:
-        home = engine_tools.shared_engine_dir("stack-analyser") / VERSION
+        home = engine_tools.shared_engine_dir("stack-analyser") / f"{VERSION}-{SHA256[:16]}"
         if not (home / ".installed").is_file():
             print(f"installing stack-analyser {VERSION} into {home} (first use)", file=sys.stderr, flush=True)
             engine_tools.publish(home, fill, VERSION)
-    except (OSError, ValueError, http.client.HTTPException, tarfile.TarError) as error:
-        raise Gap(f"stack-analyser {VERSION} could not be downloaded and verified: {error}",
-                  "check the connection to github.com, then analyze again") from error
+    except (OSError, ValueError, EOFError, tarfile.TarError) as error:
+        raise Gap(f"stack-analyser {VERSION} could not be installed: {error}",
+                  "check the shared folder permissions and free space, or reinstall Daodan") from error
     if not (home / PROGRAM).is_file():
         raise Gap(f"stack-analyser {VERSION} is installed without {PROGRAM}",
                   f"remove {home}, then analyze again")
@@ -112,7 +121,7 @@ def _installed(project: Path) -> tuple[Path, Path]:
 def command(node: Path, cli: Path, project: Path, output: Path, declarations: Path | None,
             perimeter: Path) -> list[str]:
     """The command line of one run. `perimeter` names the file of the folders to skip and the paths to ignore."""
-    argv = [str(node), str(cli), str(project), "--output", str(output)]
+    argv = [str(node), HEAP_OPTION, str(cli), str(project), "--output", str(output), "--evidence-only"]
     if declarations is not None:
         argv += ["--declarations", str(declarations)]
     return argv + ["--perimeter", str(perimeter)]
@@ -146,19 +155,26 @@ def _write(path: Path, content, what: str) -> Path:
 def _folder():
     """The run's own folder, removed with its content when the run ends. `Gap` when it cannot be made."""
     try:
-        made = tempfile.TemporaryDirectory(prefix="daodan-stack-", ignore_cleanup_errors=True)
+        made = tempfile.TemporaryDirectory(prefix="daodan-stack-")
     except OSError as error:
         raise Gap(f"stack-analyser's folder could not be made: {error}",
                   f"free space on the drive of {tempfile.gettempdir()}, then analyze again") from error
-    with made as folder:
-        yield Path(folder)
+    try:
+        yield Path(made.name)
+    finally:
+        try:
+            made.cleanup()
+        except OSError as error:
+            raise Gap("stack-analyser's temporary files could not be removed",
+                      f"check permissions and remove {made.name}") from error
 
 
 def _start(argv: list[str], folder: Path) -> subprocess.CompletedProcess:
     """One run of the release in `folder`, with its environment. `Gap` on a timeout or when it cannot start."""
     try:
-        return subprocess.run(argv, cwd=folder, env=_environment(), stdin=subprocess.DEVNULL, capture_output=True,
-                              timeout=TIMEOUT)
+        # Diagnostics can repeat both the size and the private contents of a broken manifest.
+        return subprocess.run(argv, cwd=folder, env=_environment(), stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=TIMEOUT)
     except subprocess.TimeoutExpired as error:
         raise Gap(f"stack-analyser gave no answer within {TIMEOUT} s",
                   "check a smaller project, or leave out its large folders") from error
@@ -168,16 +184,35 @@ def _start(argv: list[str], folder: Path) -> subprocess.CompletedProcess:
 
 def _answer(ended: subprocess.CompletedProcess, output: Path):
     """The JSON the release wrote to `output`. `Gap` on a failure or an output that is not JSON."""
-    said = ended.stderr.decode("utf-8", "replace").strip()[-600:] or "no message"
-    remedy = "fix what the message says, or remove the release in Daodan's tool folder to install it again"
+    remedy = "check the available memory, or analyze a smaller project"
     if ended.returncode:
-        raise Gap(f"stack-analyser failed (exit {ended.returncode}): {said}", remedy)
+        raise Gap(f"stack-analyser failed (exit {ended.returncode}, Node heap limit {MAX_HEAP_MIB} MiB)", remedy)
     try:
-        return json.loads(output.read_bytes())
+        read = confinement.read_source(output.parent, output, MAX_OUTPUT_BYTES)
+        if read is None:
+            raise Gap(f"stack-analyser's output exceeds {MAX_OUTPUT_BYTES} bytes", remedy)
+        return json.loads(read[1])
     except OSError as error:
-        raise Gap(f"stack-analyser wrote no output ({error}): {said}", remedy) from error
-    except ValueError as error:
-        raise Gap(f"stack-analyser's output is not JSON: {error}", remedy) from error
+        raise Gap(f"stack-analyser wrote no readable output ({error})", remedy) from error
+    except (ValueError, RecursionError) as error:
+        raise Gap("stack-analyser's output is not JSON", remedy) from error
+
+
+def _check_size(answer: dict) -> None:
+    pending = [answer]
+    count = 1
+    while pending:
+        component = pending.pop()
+        if not isinstance(component, dict):
+            continue  # stack_recognition reports malformed evidence
+        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "childs"):
+            items = component.get(field)
+            if isinstance(items, list):
+                count += len(items)
+                if count > MAX_ITEMS:
+                    raise Gap(f"stack-analyser's output exceeds {MAX_ITEMS} items", "analyze a smaller project")
+                if field == "childs":
+                    pending.extend(items)
 
 
 def run(project: Path, *, declarations: list[dict] = (), skip_dirs: tuple[str, ...] = (),
@@ -195,8 +230,24 @@ def run(project: Path, *, declarations: list[dict] = (), skip_dirs: tuple[str, .
                          output)
         if not isinstance(answer, dict):
             raise Gap("stack-analyser's output is not JSON: expected a JSON object",
-                      "fix what the message says, or remove the release in Daodan's tool folder to install it again")
+                      "remove the release in Daodan's tool folder to install it again")
+        _check_size(answer)
         return answer
+
+
+def npm_aliases(requests: list[tuple[str, str]]) -> list[dict | None]:
+    """Parse a batch of aliases for the standalone manifest reader without opening a project."""
+    if len(requests) > MAX_ITEMS:
+        raise Gap(f"npm alias batch exceeds {MAX_ITEMS} items", "analyze a smaller project")
+    with _folder() as folder:
+        script, program = _installed(folder)
+        source = _write(folder / "requests.json", requests, "npm aliases")
+        output = folder / "targets.json"
+        argv = [str(program), HEAP_OPTION, str(script), "--npm-aliases", str(source), "--output", str(output)]
+        targets = _answer(_start(argv, folder), output)
+        if not isinstance(targets, list) or len(targets) != len(requests):
+            raise Gap("invalid npm alias results", "reinstall Daodan's stack-analyser")
+        return targets
 
 
 def catalogue() -> list[dict]:
@@ -204,7 +255,7 @@ def catalogue() -> list[dict]:
     with _folder() as folder:
         output = folder / "catalogue.json"
         script, program = _installed(folder)  # no project: Node's install is the one of the empty run folder
-        answer = _answer(_start([str(program), str(script), "--catalogue", str(output)], folder), output)
+        answer = _answer(_start([str(program), HEAP_OPTION, str(script), "--catalogue", str(output)], folder), output)
         if not isinstance(answer, list):
             raise Gap("stack-analyser's catalogue is not a JSON array",
                       "remove the release in Daodan's tool folder to install it again")

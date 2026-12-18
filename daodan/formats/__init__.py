@@ -37,6 +37,7 @@ _DETECTION_EXPORTS = frozenset({
     "detect_language",
     "linguist_name",
     "linguist_type",
+    "unambiguous_formats",
 })
 
 __all__ = [
@@ -61,6 +62,7 @@ __all__ = [
     "linguist_name",
     "linguist_type",
     "register",
+    "unambiguous_formats",
 ]
 
 

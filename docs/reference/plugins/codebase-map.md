@@ -1,5 +1,7 @@
 # Codebase Map plugin reference
 
+[← MCP tools](../mcp-tools.md) · [L4 · Tools and catalogs](../../README.md#tools-and-catalogs) · [Reviewer catalog →](senior-review-catalog.md)
+
 This page describes what is specific to the `codebase-map` plugin: how its skill uses runs and snapshots, its entry
 modes, its roles, its phases, and its policy and contracts. What the plugin is and how to install it is in its
 [README](../../../plugins/codebase-map/README.md). The text a model executes is

@@ -8,7 +8,6 @@ import hashlib
 import http.client
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +16,7 @@ import time
 from pathlib import Path, PurePosixPath
 
 from daodan.core.embedding_worker import shared_cache_dir
+from daodan.core.indexers import python_prep
 
 
 def shared_engine_dir(name: str) -> Path:
@@ -112,12 +112,6 @@ def unpack(archive: Path, destination: Path) -> None:
 
 def executable_name(name: str) -> str:
     return name + (".exe" if os.name == "nt" else "")
-
-
-def go_jobs() -> str:
-    """How many compilers `go install` runs at once: one per CPU, at most 4, since each holds its own memory."""
-    return str(min(os.cpu_count() or 1, 4))
-
 
 
 RUST_VERSION = "1.99.1"
@@ -234,102 +228,102 @@ def maven_artifact(coordinate: str, sha256: str | None = None) -> Path:
 ENVIRONMENT_MIN_FREE = 3 * 2**30
 
 
-_REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[^\]]*\])?\s*([<>=!~].*)?$")
-
-
 def python_manifests(project_root: Path, names) -> list[str]:
-    """The snapshot's files that declare Python packages: lockfiles, pyproject and requirements files, these as the
-    pre-map names them (`premap.requirements.is_requirements`: `requirements-dev.txt`, `requirements/base.txt`)."""
+    """The snapshot's files that declare Python packages: lockfiles, pyproject, setup.cfg, setup.py and requirements
+    files, these as the pre-map names them (`premap.requirements.is_requirements`: `requirements-dev.txt`,
+    `requirements/base.txt`)."""
     from daodan.core.premap.requirements import is_requirements
     found = []
     for name in names:
         base = PurePosixPath(name).name
-        if base in ("pyproject.toml", "uv.lock") or (is_requirements(name) and base.endswith(".txt")):
+        if base in ("pyproject.toml", "uv.lock", "poetry.lock", "setup.cfg", "setup.py") or (
+                is_requirements(name) and base.endswith(".txt")):
             if (project_root / name).is_file():
                 found.append(name)
     return sorted(found)
 
 
-def _poetry_locked(lock: Path) -> list[str] | None:
-    """The packages a `poetry.lock` pins, every group, read with `tomllib` (Poetry's lock is TOML; Poetry itself is
-    not run on the host): `name==version`, with the markers under which the lock installs it. A package from a
-    directory, a file, a URL or git is left out: project code or a source the wheel-only environment cannot take."""
+def _poetry_requirements(data: dict) -> dict[str, list[str]]:
+    """Convert registry constraints with Poetry's own parser before staging the wheel-only container.
+    A non-registry source must never fall back to a public package with the same name.
+    """
+    from packaging.utils import canonicalize_name
+    from daodan.core.python_manifests import poetry_tables
+    result = {}
+    for _, table in poetry_tables(data):
+        for name, entries in table.items():
+            if name.lower() == "python":
+                continue
+            lines = result.setdefault(canonicalize_name(name), [])
+            for entry in entries if isinstance(entries, list) else [entries]:
+                if isinstance(entry, dict) and entry.keys() & {"path", "file", "git", "url", "source"}:
+                    continue
+                if not isinstance(entry, (str, dict)):
+                    continue
+                from poetry.core.factory import Factory
+                try:
+                    lines.append(Factory.create_dependency(name, entry).to_pep_508())
+                except (ValueError, TypeError, AttributeError):
+                    continue  # An invalid constraint is never an unconstrained dependency.
+    return result
+
+
+def python_inputs(
+    project_root: Path,
+    manifests: list[str],
+    parsed: dict[str, list[str]] | None = None,
+    *,
+    unreadable: list[tuple[str, str]] | None = None,
+) -> dict:
+    """Pass the pre-map's pip requirements to the wheel installer. A run without a pre-map uses the same parser.
+
+    setup.cfg and setup.py give the requirements setuptools reads there (`install_requires`, `extras_require`), by
+    the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`): nothing of setup.py runs, and a computed
+    value gives nothing. When `unreadable` is passed, files that fail to read or parse are recorded as `(rel, detail)`."""
+    import configparser
     import tomllib
-    try:
-        data = tomllib.loads(lock.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    out = []
-    for package in data.get("package") or ():
-        if not isinstance(package, dict) or not package.get("name") or not package.get("version") \
-                or (package.get("source") or {}).get("type") in ("directory", "file", "url", "git"):
-            continue
-        markers = package.get("markers")
-        if isinstance(markers, dict):  # by group: a group of the package without one installs it always
-            groups = package.get("groups") or list(markers)
-            markers = None if any(group not in markers for group in groups) else " or ".join(
-                f"({markers[group]})" for group in groups)
-        out.append(f"{package['name']}=={package['version']}" + (f" ; {markers}" if isinstance(markers, str) else ""))
-    return out
+    from daodan.core import confinement, python_manifests as declared
+    from daodan.core.premap import requirements
+    paths, lines, poetry = [], set(), {}
+    for rel in manifests:
+        base = PurePosixPath(rel).name
+        if base not in ("setup.cfg", "setup.py") and not rel.endswith(".txt"):
+            paths.append(rel)
+            if base == "pyproject.toml":
+                try:
+                    path = confinement.safe_subpath(project_root, rel)
+                    selected = _poetry_requirements(tomllib.loads(path.read_text(encoding="utf-8-sig")))
+                    if selected:
+                        poetry[rel] = selected
+                except (OSError, ValueError, confinement.ConfinementError) as error:
+                    if unreadable is not None:
+                        unreadable.append((rel, f"{type(error).__name__}: {error}"))
+        elif parsed is not None and rel in parsed:
+            lines.update(parsed[rel])
+        else:
+            try:
+                path = confinement.safe_subpath(project_root, rel)
+                text = path.read_text(encoding="utf-8-sig", errors="replace")
+                if base == "setup.cfg":
+                    groups = [items for _where, items in declared.setup_cfg(text)[1]]
+                elif base == "setup.py":
+                    groups = [items for _where, items in declared.setup_groups(declared.setup_keywords(text))]
+                else:
+                    lines.update(requirements.wheel_requirements(requirements.read(text).requirements))
+                    continue
+            except (OSError, ValueError, configparser.Error, confinement.ConfinementError) as error:
+                if unreadable is not None:  # by its line, never its text (`build_units.parse_error`)
+                    from daodan.core.build_units import parse_error
+                    unreadable.append((rel, f"{type(error).__name__}: {parse_error(error)}"))
+                continue
+            lines.update(item for items in groups if isinstance(items, list) for item in items if isinstance(item, str))
+    return {"manifests": paths, "requirements": sorted(lines), **({"poetry": poetry} if poetry else {})}
 
 
 def _declared_requirements(project_root: Path, manifests: list[str], uv: str) -> list[str]:
-    """Requirement lines the manifests declare, read without running anything of the project.
-
-    A lockfile is exported from a copy of its two files; a pyproject without one gives
-    its dependency tables; a requirements file gives its package lines. Editable
-    installs, local paths, URLs and includes are left out: they are project code or
-    need it.
-    """
-    import tomllib
-    lines: list[str] = []
-    for name in manifests:
-        path, base = project_root / name, PurePosixPath(name).name
-        if base == "uv.lock":
-            continue
-        if base == "pyproject.toml":
-            exported = None
-            if (path.parent / "uv.lock").is_file():
-                with tempfile.TemporaryDirectory(prefix="daodan-lock-") as copy:
-                    for item in ("pyproject.toml", "uv.lock"):
-                        shutil.copyfile(path.parent / item, Path(copy) / item)
-                    done = subprocess.run(
-                        [uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
-                         "--all-groups", "--all-extras", "--no-hashes", "--no-header", "--format", "requirements-txt",
-                         *uv_options()], cwd=copy, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                        timeout=600)
-                    exported = done.stdout.splitlines() if done.returncode == 0 else None
-            if exported is None and (path.parent / "poetry.lock").is_file():
-                exported = _poetry_locked(path.parent / "poetry.lock")
-            if exported is None:
-                try:
-                    data = tomllib.loads(path.read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    data = {}
-                project = data.get("project") or {}
-                exported = list(project.get("dependencies") or [])
-                for table in (project.get("optional-dependencies") or {}, data.get("dependency-groups") or {}):
-                    for values in table.values():
-                        exported += [value for value in values if isinstance(value, str)]
-                poetry = (data.get("tool") or {}).get("poetry") or {}
-                tables = [poetry.get("dependencies"), poetry.get("dev-dependencies"),
-                          *((group or {}).get("dependencies") for group in (poetry.get("group") or {}).values())]
-                # Poetry's constraints (`^`, `~`) are no PEP 440: the names alone, as uv resolves them
-                exported += [package for table in tables if isinstance(table, dict) for package in table
-                             if package.lower() != "python"]
-            lines += exported
-        else:
-            try:
-                lines += path.read_text(encoding="utf-8", errors="replace").splitlines()
-            except OSError:
-                pass
-    kept = []
-    for line in lines:
-        line = line.split(" #")[0].strip()
-        if line and not line.startswith(("#", "-", ".", "/")) and "://" not in line and " @ " not in line \
-                and _REQUIREMENT.match(line.split(";")[0].strip()):
-            kept.append(line)
-    return sorted(set(kept))
+    """Use the indexer's wheel-only selection with the host's private uv cache."""
+    return python_prep._declared_requirements(project_root, uv=uv, env=python_prep._uv_env(), uv_options=uv_options(),
+                                              **python_inputs(project_root, manifests))
 
 
 UV_VERSION = "0.11.28"  # the pre-map's pin (`premap/uv.py`), the containers' (`preparation.UV`)

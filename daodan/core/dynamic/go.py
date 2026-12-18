@@ -32,6 +32,8 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
@@ -60,7 +62,7 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root, runner,
     argv}`, the command a `tests` entry declares for the module (`dynamic.declared`, with its `declared_in`) else
     `ARGV`; a module with no test file of its own a `no_tests` gap. The pre-map names the project's root `.` or
@@ -213,7 +215,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
     return entry, gaps
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps, facts}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed`
     (the preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept). `facts` is what
@@ -235,8 +237,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=BUILD + len(runs) * (LIMIT + 60), memory=MEMORY, engine=engine, inputs=inputs,
-        tools=needs["tools"],
+        **preparation.resources(preparation.go, project=project, least=MEMORY), timeout=BUILD + len(runs) * (LIMIT + 60),
+        engine=engine, inputs=inputs, tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
             [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":

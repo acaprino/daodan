@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core import confinement
 from daodan.core.manifest_syntax import tree
 
@@ -46,7 +48,7 @@ def _paths(text: str) -> dict[str, str | None]:
     return found
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     path = context.root / ".gitmodules"
     confinement.reject_link_chain(path)
     if not path.is_file():

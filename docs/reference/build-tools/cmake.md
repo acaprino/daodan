@@ -8,16 +8,16 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, container model, command nodes, restore through [Conan](conan.md) or [vcpkg](vcpkg.md), step 6 index, step 7 tests and starts |
+| Capabilities | static read, container model, command nodes, restore through [Conan](conan.md) or [vcpkg](vcpkg.md), step 5 index, step 7 tests and starts |
 | Official site | [cmake.org](https://cmake.org/) |
-| Pinned version | step 4: `4.4.5` (`VERSION` and `DOWNLOAD` in `daodan/core/premap/cmake.py`), with Ninja `1.13.2`; steps 6 and 7: `3.28.3` (`CMAKE` in `daodan/core/preparation/cmake.py`) |
+| Pinned version | step 4: `4.4.5` (`VERSION` and `DOWNLOAD` in `daodan/core/premap/cmake.py`), with Ninja `1.13.2`; steps 5 and 7: `3.28.3` (`CMAKE` in `daodan/core/preparation/cmake.py`) |
 | Trigger files | `CMakeLists.txt`; beside it `CMakePresets.json`, `vcpkg.json`, `conanfile.txt`, `conanfile.py` |
 | `build-tools.json` gate | none: the source runs on every project |
 
 Why two versions:
 [Model CMake builds with a recent CMake, and configure them for the index and the run with Ubuntu 24.04's](../../adr/2026-12-11-model-cmake-with-a-recent-cmake-and-build-with-ubuntus.md).
-A `cmake_minimum_required` above `3.28.3` is installed at that version with mise in steps 6 and 7
-([Install the declared toolchains exactly, with mise](../../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md));
+A `cmake_minimum_required` above `3.28.3` is installed at that version with mise in steps 5 and 7
+([Install the declared toolchains exactly, with mise](../../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md));
 where mise cannot install it, that is a gap and the configure runs with the pin.
 
 ## In the pipeline
@@ -26,7 +26,7 @@ where mise cannot install it, that is a gap and the configure runs with the pin.
 | --- | --- | --- | --- |
 | 4 `find_modules` | host (`premap/cmake.py`) | uses the CMake syntax tree for nested `project()` calls and preset compiler assignments | a configure plan and `model_not_run` until the container answers |
 | 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset that is not hidden and each Conan profile; reads the file API and CTest's listing | `cmake-project` units, `workspace` membership, `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
-| 6 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-6); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
+| 5 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-5); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a Debug build with `BUILD_TESTING=ON`, then CTest under Callgrind; a root where CTest registers no test is skipped | call sites of observer `dynamic-callgrind-clang` |
 | 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution | the outcome of the start |
 
@@ -51,7 +51,7 @@ cmake [-C "$i"] -S . -B "$b" [--preset "$p"]     # with the queries codemodel-v2
 ctest --test-dir "$b" --show-only=json-v1
 ```
 
-Step 6 (`clang_run.py`, `configure_command`):
+Step 5 (`clang_run.py`, `configure_command`):
 
 ```sh
 cmake [-C <init>] -S /work/<root> -B <build> -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
@@ -98,7 +98,7 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 1. A configure that fails is `model_failed` (with its `preset` or `profile`); a `CMakeLists.txt` no configure
    reached is `model_partial`. The same gap identifies a nested project or compiler the grammar could
    not read, a computed compiler, or a File API reply missing a project name or directory.
-2. In step 6 FetchContent downloads nothing. A root that needs a download is `unavailable`
+2. In step 5 FetchContent downloads nothing. A root that needs a download is `unavailable`
    (`download-outside-registries`) with the hosts CMake recorded; hosts nobody decided give `approval_required`,
    refused ones `host_denied`. The proxy opens only `https` URLs at port 443: git's scp form (`git@host:path`) is
    never opened. `file(DOWNLOAD)` and `ExternalProject` are not recorded.

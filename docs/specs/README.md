@@ -1,7 +1,13 @@
 # Specifications
 
-A specification states exactly what the code does: fields, types, allowed values, who owns a fact. The meaning of the
-terms is in the [concepts](../concepts/glossary.md); the reason behind a rule is in its [ADR](../adr/README.md).
+[← Check dependencies](../architecture/steps/09-check-dependencies.md) · [L4 · Reference](../README.md#l4--reference) · [Pipeline contract →](pipeline-contract.md)
+
+To inspect the [shop's order request](../concepts/flows-and-links.md#how-sure-is-this-path) in an exported map,
+look up `status` on the [relation](visual-envelope.md#relations) and `complete` on the [flow](visual-envelope.md#flows).
+The [project file](project-file.md) explains how the App keeps the map across analyses.
+
+Use the [glossary](../concepts/glossary.md) for a term and the [decision records](../adr/README.md) for the
+reason behind a rule.
 
 ## Normative
 
@@ -10,16 +16,22 @@ contract» in the [architecture index](../architecture/README.md#where-the-code-
 
 | Specification | States |
 |---|---|
-| [Pipeline contract](pipeline-contract.md) | The eight steps and the facts each one owns, how commands are known, the plan, how the App follows the plan, the registries |
-| [Project file](project-file.md) | The SQLite format of a `.daodan` file: tables, identity and versions, integrity at save, manual edits and conflicts |
-| [Visual envelope](visual-envelope.md) | The fields of `daodan/visual@1`, the map as the App and the explorer receive it |
+| [Pipeline contract](pipeline-contract.md) | The nine steps and the facts each one owns, how commands are known, the plan, how the App follows the plan, the registries |
 | [Module preparation and start](module-preparation-and-start.md) | How one module is prepared, built, tested and started in the container, and what the run reports |
+| [Visual envelope](visual-envelope.md) | The fields of `daodan/visual@1`, the map as the App and the explorer receive it |
+| [Project file](project-file.md) | How the `.daodan` database preserves identities, revisions, manual edits and conflicts |
 
 ## Proposed
 
-Not implemented. Each page opens with the part that is already in the product.
+Each proposal distinguishes current behaviour from work still under evaluation.
 
 | Proposal | Proposes |
 |---|---|
+| [Reviewing the technology stack with AI](proposed/stack-review.md) | Review conflicting or missing module assignments using cited evidence, with separate proposals and a benchmark against the programmatic result |
+| [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
-| [ZAP passive scan](proposed/zap-passive-scan.md) | Running ZAP as a passive proxy of the UI exploration and reporting its alerts as tool-reported facts |
+| [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today |
+
+---
+
+[Reading guide](../README.md#l4--reference) · [What does each step promise? →](pipeline-contract.md)

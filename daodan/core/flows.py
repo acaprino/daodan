@@ -104,6 +104,7 @@ from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 RULES_SCHEMA = "daodan/flow-rules/v1"
 LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
 FLOW_SCHEMA = "daodan/flow/v1"
+INVESTIGATION_SCHEMA = "daodan/investigation/v1"  # not a trace: no `complete`, see `investigate`
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
 MAX_EDGES = 5000
 MODULE = "<module>"  # the node of the code a file runs outside any named function
@@ -897,16 +898,12 @@ def _bound(call, tree: Tree):
         return "name", target
     if target.type != "object_pattern":
         return None
+    from daodan.core.languages.javascript import object_bindings
     pairs = []
-    for entry in target.named_children:
-        if entry.type == "object_assignment_pattern":  # `items = []`: the default is not the key
-            entry = entry.child_by_field_name("left")
-        if entry.type == "shorthand_property_identifier_pattern":
-            pairs.append((entries._text(tree.source, entry),) * 2)
-        elif entry.type == "pair_pattern" and (key := _key_name(entry.child_by_field_name("key"), tree)) is not None:
-            variable = entry.child_by_field_name("value")
-            variable = variable.child_by_field_name("left") if variable is not None and variable.type == "assignment_pattern" else variable
-            pairs.append((key, entries._text(tree.source, variable) if variable is not None and variable.type == "identifier" else None))
+    for prop, variable in object_bindings(target):
+        key = entries._text(tree.source, prop) if prop == variable else _key_name(prop, tree)
+        if key is not None:
+            pairs.append((key, entries._text(tree.source, variable) if variable is not None else None))
     return "pattern", pairs
 
 
@@ -1343,7 +1340,11 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         spec_points, spec_gaps = _spec_routes(spec_rows, [*routes_offered, *declared_points])
         routes_offered += declared_points + spec_points
         gaps += declared_gaps + spec_gaps
-        observed_asked = _observed_route_calls(manifest, store, facts, entries, asking)
+        from daodan.core import observed_entries, passive
+        apps = (observed_entries.apps(manifest, logical_digest(store))
+                if Path(manifest).with_name(observed_entries.FILE).is_file() else [])
+        reports = passive.bind(apps, entries, gaps)
+        observed_asked = _observed_route_calls(apps, store, facts, entries, asking)
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
@@ -1371,6 +1372,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         edges.append({"from": ends[0], "to": ends[1], "type": access["link"], "origin": "dedotto",
                       **{k: access[k] for k in ("site", "confidence", "resolver", "conflict", "rule") if k in access}})
     route_edges: list[dict] = []
+    # Count answered requests before expanding profiles and collapsing equivalent presentation edges.
+    linked_calls = 0
     for call, found in join(REST, route_calls, routes_offered):
         if len(found) > 1 and declared_profiles:
             caller_file = call["site"].rsplit(":", 1)[0]
@@ -1378,6 +1381,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 call, found, declared_profiles, modules_of, caller_literals.get(caller_file, frozenset())
             )
             if prof_edges:
+                linked_calls += 1
                 offers = {offer["site"]: offer for offer in found}
                 route_edges.extend({**edge, **_by_rule(call, offers[edge["offered"]])} for edge in prof_edges)
                 continue
@@ -1388,6 +1392,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
                          "offered": sorted(o["site"] for o in found), **_by_rule(call, *found)} if found else gap)
             continue
+        linked_calls += 1
         route_edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
                             "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
                             **({"spec": True} if found[0].get("spec") else {}), **_by_rule(call, found[0])})
@@ -1436,6 +1441,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         if edge.get("rule"):  # the same link given twice keeps the rule one of the two came from
             kept["rule"] = True
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
+            **({"passive": reports} if reports else {}),
+            **({"environments": view["environments"]} if view.get("environments") else {}),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
             "entries": sorted({(e["symbol"], e["kind"], e["site"], e.get("column"), e.get("shape"),
@@ -1449,7 +1456,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
-                       "linked": sum(1 for e in unique.values() if e.get("route") and e.get("origin") != "osservato"),
+                       "linked": linked_calls,
                        "observed": sum(1 for e in unique.values() if e.get("route") and e.get("observed"))},
             "external": [{"id": m["id"], "name": m["name"], "status": m["status"],
                           **({"in_tests": in_tests[m["id"]]} if m["id"] in in_tests else {})} for m in external],
@@ -1485,12 +1492,14 @@ def _links_reader_digest() -> str:
     digest = hashlib.sha256()
     for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
-                 SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py",
+                 SCRIPT_DIR / "entry_points" / "desktop.py", SCRIPT_DIR / "script_discovery" / "launchers.py",
+                 SCRIPT_DIR / "stack_recognition.py", SCRIPT_DIR.parent / "data" / "service-registry.json",
+                 SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py", SCRIPT_DIR / "link_strategies.py",
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py",
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py", SCRIPT_DIR / "passive.py",
                  SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
@@ -1502,6 +1511,10 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
+    if edges.is_file():
+        from daodan.core import stack_recognition
+        stack = stack_recognition.path(manifest)
+        files += (stack, stack_recognition._receipt(stack.absolute()))
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
         from daodan.core import entry_points
         from daodan.core import observed_entries
@@ -1539,10 +1552,8 @@ def _links_languages(manifest: Path, store=None) -> list[str]:
     return engine_pass.pass_languages(store.connection) if store.connection is not None else []
 
 
-def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
-    """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
-    from daodan.core import modules
-    manifest = Path(manifest)
+def read_cached_links(manifest: Path, rules: list[dict]):
+    """Return a current (key, links) pair or None without materializing any missing inputs."""
     destination = manifest.with_name("flow-links.json")
     try:
         kept = json.loads(destination.read_text(encoding="utf-8"))
@@ -1550,9 +1561,19 @@ def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
         stamp = _links_stamp(manifest)
         if (isinstance(languages, list) and all(s is None or s[-1] for s in stamp)
                 and kept.get("key") == _links_key(rules, stamp, languages)):
-            return (kept["key"], kept["links"]) if with_key else kept["links"]
+            return kept["key"], kept["links"]
     except (OSError, KeyError, TypeError, ValueError):
         pass
+    return None
+
+
+def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
+    """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
+    from daodan.core import modules
+    manifest = Path(manifest)
+    destination = manifest.with_name("flow-links.json")
+    if kept := read_cached_links(manifest, rules):
+        return kept if with_key else kept[1]
     # link_facts also reads the module graph. Materialize it before stamping a cache miss so its first publication
     # or a refreshed ledger does not trigger a second full pass over the references.
     for _ in range(2):
@@ -1642,16 +1663,13 @@ def _observed_route_targets(entries: list[dict], routes_offered: list[dict]) -> 
     return targets
 
 
-def _observed_route_calls(manifest: Path, store, facts, entries: list[dict], asking: str) -> list[dict]:
+def _observed_route_calls(apps: list[dict], store, facts, entries: list[dict], asking: str) -> list[dict]:
     """HTTP requests captured when the browser pressed a control (`observed-controls.json`, `T3.B.17`), keyed with
     `REST.key` from the control's source node in the snapshot (isolated handler, else first project function run during
     the press, else the declaring manifest file) and carrying control, request and server call tree (`T3.B.20`)."""
     import posixpath
     from urllib.parse import urlsplit, urlunsplit
     from daodan.core import observed_entries
-    if not Path(manifest).with_name(observed_entries.FILE).is_file():
-        return []
-    apps = observed_entries.apps(manifest, logical_digest(store))
     if not apps:
         return []
     files = set(store.iter_paths())
@@ -1939,6 +1957,34 @@ def trace(links: dict, start: str, direction: str, boundary: list[str] | None = 
     return _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
 
 
+def _trace_steps(direction, outgoing, incoming, node):
+    """The links a trace in `direction` follows from `node`, each with the node it leads to."""
+    if direction == "from":
+        return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]
+    out = [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "scrive", "usa")]
+    out += [(edge, edge["from"]) for edge in incoming[node] if edge["type"] in ("legge", "scrive")]
+    return out
+
+
+def _terminal(direction, edge, nxt):
+    """Whether reaching `nxt` by `edge` ends this path: a store reader for `from`, a written store for `to`."""
+    return edge["type"] == "legge" if direction == "from" else edge["type"] == "scrive" and nxt == edge["to"]
+
+
+def _inside(boundary, node):
+    if not boundary or "::" not in node:
+        return True
+    file = node.split("::", 1)[0]
+    return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+
+
+def _reached_gaps(links, seen):
+    """The gaps of the reached symbols, and those with no symbol whose site is in a reached file."""
+    files = {node.split("::", 1)[0] for node in seen if "::" in node}
+    return files, [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
+        not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
+
+
 def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming):
     """Breadth-first search (BFS) from `start` with per-edge pruning and an edge budget.
 
@@ -1946,17 +1992,10 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
     the boundary is listed and not followed, and `max_edges` stops the search.
     """
     def steps(node):
-        if direction == "from":
-            return [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "attiva", "scrive", "legge", "usa")]
-        out = [(edge, edge["to"]) for edge in outgoing[node] if edge["type"] in ("chiama", "scrive", "usa")]
-        out += [(edge, edge["from"]) for edge in incoming[node] if edge["type"] in ("legge", "scrive")]
-        return out
+        return _trace_steps(direction, outgoing, incoming, node)
 
     def inside(node):
-        if not boundary or "::" not in node:
-            return True
-        file = node.split("::", 1)[0]
-        return any(b == "." or file == b or file.startswith(b.rstrip("/") + "/") for b in boundary)
+        return _inside(boundary, node)
 
     seen, followed, outside, barriers, queue = {start}, [], [], [], deque([start])
     scheduled, emitted = {start}, set()
@@ -1965,7 +2004,7 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
         node = queue.popleft()
         for edge, nxt in steps(node):
             if not inside(nxt):
-                outside.append(edge)
+                outside.append((node, edge))
                 continue
             reason = edge_view.uncertainty(edge)
             if id(edge) not in emitted:
@@ -1981,21 +2020,97 @@ def _bfs_trace(links, start, direction, boundary, max_edges, outgoing, incoming)
             seen.add(nxt)
             # A store reader or a side-effect store ends this path. A later call to the same
             # node can still expand it, independent of the order in which the paths arrived.
-            terminal = (edge["type"] == "legge" if direction == "from" else
-                        edge["type"] == "scrive" and nxt == edge["to"])
-            if not terminal and nxt not in scheduled:
+            if not _terminal(direction, edge, nxt) and nxt not in scheduled:
                 scheduled.add(nxt)
                 queue.append(nxt)
         if stopped_at is not None:
             break
-    files = {node.split("::", 1)[0] for node in seen if "::" in node}
-    gaps = [gap for gap in links["gaps"] if gap.get("symbol") in seen or (
-        not gap.get("symbol") and gap.get("site", "").rsplit(":", 1)[0] in files)]
+    files, gaps = _reached_gaps(links, seen)
     return {"schema": FLOW_SCHEMA, "start": start, "direction": direction,
             "nodes": sorted(seen), "edges": followed, "outside_boundary": outside, "gaps": gaps + barriers,
             "stopped": "budget" if stopped_at is not None else None,
             **({"stopped_at": stopped_at} if stopped_at is not None else {}),
             "complete": stopped_at is None and not (outside or gaps or barriers),
+            "files": sorted(files)}
+
+
+def investigate(links: dict, start: str, direction: str = "from", boundary: list[str] | None = None,
+                max_edges: int = MAX_EDGES, profile: str | None = None) -> dict:
+    """The subgraph an investigation reads from `start`, uncertain alternatives included
+    (`docs/specs/proposed/uncertain-paths.md`).
+
+    The links are those `trace` follows in `direction`, plus the ones it stops at: a link with a
+    conflict (`edge_view.uncertainty`), even when a run saw one destination, and each candidate of a
+    gap with `candidates` (a route several handlers meet). Crossing either costs 1, any other link 0;
+    a gap with no candidate still ends its branch. Each link gets the least total cost of a path
+    from `start` that reaches it (Dijkstra with costs 0 and 1, `graph_algorithms.least_cost`, the
+    totals of a 0-1 BFS) and `max_edges` keeps the cheapest: alternatives that lead to the same
+    node stay. Every returned link carries `uncertain_steps`; an uncertain one also `uncertain`
+    (its reason) and a candidate `candidate: true`. `cut` counts the links left out by the budget.
+    The count orders the search and proves nothing: the result has its own schema and no `complete`,
+    and `trace` is unchanged. Only what `start` reaches is priced; the budget then cuts the result.
+    """
+    outgoing, incoming = defaultdict(list), defaultdict(list)
+    for edge in links["edges"]:
+        if profile is not None and edge.get("profile") not in (None, profile):
+            continue
+        outgoing[edge["from"]].append(edge)
+        incoming[edge["to"]].append(edge)
+    offered = set()  # a static and an observed gap can name the same candidates of one call
+    for gap in links["gaps"]:
+        if not gap.get("symbol") or profile is not None and gap.get("profile") not in (None, profile):
+            continue
+        for candidate in gap.get("candidates") or ():
+            if (gap["symbol"], candidate) not in offered:
+                offered.add((gap["symbol"], candidate))
+                outgoing[gap["symbol"]].append({
+                    "from": gap["symbol"], "to": candidate, "type": "chiama", "site": gap.get("site"),
+                    **{key: gap[key] for key in ("origin", "confidence", "profile") if key in gap},
+                    "candidate": True, "uncertain": gap.get("reason") or "several candidates"})
+
+    def doubt(edge):
+        return edge["uncertain"] if edge.get("candidate") else edge_view.uncertainty(edge)
+
+    # A state is a node and whether it is expanded: a path that ends at a store reaches the node
+    # without its own links, as in `_bfs_trace`.
+    def moves(state):
+        node, expanded = state
+        if not expanded:
+            return []
+        return [(edge, (nxt, not _terminal(direction, edge, nxt)))
+                for edge, nxt in _trace_steps(direction, outgoing, incoming, node) if _inside(boundary, nxt)]
+
+    # Only the part of the graph `start` reaches is priced.
+    reached = graph_algorithms.reachable([(start, True)], lambda state: [nxt for _, nxt in moves(state)])
+    priced = [(state, nxt, 1 if doubt(edge) else 0) for state in reached for edge, nxt in moves(state)]
+    totals = graph_algorithms.least_cost([(start, True)], priced)
+    outside = []  # (source node, link), kept only for a node the budget keeps
+
+    ranked, found = {}, 0  # `found` keeps the order of discovery among links of equal cost
+    for (node, expanded), total in totals.items():
+        if not expanded:
+            continue
+        for edge, nxt in _trace_steps(direction, outgoing, incoming, node):
+            if not _inside(boundary, nxt):
+                outside.append((node, edge))
+                continue
+            cost = total + (1 if doubt(edge) else 0)
+            if id(edge) not in ranked or cost < ranked[id(edge)][0]:
+                ranked[id(edge)] = (cost, found, node, edge, nxt)
+                found += 1
+    order = sorted(ranked.values(), key=lambda item: item[:2])
+    kept = order[:max_edges]
+    seen = {start} | {node for _, _, node, _, _ in kept} | {nxt for *_, nxt in kept}
+    edges = []
+    for cost, _, node, edge, _ in kept:
+        reason = doubt(edge)
+        edges.append({**edge, "uncertain_steps": cost, **({"uncertain": reason, "symbol": node} if reason else {})})
+    files, gaps = _reached_gaps(links, seen)
+    return {"schema": INVESTIGATION_SCHEMA, "start": start, "direction": direction,
+            "nodes": sorted(seen), "edges": edges, "outside_boundary": [edge for node, edge in outside if node in seen],
+            "gaps": gaps,
+            "stopped": "budget" if len(order) > max_edges else None,
+            **({"cut": len(order) - max_edges, "stopped_at": order[max_edges][3]} if len(order) > max_edges else {}),
             "files": sorted(files)}
 
 

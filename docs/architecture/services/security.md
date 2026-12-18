@@ -1,0 +1,310 @@
+# Dependency security
+
+[← Review](review.md) · [L3 · Inspect the results](../../README.md#shared-services) · [Check dependencies →](../steps/09-check-dependencies.md)
+
+## One machine
+
+Run `daodan security update --watch` as the user running Daodan. It refreshes immediately and polls without
+opening a port. Use `update` for one refresh, `status` for per-source timestamps and errors and `verify` to
+check SQLite integrity and record counts offline. Both inspection commands return 2 for missing or degraded
+coverage. All commands are also available through `python -I -m daodan.security` with Daodan installed.
+
+The default location is `security` in the per-user shared cache. An absolute `DAODAN_SHARED_DIR` moves the
+shared cache. An absolute `DAODAN_SECURITY_DIR` selects just the catalog directory and takes precedence.
+Use the same location for the local updater and scanner, outside analyzed projects. Keep it private.
+Allow room for the archives, SQLite, its write-ahead log and temporary files. Initial ingestion can take minutes.
+
+After the first refresh, scan a project as usual. The following example writes the snapshot outside the project.
+
+```sh
+daodan snapshot write /path/to/project --out /path/to/run/manifest.sqlite
+daodan security scan /path/to/run/manifest.sqlite
+daodan security scan /path/to/run/manifest.sqlite --watch
+```
+
+- [Step 9](../steps/09-check-dependencies.md) writes `security.json` beside the manifest once per pass.
+  Snapshot discovery runs steps 3, 4 and 6 and 9. The full pass checks again after step 8 using all recorded evidence,
+  even with the dynamic observer off, a failed observer, a module cache hit or unavailable HTTP links.
+  The App's **Sicurezza dipendenze** page shows the saved coverage, counts, oldest source check and
+  up to five alerts. **Ricontrolla dipendenze** uses the active snapshot and local catalog. Filter by
+  result type or search for a package, identifier or path. Expand a row to inspect the evidence, fixes
+  reported by each source, CISA KEV and EPSS when available. **Torna al risultato salvato** returns to
+  the pass summary. The recheck changes neither the saved result nor the catalog.
+  A missing catalog is reported as `unavailable`. Install or sync the catalog and recheck the snapshot.
+- The standalone scan, the App's authenticated `GET /api/app/security` for the active run and the MCP tool
+  `codebase_map_security(run_id)` recompute against the local catalog. A stale snapshot requires a new analysis.
+  A stale or incomplete producer leaves `installed_evidence_unavailable` in the report. Scanning never
+  rebuilds an index. `coverage_gaps` lists affected readers and sites where available. `gaps` counts them.
+- `scan --watch` checks the saved evidence every ten seconds and emits one JSON line initially and when the
+  findings, support notices, coverage or source availability change. A project edit still requires a new snapshot.
+- A single scan exits with 1 for matching advisories, 2 for incomplete coverage or errors without matches
+  and 0 for a completed check with no matches. Release notices are separate. A missing catalog does not
+  block code analysis. Scanning itself sends no package names, source files or project paths to the updater.
+
+## One publisher and multiple installations
+
+On the publisher, `daodan security serve --port 8765 --interval 300` listens on `127.0.0.1`, prints its URL
+and public key as JSON and checks for new editions every five minutes. It keeps compressed files in memory. The minimum interval is 60 seconds. EPSS and support cycles are checked hourly. Upstream publication
+and client polling add delay. Each conditional request uses the upstream ETag when available.
+
+Keep `security/signing.key` private, back it up securely and give clients the printed Ed25519 **public** key
+through a trusted channel. The server binds to loopback only. For remote distribution use a TLS reverse
+proxy and restrict it to `/v1/`. Protect access at the proxy or use the optional grants below. Without
+`--access-file` every process that reaches the listener can download the data. Use a separate client cache.
+On each client run
+
+```sh
+daodan security sync --server https://updates.example.org --public-key PUBLIC_KEY_HEX --watch
+```
+
+Without `--watch` the client syncs once. On localhost HTTP is accepted too. The client verifies the signature of
+`/v1/index.json` against the pinned key, rejects expired manifests and regressions, and checks the SHA-256 digest
+and record count of each changed feed. The signed index advertises
+`/v1/by-sha256/<digest>/<feed>.jsonl.gz`. The current and previous editions share unchanged bytes.
+Legacy clients can still request `/v1/<feed>.jsonl.gz`. If a bundle disappears or its hash differs, the
+client checks a fresh signed manifest and retries once if the feed metadata changed. Each sync commits
+as a unit. A failed transfer leaves
+the previous local catalog available. The publisher replaces each source independently, so a failed source
+keeps its previous data with its error and the actual time of its last successful check. Timestamps are Unix
+seconds. After 24 hours without a successful check, a feed is stale.
+
+The client remembers the signing key and latest issue time across restarts. Keep public-source and subscriber
+databases separate. For a key change, authenticate the new public key independently, sync into a new directory,
+run `verify` and switch the scanner to that directory. Preserve the old directory until the new check succeeds.
+
+### Optional customer access
+
+Issue a random, high-entropy token per client through a secret manager. Deliver the raw token privately
+as a file readable only by the subscriber. The publisher reads a JSON mapping from each token's lowercase
+SHA-256 hex digest to an account, expiry in Unix seconds and a positive hourly request limit. Hash the
+token without a trailing newline. Replace the placeholder digest and expiry in this example.
+
+```json
+{
+  "TOKEN_SHA256_HEX": {"account": "example", "expires": 1893456000, "hourly_requests": 240}
+}
+```
+
+```sh
+daodan security serve --access-file /private/grants.json
+daodan security sync --server https://updates.example.org --public-key PUBLIC_KEY_HEX --token-file /private/subscriber.token --watch
+```
+
+Replace the grants file atomically. Remove a digest to revoke access or overlap two digests for the
+same account while rotating its token. Each request reads the current grants. The client rereads its
+token on each sync. Missing credentials yield HTTP 401, expired or unknown grants 403, quota exhaustion
+429 with `Retry-After` and an unreadable grants file 503. Each index or feed request counts, including
+HEAD. A fresh client needs seven requests for the full catalog. Give all tokens on an account the same
+limit. Counters are local to one process and reset on restart or at the next UTC hour. Use the gateway
+for shared limits across replicas, accounting, customer management and billing.
+
+## Operations
+
+- Only the host updater contacts the six fixed sources in [sources.py](../../../daodan/security/sources.py).
+  The EPSS current file may redirect to its dated file on the same origin. A subscriber only requests the
+  configured mirror's index and feed paths. Kiri needs no new pre-approved hosts.
+- `GET /healthz` checks the HTTP process. `GET /readyz` returns 200 with all six sources current and 503
+  during warm-up, on missing or stale data, or on refresh failure. The publisher keeps serving the last
+  signed edition through a failed publication. Clients reject an index older than 24 hours.
+- Keep `/metrics`, `/healthz` and `/readyz` private at the proxy. The unauthenticated JSON metrics include
+  feed states, the issue time, refresh failures, HTTP response counts for `/v1/` and the number of active
+  accounts this hour. Alert on prolonged 503 responses, failing feeds or repeated quota refusals.
+- The updater retries transient failures up to twice. Worker processes serialize updates using an OS lock.
+  Interrupted transactions roll back. Restart the same command after an interruption. If `verify` finds a
+  missing row, refresh again to fetch the source. For a corrupt database, rebuild in a fresh directory
+  and retain the publisher's private key. Never send that key to subscribers.
+- The foreground processes accept SIGTERM and Ctrl-C. A supervisor can restart them after a machine reboot.
+  Standard output carries JSON lines for watched commands. Operation failures go to standard error.
+
+### Backup and key rotation
+
+Use `daodan security backup --out /private/archive.sqlite` for a consistent SQLite copy including committed
+WAL data. Both the source and copy are checked. Store the key separately in a secret manager. Backups
+retain replica key pins. Only restore trusted backups. With a fresh absolute `DAODAN_SECURITY_DIR`, run
+`daodan security restore --from /private/archive.sqlite`, then `daodan security verify` and refresh using
+the same update method. An existing destination is refused. A degraded copy can be saved but exits with 2.
+Before switching clients, check freshness against the publisher and preserve the original directory.
+
+To keep the publisher identity, restore its private key before first startup. To rotate it, choose a fresh
+directory and run `daodan security public-key` to initialize a new key and print its public half. Populate
+the new publisher, verify readiness and independently provision its public key on clients using new
+caches. A client with a previous key pin rejects a change. Retire the old server after cutover.
+
+### Supervision
+
+Example systemd user unit for a single machine with the CLI installed in a Python environment under
+`~/.local/daodan`. Adjust the executable path to match the installation.
+
+```ini
+[Unit]
+Description=Daodan dependency catalog
+
+[Service]
+ExecStart=%h/.local/daodan/bin/daodan security update --watch
+Restart=on-failure
+RestartSec=30
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target
+```
+
+## Before an npm restore
+
+Kiri's Node preparation checks the effective npm lockfile against the local catalog before scheduling the
+restore and lifecycle scripts. An explicit public npm registry URL and an exact selection matching a MAL
+advisory remove that root from the restore and rebuild commands. The gap `malicious_dependency_refused`
+names the file, release and advisory. Other roots keep their own plans. Replace the affected selection in the
+project and refresh the snapshot to retry.
+
+This safeguard covers Daodan's planned npm restores. It cannot cover arbitrary install commands in project
+scripts, other package managers, unlocked requests or an unverified origin. It leaves ordinary vulnerability
+advisories to the final report. An unreadable lock or catalog yields `dependency_check_unavailable` and the
+restore can proceed. Without a local catalog there is no preventive match. Keep the updater running and
+inspect `daodan security status` before relying on coverage. No new Kiri egress permission is needed.
+
+## What the inventory covers
+
+`daodan security ecosystems` prints the [registry](../../../daodan/core/ecosystems.py) as JSON without
+opening a catalog. Each namespace has a category, aliases and an `advisories` value. A null value means
+there is no enabled advisory adapter. Registration alone says nothing about installation or observation.
+See the [coverage roadmap](../../plans/copertura-dipendenze.md) for each tool's limits.
+
+The App's recheck lists **Inventario** by ecosystem. The CLI, App and MCP receive the same `components` array.
+An item identifies a selected release or a request that still needs a resolution. The identity includes the
+ecosystem, name, role and version or request. Equivalent selections share evidence, including their sites.
+A package may have several entries when versions or outstanding requests differ. A declared toolchain
+is separate from a package with the same name. Sites can include a manifest, line, build context, root
+and direct or transitive relationship. Displayable versions retain distributor epochs and port revisions.
+An arbitrary version string containing a private URL or local path is withheld.
+
+The four disjoint buckets in `coverage` sum to `total`.
+
+| Bucket | Meaning |
+|---|---|
+| `checked` | A comparable release with a current advisory feed for its ecosystem |
+| `uncertain` | An unresolved request or unreadable release in a supported ecosystem |
+| `unsupported` | No advisory adapter, including unknown namespaces and toolchain requests |
+| `incomplete` | A missing or degraded feed or an advisory the matcher could not compare |
+
+`coverage.affected` counts components with at least one match, including matches from older data.
+`coverage.malware` counts those with a malware advisory. The top-level `checked` remains the number
+of release lookups, including lookups with incomplete coverage. A failed reader can hide components
+entirely, so always read the gaps too. No catalog leaves the verdict unavailable. A current snapshot
+still supplies inventory rows. A stale snapshot requires a new analysis.
+
+## How to read an alert
+
+Version matching currently covers npm, PyPI and crates.io. A declaration from another ecosystem contributes
+to `gaps.unsupported_ecosystem` even if a build module has yet to claim it. This makes coverage partial.
+A zero finding count with partial coverage leaves those dependencies unverified.
+
+A match describes a package name, ecosystem and selected version. Verify the origin for mirrors, forks and
+private packages. Review the condition and the referenced code before concluding that a vulnerability is
+reachable. A malicious dependency can have effects during installation. A matching version alone cannot
+establish whether an incident occurred. Check the original advisory before choosing an upgrade.
+
+| Evidence | Coverage |
+| --- | --- |
+| `resolved` | Python and Rust packages in Daodan's module resolutions, with directness, source path and platform markers where supplied |
+| `installed` | Python distributions reported by the indexer and packages observed in Kiri’s restored Node tree, with their environment root |
+| `referenced` | External package coordinates bound to a reference by a current indexer, with file and source. Uncertain references are excluded. |
+| `tags` | The npm registry response at observation time. For a different target, `tags[].findings` gives its advisories separately. |
+| `locked` | npm v2/v3 packages table in npm-shrinkwrap.json or package-lock.json, in that order. Linked workspaces and entries with a non-public registry URL are skipped. A missing registry URL leaves origin unverified. |
+| `releases` | Numeric support cycles for exact package URLs and exact three-part Node and Python toolchain declarations. A newer release need not be a security fix. |
+
+Suppose the only affected release is `lib-ciao@20.1.7` on npm.
+
+| Evidence for that package | Outcome |
+| --- | --- |
+| Kiri installed `20.1.7` from `latest`, which now points to `20.1.8` | The installed copy matches. The new tag target leaves that finding in place. |
+| Kiri installed `20.1.8` and `latest` now points to `20.1.7` | The tag target has a warning. The installed copy is unaffected by this advisory. |
+| The lock selects `20.1.7` | `findings` contains the advisory and its evidence. |
+| The lock selects `20.1.8` | This advisory does not match that resolution. |
+| Only `^20.1.0` or `20.1.x` is declared | `unresolved` lists the possible match, including `20.1.7`. |
+| The manifest alone pins `20.1.7` | A possible match until resolution or installation confirms it. |
+| Only `^21` is declared | No overlap, resolution still missing. |
+| Only a tag, a URL or no version is available | An explicit gap. No version is guessed. |
+
+`unresolved[].candidates` gives one published matching version per advisory or the affected interval
+that overlaps the request. An overlap alone proves neither that the registry published a matching build nor
+that it was installed. Coverage stays partial and a scan with only these candidates returns 2.
+`gaps` lists coverage limits. Coverage also depends on the project readers' gaps.
+
+[The shared version module](../../../daodan/core/versions.py) takes an ecosystem and distinguishes selected
+releases from requests. It uses PEP 440 and Poetry constraints for Python, SemVer ordering and the Python
+port of node-semver for npm ranges. Cargo declarations use the shared SemVer subset with comma conjunction
+and implicit caret semantics. A bare Cargo declaration and an exact Cargo resolution have different meanings.
+Tags, private sources and unsupported dialects need the package manager's own resolution.
+
+Use `versions.admits(ecosystem, request, release)` for a declaration. It returns `True`, `False` or `None`
+when evidence is insufficient. Pass `dist_tags` only from the same package and run. For instance,
+`versions.admits("npm", "latest", "20.1.7", dist_tags={"latest": "20.1.8"})` returns `False`.
+That result describes the tag at the time of the check. It says nothing about security on its own.
+
+Use `release_key` to group equivalent release identities across sources. Python's `1.9` and `1.9.0`
+share one finding. Two SemVer builds can have equal precedence and distinct identities. `in_interval`
+compares precedence, including the upper bound only for an inclusive interval. The security adapter
+translates OSV events into these bounds. `tool_request` classifies mise inputs for Kiri and the indexers.
+
+### Installed versions and moving tags
+
+During a full analysis Kiri restores Node dependencies using the project's manager and lockfiles.
+The `npm-installed` reader uses npm's Arborist to read the actual package files, ignoring the hidden lockfile.
+It follows direct and transitive dependencies per workspace. The module's `libraries` retain the request and
+any direct npm lock selection. `installed_libraries` records versions, locations and observation times.
+The stack includes Python packages when the matching index is current. The installed versions describe
+that analysis environment. A production deployment may have different platform choices or build options.
+
+For direct registry tags such as `latest`, `next` or `beta`, npm-package-arg identifies the request, including
+aliases. Kiri asks for dist-tags only for a package with a recorded public npm tarball, through the existing
+proxy. It shares a lookup between workspaces, with up to four concurrent requests. A missing reply keeps
+the installed evidence and reports a gap. Local links, private registries and layouts without readable
+`node_modules` such as Yarn Plug’n’Play can leave coverage incomplete.
+
+A new full analysis refreshes Node observations after 15 minutes. Fast scans, viewing a saved stack and
+`security scan --watch` use the recorded evidence offline. The watcher can see new advisories between
+analyses. Moving a tag alone cannot change a recorded installation. Registry-only warnings stay separate
+from the scan exit code for affected versions.
+
+### Toolchains
+
+Kiri preparation uses the same comparisons for Node, Bun and Python toolchain requests. A narrower range
+can constrain a series. A conflicting pin produces a toolchain gap. In the container, npm's semver and uv
+select actual releases. When a named channel such as `lts/*` accompanies a range, mise resolves the
+channel and the native resolver checks that release against the range. A mismatch stops that setup.
+Scoped Node restores check the selected tools before installing dependencies or
+running lifecycle scripts. A version advisory is informational and never edits a lockfile or upgrades a project.
+
+Explicit OSV releases and affected intervals are combined. `fixed` records the boundary reported by that
+source. Linked aliases are grouped per coordinate. `kev` gives the date CISA listed a CVE. `epss` is a daily
+probability estimate, independent of evidence of exploitation in this project.
+
+## Sources and reuse
+
+Only GHSA, MAL, PYSEC and RUSTSEC records from the selected [OSV archives](https://google.github.io/osv.dev/data/)
+enter the catalog. It also includes [CISA KEV](https://github.com/cisagov/kev-data),
+[FIRST EPSS](https://www.first.org/epss/data) and version and support data from [endoflife.date](https://endoflife.date).
+Source links and licensing notices travel with the signed manifest. Keep the
+[notices](../../../daodan/security/NOTICE.txt) with redistributed data. MIT covers Daodan's code.
+Customer deployments must separately respect each data source's terms. Preserve attribution for GHSA,
+PYSEC and GitHub-derived RustSec entries, and the notices for OpenSSF and endoflife.date. Review the
+[FIRST terms](https://www.first.org/about/policies/terms) for the intended EPSS use and redistribution
+before offering a paid mirror. Enabling access controls alone grants no redistribution rights.
+
+## Verification
+
+Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
+The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
+It only downloads public data and transfers the resulting feeds to a second cache over loopback.
+
+For the live npm restore and tag check, run
+`modal run tests/modal_pytest.py --command "env DAODAN_NPM_LIVE=1 python -B -m pytest -q tests/test_npm_installed.py"`.
+It uses a synthetic manifest and disables lifecycle scripts.
+
+To verify a restore inside the actual Kiri VM on Modal, run
+`modal run tests/modal_engine_pytest.py --smoke PREMAP --args 'tests/test_codebase_map_container_runner.py -k "npm-installed or kiri_resolves_a_node_channel" -q'`.
+The channel test records any one-analysis network decisions. The differential test in
+`tests/test_versions.py` compares 394 npm requests with 384 releases using the semver in the pinned npm.

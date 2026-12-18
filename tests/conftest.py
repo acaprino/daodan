@@ -71,10 +71,7 @@ def _forgotten_failures():
 
 @pytest.fixture(autouse=True)
 def _no_release(request, monkeypatch):
-    """A test reaches no download of the stack-analyser release nor of Daodan's Node: without `real_stack` their install
-    is a `Gap`, as for a machine with no network, and the process remembers the release's (`stack_analyser._failed`) as
-    it does there. The tests of the install itself (`stack_analyser.cli`, `node`) and of the real proof use the real
-    ones."""
+    """Simulate an unavailable recognizer and Node except for `real_stack`, installer and isolation tests."""
     module = sys.modules.get("daodan.core.stack_analyser")
     if (module is not None and not getattr(module.cli, "real", False)
             and request.module.__name__ not in ("test_codebase_map_stack_analyser", "test_codebase_map_host_programs")):
@@ -96,6 +93,10 @@ def real_stack():
     recogniser is the release, and nothing stands in for what it recognizes."""
     release = os.environ.get("DAODAN_STACK_ANALYSER")
     program = shutil.which("node")
+    if not release and os.environ.get("DAODAN_CI_PACKAGES_SMOKE") == "1":
+        # The Kiri VM has neither asset preinstalled. Use Daodan's own pins and checksum checks.
+        from daodan.core import stack_analyser
+        release, program = stack_analyser._installed(Path.cwd())
     if not (release and program):
         pytest.skip("il riconoscimento vero gira dove c'è il rilascio (tests/modal_pytest.py)")
     from daodan.core import stack_analyser
@@ -108,6 +109,14 @@ def real_stack():
         patch.setattr(stack_analyser, "cli", cli)
         patch.setattr(stack_analyser, "node", lambda project: Path(program))
         yield
+
+
+@pytest.fixture
+def secretlint_token():
+    """A synthetic GitHub token that the secret check masks (Secretlint's `github` rule and the catalogues')."""
+    import hashlib
+
+    return "ghp_" + hashlib.sha256(b"synthetic map fixture").hexdigest()[:36]
 
 
 @pytest.fixture

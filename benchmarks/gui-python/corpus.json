@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "ctk-theme-builder": {"toolkit": "customtkinter", "role": "gui", "window": "CTk Theme Builder"},
+    "porcupine": {"toolkit": "tkinter", "role": "gui", "window": "Porcupine"},
+    "fluent-m3u8": {"toolkit": "pyside6", "role": "gui", "window": "Fluent M3U8"},
+    "normcap": {"toolkit": "pyside6", "role": "gui", "window": "NormCap"},
+    "suncal": {"toolkit": "pyqt6", "role": "mixed", "window": "Suncal"},
+    "pyfa": {"toolkit": "wxpython", "role": "gui", "window": "pyfa"},
+    "gtimelog": {"toolkit": "gtk3", "role": "gui", "window": "Time Log"},
+    "dialect": {"toolkit": "gtk4", "role": "gui", "window": "Dialect"},
+    "gaphor": {"toolkit": "gtk4", "role": "gui", "window": "Gaphor"},
+    "katrain": {"toolkit": "kivy", "role": "gui", "window": "KaTrain"},
+    "ibackep": {"toolkit": "flet", "role": "gui", "window": "iBackep"},
+    "tap-adql-sandbox": {"toolkit": "dearpygui", "role": "gui", "window": "TAP ADQL sandbox"},
+    "syncplay": {"toolkit": "pyside6", "role": "mixed", "window": "Syncplay"},
+    "elia": {"toolkit": "textual", "role": "negative", "window": null},
+    "frogmouth": {"toolkit": "textual", "role": "negative", "window": null},
+    "mitmproxy": {"toolkit": "urwid", "role": "negative", "window": null}
+  }
+}

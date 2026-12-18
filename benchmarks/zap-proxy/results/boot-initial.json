@@ -1,0 +1,13 @@
+{
+ "passed": false,
+ "before": {
+  "live": true
+ },
+ "after": {
+  "new_boot": true,
+  "restored": true,
+  "recovered": false,
+  "peer_live": true,
+  "clean": true
+ }
+}

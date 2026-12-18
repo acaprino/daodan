@@ -5,7 +5,7 @@ The page is a view of records that already exist: it reads `retained_findings`
 finding, field or judgement. Each finding opens with its `example`, the plain
 explanation through one realistic case. A missing field is shown as `unknown`; a field the
 page has no place for is listed under "Other fields". With `--root` each finding
-also shows the cited source lines, never those of a credential file, with the secrets Secretlint finds masked
+also shows the cited source lines, never those of a credential file, with the secrets the secret check finds masked
 (`secret_mask`). Reviewer results precede verification, and the page says so. The page needs no server and no Daodan UI:
 the reader accepts or rejects each fix on it and pastes the reply block back.
 
@@ -16,6 +16,7 @@ Usage:
 """
 
 import argparse
+import functools
 import json
 import sys
 from html import escape
@@ -123,20 +124,17 @@ def rank(finding):
     return order, str(finding.get("file")), line if isinstance(line, int) else 0
 
 
-def source_lines(root, finding):
-    """The cited line with its neighbours as escaped HTML, or None when the file is not under `root`. The page is
-    shared: a file `daodan.secrets` forbids and one Secretlint could not check give the
-    reason in place of their lines, and the secrets it finds in the others are masked."""
+def source_lines(root, finding, read_lines):
+    """The cited line and its neighbours as escaped HTML, or the reason the scan failed."""
     file, line = finding.get("file"), finding.get("line")
     if root is None or not isinstance(file, str) or not isinstance(line, int):
         return None
     path = (root / file).resolve()
     if not path.is_relative_to(root.resolve()) or not path.is_file():
         return None
-    try:
-        lines = secret_mask.masked(path.read_text(encoding="utf-8", errors="replace"), path.name)["text"].splitlines()
-    except Gap as gap:
-        return escape(f"Not shown: {gap.cause}")
+    lines = read_lines(path)
+    if isinstance(lines, str):
+        return escape(f"Not shown: {lines}")
     rows = []
     for number in range(max(1, line - CONTEXT_LINES), min(len(lines), line + CONTEXT_LINES) + 1):
         row = f"{number:>4}  {escape(lines[number - 1])}"
@@ -148,7 +146,7 @@ def section(title, body):
     return f"<h3>{title}</h3>{body}"
 
 
-def article(ref, anchor, finding, root):
+def article(ref, anchor, finding, root, read_lines):
     severity = text(finding.get("severity"))
     place = f"{text(finding.get('file'))}:{text(finding.get('line'))}"
     facts = [("Severity", f'<span class="sev-{severity}">{severity}</span>'),
@@ -166,7 +164,7 @@ def article(ref, anchor, finding, root):
              section("Premise", f"<p>{text(finding.get('premise'))}</p>"),
              section("Trigger", f"<p>{text(finding.get('trigger'))}</p>"),
              section("Evidence", f"<pre>{text(finding.get('evidence'))}</pre>")]
-    excerpt = source_lines(root, finding)
+    excerpt = source_lines(root, finding, read_lines)
     if excerpt:
         parts.append(section("Source", f"<pre>{excerpt}</pre>"))
     checked = finding.get("counterevidence_checked")
@@ -185,6 +183,15 @@ def article(ref, anchor, finding, root):
 
 def render(findings, gaps, title="Review findings", root=None, verified=True):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
+    # Adjacent findings share one scan (including a failure) for this page alone.
+    @functools.lru_cache(maxsize=1)
+    def read_lines(path: Path) -> list[str] | str:
+        source = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            return secret_mask.masked(source, path.relative_to(root.resolve()).as_posix())["text"].splitlines()
+        except Gap as gap:
+            return gap.cause
+
     ordered = sorted(findings, key=rank)
     width = max(2, len(str(len(ordered))))
     entries = [(f"F-{number:0{width}}", f"f-{number:0{width}}", finding) for number, finding in enumerate(ordered, 1)]
@@ -208,7 +215,7 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
             f'<header><h1>{escape(title)}</h1><p class="muted">{summary}</p></header><div class="layout">'
             f'<nav aria-label="Index"><h3>Findings</h3><ol>{by_finding}</ol><h3>By file</h3><ul>{by_file}</ul>'
             f'<ul><li><a href="#gaps">Coverage gaps</a></li><li><a href="#reply-block">Reply for the agent</a></li></ul></nav>'
-            f"<main>{''.join(article(ref, anchor, finding, root) for ref, anchor, finding in entries)}"
+            f"<main>{''.join(article(ref, anchor, finding, root, read_lines) for ref, anchor, finding in entries)}"
             f'<section class="block" id="gaps"><h2>Coverage gaps</h2><ul>{gap_items}</ul></section>'
             f'<section class="block" id="reply-block"><h2>Reply for the agent</h2>'
             f'<p class="muted">Paste this block into the session.</p><pre id="reply"></pre></section>'

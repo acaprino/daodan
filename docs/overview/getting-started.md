@@ -1,7 +1,15 @@
 # Getting started
 
-This page installs Daodan and makes a first map. It covers the requirements, the platforms, the install for each
-surface, where the results are stored and how to turn on a model. What Daodan is: [What is Daodan](what-is-daodan.md).
+[← Safety model](safety-model.md) · [First map 3 of 3](../README.md#make-your-own-map) · [The map model →](../concepts/map-model.md)
+
+For a first map, choose one project and one question, such as “Which function handles this request?”
+You can start with the code alone. Running tests, starting the project's app and turning on a model are optional.
+
+1. Check the [requirements](#requirements) and [what runs on your platform](#platforms).
+2. For a public GitHub repository, use the [Windows window](#windows-window) or the
+   [Python package](#python-package) and [open the App](#in-the-app). For a local folder, use the Python
+   package with [Claude Code](#claude-code-plugins) or the [command line](#from-the-command-line).
+3. Already have a map? Pick a route and [follow its first link](../concepts/flows-and-links.md).
 
 ## Requirements
 
@@ -10,7 +18,7 @@ surface, where the results are stored and how to turn on a model. What Daodan is
 | The Windows window | Windows x64, WSL 2 (see [Platforms](#platforms)) and Git on the `PATH`. The zip carries its own Python. |
 | The Python package, on any system | Python 3.12 or later and [uv](https://docs.astral.sh/uv/); for the App, Git on the `PATH` |
 | Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, the stack-analyser fork, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
-| Call resolution (step 6) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
+| Call resolution (step 5) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
 
 The App clones with Git. For a local folder, Daodan asks Git, where it is installed, what the project ignores, with
 the repository's hooks turned off.
@@ -95,15 +103,26 @@ the same server as a stdio command: `daodan mcp --project <folder>`.
    browser. The interface is in Italian.
 2. Enter the address of a public GitHub repository, `https://github.com/<owner>/<name>`, and choose a branch. The App
    offers `main` first, then `master`, then the repository's default. It takes no login.
-3. The App clones that branch (one commit, no submodules) and runs the eight steps. One repository and branch is
+3. The App clones that branch (one commit, no submodules) and runs the nine steps. One repository and branch is
    active at a time.
 4. When a container step asks for a host that is not a package registry or a toolchain download host, the App holds
    the connection and asks you. `once` and `no` apply to this analysis. `always` and `block` are kept for the project
-   ([ADR](../adr/2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+   ([ADR](../adr/2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 5. When the analysis ends, explore the graph, the code, the entry points and the flows. Step 7 lists the tests and
-   starts it could run. To run them in the container, pick them and start the analysis again: it reuses the fresh
-   steps and runs what you picked
-   ([ADR](../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+   starts it could run. Choose **Sì, esegui tutto** to run all eligible commands in the container or
+   **No, salta** to leave observation off. Open the project history to see each revision's steps and results
+   ([ADR](../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
+
+If a command needs a private setting, check whether it reads the file or the process environment.
+The App's selector sets process variables. For a program that opens `.env` directly, see
+[Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri).
+
+Start with one entry point. Follow the first step to its source and check why Daodan connects the two ends.
+If the flow stops early, [read the gap](../concepts/gaps.md) before assuming the code ends there.
+
+To see what an arrow crosses, switch the [nature filter](../concepts/map-model.md#nature-filter)
+from **Nascondi** to **Evidenzia**. The filtered nodes reappear dimmed. Open a group to inspect
+the steps inside it. You can do this on the saved map without running the analysis again.
 
 The App also opens a `.daodan` project file someone sends you, without a new analysis. The network answers and
 commands in that file apply only after you confirm them.
@@ -119,8 +138,8 @@ commands in that file apply only after you confirm them.
 
 Under MCP and the command line, no one answers network requests. A host outside the open list is refused, and the step
 records the gap `approval_required` with the host. The command line alone has
-[`--dangerously-allow-all-hosts`](../reference/cli.md#--dangerously-allow-all-hosts), for corpora and benchmarks. Tests and apps run only when the agent asks for them
-(`run_commands="preselected"`), and the tool tells the agent to ask you first.
+[`--dangerously-allow-all-hosts`](../reference/cli.md#--dangerously-allow-all-hosts), for corpora and benchmarks.
+Tests and apps run in the container by default. To skip them, ask the agent to pass `run_commands="none"`.
 
 ### From the command line
 
@@ -131,9 +150,12 @@ daodan snapshot plan OUT/manifest.sqlite
 ```
 
 - `scope` counts the files a run would read, by language, with the same perimeter the analysis uses.
-- `write` runs steps 1–5 and returns. Steps 6–8 go on in a background process. `--no-engine` skips them.
-  `--run-commands preselected` also runs, in the container, the test and start command preselected for each folder.
-- `plan` prints the plan as JSON: the eight steps with their state, the actions and the gaps.
+- `write` runs steps 1–4 and 6 and returns. Steps 5, 7 and 8 go on in a background process. `--no-engine` skips them.
+  Use `--run-commands none` for static analysis or `--run-commands preselected` to use the preselection instead of saved choices.
+- For dependency alerts, run `daodan security update --watch` under the account running Daodan. Step 9 uses
+  the resulting local catalog even on a static analysis. See [Dependency security](../architecture/services/security.md)
+  for rechecking an existing snapshot.
+- `plan` prints the plan as JSON: the nine steps with their state, the actions and the gaps.
 
 Choose an `OUT` folder outside the project. Where each record of `OUT` comes from is in
 [How Daodan works](how-daodan-works.md#how-an-analysis-is-started-and-where-its-results-live).
@@ -160,9 +182,10 @@ stub `ui.json` with the gap `ui_model_unavailable`, and the `commands` task in s
 
 Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
 machine ([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). The Windows zip
-carries both in `tools/`. With the Python package, install them from their releases (`acaprino/mukade`,
-`acaprino/vago`) on an absolute `PATH` entry, or name each one with an absolute path in `DAODAN_MUKADE` and
-`DAODAN_VAGO`.
+carries both in `tools/`, with the `mukade-chat` that runs Mukade's remote calls beside `mukade`. With the Python
+package, install them from Mukade's release (`acaprino/mukade`, which carries `vago` since 0.1.7), keeping `mukade` and
+`mukade-chat` in the same folder, on an absolute `PATH` entry, or name each one with an absolute path in
+`DAODAN_MUKADE` and `DAODAN_VAGO`.
 
 An engine is one of these:
 
@@ -187,14 +210,16 @@ DAODAN_UI_ENGINE='{"engine": "claude_code"}'
 ```
 
 A command a model proposes is stored as `proposto` (proposed). It runs only after you confirm it in the App. Turning a
-model on sends project text to it, with secrets masked by Secretlint
+model on sends project text to it, with secrets masked by the secret check
 ([Safety model](safety-model.md)). Every place a model enters, and the other settings of UI detection, are in
 [AI touchpoints](../architecture/services/ai-touchpoints.md). The delegated tasks are described in
 [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md).
 
 ## Where to go next
 
-1. [Surfaces](surfaces.md): the window, the App, the MCP server and plugins, and the command line.
-2. [How Daodan works](how-daodan-works.md): one analysis, step by step.
-3. [Safety model](safety-model.md): what runs where, the network and the secrets.
-4. The [glossary](../concepts/glossary.md), then the [architecture index](../architecture/README.md).
+Choose a route or a button on your map. Find the first function it reaches and open the source behind
+that connection. Keep the [glossary](../concepts/glossary.md) handy for the Italian labels.
+
+---
+
+[Reading guide](../README.md#make-your-own-map) · [How do I read my map? →](../concepts/map-model.md)

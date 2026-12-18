@@ -1,5 +1,7 @@
 # The visual envelope (`daodan/visual@1`)
 
+[← Module preparation](module-preparation-and-start.md) · [L4 · Contracts 3 of 4](../README.md#l4--reference) · [Project file →](project-file.md)
+
 The envelope is the map of one run as one JSON object: the nodes, the relations between them, the groups they belong
 to, the flows and the gaps. `daodan/core/visual.py` builds it from the run's records and infers nothing: every state
 in it is the value its producer wrote. This page lists what the code emits. Where the records come from is in
@@ -36,6 +38,7 @@ an English gloss.
 | `memberships` | list | Which node lies in which group, per view |
 | `gaps` | list | What the map does not hold, with the reason |
 | `flows` | list | One flow per entry point |
+| `passive` | optional list | Reduced [ZAP records](project-file.md#technical_records) by application, without their storage identity. Absent when there are no valid reports |
 | `profiles` | list | The declared deployment profiles. The key is absent when the project declares none |
 | `technologies` | list | Every technology the stack step recognized |
 
@@ -111,6 +114,8 @@ A field with no value is absent.
 | `provenance` | modules | string | `build`, `declared`, `proposed`, `virtual` |
 | | recognized service, technology | string | `registry` |
 | | application, device, screen | string | `ui` |
+| `generators` | application, device, screen | list of string | `analysis` for static evidence, `model` for a model target, `run` for an observed page or application |
+| `field_provenance` | classified or edited nodes | object | Per field, `{origin, producer, version, model}` without what is not recorded. A model judgement names `model` and producer `runnable`. A manual choice names `manual` and its revision `author` |
 | `status` | modules | string | `confirmed`, `inferred`, `incomplete` |
 | | recognized service, technology, application, device | string | `inferred` |
 | | screen | string | `confirmed` or `inferred` |
@@ -183,7 +188,7 @@ A screen's entity has the status `confirmed` when a browser opened its page: `ob
 ### Generators and the status rule
 
 Both are set for every relation in one place, `visual._finish_relations`, after all entities are in
-([decision](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
+([decision](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 - **`generators`** says who produced the relation, as `origin` says how and `status` how far to trust it. It lists,
   in this order, `analysis` (the static analysis of the code: an analyzer's answer, a declaration, a join that
@@ -224,6 +229,7 @@ One flow per entry of the links, in the links' order.
 | `ref` | string | `flow:<digest>`; the digest identifies the binding site of the entry |
 | `entry` | string | The ref of the symbol the flow starts from |
 | `entry_kind` | string | The kind of entry, below |
+| `field_provenance` | object | When supplied, `entry_kind` names its origin and producer `entries`. A manual name records the revision author under `label` |
 | `site` | string | `path:line` of the entry |
 | `column`, `label`, `event`, `shape` | number, string | Present when the entry has them |
 | `complete` | boolean | False when the trace met a gap, a barrier, a boundary or its budget |
@@ -356,3 +362,7 @@ three marks (`manual`, `analysis_name`, `conflict`), with the chosen name and de
 
 The envelope recorded in the project file is the one without symbols; the reason is in the ADR
 [Version in the `.daodan` the envelope the App shows, without symbols](../adr/2026-11-28-version-the-envelope-the-app-shows-without-symbols.md).
+
+---
+
+[Reading guide](../README.md#l4--reference) · [How does the map persist across revisions? →](project-file.md)

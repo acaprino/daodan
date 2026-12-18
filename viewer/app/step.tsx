@@ -3,7 +3,7 @@
 // is kept: the way back is off on the first step, and the step takes the focus when it changes, named by its title.
 import { useEffect, useId } from 'react';
 import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Button, Cell, Cluster, Column, Icon, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
 import type { Advice } from './advice.ts';
@@ -40,7 +40,7 @@ export function useGoOn(): () => void {
 export function Step({ stage, line, badge, advice = [], fill = false, bare = false, Tools, path, children }: {
   stage: Stage; line: ReactNode; badge?: ReactNode; advice?: readonly Advice[]; fill?: boolean; bare?: boolean; Tools?: ComponentType; path?: ReactNode; children: ReactNode;
 }) {
-  const rows = pathRows(useModel()), at = rows.findIndex(row => row.id === stage), name = rows[at]?.label ?? stage, title = `${at + 1}. ${name}`;
+  const rows = pathRows(useModel()), at = rows.findIndex(row => row.id === stage), name = rows[at]?.label ?? stage, title = at > 0 ? `${at}. ${name}` : name;
   const { close } = useFrame();
   const goOn = useGoOn();
   const narrow = useNarrow(), tight = useTight(), roomy = useMedia('(width >= 1400px)');

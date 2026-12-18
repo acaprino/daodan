@@ -2,8 +2,8 @@
 // the language, the build tool or the framework chosen; as the code runs today, or as the plan orders it. It reads no server: its data
 // is written from the code's declarations (`daodan/core/pipeline_tree.py`), so nothing here can fail to answer.
 import { useEffect, useMemo, useState } from 'react';
-import { AppWindow, startApp, useFocusKept, useWindow } from '@acaprino/imago';
-import type { AppView } from '@acaprino/imago';
+import { AppWindow, startApp, useFocusKept, useWindow } from '@acaprino/sigrid/shell';
+import type { AppView } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Button, Cell, Column, Heading, Icon, Select, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Disclosure, Empty, FieldDefaults, ItemList, ItemRow, Steps } from '@acaprino/sigrid/components';
@@ -20,7 +20,7 @@ const VIEWS: AppView<Mode>[] = [
   { id: 'plan', label: 'Piano', icon: 'structure', command: 'Vai al Piano' },
 ];
 const EVERY = [{ value: ALL, label: 'Tutte le tecnologie' }], GROUPS = groupsOf(DATA);
-const LINE: Record<Mode, string> = { today: 'Come gira oggi nel codice (8 step)', plan: 'Contratto di arrivo: che cosa cambia ancora nel piano' };
+const LINE: Record<Mode, string> = { today: 'Come funziona oggi la pipeline', plan: 'Cosa cambia nel piano' };
 
 function Pipeline() {
   const window_ = useWindow();

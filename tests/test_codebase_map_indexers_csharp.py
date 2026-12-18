@@ -276,6 +276,8 @@ class RunTest(unittest.TestCase):
         self.play_success()
         self.index()
         proxy, prepare, execute = self.created()
+        for phase in (prepare, execute):
+            self.assertIn("DOTNET_PROCESSOR_COUNT", " ".join(phase))
         self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:], ["api.nuget.org"])
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
         self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3

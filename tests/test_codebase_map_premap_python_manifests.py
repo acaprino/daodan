@@ -1,7 +1,9 @@
 """Declared Python packages and the boundary between the host and uv's frozen model."""
 from __future__ import annotations
 
-from daodan.core import build_units, premap, snapshot
+import pytest
+
+from daodan.core import build_units, premap, python_manifests, snapshot
 from daodan.core.premap import origins
 
 
@@ -51,6 +53,34 @@ def test_setup_in_a_function_does_not_inherit_a_shadowed_global(tmp_path):
     assert any(g.get("cause") == "no static name" and g["remedy"] for g in record["gaps"])
 
 
+@pytest.mark.parametrize("change", [
+    'NAME += "-gpu"', 'if extra:\n    NAME = "b"', "from conf import NAME", "NAME, OTHER = names()",
+    "def rename():\n    global NAME\n    NAME = 'b'", "for NAME in names():\n    pass", "from conf import *"])
+def test_a_name_the_file_can_rebind_is_no_constant(change):
+    source = f'NAME = "a"\n{change}\nsetup(name=NAME, version=VERSION)\n'
+    expected = {"name": None, "version": None if "*" in change else "1"}
+    assert python_manifests.setup_keywords('VERSION = "1"\n' + source) == expected
+
+
+def test_a_constant_is_bound_once_before_the_call_and_a_read_list_is_no_constant():
+    source = ('NAME = "a"\nSLUG = NAME.lower()\nlog(NAME=SLUG, value=self.NAME)\n'
+              'def build(NAME):\n    return NAME\n'
+              'REQUIRES = ["x"]\nEXTRAS = ["y"]\nEXTRAS.append("z")\n'
+              'setup(name=NAME, install_requires=REQUIRES, tests_require=EXTRAS, version=VERSION)\nVERSION = "1"\n')
+    assert python_manifests.setup_keywords(source) == {
+        "name": "a", "install_requires": ["x"], "tests_require": None, "version": None}
+
+
+def test_dynamic_dependencies_and_a_requirements_file_directive_are_gaps(tmp_path):
+    record = _scan(tmp_path, {
+        "pyproject.toml": '[project]\nname = "app"\ndynamic = ["dependencies", "version"]\n',
+        "legacy/setup.cfg": "[metadata]\nname = legacy\n[options]\ninstall_requires = file: requirements.txt\n"})
+    dynamic = [g for g in record["gaps"] if g["kind"] == "not_executed" and g["path"] == "pyproject.toml"]
+    assert dynamic and all("project.dependencies" in g["detail"] and g["remedy"] for g in dynamic)
+    directive = [g for g in record["gaps"] if g["path"] == "legacy/setup.cfg"]
+    assert directive and all(g["kind"] == "manifest_partial" and "requirements.txt" in g["detail"] for g in directive)
+
+
 def test_unknown_setup_name_or_computed_package_dir_has_a_remedy(tmp_path):
     record = _scan(tmp_path, {"setup.py": 'name = "unrelated"\nsetup(name=read_name(), package_dir=compute())\n'})
     [unit] = record["units"]
@@ -87,6 +117,84 @@ lib = {version = "^2.1", extras = ["cli"]}
                         "valid": "==1", "tool": "~=2.0"}
     assert {g["path"] for g in record["gaps"] if "PEP 508" in g["detail"]} == {"pyproject.toml", "legacy/setup.cfg"}
     assert next(u for u in record["units"] if u["root"] == ".")["registries"] == ["https://repo.example:8443"]
+
+
+@pytest.mark.parametrize(("manifest", "text"), [
+    ("pyproject.toml", '[project]\nname="app"\ndependencies=["my-lib @ https://repo.example/lib.whl"]'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\n'
+                       'my-lib = {git="https://repo.example/lib.git"}'),
+    ("pyproject.toml", '[tool.poetry]\nname="app"\n[tool.poetry.group.dev.dependencies]\n'
+                       'my-lib = [{url="https://repo.example/lib.whl", python=">=3.10"}]'),
+    ("setup.cfg", "[metadata]\nname=app\n[options.extras_require]\n"
+                  "dev = my-lib @ git+https://repo.example/lib.git#subdirectory=pkg"),
+    ("setup.py", 'req = ["my-lib @ git+https://repo.example/lib.git"]\n'
+                 'setup(name="app", install_requires=req, package_dir=compute())'),
+    ("setup.py", 'setup(name="app", extras_require={"dev": ("my-lib @ https://repo.example/lib.whl",)})'),
+])
+def test_direct_reference_is_external_even_with_a_local_distribution_of_that_name(tmp_path, manifest, text):
+    record = _scan(tmp_path, {manifest: text, "lib/pyproject.toml": '[project]\nname="my_lib"\n'})
+    units = {u["name"]: u for u in record["units"]}
+    assert "my_lib" in units and units["app"]["depends_on"] == []
+    assert units["app"]["registries"] == ["https://repo.example"]
+    assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "my-lib")]
+
+
+def test_conditional_poetry_sources_keep_both_the_local_edge_and_the_remote_package(tmp_path):
+    record = _scan(tmp_path, {
+        "pyproject.toml": '[tool.poetry]\nname="app"\n[tool.poetry.dependencies]\n'
+                          'lib = [{path="lib", python="<3.12"}, {git="https://repo.example/lib", python=">=3.12"}]',
+        "lib/pyproject.toml": '[project]\nname="lib"\n'})
+    assert next(u for u in record["units"] if u["name"] == "app")["depends_on"] == ["lib"]
+    assert [(p["ecosystem"], p["name"]) for p in record["packages"]] == [("pypi", "lib")]
+
+
+def test_setup_multiline_requirements_keep_local_edges_remote_urls_and_versions(tmp_path):
+    source = '''setup(name="app", install_requires="""
+        # Dependencies for the CLI
+        local
+        click>=8  # required at runtime
+        my-lib @ git+https://repo.example/lib.git#subdirectory=pkg
+    """, extras_require={"dev": ["""pytest>=8
+        coverage==7.6
+    """], "docs": "sphinx\\nfuro"})
+    '''
+    record = _scan(tmp_path, {
+        "setup.py": source,
+        "lib/pyproject.toml": '[project]\nname="my_lib"\n',
+        "local/pyproject.toml": '[project]\nname="local"\n'})
+    app = next(u for u in record["units"] if u["name"] == "app")
+    assert app["depends_on"] == ["local"] and app["registries"] == ["https://repo.example"]
+    packages = {p["name"]: p.get("version") for p in record["packages"] if p["ecosystem"] == "pypi"}
+    assert packages == {"click": ">=8", "my-lib": None, "pytest": ">=8", "coverage": "==7.6",
+                        "sphinx": None, "furo": None}
+    assert not any(g["kind"] == "manifest_unreadable" for g in record["gaps"])
+    assert premap.requirements.vcs_requirements("setup.py", source) == [
+        ("my-lib", "https://repo.example/lib.git#subdirectory=pkg")]
+
+
+def test_setup_requirements_join_continuations_in_every_requirement_keyword():
+    source = r'''setup(name="app", install_requires=r"""
+        click>=8, \
+            <9
+        rich
+    """, setup_requires="""
+        wheel
+        tool @ git+https://repo.example/tool.git
+    """)
+    '''
+    (_, lines), = python_manifests.setup_groups(python_manifests.setup_keywords(source))
+    click, rich = map(python_manifests.requirement, lines)
+    assert click.name == "click" and {str(part) for part in click.specifier} == {">=8", "<9"} and rich.name == "rich"
+    assert premap.requirements.vcs_requirements("setup.py", source) == [("tool", "https://repo.example/tool.git")]
+
+
+def test_setup_literal_requirements_link_normally_and_computed_extras_have_a_remedy(tmp_path):
+    record = _scan(tmp_path, {
+        "setup.py": 'setup(name="app", install_requires=["my-lib", "click>=8"], extras_require=read_extras())',
+        "lib/pyproject.toml": '[project]\nname="my_lib"\n'})
+    assert next(u for u in record["units"] if u["name"] == "app")["depends_on"] == ["my_lib"]
+    assert any(p["name"] == "click" and p["version"] == ">=8" for p in record["packages"])
+    assert any(g.get("cause") == "computed requirements" and g["remedy"] for g in record["gaps"])
 
 
 def test_a_marker_does_not_declare_a_host_and_other_manifests_keep_names_intact():
@@ -188,3 +296,86 @@ def test_configuration_and_requirements_augment_only_a_unit_uv_reported(tmp_path
 def test_a_make_expression_is_not_a_nested_shell_invocation(tmp_path):
     record = _scan(tmp_path, {"Makefile": "show:\n\techo $(python -m unittest)\n"})
     assert not record.get("tests")
+
+
+def _starts(record) -> dict:
+    return {start["runner"]: start for start in record.get("starts", ())}
+
+
+def test_the_programs_of_setup_cfg_and_a_literal_setup_are_starts_where_setuptools_reads_them(tmp_path):
+    """`importlib.metadata` reads them as the `entry_points.txt` setuptools writes: names keep their case, a
+    gui_script is on the desktop, a one-line value splits at commas; setup()'s replace setup.cfg's; beside a `[project]`
+    with programs of its own none, beside one whose `dynamic` misses a table they fill a gap (setuptools 61 to 68 and
+    69 onward differ), under another backend none; a file reference, a computed value and a line without `=` are the
+    file's gaps; the file is never run."""
+    flag = tmp_path / "executed"
+    record = _scan(tmp_path, {
+        "cfg/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    CalcF = cfg.f:main\n"
+                         "gui_scripts =\n    Viewer = cfg.gui:main\npytest11 =\n    plug = cfg.plug\n",
+        "one/setup.cfg": "[options.entry_points]\nconsole_scripts = A = one.a:main, B = one.b:main\n",
+        "half/pyproject.toml": '[project]\nname = "half"\nversion = "1"\ndynamic = ["scripts"]\n',
+        "half/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    half-cli = half.a:main\n"
+                          "gui_scripts =\n    half-gui = half.gui:main\n",
+        "both/pyproject.toml": '[project]\nname = "both"\nversion = "1"\ndynamic = ["scripts", "gui-scripts"]\n',
+        "both/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    both-cli = both.a:main\n"
+                          "gui_scripts =\n    both-gui = both.gui:main\n",
+        "dyn/pyproject.toml": '[project]\nname = "dyn"\nversion = "1"\ndynamic = ["gui-scripts"]\n'
+                              '[project.scripts]\nShared = "dyn.a:main"\n',
+        "dyn/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    Other = dyn.b:main\n"
+                         "gui_scripts =\n    Window = dyn.gui:main\n",
+        "hatch/pyproject.toml": '[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n',
+        "hatch/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    stale = hatch.old:main\n",
+        "lit/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    cfg-only = lit.c:main\n",
+        "eps/pyproject.toml": '[project]\nname = "eps"\nversion = "1"\ndynamic = ["scripts"]\n'
+                              '[tool.setuptools.dynamic]\nentry-points = {file = ["eps.txt"]}\n',
+        "eps/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    eps-cfg = eps.c:main\n",
+        "empty/pyproject.toml": '[project]\nname = "empty"\nversion = "1"\n[project.scripts]\n',
+        "empty/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    empty-cfg = empty.c:main\n",
+        "plugempty/pyproject.toml": '[project]\nname = "pe"\nversion = "1"\n[project.scripts]\n',
+        "plugempty/setup.cfg": "[options.entry_points]\npytest11 =\n    p = pe.p\n",
+        "bad/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    bad-cfg = bad.c:main\n",
+        "bad/setup.py": "setup(name='bad', entry_points={'console_scripts': ['broken']})\n",
+        "lit/setup.py": f"open({str(flag)!r}, 'w')\nsetup(name='lit', entry_points={{\n"
+                        "    'console_scripts': ['lit-serve = lit.server:run'],\n"
+                        "    'gui_scripts': 'lit = lit.client:main'})\n",
+        "ini/setup.py": "setup(name='ini', entry_points='''[gui_scripts]\nini-app = ini:main\n''')\n",
+        "file/setup.cfg": "[metadata]\nname = file\n[options]\nentry_points = file: entry_points.cfg\n",
+        "calc/setup.py": "setup(name='calc', entry_points=read_entry_points())\n",
+        "typo/setup.cfg": "[options.entry_points]\nconsole_scripts =\n    mytool\n"})
+    starts = _starts(record)
+    assert not flag.exists()
+    assert starts["CalcF"]["declared_in"] == "cfg/setup.cfg#options.entry_points.scripts.CalcF"
+    assert "surface" not in starts["CalcF"] and starts["Viewer"]["surface"] == "desktop"
+    assert "Other" not in starts and "Window" not in starts and "Shared" in starts  # [project]'s own programs win
+    assert starts["A"]["declared_in"] == "one/setup.cfg#options.entry_points.scripts.A" and "B" in starts
+    assert "half-cli" not in starts and "half-gui" not in starts
+    assert "both-cli" in starts and starts["both-gui"]["surface"] == "desktop"
+    assert "cfg-only" not in starts and "bad-cfg" not in starts  # setup()'s replace setup.cfg's, even unreadable
+    assert "eps-cfg" not in starts and "empty-cfg" not in starts  # replaced by a file's; an empty table, a gap
+    assert "stale" not in starts and "plug" not in starts  # another backend's leftover; a plugin's group
+    assert starts["lit"] == {"root": "lit", "mode": "run", "runner": "lit", "argv": ["lit"], "surface": "desktop",
+                             "declared_in": "lit/setup.py#setup.entry_points.gui-scripts.lit", "port": None,
+                             "needs_build": False, "sources": [premap.label(premap.python_build)]}
+    assert starts["lit-serve"]["root"] == "lit" and starts["ini-app"]["surface"] == "desktop"
+    units = {unit["root"]: unit for unit in record["units"]}
+    assert units["cfg"]["config"]["entry_points"] == {"scripts": {"CalcF": "cfg.f:main"},
+                                                      "gui-scripts": {"Viewer": "cfg.gui:main"}}
+    unread = {gap["path"]: gap["detail"] for gap in record["gaps"] if gap.get("cause") == "entry points not read"}
+    assert set(unread) == {"file/setup.cfg", "calc/setup.py", "half/setup.cfg", "eps/pyproject.toml", "empty/setup.cfg"}
+    assert "gui-scripts" in unread["half/setup.cfg"] and "69" in unread["half/setup.cfg"]
+    assert "tool.setuptools.dynamic" in unread["eps/pyproject.toml"] and "69" in unread["empty/setup.cfg"]
+    assert "a file it points to" in unread["file/setup.cfg"] and "computed" in unread["calc/setup.py"]
+    [typo] = [gap for gap in record["gaps"] if gap["path"] == "typo/setup.cfg"]
+    assert typo["kind"] == "manifest_unreadable" and "pyproject.toml" not in typo["path"]
+
+
+def test_an_entry_of_a_program_cites_the_file_that_declares_it(tmp_path):
+    from types import SimpleNamespace
+
+    from daodan.core.entry_points import flow_entries
+    record = _scan(tmp_path, {"setup.cfg": "[options.entry_points]\nconsole_scripts =\n    calc = calc.cli:main\n",
+                              "pyproject.toml": '[tool.poetry.scripts]\npo = "calc.po:main"\n'})
+    store = SimpleNamespace(format="json", get_file=lambda _path: None)
+    rows = {row["label"]: row["declared_in"] for row in flow_entries.declarations(record["units"], store)}
+    assert rows == {"calc": "setup.cfg#options.entry_points.scripts.calc", "po": "pyproject.toml#tool.poetry.scripts.po"}
+

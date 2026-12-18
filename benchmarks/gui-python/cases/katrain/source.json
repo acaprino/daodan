@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/sanderland/katrain",
+  "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
+  "licence": "MIT",
+  "why": "Kivy Go training app started from a [project.scripts] entry whose module imports Kivy itself (katrain/__main__.py:14) and sets the window title (katrain/__main__.py:896)."
+}

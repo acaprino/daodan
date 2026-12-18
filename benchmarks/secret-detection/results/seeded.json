@@ -1,0 +1,4197 @@
+{
+ "misses": {
+  "bearer": [],
+  "commas": [],
+  "comment": [],
+  "env": [],
+  "env_quoted": [],
+  "inside": [],
+  "javascript": [],
+  "json": [],
+  "python": [],
+  "url_query": [],
+  "yaml": []
+ },
+ "summary": {
+  "canary_context_misses": {
+   "bearer": 0,
+   "commas": 0,
+   "comment": 0,
+   "env": 0,
+   "env_quoted": 0,
+   "inside": 0,
+   "javascript": 0,
+   "json": 0,
+   "python": 0,
+   "url_query": 0,
+   "yaml": 0
+  },
+  "found_bare": {
+   "canary": 65,
+   "daodan": 64,
+   "gitleaks": 14,
+   "trufflehog": 15
+  },
+  "values": 71
+ },
+ "tag": "v14.1.0",
+ "values": {
+  "@secretlint/secretlint-rule-1password/OPS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 634,
+   "sha256": "adc736cf20ecba28",
+   "snapshot": "1password/ng.secret"
+  },
+  "@secretlint/secretlint-rule-anthropic/ANTHROPIC_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 108,
+   "sha256": "8acc7ad681fb2d46",
+   "snapshot": "anthropic/ng.secret"
+  },
+  "@secretlint/secretlint-rule-aws/AWSAccessKeyID": {
+   "contexts": {
+    "bare": [
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "daodan",
+     "gitleaks"
+    ],
+    "comment": [
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "daodan",
+     "gitleaks"
+    ],
+    "yaml": [
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 20,
+   "sha256": "33016ef0b1d0db32",
+   "snapshot": "aws/ng.AWS Access Key ID"
+  },
+  "@secretlint/secretlint-rule-aws/AWSAccountID": {
+   "contexts": {
+    "bare": [],
+    "bearer": [],
+    "commas": [],
+    "comment": [],
+    "env": [],
+    "env_quoted": [],
+    "inside": [],
+    "javascript": [],
+    "json": [],
+    "python": [],
+    "url_query": [],
+    "yaml": []
+   },
+   "length": 32,
+   "sha256": "11ead7e6ab3f06d0",
+   "snapshot": "aws/ng.AWS Account ID"
+  },
+  "@secretlint/secretlint-rule-aws/AWSSecretAccessKey": {
+   "contexts": {
+    "bare": [],
+    "bearer": [],
+    "commas": [],
+    "comment": [
+     "gitleaks"
+    ],
+    "env": [
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "gitleaks"
+    ],
+    "inside": [
+     "gitleaks"
+    ],
+    "javascript": [
+     "gitleaks"
+    ],
+    "json": [
+     "gitleaks"
+    ],
+    "python": [
+     "gitleaks"
+    ],
+    "url_query": [],
+    "yaml": [
+     "gitleaks"
+    ]
+   },
+   "length": 40,
+   "sha256": "ff5707a089742bee",
+   "snapshot": "aws/ng.AWS Secret Access Key"
+  },
+  "@secretlint/secretlint-rule-azure/AzureClientId": {
+   "contexts": {
+    "bare": [],
+    "bearer": [],
+    "commas": [],
+    "comment": [],
+    "env": [],
+    "env_quoted": [],
+    "inside": [],
+    "javascript": [],
+    "json": [],
+    "python": [],
+    "url_query": [],
+    "yaml": []
+   },
+   "length": 36,
+   "sha256": "8254ac5222787b61",
+   "snapshot": "azure/ng.azure_client_id"
+  },
+  "@secretlint/secretlint-rule-azure/AzureClientSecret": {
+   "contexts": {
+    "bare": [],
+    "bearer": [],
+    "commas": [],
+    "comment": [],
+    "env": [],
+    "env_quoted": [],
+    "inside": [],
+    "javascript": [],
+    "json": [],
+    "python": [],
+    "url_query": [],
+    "yaml": []
+   },
+   "length": 40,
+   "sha256": "c181d942ad9a1645",
+   "snapshot": "azure/ng.azure_client_secret"
+  },
+  "@secretlint/secretlint-rule-azure/AzureTenantId": {
+   "contexts": {
+    "bare": [],
+    "bearer": [],
+    "commas": [],
+    "comment": [],
+    "env": [],
+    "env_quoted": [],
+    "inside": [],
+    "javascript": [],
+    "json": [],
+    "python": [],
+    "url_query": [],
+    "yaml": []
+   },
+   "length": 36,
+   "sha256": "e2c449518702da03",
+   "snapshot": "azure/ng.ad_tenant_id"
+  },
+  "@secretlint/secretlint-rule-basicauth/BasicAuth": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 27,
+   "sha256": "e140560686c27695",
+   "snapshot": "basicauth/ng.basic-auth-ftp-url"
+  },
+  "@secretlint/secretlint-rule-cloudflare/CLOUDFLARE_ACCOUNT_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 53,
+   "sha256": "5cfd584c958a5ad9",
+   "snapshot": "cloudflare/ng.secret"
+  },
+  "@secretlint/secretlint-rule-cloudflare/CLOUDFLARE_GLOBAL_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 52,
+   "sha256": "72523553fcdb53f7",
+   "snapshot": "cloudflare/ng.secret"
+  },
+  "@secretlint/secretlint-rule-cloudflare/CLOUDFLARE_USER_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 53,
+   "sha256": "5ff978b2f41fcbed",
+   "snapshot": "cloudflare/ng.secret"
+  },
+  "@secretlint/secretlint-rule-database-connection-string/MongoDBConnection": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 64,
+   "sha256": "17c47a5eb767137b",
+   "snapshot": "database-connection-string/ng.mongodb"
+  },
+  "@secretlint/secretlint-rule-database-connection-string/MySQLConnection": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 58,
+   "sha256": "0b67a200c13a4ee5",
+   "snapshot": "database-connection-string/ng.mysql"
+  },
+  "@secretlint/secretlint-rule-database-connection-string/PostgreSQLConnection": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 72,
+   "sha256": "9787b79264ef56e2",
+   "snapshot": "database-connection-string/ng.postgresql"
+  },
+  "@secretlint/secretlint-rule-databricks/DATABRICKS_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 36,
+   "sha256": "635cbe767e609613",
+   "snapshot": "databricks/ng.secret"
+  },
+  "@secretlint/secretlint-rule-digitalocean/DIGITALOCEAN_OAUTH_REFRESH_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 71,
+   "sha256": "1d28dfc0b25da265",
+   "snapshot": "digitalocean/ng.tokens"
+  },
+  "@secretlint/secretlint-rule-digitalocean/DIGITALOCEAN_OAUTH_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 71,
+   "sha256": "da037e7241ec6162",
+   "snapshot": "digitalocean/ng.tokens"
+  },
+  "@secretlint/secretlint-rule-digitalocean/DIGITALOCEAN_PAT": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 71,
+   "sha256": "3d93da325e098396",
+   "snapshot": "digitalocean/ng.tokens"
+  },
+  "@secretlint/secretlint-rule-docker/DOCKER_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 36,
+   "sha256": "3e87a977e995bf3e",
+   "snapshot": "docker/ng.docker-pat"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_AUDIT_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 49,
+   "sha256": "64225b798524cecd",
+   "snapshot": "doppler/ng.body-lengths"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_CLI_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 46,
+   "sha256": "55e2a47122ac4ac4",
+   "snapshot": "doppler/ng.body-lengths"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_PERSONAL_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 46,
+   "sha256": "16866dd936f99e24",
+   "snapshot": "doppler/ng.alphabet"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_SCIM_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 48,
+   "sha256": "cc3bccdadfcf9ea9",
+   "snapshot": "doppler/ng.body-lengths"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_SERVICE_ACCOUNT_IDENTITY_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 48,
+   "sha256": "fbfd23f72438f236",
+   "snapshot": "doppler/ng.body-lengths"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_SERVICE_ACCOUNT_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 46,
+   "sha256": "2f628c57b82e9129",
+   "snapshot": "doppler/ng.body-lengths"
+  },
+  "@secretlint/secretlint-rule-doppler/DOPPLER_SERVICE_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 54,
+   "sha256": "6ffa4135f80133e1",
+   "snapshot": "doppler/ng.alphabet"
+  },
+  "@secretlint/secretlint-rule-figma/FIGMA_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary"
+    ],
+    "bearer": [
+     "canary"
+    ],
+    "commas": [
+     "canary"
+    ],
+    "comment": [
+     "canary"
+    ],
+    "env": [
+     "canary"
+    ],
+    "env_quoted": [
+     "canary"
+    ],
+    "inside": [
+     "canary"
+    ],
+    "javascript": [
+     "canary"
+    ],
+    "json": [
+     "canary"
+    ],
+    "python": [
+     "canary"
+    ],
+    "url_query": [
+     "canary"
+    ],
+    "yaml": [
+     "canary"
+    ]
+   },
+   "length": 61,
+   "sha256": "613e566e4800618c",
+   "snapshot": "figma/ng.secret"
+  },
+  "@secretlint/secretlint-rule-github/GITHUB_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 40,
+   "sha256": "c38d66bafbcf98ef",
+   "snapshot": "github/ng.apikey"
+  },
+  "@secretlint/secretlint-rule-gitlab/GITLAB_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 26,
+   "sha256": "64a9157f5434f104",
+   "snapshot": "gitlab/ng.personal_access_token"
+  },
+  "@secretlint/secretlint-rule-grafana/GRAFANA_CLOUD_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 52,
+   "sha256": "28ae11e075cc6156",
+   "snapshot": "grafana/ng.cloud_api_token"
+  },
+  "@secretlint/secretlint-rule-grafana/GRAFANA_SERVICE_ACCOUNT_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary"
+    ],
+    "bearer": [
+     "canary"
+    ],
+    "commas": [
+     "canary"
+    ],
+    "comment": [
+     "canary"
+    ],
+    "env": [
+     "canary"
+    ],
+    "env_quoted": [
+     "canary"
+    ],
+    "inside": [
+     "canary"
+    ],
+    "javascript": [
+     "canary"
+    ],
+    "json": [
+     "canary"
+    ],
+    "python": [
+     "canary"
+    ],
+    "url_query": [
+     "canary"
+    ],
+    "yaml": [
+     "canary"
+    ]
+   },
+   "length": 46,
+   "sha256": "fedbb0eee6a734f6",
+   "snapshot": "grafana/ng.service_account_token"
+  },
+  "@secretlint/secretlint-rule-groq/GROQ_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 56,
+   "sha256": "2ef79664040f047e",
+   "snapshot": "groq/ng.secret"
+  },
+  "@secretlint/secretlint-rule-hashicorp-vault/HASHICORP_VAULT_BATCH_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 154,
+   "sha256": "ea0b1cbb30113fab",
+   "snapshot": "hashicorp-vault/ng.secret"
+  },
+  "@secretlint/secretlint-rule-hashicorp-vault/HASHICORP_VAULT_RECOVERY_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 99,
+   "sha256": "6e3fcf9b705d1435",
+   "snapshot": "hashicorp-vault/ng.secret"
+  },
+  "@secretlint/secretlint-rule-hashicorp-vault/HASHICORP_VAULT_SERVICE_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 99,
+   "sha256": "aa692e921b4bd708",
+   "snapshot": "hashicorp-vault/ng.secret"
+  },
+  "@secretlint/secretlint-rule-huggingface/HUGGINGFACE_USER_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 37,
+   "sha256": "b618caca9db422e0",
+   "snapshot": "huggingface/ng.secret"
+  },
+  "@secretlint/secretlint-rule-linear/LINEAR_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 50,
+   "sha256": "623d95d729f5d864",
+   "snapshot": "linear/ng.secret"
+  },
+  "@secretlint/secretlint-rule-notion/NOTION_INTEGRATION_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 50,
+   "sha256": "dbdd4495603f4531",
+   "snapshot": "notion/ng.secret"
+  },
+  "@secretlint/secretlint-rule-nuntiq/NUNTIQ_CUSTOMER_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 73,
+   "sha256": "f17ecc6010b268cf",
+   "snapshot": "nuntiq/ng.adjacent-keys"
+  },
+  "@secretlint/secretlint-rule-nuntiq/NUNTIQ_PARTNER_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 73,
+   "sha256": "cf9436991363c274",
+   "snapshot": "nuntiq/ng.adjacent-keys"
+  },
+  "@secretlint/secretlint-rule-nuntiq/NUNTIQ_ROTATION_SECRET": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 73,
+   "sha256": "3b11825b7e0d3083",
+   "snapshot": "nuntiq/ng.rotation-secret"
+  },
+  "@secretlint/secretlint-rule-openai/OPENAI_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 51,
+   "sha256": "20aa2a12116ed60e",
+   "snapshot": "openai/ng.secret"
+  },
+  "@secretlint/secretlint-rule-postman/POSTMAN_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 64,
+   "sha256": "c35fd7b499c6de36",
+   "snapshot": "postman/ng.delimiters"
+  },
+  "@secretlint/secretlint-rule-pypi/PYPI_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 2020,
+   "sha256": "bbbe30b4009bb3f2",
+   "snapshot": "pypi/ng.multi-project-token"
+  },
+  "@secretlint/secretlint-rule-replicate/REPLICATE_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 40,
+   "sha256": "96ea0d573647051f",
+   "snapshot": "replicate/ng.allowlist-preserves-other-tokens"
+  },
+  "@secretlint/secretlint-rule-rubygems/RUBYGEMS_API_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 57,
+   "sha256": "721d7c1b1f26ba31",
+   "snapshot": "rubygems/ng.allows-other-token"
+  },
+  "@secretlint/secretlint-rule-sendgrid/SENDGRID_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 69,
+   "sha256": "22b144e9416dbbcc",
+   "snapshot": "sendgrid/ng.apikey"
+  },
+  "@secretlint/secretlint-rule-sentry/SENTRY_ORGANIZATION_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 83,
+   "sha256": "936578564b5975aa",
+   "snapshot": "sentry/ng.organization"
+  },
+  "@secretlint/secretlint-rule-sentry/SENTRY_PERSONAL_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 71,
+   "sha256": "4eaacbe03db18a15",
+   "snapshot": "sentry/ng.personal"
+  },
+  "@secretlint/secretlint-rule-sentry/SENTRY_USER_APP_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 71,
+   "sha256": "0543cd8276962870",
+   "snapshot": "sentry/ng.user-app"
+  },
+  "@secretlint/secretlint-rule-shopify/SHOPIFY_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 38,
+   "sha256": "465ad9db7ec327ce",
+   "snapshot": "shopify/ng.apikey"
+  },
+  "@secretlint/secretlint-rule-slack/IncomingWebhook": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 57,
+   "sha256": "23237b5659778140",
+   "snapshot": "slack/ng.IncomingWebhook"
+  },
+  "@secretlint/secretlint-rule-slack/SLACK_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks",
+     "trufflehog"
+    ]
+   },
+   "length": 52,
+   "sha256": "fb3036b46bb7d167",
+   "snapshot": "slack/ng.bot-token"
+  },
+  "@secretlint/secretlint-rule-stripe/STRIPE_RESTRICTED_KEY_LIVE": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 32,
+   "sha256": "1408dc5b3c5f539f",
+   "snapshot": "stripe/ng.secret"
+  },
+  "@secretlint/secretlint-rule-stripe/STRIPE_RESTRICTED_KEY_TEST": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 32,
+   "sha256": "6731612323f019bc",
+   "snapshot": "stripe/ng.secret"
+  },
+  "@secretlint/secretlint-rule-stripe/STRIPE_SECRET_KEY_LIVE": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 32,
+   "sha256": "edef4a023b577ba1",
+   "snapshot": "stripe/ng.secret"
+  },
+  "@secretlint/secretlint-rule-stripe/STRIPE_SECRET_KEY_TEST": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 32,
+   "sha256": "ee94268a58093b91",
+   "snapshot": "stripe/ng.secret"
+  },
+  "@secretlint/secretlint-rule-supabase/SUPABASE_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 50,
+   "sha256": "d3bff8e975411f56",
+   "snapshot": "supabase/ng.allowlist-preserves-other-tokens"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 47,
+   "sha256": "e2dbd6f7569622c7",
+   "snapshot": "tailscale/ng.api-key"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_AUTH_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 48,
+   "sha256": "bce0ec8983f820e6",
+   "snapshot": "tailscale/ng.auth-key"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_CLIENT_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 50,
+   "sha256": "6098b2e4d02a9c13",
+   "snapshot": "tailscale/ng.client-key"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 50,
+   "sha256": "378eff429e8a0d3f",
+   "snapshot": "tailscale/ng.unknown-type"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_SCIM_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 48,
+   "sha256": "1349c3bc0c91a724",
+   "snapshot": "tailscale/ng.scim-key"
+  },
+  "@secretlint/secretlint-rule-tailscale/TAILSCALE_WEBHOOK_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "bearer": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "commas": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "url_query": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "trufflehog"
+    ]
+   },
+   "length": 51,
+   "sha256": "0f16419b72ad9dfb",
+   "snapshot": "tailscale/ng.webhook-key"
+  },
+  "@secretlint/secretlint-rule-telegram/TELEGRAM_BOT_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan"
+    ],
+    "env": [
+     "canary",
+     "daodan"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan"
+    ],
+    "inside": [
+     "canary",
+     "daodan"
+    ],
+    "javascript": [
+     "canary",
+     "daodan"
+    ],
+    "json": [
+     "canary",
+     "daodan"
+    ],
+    "python": [
+     "canary",
+     "daodan"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan"
+    ]
+   },
+   "length": 45,
+   "sha256": "47d5fd56777902eb",
+   "snapshot": "telegram/ng.api-url"
+  },
+  "@secretlint/secretlint-rule-vercel/VERCEL_AI_GATEWAY_API_KEY": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 44,
+   "sha256": "0f524a7b4662024f",
+   "snapshot": "vercel/ng.secret"
+  },
+  "@secretlint/secretlint-rule-vercel/VERCEL_APP_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 60,
+   "sha256": "3bbc65a8565310bb",
+   "snapshot": "vercel/ng.secret"
+  },
+  "@secretlint/secretlint-rule-vercel/VERCEL_APP_REFRESH_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 44,
+   "sha256": "6f23de82025f3646",
+   "snapshot": "vercel/ng.secret"
+  },
+  "@secretlint/secretlint-rule-vercel/VERCEL_INTEGRATION_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 44,
+   "sha256": "22fea3acf97e2daa",
+   "snapshot": "vercel/ng.secret"
+  },
+  "@secretlint/secretlint-rule-vercel/VERCEL_PERSONAL_ACCESS_TOKEN": {
+   "contexts": {
+    "bare": [
+     "canary",
+     "daodan"
+    ],
+    "bearer": [
+     "canary",
+     "daodan"
+    ],
+    "commas": [
+     "canary",
+     "daodan"
+    ],
+    "comment": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "env_quoted": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "inside": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "javascript": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "json": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "python": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ],
+    "url_query": [
+     "canary",
+     "daodan"
+    ],
+    "yaml": [
+     "canary",
+     "daodan",
+     "gitleaks"
+    ]
+   },
+   "length": 44,
+   "sha256": "cc7d73c700f421e9",
+   "snapshot": "vercel/ng.secret"
+  }
+ }
+}

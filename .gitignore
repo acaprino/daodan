@@ -4,10 +4,14 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-.claude/
+.claude/*
+!.claude/agents/
 .jcode/
 .marionette/
 .playwright-mcp/
 .superpowers/
 .daodan/
 effectiveness-metrics.json*
+
+# A `daodan secrets build` killed while writing the catalog (daodan/secrets/patterns.py)
+daodan/data/.secret-patterns-*/

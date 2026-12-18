@@ -89,7 +89,7 @@ def declarations(units, store):
         for group, names in config.get("entry_points", {}).items():
             shape = f"project.{group}"
             for name, target in names.items():
-                declared_in = f"{root / 'pyproject.toml'}#{shape}.{name}"
+                declared_in = config.get("declared_in", {}).get(name) or f"{root / 'pyproject.toml'}#{shape}.{name}"
                 module, _, function = target.partition(":") if isinstance(target, str) else ("", "", "")
                 parts = module.split(".")
                 paths = []

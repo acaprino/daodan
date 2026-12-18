@@ -1,0 +1,69 @@
+{
+ "case": "script-cache",
+ "passed": true,
+ "engine": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "zap": "ghcr.io/zaproxy/zaproxy@sha256:e9421ba95e28b0a901738be36ef3bc5697844185b839e1ae12ff1089a85821bc",
+ "version": "2.17.1",
+ "router": "docker.io/library/haproxy@sha256:eafff59d618230cbbfac285637a1d4e8320b44f36d5fafde41926e86b2bb126e",
+ "java_in_guest": false,
+ "listener_control": true,
+ "registry": {
+  "mcr.microsoft.com": {
+   "reply": "once",
+   "seconds": 3.711,
+   "after": "ask"
+  },
+  "ghcr.io": {
+   "reply": "once",
+   "seconds": 3.878,
+   "after": "ask"
+  },
+  "docker.io": {
+   "reply": "once",
+   "seconds": 0.502,
+   "after": "ask"
+  },
+  "registry.npmjs.org": {
+   "reply": "already allowed",
+   "after": "allow"
+  }
+ },
+ "direct": {
+  "vm_kib": 682140,
+  "reader": {
+   "server": "a6095c4b0b1a43704c0314940d153a1716109176025940d79387c5fe7a64486d",
+   "served": 6,
+   "maps": 3,
+   "passed": true
+  },
+  "seconds": 14.869,
+  "cleanup": true,
+  "exit": 0,
+  "refused": [],
+  "browser": {
+   "serial": {
+    "scripts": 1,
+    "maps": 1,
+    "valid": true
+   },
+   "overlap": {
+    "scripts": 1,
+    "maps": 1,
+    "valid": true
+   },
+   "shared": {
+    "scripts": 1,
+    "maps": 1,
+    "valid": true
+   }
+  },
+  "completed": true
+ },
+ "checks": {
+  "server": true,
+  "serial": true,
+  "overlap": true,
+  "shared": true
+ },
+ "modal_tunnels": 0
+}

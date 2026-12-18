@@ -11,17 +11,39 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import libraries
-from .base import HOME, IN, OUT, folder
+from .base import PreparationPlan, HOME, IN, OUT, folder
 from .python import VENVS
+from .system_packages import ARCHIVES
+
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+# https://doc.qt.io/qt-6/linux-requirements.html, https://doc.qt.io/qt-6/qguiapplication.html and
+# https://doc.qt.io/qt-6/qtest-overview.html
+QT = ("Start: on Linux Qt uses its xcb plugin, which runs against X11 (DISPLAY) and needs libxcb libraries such "
+      "as libxcb-cursor0. QT_QPA_PLATFORM=offscreen runs widgets and windows without showing anything on the "
+      "screen, fully supported only on X11: there is no window to observe.")
+PLANNING = {
+    "pyside": QT,
+    "pyqt": QT,
+    # https://docs.python.org/3/library/tkinter.html and https://docs.python.org/3/using/configure.html
+    "tkinter": "Start: tkinter needs an interpreter built with Tcl/Tk and, on Linux, an X server. python -m "
+               "tkinter opens a test window when tkinter is properly installed. mainloop() processes events "
+               "until all windows are destroyed.",
+}
 
 NEED = None
 ENV = None
-ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
 GEOMETRY = "-screen 0 1280x800x24 -nolisten tcp"
-PRIVATE_SCREEN = f"xvfb-run -a -s '{GEOMETRY}'"
+# What a desktop app is told beside its screen. Qt 6 puts its windows on the accessibility bus only with this
+# variable when no screen reader was up at its start (Qt's own switch; measured on PySide6, `benchmarks/gui-atspi`).
+ACCESSIBLE = "QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1"
+# A session bus of its own around the screen (`dbus-run-session`, D-Bus's command for one): the accessibility bus the
+# window reader asks for (`dynamic/window_reader.py`) then holds this start's apps alone.
+PRIVATE_SCREEN = f"env {ACCESSIBLE} dbus-run-session -- xvfb-run -a -s '{GEOMETRY}'"
 # What a desktop start asks of the system beside its screen: `xauth` is `xvfb-run`'s, `python3-xlib` the window
-# probe's (`dynamic/window_probe.py`, run by the system interpreter).
-WINDOW = ("xauth", "python3-xlib")
+# probe's (`dynamic/window_probe.py`, run by the system interpreter); `dbus-daemon` has `dbus-run-session`, and
+# `at-spi2-core`, `python3-gi` and `gir1.2-atspi-2.0` are the window reader's (`benchmarks/gui-atspi`); `python3-tk`
+# is the Tk reader's (`dynamic/window_tk.py`), which asks a Tk application of any language with the system's Tk.
+WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0", "python3-tk")
 # The system packages of a family's desktop toolkits that no shared object of the environment names, so that the scan
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
@@ -60,7 +82,7 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
     return "the sibling image has no shared X11 display" if desktop(entry) and entry.get("image") else None
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Open Ubuntu package archives, retain root for `apt-get` in preparation, set Electron's proxy flag, and give a
     desktop start the table of `libraries`."""
     piloted = [one for one in planned.get("apps") or () if used(one)]

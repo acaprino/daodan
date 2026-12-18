@@ -51,14 +51,13 @@ for `uv run --script` and refuses an older interpreter in main().
 from __future__ import annotations
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import copy
 import hashlib
 import json
 import os
 import re
 import shutil
-from stat import S_ISREG
 import sys
 import tempfile
 import time
@@ -66,7 +65,8 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
-from daodan.core.languages import SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
+from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
+from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: E402,F401
 from daodan.core.tree_scope import Perimeter  # noqa: E402
 from daodan.core import file_inventory  # noqa: E402
 from daodan.core import confinement  # noqa: E402
@@ -125,12 +125,6 @@ __all__ = [
 
 _DETECT = object()  # `file_entry`'s language when none is given: detect it
 
-# A stylesheet with a line longer than this is minified: every rule shares one
-# line, so each rule symbol would hash the whole file and any edit would change
-# them all. It stays a file-level entry.
-MAX_STYLESHEET_LINE = 10_000
-
-
 # A presentation file the product cannot read says so in its entry, never silently.
 UNREAD_STYLESHEETS = {
     ".pug": "not read: no Pug reader in the product",
@@ -160,6 +154,7 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
     entry["imports"] = sorted({i.module for i in result.imports if i.module})
     entry["import_bindings"] = [
         {"module": item.module, "names": list(item.names), "from": item.is_from_import,
+         **({"wildcard": item.wildcard} if getattr(item, "wildcard", None) is not None else {}),
          **({"default_import": item.default_import} if getattr(item, "default_import", None) else {})}
         for item in result.imports if item.module
     ]
@@ -174,9 +169,9 @@ def _record_parse(entry: dict, result, text: str, lines: list[str], profile: dic
     semantic = getattr(result, "semantic", None)
     if isinstance(semantic, dict) and (entry["status"] == "parsed" or semantic.get("unread")):
         entry["semantic"] = copy.deepcopy(semantic)
-    if result.language == "css" and max((len(text) for text in lines), default=0) > MAX_STYLESHEET_LINE:
+    if reason := get_adapter(result.language).file_level_reason(lines):
         entry["status"] = "file-level"
-        entry["parser_notes"].append("minified stylesheet; precise rule selection disabled")
+        entry["parser_notes"].append(reason)
         return entry
     entry["symbols"] = symbol_spans(result, lines)
     return entry
@@ -227,8 +222,8 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
     elif language:
         try:
             data.decode("utf-8")  # Lossy decoding cannot supply precise source spans.
-            adapter = get_adapter(language) if parse_result is None else None
-            result = (parse_result if adapter is None else adapter.parse(text, str(path)) if macros is None
+            adapter = get_adapter(language)
+            result = (adapter.checked(parse_result, str(path)) if parse_result is not None
                       else adapter.parse(text, str(path), macros=macros))
         except Exception as exc:  # a parser failure degrades to a file-level entry
             entry["status"] = "parse-error"
@@ -236,31 +231,6 @@ def file_entry(path: Path, data: bytes | None = None, mtime: float | None = None
             return entry
         return _record_parse(entry, result, text, lines, profile)
     return entry
-
-
-def _rejected(entry: dict) -> bool:
-    """A Python file Daodan's interpreter could not parse: read again with the Python its project states."""
-    return entry.get("language") == "python" and entry.get("status") == "parse-error" and any(
-        note.startswith("syntax error:") for note in entry.get("parser_notes", ()))
-
-
-def _newer_python(root: Path, rejected: list[tuple]) -> list[tuple[str, dict, bytes]]:
-    """`(rel, entry, data)` of each `(path, rel, mtime, data, entry)` Daodan's interpreter rejected: parsed by the
-    Python its project states where that one is newer (`languages/python_newer.py`), else its entry, whose syntax
-    error says why not."""
-    from daodan.core.languages import python_newer
-    read = python_newer.reread(root, [(rel, _text(data)) for _path, rel, _mtime, data, _entry in rejected])
-    out = []
-    for path, rel, mtime, data, entry in rejected:
-        tree, note = read.get(rel, (None, None))
-        if tree is not None:
-            entry = file_entry(path, data, mtime, language="python", parse_result=get_adapter("python").parse_tree(
-                _text(data), str(path), tree, ["parser=stdlib-ast", note]))
-        elif note:
-            entry["parser_notes"] = [f"{item} ({note})" if item.startswith("syntax error:") else item
-                                     for item in entry["parser_notes"]]
-        out.append((rel, entry, data))
-    return out
 
 
 _REUSABLE_STATUSES = {"parsed", "file-level", "parse-skipped"}
@@ -309,7 +279,7 @@ class _SnapshotPass:
         self.exact_reused_paths: list[str] = []
         self.touched_reused_headers: dict[str, dict] = {}
         self.profiles: list[dict] = []
-        self.rejected: list[tuple] = []  # `(path, rel, mtime, data, entry)` of the Python files `newer` reads again
+        self.rejected: dict[str, list[tuple]] = {}  # One batch per reader that offers a native retry.
         self.gaps: list[dict] = []
 
     def _advance(self) -> None:
@@ -364,13 +334,15 @@ class _SnapshotPass:
                 entry["parser_notes"] = [*entry["parser_notes"], NO_PARSE_NODE]
         return entry
 
-    def sources(self, root: Path, supplied: dict, captured: dict) -> list[tuple]:
-        """Write every inventoried file but the C and C++ ones, which are returned in reading order."""
-        deferred: list[tuple[Path, str, float, bytes, object, str]] = []
+    def sources(self, root: Path, supplied: dict, captured: dict) -> None:
+        """Write independent sources immediately and group files sharing a reader's context provider."""
+        deferred = {}
         spent = {"files_read": 0, "source_bytes_read": 0}
         for rel, row in list(self.rows.items()):
             path = root / rel
-            c_family = rel.lower().endswith(_C_FAMILY_SUFFIXES)
+            language = row["language"]
+            reader = get_adapter(language) if language in READERS and rel not in self.unplanned else None
+            provider = reader.contexts if reader is not None else None
             held = captured.pop(rel, None)
             try:
                 read = held if held is not None else _read_source(root, path, supplied, spent)
@@ -390,31 +362,41 @@ class _SnapshotPass:
             fresh = {**row, "size": len(data), "mtime": mtime, "raw_hash": raw_digest}
             if fresh != row:
                 self.rows[rel] = fresh
-            if not c_family and self._fast_reused(rel, path, fresh):
+            if provider is None and self._fast_reused(rel, path, fresh):
                 self._advance()
                 continue
-            if c_family:
-                deferred.append((path, rel, mtime, data, parsed, raw_digest))
+            if provider is not None:
+                deferred.setdefault(provider, []).append((path, rel, mtime, data, parsed, raw_digest))
                 del data
                 continue
             entry = self._entry(path, rel, data, raw_digest, mtime, parsed)
-            if _rejected(entry):
-                self.rejected.append((path, rel, mtime, data, entry))
+            if entry["status"] == "parse-error" and reader is not None and reader.retryable(entry["parser_notes"]):
+                self.rejected.setdefault(entry["language"], []).append((path, rel, mtime, data, entry))
             else:
                 self._put(rel, entry, data)
             del entry, data
             self._advance()
         self.metrics.update(reading_files_read=spent["files_read"], reading_source_bytes_read=spent["source_bytes_read"])
-        return deferred
+        for provider, group in deferred.items():
+            self.contextual_sources(provider, group)
 
-    def newer(self, root: Path) -> None:
-        """The Python files Daodan's interpreter rejected, each read with the Python its project states."""
-        for rel, entry, data in _newer_python(root, self.rejected) if self.rejected else ():
-            self._put(rel, entry, data)
-        self.rejected = []
+    def retry_reads(self, root: Path) -> None:
+        """Only a reader that rejected a file can retry it. Keep the original result on an unavailable retry."""
+        for language, rejected in self.rejected.items():
+            reader = get_adapter(language)
+            read = reader.reread(root, {rel: _text(data) for _, rel, _, data, _ in rejected})
+            for path, rel, mtime, data, entry in rejected:
+                result, note = read.get(rel, (None, None))
+                if result is not None:
+                    entry = file_entry(path, data, mtime, language=language, parse_result=result)
+                elif note:
+                    entry["parser_notes"] = [f"{item} ({note})" if reader.retryable([item]) else item
+                                             for item in entry["parser_notes"]]
+                self._put(rel, entry, data)
+        self.rejected.clear()
 
-    def c_family(self, deferred: list[tuple]) -> None:
-        contexts = c_family_contexts({rel: data for _, rel, _, data, _, _ in deferred})
+    def contextual_sources(self, provider, deferred: list[tuple]) -> None:
+        contexts = provider({rel: data for _, rel, _, data, _, _ in deferred})
         deferred.reverse()  # popped from the end, in reading order, each source released once written
         while deferred:
             path, rel, mtime, data, parsed, raw_digest = deferred.pop()
@@ -464,11 +446,32 @@ def _checked_options(format: str, extra_metadata: dict | None) -> dict:
 
 def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=None,
                  parse_results: dict | None = None, extra_metadata: dict | None = None,
-                 progress=None) -> dict:
+                 progress=None, registry=None) -> dict:
     """Read the project into a snapshot, in two writes, the file inventory and then its reading; progress may cancel either.
 
     The inventory is staged beside `out` and removed at the end; only the reading publishes `out`.
     """
+    from daodan.core import pipeline
+    registry = pipeline.REGISTRY if registry is None else registry
+    with staged_read(target, out, format=format, previous=previous, parse_results=parse_results,
+                     extra_metadata=extra_metadata, progress=progress) as context:
+        for step in registry.steps[:2]:
+            result = step.checked(step.run(context))
+        return result
+
+
+def read_staged(context) -> dict:
+    """The reading has one writer, for both uninterrupted and stepwise analysis."""
+    return write_reading(context.inventory, context.manifest, format=context.format,
+                         previous=context.previous, parse_results=context.parse_results,
+                         extra_metadata=context.extra_metadata, progress=context.progress,
+                         _captured=context.captured)
+
+
+@contextmanager
+def staged_read(target, out, *, format="sqlite", previous=None, parse_results=None,
+                extra_metadata=None, progress=None):
+    """Own the bounded capture and temporary inventory until the reading ends."""
     from daodan.core.snapshot_store import _plain
     _checked_options(format, extra_metadata)
     out = Path(out)
@@ -486,9 +489,10 @@ def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=No
             total += len(data)
 
     try:
-        write_inventory(target, inventory, parse_results=parse_results, progress=progress, capture=capture)
-        return write_reading(inventory, out, format=format, previous=previous, parse_results=parse_results,
-                             extra_metadata=extra_metadata, progress=progress, _captured=captured)
+        from daodan.core import pipeline
+        yield pipeline.SnapshotContext(target, inventory, out, format=format, previous=previous,
+                                       parse_results=parse_results, extra_metadata=extra_metadata,
+                                       progress=progress, capture=capture, captured=captured)
     finally:
         inventory.unlink(missing_ok=True)
         Path(str(inventory) + "-journal").unlink(missing_ok=True)
@@ -555,7 +559,7 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
         and hasattr(previous, "verified_reusable_headers")
         and previous._has_json_cache()
     )
-    # The plan's `read_code` nodes (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)»; no entries exist yet, so no status): a file in none of them is not
+    # The plan's `read_code` nodes (`docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)»; no entries exist yet, so no status): a file in none of them is not
     # read by a language adapter. It keeps its inventory row and a file-level entry that says so.
     from daodan.core.pipeline import plan as planning
     rows = dict(listed.iter_inventory())
@@ -581,8 +585,8 @@ def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dic
         run.writer = writer
         if format == "sqlite":
             writer.connection.execute("CREATE TABLE observed_coverage(file TEXT PRIMARY KEY,payload BLOB)")
-        run.c_family(run.sources(root, supplied, captured))
-        run.newer(root)
+        run.sources(root, supplied, captured)
+        run.retry_reads(root)
         run.close_sources()
         if format == "sqlite":
             for path, row in run.rows.items():
@@ -621,28 +625,8 @@ def compare_files(manifest: dict, target: Path, verify: bool = False,
     )
     old = file_headers(manifest)
     structural_refresh = manifest.get("parser_fingerprint") != parser_fingerprint()
-    # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added:
-    # a file too large, one that is not regular, one whose name is not UTF-8, and one the snapshot could not read
-    # (its header's `gaps`) for as long as it still cannot be opened.
-    unread = {gap.get("path") for gap in manifest.get("gaps") or () if gap.get("kind") == "file_unreadable"}
-    current: dict[str, Path] = {}
-    for path in iter_files(target):
-        try:
-            status = path.lstat()
-            if status.st_size > MAX_FILE_BYTES or not S_ISREG(status.st_mode):
-                continue
-        except OSError:
-            continue
-        rel = relative_to_root(path, root)
-        if file_inventory._shown(rel) != rel:
-            continue
-        if rel in unread and rel not in old:
-            try:
-                if confinement.read_source(root, path, MAX_FILE_BYTES) is None:
-                    continue
-            except (OSError, ValueError):
-                continue
-        current[rel] = path
+    # What the inventory leaves out is not a file of the tree here either, or every comparison would call it added.
+    current = file_inventory.inventoried_paths(target, root, manifest.get("gaps"))
 
     added, removed, modified, unchanged = [], [], [], []
     for rel, entry in old.items():
@@ -843,6 +827,11 @@ def cmd_diff(args: argparse.Namespace) -> int:
             _reject_links_below(parent_dir)  # a parent run can come with the project
         except RunControlError as error:
             print(f"diff: {error}", file=sys.stderr)
+            return 2
+        if not parent_dir.is_dir():
+            # A run's id given for its folder would read as a parent without a manifest: every file changed.
+            print(f"diff: no parent run at {parent_dir}: give the run's folder, .daodan/map/runs/<run-id>",
+                  file=sys.stderr)
             return 2
         target = Path(args.target)
         out_dir = Path(args.out)
@@ -1254,6 +1243,9 @@ def cmd_prepare(args: argparse.Namespace) -> int:
                 state["flags"]["phase"] = args.phase
             _bound_manifest(run_dir, root, state)
             delivery = _initial_delivery(run_dir, root, state, args.stop_after)
+            from daodan.core import egress
+            if person := egress.person():
+                state["initiated_by"] = person
         state["delivery"] = delivery
         _write_json_atomic(run_dir / "state.json", state)
         print(json.dumps(delivery, sort_keys=True))
@@ -1289,10 +1281,12 @@ def cmd_registry(args: argparse.Namespace) -> int:
         return 2
 
 
-def publish_run(run_dir: Path) -> dict:
-    run_dir, root, state = _run_context(run_dir)
+def publish_run(run_dir: Path, *, via: str = "cli") -> dict:
+    run_dir, root, _ = _run_context(run_dir)
     lock = _acquire_registry_lock(root)
     try:
+        # A previous publisher may have completed the run while we waited for the registry.
+        _, _, state = _run_context(run_dir)
         if state.get("status") != "in_progress":
             raise RunControlError(f"only an in-progress run can publish; status is {state.get('status')!r}; resume it first")
         checked = check_delivery(run_dir)
@@ -1325,7 +1319,7 @@ def publish_run(run_dir: Path) -> dict:
             rechecked = check_delivery(run_dir)
             if not rechecked["may_publish"] or any((run_dir / name).read_bytes() != data for name, data in payloads.items() if name in PHASE_FILES):
                 raise RunControlError("delivery changed while preparing publication")
-            _bound_manifest(run_dir, root, state, fresh=True)
+            header = _bound_manifest(run_dir, root, state, fresh=True)
             try:
                 for name in names:
                     destination = root / name
@@ -1344,7 +1338,13 @@ def publish_run(run_dir: Path) -> dict:
                         destination.write_bytes(data)
                 (run_dir / "state.json").write_bytes(run_state_before)
                 raise
-        return {"published": True, "run_id": state["run_id"], "mirror": root.as_posix()}
+        # The mirror is committed. A failed project write must never invite a second publication.
+        try:
+            from daodan.core import project_recording
+            project = project_recording.published(run_dir, store_project(root), header, state, via)
+        except Exception as error:  # noqa: BLE001 - report the independent recording failure to both callers
+            project = {"state": "failed", "rev": None, "path": None, "cause": f"{type(error).__name__}: {error}"[:600]}
+        return {"published": True, "run_id": state["run_id"], "mirror": root.as_posix(), "project": project}
     finally:
         lock.unlink()
 
@@ -1484,12 +1484,20 @@ def _working_state(published: Path, working: Path, pstate: dict) -> tuple[dict, 
                      engine=pstate.get("engine", True))
         for stale in (working / "snapshot").glob("manifest.*"):
             stale.unlink()
-        # The stack record goes too: the fast scan keeps the signs of the sources only a full scan runs.
-        for carried in ("proposals.json", "technologies.json"):
-            if (published / "snapshot" / carried).is_file():
-                shutil.copy2(published / "snapshot" / carried, working / "snapshot" / carried)
-            else:
-                (working / "snapshot" / carried).unlink(missing_ok=True)
+        proposals = published / "snapshot" / "proposals.json"
+        if proposals.is_file():
+            shutil.copy2(proposals, working / "snapshot" / proposals.name)
+        else:
+            (working / "snapshot" / proposals.name).unlink(missing_ok=True)
+        # Receipts bind a file to its path. Only verified history may survive a failed refresh.
+        from daodan.core import stack_recognition, technologies
+        previous = stack_recognition.verified_record(published / "snapshot" / technologies.FILE, technologies.SCHEMA)
+        target = working / "snapshot" / technologies.FILE
+        if previous:
+            previous["manifest"] = target.with_name(Path(previous["manifest"]).name).as_posix()
+            stack_recognition.publish_record(target, previous)
+        else:
+            target.unlink(missing_ok=True)
         _write_json_atomic(working / "state.json", state)
     return state, born
 
@@ -1543,7 +1551,7 @@ def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
         index = retrieval.ensure_index(manifest)
         if index["state"] != "fresh":
             raise ValueError(f"index: {index['state']}: {index.get('reason', '')}")
-        piped = pipeline.run(manifest, stop=pipeline.FindEntryPoints.NAME, fast_scan=True)
+        piped = pipeline.run(manifest, discovery_only=True, fast_scan=True)
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
             raise ValueError(f"modules: {scanned['failed']}")
@@ -1634,7 +1642,7 @@ def cmd_files(args: argparse.Namespace) -> int:
 def cmd_technologies(args: argparse.Namespace) -> int:
     from daodan.core import technologies
     try:
-        payload = technologies.ensure(Path(args.manifest))
+        payload = technologies.runtime_stack(Path(args.manifest))
     except (OSError, ValueError, KeyError) as error:
         print(json.dumps({"error": str(error)}, separators=(",", ":")), file=sys.stderr)
         return 2
@@ -1655,12 +1663,7 @@ def cmd_scope(args: argparse.Namespace) -> int:
     sets = {"parsed_source": 0, "configuration_and_documentation": 0, "presentation": 0}
     languages: dict[str, int] = {}
     files = 0
-    for path in iter_files(target, perimeter):
-        try:
-            if path.stat().st_size > MAX_FILE_BYTES:
-                continue
-        except OSError:
-            continue
+    for path in file_inventory.inventoried_paths(target, root, perimeter=perimeter).values():
         files += 1
         suffix = path.suffix.lower()
         # By extension alone: this runs before the user has confirmed anything,
@@ -1788,7 +1791,7 @@ def cmd_write(args: argparse.Namespace) -> int:
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
         from daodan.core import pipeline
-        piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME,
+        piped = pipeline.run(Path(args.out), discovery_only=True,
                              allow_all_hosts=getattr(args, "allow_all_hosts", False))
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
@@ -1797,8 +1800,15 @@ def cmd_write(args: argparse.Namespace) -> int:
         else:
             print(f"modules: {scanned['action']} -> {scanned['graph']} ({scanned['modules']} modules)")
             print(f"premap: {scanned['units']} units, {scanned['gaps']} gaps -> {scanned['premap']}")
+            security = piped.get(pipeline.CheckDependencies.NAME, {})
+            if "checked" in security:
+                print(f"security: {security['state']}, {security.get('findings', 0)} findings, "
+                      f"{security.get('releases', 0)} release notices -> "
+                      f"{security.get('path') or security.get('reason')}")
+            else:
+                print("security: not checked:", security.get("reason") or security.get("failed") or "no report")
     if not getattr(args, "no_engine", False):
-        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", "none"),
+        engine = resolve_edges.ensure_edges(Path(args.out), run_commands=getattr(args, "run_commands", None),
                                             allow_all_hosts=getattr(args, "allow_all_hosts", False))
         if engine["state"] in ("running", "fresh"):
             print(f"engine: {engine['state']} -> {engine['edges_store']}")
@@ -2043,9 +2053,9 @@ def _add_tree_commands(sub) -> None:
                                    "derives beside the manifest")
     write_parser.add_argument("--no-engine", action="store_true",
                               help="skip the call-resolution engine pass that write starts in the background")
-    write_parser.add_argument("--run-commands", choices=("none", "preselected"), default="none",
-                              help="what the pass's dynamic step runs in Daodan's container: nothing (the default) "
-                                   "or each folder's preselected test and start command, which costs time and memory")
+    write_parser.add_argument("--run-commands", choices=("none", "preselected"),
+                              help="run saved choices or preselected tests and apps in Daodan's container by default. "
+                                   "Use none to disable execution or preselected to ignore saved choices.")
     write_parser.add_argument("--dangerously-allow-all-hosts", dest="allow_all_hosts", action="store_true",
                               help="DANGEROUS: answer every request for a public host \"allow once\" for this one "
                                    "analysis (the steps write runs and the pass it starts), with no approval: the "
@@ -2084,7 +2094,7 @@ def _add_run_commands(sub) -> None:
     runtime_parser.set_defaults(func=cmd_runtime)
 
     diff_parser = sub.add_parser("diff", help="diff a parent run's snapshot against the worktree")
-    diff_parser.add_argument("parent_run")
+    diff_parser.add_argument("parent_run", help="the parent run's folder, .daodan/map/runs/<run-id>")
     diff_parser.add_argument("target")
     diff_parser.add_argument("--out", required=True)
     diff_parser.add_argument("--verify", action="store_true", help="hash every file, ignoring size and mtime")
@@ -2112,7 +2122,7 @@ def _add_run_commands(sub) -> None:
     check_parser.add_argument("--json", action="store_true", help="emit the mode-aware delivery result")
     check_parser.set_defaults(func=cmd_check)
 
-    publish_parser = sub.add_parser("publish", help="replace the complete phase-file mirror")
+    publish_parser = sub.add_parser("publish", help="replace the complete phase-file mirror and record the project revision")
     publish_parser.add_argument("run_dir")
     publish_parser.set_defaults(func=cmd_publish)
 

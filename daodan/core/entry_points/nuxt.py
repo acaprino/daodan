@@ -34,9 +34,12 @@ from __future__ import annotations
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "nuxt", "daodan/premap/v3", "scanner"  # v3: the route's `schema`, a page is `page`
+ENTRY_KIND = "route"
 PACKAGES = ("nuxt",)  # the package a folder's `package.json` declares: the source runs there
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a handler import names, written with no extension
 TYPES = ".nuxt/types"
@@ -60,7 +63,7 @@ def pages_seconds(folders: int) -> int:
     return max(10, PAGES_TOTAL // folders)
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     """For each folder `nuxt prepare` and the print of the file it writes (the server routes); then, for each, one of Daodan's
     script (`nuxt_pages.mjs`, `daodan-nuxt`), under `timeout`: the pages. The script needs no list: `loadNuxt` finds them. The
     script runs after all the others, so a slow one loses the rows of no other folder."""
@@ -152,7 +155,7 @@ def _printed(result: dict) -> tuple[bool, list[dict]]:
     return printed["called"], _pages(printed.get("pages"))
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core import entries
     from daodan.core import flows
     spec = entries.QUERIES[NAME]

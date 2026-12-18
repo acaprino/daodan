@@ -78,35 +78,36 @@ def _find_target(record: dict, file: str, name: str) -> dict | None:
 
 
 def _assert_compose_v6_pair(manifest, graph, record, owner, service, *, start_line, build_line, sibling=None):
+    """The plan of the service's unit names its Compose nodes: a command item for `build`, then a start item for
+    `up`, each with the node's folder, words and place. Gives the kept start and build."""
     unit = commands._units(graph)[owner]
     with module_commands.prepared(manifest, graph=graph, premap_record=record, units=[unit]) as (given, project):
         prepared = given["modules"][unit]
-        citation = {}
-        for action, line in (("up", start_line), ("build", build_line)):
+        plan = []
+        for kind, action, line in (("command", "build", build_line), ("start", "up", start_line)):
             argv = ["docker", "compose", action, service]
             location = f"compose.yaml:{line}"
             [ident] = [ident for ident in prepared["shown"] if prepared["nodes"][ident]["call"] == argv]
             evidence = prepared["nodes"][ident]
             assert (evidence["root"], evidence["declared_in"]) == (".", location), evidence
-            citation[action] = {"node": ident, "args": [], "root": None, "argv": [], "source": "project",
-                                "declared_in": None, "has": None, "rests_on": [], "why": None}
+            plan.append({"type": kind, "node": ident, "args": None, "root": ".", "argv": None, "names": None,
+                         "runner": None, "surface": None, "port": None, "declared_in": None, "has": None,
+                         "rests_on": None, "why": None})
         assert f"docker compose build {service}" in prepared["text"]
         if sibling:
             calls = {tuple(node["call"]) for node in prepared["nodes"].values()}
             assert calls.isdisjoint(("docker", "compose", action, sibling) for action in ("build", "up"))
-        answer = {"kind": "starts", "unit": unit, **citation["up"], "surface": None, "port": None,
-                  "runner": None, "premap_id": None, "build": citation["build"], "prepare": None}
-        checked, gaps = module_commands.check(given, {"commands": [answer], "gaps": []}, project)
-    assert len(checked["commands"]) == 1, gaps
-    [start] = checked["commands"]
+        checked, gaps = module_commands.check(given, {"modules": {unit: {"plan": plan, "set_aside": []}}}, project)
+    kept = checked["modules"][unit]["plan"]
+    assert [one["type"] for one in kept] == ["command", "start"], gaps
+    build, start = kept
     assert (start["argv"], start["root"], start["declared_in"]) == (
         ["docker", "compose", "up", service], ".", f"compose.yaml:{start_line}",
     )
-    build = start["build"]
-    assert build and (build["argv"], build["root"], build["declared_in"]) == (
+    assert (build["argv"], build["root"], build["declared_in"]) == (
         ["docker", "compose", "build", service], ".", f"compose.yaml:{build_line}",
     )
-    return start
+    return start, build
 
 
 @pytest.mark.parametrize(("source", "repository", "commit", "file", "target", "args", "needs",
@@ -177,8 +178,8 @@ def test_real_compose_service_built_and_started_with_daodan(tmp_path):
     assert build and build["context"] == "app" and [stage["name"] for stage in build["stages"]][:1] == ["builder"]
     graph = modules.write_graph(manifest, edges=False)
     [owner] = modules.owners_of(graph, "app/Dockerfile")
-    start = _assert_compose_v6_pair(manifest, graph, record, owner, "web", start_line=2, build_line=3)
-    report("compose", COMPOSE_REPOSITORY, COMPOSE_COMMIT, "v6-pair", start["build"]["argv"], cwd="flask",
+    _start, build = _assert_compose_v6_pair(manifest, graph, record, owner, "web", start_line=2, build_line=3)
+    report("compose", COMPOSE_REPOSITORY, COMPOSE_COMMIT, "v6-pair", build["argv"], cwd="flask",
            returncode=0, evidence="v6 uses project root . for build at compose.yaml:3 and up at compose.yaml:2")
     planned = app.plan(record, project=project)
     assert any(item["image"].get("compose_service") == "web" for item in planned["apps"]), planned
@@ -367,9 +368,9 @@ def test_real_otel_cart_build_is_owned_by_the_cart_module(tmp_path):
     checkout_owners = modules.owners_of(graph, checkout_build["owner_file"])
     assert checkout_owners and cart["id"] not in checkout_owners, checkout_owners
     assert _find_target(record, "compose.yaml", "checkout")
-    start = _assert_compose_v6_pair(manifest, graph, record, cart["id"], "cart", start_line=80, build_line=83,
-                                    sibling="checkout")
-    report("compose", *OTEL_DEMO, "v6-pair", start["build"]["argv"], returncode=0,
+    _start, build = _assert_compose_v6_pair(manifest, graph, record, cart["id"], "cart", start_line=80,
+                                            build_line=83, sibling="checkout")
+    report("compose", *OTEL_DEMO, "v6-pair", build["argv"], returncode=0,
            evidence="v6 uses root . for build at compose.yaml:83 and up at compose.yaml:80. "
                     "Sibling checkout commands are not citable for cart.")
 

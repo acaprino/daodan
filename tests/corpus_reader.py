@@ -1,17 +1,83 @@
 """Time and check the corpus reader's replies before its Modal worker has to return."""
 import json
+from copy import copy
 from dataclasses import replace
+from functools import partial
 from time import monotonic
 
 from daodan.core import delegated_tasks
-from daodan.core.delegated_tasks import commands
+from daodan.core.delegated_tasks import commands, module_commands, runnable
 
 
-def read(given, project, engine, commit, *, deadline, clock=monotonic):
+def _compare(given, project, engine, commit, deadline, clock, number):
+    """Replay the chosen request after masking. Return counters only, even when the call was never reached."""
+    measurements = []
+    index = 0
+
+    class Compared(Exception):
+        pass
+
+    def run(task, say, cancelled):
+        nonlocal index
+        # A queued unit can start before pool.map propagates the previous unit's exception.
+        if index >= number:
+            raise Compared
+        index += 1
+        if index != number:
+            return engine.run(task, say, cancelled)
+        for effort in ("", "low"):
+            if cancelled():
+                break
+            candidate = copy(engine)
+            candidate.effort = effort
+            started = clock()
+            outcome = candidate.run(task, say, cancelled)
+            used = None
+            if outcome["state"] == "done":
+                try:
+                    used, _ = delegated_tasks.well_formed(delegated_tasks.answer_of(outcome["text"]), task["schema"])
+                except (ValueError, RecursionError):
+                    pass
+            cause = (outcome.get("cause") or "").lower()
+            label = ("usable" if used is not None else "output_limit" if "output limit" in cause
+                     else "http_error" if "http" in cause else "unusable")
+            measurements.append({"effort": effort or "default", "outcome": label, "seconds": round(clock() - started, 2)})
+        raise Compared
+
+    reader = copy(engine)
+    reader.run = run
+    try:
+        read(given, project, reader, commit, deadline=deadline, clock=clock)
+    except Compared:
+        pass
+    return {"call": number, "results": measurements}
+
+
+def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_call=0, runnable_given=None):
+    if compare_call:
+        return _compare(given, project, engine, commit, deadline, clock, compare_call)
     calls = []
     retry_causes = []
     expired = False
     down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
+    per_module = isinstance(given.get("modules"), dict)
+    base_task = module_commands.TASK if per_module else commands.TASK
+    asker = (partial(module_commands.asked, for_unit=lambda name, ask: partial(ask, module=name))
+             if per_module else commands.asked)
+
+    # One worker. Measure the masked input at the engine boundary, counting the schema once even when Mukade
+    # receives it separately. A withheld prompt never reaches run.
+    reader = copy(engine)
+    sent_chars = 0
+
+    def measured(task, say, cancelled):
+        nonlocal sent_chars
+        sent_chars = len(task["system"]) + len(task["prompt"])
+        if getattr(engine, "DECODES", False):
+            sent_chars += len(json.dumps(task["schema"], separators=(",", ":")))
+        return engine.run(task, say, cancelled)
+
+    reader.run = measured
 
     def exhausted():
         nonlocal expired
@@ -31,25 +97,49 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic):
             down.append(fields["cause"])
             emit("unreachable", len(calls) + 1, **fields)
 
-    def read_units(given, ask, project):
-        def timed(system, schema, text):
-            if exhausted() or down:
-                return None
-            started, before = clock(), len(retry_causes)
-            number = len(calls) + 1
-            emit("start", number)
-            answer = ask(system, schema, text)
-            causes = retry_causes[before:]
-            outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
-                       "attempts": 1 + len(causes), "retry_causes": causes}
-            calls.append(outcome)
-            emit("end", number, **outcome)
-            return answer
+    def wrapped(delegate):
+        def ask_timed(given_input, ask, proj):
+            def timed(system, schema, text, *, module=None):
+                nonlocal sent_chars
+                if exhausted() or down:
+                    return None
+                sent_chars = 0
+                started, before = clock(), len(retry_causes)
+                number = len(calls) + 1
+                emit("start", number)
+                answer = ask(system, schema, text)
+                causes = retry_causes[before:]
+                outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
+                           "attempts": 1 + len(causes), "retry_causes": causes,
+                           "sent_chars": sent_chars}
+                if per_module:
+                    # The project-wide runnable selection precedes the pilot's single planning round.
+                    outcome.update({"task": "runnable"} if module is None else {"module": module, "round": 1})
+                calls.append(outcome)
+                emit("end", number, **outcome)
+                return answer
 
-        return commands.asked(given, timed, project, workers=1, stopped=lambda: exhausted() or bool(down))
+            return delegate(given_input, timed, proj)
 
-    result = delegated_tasks.run(replace(commands.TASK, asked=read_units), given, engine, project,
-                       say=on_event, cancelled=exhausted)
+        return ask_timed
+
+    selection = None
+    if per_module and isinstance(runnable_given, dict):
+        selection = delegated_tasks.run(replace(runnable.TASK, asked=wrapped(runnable.asked)), runnable_given, reader,
+                                        None, say=on_event, cancelled=exhausted)
+        kept = set(runnable.units(runnable_given, selection)) | ({""} & set(given["modules"]))
+        given = {**given, "modules": {k: v for k, v in given["modules"].items() if k in kept}}
+
+    result = delegated_tasks.run(
+        replace(base_task, asked=wrapped(
+            lambda g, t, p: asker(g, t, p, workers=1, stopped=lambda: exhausted() or bool(down)))),
+        given, reader, project, say=on_event, cancelled=exhausted)
+    if selection is not None:
+        result["runnable"] = {"state": selection["state"], "gaps": selection["gaps"]}
+    if per_module:
+        cards = {name: unit["skills"] for name, unit in given["modules"].items() if unit.get("skills")}
+        if cards:
+            result["skills"] = cards
     if expired:
         # This reader's only cancellation source is its own deadline.
         result["gaps"] = [gap for gap in result["gaps"] if not (

@@ -1,16 +1,17 @@
 // The App's model: its state, what it asks the server and what it keeps in the browser. It draws nothing: the page reads
 // `snapshot()`, which is one object until something changes, and calls the functions below.
-import type { Notify } from '@acaprino/imago';
+import type { Notify } from '@acaprino/sigrid/shell';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
 import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, PRESELECTED, removeBody, removedWords, runBody,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
   runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
+import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
@@ -18,10 +19,10 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError, releaseBody } from './project.ts';
-import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, ProjectLogs, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -46,13 +47,16 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
+  // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
+  let recordsAsked = '';
+  let dialogueAsked = false;  // the conversation is being read: one reading at a time
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -116,6 +120,7 @@ export function createModel(host: Host) {
     const recorded = before !== null && found.project?.state === 'done' && found.project.rev !== before.project?.rev;  // a new analysis
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
+    void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
       for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
@@ -191,9 +196,10 @@ export function createModel(host: Host) {
     graphAsked += 1;
     flowsAsked += 1;
     flowDetailAsked += 1;
+    recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -336,6 +342,9 @@ export function createModel(host: Host) {
 
   // -- the project file: its history and conflicts, and what the person changes by hand ---------------------------------
 
+  // Logs can change without a new revision. Ask for them only when their panel is opened.
+  const loadProjectLogs = () => get<ProjectLogs>('/api/app/project/logs');
+
   async function loadProject(): Promise<void> {
     const run = ctx(now)?.run_id, wanted = () => ctx(now)?.run_id === run;
     if (!run) return;
@@ -381,16 +390,95 @@ export function createModel(host: Host) {
       set({ projectBusy: '' });
     }
   }
-  async function changeNode(ref: string, field: Field, value: string): Promise<boolean> {
-    const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value), 'Modifica salvata nel file di progetto.');
+  async function changeNode(ref: string, field: Field, value: string, summary = ''): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', editBody(now.project, ref, field, value, summary), 'Modifica salvata nel file di progetto.');
     if (ok) reread();
     return ok;
   }
-  async function releaseNode(ref: string, field: Field): Promise<boolean> {
+  async function releaseNode(ref: string, field: string): Promise<boolean> {
     const done = field === 'name'
       ? 'Nome ripristinato a quello dell’analisi.'
-      : 'Descrizione ripristinata a quella dell’analisi.';
+      : field === 'description' ? 'Descrizione ripristinata a quella dell’analisi.' : 'Il campo torna a seguire l’analisi.';
     const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
+    if (ok) reread();
+    return ok;
+  }
+  // The value a field has, confirmed by the person: who wrote it stays (`project_file.confirm_field`).
+  async function confirmNode(ref: string, field: Field): Promise<boolean> {
+    const done = field === 'name' ? 'Nome confermato: chi l’ha scritto resta.' : 'Descrizione confermata: chi l’ha scritta resta.';
+    const ok = await projectWork(`confirm ${field}`, '/api/app/project/confirm', releaseBody(now.project, ref, field), done);
+    if (ok) reread();
+    return ok;
+  }
+  // A field of a record written by the person, as its store would take it: who wrote it is the person, until it follows the
+  // assistant again (`releaseRecord`).
+  async function editRecord(ref: string, pointer: string, value: string | string[], summary = ''): Promise<boolean> {
+    const ok = await projectWork('edit', '/api/app/project/edit', recordEditBody(now.project, ref, pointer, value, summary), 'Campo salvato nel file di progetto.');
+    if (ok) reread();
+    return ok;
+  }
+  async function releaseRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`release ${ref} ${pointer}`, '/api/app/project/release', releaseBody(now.project, ref, pointer),
+      'Il campo torna al valore dell’assistente.');
+    if (ok) reread();
+    return ok;
+  }
+  // A field of a record confirmed by the person, by the record's key and the field's pointer: who wrote it stays.
+  async function confirmRecord(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
+    if (ok) reread();
+    return ok;
+  }
+  // The records of the kind chosen at the head in view, read once for a run, a head and a kind: an answer that comes after another
+  // run, head or kind was asked is dropped, and a refusal is said in their place, to be asked again.
+  async function loadRecords(): Promise<void> {
+    const head = now.project?.head, kind = now.recordKind, asked = `${ctx(now)?.run_id} ${head} ${kind}`;
+    if (head === undefined || recordsAsked === asked || (now.records?.head === head && now.records.kind === kind)) return;
+    recordsAsked = asked;
+    try {
+      const found = await get<Omit<Records, 'kind'>>(recordsQuery(kind));
+      if (recordsAsked === asked) set({ records: { ...found, kind }, recordsError: '' });
+    } catch (error) {
+      if (recordsAsked === asked) set({ records: null, recordsError: causeOf(error) });
+    } finally {
+      if (recordsAsked === asked) recordsAsked = '';
+    }
+  }
+  // Another kind chosen: its records are read by the screen that shows them.
+  function pickRecordKind(kind: RecordKind): void {
+    if (kind !== now.recordKind) set({ recordKind: kind, records: null, recordsError: '' });
+  }
+  // The history of one field at the head in view, read once: a refusal is said and can be asked again.
+  async function loadFieldHistory(ref: string, field: string): Promise<void> {
+    const head = now.project?.head, run = ctx(now)?.run_id;
+    if (head === undefined || fieldKey(head, ref, field) in now.fieldHistories) return;
+    try {
+      const found = await get<{ head: number; history: FieldEntry[] }>(fieldQuery(ref, field));
+      if (run === ctx(now)?.run_id && now.project?.head === head && found.head === head) {
+        set({ fieldHistories: { ...now.fieldHistories, [fieldKey(head, ref, field)]: found.history } });
+      }
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
+  }
+  // The history of a node, a flow or an edge at the head in view, the analyses' revisions too, read once like a field's.
+  async function loadObjectHistory(ref: string): Promise<void> {
+    const head = now.project?.head, run = ctx(now)?.run_id;
+    if (head === undefined || fieldKey(head, ref, '') in now.objectHistories) return;
+    try {
+      const found = await get<ObjectHistory>(objectQuery(ref));
+      if (run === ctx(now)?.run_id && now.project?.head === head && found.head === head) {
+        set({ objectHistories: { ...now.objectHistories, [fieldKey(head, ref, '')]: found } });
+      }
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
+  }
+  // A field of a node other than its name and description, confirmed by the person by its pointer: who wrote it stays.
+  async function confirmFact(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
     if (ok) reread();
     return ok;
   }
@@ -470,12 +558,14 @@ export function createModel(host: Host) {
     }
   }
 
+  // What an analysis that starts is told of its dynamic step: nothing, so it runs, or that the person turned it off.
+  const dynamicOff = () => (now.kept.dynamicStep ? {} : { run_commands: 'none' });
   async function selectRepository(): Promise<void> {
     if (!accessible(now) || now.selecting) return;
     choosing = true;
     set({ selecting: true, selectError: '' });  // before the request: a second press asks nothing
     try {
-      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch });
+      const server = await post<AppState>('/api/app/select', { url: now.checkedUrl, branch: now.branch, ...dynamicOff() });
       set({ server, ...dropRun() });
     } catch (error) {
       set({ selecting: false, selectError: causeOf(error) });
@@ -757,6 +847,39 @@ export function createModel(host: Host) {
     try { await post('/api/app/ask/stop', {}); } catch (error) { say(causeOf(error), 'error'); }
   }
 
+  // -- the conversation of the UI exploration ----------------------------------------------------------------------------
+
+  // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
+  // time, and again if the state moved meanwhile. A refusal is said once and asked again with the next state.
+  async function loadDialogue(): Promise<void> {
+    const wanted = behind(now.dialogue, now.server?.dialogue);
+    if (!wanted || dialogueAsked) return;
+    dialogueAsked = true;
+    try {
+      set({ dialogue: joined(now.dialogue, await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`)) });
+    } catch (error) {
+      say(causeOf(error), 'error');
+      return;
+    } finally {
+      dialogueAsked = false;
+    }
+    return loadDialogue();
+  }
+  // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
+  async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
+    if (now.dialogueBusy) return false;
+    set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
+    try {
+      applyState(await post<AppState>('/api/app/dialogue', body));
+      return true;
+    } catch (error) {
+      say(causeOf(error), 'error');
+      return false;
+    } finally {
+      set({ dialogueBusy: '' });
+    }
+  }
+
   // -- the hosts the project's tools asked to reach -------------------------------------------------------------------
 
   // The person's answer to a group, for all its hosts; one at a time. The server's answer is its new state, without the group; a refusal
@@ -804,7 +927,7 @@ export function createModel(host: Host) {
     if (!draft || !isReady(draft)) return;
     if (await commandWork('set', setBody(draft, now.server?.commands), setWords(draft))) set({ commandDraft: null });
   }
-  const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command), confirmedWords(command));
+  const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command, ctx(now)?.run_id), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
   // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
@@ -835,14 +958,14 @@ export function createModel(host: Host) {
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
-  async function runCommands(preselected: boolean): Promise<void> {
+  async function runCommands(enabled: boolean): Promise<void> {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
-    const done = await commandWork(preselected ? 'preselected' : 'run', withMemory(body, memory), runWords(preselected), '/api/app/run');
-    if (done) set({ memoryDraft: null });  // the server keeps it now: the field shows what the plan says
-    if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
+    const body = enabled ? runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts) : { enabled: false };
+    const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
+    if (done) set({ memoryDraft: null });
+    if (done && !enabled) set({ commandPicks: {}, envDrafts: {} });
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
       const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
@@ -858,7 +981,7 @@ export function createModel(host: Host) {
   async function analyseAgain(): Promise<void> {
     if (now.retrying) return;
     set({ retrying: true });
-    try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
+    try { await act('/api/app/retry', dynamicOff()); } finally { set({ retrying: false }); }
   }
   async function askSource(file: string): Promise<void> {
     const asked: Source = { file, loading: true };
@@ -899,6 +1022,7 @@ export function createModel(host: Host) {
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
+    recheckSecurity: () => get<import('./security.ts').SecurityReport>('/api/app/security'),
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), flowShown: () => set({ flowWanted: false }), openGroup, closeGroup, toggleGroup,
@@ -908,9 +1032,9 @@ export function createModel(host: Host) {
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
-    replyHosts,
+    replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

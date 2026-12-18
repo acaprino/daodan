@@ -9,15 +9,18 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import _described, _table, _yaml, jsonc
 from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v8", "reader"
+PUBLIC_REGISTRY = {"https://registry.npmjs.org", "https://registry.npmjs.org:443"}
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
-LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "npm:", "portal:")
+LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
 
 
 def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
@@ -29,11 +32,34 @@ def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
         if not isinstance(data, dict):
             raise ValueError("not an object")
         return data
-    except ValueError:
+    except (ValueError, RecursionError):
         # Parser errors can include the source line and its credentials.
         gaps.append({"kind": "manifest_unreadable", "path": path,
                      "detail": f"Cannot read {path} as a mapping. Check the file syntax and refresh the snapshot."})
         return {}
+
+
+def package_documents(context) -> tuple[dict[str, dict], list[dict]]:
+    """One read-only mapping per snapshot folder. Keep bad sites for lock evidence and npm diagnostics."""
+    inventory = context.inventory
+    if not hasattr(inventory, "_npm_documents"):
+        gaps = []
+        documents = {str(PurePosixPath(rel).parent): _document(inventory, rel, gaps)
+                     for rel in inventory.files if PurePosixPath(rel).name == "package.json"}
+        inventory._npm_documents = documents, gaps
+    return inventory._npm_documents
+
+
+def manifests(context) -> dict[str, dict]:
+    """Only readable manifests can supply scripts or roots to restore."""
+    documents, gaps = package_documents(context)
+    if not gaps:
+        return documents
+    inventory = context.inventory
+    if not hasattr(inventory, "_npm_readable"):
+        invalid = {str(PurePosixPath(gap["path"]).parent) for gap in gaps}
+        inventory._npm_readable = {root: doc for root, doc in documents.items() if root not in invalid}
+    return inventory._npm_readable
 
 
 def dependencies(manifest: dict):
@@ -43,9 +69,14 @@ def dependencies(manifest: dict):
                 yield field, name, spec.strip()
 
 
+def is_alias(spec: object) -> bool:
+    """Route npm's alias protocol to npm-package-arg, including mixed-case prefixes."""
+    return isinstance(spec, str) and spec.lstrip().lower().startswith("npm:")
+
+
 def needs_host_parser(manifest: dict) -> bool:
     """Ask npm about unresolved slash-containing specifications. Only its parser identifies a Git shorthand."""
-    return any("/" in spec and not spec.startswith(LOCAL) and not origin(spec)
+    return any("/" in spec and not spec.startswith(LOCAL) and not is_alias(spec) and not origin(spec)
                for _, _, spec in dependencies(manifest))
 
 
@@ -63,18 +94,88 @@ def _registries(inventory, root: str, packages: dict, gaps: list[dict]) -> set:
     return {address for url in urls if isinstance(url, str) and (address := origin(url))}
 
 
-def run(context):
+def effective_locks(files):
+    """npm gives shrinkwrap precedence. Preserve the caller's spelling for its file reader."""
+    locks = {}
+    for rel in files:
+        if not rel.endswith(("package-lock.json", "npm-shrinkwrap.json")):
+            continue
+        path = PurePosixPath(rel)
+        root = str(path.parent)
+        if path.name == "npm-shrinkwrap.json" or (path.name == "package-lock.json" and root not in locks):
+            locks[root] = rel
+    return locks
+
+
+def locked(packages, path, *, public_only=False):
+    """Reuse the packages table already read for script warnings. npm query only describes
+    workspaces here. A lock entry is evidence of selection, never an installed package.
+    """
+    locked = []
+    ignored = 0
+    for location, raw in packages.items():
+        entry = _table(raw)
+        if not location or entry.get("link") or "node_modules" not in PurePosixPath(location).parts:
+            continue
+        if public_only and not entry.get("resolved"):
+            continue
+        name = entry.get("name") or location.rsplit("node_modules/", 1)[-1]
+        version = entry.get("version")
+        if (not isinstance(name, str) or not name or not isinstance(version, str) or not version
+                or entry.get("resolved") and origin(entry["resolved"]) not in PUBLIC_REGISTRY):
+            ignored += 1
+            continue
+        locked.append({"name": name, "version": version, "path": path,
+                       "location": location})
+    declaration = {}
+    if locked:
+        declaration["locked"] = locked
+    if ignored:
+        declaration["ignored_lock_entries"] = ignored
+    return declaration
+
+
+def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], gaps: list[dict]) -> None:
+    """Only requests missing from the stack scan need npm's parser, once for the whole inventory."""
+    from daodan.core import stack_analyser, stack_recognition
+    from daodan.core.container import Gap
+
+    try:
+        targets = stack_analyser.npm_aliases(list(pending))
+    except Gap as error:
+        paths = {site["declared_in"].partition("#")[0] for sites in pending.values() for site in sites}
+        gaps.extend({"kind": "dependency_unresolved", "path": path, "detail": error.cause, "remedy": error.remedy}
+                    for path in sorted(paths))
+        return
+    for declarations, target in zip(pending.values(), targets, strict=True):
+        if isinstance(target, dict) and all(stack_recognition._identifier(target.get(k)) and target[k].strip()
+                                            for k in ("name", "version")):
+            signs.extend({**site, "package_name": target["name"], "version": target["version"]} for site in declarations)
+        else:
+            for site in declarations:
+                gaps.append({"kind": "dependency_unresolved", "path": site["declared_in"].partition("#")[0],
+                             "detail": "Invalid npm alias. Use a named registry package as the target."})
+
+
+def run(context: FactContext) -> FactResult | None:
+    from daodan.core.premap import stack_packages
+
     inventory = context.inventory
-    manifests = [rel for rel in inventory.files if PurePosixPath(rel).name == "package.json"]
-    if not manifests:
+    documents, unread = package_documents(context)
+    if not documents:
         return None
-    declarations, signs, gaps = [], [], []
-    for rel in manifests:
-        root = str(PurePosixPath(rel).parent)
-        manifest = _document(inventory, rel, gaps)
+    locks = effective_locks(inventory.files)
+    aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
+               for row in stack_packages.declarations(getattr(context, "stack", {}))
+               if row["ecosystem"] == "npm" and row.get("package_name")}
+    pending = {}
+    declarations, signs, gaps = [], [], list(unread)
+    for root, manifest in documents.items():
+        rel = _join(root, "package.json")
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
-        lock = _document(inventory, _join(root, "package-lock.json"), gaps)
+        lock_path = locks.get(root)
+        lock = _document(inventory, lock_path, gaps) if lock_path else {}
         packages = _table(lock.get("packages"))
         theirs = sorted(key.rsplit("node_modules/", 1)[-1] for key, entry in packages.items()
                         if key and _table(entry).get("hasInstallScript"))
@@ -85,31 +186,37 @@ def run(context):
         origins = _registries(inventory, root, packages, gaps)
         declaration = {}
         _described(declaration, manifest)
+        declaration.update(locked(packages, lock_path))
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):
             lines = {}
             gaps.append({"kind": "manifest_unreadable", "path": rel,
                          "detail": "JSON declaration lines unavailable. Restore the bundled grammar and scan again."})
-        seen = set()
         for field, name, spec in dependencies(manifest):
             if spec.startswith(("file:", "link:")):
                 declaration.setdefault("path_dependencies", []).append(
                     {"name": name, "path": _join(root, spec.partition(":")[2])})
             if address := origin(spec):
                 origins.add(address)
-            if name in seen:
-                continue
-            seen.add(name)
             line = lines.get((field, name))
-            sign = {"ecosystem": "npm", "name": name, "declared_in": f"{rel}#L{line}" if line else rel}
-            if spec and ":" not in spec and "/" not in spec:
+            sign = {"ecosystem": "npm", "name": name, "group": field,
+                    "declared_in": f"{rel}#L{line}" if line else rel}
+            if is_alias(spec):
+                target = aliases.get((rel, field, name))
+                if not target:
+                    pending.setdefault((name, spec), []).append(sign)
+                    continue
+                sign.update(package_name=target["package_name"], version=target["version"])
+            elif spec and ":" not in spec and "/" not in spec:
                 sign["version"] = spec
             signs.append(sign)
         if origins:
             declaration["registries"] = sorted(origins)
         if declaration:
             declarations.append({"root": root, **declaration})
+    if pending:
+        read_aliases(pending, signs, gaps)
     return {"facts": {key: items for key, items in (("packages", signs), ("node_declarations", declarations)) if items},
             "gaps": gaps}
 

@@ -78,26 +78,33 @@ export const scopeFacet = (rows: readonly DependencyRow[]): FacetRow[] =>
   [everything(rows.length, 'Tutte'), ...counted(rows, ({ dependency: { scope } }) => ({ value: scope, label: scope }))];
 export const dependenciesIn = (rows: readonly DependencyRow[], { query, scope }: { query: string; scope: string }, unit: Unit | null) => rows.filter(row =>
   (!unit || row.unitId === unit.id) && (scope === ALL || row.dependency.scope === scope) && has(row.dependency.name, query));
-// How a dependency is wanted and what is installed, with where each is read.
+// The project request, the resolver, the restored files and the registry each answer a different question.
 export function dependencyFacts({ module, dependency }: DependencyRow): Fact[] {
-  const { state, source, version, resolved_version, resolution_source, direct, scope } = dependency;
+  const { state, source, version, resolved_version, resolution_source, direct, scope, installed_version, installation_source,
+    package_name, tag, available_version, observed_at } = dependency;
+  const declared = state !== 'resolved' && state !== 'installed';
   return [
     { name: 'Modulo', value: module },
     { name: 'Gestore', value: scope },
-    { name: 'Versione richiesta', value: state === 'resolved' ? '—' : version || 'Non indicata' },
-    ...(state === 'resolved' ? [] : [{ name: 'Richiesta in', value: source, code: true }]),
-    { name: 'Versione installata', value: resolved_version || 'Non nota' },
-    ...(resolved_version ? [{ name: 'Letta in', value: resolution_source || source, code: true }] : []),
+    ...(package_name ? [{ name: 'Pacchetto', value: package_name }] : []),
+    { name: 'Versione richiesta', value: declared ? version || 'Non indicata' : '—' },
+    ...(declared ? [{ name: 'Richiesta in', value: source, code: true }] : []),
+    ...(resolved_version ? [{ name: 'Versione risolta', value: resolved_version },
+      { name: 'Letta in', value: resolution_source || source, code: true }] : []),
+    { name: 'Versione installata', value: installed_version || 'Non nota' },
+    ...(installation_source ? [{ name: 'Rilevata in', value: installation_source, code: true }] : []),
+    ...(tag ? [{ name: 'Tag npm ' + tag, value: available_version || 'Non verificato' }] : []),
+    ...(observed_at ? [{ name: 'Verifica', value: new Date(observed_at * 1000).toLocaleString('it-IT') }] : []),
     ...(direct === undefined ? [] : [{ name: 'Relazione', value: direct ? 'Diretta' : 'Transitiva' }]),
   ];
 }
-// What came out of the modules: a comparison with what is known of the versions is only as whole as the versions installed.
+// A resolution is enough for comparison. Only a restore identifies installed packages.
 export function modulesVerdict(rows: readonly DependencyRow[], modules: number): { tone: 'success' | 'warning'; title: string; text: string } {
-  const unknown = rows.filter(row => !row.dependency.resolved_version).length;
+  const unknown = rows.filter(row => !row.dependency.resolved_version && !row.dependency.installed_version).length;
   const title = `${plural(modules, 'modulo', 'moduli')} e ${plural(rows.length, 'dipendenza', 'dipendenze')}`;
-  if (!unknown) return { tone: 'success', title: `${title}.`, text: rows.length ? 'Di ognuna si conosce la versione installata.' : '' };
-  return { tone: 'warning', title: `${title}: di ${unknown === rows.length ? 'nessuna si conosce la versione installata' : `${number(unknown)} non si conosce la versione installata`}.`,
-    text: 'Per queste si vede solo la versione richiesta nei file del progetto: un confronto con le versioni vulnerabili sarebbe incompleto.' };
+  if (!unknown) return { tone: 'success', title: `${title}.`, text: rows.length ? 'Per ciascuna si conosce la versione risolta o installata.' : '' };
+  return { tone: 'warning', title: title + '. ' + (unknown === 1 ? 'Manca una versione precisa.' : 'Mancano ' + number(unknown) + ' versioni precise.'),
+    text: 'Una versione richiesta da sola può lasciare dubbi sulle vulnerabilità. Esegui l’analisi completa per verificare le dipendenze in Kiri.' };
 }
 
 // -- the files ---------------------------------------------------------------------------------------------------------
@@ -243,6 +250,6 @@ export const provenanceFacts = (c: Context, premap: Premap | null): Fact[] => [
 ];
 export const PROVENANCE_NOTES = [
   'I moduli e le dipendenze vengono dai file del progetto e dagli strumenti di build.',
-  'Il file del progetto dice la versione richiesta; lo strumento di build, quando risponde, quella installata e se la dipendenza è diretta o transitiva.',
+  'Il progetto indica la versione richiesta. Il gestore risolve le dipendenze e Kiri verifica quelle installate. I tag npm possono cambiare dopo la verifica.',
   'Uno strumento usato da Daodan per analizzare non prova che il progetto lo usi.',
 ];

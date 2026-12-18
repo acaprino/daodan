@@ -1,0 +1,3746 @@
+[
+ {
+  "name": "titus:np.adafruit.1",
+  "ms": 13,
+  "files": 10,
+  "matches": 0,
+  "slowest": 12,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.adobe.1",
+  "ms": 1,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.age.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.ai21studio.1",
+  "ms": 5,
+  "files": 3,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.airbrake.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.airtable.1",
+  "ms": 371,
+  "files": 24454,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:kingfisher.airtable.2",
+  "ms": 1,
+  "files": 27,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/teslamate/project/CHANGELOG.md"
+ },
+ {
+  "name": "titus:kingfisher.aiven.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.alchemy.1",
+  "ms": 2505,
+  "files": 203,
+  "matches": 0,
+  "slowest": 644,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.algolia.1",
+  "ms": 474,
+  "files": 23,
+  "matches": 1,
+  "slowest": 172,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.alibabacloud.2",
+  "ms": 99,
+  "files": 85,
+  "matches": 0,
+  "slowest": 21,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/package-lock.json"
+ },
+ {
+  "name": "titus:np.amplitude.1",
+  "ms": 39,
+  "files": 102,
+  "matches": 0,
+  "slowest": 6,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/adw-1.d.ts"
+ },
+ {
+  "name": "titus:np.ansible.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.anthropic.1",
+  "ms": 0,
+  "files": 2,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/api/test/adapters-http.test.js"
+ },
+ {
+  "name": "titus:kingfisher.anypoint.1",
+  "ms": 2,
+  "files": 7,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/src/ui/Features/Main/MainViewModel.cs"
+ },
+ {
+  "name": "titus:kingfisher.apify.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.apollo.1",
+  "ms": 4673,
+  "files": 59,
+  "matches": 0,
+  "slowest": 624,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/it.json"
+ },
+ {
+  "name": "titus:np.appcenter.1",
+  "ms": 259,
+  "files": 8064,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.artifactory.1",
+  "ms": 3,
+  "files": 4,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/docs/docs/configuration/config.md"
+ },
+ {
+  "name": "titus:kingfisher.asana.1",
+  "ms": 25,
+  "files": 109,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.asana.2",
+  "ms": 9103,
+  "files": 109,
+  "matches": 0,
+  "slowest": 956,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/it.json"
+ },
+ {
+  "name": "titus:kingfisher.asana.3",
+  "ms": 181,
+  "files": 109,
+  "matches": 0,
+  "slowest": 30,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/src/Extensions/extensions.svg"
+ },
+ {
+  "name": "titus:kingfisher.assemblyai.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.atlassian.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.auth0.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.authress.1",
+  "ms": 250,
+  "files": 2025,
+  "matches": 0,
+  "slowest": 25,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.aws.2",
+  "ms": 7174,
+  "files": 1454,
+  "matches": 2,
+  "slowest": 945,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.aws.4",
+  "ms": 3486,
+  "files": 11859,
+  "matches": 0,
+  "slowest": 290,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.aws.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.appsync.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/tests/fixtures/ccode/session2.jsonl"
+ },
+ {
+  "name": "titus:np.aws.6",
+  "ms": 41592,
+  "files": 79370,
+  "matches": 0,
+  "slowest": 1067,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.azure.6",
+  "ms": 2288,
+  "files": 3061,
+  "matches": 0,
+  "slowest": 266,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.azure.1",
+  "ms": 32,
+  "files": 158,
+  "matches": 1,
+  "slowest": 20,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.azure.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.azure.3",
+  "ms": 208,
+  "files": 1203,
+  "matches": 0,
+  "slowest": 15,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.azure.4",
+  "ms": 47,
+  "files": 16,
+  "matches": 0,
+  "slowest": 14,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/cs.json"
+ },
+ {
+  "name": "titus:np.azure.5",
+  "ms": 30,
+  "files": 1444,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.azure.7",
+  "ms": 274,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 8,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.azure.8",
+  "ms": 2,
+  "files": 5,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:kingfisher.azure.devops.2",
+  "ms": 79,
+  "files": 16,
+  "matches": 0,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/cs.json"
+ },
+ {
+  "name": "titus:kingfisher.azureopenai.1",
+  "ms": 15,
+  "files": 652,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/sharex/project/Scripts/TranslationEnglishAllowlist.txt"
+ },
+ {
+  "name": "titus:kingfisher.azureopenai.2",
+  "ms": 337,
+  "files": 652,
+  "matches": 0,
+  "slowest": 18,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/src/ui/Features/Main/MainViewModel.cs"
+ },
+ {
+  "name": "titus:kingfisher.azuresearch.key.1",
+  "ms": 773,
+  "files": 299,
+  "matches": 0,
+  "slowest": 217,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.azuresearch.url.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.azurestorage.2",
+  "ms": 3053,
+  "files": 59,
+  "matches": 1,
+  "slowest": 1099,
+  "slowestFile": "/tmp/claude-0/work/eartrumpet/project/.gitignore"
+ },
+ {
+  "name": "titus:kingfisher.baremetrics.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.baseten.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.beamer.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:np.bitbucket.1",
+  "ms": 13,
+  "files": 17,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:kingfisher.bitly.1",
+  "ms": 13,
+  "files": 44,
+  "matches": 0,
+  "slowest": 12,
+  "slowestFile": "/tmp/claude-0/work/sharex/project/Scripts/TranslationEnglishAllowlist.txt"
+ },
+ {
+  "name": "titus:np.blynk.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.blynk.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.blynk.3",
+  "ms": 4,
+  "files": 62,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/apps/docs/content/docs/developers/api/templates.mdx"
+ },
+ {
+  "name": "titus:np.blynk.8",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.blynk.9",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.branchio.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.branchio.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.browserstack.1",
+  "ms": 4,
+  "files": 5,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/localsend/project/README.md"
+ },
+ {
+  "name": "titus:kingfisher.buildkite.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.calendly.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.cerebras.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.circleci.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.circleci.2",
+  "ms": 3,
+  "files": 5,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.cisco.1",
+  "ms": 10610,
+  "files": 8539,
+  "matches": 0,
+  "slowest": 272,
+  "slowestFile": "/tmp/claude-0/work/gh-dash/project/testdata/api.github.com.graphql-schema.json"
+ },
+ {
+  "name": "titus:kingfisher.cisco.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.cisco.3",
+  "ms": 1750,
+  "files": 31537,
+  "matches": 0,
+  "slowest": 124,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.cisco.4",
+  "ms": 53,
+  "files": 4113,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.ciscomeraki.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.clarifai.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.clay.1",
+  "ms": 2185,
+  "files": 89,
+  "matches": 0,
+  "slowest": 593,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.clearbit.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.clickhouse.1",
+  "ms": 5,
+  "files": 31,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.clojars.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.cloudflare.1",
+  "ms": 5787,
+  "files": 413,
+  "matches": 0,
+  "slowest": 202,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.cloudflare.2",
+  "ms": 427,
+  "files": 413,
+  "matches": 0,
+  "slowest": 25,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/pnpm-lock.yaml"
+ },
+ {
+  "name": "titus:kingfisher.cloudinary.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.cloudsight.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.codacy.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.codeclimate.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.codecov.1",
+  "ms": 146,
+  "files": 21,
+  "matches": 0,
+  "slowest": 103,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/_next/static/chunks/2uch49zrslz64.js"
+ },
+ {
+  "name": "titus:kingfisher.coderabbit.1",
+  "ms": 7,
+  "files": 129,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.cohere.1",
+  "ms": 2571,
+  "files": 97,
+  "matches": 0,
+  "slowest": 750,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.coinbase.1",
+  "ms": 25,
+  "files": 3,
+  "matches": 0,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/names.xml"
+ },
+ {
+  "name": "titus:kingfisher.coinbase.2",
+  "ms": 0,
+  "files": 13,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/hoppscotch/project/packages/hoppscotch-backend/src/mock-server/mock-server.service.spec.ts"
+ },
+ {
+  "name": "titus:kingfisher.coinbase.3",
+  "ms": 4,
+  "files": 11,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:kingfisher.confluent.2",
+  "ms": 1557,
+  "files": 175,
+  "matches": 0,
+  "slowest": 187,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/device.mobiles.yml"
+ },
+ {
+  "name": "titus:kingfisher.confluent.3",
+  "ms": 9,
+  "files": 16,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/src/Extensions/extensions.svg"
+ },
+ {
+  "name": "titus:kingfisher.contentful.1",
+  "ms": 1,
+  "files": 3,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/packages/ee/server-only/signing/csc/hono/index.ts"
+ },
+ {
+  "name": "titus:kingfisher.contentful.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.coveralls.2",
+  "ms": 59,
+  "files": 18,
+  "matches": 0,
+  "slowest": 42,
+  "slowestFile": "/tmp/claude-0/work/teslamate/project/CHANGELOG.md"
+ },
+ {
+  "name": "titus:kingfisher.coze.1",
+  "ms": 5,
+  "files": 18,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/_next/static/chunks/08ncx1vjsvcx_.js"
+ },
+ {
+  "name": "titus:np.cratesio.1",
+  "ms": 109,
+  "files": 867,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.credentials.1",
+  "ms": 617,
+  "files": 22856,
+  "matches": 75,
+  "slowest": 21,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.curl.1",
+  "ms": 160,
+  "files": 1522,
+  "matches": 19,
+  "slowest": 10,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.curl.2",
+  "ms": 195,
+  "files": 423,
+  "matches": 0,
+  "slowest": 99,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gio-2.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.cursor.1",
+  "ms": 26,
+  "files": 1250,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.customerio.1",
+  "ms": 604,
+  "files": 4771,
+  "matches": 0,
+  "slowest": 17,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.customerio.2",
+  "ms": 752,
+  "files": 35625,
+  "matches": 0,
+  "slowest": 14,
+  "slowestFile": "/tmp/claude-0/work/harlequin/project/uv.lock"
+ },
+ {
+  "name": "titus:np.cypress.1",
+  "ms": 46,
+  "files": 102,
+  "matches": 1,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.databricks.1",
+  "ms": 11,
+  "files": 256,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.datadog.2",
+  "ms": 29748,
+  "files": 13783,
+  "matches": 0,
+  "slowest": 1028,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:kingfisher.datadog.3",
+  "ms": 86676,
+  "files": 37253,
+  "matches": 0,
+  "slowest": 1798,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.datadog.4",
+  "ms": 125,
+  "files": 8260,
+  "matches": 0,
+  "slowest": 6,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.datagov.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.dbconn.php.1",
+  "ms": 55,
+  "files": 657,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.dbconn.php.2",
+  "ms": 4,
+  "files": 211,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.dbconn.python.1",
+  "ms": 16,
+  "files": 421,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.dbconn.python.2",
+  "ms": 6,
+  "files": 421,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.dbconn.perl.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.dbconn.ruby.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.dbconn.csharp.1",
+  "ms": 1,
+  "files": 18,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/mRemoteNG/App/Startup.cs"
+ },
+ {
+  "name": "titus:kingfisher.deepgram.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/src/ui/Assets/TextToSpeech/OpenRouterTtsModels.json"
+ },
+ {
+  "name": "titus:kingfisher.definednetworking.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.delighted.1",
+  "ms": 297,
+  "files": 3,
+  "matches": 0,
+  "slowest": 134,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:np.dtrack.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.deviantart.1",
+  "ms": 803,
+  "files": 14,
+  "matches": 0,
+  "slowest": 228,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-heroes/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:kingfisher.deviantart.1",
+  "ms": 376,
+  "files": 9151,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.diffbot.1",
+  "ms": 42,
+  "files": 6,
+  "matches": 0,
+  "slowest": 15,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/bot.bots.yml"
+ },
+ {
+  "name": "titus:np.digitalocean.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.digitalocean.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.digitalocean.3",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.discord.1",
+  "ms": 1,
+  "files": 11,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/admin/config-notify/index.html"
+ },
+ {
+  "name": "titus:kingfisher.discord.2",
+  "ms": 3160,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 70,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.disqus.1",
+  "ms": 41,
+  "files": 4,
+  "matches": 0,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/bot.bots.yml"
+ },
+ {
+  "name": "titus:np.django.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.docker.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.dockerhub.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.doppler.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.doppler.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.doppler.3",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.doppler.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.doppler.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.doppler.6",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.dotnet.connstring.1",
+  "ms": 660,
+  "files": 25099,
+  "matches": 9,
+  "slowest": 26,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.dotnet.connstring.2",
+  "ms": 74,
+  "files": 89,
+  "matches": 0,
+  "slowest": 29,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.dropbox.1",
+  "ms": 29,
+  "files": 156,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.duffel.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.dynatrace.1",
+  "ms": 17,
+  "files": 57,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:kingfisher.easypost.1",
+  "ms": 184,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.elevenlabs.1",
+  "ms": 24,
+  "files": 705,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.endorlabs.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.eraser.1",
+  "ms": 265,
+  "files": 207,
+  "matches": 0,
+  "slowest": 58,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:kingfisher.eventbrite.1",
+  "ms": 6,
+  "files": 2,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/test/fixture/followers_fixture.json"
+ },
+ {
+  "name": "titus:kingfisher.exa.1",
+  "ms": 2119,
+  "files": 10100,
+  "matches": 0,
+  "slowest": 59,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.facebook.1",
+  "ms": 1404,
+  "files": 68,
+  "matches": 0,
+  "slowest": 1242,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.facebook.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.facebook.3",
+  "ms": 104,
+  "files": 239,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/docs/versioned_docs/version-v0.35.0/03-configuration/01-environment-variables.md"
+ },
+ {
+  "name": "titus:kingfisher.fastly.1",
+  "ms": 3,
+  "files": 1,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/README.md"
+ },
+ {
+  "name": "titus:np.figma.1",
+  "ms": 5,
+  "files": 262,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-heroes/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:kingfisher.fileio.1",
+  "ms": 45,
+  "files": 12,
+  "matches": 0,
+  "slowest": 43,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gio-2.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.filezilla.1",
+  "ms": 3936,
+  "files": 5583,
+  "matches": 0,
+  "slowest": 234,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.filezilla.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.finicity.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/actual/project/packages/docs/docs/community-repos.md"
+ },
+ {
+  "name": "titus:kingfisher.finicity.2",
+  "ms": 1,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/actual/project/packages/docs/docs/community-repos.md"
+ },
+ {
+  "name": "titus:kingfisher.finnhub.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.firebase.1",
+  "ms": 18,
+  "files": 406,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.firecrawl.1",
+  "ms": 7,
+  "files": 108,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gio-2.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.firefox.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.firefox.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.fireworks.1",
+  "ms": 1,
+  "files": 5,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.fleetbase.1",
+  "ms": 1,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.flickr.1",
+  "ms": 13,
+  "files": 60,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-villains/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:kingfisher.flickr.2",
+  "ms": 299,
+  "files": 60,
+  "matches": 0,
+  "slowest": 297,
+  "slowestFile": "/tmp/claude-0/work/sharex/project/Scripts/TranslationEnglishAllowlist.txt"
+ },
+ {
+  "name": "titus:kingfisher.flyio.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.foursquare.2",
+  "ms": 440,
+  "files": 14,
+  "matches": 0,
+  "slowest": 120,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-heroes/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:kingfisher.frame.io.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.frameio.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.freshbooks.1",
+  "ms": 132,
+  "files": 1,
+  "matches": 0,
+  "slowest": 132,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.freshdesk.2",
+  "ms": 5,
+  "files": 1,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/lively/project/src/Lively/Lively/Core/WinDesktopCore.cs"
+ },
+ {
+  "name": "titus:kingfisher.friendli.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.gcp.3",
+  "ms": 292,
+  "files": 166,
+  "matches": 0,
+  "slowest": 29,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.generic.1",
+  "ms": 3386,
+  "files": 2695,
+  "matches": 38,
+  "slowest": 301,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.2",
+  "ms": 1558,
+  "files": 1478,
+  "matches": 127,
+  "slowest": 141,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.generic.3",
+  "ms": 717,
+  "files": 17782,
+  "matches": 5,
+  "slowest": 24,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.4",
+  "ms": 2492,
+  "files": 17782,
+  "matches": 30,
+  "slowest": 149,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.5",
+  "ms": 871,
+  "files": 3751,
+  "matches": 1190,
+  "slowest": 41,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.6",
+  "ms": 727,
+  "files": 3751,
+  "matches": 530,
+  "slowest": 40,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.7",
+  "ms": 0,
+  "files": 24,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/Tools/CreateBulkConnections_ConfCons2_6.ps1"
+ },
+ {
+  "name": "titus:np.generic.8",
+  "ms": 1,
+  "files": 21,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/ilspy/project/ILSpy/Languages/CSharpLanguage.cs"
+ },
+ {
+  "name": "titus:np.generic.9",
+  "ms": 638,
+  "files": 23318,
+  "matches": 0,
+  "slowest": 21,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.10",
+  "ms": 288,
+  "files": 4906,
+  "matches": 0,
+  "slowest": 23,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.11",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.generic.12",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.generic.13",
+  "ms": 26,
+  "files": 123,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.generic.14",
+  "ms": 31,
+  "files": 123,
+  "matches": 0,
+  "slowest": 10,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.generic.15",
+  "ms": 626,
+  "files": 10370,
+  "matches": 2,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.16",
+  "ms": 450,
+  "files": 10370,
+  "matches": 4,
+  "slowest": 20,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.generic.19",
+  "ms": 190,
+  "files": 2156,
+  "matches": 1,
+  "slowest": 18,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.gitalk.1",
+  "ms": 0,
+  "files": 62,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/packages/ee/server-only/signing/csc/client/oauth.ts"
+ },
+ {
+  "name": "titus:np.github.1",
+  "ms": 2,
+  "files": 43,
+  "matches": 10,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/docs/design/lucent-handover.html"
+ },
+ {
+  "name": "titus:np.github.2",
+  "ms": 1,
+  "files": 3,
+  "matches": 1,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.github.3",
+  "ms": 355,
+  "files": 79802,
+  "matches": 1,
+  "slowest": 14,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.github.4",
+  "ms": 1,
+  "files": 3,
+  "matches": 1,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.github.6",
+  "ms": 1213,
+  "files": 70,
+  "matches": 0,
+  "slowest": 1133,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.github.8",
+  "ms": 1,
+  "files": 3,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.github.7",
+  "ms": 0,
+  "files": 32,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/packages/app/src/fiddle/github.test.ts"
+ },
+ {
+  "name": "titus:np.gitlab.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.gitlab.2",
+  "ms": 0,
+  "files": 4,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:np.gitlab.3",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.gitlab.4",
+  "ms": 0,
+  "files": 4,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:kingfisher.gitter.1",
+  "ms": 939,
+  "files": 55,
+  "matches": 0,
+  "slowest": 132,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-villains/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:kingfisher.gocardless.1",
+  "ms": 5,
+  "files": 168,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/actual/project/packages/docs/docs/releases.md"
+ },
+ {
+  "name": "titus:np.google.2",
+  "ms": 0,
+  "files": 6,
+  "matches": 4,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/config/.env.dev"
+ },
+ {
+  "name": "titus:np.google.3",
+  "ms": 4321,
+  "files": 7459,
+  "matches": 4,
+  "slowest": 346,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.google.4",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/hoppscotch/project/packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts"
+ },
+ {
+  "name": "titus:np.google.5",
+  "ms": 8,
+  "files": 27,
+  "matches": 3,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:np.google.6",
+  "ms": 1,
+  "files": 9,
+  "matches": 3,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/tududi/project/docs/10-oidc-sso.md"
+ },
+ {
+  "name": "titus:np.google.7",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.google.8",
+  "ms": 150,
+  "files": 3850,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.google.oauth2.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/hoppscotch/project/packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts"
+ },
+ {
+  "name": "titus:kingfisher.gpp.1",
+  "ms": 1,
+  "files": 8,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/frontend/ios/App/App/GymReminderPlugin.swift"
+ },
+ {
+  "name": "titus:np.gradle.1",
+  "ms": 224,
+  "files": 1556,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.grafana.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.grafana.2",
+  "ms": 1,
+  "files": 2,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.grafana.3",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.groq.1",
+  "ms": 0,
+  "files": 2,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gsk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.guardian.1",
+  "ms": 80,
+  "files": 72,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.gumroad.1",
+  "ms": 13,
+  "files": 13,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/bluesky-social-app/project/assets/nano-icons/symbols/.nanoicons-drawables.json"
+ },
+ {
+  "name": "titus:kingfisher.harness.pat.1",
+  "ms": 10,
+  "files": 252,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/cs.json"
+ },
+ {
+  "name": "titus:np.hashicorp.1",
+  "ms": 435,
+  "files": 24005,
+  "matches": 1,
+  "slowest": 14,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.hashicorp.2",
+  "ms": 252,
+  "files": 24005,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.hashicorp.3",
+  "ms": 426,
+  "files": 24005,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.hashicorp.4",
+  "ms": 0,
+  "files": 3,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:np.hashicorp.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.hashicorp.6",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.hashicorp.7",
+  "ms": 174,
+  "files": 21,
+  "matches": 0,
+  "slowest": 22,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/packages/lib/translations/de/web.po"
+ },
+ {
+  "name": "titus:np.helpscout.1",
+  "ms": 74,
+  "files": 40,
+  "matches": 4,
+  "slowest": 24,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.hereapi.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.heroku.1",
+  "ms": 4,
+  "files": 13,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.honeycomb.1",
+  "ms": 372,
+  "files": 10,
+  "matches": 0,
+  "slowest": 187,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:np.http.1",
+  "ms": 862,
+  "files": 1267,
+  "matches": 14,
+  "slowest": 227,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.http.2",
+  "ms": 885,
+  "files": 1267,
+  "matches": 36,
+  "slowest": 228,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:titus.http-json.1",
+  "ms": 131,
+  "files": 307,
+  "matches": 0,
+  "slowest": 12,
+  "slowestFile": "/tmp/claude-0/work/gh-dash/project/testdata/api.github.com.graphql-schema.json"
+ },
+ {
+  "name": "titus:kingfisher.hubspot.1",
+  "ms": 12,
+  "files": 49,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/THIRD-PARTY-LICENSES.txt"
+ },
+ {
+  "name": "titus:np.huggingface.1",
+  "ms": 1,
+  "files": 29,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.ibm.1",
+  "ms": 6099,
+  "files": 22099,
+  "matches": 0,
+  "slowest": 1292,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:kingfisher.imagekit.1",
+  "ms": 4,
+  "files": 1,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/appstream-1.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.infracost.1",
+  "ms": 2,
+  "files": 21,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.infura.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.instagram.1",
+  "ms": 1,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/src/Extensions/extensions.svg"
+ },
+ {
+  "name": "titus:kingfisher.instantly.1",
+  "ms": 4702,
+  "files": 117,
+  "matches": 0,
+  "slowest": 882,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.intercom.1",
+  "ms": 40897,
+  "files": 31012,
+  "matches": 0,
+  "slowest": 1047,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.intra42.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.ionic.1",
+  "ms": 177,
+  "files": 6106,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.ipstack.1",
+  "ms": 2,
+  "files": 1,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/sharex/project/ShareX.PhotoEditor/UI/OptionsBuilder.cs"
+ },
+ {
+  "name": "titus:np.iterable.1",
+  "ms": 2195,
+  "files": 165,
+  "matches": 0,
+  "slowest": 1071,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.jdbc.1",
+  "ms": 0,
+  "files": 72,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/bank-of-anthos/project/docs/fleet-workload-identity.md"
+ },
+ {
+  "name": "titus:kingfisher.jdbc.2",
+  "ms": 0,
+  "files": 72,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/bank-of-anthos/project/docs/fleet-workload-identity.md"
+ },
+ {
+  "name": "titus:kingfisher.jdbc.3",
+  "ms": 0,
+  "files": 72,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/bank-of-anthos/project/docs/fleet-workload-identity.md"
+ },
+ {
+  "name": "titus:kingfisher.jdbc.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.jenkins.1",
+  "ms": 10,
+  "files": 22,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.jenkins.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.jina.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.jira.2",
+  "ms": 1990,
+  "files": 61,
+  "matches": 0,
+  "slowest": 450,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.jotform.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.jumpcloud.1",
+  "ms": 2,
+  "files": 1,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/apps/docs/content/docs/users/organisations/single-sign-on/configuration.mdx"
+ },
+ {
+  "name": "titus:np.jwt.1",
+  "ms": 3,
+  "files": 74,
+  "matches": 9,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/_next/static/chunks/08ncx1vjsvcx_.js"
+ },
+ {
+  "name": "titus:np.jwt.2",
+  "ms": 12,
+  "files": 440,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-villains/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:np.jwt.3",
+  "ms": 11,
+  "files": 440,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/quarkus-super-heroes/project/rest-villains/src/main/resources/META-INF/resources/css/patternfly.css"
+ },
+ {
+  "name": "titus:np.kagi.1",
+  "ms": 66,
+  "files": 314,
+  "matches": 0,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.keenio.1",
+  "ms": 1884,
+  "files": 95,
+  "matches": 0,
+  "slowest": 449,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.kickbox.1",
+  "ms": 3586,
+  "files": 35,
+  "matches": 0,
+  "slowest": 521,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/cs.json"
+ },
+ {
+  "name": "titus:kingfisher.klaviyo.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.klingai.1",
+  "ms": 5956,
+  "files": 131,
+  "matches": 0,
+  "slowest": 333,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/device.mobiles.yml"
+ },
+ {
+  "name": "titus:np.kubernetes.1",
+  "ms": 360,
+  "files": 8587,
+  "matches": 0,
+  "slowest": 18,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.kubernetes.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.langchain.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.langchain.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.lark.1",
+  "ms": 490,
+  "files": 97,
+  "matches": 0,
+  "slowest": 42,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/tr.json"
+ },
+ {
+  "name": "titus:kingfisher.lark.2",
+  "ms": 512,
+  "files": 97,
+  "matches": 0,
+  "slowest": 46,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/tr.json"
+ },
+ {
+  "name": "titus:kingfisher.lark.3",
+  "ms": 291,
+  "files": 97,
+  "matches": 0,
+  "slowest": 23,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/tr.json"
+ },
+ {
+  "name": "titus:kingfisher.launchdarkly.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.launchdarkly.2",
+  "ms": 116,
+  "files": 7459,
+  "matches": 0,
+  "slowest": 7,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.line.1",
+  "ms": 70149,
+  "files": 20395,
+  "matches": 0,
+  "slowest": 1592,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.linear.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.linkedin.2",
+  "ms": 1368,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1368,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.linkedin.3",
+  "ms": 310,
+  "files": 3031,
+  "matches": 0,
+  "slowest": 23,
+  "slowestFile": "/tmp/claude-0/work/ardalis-cleanarchitecture/project/sample/src/NimblePros.SampleToDo.Web/wwwroot/lib/bootstrap/dist/js/bootstrap.bundle.js.map"
+ },
+ {
+  "name": "titus:kingfisher.lob.1",
+  "ms": 563,
+  "files": 22327,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/harlequin/project/uv.lock"
+ },
+ {
+  "name": "titus:kingfisher.lob.2",
+  "ms": 0,
+  "files": 9,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/antennapod/project/net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearSerializer.java"
+ },
+ {
+  "name": "titus:np.lokalise.1",
+  "ms": 1,
+  "files": 6,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/screentogif/project/ScreenToGif/Resources/Localization/StringResources.sv.xaml"
+ },
+ {
+  "name": "titus:kingfisher.looker.2",
+  "ms": 113,
+  "files": 7,
+  "matches": 0,
+  "slowest": 55,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:kingfisher.looker.3",
+  "ms": 97,
+  "files": 7,
+  "matches": 0,
+  "slowest": 44,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:np.mailchimp.1",
+  "ms": 428,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 7,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.mailgun.1",
+  "ms": 124,
+  "files": 587,
+  "matches": 0,
+  "slowest": 21,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.mailjet.1",
+  "ms": 136,
+  "files": 1,
+  "matches": 0,
+  "slowest": 136,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.mailjet.2",
+  "ms": 219,
+  "files": 1,
+  "matches": 0,
+  "slowest": 219,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.mandrill.1",
+  "ms": 336,
+  "files": 7,
+  "matches": 0,
+  "slowest": 181,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:np.mapbox.2",
+  "ms": 0,
+  "files": 2,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/shumate-1.0.d.ts"
+ },
+ {
+  "name": "titus:np.mapbox.3",
+  "ms": 2,
+  "files": 2,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/shumate-1.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.mattermost.2",
+  "ms": 42402,
+  "files": 30167,
+  "matches": 0,
+  "slowest": 1087,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/docs/api/index.html"
+ },
+ {
+  "name": "titus:kingfisher.mattermost.3",
+  "ms": 32,
+  "files": 1063,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/bluesky-social-app/project/src/locale/locales/cs/messages.po"
+ },
+ {
+  "name": "titus:np.mattermost.1",
+  "ms": 20723,
+  "files": 21994,
+  "matches": 0,
+  "slowest": 3293,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.maven.1",
+  "ms": 2,
+  "files": 7,
+  "matches": 2,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/jhipster-sample/project/pom.xml"
+ },
+ {
+  "name": "titus:kingfisher.maxmind.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.mergify.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.messagebird.1",
+  "ms": 30211,
+  "files": 10677,
+  "matches": 0,
+  "slowest": 1350,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.msteams.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.microsoftteamswebhook.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.mistral.1",
+  "ms": 1980,
+  "files": 85,
+  "matches": 0,
+  "slowest": 209,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.monday.1",
+  "ms": 490,
+  "files": 498,
+  "matches": 0,
+  "slowest": 41,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.mongodb.1",
+  "ms": 30,
+  "files": 159,
+  "matches": 2,
+  "slowest": 8,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.mongodb.1",
+  "ms": 131,
+  "files": 268,
+  "matches": 0,
+  "slowest": 13,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.mongodb.3",
+  "ms": 10,
+  "files": 159,
+  "matches": 3,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.mongodb.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.mysql.1",
+  "ms": 0,
+  "files": 10,
+  "matches": 13,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/db/mod.rs"
+ },
+ {
+  "name": "titus:np.nasa.1",
+  "ms": 0,
+  "files": 4,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/tools/seed-snapshot/src/index.ts"
+ },
+ {
+  "name": "titus:kingfisher.netlify.1",
+  "ms": 24,
+  "files": 42,
+  "matches": 0,
+  "slowest": 8,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.netlify.2",
+  "ms": 1896,
+  "files": 42,
+  "matches": 0,
+  "slowest": 741,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:np.netrc.1",
+  "ms": 1557,
+  "files": 3751,
+  "matches": 0,
+  "slowest": 183,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.newrelic.1",
+  "ms": 11,
+  "files": 24,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.newrelic.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.3",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.6",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.7",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.8",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.newrelic.9",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.ngrok.1",
+  "ms": 17,
+  "files": 9,
+  "matches": 0,
+  "slowest": 10,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.notion.1",
+  "ms": 245,
+  "files": 570,
+  "matches": 0,
+  "slowest": 51,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.notion.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.notion.3",
+  "ms": 30,
+  "files": 72,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.npm.1",
+  "ms": 4,
+  "files": 74,
+  "matches": 2,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.nuget.1",
+  "ms": 31,
+  "files": 99,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.nvidia.nim.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.nylas.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.nytimes.1",
+  "ms": 29805,
+  "files": 6154,
+  "matches": 0,
+  "slowest": 1543,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.odbc.1",
+  "ms": 4974,
+  "files": 79802,
+  "matches": 2,
+  "slowest": 188,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.okta.1",
+  "ms": 46,
+  "files": 77,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.ollama.1",
+  "ms": 36,
+  "files": 331,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/pnpm-lock.yaml"
+ },
+ {
+  "name": "titus:kingfisher.1password.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.openai.1",
+  "ms": 66,
+  "files": 452,
+  "matches": 0,
+  "slowest": 10,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.openrouter.1",
+  "ms": 0,
+  "files": 5,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/api/test/adapters-http.test.js"
+ },
+ {
+  "name": "titus:kingfisher.openweather.1",
+  "ms": 4163,
+  "files": 815,
+  "matches": 1,
+  "slowest": 1338,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:kingfisher.opsgenie.1",
+  "ms": 0,
+  "files": 5,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/uptime-kuma/project/src/components/NotificationDialog.vue"
+ },
+ {
+  "name": "titus:kingfisher.optimizely.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.orcarouter.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.owlbot.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.packagecloud.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.pagerduty.1",
+  "ms": 42525,
+  "files": 31012,
+  "matches": 0,
+  "slowest": 1294,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.particleio.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.particleio.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.pastebin.1",
+  "ms": 993,
+  "files": 72,
+  "matches": 0,
+  "slowest": 210,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.paypal.2",
+  "ms": 3891,
+  "files": 122,
+  "matches": 0,
+  "slowest": 239,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.paystack.1",
+  "ms": 68,
+  "files": 705,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.pdflayer.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.pem.1",
+  "ms": 24,
+  "files": 73,
+  "matches": 16,
+  "slowest": 7,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.pem.2",
+  "ms": 0,
+  "files": 3,
+  "matches": 3,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/bank-of-anthos/project/extras/cloudsql/kubernetes-manifests/jwt-secret.yaml"
+ },
+ {
+  "name": "titus:np.pendo.1",
+  "ms": 1432,
+  "files": 121,
+  "matches": 0,
+  "slowest": 269,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.perplexity.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.plaid.2",
+  "ms": 680,
+  "files": 17,
+  "matches": 0,
+  "slowest": 200,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:kingfisher.plaid.3",
+  "ms": 689,
+  "files": 17,
+  "matches": 0,
+  "slowest": 208,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:kingfisher.plaid.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.plaid.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.planetscale.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.postgres.1",
+  "ms": 36,
+  "files": 610,
+  "matches": 139,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.posthog.1",
+  "ms": 0,
+  "files": 2,
+  "matches": 2,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/docs/overrides/main.html"
+ },
+ {
+  "name": "titus:kingfisher.posthog.2",
+  "ms": 0,
+  "files": 8,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/teslamate/project/elixir/lib/teslamate_web/live/car_live/summary.html.heex"
+ },
+ {
+  "name": "titus:np.postman.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.postmark.1",
+  "ms": 3,
+  "files": 36,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/subtitleedit/project/Dictionaries/en_US.dic"
+ },
+ {
+  "name": "titus:kingfisher.powershell.1",
+  "ms": 0,
+  "files": 5,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs"
+ },
+ {
+  "name": "titus:kingfisher.powershell.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.prefect.1",
+  "ms": 1,
+  "files": 2,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.psexec.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.pubnub.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.pubnub.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/clap/project/tests/derive/help.rs"
+ },
+ {
+  "name": "titus:kingfisher.pulumi.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:np.pypi.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.rabbitmq.1",
+  "ms": 59,
+  "files": 41,
+  "matches": 0,
+  "slowest": 11,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:kingfisher.rapidapi.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.razorpay.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.razorpay.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.rdp.1",
+  "ms": 86,
+  "files": 3751,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.reactapp.1",
+  "ms": 4,
+  "files": 17,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/actual/project/packages/docs/docs/releases.md"
+ },
+ {
+  "name": "titus:np.reactapp.2",
+  "ms": 4,
+  "files": 17,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/actual/project/packages/docs/docs/releases.md"
+ },
+ {
+  "name": "titus:kingfisher.readme.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.recaptcha.1",
+  "ms": 53,
+  "files": 6,
+  "matches": 0,
+  "slowest": 51,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.redis.1",
+  "ms": 291,
+  "files": 2815,
+  "matches": 1,
+  "slowest": 64,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.redis.2",
+  "ms": 914,
+  "files": 608,
+  "matches": 0,
+  "slowest": 255,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.replicate.1",
+  "ms": 2,
+  "files": 11,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.resend.api_key.1",
+  "ms": 131,
+  "files": 3355,
+  "matches": 0,
+  "slowest": 17,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.retellai.api_key.1",
+  "ms": 26,
+  "files": 1250,
+  "matches": 0,
+  "slowest": 5,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.retool.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.riot.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.rubygems.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.runway.1",
+  "ms": 25,
+  "files": 1250,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.salesforce.1",
+  "ms": 230,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 8,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:np.sauce.1",
+  "ms": 3,
+  "files": 20,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/_next/static/chunks/39o7gm9nvsl7c.js"
+ },
+ {
+  "name": "titus:kingfisher.scale.1",
+  "ms": 5,
+  "files": 336,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/adw-1.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.scale.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.scalingo.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.scraperapi.1",
+  "ms": 36,
+  "files": 37,
+  "matches": 0,
+  "slowest": 23,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/pnpm-lock.yaml"
+ },
+ {
+  "name": "titus:kingfisher.sendbird.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.sendgrid.1",
+  "ms": 19,
+  "files": 403,
+  "matches": 0,
+  "slowest": 2,
+  "slowestFile": "/tmp/claude-0/work/electron-fiddle/project/.yarn/releases/yarn-4.10.3.cjs"
+ },
+ {
+  "name": "titus:kingfisher.sendinblue.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.sentry.1",
+  "ms": 104,
+  "files": 763,
+  "matches": 0,
+  "slowest": 25,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.sentry.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.sentry.3",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.sentry.4",
+  "ms": 150,
+  "files": 9481,
+  "matches": 3,
+  "slowest": 8,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.shippo.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.shodan.1",
+  "ms": 19,
+  "files": 1,
+  "matches": 0,
+  "slowest": 19,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/bot.bots.yml"
+ },
+ {
+  "name": "titus:np.shopify.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.shopify.3",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.shopify.4",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.shopify.5",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.slack.2",
+  "ms": 0,
+  "files": 2,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:np.slack.4",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:np.slack.5",
+  "ms": 0,
+  "files": 2,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/hoppscotch/project/packages/hoppscotch-common/src/helpers/aichat/secret-references.ts"
+ },
+ {
+  "name": "titus:np.slack.6",
+  "ms": 0,
+  "files": 2,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:np.slack.3",
+  "ms": 0,
+  "files": 2,
+  "matches": 1,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets.rs"
+ },
+ {
+  "name": "titus:kingfisher.snyk.1",
+  "ms": 4,
+  "files": 16,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.sonarcloud.1",
+  "ms": 1424,
+  "files": 124,
+  "matches": 0,
+  "slowest": 136,
+  "slowestFile": "/tmp/claude-0/work/bluesky-social-app/project/src/locale/locales/eu/messages.po"
+ },
+ {
+  "name": "titus:np.sonarqube.1",
+  "ms": 4,
+  "files": 124,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:np.sourcegraph.1",
+  "ms": 1,
+  "files": 1,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.spotify.1",
+  "ms": 597,
+  "files": 81,
+  "matches": 0,
+  "slowest": 142,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.sqlddl.1",
+  "ms": 296,
+  "files": 3896,
+  "matches": 1,
+  "slowest": 33,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.square.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.square.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.sslmate.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.stabilityai.1",
+  "ms": 15296,
+  "files": 2632,
+  "matches": 0,
+  "slowest": 1237,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.stackhawk.1",
+  "ms": 1,
+  "files": 7,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.statuspage.1",
+  "ms": 30,
+  "files": 202,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/adw-1.d.ts"
+ },
+ {
+  "name": "titus:np.stripe.3",
+  "ms": 367,
+  "files": 1475,
+  "matches": 0,
+  "slowest": 58,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.stripe.1",
+  "ms": 7,
+  "files": 129,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/adw-1.d.ts"
+ },
+ {
+  "name": "titus:np.stripe.2",
+  "ms": 47,
+  "files": 327,
+  "matches": 0,
+  "slowest": 16,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.supabase.1",
+  "ms": 1,
+  "files": 2,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:kingfisher.supabase.2",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:kingfisher.tailscale.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/atuin/project/crates/atuin-common/src/secrets/vendors.rs"
+ },
+ {
+  "name": "titus:np.tavily.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.teamcity.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.telegram.1",
+  "ms": 19,
+  "files": 66,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.thingsboard.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.thingsboard.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.thingsboard.3",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.together.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.travisci.1",
+  "ms": 1045,
+  "files": 26,
+  "matches": 0,
+  "slowest": 299,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.travisci.2",
+  "ms": 3720,
+  "files": 4,
+  "matches": 0,
+  "slowest": 1449,
+  "slowestFile": "/tmp/claude-0/work/documenso/project/apps/docs/content/docs/developers/getting-started/authentication.mdx"
+ },
+ {
+  "name": "titus:np.truenas.1",
+  "ms": 2,
+  "files": 280,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/static/web/_next/static/chunks/08ncx1vjsvcx_.js"
+ },
+ {
+  "name": "titus:np.truenas.2",
+  "ms": 34,
+  "files": 1099,
+  "matches": 0,
+  "slowest": 6,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/docs/api/index.html"
+ },
+ {
+  "name": "titus:np.truenas.3",
+  "ms": 11904,
+  "files": 33856,
+  "matches": 0,
+  "slowest": 229,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/src/Extensions/extensions.svg"
+ },
+ {
+  "name": "titus:np.twilio.1",
+  "ms": 2,
+  "files": 54,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/kotlinconf/project/backend/src/main/resources/years/2025/conference.json"
+ },
+ {
+  "name": "titus:np.twitch.1",
+  "ms": 10,
+  "files": 336,
+  "matches": 0,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/adw-1.d.ts"
+ },
+ {
+  "name": "titus:np.twitter.2",
+  "ms": 1133,
+  "files": 25,
+  "matches": 0,
+  "slowest": 1064,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:np.twitter.3",
+  "ms": 146,
+  "files": 406,
+  "matches": 0,
+  "slowest": 10,
+  "slowestFile": "/tmp/claude-0/work/owncast/project/docs/api/index.html"
+ },
+ {
+  "name": "titus:np.twitter.4",
+  "ms": 209,
+  "files": 12948,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/fixture/ga4_report_imported_pages.json"
+ },
+ {
+  "name": "titus:kingfisher.typeform.1",
+  "ms": 0,
+  "files": 12,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/hoppscotch/project/packages/hoppscotch-common/src/composables/oauth2/useOAuth2GrantTypes.ts"
+ },
+ {
+  "name": "titus:kingfisher.unattend.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.unattend.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.vastai.1",
+  "ms": 53,
+  "files": 149,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/opengym/project/catalogue/i18n/it.json"
+ },
+ {
+  "name": "titus:kingfisher.vercel.1",
+  "ms": 1514,
+  "files": 54,
+  "matches": 0,
+  "slowest": 396,
+  "slowestFile": "/tmp/claude-0/work/actual/project/.yarn/releases/yarn-4.17.1.cjs"
+ },
+ {
+  "name": "titus:kingfisher.viewstate.1",
+  "ms": 0,
+  "files": 1,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/karakeep/project/packages/shared-react/hooks/query-invalidation.ts"
+ },
+ {
+  "name": "titus:kingfisher.viewstate.2",
+  "ms": 0,
+  "files": 8,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/mRemoteNG/Config/Connections/SqlConnectionsLoader.cs"
+ },
+ {
+  "name": "titus:np.vmware.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.voyageai.api_key",
+  "ms": 6,
+  "files": 76,
+  "matches": 0,
+  "slowest": 1,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/device.mobiles.yml"
+ },
+ {
+  "name": "titus:np.wakatime.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.wakatime.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:kingfisher.wandb.1",
+  "ms": 118,
+  "files": 962,
+  "matches": 0,
+  "slowest": 9,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:np.wireguard.1",
+  "ms": 230,
+  "files": 178,
+  "matches": 0,
+  "slowest": 134,
+  "slowestFile": "/tmp/claude-0/work/mremoteng/project/ExternalConnectors/DSS/SecretServerRestClient.cs"
+ },
+ {
+  "name": "titus:np.wireguard.2",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.wpengine.1",
+  "ms": 2950,
+  "files": 230,
+  "matches": 0,
+  "slowest": 909,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-4.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.yandex.1",
+  "ms": 1419,
+  "files": 96,
+  "matches": 0,
+  "slowest": 273,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/ua_inspector/device.mobiles.yml"
+ },
+ {
+  "name": "titus:kingfisher.yelp.1",
+  "ms": 1779,
+  "files": 22,
+  "matches": 0,
+  "slowest": 607,
+  "slowestFile": "/tmp/claude-0/work/ctk-theme-builder/project/get-pip.py"
+ },
+ {
+  "name": "titus:np.youtube.1",
+  "ms": 8,
+  "files": 27,
+  "matches": 3,
+  "slowest": 3,
+  "slowestFile": "/tmp/claude-0/work/pot-desktop/project/public/tesseract-core-simd-lstm.wasm.js"
+ },
+ {
+  "name": "titus:np.zapier.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ },
+ {
+  "name": "titus:np.zendesk.1",
+  "ms": 40523,
+  "files": 29511,
+  "matches": 0,
+  "slowest": 991,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.zhipu.1",
+  "ms": 216,
+  "files": 79802,
+  "matches": 0,
+  "slowest": 4,
+  "slowestFile": "/tmp/claude-0/work/workbench-gtk/project/demos/workbench-types/gtk-3.0.d.ts"
+ },
+ {
+  "name": "titus:kingfisher.zohocrm.1",
+  "ms": 5,
+  "files": 353,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": "/tmp/claude-0/work/plausible/project/priv/disposable_email_domains.txt"
+ },
+ {
+  "name": "titus:kingfisher.zuplo.1",
+  "ms": 0,
+  "files": 0,
+  "matches": 0,
+  "slowest": 0,
+  "slowestFile": null
+ }
+]

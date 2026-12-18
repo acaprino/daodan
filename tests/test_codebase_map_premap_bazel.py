@@ -65,6 +65,17 @@ def test_the_root_module_is_a_unit_without_its_external_modules(tmp_path):
     assert module["depends_on"] == []
 
 
+def test_a_module_without_a_name_is_a_unit_and_a_gap(tmp_path):
+    def nameless(command, result):
+        return {**result, "stdout": json.dumps({**json.loads(result["stdout"]), "name": ""})} \
+            if "mod" in command["argv"] else result
+    record = build(tmp_path, "sys-bazel", nameless)
+    [module] = by_name(record, "bazel-module").values()
+    assert module["name"] is None
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_partial"]
+    assert gap["path"] == "MODULE.bazel" and "name" in gap["detail"] and gap["remedy"]
+
+
 def test_a_failed_query_is_a_gap_and_states_no_target(tmp_path):
     def fail(command, result):
         return {**result, "returncode": 7, "stdout": "", "stderr": "ERROR: no such package '@@rules_cc+//cc'"} \

@@ -337,18 +337,20 @@ class PassLifecycleTests(unittest.TestCase):
             self.assertEqual(snap.rel, {"server/app.py": "server/app.py"})
 
     def test_a_fresh_store_starts_the_pass_only_when_asked_to_run_commands_and_tells_it_what(self):
-        """With nothing to run a fresh store starts nothing; asked to run (`run_commands`), the pass starts on it and
-        its command says what, so its static steps answer fresh and its dynamic step runs what is picked. A pass that
-        runs is not started twice, and a value the pass does not know is refused before any process."""
+        """With nothing said, or `none`, a fresh store starts nothing; asked by name to run (`run_commands`), the pass
+        starts on it and its command says what, so its static steps answer fresh and its dynamic step runs what is
+        picked. A pass that runs is not started twice, and a value the pass does not know is refused before any
+        process."""
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
-        self.assertNotIn("--run-commands", resolve_edges.engine_command(self.manifest, report))
-        self.assertEqual(resolve_edges.engine_command(self.manifest, report, "preselected")[-2:],
-                         ["--run-commands", "preselected"])
+        self.assertNotIn("--run-commands", resolve_edges.engine_command(self.manifest, report))  # the pass's own
+        for said in ("preselected", "none"):
+            self.assertEqual(resolve_edges.engine_command(self.manifest, report, said)[-2:], ["--run-commands", said])
         self.run_pass()
         self.addCleanup(resolve_edges.running_record(self.manifest).unlink, missing_ok=True)
         child = mock.Mock(pid=os.getpid())
         with mock.patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn:
             self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "none")
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest, run_commands="none")["action"], "none")
             spawn.assert_not_called()
             with self.assertRaises(ValueError):
                 resolve_edges.ensure_edges(self.manifest, run_commands="all")
@@ -378,7 +380,8 @@ class PassLifecycleTests(unittest.TestCase):
         import contextlib
         import io
         from daodan.core import pipeline
-        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, "none")
+        from daodan.core import dynamic
+        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, dynamic.DEFAULT)
         self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass", "--run-commands", "chosen"])
                          .run_commands, "chosen")
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
@@ -610,6 +613,34 @@ class PreparedEnvironmentTests(unittest.TestCase):
         self.assertEqual(manifests, ["api/requirements.txt", "pyproject.toml"])
         self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
                          ["fastapi==0.115.0", "httpx>=0.27", "pytest", "ruff==0.6.0"])
+
+    def test_setup_cfg_and_setup_py_give_the_requirements_setuptools_reads_there_and_nothing_computed(self):
+        (self.root / "cfg").mkdir()
+        (self.root / "cfg/setup.cfg").write_text(
+            "[options]\ninstall_requires =\n    dearpygui >= 2.3  # the window\n    pyvo\n"
+            "[options.extras_require]\ntest = pytest-qt\n[options.entry_points]\nconsole_scripts =\n    a = b:c\n",
+            encoding="utf-8")
+        (self.root / "cfg/setup.py").write_text(
+            "from setuptools import setup\nNEEDS = ['tabulate']\n"
+            "setup(install_requires=NEEDS + ['pandas'], extras_require={'gui': ['PySide6']})\n",
+            encoding="utf-8")
+        (self.root / "lit").mkdir()
+        (self.root / "lit/setup.py").write_text(
+            "import setuptools\nsetuptools.setup(install_requires=['requests>=2', 'git+https://example.org/x.git'])\n",
+            encoding="utf-8")
+        names = ["cfg/setup.cfg", "cfg/setup.py", "lit/setup.py"]
+        manifests = resolve_edges.python_manifests(self.root, names)
+        self.assertEqual(manifests, names)
+        self.assertEqual(resolve_edges._declared_requirements(self.root, manifests, "uv"),
+                         ["PySide6", "dearpygui >= 2.3", "pytest-qt", "pyvo", "requests>=2"])
+
+    def test_requirements_use_pips_continuations_and_ignore_file_options_and_invalid_lines(self):
+        (self.root / "requirements.txt").write_text(
+            "httpx[http2]==0.27 ; python_version >= '3.10' \\\n    --hash=sha256:abc\n"
+            "attrs==24.2.0 --hash=sha256:def\n-r other.txt\nthing==not a version\n"
+            "url@file:vendor/pkg.whl\n-e ./src\n", encoding="utf-8")
+        self.assertEqual(resolve_edges._declared_requirements(self.root, ["requirements.txt"], "uv"),
+                         ["attrs==24.2.0", 'httpx[http2]==0.27; python_version >= "3.10"'])
 
     def test_uv_is_daodan_s_pin_checked_against_its_release_and_never_the_path_s(self):
         """The uv on the PATH comes from a release Daodan cannot vouch for: uv is the pin the pre-map and the
@@ -904,23 +935,26 @@ class MultiLanguageTests(unittest.TestCase):
         self.assertIsNone(reason, reason)
         self.assertEqual(list(binding["languages"]), ["typescript"])
 
-    def stage_runner(self, outcomes, calls):
+    def stage_runner(self, outcomes, calls, logs):
         """A fake `subprocess.run` writing each stage's report as the stage would."""
         def run(command, **_options):
             name, report = command[0], Path(command[1])
             calls.append(name)
+            if name in logs:
+                with report.with_name(engine_pass.LOG_NAME).open("a", encoding="utf-8") as log:
+                    log.write(logs[name])
             if outcomes[name] is not None:
                 report.write_text(json.dumps(outcomes[name]), encoding="utf-8")
             return subprocess.CompletedProcess(command, 0 if outcomes[name] else 1)
         return run
 
-    def run_whole_pass(self, outcomes, free=8 * 2**30):
+    def run_whole_pass(self, outcomes, free=8 * 2**30, *, logs=None):
         calls = []
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
         with mock.patch.object(engine_pass, "stage_command",
                                side_effect=lambda spec, manifest, path:
                                [spec.name, str(path)]), \
-                mock.patch.object(subprocess, "run", side_effect=self.stage_runner(outcomes, calls)), \
+                mock.patch.object(subprocess, "run", side_effect=self.stage_runner(outcomes, calls, logs or {})), \
                 mock.patch.object(engine_pass, "free_memory", return_value=free):
             result = resolve_edges.run_pass(self.manifest, report)
         return result, calls
@@ -948,15 +982,45 @@ class MultiLanguageTests(unittest.TestCase):
 
     def test_an_engine_that_runs_out_of_memory_starts_no_other(self):
         result, calls = self.run_whole_pass({
-            "scip-python": {"available": False, "reason": "MemoryError in scip-python",
-                            "memory_exhausted": True},
+            "scip-python": {"available": False, "reason": "MemoryError in scip-python"},
             "scip-typescript": {"available": True}})
         self.assertEqual(calls, ["scip-python"])
+        self.assertTrue(result["engines"]["scip-python"]["memory_exhausted"])
         self.assertEqual(result["languages"]["python"]["state"], "failed")
         self.assertEqual(result["languages"]["typescript"],
                          {"state": "failed", "engine": "scip-typescript",
                           "reason": "not started: the scip-python engine ran out of memory"})
         self.assertIn(engine_pass.MEMORY_REMEDY, self.remedies())
+
+    def test_a_memory_error_in_the_current_log_stops_later_engines_with_or_without_a_report(self):
+        for stage in ({"available": False, "reason": "indexer exited"}, None):
+            with self.subTest(stage=stage):
+                result, calls = self.run_whole_pass(
+                    {"scip-python": stage, "scip-typescript": {"available": True}},
+                    logs={"scip-python": "fatal: Cannot allocate memory\n" + "more output\n" * 6000})
+                self.assertEqual(calls, ["scip-python"])
+                self.assertTrue(result["engines"]["scip-python"]["memory_exhausted"])
+
+    def test_an_old_memory_error_never_stops_the_current_pass(self):
+        self.manifest.with_name(engine_pass.LOG_NAME).write_text("previous run: std::bad_alloc\n", encoding="utf-8")
+        for stage in (None, {"available": False, "reason": "indexer exited"}):
+            with self.subTest(stage=stage):
+                result, calls = self.run_whole_pass(
+                    {"scip-python": stage, "scip-typescript": {"available": True}},
+                    logs={"scip-python": "missing package\n"})
+                self.assertEqual(calls, ["scip-python", "scip-typescript"])
+                self.assertFalse(result["engines"]["scip-python"].get("memory_exhausted"))
+
+    def test_a_partial_index_keeps_its_fresh_language_and_stops_after_memory_exhaustion(self):
+        for evidence in ({"memory_exhausted": True},
+                         {"gaps": [{"kind": "build_not_indexed", "detail": "build: OUT OF MEMORY"}]}):
+            with self.subTest(evidence=evidence):
+                stage = {"available": True, "engine": "scip-python@0.6.8",
+                         "languages": {"python": {"state": "fresh"}}, **evidence}
+                result, calls = self.run_whole_pass({"scip-python": stage, "scip-typescript": {"available": True}})
+                self.assertEqual(calls, ["scip-python"])
+                self.assertEqual(result["languages"]["python"]["state"], "fresh")
+                self.assertTrue(result["available"])
 
     def test_an_engine_waits_for_free_memory(self):
         result, calls = self.run_whole_pass({"scip-python": None, "scip-typescript": None}, free=2**30)
@@ -1701,13 +1765,15 @@ class IndexerStageTests(unittest.TestCase):
 
     def test_the_gaps_an_indexer_reports_reach_the_pass_and_its_events(self):
         """What the preparation could not do (a restore, a toolchain) is said by the stage and the pass, with the
-        language indexed all the same."""
+        language available but waiting for a complete restore."""
         from daodan.core.pipeline import events
         _project, manifest = self.project("go")
         gap = {"kind": "restore_failed", "manager": "maven", "path": ".", "detail": "[ERROR] Could not resolve x"}
         result, _started, _indexed = self.run_stage(
             "scip-go", manifest, lambda *args, **kwargs: {**self.contract("go"), "gaps": [gap]})
-        self.assertEqual(result["languages"]["go"]["state"], "fresh")
+        self.assertTrue(result["available"])
+        self.assertEqual(result["languages"]["go"]["state"], "partial")
+        self.assertEqual(result["languages"]["go"]["reason"], gap["detail"])
         self.assertEqual(result["engines"]["scip-go"]["gaps"], [gap])
         journal, _cursor = events.read(manifest.with_name(events.JOURNAL))
         said = [event for event in journal if event["kind"] == "gap" and event["step"] == "link_calls"]

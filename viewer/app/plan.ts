@@ -23,6 +23,7 @@ const WHAT: Record<string, string> = {
   find_entry_points: 'Trova da dove parte il programma: rotte, comandi, attività pianificate.',
   link_calls: 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.',
   run_and_observe: 'Esegue test e app nel container e registra le chiamate reali.',
+  check_dependencies: 'Confronta le dipendenze raccolte con gli avvisi del catalogo locale.',
   assemble_graph: 'Unisce i risultati e segnala che cosa manca.',
 };
 // The title of a step and what it does; a step there are no words for is named by its id.
@@ -52,7 +53,21 @@ const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'mem
 
 // A step that ended says how its actions did: all of them, some, or none.
 const PARTLY = 'Completata in parte';
+const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito nullo' };
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
+  if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: 'Non eseguita', why: 'Analisi dinamica disattivata.', tone: undefined };
+  if (step.state === 'done' && step.security) {
+    const { state, findings, registry } = step.security;
+    if (state === 'unavailable') return { status: 'done', said: 'Verifica non disponibile', why: '', tone: 'warning' };
+    if (findings) return { status: 'done', said: plural(findings, 'segnalazione', 'segnalazioni'), why: '', tone: 'danger' };
+    if (registry) return { status: 'done', said: 'Avvisi sui tag npm', why: '', tone: 'warning' };
+    if (state === 'partial') return { status: 'done', said: 'Verifica parziale', why: '', tone: 'warning' };
+  }
+  if (step.state === 'done' && step.outcome) {
+    if (step.outcome === 'none') return { status: 'error', said: OUTCOME.none, why: step.cause ?? '', tone: 'danger' };
+    if (step.outcome === 'partial') return { status: 'done', said: PARTLY, why: '', tone: 'warning' };
+    return { status: 'done', said: SAID.done, why: '', tone: 'success' };
+  }
   const own = step.state === 'done' ? actions.filter(action => action.step === step.id) : [];
   if (!own.some(action => action.state === 'failed' || action.state === 'not_possible')) return null;
   return own.some(action => action.state === 'done' || action.state === 'skipped')
@@ -95,13 +110,38 @@ const KIND: Record<PlanAction['kind'], (action: PlanAction) => string> = {
   entries: action => `Punti di ingresso: ${action.target.source ?? ''}`,
   resolve: action => `Chiamate: ${languages(action)}`,
   observe: action => `Esecuzione dei test: ${languages(action)}`,
-  explore: action => `Esplorazione dell’app in ${action.target.root ?? ''}`,
+  explore: action => action.target.surface === null ? `Avvio del servizio in ${action.target.root}` : `Esplorazione dell’app in ${action.target.root ?? ''}`,
   assemble: () => 'Unione dei grafi',
+  security: () => 'Controllo delle dipendenze',
 };
 const ACTION_STATE: Record<PlanAction['state'], [string, BadgeTone | undefined]> = {
   pending: ['In attesa', undefined], running: ['In corso', 'info'], done: ['Fatta', 'success'], failed: ['Non riuscita', 'danger'],
   skipped: [UP_TO_DATE, 'success'], not_possible: ['Non possibile', 'warning'], awaiting_approval: ['Attende la tua risposta', 'warning'],
 };
+// A revision has no live plan. Use only what the analysis recorded for it.
+export function recordedStep(step: PlanStep) {
+  const result = (item: Pick<PlanStep, 'outcome' | 'reused'>, fallback: string) =>
+    [item.outcome ? OUTCOME[item.outcome] : fallback, item.reused && 'Risultato riutilizzato'].filter(Boolean).join(' · ');
+  const off = step.requested === false && step.state === 'skipped';
+  const status = off ? 'Non eseguita per scelta' : result(step, SAID[step.state]);
+  const details = [
+    !off && cause(step),
+    ...step.actions?.map(action => [action.id.slice(step.id.length + 1), off ? 'Non eseguita' :
+      result(action, ACTION_STATE[action.state]?.[0] ?? action.state), !off && cause(action)].filter(Boolean).join(' · ')) ?? [],
+    ...step.work?.flatMap(run => [
+      [run.root, run.runner ?? run.target ?? run.analyzer, run.declared_in, result(run, run.state),
+        run.state === 'no_longer_offered' ? 'Comando non più disponibile' : run.state === 'not_planned' ? 'Non pianificato' :
+          run.state === 'not_started' ? 'Avvio non riuscito' :
+          run.outcome !== 'total' && run.state].filter(Boolean).join(' · '),
+      ...run.tests?.map(check => [run.root, 'Test prima dell’avvio', check.path,
+        { passed: 'Superato', failed: 'Fallito', not_run: 'Non eseguito' }[check.state],
+        check.exit !== undefined && `Codice di uscita ${check.exit}`].filter(Boolean).join(' · ')) ?? [],
+    ]) ?? [],
+    ...step.problems?.map(problem => [problem.analyzer, problem.language, problem.kind, cause(problem)].filter(Boolean).join(' · ')) ?? [],
+  ];
+  return { name: [wordsOf(step.id).title, step.requested === true && 'Richiesta', status].filter(Boolean).join(' · '),
+    about: [...new Set(details.filter(Boolean))].join('\n') };
+}
 // The command an app is explored with, where the person or the assistant stated it.
 const STATED: Record<NonNullable<PlanAction['grade']>, string> = { confermato: 'Comando confermato da te', proposto: 'Comando proposto dall’assistente' };
 
@@ -117,7 +157,10 @@ export type ActionRow = {
 export function actionRow(action: PlanAction): ActionRow {
   const adapter = action.id.startsWith(action.step + ':') ? action.id.slice(action.step.length + 1) : '';
   const tools = action.tools?.length ? action.tools.join(', ') : adapter;
-  const [state, tone] = ACTION_STATE[action.state] ?? [action.state, undefined];
+  const [state, tone] = action.state === 'skipped' && action.cause ? ['Non eseguita', undefined] as const
+    : action.state === 'done' && action.outcome === 'partial' ? [PARTLY, 'warning'] as const
+    : action.state === 'done' && action.outcome === 'none' ? [OUTCOME.none, 'danger'] as const
+    : ACTION_STATE[action.state] ?? [action.state, undefined];
   const files = action.target.files !== undefined ? plural(action.target.files, 'file', 'file')
     : action.target.technologies !== undefined ? plural(action.target.technologies, 'tecnologia', 'tecnologie') : '';
   const waiting = action.state === 'awaiting_approval';
@@ -153,6 +196,9 @@ export function gapRows(s: Run & Pick<Snapshot, 'graph'>): GapRow[] {
   const plan = planOf(s), rows: GapRow[] = [];
   const alone = (what: string, detail: string) => rows.push({ what, detail, line: detail });
   const named = (what: string, detail: string) => rows.push({ what, detail, line: `${what}: ${detail}` });
+  const security = plan?.steps.find(step => step.state === 'done' && step.security)?.security;
+  if (security && security.state !== 'ready') named('Sicurezza dipendenze',
+    security.state === 'partial' ? 'Copertura parziale' : 'Verifica non disponibile');
   for (const gap of plan?.gaps ?? []) alone(GAP[gap.kind] ?? 'Analisi', gap.detail);
   for (const step of plan?.steps ?? []) if (step.state === 'failed') named(wordsOf(step.id).title, cause(step) || 'non riuscita');
   for (const action of plan?.actions ?? []) {
@@ -197,6 +243,8 @@ export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null &&
 // Coverage is shared by the status row and the desktop notice. A finished plan can still have gaps.
 function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
   if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
+  if (planOf(s)?.steps.some(step => step.state === 'done' && (step.security?.findings || step.security?.registry)))
+    return 'Analisi completata con avvisi sulle dipendenze';
   return gapRows({ server: s.server, graph: s.graph ?? null }).length ? 'Analisi completata con lacune' : 'Analisi completata';
 }
 

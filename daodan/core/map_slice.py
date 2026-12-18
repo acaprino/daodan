@@ -20,8 +20,7 @@ def project_slice(plan, request, *, authority, indexes=None):
     """Project the frozen scope for an I1 consumer; reverify all input bindings."""
     scope._verify_cursor(plan)
     with ExitStack() as stack:
-        stores, bindings, bound, paths, stamps, digest = scope._inputs(
-            request, authority, plan['index_paths'] if indexes is None else indexes, stack)
+        stores, bindings, bound, paths, stamps, digest = scope._resume_inputs(plan, request, authority, indexes, stack)
         if digest != plan['input_digest']:
             raise ValueError('cursor_stale: map-slice inputs changed')
         sites = {row['entity_id'] for row in plan['edit_candidates']}
@@ -42,7 +41,7 @@ def project_slice(plan, request, *, authority, indexes=None):
                            entities=[i for i in identities if i in core or i in sites],
                            leads=[i for i in identities if i not in core and i not in sites])
                       for path, identities in sorted(by_file.items())]
-        view = edge_view.load_edge_view(stores['candidate'], engine_store=paths['engine'])
+        view = edge_view.load_edge_view(stores['candidate'], engine_store=paths.get('engine'))
         calls = []
         for ref in view['references']:
             source = ref['file']
@@ -95,5 +94,5 @@ def project_slice(plan, request, *, authority, indexes=None):
             outside_boundary=copy.deepcopy(plan['outside_boundary']),
             validation_obligations=copy.deepcopy(plan['validation_obligations']),
             task_complete=False, validation_complete=False, write_authorized=False)
-        scope._stable(stores, bindings, paths, stamps, bound['read_boundary'])
+        scope._stable(stores, bindings, stamps, bound['read_boundary'])
         return result

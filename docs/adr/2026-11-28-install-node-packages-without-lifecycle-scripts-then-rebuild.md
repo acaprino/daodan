@@ -33,7 +33,7 @@ and the scripts ran as one step.
 
 - Install with the scripts, in one step: replaced on 2026-11-28.
 - The same rebuild with `--network none`: this was the first form on 2026-11-28. It was replaced the same day,
-  when every phase went behind the proxy ([Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)).
+  when every phase went behind the proxy ([Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)).
 - Skip the scripts altogether: not chosen. The files they generate are what the compiler reads, as in a CI's install.
 
 ## Consequences
@@ -52,5 +52,5 @@ and the scripts ran as one step.
 ## Related
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
-- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
+- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
 - [Resolve calls through one evidence model over SCIP indexes from the official compilers](2026-11-27-resolve-calls-through-one-evidence-model-over-scip-indexes.md)

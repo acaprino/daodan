@@ -1,11 +1,20 @@
 # Data model: a run and its artifacts
 
-An analysis of a project is a **run**. A run is a folder: one snapshot of the project's files and, beside it, one
-record for each thing the pipeline derives from that snapshot. This page follows those records in the order they are
-written and says, for each, who writes it and who reads it. The steps themselves are described in
-[How Daodan works](../overview/how-daodan-works.md) and, one page each, under
-[`docs/architecture/steps/`](../architecture/README.md); who owns each fact is fixed by the
-[pipeline contract](../specs/pipeline-contract.md). Terms are in the [glossary](glossary.md).
+[← Modules](modules.md) · [L2 · Concepts 5 of 5](../README.md#l2--concepts) · [Architecture →](../architecture/README.md)
+
+One analysis of a project is a **run**. In its folder, Daodan keeps a **snapshot** of what it read and the
+records it derived from that snapshot. Reading those records together gives you the map.
+
+Suppose you want to check why the [example shop](../overview/what-is-daodan.md) connects a request to
+`create_order`. Start with the result and work back to the source.
+
+1. In `flow-links.json`, find the link for `POST /orders` or the gap explaining why it is missing.
+2. In `entry-points.json`, find the server route and its handler.
+3. In `manifest.sqlite`, look up the function and its location in the source.
+
+The diagram follows the records in the order Daodan writes them. [How Daodan works](../overview/how-daodan-works.md)
+follows the same example through the analysis. The [architecture](../architecture/README.md) and
+[pipeline contract](../specs/pipeline-contract.md) identify who writes and reads each record.
 
 ## The chain
 
@@ -17,10 +26,11 @@ snapshot/manifest.sqlite ── file inventory, then every file as read (symbols
    │
    ├─ 3 recognize_stack ──► stack.json
    ├─ 4 find_modules ─────► premap.json, modules.json (+ modules.md) ─► technologies.json ─► ui.json
-   ├─ 5 find_entry_points ► entry-points.json
-   ├─ 6 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
+   ├─ 5 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
+   ├─ 6 find_entry_points ► entry-points.json
    ├─ 7 run_and_observe ──► commands-box.json, observed edges in engine-edges.sqlite, observed-controls.json
-   └─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
+   ├─ 8 assemble_graph ───► module edges in modules.json, flow-links.json, the verdict in engine-report.json
+   └─ 9 check_dependencies ► security.json (separate from the graph)
                                    │
                                    ▼
                     the graph (no file of its own: the records above, read together)
@@ -69,18 +79,19 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 
 | Artifact | Format | Written by | Read by | What it holds |
 |---|---|---|---|---|
-| File inventory | Tables of `manifest.sqlite` | Step 1 `list_files` (`file_inventory.write`) | Step 2; steps 3 and 4, which need nothing else of the snapshot; step 5 | One row per file of the perimeter: size, time, hash of the bytes, language. The header names the files left out and why. It is staged in a temporary file and removed once step 2 has published the snapshot |
+| File inventory | Tables of `manifest.sqlite` | Step 1 `list_files` (`file_inventory.write`) | Step 2; steps 3 and 4, which need nothing else of the snapshot; step 6 | One row per file of the perimeter: size, time, hash of the bytes, language. The header names the files left out and why. It is staged in a temporary file and removed once step 2 has published the snapshot |
 | `manifest.sqlite` | SQLite (`manifest.json` when the run asks for the JSON format) | Step 2 `read_code` (`snapshot.write_reading`) | Every later step and every query | The snapshot: the inventory plus, per file, its outline, declarations, references and imports as the parser read them |
 | `retrieval.sqlite` | SQLite | `retrieval.ensure_index`, after the snapshot is written | Code search | The lexical index of the snapshot |
-| `stack.json` | JSON `daodan/stack/v2` | Step 3 `recognize_stack` (`stack_recognition.ensure`) | Steps 4 and 5, `technologies` | The frameworks, libraries, tools and services the pinned stack-analyser found, each with its signs, and the build tools that choose the pre-map's sources |
+| `stack.json` | JSON `daodan/stack/v2` | Step 3 `recognize_stack` (`stack_recognition.ensure`) | Steps 4 and 6, `technologies` | The frameworks, libraries, tools and services the pinned stack-analyser found, each with its signs, and the build tools that choose the pre-map's sources |
 | `premap.json` | JSON `daodan/premap/v1` | Step 4 `find_modules` (`premap.ensure`) | Steps 4 to 7, the static links | The pre-map: build units, toolchains, packages, declared services and commands, and the gaps, each fact with the sources that state it |
 | `modules.json`, `modules.md` | JSON `daodan/module-graph/v1`, and its Markdown view | Step 4 writes the modules before the pre-map (`modules.ensure_structure`) and aligns them with it afterwards (`modules.sync_with_premap`); step 8 adds the `imports` and `calls` edges (`modules.ensure_graph`) | Steps 7 and 8, the links, the envelope, the MCP module queries | The module graph: modules with provenance and status, their files, and the edges between them. See [Modules](modules.md) |
 | `proposals.json` | JSON `daodan/module-proposals/v1` | The module tool, from a model's answer | `modules` | The ledger of proposed modules, verified against the snapshot when the graph is derived |
 | `technologies.json` | JSON `daodan/technologies/v1` | Step 4 (`technologies.ensure`) | Step 7, the links, the envelope | The technologies of the project and, per module, the frameworks, libraries, services and tools its files declare |
 | `ui.json` | JSON | Step 4 (`ui_context.ensure`) | The plan, step 7, the envelope | The interfaces of the project: per target its folder, surface, kind and technology. A stub with the gap `ui_model_unavailable` when no model is configured |
-| `entry-points.json` | JSON `daodan/entry-points/v1` | Step 5 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
-| `engine-edges.sqlite` | SQLite, schema 5 | Step 6 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
-| `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 6; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `engine-edges.sqlite` | SQLite, schema 5 | Step 5 `link_calls`, one analyzer per language (`resolve_edges.run_pass`); step 7 adds observed ends | Every reader of calls, through `edge_view` | Per reference, the declaration it reaches, with a verdict and a confidence (`confirmed`, `uncertain`, `observed`), and the holes: references no analyzer resolved |
+| `engine-report.json`, `engine-pass.log` | JSON, text | The pass of step 5; the pipeline adds the verdict of step 8 | `engine_pass`, the App's status | The state of the pass per language, and the assembly's verdict (`ready`, `partial`, `failed`) with its gaps |
+| `entry-points.json` | JSON `daodan/entry-points/v1` | Step 6 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
+| `security.json` | JSON `daodan/security/v1` | Step 9 replaces it atomically | The person reviewing the [dependency check](../architecture/steps/09-check-dependencies.md) | Exact matches, unresolved requests, registry tags, release notices, catalog status and coverage gaps |
 | `commands-box.json` | JSON box | Step 7, before it runs anything (the delegated task `commands`) | Step 7, the plan | The start and test commands the task checked or proposed; a stub when no engine is set |
 | `runnable-box.json` | JSON box | The delegated task `runnable` (`daodan delegate runnable`) | The envelope | Per module, its category, kind, surfaces and whether it runs |
 | `observed-controls.json` | JSON | Step 7, when it explores an app in a browser (`observed_entries.write`) | The links, the envelope | Per explored app, the pages opened and the controls pressed |
@@ -90,7 +101,7 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 | `entry-candidates.json` | JSON | `entries.cached_syntax` | The flows tool | A cache of the places where a flow may start, as read from the syntax trees |
 | `system-map.json` | JSON `daodan/system-map/v1` | The system map tool, from a model's answer | The MCP flow queries | The system map a model proposed and Daodan verified |
 | `visual.json` | JSON `daodan/visual@1` | `visual.export`, in `<store>/views/<run>/<digest>/` | `visual.py serve` | One exported envelope. See [the envelope's fields](../specs/visual-envelope.md) |
-| `project.daodan` | SQLite, format version 1 | The App, after the pass ends (`project_file.analyse`) | The App | The project file: the map as versioned objects, manual edits, network answers and commands. See [the project file format](../specs/project-file.md) |
+| `project.daodan` | SQLite, format version 4 | The App, after the pass ends (`project_file.analyse`) | The App | The project file: the map as versioned objects, manual edits, network answers and commands. See [the project file format](../specs/project-file.md) |
 
 A **box** is the record of a task delegated to a model; a **gap** is a recorded absence with its cause. Both words
 are in the [glossary](glossary.md), and gaps have their own page: [Gaps](gaps.md).
@@ -120,7 +131,7 @@ A store keeps one **published run**: the latest run whose delivery passed its ch
 
 The **working run** is the run named `working`. It follows the published run as the source changes: a refresh
 compares the files with the snapshot, reads again only what changed (everything, when more than 40% of the files
-changed), rebuilds the index, runs steps 3 to 5 and starts the engine pass. It writes how it went in
+changed), rebuilds the index, runs steps 3, 4, 6 and 9 and starts the engine pass. It writes how it went in
 `runs/working/refresh.json`.
 
 Queries on these two runs are gated. A query answers from the published or the working run only when the files on
@@ -141,8 +152,8 @@ owner compares that digest with the current inputs before the record is used:
   files it reads (the snapshot, the edge store, the module graph and its ledger, the pre-map, the entry points, the
   technologies, the observed controls).
 
-When the pipeline runs, steps 3 to 5 ask their records whether they are fresh; a fresh step is not run and the
-journal says `step.skipped`. Steps 6 and 7 skip one analyzer at a time. Step 8 always runs. The live views keep a
+When the pipeline runs, steps 3, 4 and 6 ask their records whether they are fresh; a fresh step is not run and the
+journal says `step.skipped`. Steps 5 and 7 skip one analyzer at a time. Steps 8 and 9 always run when selected. The live views keep a
 stamp of the files an envelope was built from and build it again only when one of them changes.
 
 Reuse also works inside the snapshot: a new snapshot may be written from a previous one, and a file whose bytes are
@@ -165,3 +176,7 @@ The reason for one published snapshot per reading is in the ADR
 [Publish the snapshot once, after two staged writes](../adr/2026-12-11-publish-the-snapshot-once-after-two-staged-writes.md);
 the reason for the project file is in
 [Keep each repository's map and history in one SQLite `.daodan` file](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Which part of the analysis owns each fact? →](../architecture/README.md)

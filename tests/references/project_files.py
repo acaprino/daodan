@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Write the project file (`.daodan`) of every real case that has its references.
 
-    python tests/references/project_files.py [--strict] [--from-cache DIR] [CASE ...]
+    python tests/references/project_files.py [--strict] [--from-cache DIR | --from-existing] [CASE ...]
+
+`--from-existing` writes each file again from the files and folders its own nodes name and its commit date: after a
+change of the format's schema, which refuses the files written before it, with no checkout and no tree cache.
 
 The file is written from `source.json`, `system.json`, `graph.json` and `commands.json` (`case-brief.md`) with Daodan's own
 writer of the format (`daodan/core/project_file.py`), never by an analysis of Daodan; the JSON files stay the source, and a
@@ -32,11 +35,13 @@ import argparse
 import functools
 import json
 import posixpath
+import sqlite3
 import subprocess
 import sys
 import uuid
 from collections import Counter
 from collections.abc import Iterable
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -672,6 +677,22 @@ def write_from_tree(
     return out
 
 
+def existing_tree(path: Path) -> tuple[list[str], list[str], str]:
+    """(files, folders, commit date) the project file at `path` keeps: the paths of its active `file:` and
+    `directory:` nodes, the list `verify_corpus` compares with. Read with SQLite alone, read-only, so that a file of
+    an earlier schema, which `project_file.open_project` refuses, still gives them."""
+    with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as db:
+        keys = [key for (key,) in db.execute(
+            "SELECT json_extract(n.attributes_json, '$.identity.key') FROM nodes AS n JOIN versions AS v USING (version_id)"
+            " WHERE v.until_rev IS NULL") if isinstance(key, str)]
+        (when,) = db.execute("SELECT s.git_committed_at FROM project AS p JOIN revisions AS r ON r.rev = p.head_rev"
+                             " JOIN analyses AS a USING (analysis_id) JOIN source_snapshots AS s USING (source_id)").fetchone()
+    if not when:
+        raise ValueError(f"{path.name}: no commit date to write it again from")
+    return (sorted(key.removeprefix("file:") for key in keys if key.startswith("file:")),
+            sorted(key.removeprefix("directory:") for key in keys if key.startswith("directory:")), when)
+
+
 def _git_bin() -> str:
     git = tree_scope.git_executable()
     if git is None:
@@ -695,10 +716,23 @@ def main(argv: list[str]) -> int:
     parser.add_argument("cases", nargs="*")
     parser.add_argument("--strict", action="store_true", help="Fail on any unresolved or ambiguous reference.")
     parser.add_argument("--from-cache", type=Path, help="Read cached GitHub tree JSONs (<dir>/<case>.json).")
+    parser.add_argument("--from-existing", action="store_true",
+                        help="Read the files and folders from the case's own .daodan (after a schema change).")
     args = parser.parse_args(argv)
+    if args.from_cache and args.from_existing:
+        parser.error("--from-cache and --from-existing exclude each other")
     cases = args.cases or [case for case in real_references.cases() if real_references._commands(case)]
     checkouts = HERE.parents[2] / "daodan-cases"
     for case in cases:
+        if args.from_existing:
+            existing = real_references.FIXTURES / case / f"{case}.daodan"
+            if not existing.is_file():
+                print(f"{case}: no {existing.name} to read")
+                continue
+            blobs, trees, when = existing_tree(existing)
+            path = write_from_tree(case, blobs, when, trees=trees, strict=args.strict)
+            print(f"{case}: {path.name} {path.stat().st_size // 1024} KB")
+            continue
         if args.from_cache:
             cached = json.loads((args.from_cache / f"{case}.json").read_text(encoding="utf-8"))
             source = json.loads((real_references.FIXTURES / case / "source.json").read_text(encoding="utf-8"))

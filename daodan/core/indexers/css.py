@@ -55,16 +55,25 @@ import time
 import urllib.parse
 from pathlib import Path
 
+from daodan.core.analysis_services import BatchParserRunner, IndexResult, ParserCall, ParserReply, ParserRunner
 from daodan.core import graph_algorithms
 from daodan.core.languages import stylesheet
 from daodan.core.tree_scope import DEPENDENCY_DIRS
 
 from . import css_astro, css_csstree, css_less, css_sass, css_stylus, css_svelte, css_tailwind, css_typescript, css_vue
 
+from .css_contracts import ItemParser, ParserRegistry
+
 LANGUAGE = "stylesheet"  # the label of the graph and of every store row, whatever file holds the site
-STYLESHEETS = (".css", ".scss", ".sass", ".less", ".pcss", ".postcss", ".styl", ".stylus")
 MARKUP = (".html", ".htm", ".ejs")
-COMPONENTS = {".vue": css_vue, ".svelte": css_svelte, ".astro": css_astro}
+REGISTRY = ParserRegistry(
+    sheets={"css": css_csstree, "scss": css_sass, "less": css_less, "stylus": css_stylus},
+    components=(css_vue, css_svelte, css_astro),
+)
+STYLESHEETS = REGISTRY.stylesheets
+COMPONENTS = REGISTRY.component_files
+ITEM_PARSERS = REGISTRY.items
+PARSERS = tuple(parser.SCRIPT.stem for parser in (*ITEM_PARSERS, css_typescript, css_tailwind))
 # Stylesheet and markup files no reader here takes, and why: listed in `files.missing`, never dropped. Every
 # markup suffix of the snapshot is read or here; a suffix the snapshot does not hold reaches a direct run only (`walk`).
 UNREAD = {**dict.fromkeys((".erb", ".hbs", ".handlebars", ".mustache", ".njk", ".twig", ".pug", ".jade", ".liquid",
@@ -79,7 +88,7 @@ VERSIONED_RE = re.compile(r"^(.+?)[-_@]v?(\d+\.\d+(?:\.\d+)?)$")  # a path segme
 CDN_RES = ((re.compile(r"^https?://cdn\.jsdelivr\.net/npm/((?:@[^/@]+/)?[^/@]+)@([^/]+)/"), "npm"),
            (re.compile(r"^https?://unpkg\.com/((?:@[^/@]+/)?[^/@]+)@([^/]+)/"), "npm"),
            (re.compile(r"^https?://cdnjs\.cloudflare\.com/ajax/libs/([^/]+)/([^/]+)/"), "cdnjs"))
-MODULE_RE = re.compile(r"\.module\.(?:css|scss|sass|less|styl|pcss)$", re.I)
+MODULE_SUFFIXES = tuple(".module" + suffix for suffix in STYLESHEETS)
 # `@value brand: #0af;` and `@value brand, accent as a from "./colors.module.css";` (CSS Modules values).
 VALUE_RE = re.compile(r"^\s*(?P<names>[^:]+?)\s+from\s+(['\"])(?P<origin>[^'\"]+)\2\s*$|^\s*(?P<name>[\w-]+)\s*:")
 CUSTOM_SELECTOR_RE = re.compile(r":--[\w-]+")
@@ -107,7 +116,7 @@ TAG_RE = re.compile(r"<%.*?%>|\{\{.*?\}\}|\{%.*?%\}", re.S)  # EJS, and `{{ }}` 
 CUSTOM_MEDIA_RE = re.compile(r"\(\s*(--[\w-]+)\s*\)")
 SCOPE_RE = re.compile(r"^@scope\s*(?:\((?P<root>[^)]*)\))?\s*(?:to\s*\((?P<limit>[^)]*)\))?", re.I)
 INCLUDE_RE = re.compile(r"<%[-=_]?\s*include\s*(?:\(\s*(['\"])(?P<call>[^'\"]+)\1|(?P<bare>[\w./-]+))")
-SCRIPT_SUFFIXES = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".astro")
+SCRIPT_SUFFIXES = css_typescript.SUFFIXES + tuple(COMPONENTS)
 # Arcs whose target styles a page only where the page loads its sheet (compile-time ones excluded).
 LOADED_KINDS = {"class", "id", "custom-property", "keyframes", "font-face", "container"}
 COMPILE_TIME = {"@apply", "@extend", ":extend", "composes", "safelist", "@source inline"}
@@ -135,24 +144,37 @@ def _read_json(path: Path) -> dict:
     return loaded if isinstance(loaded, dict) else {}
 
 
-def _package_name(spec: str) -> str:
-    """The npm package name of `spec`, keeping `@scope/name` intact for scoped packages."""
-    parts = spec.split("/")
-    return "/".join(parts[:2]) if spec.startswith("@") and len(parts) >= 2 else parts[0]
-
-
 # The files the graph reads, or lists as missing with the reason.
-SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
+SUFFIXES = tuple(REGISTRY.by_suffix) + MARKUP + css_typescript.SUFFIXES + tuple(UNREAD)
 MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/inference-audit, 14 November 2026)
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), True
+MODELS = ("npm", "pnpm", "yarn", "bun")
+CONFIG_FILES = ("tsconfig*.json", "jsconfig.json")
+ADAPTER_FILES = ("indexers/typescript.py", "indexers/components.py", "indexers/components.cjs",
+                 "languages/stylesheet.py", "indexers/css_engines/*.json")
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
 PINS = Path(__file__).resolve().with_name("css_engines")  # package.json and lockfile of the engines
 EXPRESSIONS = Path(__file__).resolve().with_name("css_expressions.js")  # shared helper for Vue/Svelte/Astro
 CSS_ENGINES_DIR = "/daodan/state/css-engines"
-NODE_OPTIONS = "--max-old-space-size=6144"
+HEAP_MB = 6144
+NODE_OPTIONS = f"--max-old-space-size={HEAP_MB}"
 TIMEOUT = 3600
+
+
+def expected_version(indexer: dict) -> str | None:
+    versions = indexer.get("versions")
+    return hashlib.sha256(versions.encode()).hexdigest()[:12] if isinstance(versions, str) and versions else None
+
+
+def _resources(project: Path) -> dict:
+    """Keep Node's heap below the container's shared memory, including during restores."""
+    from daodan.core import preparation
+    budget = preparation.resources(preparation.node, project=project, least=3 * 2**30)
+    heap = min(HEAP_MB, preparation.node.heap_mb(budget["memory"]))
+    budget["env"]["NODE_OPTIONS"] = f"--max-old-space-size={heap}"
+    return budget
 
 
 def structure(record: dict) -> dict:
@@ -168,14 +190,13 @@ def structure(record: dict) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> dict:
-    """The analyzer's run: the graph over `files` outside dependency directories, all Node parsers and project tools
-    exclusively inside Daodan's container (`SandboxSession`, `egress.preflight`), never on the host."""
+          paths: dict | None = None, refused=(), declared: dict | None = None, engine=None) -> IndexResult:
+    """The analyzer's run: the graph over `files`, the snapshot's (its perimeter already left dependency directories
+    out), all Node parsers and project tools exclusively inside Daodan's container (`SandboxSession`,
+    `egress.preflight`), never on the host."""
     from daodan.core import sandbox_factory
     from . import runtime
     project_dir = Path(project_dir).resolve()
-    files = [rel for rel in files
-             if not any(part in DEPENDENCY_DIRS or part.startswith(".") for part in rel.split("/"))]
     declared_hosts = tuple(dict.fromkeys((declared or {}).get("hosts") or ()))
     try:
         runtime.memory(NAME, MIN_FREE)
@@ -197,11 +218,11 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
     versions = built["indexer"]["version"]
     gaps = [*list(getattr(runner, "gaps", ())), *list(getattr(tailwind, "gaps", ()))]
     return {"graph": built, "indexer": {**built["indexer"], "versions": versions,
-                                        "version": hashlib.sha256(versions.encode("utf-8")).hexdigest()[:12]},
+                                        "version": expected_version({"versions": versions})},
             **({"gaps": gaps} if gaps else {})}
 
 
-def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None, declared=None):
+def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None, declared=None) -> BatchParserRunner:
     """The pinned parsers' runner (`css_csstree`, `css_sass`, `css_less`, `css_stylus`, `css_vue`, `css_svelte`,
     `css_astro`): runs exclusively inside Daodan's container behind the egress proxy (`SandboxSession` /
     `container.run_in_container`), installing `css_engines/` with `npm ci --ignore-scripts`. Exposes `.ask(calls)`
@@ -213,7 +234,7 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
     project_dir, work_dir = Path(project_dir), Path(work_dir)
     counter = [0]
 
-    def ask(calls):
+    def ask(calls: list[ParserCall]) -> list[ParserReply]:
         calls = [(Path(script), payload) for script, payload in calls]
         if not calls:
             return []
@@ -269,20 +290,20 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
             return carried
 
         started = time.monotonic()
-        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        budget = _resources(project_dir)
         if session is not None:
             config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
+                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=1800, registries=registries,
             )
             result = session.run(
                 ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, inputs=_inputs,
+                outputs=[OUT], **budget, inputs=_inputs,
             )
         else:
             extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=1800, memory=3 * 2**30,
+                outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=1800,
                 registries=registries, inputs=_inputs, **extra,
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
@@ -311,7 +332,7 @@ def node_runner(project_dir: Path, work_dir: Path, *, engine=None, session=None,
                                    "reason": f"the container run ended {result['state']}: {exec_log.strip()[-300:]}"}))
         return answers
 
-    def runner(script, payload):
+    def runner(script: Path, payload: dict) -> ParserReply:
         return ask([(script, payload)])[0]
     runner.ask = ask
     runner.gaps = []
@@ -325,7 +346,7 @@ PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package 
 
 
 def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None,
-                    engine=None, session=None):
+                    engine=None, session=None) -> BatchParserRunner:
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
     project's code, so the script runs only in Daodan's container (`SandboxSession` / `container.run_in_container`)."""
     from daodan.core import container
@@ -334,7 +355,7 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
     from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
-    def ask(calls):
+    def ask(calls: list[ParserCall]) -> list[ParserReply]:
         """`[(script, payload)]` -> `[(data, measured)]`: the scripts in one container run, after one restore."""
         calls = [(Path(script), payload) for script, payload in calls]
         program = any(script.name == css_typescript.SCRIPT.name for script, _ in calls)
@@ -373,7 +394,7 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         shutil.rmtree(box, ignore_errors=True)
         registries = tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"],
                                           *(declared or {}).get("hosts", ())]))
-        env = {**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}
+        budget = _resources(project_dir)
         inputs_fn = lambda: {
             **{f"{preparation.IN}/{script.name}": script for script, _ in calls},
             **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
@@ -384,17 +405,17 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
         started = time.monotonic()
         if session is not None:
             config = sandbox_factory.SandboxConfig(
-                image=IMAGE, memory=3 * 2**30, timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
+                image=IMAGE, memory=budget.pop("memory"), timeout=TIMEOUT, prepare_timeout=3600, registries=registries,
             )
             result = session.run(
                 ["sh", "-c", execute], config=config, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
+                outputs=[OUT], **budget, generate="\n".join(restored["generate"]) or None, inputs=inputs_fn,
             )
         else:
             extra = {"engine": engine, "keep_engine": True} if engine is not None else {}
             result = container.run_in_container(
                 project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
-                outputs=[OUT], env=env, timeout=TIMEOUT, prepare_timeout=3600, memory=3 * 2**30,
+                outputs=[OUT], **budget, timeout=TIMEOUT, prepare_timeout=3600,
                 generate="\n".join(restored["generate"]) or None, registries=registries, inputs=inputs_fn, **extra,
             )
         measured = {"seconds": round(time.monotonic() - started, 1), "peak_mb": None,
@@ -417,25 +438,26 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: 
                                              f"{f' ({said})' if said else ''}: {logs['execute'].strip()[-300:]}"}))
         return answers
 
-    def runner(script, payload):
+    def runner(script: Path, payload: dict) -> ParserReply:
         return ask([(script, payload)])[0]
     runner.ask = ask  # several scripts after one restore (`run`: Tailwind's and the packages' sheets)
     runner.gaps = []  # what the restore of its last run changed from the project's own (`build_edited`)
     return runner
 
 
-def _batched_runner(runner, calls: list[tuple[Path, dict]]):
+def _batched_runner(runner: ParserRunner, calls: list[ParserCall]) -> ParserRunner:
     """When `runner` supports `.ask` and `calls` has >1 entry, execute them in one container run and cache answers."""
-    if not hasattr(runner, "ask") or len(calls) <= 1:
+    if len(calls) <= 1 or not isinstance(runner, BatchParserRunner):
         return runner
-    answers = runner.ask(calls)
-    cached = {(Path(script).resolve(), json.dumps(payload, sort_keys=True)): ans
-              for (script, payload), ans in zip(calls, answers)}
+    # Match each answer once, including identical requests. A short batch must never trigger a second run.
+    cached = collections.defaultdict(collections.deque)
+    for (script, payload), answer in zip(calls, runner.ask(calls), strict=True):
+        cached[(Path(script).resolve(), json.dumps(payload, sort_keys=True))].append(answer)
 
-    def wrapped(script, payload):
+    def wrapped(script: Path, payload: dict) -> ParserReply:
         key = (Path(script).resolve(), json.dumps(payload, sort_keys=True))
-        if key in cached:
-            return cached.pop(key)
+        if pending := cached.get(key):
+            return pending.popleft()
         return runner(script, payload)
     wrapped.ask = runner.ask
     return wrapped
@@ -450,7 +472,25 @@ def walk(project_dir: Path) -> list[str]:
                               for part in path.relative_to(project_dir).parts))
 
 
-def run(project_dir: Path, runner, files: list[str] | None = None, units: list | None = None,
+def _items(parser: ItemParser, files: list[str], *, words: bool = False) -> list[dict]:
+    items = []
+    for rel in files:
+        if not rel.lower().endswith(parser.SUFFIXES):
+            continue
+        item = {"key": rel, "path": rel}
+        if words:
+            item["words"] = rel.lower().endswith(MODULE_SUFFIXES)
+        if parser is css_sass:
+            item["syntax"] = "sass" if rel.lower().endswith(".sass") else "scss"
+        items.append(item)
+    return items
+
+
+def _embedded(styles) -> list[dict]:
+    return [{k: style[k] for k in ("key", "text", "kind") if k in style} for style in styles]
+
+
+def run(project_dir: Path, runner: ParserRunner, files: list[str] | None = None, units: list | None = None,
         remote: dict | None = None, tailwind=None, program: dict | None = None) -> dict:
     """The adapters over a project, then the graph. `runner` runs an engine script in the project's root
     (`css_sass`), and raises `runtime.Unavailable` when an engine cannot run; `tailwind`, the runner of the project's
@@ -459,31 +499,20 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     project_dir = Path(project_dir).resolve()
     files = walk(project_dir) if files is None else files
     own = parse(project_dir, files)
-    batch: list[tuple[Path, dict]] = []
-    if hasattr(runner, "ask"):
-        css_items = [{"key": rel, "path": rel, "words": bool(MODULE_RE.search(rel))}
-                     for rel in files if rel.lower().endswith(css_csstree.SUFFIXES)] + [
-                         {k: s[k] for k in ("key", "text", "kind") if k in s} for s in own["styles"]]
-        if css_items:
-            batch.append((css_csstree.SCRIPT, {"items": css_items}))
-        sass_items = [{"key": rel, "path": rel, "syntax": "sass" if rel.lower().endswith(".sass") else "scss"}
-                      for rel in files if rel.lower().endswith(css_sass.SUFFIXES)]
-        if sass_items:
-            batch.append((css_sass.SCRIPT, {"items": sass_items}))
-        for mod in (css_less, css_stylus):
-            mod_items = [{"key": rel, "path": rel} for rel in files if rel.lower().endswith(mod.SUFFIXES)]
-            if mod_items:
-                batch.append((mod.SCRIPT, {"items": mod_items}))
-        for suffix, mod in COMPONENTS.items():
-            comp_items = [{"key": rel, "path": rel} for rel in files if rel.lower().endswith(suffix)]
-            if comp_items:
-                batch.append((mod.SCRIPT, {"items": comp_items}))
+    grouped = REGISTRY.group(files)
+    batch: list[ParserCall] = []
+    if isinstance(runner, BatchParserRunner):
+        for parser in REGISTRY.items:
+            items = _items(parser, grouped[parser.SCRIPT], words=parser is css_csstree)
+            if parser is css_csstree:
+                items.extend(_embedded(own["styles"]))
+            if items:
+                batch.append((parser.SCRIPT, {"items": items}))
     initial = _batched_runner(runner, batch)
-    plain = engine_sheets(initial, css_csstree, "css", project_dir, files, words=True, styles=own["styles"])
-    sass = sass_sheets(initial, project_dir, files)
-    less = less_sheets(initial, project_dir, files)
-    stylus = engine_sheets(initial, css_stylus, "stylus", project_dir, files)
-    components = component_files(initial, project_dir, files)
+    sheets = [engine_sheets(initial, parser, dialect, project_dir, grouped[parser.SCRIPT], words=dialect == "css",
+                            styles=own["styles"] if dialect == "css" else ())
+              for dialect, parser in REGISTRY.sheets.items()]
+    components = component_files(initial, project_dir, files, grouped=grouped)
     def _refused_on_host(script, _payload):
         return None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "", "state": "failed",
                       "reason": f"{Path(script).name} runs only in a container"}
@@ -493,8 +522,9 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     script_files = [rel for rel in files if rel.lower().endswith(css_typescript.SUFFIXES)]
     scripts = css_typescript.index(project_dir, project_runner, script_files, **(program or {})) \
         if script_files else {"indexer": None, "records": [], "missing": {}}
-    records = (own["records"] + plain["records"] + sass["records"] + less["records"] + stylus["records"] +
-               components["records"] + scripts["records"])
+    parts = [own, *sheets, components, scripts]
+    records = [row for part in parts for row in part["records"]]
+    missing = {rel: reason for part in parts for rel, reason in part["missing"].items()}
     entries = sorted({r["file"] for r in records if r["t"] == "ref" and r["kind"] == "import"
                       and r["name"] == "tailwindcss" and r["file"].lower().endswith(STYLESHEETS)})
     container, asked = tailwind, {}
@@ -502,7 +532,7 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     packages = (PACKAGES, {"packages": [list(item) for item in wanted]})
 
     def with_packages(script, payload):  # Tailwind's run and the packages' sheets: one container run, one restore
-        if not wanted or not hasattr(container, "ask"):
+        if not wanted or not isinstance(container, BatchParserRunner):
             return container(script, payload)
         answer, (data, measured) = container.ask([(script, payload), packages])
         asked["sheets"] = (data, {**measured, "seconds": 0})  # Tailwind's run: its time is counted once, there
@@ -511,8 +541,8 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
                                   sorted(class_tokens(records)), entries)
     restored = restored_sheets(asked.get("sheets") or container(*packages)) if wanted else \
         {"folder": None, "indexer": None}
-    engines = [engine for engine in (own["indexer"], plain["indexer"], sass["indexer"], less["indexer"],
-                                     stylus["indexer"], *components["indexers"], scripts["indexer"],
+    engines = [engine for engine in (own["indexer"], *(part["indexer"] for part in sheets),
+                                     *components["indexers"], scripts["indexer"],
                                      tailwind["indexer"], restored["indexer"]) if engine]
     _RESTORED[project_dir] = restored["folder"]
 
@@ -522,10 +552,7 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
             engines.append(found["indexer"])
         return found
     try:
-        return graph(project_dir, records, tailwind, files, engines,
-                     {**own["missing"], **plain["missing"], **sass["missing"], **less["missing"],
-                      **stylus["missing"], **components["missing"], **scripts["missing"]}, units, remote,
-                     reader=reader)
+        return graph(project_dir, records, tailwind, files, engines, missing, units, remote, reader=reader)
     finally:
         _RESTORED.pop(project_dir, None)
         if restored["folder"]:
@@ -583,13 +610,15 @@ def _package_name(spec: str) -> str | None:
         else parts[0]
 
 
-def component_files(runner, project_dir: Path, files: list[str]) -> dict:
+def component_files(runner: ParserRunner, project_dir: Path, files: list[str], *, grouped=None) -> dict:
     """Vue, Svelte and Astro files through their own compilers: their style blocks read by the reader of each block's
     dialect (scoped to the component, or a CSS Module of it), their class and id sites, `$style.x` members, `v-bind()`
     to the script binding it reads, and the scoped rules of a Vue parent on its child's root element."""
     records, missing, indexers, found = [], {}, [], {}
-    for suffix, engine in COMPONENTS.items():
-        items = [{"key": rel, "path": rel} for rel in files if rel.lower().endswith(suffix)]
+    if grouped is None:
+        grouped = REGISTRY.group(files)
+    for engine in REGISTRY.components:
+        items = _items(engine, grouped[engine.SCRIPT])
         result = engine.index(runner, items)
         indexers.append(result["indexer"])
         for item in items:
@@ -598,7 +627,10 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
                 missing[item["key"]] = f"not parsed: {data['error']}"[:200]
             else:
                 found[item["key"]] = data
-    sass_items, less_items, stylus_items, css_items, owners = [], [], [], [], {}
+    # Process embedded preprocessor blocks before plain CSS, preserving the order of the indexer reports.
+    blocks = {dialect: [] for dialect in REGISTRY.sheets if dialect != "css"}
+    blocks["css"] = []
+    owners = {}
     for rel, data in found.items():
         records.append({"t": "file", "file": rel})
         for index_, block in enumerate(data["blocks"]):
@@ -607,17 +639,17 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
             offset, lang = block["line"] - 1, block["lang"]
             key = f"{rel}#{index_}"
             owners[key] = (rel, offset, scope)
-            if lang in ("scss", "sass"):
-                sass_items.append({"key": key, "text": block["text"], "syntax": lang})
-            elif lang == "less":
-                less_items.append({"key": key, "text": block["text"]})
-            elif lang in ("stylus", "styl"):
-                stylus_items.append({"key": key, "text": block["text"]})
-            elif lang in ("css", "postcss", "pcss"):
-                css_items.append({"key": key, "text": block["text"], "words": bool(scope),
-                                  "svelte": bool(scope) and scope.startswith("scoped:") and scope.endswith(".svelte")})
-            else:
+            dialect = REGISTRY.dialects.get(lang)
+            if dialect is None:
                 missing[rel] = f"partly read: a style block in {lang} at line {block['line']} has no reader"
+            else:
+                item = {"key": key, "text": block["text"]}
+                if dialect == "scss":
+                    item["syntax"] = lang
+                elif dialect == "css":
+                    item.update(words=bool(scope), svelte=bool(scope) and scope.startswith("scoped:")
+                                and scope.endswith(".svelte"))
+                blocks[dialect].append(item)
             for name in block.get("vars") or ():
                 records.append(_node(f"{rel}:{block['line']} --{name}", "custom-property", rel, block["line"],
                                      [("custom-property", f"--{name}")]))
@@ -635,7 +667,7 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
         for index_, site in enumerate(data.get("styles", ())):
             key = f"{rel}@style{index_}"
             owners[key] = (rel, site["line"] - 1, None)
-            css_items.append({"key": key, "text": site["text"], "kind": "declarations"})
+            blocks["css"].append({"key": key, "text": site["text"], "kind": "declarations"})
         own = [[f"scoped:{rel}", []]]
         for site in data["classes"]:
             records.append({"t": "classes", "kind": site["kind"], "file": rel, "line": site["line"], "from": rel,
@@ -646,7 +678,7 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
             records.append({"t": "member", "file": rel, "line": member["line"], "spec": None, "name": member["name"],
                             "scope": scope})
         for item in data.get("imports", ()):
-            if re.search(r"\.(css|scss|sass|less|styl|stylus|pcss|postcss)(\?.*)?$", item["spec"], re.I):
+            if item["spec"].partition("?")[0].lower().endswith(STYLESHEETS):
                 records.append({"t": "import", "file": rel, "line": item["line"], "spec": item["spec"]})
             else:
                 records.append({"t": "module", "file": rel, "line": item["line"], "spec": item["spec"], "to": None})
@@ -675,13 +707,11 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
         record["scopes"] = [*record["scopes"], *([f"deep:{f}", []] for f in sorted(ancestors))]
         if record.get("root"):
             record["scopes"] += [[f"scoped:{parent}", ["child-root"]] for parent in sorted(parents_of[record["file"]])]
-    style_pairs = ((css_sass, sass_items), (css_less, less_items), (css_stylus, stylus_items),
-                   (css_csstree, css_items))
     style_runner = _batched_runner(
-        runner, [(engine.SCRIPT, {"items": items}) for engine, items in style_pairs if items]
+        runner, [(REGISTRY.sheets[dialect].SCRIPT, {"items": items}) for dialect, items in blocks.items() if items]
     )
-    for engine, items in style_pairs:
-        parsed = engine.index(style_runner, items)
+    for dialect, items in blocks.items():
+        parsed = REGISTRY.sheets[dialect].index(style_runner, items)
         if items:
             indexers.append(parsed["indexer"])
         for item in items:
@@ -690,24 +720,21 @@ def component_files(runner, project_dir: Path, files: list[str]) -> dict:
             if "error" in sheet:
                 missing[rel] = f"partly read: a style block is not parsed: {sheet['error']}"[:200]
                 continue
-            dialect = {css_less: "less", css_stylus: "stylus", css_csstree: "css"}.get(engine, "scss")
             records += tree_records(rel, sheet["tree"], dialect, offset=offset, module=scope)
     return {"records": records, "missing": missing, "indexers": indexers}
 
 
-def less_sheets(runner, project_dir: Path, files: list[str]) -> dict:
+def less_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
     """The Less files through Less's own parser (`css_less`), as records."""
     return engine_sheets(runner, css_less, "less", project_dir, files)
 
 
-def engine_sheets(runner, engine, dialect: str, project_dir: Path, files: list[str], words: bool = False,
+def engine_sheets(runner: ParserRunner, engine: ItemParser, dialect: str, project_dir: Path, files: list[str], words: bool = False,
                   styles: list[dict] = ()) -> dict:
     """The files of one dialect through its own parser, as records. `words`: each item says whether it is a CSS Module
     (`css_csstree`); `styles`: the style texts markup holds (`parse`), a text of the same dialect, read in the same run."""
-    items = [{"key": rel, "path": rel, **({"words": bool(MODULE_RE.search(rel))} if words else {})}
-             for rel in files if rel.lower().endswith(engine.SUFFIXES)]
-    parsed = engine.index(runner, items + [{k: style[k] for k in ("key", "text", "kind") if k in style}
-                                           for style in styles])
+    items = _items(engine, files, words=words)
+    parsed = engine.index(runner, items + _embedded(styles))
     records, missing = [], {}
     for item in items:
         rel, sheet = item["key"], parsed["sheets"].get(item["key"], {"error": "not parsed"})
@@ -715,7 +742,7 @@ def engine_sheets(runner, engine, dialect: str, project_dir: Path, files: list[s
             missing[rel] = f"not parsed: {sheet['error']}"[:200]
             continue
         try:
-            records += tree_records(rel, sheet["tree"], dialect, module=rel if MODULE_RE.search(rel) else None)
+            records += tree_records(rel, sheet["tree"], dialect, module=rel if rel.lower().endswith(MODULE_SUFFIXES) else None)
         except RecursionError:  # nested deeper than the walk's stack: that file only
             missing[rel] = "not parsed: nested too deep to walk"
             continue
@@ -732,20 +759,9 @@ def engine_sheets(runner, engine, dialect: str, project_dir: Path, files: list[s
     return {"indexer": parsed["indexer"], "records": records, "missing": missing}
 
 
-def sass_sheets(runner, project_dir: Path, files: list[str]) -> dict:
+def sass_sheets(runner: ParserRunner, project_dir: Path, files: list[str]) -> dict:
     """The SCSS and indented Sass files through the official Sass parser (`css_sass`), as records."""
-    items = [{"key": rel, "path": rel, "syntax": "sass" if rel.lower().endswith(".sass")
-              else "scss"} for rel in files if rel.lower().endswith(css_sass.SUFFIXES)]
-    parsed = css_sass.index(runner, items)
-    records, missing = [], {}
-    for item in items:
-        rel, sheet = item["key"], parsed["sheets"].get(item["key"], {"error": "not parsed"})
-        if "error" in sheet:
-            missing[rel] = f"not parsed: {sheet['error']}"[:200]
-            continue
-        records += tree_records(rel, sheet["tree"], "scss", module=rel if MODULE_RE.search(rel) else None)
-        records.append({"t": "file", "file": rel})
-    return {"indexer": parsed["indexer"], "records": records, "missing": missing}
+    return engine_sheets(runner, css_sass, "scss", project_dir, files)
 
 
 # Reading: stylesheets and markup into records.
@@ -793,7 +809,7 @@ def _sheet(rel: str, text: str, dialect: str, offset: int = 0, inline: bool = Fa
         dialect,
         on_statement=lambda statement, start, end, parent: statements.append((statement, start + offset, parent)),
     )
-    module = scope or (rel if MODULE_RE.search(rel) else None)
+    module = scope or (rel if rel.lower().endswith(MODULE_SUFFIXES) else None)
     out, owner, parents, local, layers = [], {}, {}, collections.defaultdict(dict), []
 
     def visit(nodes, parent, current):
@@ -2084,7 +2100,7 @@ def _component_file(project_dir: Path, importer: str, spec: str, name: str, in_s
     """The component file an import binds `name` to: the module itself, or, through a barrel
     (`export { default as Name } from "./Name/index.vue"`), the file the barrel re-exports."""
     target = _module_file(project_dir, importer, spec, None, in_snapshot)
-    if target is None or target.endswith((".vue", ".svelte", ".astro")):
+    if target is None or target.endswith(tuple(COMPONENTS)):
         return target
     try:
         text = (project_dir / target).read_text(encoding="utf-8")
@@ -2686,7 +2702,7 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                 targets = [(rel, ())]
             else:
                 pkg = _package_name(spec)
-                folder = _package(project_dir, base, pkg)
+                folder = _package(project_dir, base, pkg) if pkg else None
                 if folder is not None:
                     meta = _read_json(folder / "package.json")
                     node(spec, "module", None, None, {"manager": "npm", "package": pkg, "version": meta.get("version")})

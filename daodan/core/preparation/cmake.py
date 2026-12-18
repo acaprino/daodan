@@ -7,7 +7,14 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
-from .base import GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
+from .base import PreparationPlan, GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
+
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://cmake.org/cmake/help/latest/manual/ctest.1.html and https://cmake.org/cmake/help/latest/module/CTest.html
+    "cmake": "Tests: ctest --test-dir <build> runs after the build and finds tests only where the project "
+             "enables them, often behind BUILD_TESTING or an option of its own. Prefer a declared preset.",
+}
 
 VERSION = "3.28.3"
 CMAKE = (
@@ -42,6 +49,9 @@ CONAN_NEED = {
     "caps": TAR,
 }
 ENV = None
+# cmake --build without -j delegates to the generator, which may count host CPUs.
+# Kiri limits memory across compilers. callgrind.stopped reports tests_killed.
+WORKERS = ("CMAKE_BUILD_PARALLEL_LEVEL",)
 
 
 def used(one: dict) -> bool:
@@ -85,17 +95,28 @@ def managed_restores(
         name, _marks, script = manager
         script = premap_cmake.conan(consumer) if name == "conan" else script
         key = premap_cmake._key(root)
+        cache = f"{premap_cmake.PREP}/{key}"
+        install = shlex.join(["sh", "-c", script, "prepare", key])
         target_log = restore_log()
         mark = f"touch {failure_marker('cmake', root)}; " if root in scoped_roots else ""
-        line = (f"( cd {folder(root)} && mkdir -p {premap_cmake.PREP}/{key} && sh -c {shlex.quote(script)} prepare {key} )"
+        line = (f"( cd {folder(root)} && mkdir -p {shlex.quote(cache)} && {install} )"
                 f" > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n' {shlex.quote(root)};"
                 f" {{ grep -Ei '^error|error:' {target_log} || tail -n 30 {target_log}; }} | head -n 30;"
                 " echo DAODAN-RESTORE-END; } >&2")
-        out[root] = {"manager": name, "line": line, "init": f"{premap_cmake.PREP}/{key}/init.cmake"}
+        out[root] = {"manager": name, "line": line, "init": f"{cache}/init.cmake"}
     return out
 
 
-def plan(project: Path, planned: dict, **_kwargs) -> dict:
+def debug_configure(build: str, restore: dict | None) -> str:
+    """Only the container can tell whether the install produced an initial cache."""
+    args = f"-S . -B {shlex.quote(build)} -DCMAKE_BUILD_TYPE=Debug"
+    if restore is None:
+        return f"cmake {args}"
+    return (f'i={shlex.quote(restore["init"])} && if [ -f "$i" ]; then set -- -C "$i"; else set --; fi'
+            f' && cmake "$@" {args}')
+
+
+def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     """Configure each CMake root in preparation (with vcpkg or Conan when declared) while registries are open."""
     apps = [one for one in planned.get("apps") or () if used(one)]
     if not apps:
@@ -111,8 +132,7 @@ def plan(project: Path, planned: dict, **_kwargs) -> dict:
         bdir = _build_dir(build)
         if not bdir:
             continue
-        init = f"-C {shlex.quote(managed[top]['init'])} " if top in managed else ""
-        command = f"cmake {init}-S . -B {shlex.quote(bdir)} -DCMAKE_BUILD_TYPE=Debug"
+        command = debug_configure(bdir, managed.get(top))
         configured.setdefault(top, guarded("cmake", top, command, scoped=top in scoped_tops))
     return {
         "needs": ["cmake", *(item["manager"] for item in managed.values())],

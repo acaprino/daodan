@@ -26,16 +26,16 @@ You write ONLY:
 - `<run_dir>/partitions/<partition_name>/03-flows.md`
 - `<run_dir>/partitions/<partition_name>/04-semantics.md`
 
-You read freely from:
+Your evidence may come from:
 - `partition_path` (source code in your partition)
 - Other inventoried source required to trace a boundary, invariant, configuration or effective style cascade
 - `<run_dir>/partitions/*/01-structure.md` and `02-interfaces.md` (all partitions)
 
 You DO NOT touch any other file under `.daodan/map/` (other runs may be in progress concurrently). You DO NOT update `<run_dir>/state.json`.
 
-## FORBIDDEN FILES AND PERIMETER
+## PERIMETER AND SOURCE ACCESS
 
-`references/evidence.md ## Forbidden Files` (note presence only, never quote) and `references/run.md ## Perimeter` apply inside `partition_path`; source outside the run target is a scope gap.
+Apply `references/run.md ## Perimeter` inside `partition_path`. Report source outside the run target as a scope gap. Follow `references/evidence.md ## Secretlint` for every source read, including cross-partition reads.
 
 ## SOURCE READING AND CROSS-PARTITION CITATIONS
 

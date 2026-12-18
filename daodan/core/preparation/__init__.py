@@ -7,9 +7,14 @@ the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers 
 """
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import re
+import shlex
+
+from daodan.core import versions
+from daodan.core.versions import narrow_prefix as _fuzzy, numeric_release as _release
+from daodan.formats import detection
 
 from . import (
     ant,
@@ -34,6 +39,7 @@ from . import (
     zig,
 )
 from .base import (
+    Technology,
     GITHUB,
     HOME,
     IN,
@@ -115,7 +121,7 @@ from .python import (
 )
 
 # Registered technology specialists in the order their preparation and execution hooks run.
-TECHNOLOGIES = {
+TECHNOLOGIES: dict[str, Technology] = {
     "python": python,
     "rust": rust,
     "go": go,
@@ -137,12 +143,18 @@ TECHNOLOGIES = {
     "tox": tox,
     "display": display,
 }
+for _name, _expert in TECHNOLOGIES.items():
+    if not isinstance(_expert, Technology) or not callable(_expert.used):
+        raise TypeError(f"{_name}: missing technology selection predicate")
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
 PATH = ":".join([
     f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
     f"{STATE}/jdk/bin",
     "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin", f"{T}/bun/bin",
+    # Where `go install`, `cargo install`, `pip install --user` and `dotnet tool install -g` put a program in the
+    # state volume, which a CI step may install for the tests: after the system's, as the project writes them.
+    f"{STATE}/go/bin", f"{STATE}/cargo/bin", f"{HOME}/.local/bin", f"{HOME}/.dotnet/tools",
 ])
 ENV = {
     "PATH": PATH,
@@ -159,6 +171,51 @@ ENV = {
     "VCPKG_BINARY_SOURCES": "clear",
     "CONAN_HOME": f"{STATE}/conan-home",
 }
+
+CPUS_ENV = "DAODAN_CPUS"
+
+
+def resources(*experts, project: Path | None = None, least: int = 0, env: dict | None = None,
+              shape: tuple[int, int] | None = None, max_cpus: int | None = None) -> dict:
+    """One budget per run. Each specialist supplies its own controls, including for shared CI steps."""
+    from daodan.core import container
+    cpus, memory = shape or container.granted(max(least, container.WORKER), project)
+    if max_cpus is not None:
+        cpus = min(cpus, max_cpus)
+    variables = tuple(key for expert in experts for key in getattr(expert, "WORKERS", ()))
+    overrides = tuple(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ()))
+    return {"env": {**(ENV if env is None else env), CPUS_ENV: str(cpus)}, "memory": memory, "memory_exact": True,
+            "workers": {"count": cpus, "variables": variables, **({"overrides": overrides} if overrides else {})}}
+
+
+def worker_limits(variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Keep smaller positive counts. Only cap existing overrides when the native default follows affinity.
+    GNU nproc honours OpenMP settings, including when a project uses it for make -j."""
+    lines = []
+    for key in (*variables, *overrides, "OMP_NUM_THREADS", "OMP_THREAD_LIMIT"):
+        guard = "" if key in variables else f'[ -z "${{{key}+x}}" ] || '
+        lines.append(guard + f'{{ [ "${{{key}:-0}}" -gt 0 ] 2>/dev/null && [ "${key}" -le "$DAODAN_CPUS" ] 2>/dev/null; }}'
+                     f' || export {key}="$DAODAN_CPUS"')
+    return "\n".join(lines)
+
+
+def parallelism(count: int, variables: tuple[str, ...], overrides: tuple[str, ...] = ()) -> str:
+    """Pin this shell and its children before any restore, build or test. An expert names the native
+    worker controls for tools that count the whole machine. Preserve a smaller positive request.
+    taskset takes CPU ids, not a count: take the first allowed ids, including non-contiguous sets."""
+    lines = [
+        "cpus=$(taskset -cp $$ 2>/dev/null | sed 's/.*: //' | tr , '\\n'"
+        " | awk -F- '{for (i = $1; i <= ($2 == \"\" ? $1 : $2); i++) print i}'"
+        f" | head -n {count} | paste -sd, -)",
+        '[ -n "$cpus" ] && taskset -cp "$cpus" $$ > /dev/null || '
+        '{ echo "Daodan could not set CPU affinity with taskset" >&2; exit 70; }',
+        # nproc also honours OpenMP settings: those control one library, not the whole build.
+        'DAODAN_CPUS=$(env -u OMP_NUM_THREADS -u OMP_THREAD_LIMIT nproc) || exit 70',
+        'export DAODAN_CPUS',
+        worker_limits(variables, overrides),
+    ]
+    return "\n".join(lines)
+
 
 CMAKE = cmake.CMAKE
 GO = go.ARCHIVE
@@ -234,7 +291,9 @@ MISE_HOSTS = {
     "gradle": ("services.gradle.org", *GITHUB),
 }
 MISE_OWN = ("mise-versions.jdx.dev", *GITHUB)
-EXACT = re.compile(r"^v?\d+(\.\d+){0,2}([-.+][0-9A-Za-z.]+)?$")
+# The official resolver of a tool's ranges, run in the container: `(files, command)`, the command printing the newest
+# release that satisfies every range (`node.newest`: npm's semver over mise's list; `python.newest`: uv's PEP 440).
+RESOLVERS = {"node": node.newest, "bun": node.newest, "deno": node.newest, "python": python.newest}
 MINIMUMS = {"go": go.MINIMUMS}
 
 RESTORES = {
@@ -267,32 +326,25 @@ def setup(names) -> dict:
 
 def mised_tools(stated: list[dict]) -> set[str]:
     """Tool names among `stated` that `mise` installs rather than falling back to Daodan's bundled binaries."""
-    eligible = [
-        item for item in stated or ()
-        if item.get("tool") == "go" or EXACT.match(str(item.get("version") or ""))
-    ]
-    bundled = set(toolchains(eligible, bundled={"go": NEEDS["go"]["version"]})["bundled"])
-    return {str(item["tool"]) for item in eligible if item.get("tool")} - bundled
+    wanted, ranges, _gaps, _hosts = _requests(stated or (), {"go": NEEDS["go"]["version"]})
+    return {*wanted, *ranges}
 
 
-def _release(version: str) -> tuple[int, ...]:
-    return tuple(int(n) for n in re.match(r"v?(\d+(?:\.\d+)*)", version).group(1).split("."))
+def _imaged(item: dict) -> bool:
+    """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
+    names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
+    from daodan.core.premap import compose
+
+    file = str(item.get("declared_in") or "").partition("#")[0]
+    return detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"] or posixpath.basename(file) in (
+        *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
 
 
-def _fuzzy(held: str, other: str) -> str | None:
-    """mise's fuzzy versions (`node@24` installs the newest 24.x, `mise` «Fuzzy versions»): of two release versions where
-    one is the start of the other, the more precise; None where they ask for different releases, or one is not a plain
-    release (a suffix, a vendor)."""
-    parts = [version.split(".") for version in (held, other)]
-    if not all(part.isdigit() for version in parts for part in version):
-        return None
-    short, long = sorted(parts, key=len)
-    return ".".join(long) if long[:len(short)] == short else None
-
-
-def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
-    """`{files, lines, hosts, gaps}` installing exact stated toolchains via `mise`."""
-    wanted, least, second, gaps, hosts_of = {}, {}, [], [], []
+def _requests(stated, bundled: dict[str, str] | None = None) -> tuple[dict, dict, list, list]:
+    """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
+    into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree.
+    Names are resolved by mise and checked against the selected runtime in Kiri."""
+    wanted, names, ranges, least, second, clashes, gaps, hosts_of = {}, {}, {}, {}, [], [], [], []
     for item in stated:
         tool, version = item.get("tool"), str(item.get("version") or "")
         vendor = item.get("vendor") if tool == "java" else None
@@ -300,9 +352,16 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
         if minimum and tool == "go":
             version = version.removeprefix("go")
+        if tool == "node":
+            version = node.NVM.get(version, version)
+        kind = versions.tool_request(version)
+        exact = kind == "pin"
+        ranged = kind == "range" or (minimum and not exact)  # a minimum is a version (`go.mod`), never a name
         why = (
             "no installer for this tool" if tool not in MISE_HOSTS else
-            "a range, not a version to install" if not EXACT.match(version) else
+            "no version stated" if not version else
+            "an image's tag, which names no release" if not ranged and not exact and _imaged(item) else
+            f"a range, and no resolver of {tool}'s ranges is wired" if ranged and tool not in RESOLVERS else
             f"mise has no JDK of the vendor {vendor}" if vendor and not (row and row["mise"]) else None
         )
         if why:
@@ -315,8 +374,16 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
                 "detail": f"{tool} {version}: {why}",
             })
             continue
+        if ranged:
+            ranges.setdefault(tool, {}).setdefault(version, item)
+            continue
         version = mise_version(item) if vendor else version
-        if minimum:
+        if not exact:  # a name, mise's as written
+            if names.setdefault(tool, version) != version:
+                clashes.append((item, version))
+            elif row:
+                hosts_of += row["hosts"]
+        elif minimum:
             least[tool] = max(least.get(tool, version), version, key=_release)
         elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
             if (same := _fuzzy(held, version.lstrip("v"))) is not None:
@@ -331,6 +398,9 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
             continue
         if tool not in wanted or _release(wanted[tool]) < _release(version):
             wanted[tool] = version.lstrip("v")
+    named = {tool: name for tool, name in names.items() if tool not in wanted}
+    second += [(item, version) for item, version in clashes if item["tool"] in named]
+    wanted.update(named)
     gaps += [
         {
             "kind": "toolchain_unavailable",
@@ -342,25 +412,63 @@ def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin
         }
         for item, version in second
     ]
-    supplied = {"bundled": [tool for tool in bundled if tool not in wanted]} if bundled else {}
-    if not wanted:
+    # A range alongside a pin is still a constraint. Delegate partial intersections to the native
+    # resolver with both requests, so a fuzzy pin can never widen a narrower declaration.
+    for tool in sorted((wanted.keys() & ranges.keys()) - named.keys()):
+        pin = wanted[tool]
+        decisions = {text: versions.constrain_tool(tool, pin, text) for text in ranges[tool]}
+        conflict = next((text for text, decision in decisions.items() if decision == "conflict"), None)
+        if conflict is not None:
+            gaps.append({"kind": "toolchain_unavailable", "tool": tool, "version": pin,
+                         "path": ranges[tool][conflict].get("declared_in"),
+                         "detail": f"{tool} {pin} is incompatible with {conflict}"})
+            del wanted[tool], ranges[tool]
+        elif "resolve" in decisions.values():
+            ranges[tool][wanted.pop(tool)] = {}
+    return wanted, {tool: list(asked) for tool, asked in ranges.items() if tool not in wanted or tool in named}, gaps, hosts_of
+
+
+def _install(tool: str, version: str | None, said: str, mise_cmd: str, bin_dir: str, resolve: str = "", *, required=False) -> str:
+    """The line installing `tool` at `version` with mise and wrapping its programs in `bin_dir`; with `version` None,
+    at the release `resolve` leaves in `$v`. A failure says `DAODAN-MISSING <said>`."""
+    word, inner = (f"{tool}@{version}",) * 2 if version else (f'{tool}@"$v"', f"{tool}@'\"$v\"'")
+    wrap = (
+        f'for d in $({mise_cmd} bin-paths {word}); do for b in "$d"/*; do n=${{b##*/}};'
+        f" printf '#!/bin/sh\\nexec env {mise_cmd} x {inner} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
+        f" && chmod 755 {bin_dir}/$n; done; done"
+    )
+    failure = f"echo {shlex.quote(f'DAODAN-MISSING {said}')} >&2"
+    if required:
+        failure = f"{{ {failure}; exit 1; }}"
+    return f"{{ {resolve}{mise_cmd} install {word} >&2 && {wrap}; }} || {failure}"
+
+
+def toolchains(stated: list[dict], *, bundled: dict[str, str] | None = None, bin_dir: str = f"{T}/bin") -> dict:
+    """`{files, lines, hosts, gaps}` installing the stated toolchains via `mise` at the most specific release each
+    allows: a version or a name as mise resolves it, a range as the newest release its tool's resolver finds."""
+    wanted, ranges, gaps, hosts_of = _requests(stated, bundled)
+    supplied = {"bundled": [tool for tool in bundled if tool not in {*wanted, *ranges}]} if bundled else {}
+    if not wanted and not ranges:
         return {"files": [], "lines": [], "hosts": (), "gaps": gaps, **supplied}
     mise_cmd = f"MISE_DATA_DIR={T}/mise MISE_YES=1 {T}/bin/mise"
-    lines = list(NEEDS["mise"]["setup"])
+    files, lines = [MISE], list(NEEDS["mise"]["setup"])
     if bin_dir != f"{T}/bin":
         lines.append(f"mkdir -p {bin_dir}")
+    # the ranges first: their resolvers run on Daodan's own uv, before a stated `uv` is wrapped in `T/bin`
+    for tool, asked in sorted(ranges.items()):
+        said = f"{tool}@{','.join(''.join(text.split()) for text in asked)}"  # one word, as `MISSING` reads it
+        name = wanted.pop(tool, None)
+        if name:
+            said += "," + name
+        needed, newest = RESOLVERS[tool](tool, asked, said, mise_cmd, named=name)
+        files += [file for file in needed if file not in files]
+        # Never fall back to the image's runtime when the selected channel violates the range.
+        lines.append(_install(tool, None, said, mise_cmd, bin_dir, f"v=$({newest}) && ", required=bool(name)))
     for tool, version in sorted(wanted.items()):
-        wrap = (
-            f'for d in $({mise_cmd} bin-paths {tool}@{version}); do for b in "$d"/*; do n=${{b##*/}};'
-            f" printf '#!/bin/sh\\nexec env {mise_cmd} x {tool}@{version} -- %s \"$@\"\\n' \"$n\" > {bin_dir}/$n"
-            f" && chmod 755 {bin_dir}/$n; done; done"
-        )
-        lines.append(
-            f"{{ {mise_cmd} install {tool}@{version} >&2 && {wrap}; }}"
-            f" || echo 'DAODAN-MISSING {tool}@{version}' >&2"
-        )
-    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in sorted(wanted) for h in MISE_HOSTS[tool]), *hosts_of]))
-    return {"files": [MISE], "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
+        lines.append(_install(tool, version, f"{tool}@{version}", mise_cmd, bin_dir))
+    chosen = sorted({*wanted, *ranges})
+    hosts = tuple(dict.fromkeys([*MISE_OWN, *(h for tool in chosen for h in MISE_HOSTS[tool]), *hosts_of]))
+    return {"files": files, "lines": lines, "hosts": hosts, "gaps": gaps, **supplied}
 
 
 def restores(files) -> dict[str, list[str]]:
@@ -418,8 +526,9 @@ def declared(record: dict) -> dict:
     return {"hosts": tuple(sorted(where)), "where": {host: sorted(files) for host, files in sorted(where.items())}}
 
 
-RESTORE = re.compile(r"DAODAN-RESTORE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-RESTORE-END")
-VCS_FAILED = re.compile(r"DAODAN-VCS-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-VCS-END")
+# The log block written by base.report_failure ends with the same phase that opened it.
+# A tool's output can contain another phase's failure. Keep the inner start visible to findall.
+FAILURE = re.compile(r"(?=DAODAN-(RESTORE|VCS|GENERATE)-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-\1-END)")
 UNREACHED = re.compile(
     r"dns error|lookup address|no such host|name resolution|Name or service not known|"
     r"resolve host|UnknownHost|ENOTFOUND|"
@@ -428,29 +537,36 @@ UNREACHED = re.compile(
     r"Unable to load the service index",
     re.I,
 )
-GENERATE = re.compile(r"DAODAN-GENERATE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-GENERATE-END")
 MISSING = re.compile(r"DAODAN-MISSING (\S+)@(\S+)(?: (.+))?")
 
 
-def restore_gaps(stderr: str) -> list[dict]:
-    def said(lines: str) -> str:
-        return " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
-
-    return [
-        *(
-            {"kind": "restore_failed", "manager": manager, "path": target_folder, "detail": said(lines)}
-            for manager, target_folder, lines in RESTORE.findall(stderr or "")
-        ),
-        *(
-            {
-                "kind": "vcs_not_installed",
-                "manager": manager,
-                "path": target_folder,
-                "detail": f"installed without the VCS requirements the project declares: {said(lines)}",
-            }
-            for manager, target_folder, lines in VCS_FAILED.findall(stderr or "")
-        ),
+def failure_gaps(stderr: str) -> tuple[list[dict], list[dict]]:
+    """Return restore and generation failures separately, counting a failed install only once."""
+    found = {"RESTORE": [], "VCS": [], "GENERATE": []}
+    for phase, manager, folder, lines in FAILURE.findall(stderr or ""):
+        detail = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
+        found[phase].append((manager, folder, detail))
+    restore = [
+        *({"kind": "restore_failed", "manager": manager, "path": folder, "detail": detail}
+          for manager, folder, detail in found["RESTORE"]),
+        *({"kind": "vcs_not_installed", "manager": manager, "path": folder,
+           "detail": f"installed without the VCS requirements the project declares: {detail}"}
+          for manager, folder, detail in found["VCS"]),
     ]
+    failed = {(manager, folder) for manager, folder, _ in found["RESTORE"]}
+    generation = [
+        {"kind": "generation_failed", "manager": manager, "path": folder, "detail": detail}
+        for manager, folder, detail in found["GENERATE"] if (manager, folder) not in failed
+    ]
+    return restore, generation
+
+
+def restore_gaps(stderr: str) -> list[dict]:
+    return failure_gaps(stderr)[0]
+
+
+def generation_gaps(stderr: str) -> list[dict]:
+    return failure_gaps(stderr)[1]
 
 
 def unreached(gaps: list[dict], declared_hosts: dict) -> list[dict]:
@@ -467,20 +583,6 @@ def unreached(gaps: list[dict], declared_hosts: dict) -> list[dict]:
         if gap["kind"] in ("restore_failed", "vcs_not_installed") and UNREACHED.search(gap["detail"])
         for host, files in declared_hosts["where"].items()
         if re.search(rf"(?<![\w.-]){re.escape(host)}(?![\w-])", gap["detail"])
-    ]
-
-
-def generation_gaps(stderr: str) -> list[dict]:
-    failed = {(manager, target_folder) for manager, target_folder, _lines in RESTORE.findall(stderr or "")}
-    return [
-        {
-            "kind": "generation_failed",
-            "manager": manager,
-            "path": target_folder,
-            "detail": " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600],
-        }
-        for manager, target_folder, lines in GENERATE.findall(stderr or "")
-        if (manager, target_folder) not in failed
     ]
 
 

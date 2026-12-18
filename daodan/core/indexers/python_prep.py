@@ -3,7 +3,7 @@
 Runs inside Daodan's container during `prepare` behind the egress proxy: reads the declared manifests,
 builds an inert wheel-only virtualenv with Daodan's pinned `uv` (`--only-binary :all:`, never building sdists
 or running project code), and writes `environment.json` (for scip-python) plus `env-meta.json` (version,
-packages, requirements, and any wheel/version gaps). Standard library only; zero regular expressions.
+packages, requirements, and any wheel/version gaps). The indexer supplies Daodan's copy of `packaging`.
 
     python3 python_prep.py <work> <root_rel> <manifests_json> <uv_bin> <venv_dir> <out_env> <out_meta> [python_ver]
 """
@@ -21,40 +21,16 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-_VERSION_OPS = ("===", "==", "!=", "<=", ">=", "~=", "<", ">")
-
-
-def _valid_requirement(line: str) -> bool:
-    """True when `line` is a plain PEP 508 requirement without URLs, paths, or pip flags."""
-    if not line or line.startswith(("#", "-", ".", "/")) or "://" in line or " @ " in line:
-        return False
-    head = line.split(";", 1)[0].strip()
-    if not head or not (head[0].isascii() and head[0].isalnum()):
-        return False
-    idx = 0
-    while idx < len(head) and head[idx].isascii() and (head[idx].isalnum() or head[idx] in "._-"):
-        idx += 1
-    rest = head[idx:].lstrip()
-    if rest.startswith("["):
-        close = rest.find("]")
-        if close < 0:
-            return False
-        rest = rest[close + 1:].lstrip()
-    if not rest:
-        return True
-    for clause in rest.split(","):
-        part = clause.strip()
-        op = next((symbol for symbol in _VERSION_OPS if part.startswith(symbol)), None)
-        if op is None:
-            return False
-        version = part[len(op):].strip()
-        if not version or any(ch.isspace() for ch in version):
-            return False
-    return True
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
 
 
 def _poetry_locked(lock_path: Path) -> list[str] | None:
-    """`name==version` lines from a Poetry lockfile (`tomllib`), or None if unreadable."""
+    """Registry pins and their markers across all groups, or None for an unreadable lock.
+
+    Shared with `engine_tools` on the host, where Poetry cannot run. Poetry 2.5.0's export plugin
+    is absent from the container, so both wheel-only environments read the lock with `tomllib`.
+    """
     try:
         data = tomllib.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -63,9 +39,21 @@ def _poetry_locked(lock_path: Path) -> list[str] | None:
     if not isinstance(packages, list):
         return None
     out: list[str] = []
-    for item in packages:
-        if isinstance(item, dict) and isinstance(item.get("name"), str) and isinstance(item.get("version"), str):
-            out.append(f"{item['name']}=={item['version']}")
+    for package in packages:
+        if not isinstance(package, dict):
+            continue
+        name, version = package.get("name"), package.get("version")
+        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            continue
+        source = package.get("source", {})
+        if source:  # Includes private registries. A public index cannot stand in for the locked source.
+            continue
+        markers = package.get("markers")
+        if isinstance(markers, dict):  # A group without a marker installs the package unconditionally.
+            groups = package.get("groups") or list(markers)
+            markers = None if any(group not in markers for group in groups) else " or ".join(
+                f"({markers[group]})" for group in groups)
+        out.append(f"{name}=={version}" + (f" ; {markers}" if isinstance(markers, str) and markers else ""))
     return out
 
 
@@ -99,9 +87,10 @@ def _uv_env() -> dict[str, str]:
     }
 
 
-def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str]) -> list[str]:
-    """Extract sorted, deduplicated PEP 508 requirements from `manifests` under `work_dir`."""
-    lines: list[str] = []
+def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: dict[str, str],
+                           requirements=(), uv_options=("--no-config",), poetry=None) -> list[str]:
+    """Combine pip's parsed requirements with registry dependencies from pyproject and the locks."""
+    lines = list(requirements)
     pyproject_dirs = {Path(rel).parent for rel in manifests if Path(rel).name == "pyproject.toml"}
     for rel in manifests:
         path = work_dir / rel
@@ -117,7 +106,7 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
                         [
                             uv, "export", "--frozen", "--no-build", "--no-emit-project", "--no-emit-workspace",
                             "--all-groups", "--all-extras", "--no-hashes", "--no-header",
-                            "--format", "requirements-txt", "--no-config",
+                            "--format", "requirements-txt", *uv_options,
                         ],
                         cwd=copy_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
                         timeout=600, env=env,
@@ -137,17 +126,17 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
                         for values in table.values():
                             if isinstance(values, list):
                                 exported.extend(v for v in values if isinstance(v, str))
-                poetry = (data.get("tool") or {}).get("poetry") or {}
-                tables = [
-                    poetry.get("dependencies"),
-                    poetry.get("dev-dependencies"),
-                    *((group or {}).get("dependencies") for group in (poetry.get("group") or {}).values()
-                      if isinstance(group, dict)),
-                ]
-                exported.extend(
-                    pkg for table in tables if isinstance(table, dict) for pkg in table
-                    if isinstance(pkg, str) and pkg.lower() != "python"
-                )
+                selected = (poetry or {}).get(rel, {})
+                if selected:
+                    # Poetry can qualify a project dependency with a local path or a private source.
+                    for line in exported:
+                        try:
+                            name = canonicalize_name(Requirement(line).name)
+                        except InvalidRequirement:
+                            continue
+                        if name not in selected or selected[name]:
+                            lines.append(line)
+                    exported = [line for group in selected.values() for line in group]
             lines.extend(exported)
         elif path.name == "poetry.lock":
             if Path(rel).parent not in pyproject_dirs:
@@ -155,17 +144,17 @@ def _declared_requirements(work_dir: Path, manifests: list[str], uv: str, env: d
         elif path.name == "uv.lock":
             if Path(rel).parent not in pyproject_dirs:
                 lines.extend(_uv_locked(path) or ())
-        else:
-            try:
-                lines.extend(path.read_text(encoding="utf-8", errors="replace").splitlines())
-            except OSError:
-                pass
-    kept = []
-    for raw in lines:
-        cleaned = raw.split(" #", 1)[0].strip()
-        if _valid_requirement(cleaned):
-            kept.append(cleaned)
-    return sorted(set(kept))
+    kept = set()
+    for line in lines:
+        if "\n" in line or "\r" in line:
+            continue
+        try:
+            requirement = Requirement(line)
+        except InvalidRequirement:
+            continue
+        if requirement.url is None:
+            kept.add(line.strip())
+    return sorted(kept)
 
 
 def _inert(venv: Path) -> None:
@@ -234,10 +223,12 @@ def prepare(
     out_env: Path,
     out_meta: Path,
     python_version: str = "",
+    requirements=(),
+    poetry=None,
 ) -> dict:
     """Create the container wheel-only venv and write `out_env` and `out_meta`."""
     env = _uv_env()
-    requirements = _declared_requirements(work_dir, manifests, uv, env) if manifests else []
+    requirements = _declared_requirements(work_dir, manifests, uv, env, requirements, poetry=poetry)
     failed: list[dict[str, str]] = []
     python_unavailable: str | None = None
 
@@ -313,13 +304,14 @@ def prepare(
 def main(argv: list[str]) -> int:
     work_dir = Path(argv[1])
     _root_rel = argv[2]
-    manifests = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
+    inputs = json.loads(Path(argv[3]).read_text(encoding="utf-8"))
     uv_bin = argv[4]
     venv_dir = Path(argv[5])
     out_env = Path(argv[6])
     out_meta = Path(argv[7])
     python_version = argv[8] if len(argv) > 8 else ""
-    prepare(work_dir, manifests, uv_bin, venv_dir, out_env, out_meta, python_version)
+    prepare(work_dir, uv=uv_bin, venv=venv_dir, out_env=out_env, out_meta=out_meta, python_version=python_version,
+            **inputs)
     return 0
 
 

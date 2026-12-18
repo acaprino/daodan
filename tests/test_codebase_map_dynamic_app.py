@@ -88,6 +88,17 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     assert "DAODAN_VERIFY_HTTP=1" in execute and "cli/" not in execute
 
 
+def test_module_start_respects_an_alternative_and_keeps_independent_suites():
+    record = {"starts": [start(".", "start")], "tests": [
+        {"root": ".", "runner": "jest", "argv": ["npm", "test"], "declared_in": "package.json#scripts.test"},
+        {"root": ".", "runner": "jest", "argv": ["npm", "run", "frontend:test"],
+         "declared_in": "package.json#scripts.frontend:test"},
+        {"root": ".", "runner": "jest", "argv": ["jest", "--watch"], "declared_in": "project.daodan", "by": "user"}]}
+    selected = [{**one, "kind": "tests", "source": "project"} for one in record["tests"][:2]]
+    [checked] = app.plan(record, choices=selected, verify=True)["apps"]
+    assert [test["argv"] for test in checked["verify"]] == [["npm", "test"], ["npm", "run", "frontend:test"]]
+
+
 def test_only_the_selected_model_test_gates_the_module_start():
     from daodan.core import commands
     proposal = {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "by": "assistant",
@@ -284,6 +295,20 @@ def test_source_starts_use_native_node_requirements_before_docker_image_tags():
     assert node_runtime.toolchains_at([image], ".") == [image]
 
 
+def test_an_image_tag_installs_nothing_in_its_node_scope_and_the_same_name_in_a_version_file_below_does():
+    """A Dockerfile's `node:lts` names no release mise is given (`preparation._imaged`): its folder runs on Daodan's
+    Node, which `verify` checks is an LTS; the same `lts` in an `.nvmrc` below is mise's, installed for that folder."""
+    from daodan.core.preparation import node_runtime
+
+    image = {"tool": "node", "version": "lts", "declared_in": "Dockerfile"}
+    nvmrc = {"tool": "node", "version": "lts", "declared_in": "web/.nvmrc"}
+    runtime = node_runtime.plan([".", "web"], {}, {}, None, [image, nvmrc])
+    top, web = runtime["scopes"]["."], runtime["scopes"]["web"]
+    assert (top["bin"], top["required"], top["conflict"]) == ("", [], False)
+    assert "process.release.lts" in node_runtime.verify(top) and web["required"] == ["node"]
+    assert any(" install node@lts " in line for line in runtime["lines"])
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
@@ -344,12 +369,15 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     checkout(project, source["repo"].removeprefix("https://github.com/").removesuffix(".git"), source["commit"])
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate)
+    # npm supplies the package roots the runtime needs to restore the project's own lockfile.
+    sources = (premap.module_graph, premap.npm_lock, premap.npm_tests, premap.npm_start, premap.renovate, premap.npm)
     if name == "spring-petclinic":
         sources = (premap.jvm_files, premap.renovate, premap.maven)
     record = premap.write(manifest, sources=sources, runner=container_runner.runner(manifest))
     planned = app.plan(record, project=project, verify=True)
     assert planned["apps"], planned["gaps"]
+    if name == "solid-hackernews":
+        assert planned["roots"] == [""], record["gaps"]
     seen = app.observe(project, planned, tmp_path / "runs")
     print("CATALOG_MODULE_RESULT", json.dumps({
         "project": name, "commit": source["commit"], "state": seen["state"],
@@ -368,6 +396,239 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 
 # --- the plan --------------------------------------------------------------------------------------------------
 
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
+    from daodan.core import egress, observed_entries
+    project = write(tmp_path / "toy", {
+        ".python-version": "3.12", "requirements.txt": "",
+        "index.html": """<!doctype html><button onclick="document.title='done'">Click</button>""",
+    })
+    entry = {**start(".", "start", runner="python"), "declared_in": "requirements.txt",
+             "surface": "web", "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"]}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    record = {"starts": [entry], "units": [{"root": ".", "kind": "python-project", "name": "toy"}]}
+    manifest = tmp_path / "manifest.sqlite"
+    out = tmp_path / "runs"
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, record, "toy", out, picked=[selected],
+                           choices=[{**selected, "passive_scan": True}])
+        print("ZAP_PROCESS_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    print("ZAP_PROCESS_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    row, = seen["apps"]
+    assert row["state"] == "ready" and row["explored"]["pressed"] == 1, seen
+    assert not [g for g in seen["gaps"] if g["kind"].startswith("passive_scan")], seen
+    saved, = observed_entries.apps(manifest, "toy")
+    print("ZAP_PROCESS_SAVED", json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
+    assert not (out / "explore.json").exists() and not list(out.glob("served-*"))
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path):
+    from daodan.core import egress, observed_entries
+    marker = "PRIVATE-ZAP-QUERY"
+    project = write(tmp_path / "toy", {
+        "Dockerfile": f"FROM {container.PROXY_IMAGE}\nCOPY index.html /srv/\nEXPOSE 8000\n"
+                      'CMD ["python3", "-m", "http.server", "8000", "--directory", "/srv"]\n',
+        "index.html": f"<!doctype html><button onclick=\"fetch('/index.html?token={marker}');"
+                      "document.title='done'\">Click</button>"})
+    entry = {**image_start(".", service=None, port=8000), "surface": "web"}
+    chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+    manifest, out = tmp_path / "manifest.sqlite", tmp_path / "runs"
+    # A public host Kiri asks for is answered "once" for this analysis alone, and recorded (AGENTS.md, Kiri tests).
+    with egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, {"starts": [entry]}, "toy", out, picked=[chosen], choices=[chosen])
+        print("ZAP_IMAGE_ANSWERS", json.dumps(egress.answered(str(project))), flush=True)
+    print("ZAP_IMAGE_RESULT", json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    assert seen["apps"][0]["explored"]["pressed"] == 1, seen
+    saved, = observed_entries.apps(manifest, "toy")
+    print("ZAP_IMAGE_SAVED", json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    for found in out.rglob("passive-*.json"):
+        print("ZAP_IMAGE_VERDICT", found.read_text(encoding="utf-8"), flush=True)
+    for found in out.rglob(container.RECORD_NAME):
+        for row in map(json.loads, found.read_text(encoding="utf-8").splitlines()):
+            if row.get("phase", "").startswith(("probe", "browser", "reader", "zap", "router", "edge", "relay")):
+                print("ZAP_IMAGE_PHASE", json.dumps({k: row.get(k) for k in (
+                    "phase", "outcome", "exit_code", "cause", "seconds", "network")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
+    assert saved["passive"]["alerts"] and all(a["url"].startswith("/") for a in saved["passive"]["alerts"])
+    kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
+    assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
+    assert not list(out.rglob("passive-*.json.tmp")) and not list(out.rglob("reader-*.log"))
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize("runner", ["python", "node"])
+def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
+    from daodan.core import egress, observed_entries
+    from daodan.core.dynamic import passive_run
+    # The press sends a synthetic secret in a query; both servers log the request line, as they do by default.
+    marker = "PRIVATE-KIRI-QUERY"
+    html = f"<!doctype html><button onclick=\"fetch('/ping?token={marker}');document.title='done'\">Click</button>"
+    if runner == "python":
+        files = {".python-version": "3.12", "requirements.txt": "", "index.html": html,
+                 "web.py": """from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+out = Path('/daodan/out')
+(out / 'session').mkdir()
+(out / 'session/raw.json').write_text('{}')
+(out / 'traffic.har').write_text('synthetic')
+ThreadingHTTPServer(('127.0.0.1', 0), SimpleHTTPRequestHandler).serve_forever()
+"""}
+        argv, declared, unit = ["python", "web.py"], "requirements.txt", "python-project"
+    else:
+        files = {"package.json": '{"name":"toy","scripts":{"start":"node web.js"}}',
+                 "web.js": """const fs = require('fs');
+fs.mkdirSync('/daodan/out/session');
+fs.writeFileSync('/daodan/out/session/raw.json', '{}');
+fs.writeFileSync('/daodan/out/traffic.har', 'synthetic');
+require('http').createServer((req, res) => {
+  console.log(req.method, req.url);
+  res.setHeader('content-type', 'text/html');
+  res.end(`""" + html + """`);
+}).listen(0, '127.0.0.1');
+"""}
+        argv, declared, unit = ["npm", "start"], "package.json#scripts.start", "npm-package"
+    project = write(tmp_path / "toy", files)
+    entry = {**start(".", "start", runner=argv[0]), "declared_in": declared, "surface": "web", "argv": argv}
+    chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+    record = {"starts": [entry], "units": [{"root": ".", "kind": unit, "name": "toy"}]}
+    manifest, out = tmp_path / "manifest.sqlite", tmp_path / "runs"
+    with mock.patch.object(container, "fetch", wraps=container.fetch) as fetched, \
+            egress.analysis(str(project), allow_all_hosts=True):
+        seen = app.explore(manifest, project, record, "toy", out, picked=[chosen], choices=[chosen])
+    print("ZAP_PROCESS_RESULT", runner, json.dumps({"state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"]}),
+          flush=True)
+    assert seen["state"] == "ran" and seen["kept"] == 1, seen
+    assert seen["apps"][0]["explored"]["pressed"] == 1
+    saved, = observed_entries.apps(manifest, "toy")
+    print("ZAP_PROCESS_SAVED", runner, json.dumps({k: saved.get(k) for k in ("passive", "passive_gap")}), flush=True)
+    assert "passive_gap" not in saved and saved["passive"]["coverage"] == "complete", saved
+    assert not (out / "out" / "traffic.har").exists() and not (out / "out" / "session").exists()
+    [request] = [r for page in saved["pages"] for control in page["controls"] for r in control.get("requests", ())]
+    assert (request["method"], request["path"]) == ("GET", "/ping")
+    kept = [*out.rglob("*"), *tmp_path.glob("manifest.sqlite*"), manifest.with_name(observed_entries.FILE)]
+    assert not [str(path) for path in kept if path.is_file() and marker.encode() in path.read_bytes()]
+    assert marker not in json.dumps(seen)
+    # the execution brings back nothing of the app, its served phase only its record, its driver's log and its
+    # build's log, and the browser's phase only its own folder (which `passive_run` empties into the driver's)
+    copied = {call.args[2] for call in fetched.call_args_list if call.args[3] == out / "out"}
+    browsed = {call.args[2] for call in fetched.call_args_list if call.args[3] == out}
+    served = {call.args[2] for call in fetched.call_args_list if "served-0" in str(call.args[3])}
+    assert not copied and browsed == {passive_run.INSIDE}, (copied, browsed)
+    assert served == {f"{app.OUT}/{name}" for name in ("app-0.json", "driver-0.log", "build-0.log")}, served
+
+
+@pytest.fixture
+def without_zap():
+    """Where ZAP's isolated path is not available (`zap.platform`): a requested web app keeps its planned gap."""
+    with mock.patch.object(app.zap, "platform", return_value=False):
+        yield
+
+
+def test_only_the_precise_approved_web_exploration_reports_missing_isolation(without_zap):
+    from daodan.core.dynamic import execution_cache
+    entry = start("web", "dev")
+    selected = {**entry, "kind": "starts", "source": "project"}
+    yes = {**selected, "passive_scan": True}
+
+    def planned(choices, picks=(selected,), explore=True, **extra):
+        return app.plan({"starts": [{**entry, **extra}]}, explore=explore, picked=picks, choices=choices)
+
+    ordinary = planned([selected])
+    requested = planned([yes])
+    assert ordinary["apps"] == requested["apps"] and len(requested["apps"]) == 1
+    assert app._browser_run_options(requested)["replay_execution"] is False
+    assert "outputs" not in app._browser_run_options(ordinary)
+    gap, = [g for g in requested["gaps"] if g["kind"].startswith("passive_scan")]
+    assert gap["kind"] == "passive_scan_not_started" and gap["root"] == "web"
+    assert not execution_cache.reusable([gap])
+    assert not execution_cache.reusable([{"kind": "passive_scan_not_finished"}])
+    unsupported = planned([yes], surface="desktop")
+    assert any(g["kind"] == "passive_scan_not_piloted" for g in unsupported["gaps"])
+    for plan in (ordinary, planned(None, None, passive_scan=True), planned([yes], []), planned([yes], explore=False),
+                 planned([yes], None), planned([{**yes, "argv": ["npm", "changed"]}]), planned([yes, selected]),
+                 planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
+                 planned([{**yes, "kind": "tests"}])):
+        assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
+        assert "passive_requested" not in plan
+
+
+@pytest.mark.parametrize("linux", [True, False])
+def test_every_web_app_goes_behind_zap_after_the_execution_and_a_process_app_is_served_again(tmp_path, linux):
+    from daodan.core.dynamic import passive_run
+    image = {**image_start("web", service=None, port=8080), "surface": "web"}  # no `argv`: its Dockerfile is its words
+    process = {**start("site", "dev"), "surface": "web"}
+    picked = [{**one, "kind": "starts", "source": "project"} for one in (image, process)]
+    with mock.patch.object(app.zap, "platform", return_value=linux):
+        planned = app.plan({"starts": [image, process]}, explore=True, picked=picked,
+                           choices=[{**one, "passive_scan": True} for one in picked])
+    gaps = {g["root"]: g["detail"] for g in planned["gaps"] if g["kind"] == "passive_scan_not_started"}
+    behind = {one["root"]: one for one in planned["apps"] if one.get("passive")}
+    if not linux:
+        assert not behind and "Kiri on Linux" in gaps["web"] and "Kiri on Linux" in gaps["site"]
+        assert "after_execute" not in app._browser_run_options(planned)
+        return
+    assert set(behind) == {"web", "site"} and not gaps
+    numbers = {root: one.get("_index", planned["apps"].index(one)) for root, one in behind.items()}
+    options = app._browser_run_options(planned)
+    visits = options["after_execute"]
+    assert isinstance(visits, passive_run.Visits) and options["in_pod"] is True
+    assert visits.apps[numbers["web"]]["port"] == 8080 and "serve" not in visits.apps[numbers["web"]]
+    assert visits.apps[numbers["site"]]["serve"] is True and visits.apps[numbers["site"]]["recorded"] is True
+    outputs = app._ordinary_outputs(planned)
+    assert not {f"app-{n}.json" for n in numbers.values()} & set(outputs)
+    _, execute = runner_module.build_scripts(planned, [])
+    web, site = numbers["web"], numbers["site"]
+    assert f"echo 'DAODAN-PASSIVE {web}'" in execute and f"driver-{web}.log" not in execute
+    # the process app: the execution only marks its turn; the same script with DAODAN_SERVE=<n> starts it alone
+    assert f'if [ -z "${{DAODAN_SERVE:-}}" ] || [ "$DAODAN_SERVE" = {site} ]; then' in execute
+    assert f'if [ -z "${{DAODAN_SERVE:-}}" ] || [ "$DAODAN_SERVE" = {web} ]' not in execute
+    assert (f'if [ -n "${{DAODAN_SERVE:-}}" ]; then' in execute and f"2> {app.OUT}/driver-{site}.log" in execute
+            and f"else echo 'DAODAN-PASSIVE {site}'; fi" in execute and "DAODAN_SERVE_SECONDS=" in execute)
+    assert "DAODAN_VERIFY_HTTP" not in execute  # served as it starts in the execution: an HTTP answer only with verify
+    assert passive_run.marked(f"DAODAN-PASSIVE {web}\nDAODAN-PASSIVE x\n") == {web}
+    chosen = {**picked[0], "passive_scan": True}
+    assert dynamic.passive_requested(image, [chosen])
+    assert not dynamic.passive_requested(image, [{**chosen, "mode": "dev"}])  # another start at the same place
+    assert not dynamic.passive_requested(image, [{**chosen, "declared_in": "other/Dockerfile"}])
+
+
+@pytest.mark.parametrize("written,expected", [
+    (None, {"passive_gap": "passive_scan_not_started"}),
+    ('{"gap": "passive_scan_not_started", "detail": "route"}', {"passive_gap": "passive_scan_not_started"}),
+    ('{"gap": "passive_scan_not_finished"}', {"passive": {"version": "2.17.1", "coverage": "passive_scan_not_finished",
+                                                          "alerts": [], "counts": {}}}),
+    ('{"passive": {"version": "2.17.1", "coverage": "complete", "alerts": [{"url": "/?q=raw"}]}}',
+     {"passive_gap": "passive_scan_not_started"}),
+    ('{"passive": {"version": "2.17.1", "coverage": "complete", "withheld": 1, "alerts": [{"rule": "10038", '
+     '"name": "CSP", "risk": "Medium", "confidence": "High", "method": "GET", "url": "/", "cwe": 693, "raw": "x"}]}}',
+     {"passive": {"version": "2.17.1", "coverage": "complete", "counts": {"Medium": 1}, "alerts": [
+         {"rule": "10038", "name": "CSP", "risk": "Medium", "confidence": "High", "method": "GET", "url": "/",
+          "cwe": 693, "exact": False}]}}),
+])
+def test_the_record_takes_zap_s_verdict_only_through_the_second_boundary(tmp_path, written, expected):
+    if written is not None:
+        (tmp_path / "passive-0.json").write_text(written, encoding="utf-8")
+    assert app._passive_verdict(tmp_path, 0) == expected
+
+
+def test_requested_outputs_cover_the_whole_execution_and_preserve_original_module_numbers():
+    planned = {"passive_requested": True, "explore": True, "apps": [
+        {"_index": 1, "build": build("a"), "verify": [{"argv": ["npm", "test"]}, {}]},
+        {"_index": 3, "surface": "desktop", "image": "built", "build": build("c")},
+        {"_index": 4, "explore": False},
+    ]}
+    assert app._browser_run_options(planned)["outputs"] == {app.OUT: [
+        "app-1.json", "driver-1.log", "explore-1.json", "build-1.log", "verify-1-0.log", "verify-1-1.log",
+        "app-3.json", "driver-3.log", "window-3.json", "app-4.json", "driver-4.log",  # a window's reading
+    ]}
+
+
 def test_the_plan_starts_each_module_by_its_start_script_else_its_dev_script():
     record = {"starts": [start(".", "dev"), start(".", "start"), start("web", "dev", port=5000)]}
     planned = app.plan(record)
@@ -380,6 +641,26 @@ def test_a_start_that_needs_a_build_runs_the_modules_build_first():
     record = {"starts": [start("a", "start", needs_build=True), start("b", "dev")], "builds": [build("a")]}
     one, other = app.plan(record)["apps"]
     assert one["build"]["declared_in"] == "a/package.json#scripts.build" and "build" not in other
+
+
+def test_a_start_that_names_its_build_runs_that_one_whatever_its_grade():
+    """A start of a model's plan after a command of its folder names that build (`built_by`,
+    `module_commands.merged`) and, picked, runs it, `proposto` as both are: choosing the start chose the pair. Any
+    other start runs the module's (`builds_of`), never a proposed one, even one that names it; and a chosen start whose
+    build the record does not hold does not run, and says so."""
+    proposed = {"by": "assistant", "grade": "proposto"}
+    built = {**build("a"), "argv": ["npm", "run", "build:prod"], "declared_in": "commands-box.json#b", **proposed}
+    named = {**start("a", "start", "preview", needs_build=True), "declared_in": "commands-box.json#s",
+             "built_by": built["declared_in"], **proposed}
+    preselected = {**start("a", "start", needs_build=True), "built_by": built["declared_in"]}
+    record = {"starts": [preselected, named], "builds": [built, build("a")]}
+    assert [one["build"] for one in app.plan(record)["apps"]] == [build("a")]
+    picked = [one for one in dynamic.offered(None, record) if one["declared_in"] == named["declared_in"]]
+    [one] = app.plan(record, picked=picked)["apps"]
+    assert one["argv"] == ["npm", "run", "preview"] and one["build"] == built
+    planned = app.plan({**record, "builds": [build("a")]}, picked=picked)
+    assert planned["apps"] == [] and [(gap["kind"], gap["path"]) for gap in planned["gaps"]] == [
+        ("build_command_missing", named["declared_in"])]
 
 
 def test_a_start_that_needs_a_build_nobody_declares_does_not_run_and_says_why():
@@ -403,17 +684,18 @@ def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_
     assert "no preparation" in planned["gaps"][0]["detail"]
 
 
-def test_bun_runs_at_the_exact_version_the_pre_map_states_and_without_one_is_a_gap():
-    """mise installs Bun at the version the project states (`preparation.toolchains`), never one it would pick."""
+def test_bun_runs_at_the_version_the_pre_map_states_and_without_one_is_a_gap():
+    """mise installs Bun at the version the project states (`preparation.toolchains`; a range as its newest
+    release), never one it would pick."""
     record = {"starts": [start(".", "start", runner="bun")]}
-    stated = app.plan({**record, "toolchains": [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]})
-    assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
-    assert stated["toolchains"] == [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]
-    for toolchains in ([], [{"tool": "bun", "version": ">=1.1", "declared_in": "package.json#engines"}]):
-        planned = app.plan({**record, "toolchains": toolchains})
-        assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
-            ("start_runner_not_supported", "bun")]
-        assert "no exact bun version" in planned["gaps"][0]["detail"]
+    for version, at in (("1.2.2", ".bun-version"), (">=1.1", "package.json#engines")):
+        stated = app.plan({**record, "toolchains": [{"tool": "bun", "version": version, "declared_in": at}]})
+        assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
+        assert stated["toolchains"] == [{"tool": "bun", "version": version, "declared_in": at}]
+    planned = app.plan({**record, "toolchains": []})
+    assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
+        ("start_runner_not_supported", "bun")]
+    assert "no bun version" in planned["gaps"][0]["detail"]
 
 
 def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():
@@ -595,7 +877,8 @@ def test_a_cmake_app_whose_top_folder_declares_conan_is_restored_as_the_analyzer
     prepare, _execute = app.scripts(planned, [], own)
     [restore] = clang_index.restores(tmp_path, ["."], "Debug").values()
     assert all(line in prepare for line in preparation.setup(["cmake", "conan"])["lines"])
-    assert prepare.index(restore["line"]) < prepare.index(f"cmake -C {restore['init']} -S . -B {built}")
+    after_restore = prepare.partition(restore["line"])[2]
+    assert after_restore.index(restore["init"]) < after_restore.index(f'cmake "$@" -S . -B {built}')
     assert '-s "&:build_type=Debug"' in restore["line"]
 
 
@@ -660,8 +943,7 @@ def test_a_project_s_containers_get_the_memory_the_person_set_for_it_else_what_t
             given.append((played.given["env"][runner_module.CPUS_ENV], played.given["memory"] / 2**30))
     assert given == [("4", 16), ("4", 8), ("3", 7.5), ("1", 2.5), ("4", 16)]
     assert played.given["memory_exact"] is True  # the run sized itself, memory with CPUs: the container adds nothing
-    execute = played.given["command"][2]
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute
+    assert "PYTHON_CPU_COUNT" in played.given["workers"]["variables"]
 
 
 GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
@@ -867,8 +1149,500 @@ def test_a_window_that_opened_where_the_exploration_was_asked_is_the_gap_that_no
         encoding="utf-8")
     entry, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
     assert entry["state"] == "ready" and entry["window"]["title"] == "Shop"
-    assert gap["kind"] == app.WINDOW_GAP and "the window is not explored" in gap["detail"]
+    assert gap["kind"] == app.WINDOW_GAP and "the window reader gave no reading of it" in gap["detail"]
     assert app._outcome(one, 0, None, "0", tmp_path) == (entry, [])  # not asked: no gap
+    # what the accessibility bus gave of the window (`window-<n>.json`, the window reader): its controls are counted
+    # on the app and the gap says none is pressed; a toolkit that put nothing there is named as the cause
+    save = {"role": "push button", "name": "Save", "actions": ["Press"], "path": [0, 0, 1]}
+    redacted = {**save, "name": "a" * 115 + "[redacted]"}
+    for reading, counted, said in [
+        ({"apps": 1, "nodes": 7, "cut": False, "roles": {"push button": 1}, "controls": [save]},
+         {"read": 7, "controls": 1}, "1 with an action, and none is pressed: a press runs only under the call recorder"),
+        ({"apps": 2, "nodes": 2, "controls": [save]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+        ({"apps": 1, "nodes": 2, "controls": [redacted]},
+         {"read": 2, "controls": 1}, "2 elements of it, 1 with an action, and none is pressed"),
+        # Tk's own reading (`window_tk.py`): a control's path is the application, the widget and a menu's index
+        ({"by": "tk", "apps": 1, "nodes": 4, "controls": [{**save, "actions": ["invoke"], "path": ["tk", ".m", 2]}]},
+         {"read": 4, "controls": 1}, "Tk gave 4 elements of it, 1 with an action, and none is pressed"),
+        # a Tk window with nothing in it answered all the same: it is Tk that gave it, not a toolkit that gave none
+        ({"by": "tk", "apps": 1, "nodes": 1, "controls": []},
+         {"read": 1, "controls": 0}, "Tk gave 1 elements of it, 0 with an action, and none is pressed"),
+        ({"apps": 0, "nodes": 0, "controls": []}, {"read": 0, "controls": 0},
+         "no Tk application answered for it and its toolkit put no element of it"),
+        ({"apps": 1, "nodes": 1, "controls": []}, {"read": 1, "controls": 0}, "put no element of it"),
+        ({"apps": 0, "nodes": 0, "controls": [], "tk_failed": "Killed"}, {"read": 0, "controls": 0},
+         "the Tk reader gave no reading (Killed) and its toolkit put no element of it"),
+        ({"failed": "no display"}, {}, "gave no reading of it (no display)"),
+        ({"apps": 1, "nodes": 2, "controls": [{"role": "push button"}]}, {}, "gave no reading"),  # not the reader's
+    ]:
+        (tmp_path / "window-0.json").write_text(json.dumps(reading), encoding="utf-8")
+        read, [gap] = app._outcome(one, 0, None, "0", tmp_path, explore=True)
+        assert read == {**entry, **counted} and gap["kind"] == app.WINDOW_GAP and said in gap["detail"], gap
+
+
+PY_WINDOW = {"root": ".", "mode": "run", "runner": "python", "argv": ["python", "main.py"], "declared_in": "main.py#L2",
+             "port": None, "needs_build": False, "surface": "desktop"}
+SITE = {"file": "main.py", "line": 1, "column": 0, "name": "build", "role": "call",
+        "callees": [{"kind": "project", "file": "main.py", "line": 0, "column": 0, "name": "build", "type": "function"}]}
+
+
+def test_a_python_window_starts_under_the_recorder_and_gives_the_calls_made_until_it_showed(tmp_path):
+    """Without the exploration too, a Python start on the desktop surface runs with the call recorder, and `app.cjs`
+    marks its calls once the window shows (`startup-<n>.json`): the run's `sites`, the count on the app. A site that is
+    not the recorder's is left out; an Electron window has no Python recorder."""
+    planned = app.plan({"starts": [PY_WINDOW]})
+    [one] = planned["apps"]
+    assert not planned["explore"] and app._window_recorded(one) and not app._window_recorded({**ELECTRON, "family": "node"})
+    _prepare, execute = app.scripts(planned, [])
+    assert f"{app.IN}/{app.python_tests.RECORDER.name} site {app.PY_SITE}" in execute
+    [line] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert "DYN_INTERVAL_DIR" in line and "DAODAN_READY_WINDOW=1" in line and "explore.cjs" not in execute
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps({"sites": [SITE, {"file": "main.py", "line": "1"}]})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, planned["apps"])
+    assert seen["sites"] == {".": [SITE]} and seen["apps"][0]["startup"] == 1 and seen["gaps"] == []
+    assert f"{app.IN}/{app.python_tests.RECORDER.name}" in played.inputs
+    # where the exploration is asked the driver also presses what the window reader read, with the time for it, and
+    # writes a page's exploration: its totals are on the app, its gaps the run's, and no gap says nothing was pressed
+    asked = {**planned, "explore": True}
+    [line] = [line for line in app.scripts(asked, [])[1].splitlines() if "app.cjs" in line]
+    assert f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60} " in line
+    assert "explore-0.json" in app._ordinary_outputs(asked) and "explore-0.json" not in app._ordinary_outputs(planned)
+    save = {"role": "push button", "name": "Save", "actions": ["click"], "path": [0, 0, 1]}
+    pressed = {"role": "push button", "name": "Save", "occurrence": 0, "state": "pressed", "action": "click",
+               "server_sites": [SITE]}
+    totals = {"pages": 1, "controls": 1, "pressed": 1, "skipped": 0, "failed": 0, "recorded": 1}
+    closed = {"kind": app.WINDOW_GAP, "controls": 2, "detail": "the press of \"Quit\" (push button) ended the app"}
+    files = {"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+             "startup-0.json": json.dumps({"sites": [SITE], "answered": True}),
+             "window-0.json": json.dumps({"apps": 1, "nodes": 7, "controls": [save]})}
+    for explored, fields, gaps in [
+        ({"pages": [{"url": "window:/", "title": "Shop", "controls": [pressed]}], "totals": totals, "gaps": [closed]},
+         {"explored": totals}, [{"path": "main.py#L2", **closed}]),
+        ({"pages": [{"url": "window:/", "controls": []}], "totals": {**totals, "controls": 0, "pressed": 0}, "gaps": []},
+         {"explored": {**totals, "controls": 0, "pressed": 0}}, "none of the 0 a press is the use of was pressed"),
+        (None, {}, "none was pressed: the driver gave no result of the presses"),
+    ]:
+        played = Played({**files, **({"explore-0.json": json.dumps(explored)} if explored else {})},
+                        {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+        seen = observe(tmp_path, played, planned["apps"], explore=True)
+        assert {key: seen["apps"][0].get(key) for key in ("read", "controls", *fields)} == {"read": 7, "controls": 1, **fields}
+        if isinstance(gaps, str):
+            [gap] = seen["gaps"]
+            assert gap["kind"] == app.WINDOW_GAP and gaps in gap["detail"], gap
+        else:
+            assert seen["gaps"] == gaps
+
+
+@pytest.mark.parametrize("said, why", [({"sites": [], "answered": False, "waited": 90}, "did not answer in 90 s"),
+                                       ({"sites": [], "answered": True, "waited": 1}, "no Python code"),
+                                       ('{"sites": [], "x": ' + "[" * 100_000 + "]" * 100_000 + "}", "no readable startup record"),
+                                       ('{"sites": [', "no readable startup record")])
+def test_a_python_window_whose_recorder_gave_no_call_is_said_with_why(tmp_path, said, why):
+    """A recorder that answered with no call gives its folder empty `sites`, which replace the calls of an earlier
+    start; one that did not answer, or a file no recorder wrote (nested past what the parser descends), gives none,
+    and those calls stay."""
+    text = said if isinstance(said, str) else json.dumps(said)
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": text}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    planned = app.plan({"starts": [PY_WINDOW]})
+    _prepare, execute = app.scripts(planned, [])
+    [line] = [line for line in execute.splitlines() if "app.cjs" in line]
+    assert f"timeout -k 30 {2 * app.READY + 60} " in line  # the calls may take as long as the window
+    seen = observe(tmp_path, played, planned["apps"], explore=True)
+    answered = isinstance(said, dict) and said["answered"]
+    assert seen.get("sites", "none") == ({".": []} if answered else "none") and seen["apps"][0]["startup"] == 0
+    assert [gap["kind"] for gap in seen["gaps"]] == [app.WINDOW_GAP, app.UNRECORDED] and why in seen["gaps"][1]["detail"]
+
+
+@pytest.mark.parametrize("sites", [[SITE], []])
+def test_a_window_whose_recorded_processes_did_not_all_answer_says_so_and_replaces_no_earlier_call(tmp_path, sites):
+    said = {"sites": sites, "answered": True, "waited": 2, "unanswered": 1}
+    played = Played({"app-0.json": result(address=None, port=None, window={"id": "0x1", "title": "Shop"}),
+                     "startup-0.json": json.dumps(said)}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    seen = observe(tmp_path, played, app.plan({"starts": [PY_WINDOW]})["apps"])
+    assert "sites" not in seen and [gap["kind"] for gap in seen["gaps"]] == [app.UNRECORDED]
+    assert "1 of its recorded processes did not answer in 2 s" in seen["gaps"][0]["detail"]
+
+
+def test_each_window_s_start_calls_replace_only_those_the_same_start_gave(tmp_path):
+    """`startup` keeps the calls by folder for a snapshot: a folder whose recorder answered replaces its own, even with
+    none; a folder not run now, or whose recorder did not answer, keeps its; another snapshot keeps nothing."""
+    other = {**SITE, "file": "b/main.py"}
+    assert app.startup(tmp_path, "d", {".": [SITE]}) == [SITE]
+    assert app.startup(tmp_path, "d", {"b": [other]}) == app.python_tests.merged([SITE, other])
+    assert app.startup(tmp_path, "d", {".": []}) == [other]
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    # Corrupt JSON or malformed cached folder entries recover cleanly instead of raising TypeError.
+    (tmp_path / "startup.json").write_text("{bad", encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+    (tmp_path / "startup.json").write_text(
+        json.dumps({"digest": "e", "starts": {"bad": "not-a-list", "x": [{"bad": 1}]}}), encoding="utf-8")
+    assert app.startup(tmp_path, "e", {".": [SITE]}) == [SITE]
+
+
+def test_window_reader_caps_truncates_and_retries_glib_errors(tmp_path, monkeypatch, capsys):
+    """`window_reader` caps role/name/actions at LETTERS, halts both loops at NODES, respects DEPTH,
+    validates against `app.WINDOW_READING`, and retries transient `GLib.Error` until deadline."""
+    import types
+    from daodan.core.dynamic import window_reader
+
+    class FakeGLibError(Exception):
+        pass
+
+    class FakeNode:
+        def __init__(self, role: str, name: str, actions=(), children=(), fail_desc=False):
+            self._role, self._name, self._actions, self._children, self._fail_desc = role, name, actions, children, fail_desc
+
+        def get_child_count(self):
+            return len(self._children)
+
+        def get_child_at_index(self, index):
+            return self._children[index]
+
+        def get_action_iface(self):
+            return bool(self._actions)
+
+        def get_n_actions(self):
+            return len(self._actions)
+
+        def get_action_name(self, index):
+            return self._actions[index]
+
+        def get_role_name(self):
+            if self._fail_desc:
+                raise FakeGLibError("gone")
+            return self._role
+
+        def get_name(self):
+            return self._name
+
+    class FakeDesktop:
+        def __init__(self, apps, fail_second=False):
+            self._apps, self._fail_second, self.cleared = apps, fail_second, 0
+
+        def clear_cache(self):
+            self.cleared += 1
+
+        def get_child_count(self):
+            return len(self._apps)
+
+        def get_child_at_index(self, index):
+            if self._fail_second and index > 0:
+                raise AssertionError("outer loop continued querying apps after NODES cut")
+            return self._apps[index]
+
+    fake_gi = types.ModuleType("gi")
+    fake_repo = types.ModuleType("gi.repository")
+    fake_repo.GLib = types.SimpleNamespace(Error=FakeGLibError)
+    fake_gi.repository = fake_repo
+    fake_gi.require_version = lambda *_args: None
+    monkeypatch.setitem(sys.modules, "gi", fake_gi)
+    monkeypatch.setitem(sys.modules, "gi.repository", fake_repo)
+
+    long_node = FakeNode("r" * 200, "n" * 200, actions=["a" * 200, ""])
+    assert window_reader.described(long_node) == ("r" * window_reader.LETTERS, "n" * window_reader.LETTERS, ["a" * window_reader.LETTERS])
+    assert window_reader.described(FakeNode("btn", "x", fail_desc=True)) is None
+
+    deep_leaf = FakeNode("label", "too-deep")
+    child_ok = FakeNode("push button", "Save", actions=["Press"], children=[deep_leaf])
+    app0 = FakeNode("application", "app", children=[child_ok, FakeNode("push button", "Extra", actions=["Press"]), FakeNode("label", "cut")])
+    desktop = FakeDesktop([app0, FakeNode("application", "second")], fail_second=True)
+    monkeypatch.setattr(window_reader, "NODES", 3)
+    monkeypatch.setattr(window_reader, "DEPTH", 2)
+    reading = window_reader.read(desktop)
+    assert reading["cut"] is True and reading["nodes"] == 3 and desktop.cleared == 1
+    assert [c["name"] for c in reading["controls"]] == ["Save", "Extra"]
+    out_file = tmp_path / "window-0.json"
+    out_file.write_text(json.dumps(reading), encoding="utf-8")
+    assert runner_module.checked_json(out_file, app.WINDOW_READING) == reading
+
+    monkeypatch.setattr(window_reader, "NODES", 3000)
+    monkeypatch.setattr(window_reader.time, "sleep", lambda _s: None)
+    ready_desktop = FakeDesktop([FakeNode("application", "app", children=[FakeNode("push button", "Save", actions=["Press"])])])
+    attempts = [0]
+
+    def get_desktop(_idx):
+        attempts[0] += 1
+        if attempts[0] == 1:
+            raise FakeGLibError("bus starting")
+        return ready_desktop
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=get_desktop)
+    assert window_reader.main(5.0) == 0
+    said = json.loads(capsys.readouterr().out)
+    assert attempts[0] == 2 and said["nodes"] == 2 and said["controls"][0]["name"] == "Save"
+
+    fake_repo.Atspi = types.SimpleNamespace(get_desktop=lambda _idx: (_ for _ in ()).throw(FakeGLibError("bus gone")))
+    assert window_reader.main(0.0) == 0
+    assert json.loads(capsys.readouterr().out) == {"failed": "bus gone"}
+
+
+class TkApp:
+    """A Tk application as `window_tk.Asker` asks it: each widget's class, children and what Tk says of it."""
+
+    error = KeyError  # an unknown widget or option, as `TclError`
+
+    def __init__(self, widgets: dict):
+        self.widgets, self.told, self.grab = widgets, [], ""
+
+    def apps(self):
+        return ["shop"]
+
+    def words(self, value):
+        return list(value)
+
+    def tell(self, app, *words):
+        self.told.append(words)
+
+    def ask(self, app, *words):
+        if words[:2] == ("winfo", "exists"):
+            return "1" if words[2] in self.widgets else "0"
+        if words[:2] == ("winfo", "children") and self.widgets[words[2]].get("children", ()) is None:
+            raise KeyError(words[2])  # its children went while they were asked
+        if words[0] == "winfo":
+            return {"class": lambda w: w["class"], "children": lambda w: w.get("children", ()),
+                    "viewable": lambda w: w.get("viewable", "1")}[words[1]](self.widgets[words[2]])
+        if words[0] == "grab":
+            return self.grab
+        widget, command, *rest = words
+        one = self.widgets[widget]
+        if command == "cget":
+            return one.get(rest[0], "normal") if rest[0] == "-state" else one[rest[0]]
+        if command == "instate":
+            return "1" if one.get("state") == rest[0] else "0"
+        if command == "index":
+            return one.get("end", len(one["entries"]) - 1)
+        if command == "entrycget" and rest[1] == "-state":
+            return (*one["entries"][rest[0]], "normal")[2]
+        return one["entries"][rest[0]][0 if command == "type" else 1]
+
+
+def test_the_tk_reader_takes_what_tk_says_a_control_is_and_presses_it_only_where_it_still_is(monkeypatch):
+    """`window_tk`: a widget with `invoke` and a menu's entries are controls, when the window shows them and Tk does
+    not say them disabled; a clone menu is not entered; the reading is the window reader's object, and a press is
+    told to the app only for the control that was read, where no other window holds the grab."""
+    import jsonschema
+    from daodan.core.dynamic import window_tk
+    shop = TkApp({
+        ".": {"class": "Tk", "children": (".save", ".hidden", ".label", ".menu", ".#menu", ".empty",
+                                          ".off", ".toff", ".gone", ".go", ".pick", ".long", "." + "p" * 1001)},
+        # `.gone` was destroyed while the window was read, and so were the children of `.pick`
+        ".long": {"class": "Button", "-text": "x" * 300},
+        "." + "p" * 1001: {"class": "Button", "-text": "Far"},  # a path the reading's schema would refuse
+        ".save": {"class": "TButton", "-text": "Save"},
+        ".hidden": {"class": "Button", "-text": "Hidden", "viewable": "0"},
+        ".off": {"class": "Button", "-text": "Off", "-state": "disabled"},  # Tk ignores the invoke of a disabled one
+        ".toff": {"class": "TCheckbutton", "-text": "TOff", "state": "disabled"},
+        ".go": {"class": "Button", "-text": "Go"},
+        ".pick": {"class": "Radiobutton", "-text": "Pick", "children": None},
+        ".label": {"class": "Label", "-text": "Open"},  # no `invoke`: whatever the app bound to it, no control
+        # a menu is not viewable until posted: its entries are read all the same
+        ".menu": {"class": "Menu", "-type": "normal", "children": (".menu.file",), "viewable": "0",
+                  "entries": [("tearoff", ""), ("cascade", "File"), ("checkbutton", "Wrap"),
+                              ("command", "Undo", "disabled")]},
+        ".menu.file": {"class": "Menu", "-type": "normal", "viewable": "0",
+                       "entries": [("command", "Quit"), ("separator", ""), ("radiobutton", "Big")]},
+        ".#menu": {"class": "Menu", "-type": "menubar", "children": (".#menu.file",), "entries": [("command", "Twice")]},
+        ".#menu.file": {"class": "Menu", "-type": "normal", "entries": [("command", "Twice")]},
+        ".empty": {"class": "Menu", "-type": "normal", "end": "none", "entries": []},
+    })
+    reading = window_tk.read(shop)
+    assert jsonschema.Draft202012Validator(app.WINDOW_READING).is_valid(reading)
+    assert (reading["by"], reading["apps"], reading["nodes"], reading["cut"]) == ("tk", 1, 14, False)  # not `.#menu.file`
+    assert reading["roles"] == {"Button": 5, "Label": 1, "Menu": 4, "Radiobutton": 1, "TButton": 1, "TCheckbutton": 1,
+                                "Tk": 1}
+    assert [(one["role"], one["name"], one["actions"], one["path"][1:]) for one in reading["controls"]] == [
+        ("push button", "Save", ["invoke"], [".save"]),
+        ("check menu item", "Wrap", ["invoke"], [".menu", 2]), ("menu item", "Quit", ["invoke"], [".menu.file", 0]),
+        ("radio menu item", "Big", ["invoke"], [".menu.file", 2]),
+        ("push button", "Go", ["invoke"], [".go"]), ("radio button", "Pick", ["invoke"], [".pick"]),
+        ("push button", "x" * window_tk.LETTERS, ["invoke"], [".long"])]  # and not the one at a path past `PATH`
+    save, wrap, quit_, *_others = reading["controls"]
+    assert window_tk.press(shop, save) == {"pressed": True, "action": "invoke"}
+    assert window_tk.press(shop, wrap) == {"pressed": True, "action": "invoke"}
+    assert shop.told == [(".save", "invoke"), (".menu", "invoke", 2)]
+    shop.told.clear()
+    # a window that holds the grab (a modal dialog, a posted menu) keeps the press from the others
+    shop.grab = ".menu.file"
+    held = {"pressed": False, "reason": "grabbed by .menu.file"}
+    assert [window_tk.press(shop, one) for one in (save, wrap)] == [held] * 2 and shop.told == []
+    assert window_tk.press(shop, quit_) == {"pressed": True, "action": "invoke"}
+    shop.grab = "."
+    assert window_tk.press(shop, save)["pressed"] is True
+    shop.grab = ""
+    shop.told.clear()
+    gone = {"pressed": False, "reason": "not_found_again"}
+    shop.widgets[".save"]["-text"] = "Saved"  # another control at its place
+    assert [window_tk.press(shop, one) for one in (save, {**wrap, "path": ["other", ".menu", 2]},
+                                                   {**wrap, "path": ["shop", ".menu", 1]})] == [gone] * 3
+    assert shop.told == []
+    shop.widgets[".go"]["-state"] = "disabled"  # disabled since it was read
+    assert window_tk.press(shop, _others[1]) == gone and shop.told == []
+    monkeypatch.setattr(window_tk, "CONTROLS", 3)
+    assert len(window_tk.read(shop)["controls"]) == 3
+    monkeypatch.setattr(window_tk, "NODES", 2)
+    cut = window_tk.read(shop)
+    assert (cut["nodes"], cut["cut"]) == (2, True)
+
+
+def test_app_plan_passes_source_builds_and_explore_busts_cache_on_window_reader_change(tmp_path, monkeypatch):
+    record = {
+        "starts": [PY_WINDOW],
+        "packages": [{"ecosystem": "pypi", "name": "PyGObject", "declared_in": "pyproject.toml#L4"}],
+    }
+    planned = app.plan(record)
+    assert planned["source_builds"] == [{"name": "pygobject", "declared_in": "pyproject.toml#L4"}]
+
+    reader, tk_reader = tmp_path / "window_reader.py", tmp_path / "window_tk.py"
+    reader.write_bytes(runner_module.WINDOW_READER.read_bytes())
+    tk_reader.write_bytes(runner_module.WINDOW_TK.read_bytes())
+    monkeypatch.setattr(runner_module, "WINDOW_READER", reader)
+    monkeypatch.setattr(runner_module, "WINDOW_TK", tk_reader)
+    calls = [0]
+
+    def fake_observe(*_args, **_kwargs):
+        calls[0] += 1
+        return {"state": "ran", "apps": [{"state": "ready"}], "gaps": []}
+
+    with mock.patch.object(app, "observe", fake_observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        second = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 1 and not first.get("reused") and second.get("reused") is True
+        reader.write_text("# changed window reader\n", encoding="utf-8")
+        third = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 2 and not third.get("reused")
+        tk_reader.write_text("# changed Tk reader\n", encoding="utf-8")
+        fourth = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snap", tmp_path / "runs")
+        assert calls[0] == 3 and not fourth.get("reused")
+
+
+MARK = """const [driver, dir] = process.argv.slice(-2);
+const { makeRecorder } = require(driver);
+const { spawn } = require('child_process');
+const child = spawn('sleep', ['60'], { detached: true });
+const app = { child, text: '', ended: null };
+child.on('exit', (code, signal) => { app.ended = { code, signal }; });
+setTimeout(async () => {
+  const started = Date.now();
+  const marked = await makeRecorder(app, dir).mark(20000);
+  console.log(JSON.stringify({ ok: marked.ok, ms: Date.now() - started, ended: app.ended }));
+}, 300);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_long_mark_gives_up_at_once_where_no_recorder_said_it_was_ready(tmp_path):
+    """The start's mark may wait as long as the window (`app.cjs`), only for a recorder that said it was ready: a
+    process with none is ended by the signal, and the mark does not wait for an interval that cannot come."""
+    done = subprocess.run(["node", "-e", MARK, "--", str(app.DRIVER), str(tmp_path)], capture_output=True, text=True,
+                          timeout=30, check=True)
+    said = json.loads(done.stdout.strip().splitlines()[-1])
+    assert not said["ok"] and said["ms"] < 2000 and said["ended"]["signal"] == "SIGUSR2"
+
+
+PRESSES = """const { pressWindow, readWindow } = require(process.argv.at(-1));
+const control = (role, name, path) => ({ role, name, actions: ['click'], path });
+const reading = { controls: [control('frame', 'Shop', [0, 0]), control('push button', 'Save', [0, 0, 0]),
+  control('push button', 'Save', [0, 0, 1]), control('menu item', 'Gone', [0, 0, 2]), control('button', 'Quit', [0, 0, 3]),
+  control('check box', 'Remember', [0, 0, 4])] };
+const app = { ended: null }, marks = [];
+const recorder = { mark: async () => { marks.push(marks.length); return app.ended ? { ok: false, sites: [] }
+  : { ok: true, python: '3.13', sites: marks.length === 2 ? [{ file: 'main.py', line: 1 }] : [] }; } };
+const readers = [];
+const ask = async ([, asked], _limit, reader) => {
+  readers.push(reader);
+  const { name, path } = JSON.parse(asked);
+  if (name === 'Gone') return { pressed: false, reason: 'not_found_again' };
+  if (name === 'Quit') app.ended = { code: 0, signal: null };
+  return { pressed: true, action: 'click', path };
+};
+// which reader answers: Tk where a Tk application shows controls, else the bus; the one that read presses
+const asked = [];
+const answers = (tk, bus = []) => async (args, _limit, reader) => { asked.push([reader, args[0]]);
+  return reader === 'window_tk.py' ? tk : { apps: 1, nodes: 3, controls: bus }; };
+const save = control('push button', 'Save', ['tk', '.save']);
+(async () => {
+  const found = await pressWindow(reading, recorder, app, 'Shop', ask);
+  const byTk = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 2, controls: [save] }));
+  const bare = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }));
+  const hybrid = await readWindow(7, answers({ by: 'tk', apps: 1, nodes: 1, controls: [] }, [save]));
+  const byBus = await readWindow(7, answers({ by: 'tk', apps: 0, nodes: 0, controls: [] }));
+  const noTk = await readWindow(7, answers({ failed: 'No module named tkinter' }));
+  app.ended = null;
+  await pressWindow({ by: 'tk', controls: [save] }, recorder, app, 'Shop', ask);
+  console.log(JSON.stringify({ ...found, readers: [...new Set(readers.slice(0, -1))], last: readers.at(-1),
+    read: [byTk.by, bare.by, hybrid.by, byBus.by, noTk.nodes, noTk.tk_failed], asked }));
+})();
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_driver_presses_the_read_controls_between_two_marks_until_one_ends_the_app():
+    """`pressWindow` (`app.cjs`), with a recorder and a reader of the test's: only the roles a press is the use of,
+    each between two marks, the same name twice told apart; a control that is gone is `failed`, the press that ends
+    the app says so and the controls after it are `skipped`. The result is a page of an exploration."""
+    import jsonschema
+    done = subprocess.run(["node", "-e", PRESSES, "--", str(app.DRIVER)], capture_output=True, text=True, timeout=30,
+                          check=True)
+    found = json.loads(done.stdout.strip().splitlines()[-1])
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid(
+        {key: found[key] for key in ("pages", "totals", "limits", "gaps")})
+    [page] = found["pages"]
+    assert (page["url"], page["title"]) == ("window:/", "Shop")
+    assert [(one["name"], one["occurrence"], one["state"], one.get("reason")) for one in page["controls"]] == [
+        ("Save", 0, "pressed", None), ("Save", 1, "pressed", None), ("Gone", 0, "failed", "not_found_again"),
+        ("Quit", 0, "pressed", None), ("Remember", 0, "skipped", "app_closed")]
+    first, _second, _gone, quit_, _last = page["controls"]
+    assert first["server_sites"] == [{"file": "main.py", "line": 1}] and first["server_python"] == "3.13"
+    assert quit_["closed_the_app"] is True and "server_sites" not in quit_
+    assert found["totals"] == {"pages": 1, "controls": 5, "pressed": 3, "skipped": 1, "failed": 1, "recorded": 1}
+    [gap] = found["gaps"]
+    assert gap["kind"] == app.WINDOW_GAP and gap["controls"] == 1 and 'the press of "Quit"' in gap["detail"]
+    # a reading of the bus is pressed through the bus, Tk's through Tk. Tk is asked first and its reading is the
+    # window's where it has controls; with none (a bare Tk window, a Qt app that keeps a hidden Tk root) the bus is
+    # asked and its controls win; where no Tk application answers the bus's reading stands, with why Tk's reader gave
+    # none where it failed
+    assert (found["readers"], found["last"]) == (["window_reader.py"], "window_tk.py")
+    assert found["read"] == ["tk", "tk", None, None, 3, "No module named tkinter"]
+    tk, bus = ["window_tk.py", "read"], ["window_reader.py", "7"]
+    assert found["asked"] == [tk, tk, bus, tk, bus, tk, bus, tk, bus]
+
+
+RECORDED = """const fs = require('fs'), path = require('path'), dir = process.argv[1];
+process.on('SIGUSR2', () => { if (process.env.ANSWER) fs.writeFileSync(path.join(dir,
+  `interval-${fs.readFileSync(path.join(dir, 'seq'), 'utf8')}-${process.pid}.json`), '{"sites": []}'); });
+fs.writeFileSync(path.join(dir, `ready-${process.pid}`), '');
+setInterval(() => {}, 1000);
+"""
+GROUP = """const { spawn } = require('child_process'), [script, dir] = process.argv.slice(1);
+for (const answer of ['1', '']) spawn(process.execPath, ['-e', script, dir], { env: { ...process.env, ANSWER: answer },
+                                                                              stdio: 'inherit' });
+setInterval(() => {}, 1000);
+"""
+SILENT = """const [driver, dir, group, script] = process.argv.slice(-4);
+const { makeRecorder } = require(driver), fs = require('fs');
+const { spawn } = require('child_process');
+const child = spawn(process.execPath, ['-e', group, script, dir], { detached: true, stdio: 'inherit' });
+const app = { child, text: '', ended: null };
+const ready = () => fs.readdirSync(dir).filter(name => name.startsWith('ready-')).length === 2;
+const poll = setInterval(async () => {
+  if (!ready()) return;
+  clearInterval(poll);
+  const marked = await makeRecorder(app, dir).mark(1500);
+  process.kill(-child.pid, 'SIGKILL');
+  console.log(JSON.stringify({ ok: marked.ok, unanswered: marked.unanswered }));
+}, 50);
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_mark_counts_a_recorded_process_that_did_not_answer_while_another_did(tmp_path):
+    done = subprocess.run(["node", "-e", SILENT, "--", str(app.DRIVER), str(tmp_path), GROUP, RECORDED],
+                          capture_output=True, text=True, timeout=30, check=True)
+    assert json.loads(done.stdout.strip().splitlines()[-1]) == {"ok": True, "unanswered": 1}
 
 
 def test_a_desktop_start_of_a_sibling_image_has_no_display_and_is_the_display_specialist_s_reason():
@@ -889,9 +1663,46 @@ def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
     assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
 
 
+# A Tk window with each kind of control `window_tk.py` reads (a button, a menu's entry), a label the app bound to
+# the pointer (no control), a disabled button, and a button whose handler opens a modal dialog before the last one.
+TK_WINDOW = """import tkinter as tk
+from tkinter import messagebox
+root = tk.Tk()
+root.title('Daodan Tk test')
+
+
+def note():
+    return 1
+
+
+def save():
+    note()
+
+
+def ask():
+    note()
+    messagebox.showinfo('Daodan', 'saved')
+
+
+tk.Button(root, text='Save', command=save, name='save all').pack()  # a path with a space is one word of a question
+label = tk.Label(root, text='Open')
+label.pack()
+label.bind('<Button-1>', lambda event: save())
+menu = tk.Menu(root)
+file = tk.Menu(menu, tearoff=0)
+file.add_command(label='About', command=save)
+menu.add_cascade(label='File', menu=file)
+root.config(menu=menu)
+tk.Button(root, text='Off', command=save, state='disabled').pack()
+tk.Button(root, text='Ask', command=ask).pack()
+tk.Button(root, text='After', command=save).pack()
+root.mainloop()
+"""
+
+
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the pinned release in Modal")
 @pytest.mark.parametrize(("script", "title"), [
-    ("import tkinter as tk\nroot = tk.Tk()\nroot.title('Daodan Tk test')\nroot.mainloop()\n", "Daodan Tk test"),
+    (TK_WINDOW, "Daodan Tk test"),
     ("from PyQt5.QtWidgets import QApplication, QWidget\napp = QApplication([])\nwindow = QWidget()\n"
      "window.setWindowTitle('Daodan Qt test')\nwindow.show()\napp.exec()\n", "Daodan Qt test"),
 ])
@@ -921,15 +1732,59 @@ def test_python_gui_from_import_to_selected_command_and_visible_window(tmp_path,
     assert (one["family"], one["surface"], one["argv"]) == ("python", "desktop", ["python", "main.py"])
     prepare, execute = app.scripts(planned, [])
     assert "python3-tk" in prepare and "playwright" not in prepare
-    assert f"DAODAN_READY_WINDOW=1 timeout -k 30 150 {preparation.display.PRIVATE_SCREEN} " in execute
-    out = tmp_path / "out"
+    assert (f"DAODAN_PRESS_WINDOW=1 DAODAN_READY_WINDOW=1 timeout -k 30 {2 * app.READY + app.WINDOW_PRESS + 60}"
+            f" {preparation.display.PRIVATE_SCREEN} ") in execute
+    # a session bus of its own, and Qt told to put its windows on the accessibility bus
+    assert preparation.display.PRIVATE_SCREEN.startswith(
+        f"env {preparation.display.ACCESSIBLE} dbus-run-session -- xvfb-run ")
+    assert {"dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0", "python3-tk"} <= set(prepare.split())
+    out, site = tmp_path / "out", tmp_path / "site"
+    # the call recorder, as `app.scripts` puts it before the start, in the interpreter of the start: the image's own
+    # Python 3.13 with tkinter and PyQt5 (modal_pytest.py), since sys.monitoring needs 3.12+
+    python = sys.executable
+    subprocess.run([python, str(app.python_tests.RECORDER), "site", str(site)], check=True)
+    recorded = sys.version_info >= (3, 12)
+    recorder = {"PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(out / "intervals-0")}
     subprocess.run([*shlex.split(preparation.display.PRIVATE_SCREEN), "node", str(app.DRIVER), str(out), "0",
-                    str(project), "-", "10", shlex.join(["/usr/bin/python3", *one["argv"][1:]])],
-                   env={**os.environ, "DAODAN_READY_WINDOW": "1"}, check=True, timeout=30)
+                    str(project), "-", "10", shlex.join([python, *one["argv"][1:]])],
+                   env={**os.environ, "DAODAN_READY_WINDOW": "1", "DAODAN_PRESS_WINDOW": "1",
+                        "DAODAN_APP_ENV": json.dumps(recorder)},
+                   check=True, timeout=90)
     result, gaps = app._outcome(one, 0, None, "0", out, explore=True)
-    assert [gap["kind"] for gap in gaps] == [app.WINDOW_GAP], gaps
+    by_tk, kinds = title == "Daodan Tk test", [gap["kind"] for gap in gaps]
+    # Tk answers for its own window and its controls are pressed under the recorder: nothing is left to say of it.
+    # PyQt5's wheel puts no control on the accessibility bus: its window stays unexplored
+    if recorded:
+        assert kinds == ([] if by_tk else [app.WINDOW_GAP]), gaps
+    else:
+        assert app.UNRECORDED in kinds, gaps
     assert result["state"] == "ready" and result["port"] is None, result
     assert result["window"]["title"] == title and result["stopped"] == "term"
+    # a reader ran: Tk's own `send` for the Tk window, the session bus for Qt's (the Tk reader, which is on the
+    # display too while it asks, is no Tk application of it)
+    assert "read" in result, result
+    reading = json.loads((out / "window-0.json").read_text(encoding="utf-8"))
+    assert reading.get("by") == ("tk" if by_tk else None), reading
+    if by_tk:  # the bound label and the disabled button are no controls, the menu bar's clone is not read twice
+        assert [(c["role"], c["name"], c["actions"]) for c in reading["controls"]] == [
+            ("push button", "Save", ["invoke"]), ("menu item", "About", ["invoke"]),
+            ("push button", "Ask", ["invoke"]), ("push button", "After", ["invoke"])], reading
+        assert result["controls"] == 4 and result["read"] == reading["nodes"] > 4, result
+    if not recorded:  # said, not passed: the part below is what this test is for
+        pytest.skip("this Python is before 3.12: the calls of the start are not recorded")
+    # Qt waits in C: the recorder's thread answers, not the signal's handler
+    first = {"Daodan Tk test": "Tk", "Daodan Qt test": "QApplication"}[title]  # the script's first call
+    assert first in {one["name"] for one in app._startup(out, 0)}, result
+    if by_tk:
+        # each press ran the project's handler, which calls `note`: a button's `invoke`, a menu's, and one that
+        # opens a modal dialog and does not return. The dialog then holds the grab: the button after it is not pressed
+        *pressed, after = json.loads((out / "explore-0.json").read_text(encoding="utf-8"))["pages"][0]["controls"]
+        assert [(one["name"], one["state"], one["action"]) for one in pressed] == [
+            ("Save", "pressed", "invoke"), ("About", "pressed", "invoke"), ("Ask", "pressed", "invoke")], pressed
+        assert all("note" in {site["name"] for site in one["server_sites"]} for one in pressed), pressed
+        assert after["state"] == "failed" and after["reason"].startswith("grabbed by "), after
+        assert {key: result["explored"][key] for key in ("pressed", "recorded", "failed")} == {
+            "pressed": 3, "recorded": 3, "failed": 1}, result
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_STACK_ANALYSER"), reason="requires the X11 tools in Modal")
@@ -957,6 +1812,7 @@ def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
     seen = app.observe(project, planned, tmp_path / "runs")
     [row] = seen["apps"]
     assert row["state"] == "ready" and row["window"]["title"] == "Kiri Tk test", seen
+    assert row["read"] == 1, row  # Tk's reader was carried into the container and ran there: the window, nothing in it
     assert row["port"] is None and row["stopped"] == "term"
 
 
@@ -1235,9 +2091,7 @@ def test_a_test_killed_at_the_memory_limit_is_said_as_such_with_the_remedy_and_a
     execute = played.given["command"][2]  # the script defines the reader and marks the start of the count
     assert "daodan_memory() {" in execute and "daodan_memory - begin -" in execute
     assert "daodan_memory 0 test 0" in execute and "daodan_memory 0 start -" in execute
-    # and every step after runs on the CPUs of a CI's runner: the shell is pinned before the first module
-    pin = execute.index('taskset -cp "$cpus" $$')
-    assert f'head -n "${{{runner_module.CPUS_ENV}:-4}}"' in execute[:pin] and pin < execute.index("DAODAN-MODULE 0 test 0")
+    assert played.given["workers"]["count"] == int(played.given["env"][runner_module.CPUS_ENV])
 
 
 def test_a_build_or_a_start_killed_at_the_memory_limit_is_said_as_such_and_a_kill_in_a_step_that_ended_well_is_not(tmp_path):
@@ -1515,6 +2369,61 @@ def test_on_modal_an_app_that_prints_no_address_and_declares_no_port_is_never_sc
 
 
 @MODAL
+@pytest.mark.parametrize("command", ["node app.js", "python3 app.py"])
+def test_verified_web_module_cannot_select_another_service_by_printing_its_address(tmp_path, command):
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    requests = []
+
+    class Other(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Other) as sidecar:
+        thread = Thread(target=sidecar.serve_forever, daemon=True)
+        thread.start()
+        try:
+            address = f"http://127.0.0.1:{sidecar.server_port}/"
+            files = {"app.js": f"console.log('{address}'); setInterval(() => {{}}, 1000)",
+                     "app.py": f"import time\nprint('{address}', flush=True)\ntime.sleep(30)"}
+            found = drive(tmp_path, files, command=command, limit=3, verify_http=True)
+            assert requests == []
+            assert found["state"] == "not_ready" and found["port"] == sidecar.server_port
+            assert found["stopped"] == "term" and not found["left"]
+            result, gaps = app._outcome(start(".", "start"), 0, None, "done", tmp_path / "out")
+            assert result["state"] == "not_started" and "address" not in result
+            assert gaps[0]["kind"] == "not_ready" and "a process of the start" in gaps[0]["detail"]
+        finally:
+            sidecar.shutdown()
+            thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own(tmp_path):
+    """pnpm 12 runs a script without a terminal in a process group of its own (`process_group(0)` in its executor's
+    `process_tracker.rs`): the listener stays in the session the start leads, is verified, and is stopped."""
+    port = free_port()
+    server = ("import http.server, os\nos.setpgid(0, 0)\n"
+              f"print('http://127.0.0.1:{port}/', flush=True)\n"
+              f"http.server.ThreadingHTTPServer(('127.0.0.1', {port}), http.server.SimpleHTTPRequestHandler).serve_forever()\n")
+    found = drive(tmp_path, {"server.py": server}, command="python3 server.py & wait", verify_http=True)
+    assert found["state"] == "ready" and found["port"] == port, found
+    assert found["stopped"] == "term" and found["left"] == [] and closed(port)
+
+
+@MODAL
+def test_verified_web_module_can_name_one_of_its_own_listeners(tmp_path):
+    port = free_port()
+    server = LISTEN.format(port=port, announce=f"console.log('http://127.0.0.1:{port}/')")
+    server += "http.createServer().listen(0, '127.0.0.1');"
+    found = drive(tmp_path, {"server.js": server}, verify_http=True)
+    assert found["state"] == "ready" and found["port"] == port and closed(port)
+
+
+@MODAL
 def test_verified_web_module_uses_its_own_listener_when_no_url_is_declared(tmp_path):
     with socket.socket() as other:
         other.bind(("127.0.0.1", 0))
@@ -1600,7 +2509,9 @@ def test_on_modal_the_vite_fixture_starts_with_its_declared_command_and_stops_cl
 def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entries(tmp_path):
     from daodan.core import observed_entries
     pages = [{"url": "http://localhost:5173/", "controls": [{"role": "button", "name": "Save", "state": "pressed"}]}]
-    played = Played({"app-0.json": result(), "explore-0.json": json.dumps({"totals": {}, "pages": pages, "gaps": []})},
+    # A project can write a file in its own output. That cannot forge a trusted tool report.
+    played = Played({"app-0.json": result(), "explore-0.json": json.dumps({"totals": {}, "pages": pages, "gaps": [],
+                                                                         "passive": {"coverage": "complete"}})},
                     {"execute.log": "DAODAN-APP 0 exit 0 40\n"})
     observe(tmp_path, played, explore=True)
     manifest = tmp_path / "manifest.sqlite"
@@ -1609,6 +2520,118 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
         {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
     assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
+
+
+@pytest.mark.parametrize("surface,reason", [("web", "passive_scan_not_started"),
+                                            ("desktop", "passive_scan_not_piloted")])
+@pytest.mark.parametrize("output", [None, '{"pages": [', '{"passive": {"coverage": "complete"}}',
+                                     '{"pages": [null], "totals": {}}', '{"pages": [], "gaps": [null]}',
+                                     "[" * 100000, '{"pages": [{"url": "/", "controls": "x"}], "totals": {}}',
+                                     '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
+                                     '"state": "pressed", "requests": [{}]}]}], "totals": {}}',
+                                     '{"pages": [{"url": "/", "controls": [{"role": "button", "name": "Go", '
+                                     '"state": "pressed", "handler": {"url": "/a.js", "line": 1}}]}], "totals": {}}'])
+def test_interrupted_output_keeps_only_the_planned_passive_gap(tmp_path, surface, reason, output, without_zap):
+    from daodan.core import observed_entries, passive
+    manifest = tmp_path / "manifest.sqlite"
+    entry = {**start("client", "dev"), "surface": surface}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    planned = app.plan({"starts": [entry]}, explore=True, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert any(g["kind"] == reason for g in planned["gaps"])
+    observed_entries.write(manifest, [{"digest": "same", "root": "client", "pages": [{"url": "/old"}],
+                                      "passive": {"coverage": "complete"}}])
+    if output is not None:
+        back = tmp_path / Path(app.OUT).name
+        back.mkdir()
+        (back / "explore-0.json").write_text(output, encoding="utf-8")
+    fields, errors = app._explore_extra_outcome(entry, 0, {}, tmp_path / Path(app.OUT).name)
+    assert fields == {} and errors[0]["kind"] == "explore_failed"
+    assert app.record(manifest, planned, tmp_path, "same") == 0
+    apps = observed_entries.apps(manifest, "same")
+    gaps = []
+    assert passive.bind(apps, [], gaps) == []
+    assert gaps == [{"site": "client", "reason": reason}]
+    assert apps[0]["pages"] == [] and "passive" not in apps[0]
+    assert app.record(manifest, {"apps": [entry]}, tmp_path, "same") == 0
+    assert not observed_entries.apps(manifest, "same")
+
+
+@pytest.mark.parametrize("written", ["[]", "[" * 100000, result(left=[1]), result(state="port_in_use", port=None),
+                                     result(state="exited", exit=1, tail=["x"])])
+def test_a_malformed_driver_record_is_no_result(tmp_path, written):
+    # The project shares the output folder with the driver: what it writes there is no record of a start.
+    seen = observe(tmp_path, Played({"app-0.json": written}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"}))
+    assert seen["state"] == "ran" and [gap["kind"] for gap in seen["gaps"]] == ["app_not_started"], seen
+
+
+@pytest.mark.parametrize("family,name,site", [
+    ("python", "a.py", {}), ("python", "a.py", {"callees": [{"kind": "project", "name": "f"}]}),
+    ("python", "a.py", {"line": None, "callees": []}), ("node", "a.js", {"callees": [{"kind": "package", "name": "f"}]})])
+def test_a_malformed_server_site_is_left_out_of_a_valid_exploration(tmp_path, family, name, site):
+    # One site the recorder contract (`dynamic.well_formed`) refuses neither voids the pages nor stops the join.
+    import jsonschema
+    from daodan.core import snapshot
+    project = write(tmp_path / "proj", {name: "def g():\n    f()\n\ndef f():\n    pass\n" if family == "python"
+                                        else "function g() {\n  f();\n}\nfunction f() {}\n"})
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    sites = [{"file": name, "line": 1, "column": 4 if family == "python" else 2, "name": "f", "role": "call", **site}]
+    pages = [{"url": "/", "controls": [{"role": "button", "name": "Go", "state": "pressed", "server_sites": sites}]}]
+    assert jsonschema.Draft202012Validator(app.EXPLORATION).is_valid({"pages": pages, "totals": {}})
+    joined = app._join_control_calls(manifest, pages, "pyproject.toml" if family == "python" else "package.json", family)
+    [control] = joined[0]["controls"]
+    # a package callee without its module is the reader's `unknown` package; the other sites are left out
+    assert [row["callee"].split()[:2] for row in control.get("joined", ())] == ([["npm", "unknown"]] if family == "node" else [])
+
+
+def test_a_refused_named_copy_keeps_no_pages_but_the_planned_gap(tmp_path, without_zap):
+    from daodan.core import observed_entries, passive
+    record = {"starts": [start(".", "dev")]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    choices = [{**selected[0], "passive_scan": True}]
+    calls = []
+
+    def refused(project, planned, out_dir, engine=None):
+        explorer(calls)(project, planned, out_dir, engine)  # the file arrived before a later copy was refused
+        return {"state": "failed", "apps": [], "gaps": [{"kind": "container_failed", "detail": "copy refused"}]}
+
+    with mock.patch.object(app, "observe", refused):
+        seen = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                           picked=selected, choices=choices)
+    assert seen["kept"] == 0 and len(calls) == 1
+    rows = observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot")
+    assert [(row["pages"], row["passive_gap"]) for row in rows] == [([], "passive_scan_not_started")]
+    gaps = []
+    assert passive.bind(rows, [], gaps) == [] and gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+
+
+def test_the_exploration_gives_the_step_the_calls_of_every_window_s_start_kept_for_its_snapshot(tmp_path):
+    from daodan.core import observed_entries
+    record = {"starts": [PY_WINDOW]}
+    seen = {"state": "ran", "apps": [{"state": "ready"}], "gaps": [], "sites": {".": [SITE]}}
+    with mock.patch.object(app, "observe", lambda *args, **kwargs: dict(seen)):
+        explored = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                               picked=dynamic.preselected(dynamic.offered(None, record)))
+    assert explored["sites"] == [SITE]
+    held = json.loads((tmp_path / "runs" / "startup.json").read_text(encoding="utf-8"))
+    assert held == {"digest": observed_entries.exploration_digest("snapshot", record), "starts": {".": [SITE]}}
+
+
+def test_a_requested_start_that_is_not_started_keeps_its_passive_gap(tmp_path):
+    from daodan.core import observed_entries, passive
+    entry = {**start("client", "dev"), "surface": "mobile"}
+    selected = {**entry, "kind": "starts", "source": "project"}
+    planned = app.plan({"starts": [entry]}, explore=True, picked=[selected],
+                       choices=[{**selected, "passive_scan": True}])
+    assert not planned["apps"] and any(g["kind"] == "passive_scan_not_piloted" for g in planned["gaps"])
+    manifest = tmp_path / "manifest.sqlite"
+    assert app.record(manifest, planned, tmp_path, "same") == 0
+    gaps = []
+    assert passive.bind(observed_entries.apps(manifest, "same"), [], gaps) == []
+    assert gaps == [{"site": "client", "reason": "passive_scan_not_piloted"}]
+    assert app.record(manifest, {"apps": [], "gaps": []}, tmp_path, "same") == 0
+    assert not observed_entries.apps(manifest, "same")
 
 
 def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
@@ -1633,6 +2656,33 @@ def explorer(calls: list):
     return observe
 
 
+def test_an_explicit_passive_request_never_reuses_a_visit_or_supplies_the_next_ordinary_one(tmp_path, without_zap):
+    from daodan.core import observed_entries, passive
+    entry = start(".", "dev")
+    record = {"starts": [entry]}
+    selected = dynamic.preselected(dynamic.offered(None, record))
+    choices = [{**selected[0], "passive_scan": True}]
+    calls = []
+
+    def run(choice=None):
+        return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs",
+                           picked=selected, choices=choice)
+    with mock.patch.object(app, "observe", explorer(calls)):
+        run()
+        assert run()["reused"]
+        assert not run(choices).get("reused")
+        assert not run(choices).get("reused")
+        gaps = []
+        assert passive.bind(observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot"), [], gaps) == []
+        assert gaps == [{"site": ".", "reason": "passive_scan_not_started"}]
+        assert not run().get("reused")
+        assert run()["reused"]
+        rows = observed_entries.apps(tmp_path / "manifest.sqlite", "snapshot")
+        assert rows and "passive_gap" not in rows[0]
+    assert len(calls) == 4
+    assert [any(g["kind"] == "passive_scan_not_started" for g in p["gaps"]) for p in calls] == [False, True, True, False]
+
+
 def test_preselected_pipeline_start_verifies_native_suites(tmp_path):
     record = {"starts": [start(".", "start")], "tests": [
         {"root": ".", "runner": "node:test", "argv": ["node", "--test"], "declared_in": "package.json#scripts.test"}]}
@@ -1655,6 +2705,31 @@ def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_an
     assert again["reused"] is True and [gap["kind"] for gap in again["gaps"]] == ["explore_cap"]  # the gaps are said again
     assert later.get("reused") is None and (tmp_path / observed_entries.FILE).is_file()
     assert calls[0]["explore"] is True
+
+
+@pytest.mark.parametrize("change", ["observer", "implementation", "adapter_digest", "options_digest"])
+def test_exploration_reuses_only_the_same_observer_and_graph(tmp_path, monkeypatch, change):
+    from daodan.core.dynamic import execution_cache, javascript
+
+    calls = []
+    monkeypatch.setattr(app, "observe", explorer(calls))
+    graphs = {"javascript": {"engine": "test", "state": "fresh", "adapter_digest": "1", "options_digest": "a"}}
+    record = {"starts": [start(".", "dev")], "builds": []}
+
+    def explore():
+        return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "snapshot", tmp_path / "runs", graphs=graphs)
+
+    assert explore()["kept"] == 1
+    graphs["javascript"]["coverage"] = {"observed": {"edges": 1}}
+    assert explore()["reused"]
+    if change == "observer":
+        monkeypatch.setattr(javascript, "VERSION", "changed")
+    elif change == "implementation":
+        monkeypatch.setattr(execution_cache, "recorder_fingerprint", lambda module: "changed")
+    else:
+        graphs["javascript"][change] = "changed"
+    assert not explore().get("reused") and len(calls) == 2
+    assert explore()["reused"]
 
 
 def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):
@@ -1775,7 +2850,7 @@ def test_the_step_takes_the_modules_of_the_stack_record_beside_the_manifest(tmp_
 
 def test_a_star_exports_every_variable_of_an_example_file_and_a_name_only_its_own():
     values = {"web/.env.example": {"A": "1", "B": "2"}, "other/.env": {"C": "3", "D": "4"}}
-    assert container.exported([("*", "web/.env.example"), ("C", "other/.env"), ("Z", "other/.env")], values) == {
+    assert container.exported([("*", "web/.env.example"), ("C", "other/.env")], values) == {
         "A": "1", "B": "2", "C": "3"}
     assert container.exported([("*", "none/.env.example")], values) == {}
 
@@ -1794,8 +2869,10 @@ def test_the_app_gets_the_values_of_the_example_env_files_git_tracks_in_its_own_
         "web/.env.development": "SECRET=real\n", "web/.env.local.sample": "SAMPLE=1\n", "api/.env.example": "API=1\n"})
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     planned = {"apps": [start("web", "dev")], "gaps": [], "roots": [""], "toolchains": []}
+    compose = container.dotenv_program(container._platform())  # only the application's tool downloads are mocked
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(container, "dotenv_program", return_value=compose), \
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         app.observe(project, planned, tmp_path / "runs")
     assert played.given["dotenv_env"] == [("*", "web/.env.example"), ("*", "web/.env.local.sample")]  # never `.env.development`
@@ -1805,6 +2882,96 @@ def test_a_project_outside_git_gets_none(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)
     assert played.given["dotenv_env"] == []
+
+
+def test_selected_file_and_user_values_are_separate_for_each_start_and_never_given_to_builds(tmp_path, monkeypatch):
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    roots = ("api", "web")
+    project = tracked_project(tmp_path, {f"{root}/.env": f"URL=private-{root}\n" for root in roots})
+    record = {"starts": [start(root, "start", needs_build=True) for root in roots],
+              "builds": [build(root) for root in roots]}
+    commands.set_env_values(str(project), [{"kind": "starts", "root": root, "values": {"URL": f"override-{root}"}}
+                                           for root in roots])
+    choices = commands.choose(str(project), [
+        {"kind": "starts", "root": one["root"], "source": "project", "declared_in": one["declared_in"],
+         "env": {"URL": "user"}, "file_env": {one["root"] + "/.env": ["URL"]}} for one in record["starts"]])
+    assert choices == commands.chosen(str(project))
+    planned = app.plan(record, project=project, choices=choices, verify=True)
+    assert "private-" not in json.dumps(planned) and "override-" not in json.dumps(planned)
+    with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as run, \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned, tmp_path / "runs")
+    assert run.call_count == 2
+    for call, root in zip(run.call_args_list, roots):
+        assert call.kwargs["file_env"] == {root + "/.env": ["URL"]}
+        assert call.kwargs["secret_env"] == {"URL": f"override-{root}"}
+        assert "npm run build" in call.kwargs["before_start"][-1]
+        assert "npm run build" not in call.args[1][-1] and "app.cjs" in call.args[1][-1]
+        assert "app.cjs" not in call.kwargs["before_start"][-1]
+
+
+def test_selected_file_choice_rejects_wildcards_and_non_environment_files(tmp_path):
+    from daodan.core import commands
+    for files in ({"../outside.env": ["URL"]}, {"package.json": ["URL"]}, {".env": ["*"]}, {".env": "URL"}):
+        with pytest.raises(ValueError):
+            commands._choice(str(tmp_path), {"kind": "starts", "root": ".", "file_env": files})
+
+
+def test_selected_file_only_survives_the_command_plan_without_a_process_default(tmp_path):
+    from daodan.core.pipeline import plan
+
+    choice = {"kind": "starts", "root": ".", "source": "project", "declared_in": "package.json#scripts.start",
+              "file_env": {".env": ["URL"]}}
+    shown = plan._listed([{**choice, "chosen": True}], [choice],
+                         {"record": {}, "user_values": {}, "project": None, "tracked": {}, "examples": {}, "gaps": []})
+    bundle, = shown["variables"]
+    context = dynamic.resolve_env(bundle, {})
+    assert context["file_env"] == {".env": ["URL"]}
+    assert not context["dotenv_env"] and not context["secret_env"] and not context["env"]
+    assert dynamic._env_cache_token(**context) != dynamic._env_cache_token(**{**context, "file_env": None})
+    wrong = {**choice, "argv": ["npm", "run", "another"]}
+    planned = app.plan({"starts": [start(".", "start")]}, project=tmp_path, choices=[wrong])
+    with mock.patch.object(container, "run_in_container", side_effect=AssertionError("not authorised")):
+        assert app.observe(tmp_path, planned, tmp_path / "out")["state"] == "gap"
+
+
+def test_private_choice_for_a_suite_blocks_a_shared_pre_start_verification(tmp_path):
+    suite = {"runner": "jest", "root": ".", "argv": ["npm", "test"], "declared_in": "package.json#scripts.test"}
+    record = {"starts": [start(".", "start")], "tests": [suite]}
+    choice = {**suite, "kind": "tests", "source": "project", "file_env": {".env": ["DB"]}}
+    planned = app.plan(record, project=tmp_path, choices=[choice], verify=True)
+    assert planned["apps"][0]["verify"]
+    with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as run, \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(tmp_path, planned, tmp_path / "out")
+    assert seen["state"] == "gap" and "verification" in seen["cause"]
+    run.assert_not_called()
+    blocked, other = runner_module.beside(record, [*planned["apps"], start("web", "start")],
+                                          tmp_path, [choice])["per_app"]
+    assert "verification" in blocked["unavailable"] and "unavailable" not in other
+
+
+@pytest.mark.parametrize("profile", ["ci", "example"])
+def test_selected_file_suppresses_only_implicit_process_defaults_for_that_key(tmp_path, profile):
+    project = tracked_project(tmp_path, {".env.example": "URL=example-default\nLABEL=public-label\n",
+                                         ".env": "URL=private-url\n"})
+    record = {"services": [{**POSTGRES, "job_env": {"URL": "ci-default", "LABEL": "ci-label"}}]}
+    choice = {"file_env": {".env": ["URL"]}, "env_profile": profile}
+
+    def resolved(options):
+        return dynamic.resolve_env(dynamic.variables_of(record, project, "starts", ".", choice=options), record)
+
+    result = resolved(choice)
+    if profile == "example":
+        assert result["dotenv_env"] == [("LABEL", ".env.example")]
+    else:
+        assert result["env"] == {"LABEL": "ci-label"}
+    assert result["file_env"] == {".env": ["URL"]}
+    explicit = resolved({**choice, "env": {"URL": "example:.env.example"}})
+    assert explicit["dotenv_env"] == [("*" if profile == "example" else "URL", ".env.example")]
 
 
 def test_explored_node_and_python_apps_carry_their_interval_recorders_without_affecting_pilots():
@@ -1921,6 +3088,27 @@ def test_image_starts_rank_after_native_starts_and_prefer_compose_with_port():
         rec = {"starts": [api, {**native, "root": "."}]}
         assert app.chosen(rec)["."]["declared_in"] == native["declared_in"]
         assert dynamic.preselected(dynamic.offered(None, rec))[0]["declared_in"] == native["declared_in"]
+
+
+@pytest.mark.parametrize("port", [8000, None])
+def test_an_app_that_is_also_a_dependency_runs_just_once_even_without_a_port(tmp_path, port):
+    api = image_start("api", "api", port=port)
+    api["image"]["healthcheck"] = {"test": ["CMD", "ping"]}
+    dependency = {"name": "api", "image": "", "declared_in": "docker-compose.yml.services.api",
+                  "build": api["image"], "healthcheck": api["image"]["healthcheck"]}
+    web = image_start("web", "web", port=8080, siblings=[dependency])
+    web["image"]["after"] = {"api": "service_healthy"}
+    planned = {"apps": [web, api]}
+    beside = dynamic.services({"services": [dependency]})
+    images = []
+    with mock.patch.object(container, "build_image", side_effect=[
+            {"state": "built", "image": "local-web"}, {"state": "built", "image": "local-api"}]) as build:
+        _, _, services, _, _, _ = runner_module._build_images(tmp_path, planned, tmp_path / "out", beside, None, images)
+    assert len(services) == len(images) == build.call_count == 2
+    web, api = sorted(services, key=lambda svc: svc["image"], reverse=True)
+    assert web["after"] == {"api": "service_healthy"}
+    assert api["aliases"] == ["api"] and "--health-cmd" in api["args"]
+    assert api["image"] == "local-api" and api["local_image"]
 
 
 def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):

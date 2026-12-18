@@ -1,0 +1,155 @@
+'use strict';
+// node --test tests/ui_gestures.test.cjs
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { interval, pressWindow } = require('../daodan/core/dynamic/app.cjs');
+const { attach } = require('../daodan/core/dynamic/ui_window.cjs');
+
+const site = { file: 'app.py', line: 42 };
+const ok = { ok: true, sites: [site], python: '3.13' };
+const partial = { ...ok, unanswered: 1 };
+
+for (const [cause, marks] of [
+  ['missed opening', [{ ok: false }, ok]],
+  ['partial opening', [partial, ok]],
+  ['partial closing', [ok, partial]],
+  ['missed closing', [ok, { ok: false, sites: [site] }]],
+]) {
+  test(cause + ' keeps the event but assigns no calls', async () => {
+    const entry = { name: 'Save' }, gaps = [];
+    const result = await interval({ mark: async () => marks.shift() }, async () => true, entry, gaps);
+    assert.equal(result.hit, true);
+    assert.equal(marks.length, 0);
+    assert.deepEqual(entry, { name: 'Save' });
+    assert.equal(gaps[0].kind, 'call_tree_not_recorded');
+  });
+}
+
+test('a complete interval with no call is known to be empty, for a guided press only', async () => {
+  const marks = () => { const left = [ok, { ok: true, sites: [] }]; return { mark: async () => left.shift() }; };
+  const guided = { name: 'Save' }, gaps = [];
+  assert.equal((await interval(marks(), async () => true, guided, gaps)).recorded, true);
+  assert.deepEqual(guided, { name: 'Save', server_sites: [] });
+  assert.deepEqual(gaps, []);
+  const scripted = { name: 'Save' };
+  await interval(marks(), async () => true, scripted);
+  assert.deepEqual(scripted, { name: 'Save' });
+});
+
+test('even a lost receipt closes the interval once', async () => {
+  const log = [], entry = {};
+  await assert.rejects(interval({ mark: async () => { log.push('mark'); return ok; } }, async () => {
+    log.push('click');
+    throw Error('lost');
+  }, entry, []), /lost/);
+  assert.deepEqual(log, ['mark', 'click', 'mark']);
+  assert.deepEqual(entry, {});
+});
+
+const button = (name, path) => ({ name, role: 'push button', path: ['tk', path] });
+const first = { apps: 1, by: 'tk', cut: false, controls: [button('Cancel', '.cancel'), button('Save', '.save')] };
+
+async function windowRun(fault) {
+  let reading = structuredClone(first), events = [], marks = 0, calls = 0;
+  const recorder = { async mark() {
+    marks++;
+    if (marks === 1 && fault === 'replace') reading.controls[1].path = ['tk', '.other'];
+    return marks === 1 && fault === 'unanswered' ? partial : ok;
+  } };
+  const ask = async ([op, arg], limit, reader) => {
+    assert.equal(reader, 'window_tk.py');
+    if (op === 'read') return reading;
+    assert.equal(JSON.parse(arg).name, 'Save');
+    calls++;
+    events = fault === 'double' ? ['Save', 'Save'] : ['Save'];
+    return fault === 'lost' ? { failed: 'no answer' } : { pressed: true, action: 'invoke' };
+  };
+  let reply;
+  const guide = async (initial, read, press) => {
+    const session = attach(initial, read, press, new Set(['Save']), async () => ({
+      heading: events.length ? 'Saved' : 'Editor', confirmed: !!events.length, events,
+    }));
+    const view = await session.observe();
+    assert.deepEqual(view.buttons, ['Save']);
+    const command = { snapshot_id: view.snapshot_id, ref: 'r0' };
+    reply = await session.press(command);
+    assert.deepEqual(await session.press(command), { status: 'stale' });
+  };
+  const result = await pressWindow(first, recorder, {}, 'Editor', ask, guide);
+  assert.equal(result.totals.controls, 1);
+  assert.equal(marks, 2);
+  assert.equal(calls, fault === 'replace' ? 0 : 1);
+  return { reply, entry: result.pages[0].controls[0], gaps: result.gaps };
+}
+
+test('guide invokes just its selected control and uses only the closing interval', async () => {
+  const { entry, reply, gaps } = await windowRun();
+  assert.equal(reply.view.confirmed, true);
+  assert.deepEqual(entry.server_sites, [site]);
+  assert.equal(entry.name, 'Save');
+  assert.equal(entry.server_python, '3.13');
+  assert.deepEqual(gaps, []);
+});
+
+test('visible success and insufficient evidence remain separate', async () => {
+  const { entry, reply, gaps } = await windowRun('unanswered');
+  assert.equal(reply.view.confirmed, true);
+  assert.equal(entry.state, 'pressed');
+  assert.equal(entry.server_sites, undefined);
+  assert.equal(gaps[0].kind, 'call_tree_not_recorded');
+});
+
+for (const fault of ['replace', 'lost', 'double']) {
+  test(fault + ' cannot cause attribution or batch fallback', async () => {
+    const { entry, reply } = await windowRun(fault);
+    assert.equal(reply.status, fault === 'replace' ? 'stale' : 'unknown');
+    assert.equal(entry.state, 'failed');
+    assert.equal(entry.server_sites, undefined);
+  });
+}
+
+test('a guided press starts at the current page after a previous navigation',
+  { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 }, async t => {
+    const fs = require('node:fs'), path = require('node:path');
+    const { browserPilot, explore } = require('../daodan/core/dynamic/explore.cjs');
+    const out = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'guided-'));
+    t.after(() => fs.rmSync(out, { recursive: true, force: true }));
+    const address = 'http://ui.invalid';
+    const routes = {
+      '/': '<form action="/home" method="post"><input type="password"><button>Start</button></form>',
+      '/home': '<a href="/past">History</a>',
+      '/past': '<input type="checkbox" aria-label="Select all">',
+    };
+    const pilot = await browserPilot();
+    const visit = pilot.visit;
+    pilot.visit = async () => {
+      const tab = await visit();
+      await tab.context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        return url.origin === address && Object.hasOwn(routes, url.pathname)
+          ? route.fulfill({ contentType: 'text/html', body: routes[url.pathname] }) : route.abort();
+      });
+      return tab;
+    };
+    const intervals = [], servers = [];
+    pilot.onArrival = async (page, origin, measure) => {
+      for (const [role, name] of [['link', 'History'], ['checkbox', 'Select all']]) {
+        await measure({ role, name, occurrence: 0 }, async () => {
+          await page.getByRole(role, { name }).click({ timeout: 2000 });
+          return true;
+        }, (calls, server) => { intervals.push(calls.slice()); servers.push(server); calls.push({ source: 'ignored' }); });
+      }
+    };
+    await explore({ address }, out, 'guided', [], pilot);
+    const report = JSON.parse(fs.readFileSync(path.join(out, 'explore-guided.json'), 'utf8'));
+    assert.equal(report.totals.pressed, 3);
+    const form = report.pages[0].controls.find(c => c.name === 'Start');
+    const [link, checkbox] = form.revealed;
+    assert.deepEqual(intervals, [link.calls, checkbox.calls]);
+    // No app recorder here: no server interval, so null and never an empty list.
+    assert.deepEqual(servers, [null, null]);
+    assert.equal(form.navigated, address + '/home');
+    assert.equal(link.navigated, address + '/past');
+    assert.equal(checkbox.navigated, undefined);
+    assert.deepEqual(checkbox.opened_by, ['Start', 'History']);
+  });

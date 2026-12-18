@@ -3768,6 +3768,14 @@
       ],
       "arrows": [
         {
+          "from": "Sign in",
+          "to": "Application window",
+          "kind": "chiama",
+          "data": "start the local OpenID return server",
+          "cite": "packages/desktop-client/src/components/manager/subscribe/Login.tsx:103",
+          "has": "startOAuthServer"
+        },
+        {
           "from": "Application window",
           "to": "OpenID return listener",
           "data": "request for a return address",
@@ -5273,6 +5281,14 @@
           "kind": "scrive",
           "cite": "packages/loot-core/src/server/budget/actions.ts:151",
           "has": "db.insert(table"
+        },
+        {
+          "from": "Budgeted amount",
+          "to": "Query requests",
+          "kind": "legge",
+          "data": "updated category amount used by the active budget sheet",
+          "cite": "packages/loot-core/src/server/budget/base.ts:300",
+          "has": "handleBudgetChange(newValue)"
         },
         {
           "from": "Query requests",
@@ -7591,7 +7607,8 @@
       "nodes": [
         "Plugin proxy",
         "Session",
-        "GitHub"
+        "GitHub",
+        "Sync server"
       ],
       "entries": [
         {
@@ -7607,6 +7624,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Sync server",
+          "to": "Plugin proxy",
+          "kind": "chiama",
+          "data": "request routed to the CORS proxy handlers",
+          "cite": "packages/sync-server/src/app.ts:76",
+          "has": "corsApp.handlers"
+        },
         {
           "from": "Session",
           "to": "Plugin proxy",
@@ -7762,20 +7787,20 @@
           "has": "api.runBankSync"
         },
         {
-          "from": "Automation requests",
-          "to": "Account requests",
-          "data": "accounts to sync",
-          "kind": "chiama",
-          "cite": "packages/loot-core/src/server/api.ts:403",
-          "has": "accounts-bank-sync"
-        },
-        {
           "from": "API library",
           "to": "Automation requests",
           "data": "account, or all",
           "kind": "chiama",
           "cite": "packages/api/methods.ts:126",
           "has": "api/bank-sync"
+        },
+        {
+          "from": "Automation requests",
+          "to": "Account requests",
+          "data": "accounts to sync",
+          "kind": "chiama",
+          "cite": "packages/loot-core/src/server/api.ts:403",
+          "has": "accounts-bank-sync"
         }
       ]
     },
@@ -7862,6 +7887,22 @@
       ],
       "arrows": [
         {
+          "from": "Budget user",
+          "to": "Desktop app",
+          "data": "start of the app",
+          "kind": "usa",
+          "cite": "packages/desktop-electron/index.ts:630",
+          "has": "app.on('ready'"
+        },
+        {
+          "from": "Desktop app",
+          "to": "Application window",
+          "kind": "attiva",
+          "data": "create the main window on application startup",
+          "cite": "packages/desktop-electron/index.ts:688",
+          "has": "createWindow("
+        },
+        {
           "from": "Global preferences file",
           "to": "Application window",
           "data": "preferences",
@@ -7900,14 +7941,6 @@
           "kind": "attiva",
           "cite": "packages/desktop-electron/server.ts:74",
           "has": "lootCoreScript"
-        },
-        {
-          "from": "Budget user",
-          "to": "Desktop app",
-          "data": "start of the app",
-          "kind": "usa",
-          "cite": "packages/desktop-electron/index.ts:630",
-          "has": "app.on('ready'"
         }
       ]
     },

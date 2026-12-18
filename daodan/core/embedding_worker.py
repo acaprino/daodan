@@ -27,6 +27,7 @@ import time
 
 BACKEND_MODE = __name__ == '__main__' and sys.argv[1:] == ['--encode-stdio']
 if not BACKEND_MODE:
+    from daodan.core.shared import shared_cache_dir
     from daodan.core import confinement
     from daodan.core import retrieval
     from daodan.core.snapshot_store import open_snapshot, artifact_digest
@@ -48,26 +49,6 @@ DOCUMENT_PREFIX = 'title: none | text: '
 QUERY_PREFIX = 'task: code retrieval | query: '
 MAX_TOKENS = 2048
 DIMENSIONS = 768
-
-
-# From os.name, not platform.system(): that asks Windows through WMI and, when WMI fails, runs `ver`.
-WINDOWS = os.name == 'nt'
-
-
-def shared_cache_dir():
-    """The per-user directory Daodan shares across projects: models, language engines, caches and the container
-    engine's WSL distribution. `DAODAN_SHARED_DIR` names it (the folder itself, an absolute path), to put it on
-    another disk; unset or empty, it is `Daodan` in the per-user cache folder."""
-    named = os.environ.get('DAODAN_SHARED_DIR')
-    if named:
-        if not Path(named).is_absolute():
-            raise ValueError(f'DAODAN_SHARED_DIR must be an absolute path: {named!r}')
-        return Path(named)
-    fallback = Path.home() / ('AppData/Local' if WINDOWS else '.cache')
-    base = Path(os.environ.get('LOCALAPPDATA' if WINDOWS else 'XDG_CACHE_HOME') or fallback)
-    if not base.is_absolute():
-        raise ValueError('shared cache must be an absolute path')
-    return base / ('Daodan' if WINDOWS else 'daodan')
 
 
 def default_model_dir():
@@ -467,7 +448,8 @@ def _encoding_server():
     try:
         initial = json.loads(sys.stdin.readline())
         directory = Path(initial['scratch']).resolve(strict=True)
-        provider = GemmaProvider(initial['model_dir'])
+        # ProcessProvider resolves the model in the parent. The isolated encoder has no Daodan imports.
+        provider = GemmaProvider(Path(initial['model_dir']))
         print(json.dumps({'status': 'ready', 'profile': provider.profile}), flush=True)
         for line in sys.stdin:
             request = json.loads(line)

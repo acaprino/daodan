@@ -84,31 +84,40 @@ def collect(connection, graph: dict, names: Mapping[str, str], entry_rows) -> di
     return facts
 
 
-def links(nodes: list[dict]) -> dict[str, tuple[list[str], set[str]]]:
-    """Each node's words and the nodes it runs, by id: the words of the simple commands of its lines
-    (`shell.commands`; a Compose line is `key: value` and gives no command of use), and the edges `needs` (a name of
-    its file), `calls` (a command whose first words are another node's `call` from the same folder) and `names` (a
-    word that is the name of another node of its file, or a pattern `*` matches it with: the argument of a runner of
-    names, as `npm-run-all --parallel 'start:*'`; a word of a command has no grammar)."""
-    from daodan.core.premap import shell
+def links(nodes: list[dict]) -> dict[str, tuple[list[str], dict[str, str]]]:
+    """Each node's words and strongest evidence per target. A sibling name or glob helps retrieval
+    (`npm-run-all 'start:*'`), but says nothing about order (`playwright test` and a script named `test`).
+    Only the tool's prerequisites give `needs`. A command prefix can establish a call, never a prerequisite."""
+    from daodan.core.premap import npm_tests, shell
 
-    by_name = {(entry_file(node), node["name"]): node["id"] for node in nodes}
-    by_call = {(node["root"], *node["call"]): node["id"] for node in nodes}
+    by_call = defaultdict(set)
     of_file = defaultdict(dict)
     for node in nodes:
         of_file[entry_file(node)][node["name"]] = node["id"]
+        by_call[node["root"], *node["call"]].add(node["id"])
     found = {}
     for node in nodes:
         # make's recipe prefix has no node in the make grammar: stripped as `compose._made` does
         said = [words for _, line in node["runs"] for _, words in shell.commands(line.lstrip("@-+ ")) or ()]
         words = [word for one in said for word in one]
         siblings = of_file[entry_file(node)]
-        targets = {by_name.get((entry_file(node), name)) for name in node["needs"]}
-        targets |= {by_call.get((node["root"], *one[:size])) for one in said for size in range(1, len(one) + 1)}
-        targets |= {siblings.get(word) for word in words}
-        targets |= {ident for word in words if "*" in word
-                    for name, ident in siblings.items() if fnmatchcase(name, word)}
-        found[node["id"]] = (words, targets - {None, node["id"]})
+        targets = {siblings[word]: "mentions" for word in words if word in siblings}
+        targets.update({ident: "mentions" for word in words if "*" in word
+                        for name, ident in siblings.items() if fnmatchcase(name, word)})
+        for command in said:
+            if command and posixpath.basename(entry_file(node)) == "package.json":
+                script, _ = npm_tests.dispatched(command, siblings)
+                if script in siblings:
+                    targets[siblings[script]] = "calls"
+            for size in range(len(command), 0, -1):
+                matches = by_call.get((node["root"], *command[:size]))
+                if matches:
+                    if len(matches) == 1:
+                        targets[next(iter(matches))] = "calls"
+                    break
+        targets.update({siblings[name]: "needs" for name in node["needs"] if name in siblings})
+        targets.pop(node["id"], None)
+        found[node["id"]] = (words, targets)
     return found
 
 
@@ -124,11 +133,12 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
 
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
-    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file), those that name it
-    (`_names`), those of a file directly in a folder above it. An explicit ownership file limits a node to its owners.
+    """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
+    module holds), those that name it (`_names`), those of a file directly in a folder above it. An explicit ownership
+    file limits a node to its owners.
     Breadth-first search from the first two over the
-    reversed edges of `links` (`limit=2`) puts what runs them next; the rest go nearest folder first, by file and
-    line. `own` and `named` are ids, `named` with what runs a node that names the unit within those two steps (a
+    reversed edges of `links` (`limit=2`) puts possible callers next, including mentions for discovery only.
+    The rest go nearest folder first, by file and line. `named` includes possible callers within those steps (a
     command of the root that starts several modules); `edges` are `links`' within the pool."""
     from daodan.core.modules import owners_of
 
@@ -138,7 +148,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
     pool, own, named = {}, set(), set()
     for node in nodes:
         owners = {units.get(owner) for owner in owners_of(graph, ownership_file(node))} - {None}
-        if unit in owners:
+        if unit in (owners or {""}):
             own.add(node["id"])
         elif node.get("owner_file") and owners:
             continue
@@ -147,7 +157,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
         elif node["root"] not in above:
             continue
         pool[node["id"]] = node
-    edges = {ident: linked[ident][1] & pool.keys() for ident in pool}
+    edges = {ident: {target: kind for target, kind in linked[ident][1].items() if target in pool} for ident in pool}
     callers = defaultdict(set)
     for source, targets in edges.items():
         for target in targets:
@@ -204,65 +214,95 @@ def _variables(shown: list[dict], variables: Mapping[str, dict], room: int) -> l
 
 
 def text(name: str, meta: str, evidence: list[str], entries: list[str], found: Mapping[str, dict], pool: dict,
-         variables: Mapping[str, dict], declared: list[str], room: int) -> tuple[str, dict[str, dict], list[str]]:
+         variables: Mapping[str, dict], declared: list[str], room: int,
+         planned: list[str] = ()) -> tuple[str, dict[str, dict], list[str]]:
     """A unit's text for its one call, with what an answer may cite: `{id: {root, call, declared_in}}` for each node
-    of the pool and each pre-map fact of `found`, and the ids of the nodes shown with their lines. A fact with a
+    of the pool (with `open`, its params and the names it leaves open, where it has any) and each pre-map fact of
+    `found`, and the ids of the nodes shown with their lines. A fact with a
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
-    the other sections take set aside); one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`, `NODE_CHARS`). A
-    node past either is a name under `also:`. Sections: UNIT, `meta`, `evidence`, ENTRY, FOUND, NODES, VARS, SKELETON
-    (`declared`)."""
+    the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
+    and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
+    UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
+    the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
-    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node)}
+    citable = {node["id"]: {"root": node["root"], "call": node["call"], "declared_in": declaration(node),
+                            **({"open": [*node["params"], *node["open"]]} if node["params"] or node["open"] else {})}
                for node in nodes}
     twins = {(node["root"], *node["call"]): node["id"] for node in reversed(nodes)}
     places = {one["declared_in"] for one in citable.values()}
     lines, marks, facts = [f"UNIT: {name}", meta, *evidence], {}, []
+    goals = set()
     lines += [f"ENTRY: {entry}" for entry in entries if entry.partition(" ")[0] not in places]
     for key, fact in found.items():
         root, call = posixpath.normpath(fact.get("root") or "."), fact.get("argv") or []
         flags = (" needs_build" if fact.get("needs_build") else "") + (
-            f" port {fact['port']}" if fact.get("port") else "")
-        if twin := twins.get((root, *call)):
+            f" port {fact['port']}" if fact.get("port") else "") + (" base" if fact.get("base") else "")
+        twin = twins.get((root, *call))
+        # A test fact may give a runner rather than the script invocation. The declaration still
+        # identifies the script. Keep both citations distinct: they do not have interchangeable argv.
+        file, _, script = (fact.get("declared_in") or "").rpartition("#scripts.")
+        node_id = f"{file}:{script}"
+        origin = node_id if file and node_id in edges and citable[node_id]["root"] == root else twin
+        if origin and fact.get("kind") in ("starts", "tests", "builds"):
+            goals.add(origin)
+        if twin:
             citable[twin]["premap"] = key
             marks[twin] = f" [{key}{flags}]"
         else:
-            facts.append(f" {key} | {' '.join(call)} | root {root} | {fact.get('declared_in')}{flags}")
+            via = f" via {origin}" if origin else ""
+            facts.append(f" {key} | {' '.join(call)} | root {root} | {fact.get('declared_in')}{flags}{via}")
         citable.setdefault(key, {"root": root, "call": call, "declared_in": fact.get("declared_in"), "premap": key})
     lines += ["FOUND:", *facts] if facts else []
+    lines += ["BASE:", *planned] if planned else []
 
     heads = {}
     for node in nodes:
         head = heads.setdefault(entry_file(node), node)
         if head["call"][-1] != head["name"] and node["call"][-1] == node["name"]:
             heads[entry_file(node)] = node
-    blocks, shown = {}, []
-    left = {False: NODE_CHARS,  # by whether the node is of the unit's own files
-            True: room - NODE_CHARS - VAR_CHARS - sum(len(line) + 1 for line in (*lines, *declared))}
+    written = {}
     for node in nodes:
         ident, own = node["id"], node["id"] in pool["own"]
         invocation = entry_file(node)
         head = heads[invocation]
         expected = [*head["call"][:-1], node["name"]] if head["call"][-1] == head["name"] else head["call"]
         kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
-        needs = sorted(one.removeprefix(invocation + ":") for one in edges[ident])
+        relations = defaultdict(list)
+        for target, kind in edges[ident].items():
+            relations[kind].append(target.removeprefix(invocation + ":"))
+        links_text = "".join(f" {kind} {' '.join(sorted(relations[kind]))}"
+                             for kind in ("needs", "calls", "mentions") if kind in relations)
         origin = str(node["line"]) if node["line"] else ""
         if node["file"] != invocation:
             origin = node["file"] + (f":{origin}" if origin else "")
         block = [f" {node['name']}{'(%s)' % ' '.join(node['params']) if node['params'] else ''}"
                  f"{' @' + origin if origin else ''}{' [tool]' if node.get('by') == 'tool' else ''}"
-                 f"{' needs ' + ' '.join(needs) if needs else ''}{marks.get(ident, '')}"
+                 f"{links_text}{marks.get(ident, '')}"
                  f"{' *' if ident in pool['named'] else ''}",
                  *([f"   call: {' '.join(node['call'])}"] if node["call"] != expected else []),
                  *([f"   description: {node['description'][:LINE_CHARS]}"] if node.get("description") else []),
                  *(f"   {line}| {said if own else said[:LINE_CHARS]}" for line, said in node["runs"][:kept]),
                  *([f"   +{len(node['runs']) - kept}"] if len(node["runs"]) > kept else []),
                  *([f"   dir: {node['dir']}"] if node.get("dir") else [])]
-        size = sum(len(line) + 1 for line in block)
-        full, also = blocks.setdefault(invocation, ([], []))
-        if size <= left[own]:
-            left[own] -= size
-            full += block
+        written[ident] = block
+    room -= VAR_CHARS + sum(len(line) + 1 for line in (*lines, *declared))
+    above, fits = NODE_CHARS, set()
+    # Keep one shared graph. Spend a tight budget first on goals and their operational closure.
+    # Mentions help discover callers above the module, but cannot pull nodes into that closure.
+    focus = breadth_first_search(sorted(goals), lambda key: sorted(
+        target for target, relation in edges[key].items() if relation in ("needs", "calls")))
+    for node in sorted(nodes, key=lambda n: (n["id"] not in pool["own"], focus.get(n["id"], (len(nodes),))[0])):
+        size, own = sum(len(line) + 1 for line in written[node["id"]]), node["id"] in pool["own"]
+        if size <= room and (own or size <= above):
+            room -= size
+            above -= 0 if own else size
+            fits.add(node["id"])
+    blocks, shown = {}, []
+    for node in nodes:
+        full, also = blocks.setdefault(entry_file(node), ([], []))
+        if node["id"] in fits:
+            full += written[node["id"]]
             shown.append(node)
         else:
             also.append(node["name"])

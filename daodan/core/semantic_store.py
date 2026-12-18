@@ -1391,12 +1391,16 @@ class _ImpactIndex:
         self.db = db
         self._symbols: dict[str, list] = {}
         self._declarations: dict[str, list] = {}
+        self._named = {}
+        self._resolved = {}
 
     def symbols(self, file):
         if file not in self._symbols:
             self._symbols[file] = self.db.execute(
                 f"{_SYMBOL_SELECT} WHERE m.file=? ORDER BY m.start,m.end", (file,)
             ).fetchall()
+            for row in self._symbols[file]:
+                self._named.setdefault((file, row[2]), []).append(row)
         return self._symbols[file]
 
     def declarations(self, file):
@@ -1423,7 +1427,13 @@ class _ImpactIndex:
         inside = [s for s in self.symbols(file) if s[4] <= line <= s[5]]
         return min(inside, key=lambda s: s[5] - s[4]) if inside else None
 
+    def caller(self, ident, file, line):
+        """Line-only lookup is for old references that lack a declaration id."""
+        return self.symbol_for_declaration(ident) if ident else self.enclosing(file, line)
+
     def symbol_for_declaration(self, ident):
+        if ident in self._resolved:
+            return self._resolved[ident]
         row = self.db.execute(
             "SELECT file,name,l0,payload FROM sem_declarations WHERE id=?", (ident,)
         ).fetchone()
@@ -1431,10 +1441,11 @@ class _ImpactIndex:
             return None
         file, name, line, payload = row
         qualified = _unpack(payload).get("qualified_name") or name
-        for symbol in self.symbols(file):
-            if symbol[2] == qualified:
-                return symbol
-        return self.enclosing(file, line)
+        self.symbols(file)
+        matches = self._named.get((file, qualified))
+        chosen = next((s for s in matches if s[4] == line), matches[0]) if matches else self.enclosing(file, line)
+        self._resolved[ident] = chosen
+        return chosen
 
 
 def _symbol_fields(row):
@@ -1484,20 +1495,25 @@ def _direct_edges(db, index, symbol):
     declaration_ids = index.declaration_ids(symbol)
     if declaration_ids:
         marks = ",".join("?" for _ in declaration_ids)
-        for ref_file, kind, l0, c0, l1, c1, payload in db.execute(
-            f"SELECT file,kind,l0,c0,l1,c1,payload FROM effective_references WHERE resolution='resolved' AND target_id IN ({marks})",
+        for ref_file, kind, l0, c0, l1, c1, caller_id, payload in db.execute(
+            f"SELECT file,kind,l0,c0,l1,c1,caller,payload FROM effective_references WHERE resolution='resolved' AND target_id IN ({marks})",
             declaration_ids,
         ):
-            caller = index.enclosing(ref_file, l0)
+            caller = index.caller(caller_id, ref_file, l0)
             if caller is None or caller[0] == sym_id or inside_target(caller):
                 continue
             _add_reference(callers, caller, kind, _evidence_site(ref_file, kind, l0, c0, l1, c1, payload))
 
     callees: dict = {}
-    for target_id, kind, l0, c0, l1, c1, payload in db.execute(
-        "SELECT target_id,kind,l0,c0,l1,c1,payload FROM effective_references WHERE file=? AND resolution='resolved' "
+    for target_id, kind, l0, c0, l1, c1, caller_id, payload in db.execute(
+        "SELECT target_id,kind,l0,c0,l1,c1,caller,payload FROM effective_references WHERE file=? AND resolution='resolved' "
         "AND target_id IS NOT NULL AND l0 BETWEEN ? AND ?", (file, start, end),
     ):
+        # A same-line sibling shares the line interval but has its own declaration.
+        if caller_id and caller_id not in declaration_ids:
+            owner = index.symbol_for_declaration(caller_id)
+            if owner and owner[0] != sym_id and owner[4:6] == symbol[4:6]:
+                continue
         callee = index.symbol_for_declaration(target_id)
         if callee is None or callee[0] == sym_id or inside_target(callee):
             continue
@@ -1930,10 +1946,10 @@ def _call_bindings(db, index, table):
     consumers retain both witnesses instead of interpreting absence as rewiring.
     """
     result, counts = {}, {}
-    for file, line, target, payload in db.execute(
-        f"SELECT file,l0,target_id,payload FROM {table} WHERE kind='call' ORDER BY file,l0,c0,id"
+    for file, line, caller_id, target, payload in db.execute(
+        f"SELECT file,l0,caller,target_id,payload FROM {table} WHERE kind='call' ORDER BY file,l0,c0,id"
     ):
-        caller = index.enclosing(file, line)
+        caller = index.caller(caller_id, file, line)
         callee = index.symbol_for_declaration(target) if target else None
         if caller is None:
             continue
@@ -2075,12 +2091,12 @@ def build_stale_callers(base, candidate, *, limit=100,
         table = "effective_references"
         witnessed = set()
         for db, lookup, revision in ((candidate_db, index, "candidate"), (base_db, base_index, "base")):
-            for file, kind, l0, c0, l1, c1, target_id, payload in db.execute(
-                f"SELECT file,kind,l0,c0,l1,c1,target_id,payload FROM {table} "
+            for file, kind, l0, c0, l1, c1, caller_id, target_id, payload in db.execute(
+                f"SELECT file,kind,l0,c0,l1,c1,caller,target_id,payload FROM {table} "
                 "WHERE resolution='resolved' AND target_id IS NOT NULL"
             ):
                 callee = lookup.symbol_for_declaration(target_id)
-                caller = lookup.enclosing(file, l0)
+                caller = lookup.caller(caller_id, file, l0)
                 if caller is None or callee is None or caller[0] not in new:
                     continue
                 witness = (caller[0], callee[0], kind, l0, c0, l1, c1)
@@ -2242,28 +2258,15 @@ def _tarjan_scc(nodes, forward):
 
 
 def _component_order(components, forward, component_of):
-    """Component positions in callees-before-callers order."""
+    """Component positions in callees-before-callers order (`graph_algorithms.lexicographical_topological_sort`)."""
+    from daodan.core import graph_algorithms
     precedence: dict[int, set[int]] = {position: set() for position in range(len(components))}
-    indegree: dict[int, int] = {position: 0 for position in range(len(components))}
     for caller, callees in forward.items():
         if caller not in component_of:
             continue
         for callee in callees:
-            if callee not in component_of:
-                continue
-            before, after = component_of[callee], component_of[caller]
-            if before != after and after not in precedence[before]:
-                precedence[before].add(after)
-                indegree[after] += 1
-    ready = sorted((position for position, degree in indegree.items() if degree == 0),
-                   key=lambda position: components[position]["symbols"])
-    order = []
-    while ready:
-        position = ready.pop(0)
-        order.append(position)
-        for nxt in sorted(precedence[position], key=lambda item: components[item]["symbols"]):
-            indegree[nxt] -= 1
-            if indegree[nxt] == 0:
-                ready.append(nxt)
-        ready.sort(key=lambda item: components[item]["symbols"])
-    return order
+            if callee in component_of and component_of[callee] != component_of[caller]:
+                precedence[component_of[callee]].add(component_of[caller])
+    return graph_algorithms.lexicographical_topological_sort(
+        precedence, precedence.__getitem__, key=lambda position: components[position]["symbols"]
+    )

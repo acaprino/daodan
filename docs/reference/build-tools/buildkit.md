@@ -9,7 +9,7 @@ reads build stages, and step 7 builds images.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | base images and build stages from the container model in step 4; command nodes (`build:<service>`); step 6 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
+| Capabilities | base images and build stages from the container model in step 4; command nodes (`build:<service>`); step 5 index of a C++ or Go unit only its Dockerfile builds; step 7 build and start of images, and build of the stage a CI names. No restore |
 | Official site | [docs.docker.com/build/buildkit](https://docs.docker.com/build/buildkit/) · [github.com/moby/buildkit](https://github.com/moby/buildkit) |
 | Pinned version | reading: Go modules `github.com/moby/buildkit` `v0.35.1` and `github.com/docker/buildx` `v0.39.1` (`VERSION`, `BUILDX` in `daodan/core/premap/dockerfile.py`, locked by `go.mod` and `go.sum` beside it). Building: the rootless image pinned by digest, `BUILDKIT_IMAGE` in `daodan/core/container.py` |
 | Trigger files | every file Linguist calls a Dockerfile (`Dockerfile`, `Containerfile`, `*.Dockerfile`, `*.containerfile`); the Dockerfile of each `build:` of a Compose file; a `docker` build command or a `docker/build-push-action` step in a GitHub workflow |
@@ -23,8 +23,8 @@ An intermediate stage and `scratch` supply no external package. A CI target that
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | container, `phase: "execute"`, tool `daodan-dockerfile` | BuildKit's frontend parses each Dockerfile (stages, instructions with their lines, words expanded with `ARG` and `ENV`, the ignore file); Buildx's `build` command reads a CI step's `docker` command. No instruction runs | `docker_builds`; `starts` with `mode: "image"` (port from the first TCP `EXPOSE` of the target stage and its parents); `tests` with runner `buildkit` for a CI build that names a stage (`--target`); `command_files` with `build:<service>` nodes |
-| 6 `link_calls` | container | `docker_build.plan` reproduces a stage's instructions in the preparation, on the stage's base image by digest, where CMake or Go builds only inside a Dockerfile; the indexer then runs on what it leaves (`indexers/clang.py`, `indexers/go.py`; [ADR](../../adr/2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md)) | the index of that unit, with `docker` provenance |
+| 4 `find_modules` | container, `phase: "execute"`, tool `daodan-dockerfile` | BuildKit's frontend parses each Dockerfile (stages, instructions with their lines, words expanded with `ARG` and `ENV`, the ignore file); Buildx's `build` command reads a CI step's `docker` command. No instruction runs | `docker_builds`; `starts` with `mode: "image"` (port from the first TCP `EXPOSE` of the target stage and its parents, expanded as BuildKit expands it when it dispatches the instruction); `tests` with runner `buildkit` for a CI build that names a stage (`--target`); `command_files` with `build:<service>` nodes |
+| 5 `link_calls` | container | `docker_build.plan` reproduces a stage's instructions in the preparation, on the stage's base image by digest, where CMake or Go builds only inside a Dockerfile; the indexer then runs on what it leaves (`indexers/clang.py`, `indexers/go.py`; [ADR](../../adr/2026-12-06-widen-dockerfile-stage-replay-only-with-an-indexer-that-reads-it.md)) | the index of that unit, with `docker` provenance |
 | 7 `run_and_observe` | container: a rootless `buildkitd` and a `buildctl` client on the run's internal network, behind its proxy | builds each `mode: "image"` start and loads the image, which then starts as a service in the pod ([Docker Compose](docker-compose.md)); builds the stage a CI names, whose `RUN` instructions are the check ([ADR](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)) | image `daodan-app-<token>`, removed with the run; `dynamic-runs/stages/stages.json` with each stage `passed`, `failed` (with the line) or `not_started` |
 
 The daemon runs as user `1000:1000` with all capabilities dropped but `SETUID` and `SETGID`, seccomp and AppArmor
@@ -80,7 +80,7 @@ runs with Daodan's unprivileged flags.
   facet.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["daodan-dockerfile"]`,
   `DOCKERFILE`.
-- [`daodan/core/docker_build.py`](../../../daodan/core/docker_build.py): the stage replay of step 6.
+- [`daodan/core/docker_build.py`](../../../daodan/core/docker_build.py): the stage replay of step 5.
 - [`daodan/core/container.py`](../../../daodan/core/container.py): `build_image`, `BUILDKIT_IMAGE`,
   `BUILDKIT_FLAGS`, `BUILDKIT_ARGS`, `remove_image`.
 - [`daodan/core/dynamic/runner.py`](../../../daodan/core/dynamic/runner.py) (`_build_images`, `image_service`,
@@ -90,14 +90,34 @@ runs with Daodan's unprivileged flags.
 
 - **`model_failed`.** A Dockerfile BuildKit does not read, a Compose file Compose does not read (with the
   variables found unset), or a CI build Buildx does not read.
+- **`model_partial`, base image unresolved.** A `FROM` whose name uses an argument with no value (an `ARG` without
+  a default, or a platform argument such as `TARGETARCH`, which depends on the machine that builds) and is then no
+  image reference: the gap names the arguments. Where the repository depends on them, the helper leaves the stage's
+  `base` empty, so no reader takes what is left (`/app:1`, `build-`) for an image: the stage gives no package, no
+  image to the stack and no base image in the system brief. Where the tag alone lacks its value (`node:${V}`), the
+  helper finds the same repository with the arguments given two different words, by BuildKit's lexer and the
+  reference parser, and keeps the base. BuildKit lists unset variables even where a shell default supplies
+  their value. The helper probes each lookup separately with BuildKit's lexer. Only an insertion that leaves
+  the rest of the expansion unchanged counts as a missing value. For `${REGISTRY:-docker.io}/library/node:${V}`
+  the base stays `docker.io/library/node:`, the package is `node`, and the gap names only `V`.
+  BuildKit's `SkipUnsetEnv` preserves the operator for each lookup. The helper asks compose-go
+  whether that lookup applied an empty default. Both `${PREFIX:-}node:$V` and
+  `${PREFIX-}node:$V` keep `node` and report only `V`.
+  Where empty defaults are the only lookups left, as in `node:${TAG:-}`, the gap names them.
+  If expansion fails on a required argument, the gap keeps the unset names BuildKit reported.
+- **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
+  in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
 - **CI commands not read.** A command with a word the shell or the CI computes (`$`, a backtick, `${{ }}`) is not
   a `ci_builds` entry. A `docker` command that is no build states nothing.
 - **Values of environment files.** The helper alone sees the true values, kept beside the copy
   (`TOOLS["daodan-dockerfile"]` `values`); it uses them to resolve a context or Dockerfile path, and facts keep
   `${NAME}` with the file in `dotenv`. Compose's `compose-go` library identifies variable names in the
   uninterpolated build settings, including nested defaults. Escaped dollars stay literal.
-- **`not_reproduced`** (step 6). The replay refuses, naming the Dockerfile's line: a build argument without a
-  value, a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
+  During the build, private files keep placeholders. A declared build argument can receive its own value
+  through `prepare_dotenv`. A start's private inputs stay out of the build. A BuildKit test stage rejects
+  [private test settings](../configuration.md#project-settings-in-kiri) at selection.
+- **`not_reproduced`** (step 5). The replay refuses, naming the Dockerfile's line: a build argument without a
+  value (in a `FROM`, a base BuildKit left unresolved, which no registry is asked for), a `RUN` mount other than a cache or a tmpfs, a heredoc, an insecure `RUN`, a `COPY` or `ADD` from another
   stage or image, of a remote source or an archive, or with `--parents`, `--exclude`, `--checksum`, `--chown` or
   `--chmod`, a `USER` other than root, `FROM scratch`, and a last `RUN` that does not run the indexer's build.
 - **`image_build_failed`, `image_port_missing`.** The image did not build (with the Dockerfile's line where

@@ -30,9 +30,9 @@ The spawn prompt gives you:
 - You DO NOT touch any other file under `.daodan/map/` (other runs may be in progress concurrently).
 - You DO NOT update `<run_dir>/state.json` — that is the orchestrator's job.
 
-## FORBIDDEN FILES AND PERIMETER
+## PERIMETER AND SOURCE ACCESS
 
-`references/evidence.md ## Forbidden Files` (note presence only, never quote) and `references/run.md ## Perimeter` apply inside `partition_path`: a path the run's snapshot left out is not opened, globbed or cited.
+Apply `references/run.md ## Perimeter` inside `partition_path`. Never open, glob or cite paths outside the snapshot. Follow `references/evidence.md ## Secretlint` for every source read.
 
 ## SOURCE READING
 

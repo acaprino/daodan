@@ -7,10 +7,14 @@ image, the limits) and plays a run's outputs into the output folder, as the engi
 """
 from __future__ import annotations
 
+import importlib.metadata
+import importlib.util
 import json
 import os
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 from unittest import mock
 
@@ -95,7 +99,8 @@ def test_without_a_manifest_the_tests_run_in_an_empty_environment():
     ("3.11", "python_too_old"), ("3.11.9", "python_too_old"), ("3.11-slim", "python_too_old"),
     (">=3.8,<3.12", "python_too_old"), ("~3.10", "python_too_old"), ("^2.7", "python_too_old"),
     (">=3.15", "python_unavailable"), (">=3.9", None), ("^3.9", None), ("~=3.12", None), ("3.13", None),
-    (">=3.12,<3.14", None), ("==3.13.*", None), ("~3", None), ("3", None), ("whatever", None)])
+    (">=3.12,<3.14", None), ("==3.12.*", None), ("==3.13.*", None),
+    ("~3", None), ("3", None), ("whatever", None)])
 def test_a_python_the_recorder_cannot_run_on_is_a_gap_and_its_tests_do_not_run(stated, kind):
     """sys.monitoring is Python 3.12's: a project that states an older one is not run on a newer one."""
     chains = [{"tool": "python", "version": stated, "declared_in": "pyproject.toml"}]
@@ -112,11 +117,13 @@ def test_an_exact_python_the_image_does_not_hold_is_installed_at_that_version():
               {"tool": "python", "version": "3.9", "declared_in": "elsewhere/.python-version"}]
     found = plan([PYTEST], ["pyproject.toml", "tests/test_a.py"], chains)
     assert found["toolchains"] == [chains[0]] and len(found["runs"]) == 1 and found["gaps"] == []
+    stated = {**chains[0], "version": "==3.13.*"}
+    assert plan([PYTEST], ["pyproject.toml"], [stated])["toolchains"] == [{**stated, "version": "3.13"}]
 
 
 def test_a_folder_uv_restores_runs_on_the_python_uv_chooses_for_it(tmp_path):
     """full-stack-fastapi: a uv workspace whose backend states >=3.14,<4.0 and whose .python-version
-    states 3.14, neither the image's 3.13.18. uv picks the interpreter of a folder it restores as `uv sync` does (a
+    states 3.14, neither the image's 3.12.3. uv picks the interpreter of a folder it restores as `uv sync` does (a
     version file, else requires-python; downloaded when none installed has it), so its restore may download it from
     uv's host; the run says the version uv chose and the specifier it read (a version file uv sync, run in the
     workspace's folder, does not see is not it). A folder another manager restores names no version to install
@@ -167,6 +174,8 @@ def test_the_preparation_restores_the_declared_dependencies_and_the_execution_ru
     assert f"pytest=={observer.PYTEST}" in prepare and "brought pytest" in prepare
     assert " -e " not in prepare  # nothing to install: the folder has no build configuration
     assert f"run 0 . {venv} -m pytest tests" in execute
+    assert f"python3 {observer.IN}/{observer.RECORDER.name} site {observer.SITE}" in execute
+    assert "/usr/local/bin/python3" not in execute
     assert "DYN_ROOT=/work" in execute and f"PYTHONPATH={observer.SITE}" in execute
     assert f"timeout -s INT -k 30 {observer.LIMIT}" in execute  # an interrupt: the recorder writes on exit
     assert "pip install" not in execute and "uv " not in execute  # no network there: nothing is fetched
@@ -299,10 +308,13 @@ def test_what_a_project_process_forged_in_an_observation_file_is_left_out(tmp_pa
 
 def test_the_tests_run_only_in_the_container_prepared_with_the_registries_and_run_with_no_network(tmp_path):
     played = Played()
-    result = observe(tmp_path, played)
+    with mock.patch.object(container, "free_memory", return_value=6 * 2**30):
+        result = observe(tmp_path, played)
     [call] = played.calls
     assert call["project"] == tmp_path / "project" and call["engine"] == "the engine"
-    assert call["image"] == observer.IMAGE and call["memory"] == observer.MEMORY
+    assert call["image"] == observer.IMAGE and call["memory"] == 5 * 2**30 and call["memory_exact"]
+    assert call["env"]["DAODAN_CPUS"] == "2"
+    assert "PYTEST_XDIST_AUTO_NUM_WORKERS" in call["workers"]["variables"]
     assert call["command"][:2] == ["sh", "-c"] and call["prepare"][:2] == ["sh", "-c"]  # the two phases
     assert call["outputs"] == [observer.OUT] and call["out_dir"] == tmp_path / "out"
     assert call["env"]["PATH"] == preparation.PATH and call["timeout"] > observer.LIMIT
@@ -472,3 +484,95 @@ def test_a_python_the_recorder_is_not_verified_on_is_said(tmp_path):
     result = observe(tmp_path, Played(execute="DAODAN-DYNAMIC 0 python 3.14.1 1\nDAODAN-DYNAMIC 0 exit 0 2\n"))
     [gap] = result["gaps"]
     assert gap["kind"] == "recorder_unverified" and "3.14.1" in gap["detail"]
+
+
+BLOCKED = '''import signal, time
+def work():
+    return 1
+work()
+signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR2})  # as a toolkit's loop waiting in C: no handler runs
+print("waiting", flush=True)
+time.sleep(4)
+'''
+SLOW_WRITE = '''import importlib.util, os, signal, sys, threading, time
+spec = importlib.util.spec_from_file_location("record", sys.argv[1])
+record = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(record)
+plain = record.write
+def slow(*args, **kwargs):  # a large interval: Python runs, so a second signal's handler runs inside the first's
+    end = time.time() + 1
+    while time.time() < end:
+        pass
+    return plain(*args, **kwargs)
+record.write = slow
+dir = os.environ["DYN_INTERVAL_DIR"]
+def again():
+    time.sleep(0.3)
+    with open(os.path.join(dir, "seq"), "w") as stream:
+        stream.write("1")
+    os.kill(os.getpid(), signal.SIGUSR2)
+with open(os.path.join(dir, "seq"), "w") as stream:
+    stream.write("0")
+threading.Thread(target=again, daemon=True).start()
+os.kill(os.getpid(), signal.SIGUSR2)
+for _ in range(40):
+    time.sleep(0.1)
+'''
+recorded = pytest.mark.skipif(not hasattr(sys, "monitoring"), reason="the recorder needs sys.monitoring (3.12+)")
+
+
+def _intervals(folder: Path) -> list[str]:
+    return sorted(path.name for path in folder.glob("interval-*.json"))
+
+
+@recorded
+def test_an_interval_is_written_while_the_main_thread_waits_in_c_and_only_once(tmp_path):
+    """A Qt, wx or Tk loop waits in C, where Python runs no signal handler: the recorder's thread, woken by the
+    signal's pipe, writes the interval at once; the handler, run later, finds it written."""
+    project, site, intervals = tmp_path / "project", tmp_path / "site", tmp_path / "intervals"
+    project.mkdir()
+    (project / "app.py").write_text(BLOCKED, encoding="utf-8")
+    subprocess.run([sys.executable, str(SCRIPTS / "dynamic/python_record.py"), "site", str(site)], check=True)
+    env = {**os.environ, "PYTHONPATH": str(site), "DYN_ROOT": str(project), "DYN_INTERVAL_DIR": str(intervals)}
+    with subprocess.Popen([sys.executable, "app.py"], cwd=project, env=env, stdout=subprocess.PIPE, text=True) as app:
+        assert app.stdout.readline().strip() == "waiting"
+        (intervals / "seq").write_text("0", encoding="utf-8")
+        os.kill(app.pid, signal.SIGUSR2)
+        for _ in range(60):
+            if _intervals(intervals):
+                break
+            time.sleep(0.05)
+        assert app.poll() is None, "written only once the wait in C ended"
+        [name] = _intervals(intervals)
+        assert any(site["name"] == "work" for site in json.loads((intervals / name).read_text())["sites"])
+        assert app.wait(timeout=30) == 0
+    assert _intervals(intervals) == [name]
+
+
+def test_the_installed_distributions_are_read_once_for_all_the_intervals(tmp_path, monkeypatch):
+    """Each SIGUSR2 writes an interval within the driver's 2 s: walking every file of every distribution at each write
+    took longer than that with a Qt binding installed (measured), so no press of a Qt window was recorded."""
+    spec = importlib.util.spec_from_file_location("record_once", SCRIPTS / "dynamic/python_record.py")
+    record = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(record)
+    read = []
+    plain = importlib.metadata.distributions
+    monkeypatch.setattr(importlib.metadata, "distributions", lambda: read.append(1) or plain())
+    for number in range(2):
+        out = tmp_path / f"interval-{number}.json"
+        record.write(out, str(tmp_path), None, None, [(("c", "pytest", "fixture"), None)], {}, {}, {})
+        assert json.loads(out.read_text())["stats"]["callees"] == 1
+    assert read == [1]
+    assert record.PACKAGES[os.path.normcase(os.path.abspath(pytest.__file__))] == ("pytest", pytest.__version__)
+
+
+@recorded
+def test_a_signal_during_a_write_is_answered_after_it_and_never_hangs_the_app(tmp_path):
+    """The driver gives up waiting and marks again while the first interval is still being written: the handler
+    of the second signal runs inside the first's, in the same thread, and must not wait for the lock it holds."""
+    intervals = tmp_path / "intervals"
+    env = {**os.environ, "DYN_ROOT": str(tmp_path), "DYN_INTERVAL_DIR": str(intervals)}
+    done = subprocess.run([sys.executable, "-I", "-c", SLOW_WRITE, str(SCRIPTS / "dynamic/python_record.py")],
+                          env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert [name.split("-")[1] for name in _intervals(intervals)] == ["0", "1"]

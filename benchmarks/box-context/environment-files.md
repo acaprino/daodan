@@ -13,11 +13,9 @@ services read?
 - `daodan/secrets/` (`__init__.py`: `classify`, `is_env_file`, `is_env_example`, `filter_env_paths`,
   `ENV_PATTERNS`; `data/secret-files.json`). One rule names an environment file everywhere, by its name and without
   opening it: Linguist's `Dotenv` catalogue (`daodan.formats`) and the patterns of the data file. A published example
-  is a name with `example`, `sample`, `template` or `dist` in the place the rule reads. A true environment file is
-  opened only in the container
-  ([ADR](../../docs/adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md);
-  no file is left out for its name:
-  [ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md)).
+  is a name with `example`, `sample`, `template` or `dist` in the place the rule reads. No file is left out
+  for its name, and the values of a true environment file reach an output only masked
+  ([ADR](../../docs/adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)).
 - `daodan/core/premap/command_nodes.py`: `env_file` is one of the lines of a Compose service's node (`COMPOSE_KEYS`).
 - `daodan/core/premap/compose.py`, `env_examples`: for an environment file a Compose file requires and the project
   does not hold, the command that copies the one example published beside it, before Compose reads the files.
@@ -92,7 +90,7 @@ What Compose itself gives, measured on 6 December 2026 on Modal with Docker Comp
   checkout also lists `.env-*`, `.env_*`, `.flaskenv` and `.flaskenv.*`, so the `.flaskenv` of ctfd, counted above
   among the `shaped` files, is recognised by name by the checkout.
 - Gaps seen in one project each, with no code: `dev/secrets.env.template` (polar) and examples with the word inside
-  a part of the name (`sample_base.env`), which are treated as true files and only named.
+  a part of the name (`sample_base.env`), which are treated as true files.
 - Compose says nothing where there is no Compose: 7 of the 19 projects with environment files declare one to Compose
   or with `--env-file`; in the other 12 the app's library or framework loads it by convention.
 - python-dotenv was evaluated: it reads the variables of a file, so it opens it; the question here is which files

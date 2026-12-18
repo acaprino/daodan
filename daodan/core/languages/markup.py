@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections import Counter
 
 from . import _treesitter
-from .base import ParseResult
+from .base import LanguageAdapter, ParseResult
 from .comments import CommentToken
 
 __all__ = ["adapter", "style_blocks", "style_symbols"]
@@ -127,10 +127,10 @@ def style_symbols(content: str, result: ParseResult, language: str | None = None
             names.add(info.name)
 
 
-class _MarkupAdapter:
+class _MarkupAdapter(LanguageAdapter):
     language = _LANGUAGE_NAME
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
         result = ParseResult(file_path=file_path, language=self.language, notes=["parser=markup (style blocks)"])
         style_symbols(content, result)
         return result

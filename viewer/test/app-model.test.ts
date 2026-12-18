@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { Notify } from '@acaprino/imago';
+import type { Notify } from '@acaprino/sigrid/shell';
 import { commandList, NONE } from '../app/commands.ts';
 import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
@@ -245,30 +245,47 @@ test('the person\'s command is sent from the form, once, and the new state and a
   assert.equal(now().commandDraft, null);
 });
 
-test('the commands picked in the list are started once, with the token; the preselection is asked as the server knows it', async () => {
+test('a received command can be confirmed in this copy but never started from the document', async () => {
+  const file = { ...ready, context: { ...context, opened_file: 'shop.daodan', run_id: 'file-1' }, run: null };
+  const proposed: Command = { kind: 'tests', root: 'api', runner: 'pytest', argv: ['pytest', '-q'],
+    by: 'user', grade: 'proposto', author: 'Ada', stated_at: '' };
+  const mine = { ...proposed, author: 'me', grade: 'confermato' };
+  const { model, sources, now, asked } = setup({ '/api/app/command': () => ({ ...file, commands: [mine] }) });
+  model.start();
+  sources[0].send('app', { ...file, commands: [proposed] });
+  await model.confirmCommand(proposed);
+  assert.deepEqual(asked('/api/app/command').map(call => call.body),
+    [{ action: 'confirm', kind: 'tests', root: 'api', runner: 'pytest', run_id: 'file-1' }]);
+  assert.deepEqual(now().server?.commands, [mine]);
+  await model.runCommands(false);
+  await model.runCommands(true);
+  assert.equal(asked('/api/app/run').length, 0);
+});
+
+test('Yes starts all commands once with the token and No sends no commands', async () => {
   let answer: (value: unknown) => void = () => undefined;
   const { model, sources, now, asked, said, notices } = setup({ '/api/app/run': call =>
-    (call.body.preselected ? fails(400, 'the analysis is running: run the commands when it ends') : new Promise(resolve => { answer = resolve; })) });
+    (call.body.enabled === false ? fails(400, 'the analysis is running: run the commands when it ends') : new Promise(resolve => { answer = resolve; })) });
   model.start();
   sources[0].send('app', ready);
   const [api, root] = commandList(DONE);
   model.pickCommand(root.slots[0].key, NONE);
   model.pickCommand(api.slots[0].key, api.slots[0].choices[2].value);  // the convention, in place of the CI's
-  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.slots[0].pick !== NONE), [true, false, true]);
-  const sent = model.runCommands(false);
-  model.runCommands(false);  // one at a time
+  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.slots[0].pick !== NONE), [true, true, true]);
+  const sent = model.runCommands(true);
+  model.runCommands(true);  // one at a time
   assert.equal(asked('/api/app/run').length, 1);
   assert.equal((asked('/api/app/run')[0].init?.headers as Record<string, string>)['X-Daodan-Token'], 'segreto');  // the server's guard
   assert.deepEqual(asked('/api/app/run')[0].body.choices.map((choice: { root: string; source: string | null }) => [choice.root, choice.source]),
-    [['api', 'convention'], ['.', null], ['web', 'project']]);
+    [['api', 'convention'], ['.', 'convention'], ['web', 'project']]);
   assert.equal(now().commandBusy, 'run');
   answer(ready);
   await sent;
   // The picks stay in view: the state marks a command chosen, not a slot chosen empty.
   assert.deepEqual([now().commandBusy, now().commandPicks[root.slots[0].key]], ['', NONE]);
-  assert.ok(said().includes('Comandi selezionati avviati: l’analisi riparte ed esegue solo questi, nel container.'));
-  await model.runCommands(true);
-  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
+  assert.ok(said().includes('Analisi dinamica avviata nel container, test inclusi.'));
+  await model.runCommands(false);
+  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { enabled: false });
   assert.deepEqual([notices.at(-1), now().commandPicks[root.slots[0].key]],
     [{ kind: 'error', text: 'the analysis is running: run the commands when it ends' }, NONE]);
   // While the analysis runs nothing is sent.
@@ -286,9 +303,10 @@ test('the memory typed for the project\'s containers goes with the button, once,
   assert.deepEqual([asked('/api/app/run').length, now().memoryDraft], [0, 'molta']);  // the field says what is wrong
   model.editMemory('8');
   await model.runCommands(true);
-  assert.deepEqual([asked('/api/app/run').at(-1)?.body, now().memoryDraft], [{ preselected: true, memory_gb: 8 }, null]);
+  assert.deepEqual([asked('/api/app/run').at(-1)?.body.memory_gb, now().memoryDraft], [8, null]);
   await model.runCommands(true);  // nothing typed since: the server keeps what it has
-  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
+  assert.equal(asked('/api/app/run').at(-1)?.body.memory_gb, undefined);
+  assert.equal(asked('/api/app/run').at(-1)?.body.enabled, true);
   model.editMemory('');
   await model.runCommands(false);
   assert.equal(asked('/api/app/run').at(-1)?.body.memory_gb, null);  // emptied: the default again
@@ -311,7 +329,8 @@ test('a run in view again, after none or chosen anew, is read again', async () =
 });
 
 test('what a step wrote is read when its page is on screen, and again when a step ends; what is in sight stays meanwhile', async () => {
-  const running = { ...ready, run: { pass: { state: 'running' }, plan: PLAN } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
+  const at = (done: string[]) => ({ ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (done.includes(step.id) ? { ...step, state: 'done' } : step)) });
+  const running = { ...ready, run: { pass: { state: 'running' }, plan: at(['link_calls', 'find_entry_points']) } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
   const entry = { kind: 'rotta', name: '/pay', method: 'POST', site: 'a.py:3', handler: 'pay' };
   const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph(), '/api/app/entries': () => ({ entries: [entry] }),
     '/api/app/unlinked': () => unlinked }, { ...DEFAULTS, analysisStage: 'find_entry_points', runId: 'r1' });
@@ -320,7 +339,7 @@ test('what a step wrote is read when its page is on screen, and again when a ste
   sources[0].send('app', running);
   await turn();
   assert.deepEqual([times(), now().entries], [[1, 1, 0], [entry]]);
-  sources[0].send('app', { ...running, run: { ...running.run, plan: { ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (step.id === 'link_calls' ? { ...step, state: 'done' } : step)) } } });
+  sources[0].send('app', { ...running, run: { ...running.run, plan: at(['link_calls', 'find_entry_points', 'run_and_observe']) } });
   assert.deepEqual([times(), now().entries, now().premap !== null], [[2, 2, 0], [entry], true]);
   await turn();
   model.selectStage('link_calls');  // its calls are there once they are joined
@@ -426,6 +445,27 @@ test('a check that fails says the words of the server, or its status', async () 
   failure = fails(503);
   await model.verifyRepositoryUrl();
   assert.equal(now().checkError, 'Daodan è occupato');
+});
+
+test('an analysis runs the project unless the person turned that off before it starts', async () => {
+  const preparing = { ...none, job: { state: 'preparing', step: 'checkout', detail: 'main' } };
+  const { model, sources, asked, keptNow } = setup({
+    '/api/app/check': () => ({ state: 'accessible', repository: context.repository, default: 'main',
+      branches: [{ name: 'main', commit: context.commit }] }),
+    '/api/app/select': () => preparing, '/api/app/retry': () => none,
+  });
+  model.start();
+  sources[0].send('app', none);
+  model.setRepositoryUrl('https://github.com/demo/shop');
+  await model.verifyRepositoryUrl();
+  await model.analyseAgain();
+  assert.deepEqual(asked('/api/app/retry')[0].body, {});  // nothing said: the dynamic step runs
+  model.keep({ dynamicStep: false });
+  assert.equal(keptNow().dynamicStep, false);  // kept for the next start
+  await model.analyseAgain();
+  await model.selectRepository();
+  assert.deepEqual([asked('/api/app/retry')[1].body, asked('/api/app/select')[0].body],
+    [{ run_commands: 'none' }, { url: 'https://github.com/demo/shop', branch: 'main', run_commands: 'none' }]);
 });
 
 test('a branch chosen is prepared, and the pre-map opens when its context is ready', async () => {

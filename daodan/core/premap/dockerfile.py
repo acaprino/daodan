@@ -10,7 +10,8 @@ declares it: per Compose file of a folder (the first of `COMPOSE_FILES`, as Comp
 service's `build`, its context, Dockerfile and arguments, and the helper reads that Dockerfile with them.
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`) is read as `docker build -f <it> <its folder>` reads it: that folder the context,
-no argument.
+no argument. Such a build is a start only when that folder holds every source of its COPY and ADD; else
+it is an `image_build_unstated` gap naming the line and the source (`docker_build.absent_sources`).
 A `docker` command a CI step runs (`ci_builds`, `renovate`: a `build-push-action` step as the `docker buildx build` it
 runs) is read by Buildx's own `build` command at `BUILDX` (`--cli`: the words it is called by, its flags), in the
 folder the step runs in, and its Dockerfile as BuildKit reads it with the step's arguments; one that names a stage
@@ -23,7 +24,7 @@ before the context's) with what it leaves out of the context (`excluded`, relati
 by BuildKit's own matcher); a Dockerfile BuildKit does not read, or a Compose file Compose does not, is
 a `model_failed` gap naming it, with Compose's error and the variables it found unset. A value of a tracked
 `.env` file never reaches a fact: Compose reads the values the pre-map's container keeps beside the copy
-(`container.named`), and the helper writes, for an argument that names a variable of it, `${NAME}`, and for a
+(`container.DOTENV_VALUES`), and the helper writes, for an argument that names a variable of it, `${NAME}`, and for a
 context or Dockerfile one names, the tracked path it gives (else a gap naming the variable); `dotenv` names the
 file of each such variable. What a
 stage's steps need and leave is the analyzers' (`docker_build.py`): the pre-map runs none of them. A resolved
@@ -37,10 +38,14 @@ import re
 import shlex
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
+from daodan.core import docker_build
 from daodan.core.premap import command_nodes, compose
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
+CACHE_KEYS = ("buildkit-stages-and-variables-v7",)
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
@@ -51,7 +56,7 @@ WARNING = re.compile(r"level=warning")  # Compose's warnings, printed after its 
 UNSET = re.compile(r'The \\?"(\w+)\\?" variable is not set')  # a variable Compose interpolates blank
 
 
-def commands(context):
+def commands(context: FactContext) -> list[NativeCommand] | None:
     files = context.inventory.files
     chosen = {}
     for rel in files:
@@ -88,16 +93,6 @@ def _ignored(answer: dict, folder: str) -> dict:
     return {"dockerignore": _under(folder, answer["dockerignore"]), "excluded": answer.get("excluded") or []}
 
 
-def _expand_var(token: str, scope: dict[str, str]) -> str:
-    """Expand `$NAME` or `${NAME}` in a pre-recorded `EXPOSE` token using earlier stage `ARG`/`ENV` values."""
-    head, slash, proto = token.partition("/")
-    if head.startswith("${") and head.endswith("}"):
-        head = scope.get(head[2:-1], head)
-    elif head.startswith("$") and len(head) > 1:
-        head = scope.get(head[1:], head)
-    return f"{head}{slash}{proto}" if slash else head
-
-
 def _exposed_port(stages: list[dict], target: str = "") -> int | None:
     """First TCP port declared by `EXPOSE` in `target` (or final) stage and its parent stages, as BuildKit parsed it."""
     if not stages:
@@ -115,26 +110,10 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
         chain.append(stages[idx])
         idx = stages[idx].get("base_stage")
     chain.reverse()
-    scope: dict[str, str] = {}
     for st in chain:
         for cmd in st.get("commands") or ():
-            kind = cmd.get("kind")
-            if kind == "ARG":
-                for pair in cmd.get("args") or ():
-                    for k, v in pair.items():
-                        if v is not None:
-                            scope[k] = str(v)
-            elif kind == "ENV":
-                for pair in cmd.get("env") or ():
-                    if len(pair) == 2:
-                        scope[str(pair[0])] = str(pair[1])
-            elif kind == "EXPOSE":
-                raw_ports = cmd.get("ports")
-                if raw_ports is None:
-                    text = str(cmd.get("original") or "").strip()
-                    parts = text.split()[1:] if text.upper().startswith("EXPOSE") else []
-                    raw_ports = [_expand_var(p, scope) for p in parts]
-                for token in raw_ports:
+            if cmd.get("kind") == "EXPOSE":
+                for token in cmd.get("ports") or ():  # BuildKit's expansion of the instruction's words
                     head, _, proto = str(token).strip().partition("/")
                     if proto and proto.lower() != "tcp":
                         continue
@@ -150,7 +129,7 @@ def external_stages(build: dict):
             yield stage
 
 
-def read(context, commands, results):
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     commands, results, _ = compose.prepared(commands, results)  # the example env_files: `compose` says so
     facts, starts, gaps, built, tests = [], [], [], set(), []
     stated = getattr(context, "stated", None) or {}
@@ -172,8 +151,8 @@ def read(context, commands, results):
                 unset = sorted(set(UNSET.findall(said)))
                 gaps.append({"kind": "model_failed", "path": rel,
                              "detail": f"{NAME}: docker compose config: {errors[-400:]}" + (
-                                 f"; not set, so blank: {', '.join(unset)} (Daodan reads no .env: it may hold "
-                                 f"secrets)" if unset else "")})
+                                 f"; not set, so blank: {', '.join(unset)}. Check the tracked .env file or set "
+                                 "defaults in Compose." if unset else "")})
                 continue
             answer = json.loads(result["stdout"])
             for build in answer["builds"]:
@@ -249,8 +228,19 @@ def read(context, commands, results):
         answer = json.loads(result["stdout"])
         ctx = posixpath.dirname(rel) or "."
         args = json.loads(command["argv"][2])
-        facts.append({"dockerfile": rel, "context": ctx, "args": args,
-                      "stages": answer["stages"], **_ignored(answer, "")})
+        ignored = _ignored(answer, "")
+        facts.append({"dockerfile": rel, "context": ctx, "args": args, "stages": answer["stages"], **ignored})
+        # No Compose service and no CI step builds it: its folder as the context is Daodan's reading, so a build whose
+        # COPY that folder cannot serve is no start (`benchmarks/module-runtime`, «Le immagini che nessuno costruisce»)
+        absent = docker_build.absent_sources(
+            answer["stages"], *docker_build.within(context.inventory.files, ctx, ignored.get("excluded") or ()))
+        if absent:
+            gaps.append({"kind": "image_build_unstated", "path": rel,
+                         "detail": f"no Compose service or CI step builds it, and `docker build -f {rel} {ctx}` "
+                                   f"cannot: " + "; ".join(f"line {item['line']} copies {source}, which {ctx} does "
+                                                           f"not hold" for item, source in absent)
+                                   + ": state its build (context and arguments) in a Compose file or a CI step"})
+            continue
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
@@ -260,14 +250,17 @@ def read(context, commands, results):
     for build in facts:
         path = build["dockerfile"]
         for stage in external_stages(build):
-            base = stage.get("base") or ""
-            image = declared_image(base)
+            unmatched = stage.get("unmatched") or []
+            image = declared_image(stage.get("base") or "")  # empty where BuildKit names no image (`unmatched`)
             if image:
                 where = f"{path}#L{stage['line']}" if stage.get("line") else path
                 packages.setdefault((path, image), {"ecosystem": "docker", "name": image, "declared_in": where})
-            else:
-                gaps.append({"kind": "model_partial", "path": path, "detail": "BuildKit left the base image unresolved",
-                             "remedy": "Supply the missing build arguments in the build configuration."})
+            if not image or unmatched:  # a tag alone without its value (`node:${V}`) keeps the repository
+                said = f": {', '.join(unmatched)} without a value" if unmatched else ""
+                gaps.append({"kind": "model_partial", "path": path,
+                             "detail": f"BuildKit left the base image unresolved{said}",
+                             "remedy": "Supply the missing build arguments in the build configuration; a platform "
+                                       "argument (TARGETARCH and the like) takes its value from the machine that builds."})
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
                  **({"docker_builds": facts} if facts else {}), **({"starts": starts} if starts else {}),
                  **({"tests": tests} if tests else {}),

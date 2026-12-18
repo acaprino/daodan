@@ -5,6 +5,7 @@ import { Badge, Column, Progress, Text } from '@acaprino/sigrid/primitives';
 import { Note } from '@acaprino/sigrid/components';
 import type { Advice } from './advice.ts';
 import { CallsResult } from './calls-screen.tsx';
+import { DependencySecurity } from './dependency-security.tsx';
 import { CommandsResult } from './command-list.tsx';
 import { EntriesResult } from './entries-screen.tsx';
 import { modulePhase } from './notices.ts';
@@ -21,6 +22,7 @@ type StepPage = { Page: ComponentType; fill: boolean; bare?: boolean; Tools?: Co
 const PAGE: Record<string, StepPage | undefined> = {
   list_files: { Page: FilesResult, fill: true }, read_code: { Page: ReadingResult, fill: true }, recognize_stack: { Page: TechnologiesResult, fill: true },
   find_modules: { Page: ModulesResult, fill: true }, find_entry_points: { Page: EntriesResult, fill: true }, link_calls: { Page: CallsResult, fill: false },
+  check_dependencies: { Page: DependencySecurity, fill: false },
   run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true, bare: true, Tools: GraphTools },
 };
 

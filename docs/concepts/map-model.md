@@ -1,15 +1,23 @@
 # The map model
 
-The map is the graph Daodan builds for a project: nodes (things of the system), edges (how they relate) and flows
-(paths through the edges). This page explains what each of them means and the rules every view of the map follows.
-Words not defined here are in the [glossary](glossary.md).
+[← How Daodan works](../overview/how-daodan-works.md) · [L2 · Concepts 1 of 5](../README.md#l2--concepts) · [Flows and links →](flows-and-links.md)
 
-The map is read in two directions. Vertically, by **depth**: the first graph is small, and a node opens in place
-into what it holds. Horizontally, by **nature**: the view shows, or highlights, only the nodes of one or more
-natures.
+Start with the [example shop](../overview/what-is-daodan.md). You see the web app, the orders service and
+an arrow between them. Open the service to see the file and function that handle the request.
 
-The stored values of the model are Italian words (`modulo`, `persone`, `chiama`). They are data: this page quotes
-them verbatim with an English meaning.
+- A **node** is a thing you can inspect, such as a service, a file or a function.
+- An **edge** is a connection between two nodes. One arrow on screen can [represent several edges](#summarised-arrows).
+- A **flow** follows connections from a starting point. To check how far the evidence takes you,
+  [follow the steps of the flow](flows-and-links.md#how-sure-is-this-path).
+
+**Depth** controls how much detail you see when you open a node. **Nature** controls which kinds of things
+the view highlights or hides. If an arrow seems to skip a step, [show the hidden nodes](#nature-filter)
+and [open the groups it crosses](#following-a-flow-across-groups).
+
+**[Follow the order through the map →](flows-and-links.md)**
+
+The rest of this page explains how the map represents each item. It gives the stored Italian words
+(`modulo`, `persone`, `chiama`) alongside their English meanings.
 
 ## What a node is
 
@@ -122,9 +130,9 @@ An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `
 (`node_model.STATUSES`, weakest first), and it is never more certain than the weaker of its two nodes: a `confirmed`
 edge to or from an `inferred` node is `inferred`. It carries its **generators** too, who produced it: `analysis`,
 `model`, `run`. What each status means, and how status, generators and a link's `origin` differ, is in
-[Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Edges come only from analysis or
-observation ([ADR](../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md)); an edge
-that exists through a rule a model wrote says so ([ADR](../adr/2026-12-12-mark-each-edge-with-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
+[Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Every edge is made by
+deterministic code, from analysis, from observation, or from a rule or a UI target a model wrote and the code checked;
+its generators say which ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 ### The `attiva` edge
 
@@ -137,18 +145,20 @@ symbol that binds a user action to the handler it binds, and appears as a step o
 
 ## Flows
 
-A **flow** is a path through the map that says how something happens. The map has two records of flows.
+The map can answer two questions about the same order. **What can this request reach?** Start with the
+automatic trace. **Do the parts of “Place an order” connect from start to finish?** Inspect the named
+flow in the system map.
 
 **Flows of the envelope** are traced by Daodan, one from each entry point (a route, a command, a control of the
 interface); how is in [Tracing a flow](flows-and-links.md#tracing-a-flow). Each has an entry, an ordered list of
 **steps**, and says whether it is complete. A step goes from a source to a target and cites its site (`path:line`).
 A flow never copies nodes: it refers to the map's entities
-([ADR](../adr/2026-11-18-carry-flows-as-references-to-existing-map-entities.md)). Where links belong to deployment
+([ADR](../adr/2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md)). Where links belong to deployment
 profiles, a flow has one **variant** per profile and a list of **divergences**: the points where steps from the
 same site go to different targets in different profiles, each branch with its code site and, where there is one,
 its configuration site.
 
-**Flows of the system map** are named processes («Pay a contact»). Each names its nodes, its **arrows** (from one
+**Flows of the system map** are named processes («Place an order»). Each names its nodes, its **arrows** (from one
 node to another, with the data that passes), an area from a closed list (`system_map.AREAS`) and one or more
 **flow types** (`system_map.FLOW_TYPES`):
 
@@ -166,6 +176,26 @@ An arrow between two nodes with code is **proved** by the flow links: a link fro
 member of the second, or a write and a read of the same store key. It then asserts only what those links say. An
 arrow with an end without code is **declared**: it names its kind and cites a `path:line`. An arrow that nothing
 supports is **refused** with the reason. How links are found is in [flows-and-links.md](flows-and-links.md).
+
+### What verified means
+
+Suppose “Place an order” names the web app as its entry and the orders database as its effect. A request
+that reaches the service only gets us part of the way. Daodan also needs evidence connecting the database
+to the flow through its store.
+
+Without declared entries and effects, `reachability` is `not_declared`. With endpoints declared, it starts
+as `unproved`. Once the nodes are accepted and at least one arrow stands, `system_map._flow_verdict`
+applies two checks.
+
+1. **Connectivity.** Every listed node must be reachable from some entry and able to reach some
+   effect in the direction of the arrows. Both `proved` and `declared` arrows count. Refused arrows are skipped.
+2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
+   An effect with store members needs a proved arrow touching it through at least one of those stores.
+   An internal database or entity without a store fails this check.
+
+Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused
+arrow can leave it `incomplete` even when reachability is `verified`. Whether a particular order was saved
+still requires evidence from that run.
 
 ### The ten step verbs
 
@@ -215,7 +245,7 @@ technology appears ([ADR](../adr/2026-11-26-show-frameworks-and-tools-as-technol
 - All technology nodes sit under one abstract group, «Tecnologie» (`group:technologies`), which opens into them.
   This keeps the first graph small.
 - A **service** a file declares is an external node, drawn beside the modules, with a `uses` edge from each file
-  that shows it. Where a file only mentions the service the edge is `uncertain`.
+  that declares it. An endpoint mentioned in another file gives that file no edge.
 - A **library** is not a node. A module shows the frameworks and libraries of the registry it declares as tiles
   (logos on the module), and counts its other declared packages.
 - A technology that is only mentioned is neither a node nor a tile.
@@ -240,9 +270,9 @@ species, where the species has one.
 
 Opening and the nature filter are computed together, in one place, on the service (`app_view.view`), so the same
 choices always give the same view:
-[ADR](../adr/2026-11-26-compute-every-map-view-on-the-service-in-one-place.md). On the page, a node that stays
+[ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md). On the page, a node that stays
 keeps its position when a group opens, closes or is filtered:
-[ADR](../adr/2026-12-01-keep-node-positions-with-elks-interactive-layout.md).
+[ADR](../adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Correspondences
 
@@ -263,9 +293,22 @@ group by itself. An asked nature that no node of the view has or holds is report
 
 - **`highlight`**: every node stays; those that neither have an asked nature nor hold one are dimmed (`dim`). A
   closed group that holds nodes of an asked nature is lit and says how many (`lit`).
-- **`hide`**: only the nodes that have an asked nature, or hold one, stay. Where two of them were joined through
-  hidden nodes, one arrow is drawn between them: it lists the nodes it passes through and the edges it is made of,
-  with their sites, and its status is the weakest of theirs.
+- **`hide`** keeps matching nodes and groups that hold them. It draws arrows through hidden nodes to the next
+  visible node. A shared junction can stay dim when hiding it would multiply the number of arrows.
+
+A projected arrow can combine several paths. It lists their intermediate nodes and supporting edges, with
+their sites. Each path takes the weakest status among its [grouped edges](#summarised-arrows). The
+same grouping applies to the paths. For example, a confirmed path and an inferred path give one
+inferred arrow unless they are in conflict. Profiles and conflict flags stay separate. A path can
+include common steps and steps of one profile. It combines conditions with `&&`. An arrow shows a
+condition only when every path carries the same nonempty combination.
+
+An arrow and a gap can refer to the same pair of nodes. The arrow keeps the evidence Daodan verified.
+The gap `cyclic path verification exceeded 512 expansions` means a search through a cycle reached
+its limit. Some supporting steps may be missing.
+Switch from **Nascondi** (`hide`) to **Evidenzia** (`highlight`) to inspect the intermediate nodes.
+See [Arrows through hidden nodes](../architecture/services/hidden-node-projection.md) for a checkout
+example and the rules for cycles and shared junctions.
 
 The page keeps the chosen natures and mode between visits. The graph of the App builds the levels `persone`,
 `codice` and `fisico` (`app_view.SUPPORTED_LEVELS`), and `fisico` only beside `codice`; a flow of the system map can
@@ -280,21 +323,25 @@ the detail line. The choice is one switch on the page, kept between visits with 
 
 When a group is closed, the edges of what it holds rise to it.
 
-- Between two nodes in view, the `confirmed` and `inferred` relations of one profile share one arrow. It counts its
-  links by kind, keeps up to 20 cited sites (`app_view.EVIDENCE`) and lists the reference of every relation it sums
-  up: the way back to the original edges.
+- Between two nodes in view, the `confirmed` and `inferred` relations of one profile share one arrow.
+  The weakest status wins. For example, one `inferred` relation and three `confirmed` ones give an
+  `inferred` arrow in any order.
+- A grouped arrow shows a condition only when every relation carries the same nonempty condition.
+  When conditions differ or one is missing, the original conditions remain on the individual relations.
+- The arrow counts links by kind, lists every relation reference and shows up to 20 cited sites
+  (`app_view.EVIDENCE`). Even a relation beyond those 20 sites contributes to the status and counts.
 - Opening the group replaces the arrow with the arrows that make it up.
-- An `uncertain` relation, an `observed` one, a `declared` one and one in conflict are never summed with the
-  others: each stays a separate arrow (`app_view._edge_key`), and the gaps stay.
+- `uncertain`, `observed` and `declared` each form a separate group. Relations in conflict group separately
+  by status (`app_view._edge_key`). The gaps stay.
 - An edge whose two ends are inside the same closed node is not drawn.
 
 ## Following a flow across groups
 
-A view of a flow gives its steps in order beside the graph. Each step names the two nodes that show its ends in the
-current view (a symbol's file, a file's closed group), the step that reached its source, its proof and the exact
-drawn edge that carries it. A step whose two ends fall in the same closed group is a step inside it. Selecting a
-step selects its edge, and selecting an edge selects its steps. Where no single edge can be told apart, the step
-names no edge and says why.
+A view of a flow gives its steps in order beside the graph. Each step keeps its endpoints at the
+current grouping (a symbol's file, a file's closed group), the step that reached its source and its
+proof. With the same `open`, `profile`, `natures` and `mode=hide` as the graph, the service can identify
+the projected arrow carrying a hidden step in `edge`. When the step belongs inside a closed group or
+no single arrow can be identified, `edge` is null and `edge_reason` explains why.
 
 A closed group that the flow crosses lists where the flow enters it and where it leaves it. Arrows summed up on a
 group do not prove a path through it: if a step enters the group at one end and an arrow leaves it from another,
@@ -311,9 +358,14 @@ The map has no minimum and no maximum number of nodes. Nothing is cut in silence
 
 - A limit of computation is a [gap](gaps.md) that says what was left out. The envelope reads its inputs in lists of
   1,000 (`visual.LIMIT`): a longer list of paths is split, and a file with more symbols or calls than that records
-  a gap. The search for arrows through hidden nodes stops after 2,000 steps and records a gap
-  (`system_levels.MAX_PATHS`).
+  a gap. [Projection through hidden nodes](../architecture/services/hidden-node-projection.md#cost-and-limits)
+  has no global step limit. A search for a simple path through a cycle that exceeds 512 expansions
+  records a gap for that pair of nodes. Other searches continue.
 - The service computes each view and sends only the nodes in view and their arrows; the page asks for the view
   again when a group opens.
 - A group that holds more than 300 children (`app_view.BLOCK`) opens in blocks: the first 300 by name and a node
   «altri N» («N more») that holds the rest and opens into the next block in its place. No child is lost.
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [How far can I follow a request? →](flows-and-links.md)

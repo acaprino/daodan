@@ -11,6 +11,8 @@ from dataclasses import dataclass
 import json
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
@@ -87,7 +89,7 @@ class Source:
     RANK = "model"
     COMMAND_NODES = True
 
-    def commands(self, context) -> list[dict]:
+    def commands(self, context: FactContext) -> list[NativeCommand] | None:
         folders = {command_nodes.folder(file) for file in context.inventory.files
                    if command_nodes.named(self.files, file)}
         commands = []
@@ -171,7 +173,8 @@ class Source:
             split.setdefault(path, []).append({**node, "id": f"{path}:{node['name']}"})
         return split
 
-    def read(self, context, commands: list[dict], results: list[dict]) -> dict:
+    def read(self, context: FactContext, commands: list[NativeCommand],
+             results: list[CommandResult]) -> FactResult | None:
         files, gaps = [], []
         for command, result in zip(commands, results):
             entry = self._entry(context.inventory, command)

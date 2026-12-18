@@ -23,8 +23,10 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "cmake"
 def _asked(command) -> str:
     """A command by what it asks (the folder, the phase, the script's arguments), not by the script's own text nor
     by what a newer script prints after it (`graph`)."""
-    return json.dumps({**{k: v for k, v in command.items() if k != "graph"}, "argv": command["argv"][3:]},
-                      sort_keys=True)
+    # The cache directory is derived from cwd and profile. Recorded runs used the old directory names.
+    args = command["argv"][3:]
+    del args[1 if command["phase"] == "prepare" else 2]
+    return json.dumps({**{k: v for k, v in command.items() if k != "graph"}, "argv": args}, sort_keys=True)
 
 
 def replay(name, extra=None):
@@ -380,17 +382,24 @@ def test_commands_prepare_each_conan_profile_of_the_project_with_its_compilers()
 
     commands = cmake.commands(Context())
     prepares = [c for c in commands if c["argv"][3] == "prepare"]
-    assert [(c["argv"][4:], c["needs"]) for c in prepares] == [
-        (["root"], ["conan"]),
-        (["root--conan__profiles__clang", "conan/profiles/clang"], ["conan"]),
-        (["root--profiles__cortex-m4", "profiles/cortex-m4"], ["conan", "arm-none-eabi"]),
-        (["root--profiles__debug", "profiles/debug"], ["conan"])]
+    assert [(c["argv"][5:], c["needs"]) for c in prepares] == [
+        ([], ["conan"]),
+        (["conan/profiles/clang"], ["conan"]),
+        (["profiles/cortex-m4"], ["conan", "arm-none-eabi"]),
+        (["profiles/debug"], ["conan"])]
     assert all(c["phase"] == "prepare" for c in prepares)
     configures = [c for c in commands if c["argv"][3] == "cmake"]
-    assert [(c["argv"][5], c.get("profile"), c.get("needs")) for c in configures] == [
-        ("root", None, None), ("root--conan__profiles__clang", "conan/profiles/clang", None),
-        ("root--profiles__cortex-m4", "profiles/cortex-m4", ["arm-none-eabi"]),
-        ("root--profiles__debug", "profiles/debug", None)]
+    keys = [c["argv"][4] for c in prepares]
+    assert len(set(keys)) == len(prepares)
+    assert [c["argv"][5] for c in configures] == keys
+    assert [(c.get("profile"), c.get("needs")) for c in configures] == [
+        (None, None), ("conan/profiles/clang", None),
+        ("profiles/cortex-m4", ["arm-none-eabi"]), ("profiles/debug", None)]
+
+
+def test_cmake_build_folders_do_not_alias_other_source_paths():
+    paths = [".", "root", "a/b", "a__b"]
+    assert len({cmake.build_folder(path) for path in paths}) == len(paths)
 
 
 def test_a_profile_install_that_fails_is_a_gap_naming_the_profile():

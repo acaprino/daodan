@@ -1,4 +1,4 @@
-"""The analysis pipeline: its steps in one place, in order, up to the complete graph.
+"""The analysis pipeline: its steps in one place, in order, through dependency security.
 
 Each step has the same contract: `NAME`, `INPUTS` (what it reads, written by the steps before it), `OUTPUTS`
 (what it writes), `WITHOUT` (what the pipeline does when the step fails: None where the steps after it need it and
@@ -6,9 +6,9 @@ stop, else the words that say how it goes on), `EXECUTES` (where what it runs ru
 "container" in Daodan's container) and `run(context)`; it says what it does on the context's event bus
 (`pipeline.events`). The snapshot is the pipeline's input; the flows read the complete graph after it.
 
-The eight ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The eight steps»): `list_files`
+The nine ids of the design (`IDS`, docs/specs/pipeline-contract.md, «The nine steps»): `list_files`
 (`file_inventory.write`) and `read_code` (`snapshot.read_project`) run before the pipeline, the snapshot they write is
-its input; the six others are its steps (`STEPS`):
+its input; the seven others are its steps (`STEPS`):
 
 3. `recognize_stack`: the frameworks, libraries, tools and services the project's files show, recognized by the pinned
    stack-analyser release on the files `list_files` keeps, executing nothing of the project
@@ -20,21 +20,24 @@ its input; the six others are its steps (`STEPS`):
    (`technologies.ensure`), and the interfaces `daodan.ui` sees in those records are cached (`ui_context.ensure`,
    `ui.json`: a stub with the gap `ui_model_unavailable` until a model is configured). It too reads only the inventory
    and the stack's record.
-5. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
-   the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
-   The analysis goes on without them: `link_calls` does not read them.
-6. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
-   It is the first step that needs the files read: a store that holds only its inventory stops it. The plan
-   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 6 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
+5. `link_calls`: one analyzer per technology of the pre-map, each with its adapter's tool (`resolve_edges.run_pass`).
+   It is the first step that needs the files read: a store that holds only its inventory stops it, and when it
+   fails `find_entry_points` still runs. The plan
+   (`pipeline.plan`, `docs/architecture/services/pipeline-orchestration.md`, «The adapter graph of steps 2, 5 and 7 (`plan.plan`)») is no step: it says which adapter runs on which files, executed by
    `snapshot.write_reading`, `engine_pass.pass_plan` and `dynamic.run`.
+6. `find_entry_points`: where the project's flows start (`entry_points.ensure`): Noir and the frameworks' own tools, in
+   the container, on the pre-map; once the snapshot is read, the routes bound to its functions (`entry_points.bound`).
+   With a Python desktop graph, the tree readers also bind direct callback arguments. Routes need no graph.
 7. `run_and_observe`: first the delegated task `commands` reads the static graph (its modules, edges and entry points) and
    checks or proposes start and test commands (`delegated_tasks.commands`, a stub with no engine set); then one
    observer per technology with a static graph (`dynamic.run`): the project's tests run in
    Daodan's container under a recorder, and the calls they execute enter the store as observed edges. With no
    container engine, no observer for a language or no test command the project declares, it says the gap and
    the pipeline goes on. The same step starts the app the project declares and explores it in a browser: the controls
-   it pressed are entries of the links (`dynamic/app.py`). It runs only what the context asks (`run_commands`,
-   `dynamic.RUN_COMMANDS`): with `none`, the default, it is `step.skipped` with its cause and the graph stays static.
+   it pressed are entries of the links (`dynamic/app.py`). It always runs what the context says (`run_commands`,
+   `dynamic.RUN_COMMANDS`; nothing said is `dynamic.DEFAULT`, the person's choice or each slot's preselection): only
+   with `none`, which the person says before the analysis starts, it is `step.skipped` with its cause and the graph
+   stays static.
 8. `assemble_graph`: the graphs of the technologies as the complete graph. Until the connection points exist, it is
    the store of each technology's graph: it says what a run observed (the sites, the holes closed) and what stayed
    unobserved (a language with no observed edge, the tests that did not run, the files no test executed, an
@@ -42,25 +45,32 @@ its input; the six others are its steps (`STEPS`):
    the languages no analyzer lists, the calls between two analyzers' languages. It counts the routes the static
    links join, with no rule of the model (`flows.cached_links`), and says the HTTP calls no route answers.
 
-Steps 3–5 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
+9. `check_dependencies`: compare recorded module and index evidence against the local catalog. No graph,
+   HTTP links, project execution or dynamic observation required. Discovery-only runs end here too.
+
+Steps 3, 4 and 6 have `fresh(context)`: their `run`'s result read from their records when the records' owners say they are
 fresh (one `summary` per step, for both). `_run` asks it before `run` and, when it answers, says `step.skipped` and does
-not run the step; `link_calls` and `run_and_observe` skip per analyzer, `assemble_graph` always runs. A step whose result
-says `skipped` (`run_and_observe` with nothing to run) ends with `step.skipped` too, with that cause and its remedy.
+not run the step. Steps 5 and 7 skip per analyzer. Steps 8 and 9 run whenever selected. A step whose result
+says `skipped` ends with `step.skipped` too. A deliberate skip carries its cause and needs no remedy.
 
 A journal written with the old names (`stack`, `scan`, `parse`, `analyze`, `dynamic`, `union`) reads with the ids
 (`events.LEGACY`).
 
-See docs/specs/pipeline-contract.md, «The eight steps».
+See docs/specs/pipeline-contract.md, «The nine steps».
 """
 from __future__ import annotations
 
+import contextlib
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 
+from daodan.core import edge_store  # noqa: E402
 from daodan.core.pipeline import events  # noqa: E402
+from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, describe_sources
+from daodan.core.pipeline.contracts import COUNT, FLAG, Product, Registry, SnapshotContext, Step
 
 
 @dataclass
@@ -69,9 +79,11 @@ class Context:
     bus: events.Bus
     report_path: Path | None = None  # the analysis's report, beside the snapshot by default
     fast_scan: bool = False  # reader-only scan without container commands, for interactive/hook callers
-    runner: object = None  # the container runner of `find_modules` and `find_entry_points` (`_runner`), None with `fast_scan`
-    run_commands: str = "none"  # what `run_and_observe` runs (`dynamic.RUN_COMMANDS`): nothing unless asked
+    runner: CommandRunner | None = None  # the container runner of `find_modules` and `find_entry_points` (`_runner`), None with `fast_scan`
+    run_commands: str | None = None  # what `run_and_observe` runs (`dynamic.RUN_COMMANDS`): None, `dynamic.DEFAULT`
     results: dict = field(default_factory=dict)  # each step's result by its name, for the steps after it
+    stopped: bool = False  # StepFailed blocks consumers even when the owner can recover from ordinary errors
+    views: dict[str, tuple[str, dict]] = field(default_factory=dict)
 
 
 def _inventory_only(manifest: Path) -> bool:
@@ -88,9 +100,63 @@ def _inventory_only(manifest: Path) -> bool:
         raise StepFailed(f"the snapshot cannot be read: {error}", "write the snapshot again") from error
 
 
-class FindModules:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "find_modules", ("inventory", "stack"), ("modules", "premap", "technologies", "ui"), None
-    EXECUTES = "container"  # the model commands (`container_runner`)
+class ListFiles(Step[SnapshotContext]):
+    DISCOVERY = True
+    NAME, INPUTS = "list_files", ("target",)
+    PRODUCTS = {"inventory": Product({"files": COUNT}, lambda r: {"files": r["metrics"]["files_read"]})}
+
+    @staticmethod
+    def run(context: SnapshotContext) -> dict:
+        from daodan.core import snapshot
+        return snapshot.write_inventory(context.target, context.inventory, parse_results=context.parse_results,
+                                        progress=context.progress, capture=context.capture)
+
+
+class ReadCode(Step[SnapshotContext]):
+    DISCOVERY = True
+    NAME, INPUTS = "read_code", ("inventory",)
+    PRODUCTS = {"snapshot": Product({"files": COUNT}, lambda r: {"files": r["file_count"]})}
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core.languages import READERS
+        return [{"kind": "reader", "name": language, "implementation": f"{module}.{attr}"}
+                for language, (module, attr) in READERS.items()]
+
+    @staticmethod
+    def run(context: SnapshotContext) -> dict:
+        from daodan.core import snapshot
+        return snapshot.read_staged(context)
+
+
+class FindModules(Step[Context]):
+    TASKS = ("hosts",)
+    NAME, INPUTS, OPTIONAL = "find_modules", ("inventory", "stack"), ("stack",)
+    PRODUCTS = {
+        "modules": Product({"count": COUNT}, lambda r: {"count": r["modules"]}),
+        "premap": Product({"units": COUNT, "gaps": COUNT}, lambda r: {"units": r["units"], "gaps": r["gaps"]}),
+        "technologies": Product({"count": COUNT}, lambda r: {"count": r["technologies"]} if "technologies" in r else None),
+        "hosts": Product({}, lambda r: {} if r.get("hosts_ready") else None),
+        "ui": Product({}, lambda r: {} if r.get("ui_ready") else None),
+    }
+    DISCOVERY = True
+    EXECUTES = "container"
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import premap
+        return describe_sources(premap.SOURCES)
+
+    @staticmethod
+    def prepare(context: Context) -> None:
+        if not context.fast_scan:
+            from daodan.core import container, dynamic, egress
+            try:
+                dynamic.prepare_examples(egress.project_of(context.manifest))
+            except (container.Gap, OSError, RuntimeError, ValueError, KeyError) as error:
+                # an unavailable display cache cannot block module discovery; a programming error still surfaces
+                context.bus.emit("log", "environment examples unavailable", step=FindModules.NAME, level="warning",
+                                 cause=str(error), remedy="check Git and Docker Compose availability and analyze again")
 
     @staticmethod
     def run(context: Context) -> dict:
@@ -98,20 +164,24 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
+        from daodan.core.delegated_tasks import hosts
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
-        graph = modules.ensure_structure(manifest)
-        if graph["state"] != "fresh":
-            raise StepFailed(f"the module graph is {graph['state']}: {graph.get('reason', '')}",
-                             "write the snapshot again")
-        bus.emit("log", f"module graph: {graph.get('modules', 0)} modules", step=FindModules.NAME, level="debug")
+        from daodan.core.snapshot_store import open_snapshot
 
         def source(status: dict, done: int, total: int) -> None:
             bus.progress(FindModules.NAME, done, total, phase=status["source"],
                          message=f"{status['source']}: {status['state']}")
 
-        record = premap.ensure(manifest, report=source, runner=context.runner)
-        synced = modules.sync_with_premap(manifest, record)
+        with open_snapshot(manifest) as store:
+            inventory = modules._Inventory(store)
+            record = premap.ensure(manifest, report=source, runner=context.runner, inventory=inventory)
+            graph = modules.ensure_structure(manifest, record=record, inventory=inventory)
+        if graph["state"] != "fresh":
+            raise StepFailed(f"the module graph is {graph['state']}: {graph.get('reason', '')}",
+                             "write the snapshot again")
+        synced = modules.load_graph(Path(graph["graph"]))
+        bus.emit("log", f"module graph: {len(synced['modules'])} modules", step=FindModules.NAME, level="debug")
         for gap in record.get("gaps", []):
             bus.emit("gap", gap.get("detail") or gap["kind"], step=FindModules.NAME, gap=gap)
         try:  # the technologies of each module, with the file that declares them: the analysis needs none
@@ -120,13 +190,26 @@ class FindModules:
             found = f"{type(error).__name__}: {error}"
             bus.emit("log", f"the technologies of the modules: {error}", step=FindModules.NAME, level="error", cause=found,
                      remedy=RecognizeStack.WITHOUT)
+        hosts_ready = ui_ready = False
+        if isinstance(found, dict):
+            try:
+                review = hosts.ensure(manifest, record=found)
+                hosts_ready = review["state"] != "failed"
+                if review["state"] != "stub":
+                    for gap in review["gaps"]:
+                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+            except Exception as error:  # A provider exception can include its entire input.
+                gap = {"kind": "box_hosts_failed", "detail": f"host review unavailable ({type(error).__name__})"}
+                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
+            ui_ready = True
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
                      cause=f"{type(error).__name__}: {error}",
                      remedy="the analysis goes on without the detected interfaces; analyze again")
-        return FindModules.summary(manifest, graph, synced, record, found)
+        return {**FindModules.summary(manifest, graph, synced, record, found),
+                "hosts_ready": hosts_ready, "ui_ready": ui_ready}
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
@@ -137,21 +220,24 @@ class FindModules:
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
+        from daodan.core.delegated_tasks import hosts
         manifest = context.manifest
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = premap.load_record(manifest)
         synced = modules.load_graph(Path(graph["graph"]))
-        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record) \
-                or technologies.state(manifest, facts=record) != "fresh":
+        if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
-        tech = technologies.recorded(manifest)
+        tech = technologies.fresh(manifest, facts=record)
+        if not tech or hosts.state(manifest, record=tech) != "fresh":
+            return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        return FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech)
+        return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
+                "hosts_ready": True, "ui_ready": True}
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
@@ -163,10 +249,18 @@ class FindModules:
                    {"technologies_failed": found})}
 
 
-class FindEntryPoints:
-    NAME, INPUTS, OUTPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot"), ("entry_points",)
+class FindEntryPoints(Step[Context]):
+    NAME, INPUTS = "find_entry_points", ("inventory", "stack", "premap", "snapshot", "edges")
+    OPTIONAL = ("stack", "snapshot", "edges")
+    PRODUCTS = {"entry_points": Product({"gaps": COUNT}, lambda r: {"gaps": r["gaps"]})}
+    DISCOVERY = True
     EXECUTES = "container"  # Noir and the frameworks' own tools
-    WITHOUT = "the analysis goes on without routes; analyze again"  # `link_calls` does not read them
+    WITHOUT = "the analysis goes on without routes; analyze again"  # the steps after it go on without them
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import entry_points
+        return describe_sources(entry_points.SOURCES)
 
     @staticmethod
     def run(context: Context) -> dict:
@@ -191,17 +285,25 @@ class FindEntryPoints:
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
         record = entry_points.read_record(context.manifest)
-        if context.runner is not None:
+        summary = FindEntryPoints.summary(context.manifest, record, cached_only=True)
+        if summary is not None and context.runner is not None:
             premap.ask_again(record)
-        return FindEntryPoints.summary(context.manifest, record)
+        return summary
 
     @staticmethod
-    def summary(manifest: Path, found: dict) -> dict:
-        from daodan.core import entry_points
+    def summary(manifest: Path, found: dict, *, cached_only: bool = False) -> dict | None:
+        """Only desktop projects with edges need the syntax cache before observation. Routes need neither."""
+        from daodan.core import edge_store, entries, entry_points, flows
+        from daodan.core.entry_points import desktop
+        if (edge_store.default_edge_store(manifest).is_file()
+                and desktop.signs(manifest, found["binding"]["inventory_digest"])
+                and "python" in flows._links_languages(manifest)):
+            if entries._stored_rows(manifest, cached_only=cached_only) is None:
+                return None
         return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}
 
 
-def _runner(manifest: Path):
+def _runner(manifest: Path) -> CommandRunner:
     """`container_runner.runner` with the engine asked once per analysis, as an analyzer asks it once per stage
     (`container.find_engine`): the engine found goes to the first run, which ends it, and the next runs find their
     own; without one, every model source gets the same `container.Gap` at once, with no second wait."""
@@ -209,7 +311,7 @@ def _runner(manifest: Path):
     from daodan.core import container_runner
     asked: dict = {}
 
-    def run(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
+    def run(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         if not asked:
             asked["once"] = True
             try:
@@ -225,8 +327,10 @@ def _runner(manifest: Path):
     return run
 
 
-class RecognizeStack:
-    NAME, INPUTS, OUTPUTS = "recognize_stack", ("inventory",), ("stack",)
+class RecognizeStack(Step[Context]):
+    NAME, INPUTS = "recognize_stack", ("inventory",)
+    PRODUCTS = {"stack": Product({"technologies": COUNT}, lambda r: {"technologies": r["technologies"]})}
+    DISCOVERY = True
     EXECUTES = "no"  # the pinned stack-analyser reads the files, and runs nothing of the project
     WITHOUT = "the analysis goes on; scan again to recognize the technologies"  # the analysis needs no technology
 
@@ -243,19 +347,30 @@ class RecognizeStack:
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh (`stack_recognition.state`); else None."""
         from daodan.core import stack_recognition
-        if stack_recognition.state(context.manifest, retry_failed=True) != "fresh":
-            return None
-        return RecognizeStack.summary(context.manifest, stack_recognition.recorded(context.manifest))
+        record = stack_recognition.fresh(context.manifest, retry_failed=True)
+        return RecognizeStack.summary(context.manifest, record) if record is not None else None
 
     @staticmethod
     def summary(manifest: Path, record: dict) -> dict:
         from daodan.core import stack_recognition
-        return {"technologies": len(record["found"]), "tools": record["tools"], "path": str(stack_recognition.path(manifest))}
+        return {"technologies": len(stack_recognition.ids(record) or ()), "tools": record["tools"],
+                "gaps": len(record.get("gaps", ())), "path": str(stack_recognition.path(manifest))}
 
 
-class LinkCalls:
-    NAME, INPUTS, OUTPUTS, WITHOUT = "link_calls", ("snapshot", "premap"), ("edges",), None
+class LinkCalls(Step[Context]):
+    NAME, INPUTS = "link_calls", ("snapshot", "premap")
+    PRODUCTS = {"edges": Product({"languages": COUNT, "available": FLAG},
+                                 lambda r: {"languages": len(r["languages"]), "available": r["available"]})}
+    AFTER_FAILURE = "find_entry_points"
     EXECUTES = "container"  # an analyzer that builds the project builds it there (`EngineSpec.needs_container`)
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import engine_pass
+        return [{"kind": "analyzer", "name": spec.name, "version": spec.strategy.version(),
+                 "reads": list(spec.descriptor.reads_languages), "emits": list(spec.languages),
+                 "container": spec.needs_container, "parsers": list(spec.descriptor.parsers)}
+                for spec in engine_pass.ENGINES]
 
     @staticmethod
     def run(context: Context) -> dict:
@@ -269,37 +384,77 @@ class LinkCalls:
                                         bus=context.bus)
         return report
 
+    @staticmethod
+    def state(report: dict) -> str:
+        if not report["available"] or any(item["state"] != "fresh" for item in report["languages"].values()):
+            return "partial"
+        return Step.state(report)
 
-class RunAndObserve:
+
+class RunAndObserve(Step[Context]):
+    TASKS = ("commands",)
     NAME, EXECUTES = "run_and_observe", "container"  # the project's tests and its app
     INPUTS = ("snapshot", "premap", "technologies", "modules", "entry_points", "edges")
-    OUTPUTS = ("commands_box", "observed")
+    OPTIONAL = ("technologies", "entry_points")
+    PRODUCTS = {
+        "commands_box": Product({}, lambda r: {} if r.get("commands_ready") else None),
+        "observed": Product({"languages": COUNT}, lambda r: {
+            "languages": sum(item["state"] == "observed" for item in r["languages"].values())}
+                            if r.get("requested") else None),
+    }
     WITHOUT = "the graph is the static one; run the analysis again"  # what a run observes is added to that graph
+
+    @staticmethod
+    def components() -> list[dict]:
+        from daodan.core import dynamic
+        observers = [{"kind": "observer", "name": obs.NAME, "version": obs.VERSION, "languages": list(obs.LANGUAGES),
+                      **({"control_family": obs.CONTROL_FAMILY} if hasattr(obs, "CONTROL_FAMILY") else {})}
+                     for obs in dynamic.observers()]
+        return observers + [{"kind": "runner", "name": name} for name in (dynamic.STAGES, dynamic.APP)]
 
     @staticmethod
     def run(context: Context) -> dict:
         from daodan.core import dynamic
-        RunAndObserve.discover_commands(context)
-        return dynamic.run(context.manifest, context.bus, context.run_commands)
+        commands_ready = RunAndObserve.discover_commands(context)
+        mode = dynamic.DEFAULT if context.run_commands is None else context.run_commands
+        result = dynamic.run(context.manifest, context.bus, mode)
+        return {**result, "commands_ready": commands_ready}
 
     @staticmethod
-    def discover_commands(context: Context) -> None:
+    def state(report: dict) -> str:
+        return "partial" if report.get("outcome") in ("partial", "none") else Step.state(report)
+
+    @staticmethod
+    def discover_commands(context: Context) -> bool:
         """Ask the configured tool for additional commands before dynamic observation."""
         from daodan.core import script_discovery
         try:
             result = script_discovery.assist(context.manifest)
             for gap in result["gaps"] if result["state"] != "stub" else ():
                 context.bus.emit("gap", gap["detail"], step=RunAndObserve.NAME, gap=gap)
+            return result["state"] != "failed"
         except Exception as error:  # noqa: BLE001 - its proposals are offered, never needed
             context.bus.emit("log", f"command discovery failed: {error}", step=RunAndObserve.NAME, level="warning",
-                             cause=f"{type(error).__name__}: {error}")
+                             cause=f"{type(error).__name__}: {error}",
+                             remedy="the commands the project declares stay offered; analyze again to ask the tool")
+            return False
 
 
-class AssembleGraph:
+class AssembleGraph(Step[Context]):
     # `modules.ensure_graph` derives the module edges from the snapshot's symbols and the graph `find_modules` wrote; the
     # static links (`flows.cached_links`) join the HTTP calls to the routes of `entry_points`
-    NAME, INPUTS, OUTPUTS = "assemble_graph", ("snapshot", "modules", "entry_points", "edges", "observed"), ("graph",)
+    NAME, INPUTS = "assemble_graph", ("snapshot", "modules", "entry_points", "edges", "observed")
+    OPTIONAL = ("entry_points", "edges", "observed")
+    PRODUCTS = {"graph": Product({"verdict": {"enum": ["ready", "partial", "failed"]}, "gaps": COUNT},
+                                 lambda r: {"verdict": r["assembly"]["state"], "gaps": len(r["assembly"]["gaps"])})}
+    AFTER_FAILURE = "check_dependencies"
     WITHOUT, EXECUTES = None, "no"
+
+    @staticmethod
+    def state(report: dict) -> str:
+        verdict = report["assembly"]["state"]
+        return "done" if verdict == "ready" else verdict
+
     # Languages two analyzers index apart that call each other (Java and Kotlin in one build, cgo, a Python C
     # extension, JNI): each stage loads only its own index, so no edge joins them.
     APART = (("java", "kotlin"), ("go", "c"), ("python", "c"), ("python", "cpp"), ("java", "c"), ("java", "cpp"))
@@ -328,24 +483,49 @@ class AssembleGraph:
         for step, result in context.results.items():
             if isinstance(result, dict) and result.get("failed"):
                 detail = f"{step} failed: {result['failed']}"
-                say(detail, {"kind": "stage-failed", "step": step, "detail": detail})
+                say(detail, {"kind": "stage-failed", "step": step, "detail": detail,
+                             **({"remedy": result["remedy"]} if result.get("remedy") else {})})
         # Why no language has a reason of its own: the step that gives it did not run here, failed, or ran nothing.
         absent = ("the dynamic step did not run in this analysis" if dynamic is None else
                   f"the dynamic step failed: {dynamic['failed']}" if dynamic.get("failed") else
                   dynamic.get("skipped"))
         for language, entry in sorted(languages.items()):
-            if entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
+            if entry.get("state") == "partial":
+                detail = f"{language}: partial graph: {entry['reason']}"
+                say(detail, {"kind": "partial-graph", "detail": detail}, language)
+            elif entry.get("state") != "fresh":  # an analyzer lists the language and its graph is not in the store
                 # how this run's `link_calls` left it: inside the pass the store's state only says `running`
                 left = linked.get(language) if (linked.get(language) or {}).get("state") not in (None, "fresh") else entry
                 why = left.get("reason") or "no analyzer's stage wrote it"
                 detail = f"{language}: no graph, its analysis is {left.get('state')}: {why}"
                 say(detail, {"kind": "no-graph", "language": language, "state": left.get("state"), "detail": detail,
-                             **({"install": left["install"]} if left.get("install") else {})}, language)
+                             **({"install": left["install"], "remedy": left["install"]} if left.get("install") else {})}, language)
                 continue
             try:
-                AssembleGraph.observed(language, entry.get("coverage") or {},
-                               (outcomes.get(language) or {}).get("reason") or absent, context.bus, say)
+                earlier = (entry.get("coverage") or {}).get("observed") or {}
+                outcome = outcomes.get(language) or {}
+                # the rows of a run before this one, whose dynamic step did not observe the language: the tests' and
+                # the start of an app's (`edge_store.RUNS`) are each this analysis's only where `fresh` names them
+                fresh = outcome.get("fresh") or (["tests"] if outcome.get("state") == "observed" else [])
+                counts = earlier.get("by_run") or {"tests": earlier.get("edges", 0)}
+                stale = [run for run, count in counts.items() if count and run not in fresh]
+                old = min(sum(counts[run] for run in stale), earlier.get("edges", 0))  # an end both saw is one
+                if dynamic is not None and old:
+                    why = outcome.get("reason") or absent or "the dynamic step did not observe this language"
+                    at = next((facts.get("at") for facts in (earlier if run == "tests" else earlier.get(run)
+                                                             for run in stale) if isinstance(facts, dict)), None)
+                    detail = (f"{language}: the {old} observed calls are of an earlier run "
+                              f"({at or 'time unknown'}), not of this analysis: {why}")
+                    say(detail, {"kind": "observed-earlier", "at": at, "detail": detail}, language)
+                if not (dynamic or {}).get("skipped"):
+                    AssembleGraph.observed(language, entry.get("coverage") or {}, outcome.get("reason") or absent,
+                                           context.bus, say, outcome.get("remedy") or (dynamic or {}).get("remedy"))
                 files = (entry.get("coverage") or {}).get("files") or {}
+                if files.get("unread"):
+                    unread = files["unread"]
+                    examples = ", ".join(item["path"] for item in unread[:3])
+                    detail = f"{len(unread)} {language} files could not be read completely: {examples}"
+                    say(f"{language}: {detail}", {"kind": "files-unread", "files": len(unread), "detail": detail}, language)
                 if files.get("missing"):
                     reasons = dict(collections.Counter(item["reason"] for item in files["missing"]).most_common(3))
                     detail = (f"{len(files['missing'])} of {files['snapshot']} {language} files are not in the "
@@ -369,7 +549,7 @@ class AssembleGraph:
         routes = AssembleGraph.routes(context, say)
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
-        optional = {"not-observed"} if dynamic is None or (dynamic or {}).get("skipped") else set()
+        optional = {"not-observed"} if dynamic is None else set()
         missing = [gap for gap in gaps if gap["kind"] not in optional]
         verdict = ("failed" if graph["state"] != "fresh" else "partial" if missing or ui_gaps else "ready")
         assembly = {"state": verdict, "gaps": gaps}
@@ -379,6 +559,7 @@ class AssembleGraph:
         message = {"failed": "the graph could not be assembled", "partial": "the graph is ready with gaps",
                    "ready": "the graph is ready"}[verdict]
         context.bus.emit(event, message, step=AssembleGraph.NAME, assembly=assembly,
+                         **({"observation_requested": dynamic["requested"]} if dynamic and "requested" in dynamic else {}),
                          **({"ui_controls": ui_controls} if ui_controls else {}),
                          **({"ui_gaps": ui_gaps} if ui_gaps else {}),
                          languages={language: {"state": entry.get("state"), "engine": entry.get("engine")}
@@ -415,7 +596,7 @@ class AssembleGraph:
         return routes
 
     @staticmethod
-    def observed(language: str, coverage: dict, reason: str | None, bus, say) -> None:
+    def observed(language: str, coverage: dict, reason: str | None, bus, say, remedy: str | None = None) -> None:
         """What a run observed for `language` (its `coverage`'s `observed`), and what stayed unobserved, each a
         gap: no edge of a run at all (with the dynamic step's `reason` when it gave one), the tests that did not run
         to their end, the files with calls no test executed, the observed edges against a proven one."""
@@ -430,7 +611,7 @@ class AssembleGraph:
             why = reason or ("a run placed no call on a reference of this language" if seen else
                              "the dynamic step has not observed this language")
             say(f"{language}: static graph only", {"kind": "not-observed", "detail":
-                f"no edge observed in a run: {why}"}, language)
+                f"no edge observed in a run: {why}", **({"remedy": remedy} if remedy else {})}, language)
             return
         bus.emit("log", f"{language}: {seen['sites']} sites observed in a run, "
                         f"{sum(seen['closed'].values())} holes closed", step=AssembleGraph.NAME, language=language,
@@ -441,17 +622,43 @@ class AssembleGraph:
                       f"left them: {', '.join(idle[:5])}")
             say(detail, {"kind": "files-not-executed", "count": len(idle), "files": idle[:60], "detail": detail},
                 language)
-        conflicts = seen.get("conflicts") or {}
-        if conflicts.get("count"):
-            detail = (f"{language}: {conflicts['count']} observed edges contradict a proven edge at the same call, "
-                      f"a defect of one of the two steps; both are kept: {conflicts['examples'][0]['site']}")
-            say(detail, {"kind": "observed-conflict", "count": conflicts["count"],
-                         "examples": conflicts["examples"], "detail": detail}, language)
+        for run, facts in [(None, seen), *((run, seen[run]) for run in edge_store.RUNS
+                                           if isinstance(seen.get(run), dict))]:
+            conflicts = facts.get("conflicts") or {}
+            if conflicts.get("count"):
+                detail = (f"{language}: {conflicts['count']} observed edges"
+                          f"{f' of the run {run}' if run else ''} contradict a proven edge at the same call, "
+                          f"a defect of one of the two steps; both are kept: {conflicts['examples'][0]['site']}")
+                say(detail, {"kind": "observed-conflict", "count": conflicts["count"],
+                             "examples": conflicts["examples"], "detail": detail, **({"run": run} if run else {})},
+                    language)
 
 
-STEPS = (RecognizeStack, FindModules, FindEntryPoints, LinkCalls, RunAndObserve, AssembleGraph)
-# The eight ids in order: the first two run before the pipeline (`snapshot.read_project`), the others are `STEPS`.
-IDS = ("list_files", "read_code", *(step.NAME for step in STEPS))
+class CheckDependencies(Step[Context]):
+    NAME, INPUTS = "check_dependencies", ("snapshot", "premap", "technologies", "edges")
+    OPTIONAL = ("premap", "technologies", "edges")
+    PRODUCTS = {"security": Product({"checked": COUNT, "findings": COUNT},
+                                    lambda r: {"checked": r["checked"], "findings": r["findings"]}
+                                    if "checked" in r else None)}
+    DISCOVERY = True
+    WITHOUT, EXECUTES = "the graph stays available; retry daodan security scan on the snapshot", "no"
+
+    @staticmethod
+    def run(context: Context) -> dict:
+        from daodan.security import scan
+        summary = scan.run(context.manifest)
+        message = summary.get("reason") or (f"{summary['checked']} dependencies checked, "
+                                            f"{summary['findings']} matches, {summary['possible']} possible, "
+                                            f"{summary['registry']} tag warnings, {summary['releases']} release notices")
+        context.bus.emit("log", f"Dependency security ({summary['state']}): {message}",
+                         step=CheckDependencies.NAME, security=summary)
+        return summary
+
+
+STEPS = (RecognizeStack, FindModules, LinkCalls, FindEntryPoints, RunAndObserve, AssembleGraph, CheckDependencies)
+# The nine ids in order: the first two run before the pipeline (`snapshot.read_project`), the others are `STEPS`.
+REGISTRY = Registry((ListFiles, ReadCode, *STEPS))
+IDS = tuple(REGISTRY.by_name)
 
 # What the pipeline is given, the snapshot `read_project` wrote (its inventory, and the files read): every other input of a
 # step is the output of a step before it.
@@ -464,15 +671,9 @@ class StepFailed(Exception):
         self.cause, self.remedy = cause, remedy
 
 
-def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
-        report_path: Path | None = None, fast_scan: bool = False, run_commands: str = "none",
-        allow_all_hosts: bool = False) -> dict:
-    """`_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
-    from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
-    "once" or "no" serves every step of the next analysis and ends with it. `allow_all_hosts` is the command line's
-    `--dangerously-allow-all-hosts` (`egress.analysis`): the journal says so when the analysis starts and, when it
-    ends, which hosts the flag answered for (`_flagged`)."""
-    import contextlib
+@contextlib.contextmanager
+def analysis_scope(manifest: Path, *, allow_all_hosts: bool = False):
+    """Keep preparation volumes and network approvals scoped to one analysis, even for stepwise callers."""
     from daodan.core import egress
     from daodan.core import node_preparation
     try:
@@ -482,13 +683,28 @@ def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | N
     flagged = bool(allow_all_hosts and project)
     with node_preparation.analysis(), \
             egress.analysis(project, allow_all_hosts=flagged) if project else contextlib.nullcontext():
-        names = [step.NAME for step in STEPS]  # the flag's events carry a step, as the journal's readers ask
+        yield project if flagged else None
+
+
+def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | None = None,
+        report_path: Path | None = None, fast_scan: bool = False, run_commands: str | None = None,
+        allow_all_hosts: bool = False, discovery_only: bool = False, registry: Registry = REGISTRY) -> dict:
+    """Discovery-only callers select 3, 4, 6 and 9. Explicit start/stop bounds still apply.
+    `_run` as one analysis: the shared Node volumes (`node_preparation.analysis`) and the hosts its steps ask for,
+    from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
+    "once" or "no" serves every step of the next analysis and ends with it. `allow_all_hosts` is the command line's
+    `--dangerously-allow-all-hosts` (`egress.analysis`): the journal says so when the analysis starts and, when it
+    ends, which hosts the flag answered for (`_flagged`)."""
+    from daodan.core import egress
+    with analysis_scope(manifest, allow_all_hosts=allow_all_hosts) as project:
+        flagged = project is not None
+        names = [step.NAME for step in registry.steps[2:]]  # the flag's events carry a step, as the journal's readers ask
         first = start if start in names else names[0]
         if flagged:
             _flagged(manifest, listeners, first)
         try:
             return _run(manifest, listeners, start=start, stop=stop, report_path=report_path, fast_scan=fast_scan,
-                        run_commands=run_commands)
+                        run_commands=run_commands, discovery_only=discovery_only, registry=registry)
         finally:
             if flagged:  # before the analysis's answers end with it
                 _flagged(manifest, listeners, stop if stop in names else names[-1], egress.answered(project))
@@ -514,68 +730,48 @@ def _flagged(manifest: Path, listeners, step: str, answers: list[dict] | None = 
              step=step, level="warning", cause=cause, remedy=remedy, allow_all_hosts=True, answers=answers)
 
 
-def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool, run_commands: str = "none") -> dict:
+def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool,
+         run_commands: str | None = None, discovery_only: bool = False, registry: Registry = REGISTRY) -> dict:
     """The steps in order on the snapshot `manifest`, from `start` through `stop` (default: all), with
     `listeners` on the bus and the journal beside it; each step's result by its name. A step that fails says
     why and stops the ones after it: its result is `{"failed": cause, "remedy": ...}`. One the others can do
-    without (`WITHOUT`) says why as an error and the run goes on: its result is `{"failed": cause}`, and its
+    without (`WITHOUT`) says why as an error and the run goes on with its remedy, and its
     `step.finished` carries `failed`. An error a step the others need does not foresee is said as `step.failed`
     and reaches the caller, and so is an interruption (Ctrl-C, the interpreter's exit). A `start` or `stop` that
     names no step is refused before any event. A step whose records are fresh (`_fresh`) is not run: its
     `step.skipped` carries its `outputs`, and its result is the one its records give; a step whose result says
-    `skipped` ends with `step.skipped`, with that `cause` and its `remedy`. `run_commands` is what `run_and_observe`
+    `skipped` ends with `step.skipped`, with that `cause` and any `remedy`. `run_commands` is what `run_and_observe`
     runs (`Context`)."""
-    names = [step.NAME for step in STEPS]
+    steps = registry.steps[2:]
+    names = [step.NAME for step in steps]
     for asked in (start, stop):
         if asked is not None and asked not in names:
             raise ValueError(f"no step {asked!r}: the steps are {', '.join(names)}")
+    context = execution_context(manifest, listeners, report_path=report_path,
+                                fast_scan=fast_scan, run_commands=run_commands)
+    chosen = steps[names.index(start) if start else 0:names.index(stop) + 1 if stop else len(steps)]
+    if discovery_only:  # snapshot and interactive scans do not index, observe or assemble
+        chosen = tuple(step for step in chosen if step.DISCOVERY)
+    return execute(context, chosen)
+
+
+def execution_context(manifest: Path, listeners=(), *, report_path=None, fast_scan=False, run_commands=None) -> Context:
+    """One bus, runner and history for both batched and stepwise calls."""
     manifest = Path(manifest).resolve()
     bus = events.Bus(manifest.with_name(events.JOURNAL))
     for listener in listeners:
         bus.subscribe(listener)
-    context = Context(manifest, bus, report_path, fast_scan=fast_scan, runner=None if fast_scan else _runner(manifest),
-                      run_commands=run_commands)
-    chosen = STEPS[names.index(start) if start else 0:names.index(stop) + 1 if stop else len(STEPS)]
+    return Context(manifest, bus, report_path, fast_scan=fast_scan, runner=None if fast_scan else _runner(manifest),
+                   run_commands=run_commands)
+
+
+def execute(context: Context, chosen: tuple[type[Step], ...]) -> dict:
+    """Run selected services and publish the final pass verdict only at assembly."""
+    _run_steps(context, chosen)
     results = context.results
-    for step in chosen:
-        if (done := _fresh(step, context)) is not None:
-            bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME, outputs=list(step.OUTPUTS),
-                     reason="inputs unchanged")
-            results[step.NAME] = done
-            continue
-        bus.emit("step.started", step.NAME, step=step.NAME, inputs=list(step.INPUTS))
-        failed = None
-        try:
-            results[step.NAME] = step.run(context)
-        except StepFailed as failure:
-            bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
-                     remedy=failure.remedy)
-            results[step.NAME] = {"failed": failure.cause, "remedy": failure.remedy}
-            break
-        except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
-            cause = f"{type(error).__name__}: {error}"
-            if step.WITHOUT is None:
-                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
-                         remedy="an error the step does not foresee: report it with its cause")
-                raise
-            bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,
-                     remedy=step.WITHOUT)
-            failed = cause
-            results[step.NAME] = {"failed": cause}
-        except BaseException as stop:  # an interruption: the step says it ends here, then the run leaves
-            cause = f"interrupted: {type(stop).__name__}"
-            bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
-                     remedy="run the analysis again: this step did not end")
-            raise
-        said = results[step.NAME]
-        if isinstance(said, dict) and said.get("skipped"):  # it ran nothing, and says why
-            bus.emit("step.skipped", f"{step.NAME}: {said['skipped']}", step=step.NAME, outputs=list(step.OUTPUTS),
-                     cause=said["skipped"], **({"remedy": said["remedy"]} if said.get("remedy") else {}))
-            continue
-        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=list(step.OUTPUTS),
-                 **({"failed": failed} if failed else {}))
     report, assembled = results.get(LinkCalls.NAME, {}), results.get(AssembleGraph.NAME)
-    if report.get("pass") and assembled is not None and "failed" not in assembled:
+    if (report.get("pass") and assembled is not None and "failed" not in assembled
+            and any(step.NAME == AssembleGraph.NAME for step in chosen)):
         from daodan.core import engine_pass
         # `pipeline_complete`: the run reached the union, so `engine_pass.pass_state` does not start it again (a step
         # that fails the same way would fail on every start). The verdict also accounts for recorded gaps.
@@ -583,20 +779,80 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
         report.update(failed_steps=failed, module_graph=assembled["module_graph"], assembly=assembled["assembly"],
                       complete=assembled["assembly"]["state"] == "ready")
         report["pipeline_complete"] = True
-        engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
-    return results
+        engine_pass._write_report(context.report_path or context.manifest.with_name(engine_pass.REPORT_NAME), report)
+    return {step.NAME: results[step.NAME] for step in chosen if step.NAME in results}
+
+
+def _run_steps(context: Context, chosen: tuple) -> None:
+    results, bus = context.results, context.bus
+    run_commands = context.run_commands
+    for step in chosen:
+        context.views.pop(step.NAME, None)
+        decision = {"requested": run_commands != "none"} if step.NAME == RunAndObserve.NAME else {}
+        failed = None
+        try:
+            step.prepare(context)
+            if (done := _fresh(step, context)) is not None:
+                bus.emit("step.skipped", f"{step.NAME}: inputs unchanged", step=step.NAME,
+                         outputs=list(context.views[step.NAME][1]),
+                         reason="inputs unchanged")
+                results[step.NAME] = done
+                continue
+            bus.emit("step.started", step.NAME, step=step.NAME, inputs=list(step.INPUTS), **decision)
+            results[step.NAME] = step.checked(step.run(context), views=context.views)
+        except StepFailed as failure:
+            bus.emit("step.failed", failure.cause, step=step.NAME, level="error", cause=failure.cause,
+                     remedy=failure.remedy)
+            results[step.NAME] = {"failed": failure.cause, "remedy": failure.remedy}
+            context.stopped = True
+            _continue_after_failure(step, context, chosen)
+            break
+        except Exception as error:  # noqa: BLE001 - every step's failure is said, whatever it is
+            cause = f"{type(error).__name__}: {error}"
+            if step.WITHOUT is None:
+                bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
+                         remedy="an error the step does not foresee: report it with its cause")
+                _continue_after_failure(step, context, chosen)
+                raise
+            bus.emit("log", f"the {step.NAME} step failed: {error}", step=step.NAME, level="error", cause=cause,
+                     remedy=step.WITHOUT)
+            failed = cause
+            results[step.NAME] = {"failed": cause, "remedy": step.WITHOUT}
+        except BaseException as stop:  # an interruption: the step says it ends here, then the run leaves
+            cause = f"interrupted: {type(stop).__name__}"
+            bus.emit("step.failed", cause, step=step.NAME, level="error", cause=cause,
+                     remedy="run the analysis again: this step did not end")
+            raise
+        said = results[step.NAME]
+        outputs = list(context.views[step.NAME][1]) if step.NAME in context.views else []
+        if step.NAME == RunAndObserve.NAME:
+            decision.update({key: said[key] for key in ("requested", "outcome", "work") if key in said})
+            if failed and decision["requested"]:
+                decision["outcome"] = "none"
+        if isinstance(said, dict) and said.get("skipped"):  # it ran nothing, and says why
+            bus.emit("step.skipped", f"{step.NAME}: {said['skipped']}", step=step.NAME, outputs=outputs,
+                     cause=said["skipped"], **decision, **({"remedy": said["remedy"]} if said.get("remedy") else {}))
+            continue
+        bus.emit("step.finished", step.NAME, step=step.NAME, outputs=outputs, **decision,
+                 **({"failed": failed} if failed else {}))
+
+
+def _continue_after_failure(step, context, chosen):
+    # Only the independent service selected by this run can survive a fatal step.
+    following = tuple(other for other in chosen if other.NAME == step.AFTER_FAILURE)
+    if following:
+        _run_steps(context, following)
 
 
 def _fresh(step, context: Context) -> dict | None:
     """What a step with `fresh` gave last time, read from its records, when they are fresh: the one place that decides
     whether a step runs. The fingerprints stay their records' owners'; a record that cannot be read is not fresh, and
     the step that runs says why. `link_calls` and `run_and_observe` skip per analyzer (`analyzer.finished` with
-    `fresh`), and `assemble_graph` always runs: `runtime` reads its gaps from the journal's last union."""
-    if not hasattr(step, "fresh"):
-        return None
+    `fresh`). Steps 8 and 9 run whenever selected. The runtime view reads the last assembly from the journal."""
     try:
-        return step.fresh(context)
-    except (OSError, ValueError, KeyError):
+        result = step.fresh(context)
+        return step.checked(result, views=context.views) if result is not None else None
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -606,12 +862,12 @@ def follow(manifest: Path, after: int = 0, limit: int | None = None) -> tuple[li
 
 
 # The gaps of `assemble_graph` that say what a run did not observe (`AssembleGraph.observed`).
-RUNTIME_GAPS = ("tests-not-run", "not-observed", "files-not-executed", "observed-conflict")
+RUNTIME_GAPS = ("tests-not-run", "not-observed", "observed-earlier", "files-not-executed", "observed-conflict")
 
 
 def runtime(manifest: Path) -> dict:
     """What the last analysis's dynamic step observed, for a report's runtime coverage: `state` (`running` while
-    the analysis may still observe, `not-run` before any union, else `observed` or `none`), per observed
+    the analysis may still observe, `not-run` before any union or when disabled, else `observed` or `none`), per observed
     language its recorder (`resolver`), `sites`, `edges` and holes `closed`, the `files` with calls its tests
     `executed` and those `not_executed` (counts), how each test run ended (`tests`), and the union's `gaps` of
     what stayed unobserved, each with its `language`. `ui_controls`, when present, counts Playwright's
@@ -623,7 +879,8 @@ def runtime(manifest: Path) -> dict:
         return {"state": "running", "languages": {}, "gaps": []}
     recorded, _ = events.read(manifest.with_name(events.JOURNAL))
     ready = [n for n, event in enumerate(recorded) if event.get("kind") in {"graph.ready", "graph.failed"}]
-    if not ready:
+    if not ready or recorded[ready[-1]]["data"].get("observation_requested") is False:
+        # A previous pass on this snapshot can still have observed edges in the store.
         return {"state": "not-run", "languages": {}, "gaps": []}
     last = recorded[ready[-2] + 1 if len(ready) > 1 else 0:ready[-1]]
     gaps = [{**event["data"]["gap"], "language": event["data"].get("language") or event["data"]["gap"].get("language")}
@@ -635,8 +892,10 @@ def runtime(manifest: Path) -> dict:
         seen = coverage.get("observed") or {}
         if seen.get("edges"):
             files = seen.get("files") or {}
+            resolver = seen.get("resolver") or next((seen[run].get("resolver") for run in edge_store.RUNS
+                                                     if isinstance(seen.get(run), dict)), None)
             languages[language] = {
-                "resolver": seen.get("resolver"), "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
+                "resolver": resolver, "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
                 "closed": sum((seen.get("closed") or {}).values()),
                 "files": {"executed": files.get("executed", 0), "not_executed": len(files.get("not_executed") or ())},
                 "tests": [{key: test.get(key) for key in ("root", "runner", "state")}

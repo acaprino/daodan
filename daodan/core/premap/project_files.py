@@ -11,10 +11,12 @@ from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 from xml.parsers import expat
 
+from daodan.core.analysis_services import FactContext, FactResult
+
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v5", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v6", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SDK_PACKAGES = {
@@ -80,7 +82,9 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         value = node.text.strip()
         if "$(" in value:
             gaps.append({"kind": "toolchain_undeclared", "path": rel,
-                         "detail": f"{field} is {value}: only MSBuild's evaluation states it"})
+                         "detail": f"{field} is {value}: only MSBuild's evaluation states it",
+                         "remedy": "Declare the version as a literal in this project file: only MSBuild's evaluation "
+                                   "resolves the property."})
             continue
         for version in filter(None, (v.strip() for v in value.split(";"))):
             toolchains.append({"tool": MSBUILD[field], "version": version, "declared_in": f"{rel}#{field}",
@@ -100,7 +104,7 @@ def _swift_version(text):
     raise ValueError("Missing or invalid swift-tools-version directive on the first line")
 
 
-def run(context):
+def run(context: FactContext) -> FactResult | None:
     toolchains, packages, gaps, seen = [], [], [], set()
     centrals = {PurePosixPath(rel).parent.as_posix(): _central(context.inventory.text(rel))
                 for rel in context.inventory.files if PurePosixPath(rel).name == "Directory.Packages.props"}

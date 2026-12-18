@@ -22,12 +22,15 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = "/repo"
 
-image = (modal.Image.debian_slim(python_version="3.13")
-         .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
-                      "procps", "kmod", "util-linux", "xz-utils", "git")
-         .pip_install("pytest", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
-                      "protobuf==7.36.2", "pip-requirements-parser==32.0.1", "jsonpointer==3.0.0", "jsonschema==4.26.0"))
+# What Kiri needs in the VM, before any file of the checkout (benchmarks/ui-vision/modal_kiri.py layers on it).
+base = (modal.Image.debian_slim(python_version="3.13")
+        .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
+                     "procps", "kmod", "util-linux", "xz-utils", "git")
+        .pip_install("pytest", "jsonschema==4.26.0"))
+image = base
 if (REPO / "AGENTS.md").is_file():
+    # The VM imports Daodan's preparation code before it starts Kiri. Keep its dependencies in sync.
+    image = image.pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))
     for folder in ("daodan", "tests"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                     ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
@@ -44,12 +47,16 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
     if keep_sandbox and not (command and fetch):
         raise SystemExit("--keep-sandbox needs a benchmark command and a result to fetch")
     mounted = image
-    if smoke.upper() == "MODULE_RUNTIME":
-        for case in ("solid-hackernews", "spring-petclinic"):
-            source = f"examples/{case}/source.json"
-            mounted = mounted.add_local_file(REPO / source, f"{REMOTE}/{source}", copy=True)
+    cases = {"MODULE_RUNTIME": ("solid-hackernews", "spring-petclinic"),
+             "DOTENV": ("microblog", "full-stack-fastapi"),
+             "CI_PACKAGES": ("normcap", "healthchecks"), "NORMCAP": ("normcap",), "NORMCAP_DBUS": ("normcap",)}
+    for case in cases.get(smoke.upper(), ()):
+        source = f"examples/{case}/source.json"
+        mounted = mounted.add_local_file(REPO / source, f"{REMOTE}/{source}", copy=True)
     if command:
-        for folder in ("benchmarks/box-context", "examples"):
+        folders = (("benchmarks/zap-proxy",) if "benchmarks/zap-proxy/" in command
+                   else ("benchmarks/box-context", "examples"))
+        for folder in folders:
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
     boxes = modal.App.lookup("daodan-engine-tests-boxes", create_if_missing=True)

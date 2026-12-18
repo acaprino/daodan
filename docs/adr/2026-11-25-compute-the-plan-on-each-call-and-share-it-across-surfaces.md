@@ -17,11 +17,11 @@ exposed its own per-step keys, so each surface showed its own version of the sta
   (which adapter runs on which files, in the container or not, waiting for which nodes) and their gaps. The executors
   run those nodes and nothing else (`snapshot.write_reading`, `engine_pass.pass_plan`, `dynamic.run`).
 - `pipeline.plan.current(manifest)` is the one plan: `{steps, policy, actions, gaps}`, computed at each call from the
-  step records, the event journal and `egress`. Nothing of it is saved.
+  step records, the event journal and `egress`. The working plan is never saved.
 - The same object reaches every surface: the App (`run.plan` of the state, read by `viewer/app/plan.ts`), MCP (`plan`
   of `codebase_map_status`) and the command line (`daodan snapshot plan MANIFEST`).
 - The plan is complete in its constraints before the run: steps, policy and stop conditions. It is incremental in its
-  actions: those that discovery finds are added as steps 3 to 5 write their records. Action kinds come from a
+  actions: those that discovery finds are added as steps 3, 4 and 6 write their records. Action kinds come from a
   closed list (`plan.ACTIONS`) and states from another (`plan.ACTION_STATES`). `not_possible` carries a cause and a
   remedy. `awaiting_approval` carries only the waiting `hosts`; host, port, address and declaring file stay in
   `egress`.
@@ -48,6 +48,6 @@ exposed its own per-step keys, so each surface showed its own version of the sta
 
 ## Related
 
-- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
-- [Approve every other host only in the App, holding the connection like a PC firewall](2026-11-28-approve-other-hosts-only-in-the-app-holding-the-connection.md)
-- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)
+- [Approve every other host in the App, holding the connection, or for one analysis by an explicit command-line flag](2026-12-12-approve-other-hosts-in-the-app-holding-the-connection-or-for-one-analysis-by-a-flag.md)
+- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)

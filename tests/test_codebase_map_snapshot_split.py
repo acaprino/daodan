@@ -93,13 +93,13 @@ class SnapshotSplitTests(unittest.TestCase):
             self.assertEqual(store.get_file("main.py")["language"], "python")
 
     def test_the_header_counts_the_files_no_reader_reads_by_linguists_name_and_type(self):
-        """`.rb` is not in the inventory and none of its bytes is read; `.php` is, with no language of Daodan's. Both
+        """`.zig` stays outside the inventory. Ruby and PHP are inventoried only for the stack. All three
         are counted from their names alone: a suffix several languages list stays under the suffix, a name Linguist
         does not give is `Unknown`, and a file Daodan reads is not counted."""
         from daodan.core import file_inventory
         root = self.base / "tree"
         root.mkdir()
-        for name in ("app.rb", "lib.rb", "index.php", "main.py", "data.xyzzy", "Dockerfile", "docs/guide.txt"):
+        for name in ("app.rb", "lib.rb", "app.zig", "index.php", "main.py", "data.xyzzy", "Dockerfile", "docs/guide.txt"):
             (root / name).parent.mkdir(exist_ok=True)
             (root / name).write_text("x = 1\n", encoding="utf-8")
         inventory = self.base / "inventory.sqlite"
@@ -107,8 +107,9 @@ class SnapshotSplitTests(unittest.TestCase):
         self.assertEqual(header["excluded"], [{"path": "docs/", "why": "documentation"}])  # Linguist's `^[Dd]ocs?/`
         with snapshot_store.open_snapshot(inventory) as store:
             rows = dict(store.iter_inventory())
-        self.assertNotIn("app.rb", rows)
-        self.assertEqual(header["metrics"]["files_read"], len(rows))  # `.rb` and `.xyzzy` are not among the reads
+        self.assertIn("app.rb", rows)
+        self.assertNotIn("app.zig", rows)
+        self.assertEqual(header["metrics"]["files_read"], len(rows))  # `.zig` and `.xyzzy` are not among the reads
         self.assertEqual(header["unread"]["Ruby"], {"type": "programming", "files": 2})
         self.assertEqual(header["unread"][".php"], {"type": "programming", "files": 1, "candidates": ["Hack", "PHP"]})
         self.assertEqual(header["unread"]["Unknown"], {"type": "Unknown", "files": 1})

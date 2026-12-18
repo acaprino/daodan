@@ -42,10 +42,13 @@ import re
 import shlex
 from pathlib import Path
 
+from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
+
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
+from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.base import inside as _inside
 from daodan.core.preparation.rust import RUST_STD, STD_SETUP, toolchain_at as _toolchain
 
@@ -72,7 +75,7 @@ def _folder(root: str | None) -> str:
     return posixpath.normpath(root or ".")
 
 
-def plan(record: dict, files: list[str], read) -> dict:
+def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
     run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
     `declared_in`) else `ARGV`; a root whose crates hold no test a `no_tests` gap."""
@@ -117,7 +120,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     chains = preparation.toolchains(planned.get("toolchains") or [])
     needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
+               pkgconfig.SETUP, STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
     runner = " ".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
@@ -169,7 +172,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
     return entry, []
 
 
-def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
+def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps, facts}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed`
     (the preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept). `facts` is what
@@ -190,18 +193,27 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                 **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in needs["files"]}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
-        env=preparation.ENV, timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60), memory=MEMORY,
-        engine=engine, inputs=inputs, tools=needs["tools"],
-        registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
-            [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
+    def start(packages: list[str]) -> dict:
+        return container.run_in_container(
+            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
+            prepare=["sh", "-c", "\n".join([*pkgconfig.install(packages), prepare])], outputs=[OUT],
+            **preparation.resources(preparation.rust, project=project, least=MEMORY),
+            timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
+            engine=engine, inputs=inputs, tools=needs["tools"], keep_root=bool(packages),
+            registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
+                [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ()),
+                 *(pkgconfig.HOSTS if packages else ())])))
+
+    def stopped() -> bool:  # a run's command exited with an error
+        return any(_text(back / f"tests-{number}.code").split()[:1] not in ([], ["0"]) for number in range(len(runs)))
+
+    result, package_gaps = pkgconfig.runs(start, back, stopped)
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": [], "facts": {}}
     prepared = _text(out_dir / "prepare.log")
     gaps = [*needs["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
-            *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
+            *(result.get("gaps") or ()), *package_gaps]  # and what the copy left out (`container.copy_perimeter`)
     if result["state"] == "failed":
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
                 "remedy": f"see prepare.log and execute.log in {out_dir}", "sites": [], "runs": [], "gaps": gaps,

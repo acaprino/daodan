@@ -4,7 +4,7 @@ A task runner is a tool that runs named commands a project file declares: the ta
 a `justfile`, the tasks of a `Taskfile.yml` or of a `mise.toml`. This page states once what [GNU Make](../make.md),
 [Just](../just.md), [Task](../task.md) and [mise](../mise.md) share. Each card keeps only its differences.
 
-A task runner restores no dependencies and no analyzer of [step 6](../../../architecture/steps/06-link-calls.md)
+A task runner restores no dependencies and no analyzer of [step 5](../../../architecture/steps/05-link-calls.md)
 reads its files. Make's second role, building C and C++ under Bear for the compilation database, belongs to
 [C and C++](c-cpp.md).
 
@@ -30,8 +30,9 @@ Each runner is modelled by its own listing command, run in Daodan's container
 | mise | `mise tasks ls --json --hidden` | `premap/task_commands.py` |
 
 - The commands are data (`{tool, argv, cwd, env, phase}`) that `container.run_commands` runs in one container over a
-  copy of the project, in the folder of the file. They reach the network only through the run's proxy and see no value
-  of the tracked `.env` files, only each value's name.
+  copy of the project, in the folder of the file. They reach the network only through the run's proxy.
+  The [pre-map copy](../../../architecture/services/secrets-and-masking.md#container-environment-protection-and-output-masking)
+  uses placeholders, including for examples. Empty values, boolean words and numbers of up to five digits stay intact.
 - Each listed task becomes a **command node** in the `command_files` facet of `premap.json`
   ([data model](../../../concepts/data-model.md)): `id` (`<invocation file>:<name>`), `by` (`tool`), `file` and `line`
   of its declaration, `root` (the folder it runs in), `call` (the argv, such as `["just", "build"]`), `runs` (its
@@ -63,7 +64,7 @@ or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`).
   (`delegated_tasks/commands.py`, `_calls`).
 - The `runnable` task reads the nodes through `module_commands._nodes`, native first, static as the fallback.
 
-## Step 6
+## Step 5
 
 No analyzer reads a task runner's file. See [C and C++](c-cpp.md) for Make targets that compile C or C++.
 
@@ -71,7 +72,7 @@ No analyzer reads a task runner's file. See [C and C++](c-cpp.md) for Make targe
 
 A start, build or test whose runner is `make`, `just`, `task` or `mise` belongs to the family of that name
 (`dynamic/runner.py`, `TASK_RUNNERS`; the tuple also holds `tox`, described in [tox](../tox.md)). The person chooses
-what runs ([Run project commands for observation only when the person asks](../../../adr/2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)).
+what runs ([Run project commands for observation only when the person asks](../../../adr/2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)).
 
 - **Preparation.** Just, Task and mise are unpacked onto `PATH` from the pins of `preparation.NEEDS`, the same pins
   step 4 uses. Make is the image's. Toolchains the project declares are installed by mise

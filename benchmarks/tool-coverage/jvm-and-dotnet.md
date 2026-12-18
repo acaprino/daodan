@@ -13,7 +13,7 @@ build, start, test and record calls with them in the container?
 - Cards: [JVM family](../../docs/reference/build-tools/families/jvm.md),
   [.NET](../../docs/reference/build-tools/dotnet.md).
 
-Decisions: [Build the pre-map from the build tools' own models](../../docs/adr/2026-11-14-build-the-pre-map-from-the-build-tools-own-models.md),
+Decisions: [Collect dependencies during module discovery and indexing](../../docs/adr/2026-12-13-collect-dependencies-during-module-discovery-and-indexing.md),
 [Take Gradle and Maven only from verified official distributions](../../docs/adr/2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md),
 [Record .NET calls with Daodan's own IL rewriter](../../docs/adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md).
 

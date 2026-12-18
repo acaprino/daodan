@@ -184,8 +184,8 @@ def needed_run(case: str, work: Path, model: str, mode: str, *, engine_name: str
     selection_sent = engine.instruction + engine.context
     selection_received = engine.received
     passed = runnable.units(modules, selection_record)
-    # of the characters sent, the root's README files sent again with each unit after the first, and a unit's text
-    # sent again by its second call
+    # of the characters sent, the root's README files and the CI sent again with each unit after the first, and a
+    # unit's text sent again by its second call
     repeated = 0
     if mode == "base":
         with commands._read(manifest, graph) as (project, found, _marks, why):

@@ -25,7 +25,7 @@ MAX_FILE_BYTES = 20_000_000
 # .NET project files), infrastructure as code (Terraform, `.tfvars`) and
 # application config (`.properties`, `.config`) are inventoried as file-level
 # entries: a claim can cite them and a diff notices their edits, with no symbols
-# invented for them. Outbound reads and reviews pass through Secretlint
+# invented for them. Outbound reads and reviews pass through the secret check
 # (`secret_mask` / `review_guard`).
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 
@@ -163,7 +163,7 @@ PATHSPECS_PER_CALL = 250 if os.name == "nt" else 2000  # stay well under Windows
 def _pathspecs(root: Path, paths: list[str]) -> list[str]:
     """What `git grep` is asked for to read the files of `paths` and no other: a folder, for its own files only
     (`--max-depth=0`), when each regular file in it is one of `paths`, else each of its files of `paths`. A file the
-    walk left out beside them (a forbidden name, a file Git ignores) is never opened."""
+    walk left out beside them (for example, a file Git ignores) is never opened."""
     asked: dict[str, set[str]] = {}
     for rel in paths:
         asked.setdefault(PurePath(rel).parent.as_posix(), set()).add(rel)
@@ -286,6 +286,12 @@ def relative_to_root(path: Path, root: Path) -> str:
         return path.as_posix()
 
 
+def shown(rel: str) -> str:
+    """`rel` as text a store and a report can hold: itself, unless its name is not UTF-8. Such a name reaches Python
+    with surrogates, which SQLite does not bind and UTF-8 does not write: each is spelled as its escape."""
+    return rel.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def scope_record(perimeter: Perimeter, root: Path) -> dict:
     """
     What a perimeter left out, in the one shape the manifest and the scope
@@ -296,8 +302,9 @@ def scope_record(perimeter: Perimeter, root: Path) -> dict:
     return {
         "git_ignore": perimeter.git_ignore,
         "skipped": {
-            "dot_directories": [relative_to_root(path, root) for path in perimeter.dot_directories],
-            "links": [relative_to_root(path, root) for path in perimeter.links],
+            "dot_directories": [shown(relative_to_root(path, root)) for path in perimeter.dot_directories],
+            "dependency_directories": [shown(relative_to_root(path, root)) for path in perimeter.dependency_directories],
+            "links": [shown(relative_to_root(path, root)) for path in perimeter.links],
             "git_ignored": perimeter.git_ignored,
         },
     }

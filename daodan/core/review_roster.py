@@ -79,7 +79,8 @@ TEST_PATH = re.compile(r"(^|/)(tests?|spec|specs|__tests__)(/|$)|(^|/)(test_[^/]
 DOC_PATH = re.compile(r"\.(md|rst|txt|adoc)$", re.IGNORECASE)
 LANGUAGE_BY_SUFFIX = {
     ".py": "python", ".pyi": "python",
-    ".ts": "typescript", ".tsx": "typescript", ".js": "javascript", ".jsx": "javascript",
+    ".ts": "typescript", ".tsx": "typescript", ".mts": "typescript", ".cts": "typescript",
+    ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript",
     ".rs": "rust", ".go": "go", ".java": "java", ".kt": "kotlin", ".sql": "sql",
     ".css": "stylesheet", ".scss": "stylesheet", ".less": "stylesheet",
 }
@@ -660,8 +661,9 @@ def compute(shape: str, diff: str, numstat: list[dict] | None, impact: dict | No
     kinds = {row["path"]: classify_path(row["path"]) for row in rows}
     production = [p for p, k in kinds.items() if k == "production"]
     modules = sorted({Path(p).parts[0] if len(Path(p).parts) > 1 else "." for p in production})
-    languages = sorted({LANGUAGE_BY_SUFFIX[Path(p).suffix] for p in production if Path(p).suffix in LANGUAGE_BY_SUFFIX}
-                       | {FRAMEWORK_BY_SUFFIX[Path(p).suffix] for p in production if Path(p).suffix in FRAMEWORK_BY_SUFFIX})
+    languages = sorted({role for p in production for role in (
+        LANGUAGE_BY_SUFFIX.get(Path(p).suffix.lower()), FRAMEWORK_BY_SUFFIX.get(Path(p).suffix.lower()),
+        "typescript" if Path(p).match("tsconfig*.json") else None) if role})
     lines = sum((row["added"] or 0) + (row["removed"] or 0) for row in rows)
     interfaces = interface_changes(diff) if basis == "changeset" else []
     map_signals = impact_signals(impact, context, conclusion_paths if basis == "changeset" else [])

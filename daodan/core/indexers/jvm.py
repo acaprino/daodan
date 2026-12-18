@@ -550,7 +550,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
         checkout, ["bash", "-c", script("execute", execute, jdk=used, root=root)], image=IMAGE, out_dir=out_dir,
         prepare=["bash", "-c", script("prepare", restore_lines(project_dir) + prepare, setup=setup, jdk=used,
                                       root=root)],
-        outputs=[OUT], env=dict(ENV), timeout=timeout, prepare_timeout=prepare_timeout, memory=memory, pids=PIDS,
+        outputs=[OUT], **preparation.resources(preparation.jvm, project=checkout, least=memory, env=ENV),
+        timeout=timeout, prepare_timeout=prepare_timeout, pids=PIDS,
         registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
         engine=engine, inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
     runs, prepared = [], ""
@@ -603,6 +604,7 @@ def with_gaps(part: dict, result: dict) -> dict:
 
 BUILDS = jvm_prep.BUILDS
 BUILD_KINDS = jvm_prep.BUILD_KINDS
+MODELS = ("gradle", "maven")  # the pre-map sources of BUILD_KINDS: their gaps are why none is there
 BUILD_TOOLS = jvm_prep.BUILD_TOOLS
 build_tools = jvm_prep.build_tools
 
@@ -674,8 +676,9 @@ def combined(parts: list[tuple[str, dict]], others=(), **joined) -> dict:
         return unavailable(f"built with {tools}: Daodan builds Java and Kotlin only with Gradle and Maven",
                            "none yet: these files have no graph")
     if not parts:
-        return unavailable("no Gradle or Maven build in the pre-map: nothing builds these files",
-                           "declare the build of the project (settings.gradle, build.gradle or pom.xml)")
+        return {**unavailable("no Gradle or Maven build in the pre-map: nothing builds these files",
+                              "declare the build of the project (settings.gradle, build.gradle or pom.xml)"),
+                "no_unit": True}  # the stage gives the cause of the build model where it has one
     runs, indexes, states = [], [], []
     gaps = [gap for _root, part in parts for gap in part.get("gaps", ())]
     joined = {**joined, **({"gaps": gaps} if gaps else {})}

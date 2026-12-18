@@ -7,6 +7,13 @@ import shlex
 
 from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://clojure.org/reference/clojure_cli
+    "clojure": "The Clojure CLI has no fixed build, test or run. Aliases of deps.edn define them: -M:<alias> "
+               "runs a main namespace, -X:<alias> a function, -T a tool. Use the aliases the project declares.",
+}
+
 VERSION = "1.12.8.1686"
 HOME = f"{T}/clojure"
 ARCHIVE = (f"https://github.com/clojure/brew-install/releases/download/{VERSION}/clojure-tools-{VERSION}.tar.gz",

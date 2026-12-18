@@ -1,0 +1,22 @@
+{
+ "passed": true,
+ "before": {
+  "pending": true,
+  "registered": true,
+  "still_running": true
+ },
+ "registry": {
+  "mcr.microsoft.com": "once",
+  "docker.io": "once"
+ },
+ "after": {
+  "new_boot": true,
+  "receipts": true,
+  "container": true,
+  "network": true,
+  "volume": true,
+  "recovered": true,
+  "idempotent": true,
+  "clean": true
+ }
+}

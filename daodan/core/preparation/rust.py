@@ -6,6 +6,16 @@ import posixpath
 
 from .base import IN, T, inside, invocations
 
+# https://doc.rust-lang.org/cargo/commands/cargo-run.html
+PLANNING = {
+    "cargo": "Start: cargo run selects the package and binary before -- and passes arguments after it. "
+             "If the built program prints usage, check its documented subcommands for the intended start. "
+             "Use only arguments evidenced by the project or Kiri's report.",
+    # https://tauri.app/start/prerequisites/ and https://tauri.app/reference/config/
+    "tauri": "Start: tauri dev runs beforeDevCommand, waits for devUrl, then builds and opens a window. On "
+             "Linux it needs the WebKitGTK development packages and a display. The frontend alone is not the app.",
+}
+
 VERSION = "1.99.1"
 ARCHIVES = [
     ("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",
@@ -42,6 +52,12 @@ RESTORE = {
     "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi",
 }
 ENV = None
+# Cargo's build jobs and libtest's threads are separate pools. Kiri limits their combined
+# memory, including rustc children. callgrind.stopped reports a killed run as tests_killed.
+# Cargo's default follows available_parallelism(). Setting CARGO_BUILD_JOBS unconditionally
+# would override a lower [build].jobs from the project's own .cargo/config.toml.
+WORKER_OVERRIDES = ("CARGO_BUILD_JOBS",)
+WORKERS = ("RUST_TEST_THREADS",)
 
 
 def crates_root(one: dict) -> str | None:

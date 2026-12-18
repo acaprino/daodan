@@ -24,10 +24,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import container  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
 
@@ -49,7 +52,10 @@ if verb == "version" or verb == "info":  # as Kiri 0.3.0, Daodan's engine: API 1
     print("1.47" if "{{.Server.APIVersion}}" in args else "Kiri=0.3.0" if kiri else "linux")
 elif verb == "create":
     rest, mounts = args[1:], []
-    while rest[0] in VALUED:
+    while rest[0] in VALUED or rest[0] == "-i":
+        if rest[0] == "-i":
+            rest = rest[1:]
+            continue
         if rest[0] == "-v":
             mounts.append(rest[1].split(":", 1))
         rest = rest[2:]
@@ -110,6 +116,10 @@ elif verb == "cp":
     sys.stdout.buffer.write(buffer.getvalue())
 elif verb == "start":
     name = args[-1]
+    if "-ai" in args:
+        print("private-view", flush=True)
+        print(sys.stdin.readline().strip(), flush=True)
+        sys.exit(0)
     if "-a" not in args:
         sys.exit(0)
     command = json.loads((box(name) / "command.json").read_text())
@@ -245,6 +255,159 @@ class FakeEngineTest(unittest.TestCase):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             return container.run_in_container(self.project, command, out_dir=self.out, engine=self.engine, **options)
 
+    def test_only_the_execution_has_a_private_exchange_and_no_frame_is_logged(self):
+        async def interact(proc):
+            self.assertEqual((await proc.stdout.readline()).strip(), b"private-view")
+            proc.stdin.write(b"private-choice\n")
+            await proc.stdin.drain()
+            self.assertEqual((await proc.stdout.readline()).strip(), b"private-choice")
+
+        result = self.run_operation(["driver"], prepare=["prepare"], before_start=["check"], exchange=interact)
+        self.assertEqual((result["state"], result["exit_code"]), ("done", 0))
+        self.assertEqual([call[-1] for call in self.ran() if "-i" in call], ["driver"])
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+        self.assertFalse(any(b"private-" in path.read_bytes() for path in self.out.rglob("*") if path.is_file()))
+
+    def test_timeout_during_interaction_stops_the_container_without_another_attempt(self):
+        async def interact(proc):
+            await proc.stdout.readline()
+            await proc.stdout.readline()
+
+        result = self.run_operation(["driver"], timeout=0.4, exchange=interact)
+        self.assertEqual(result["state"], "timeout")
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+        [box] = [call[-1] for call in self.calls() if call[:2] == ["start", "-ai"]]
+        self.assertIn(["kill", box], self.calls())
+        self.assertIn(box, [call[-1] for call in self.calls() if call[0] == "rm"])
+
+    def test_bad_frame_never_becomes_a_public_error_or_a_second_exchange(self):
+        async def interact(proc):
+            raise ValueError((await proc.stdout.readline()).decode())
+
+        result = self.run_operation(["driver"], exchange=interact)
+        self.assertEqual(result["state"], "failed")
+        self.assertNotIn("private-view", json.dumps(result))
+        self.assertNotIn("private-view", (self.out / container.RECORD_NAME).read_text(encoding="utf-8"))
+        self.assertEqual(sum(call[:2] == ["start", "-ai"] for call in self.calls()), 1)
+
+    def test_private_output_is_replaced_before_scanning_logs_json_progress_and_the_record(self):
+        private = {"PASSWORD": "some-ordinary-password", "PIN": "6732", "CODE": "zQ"}
+        message = "error some-ordinary-password id6732end (zQ) extra-token"
+        scans, progress = [], []
+
+        def scan(text, name):
+            scans.append(text)
+            return {"text": text.replace("extra-token", "***********"), "found": text.count("extra-token")}
+
+        attach = container.attached
+
+        def print_message(engine, box, handle, *args, **kwargs):
+            handle.write(message.encode())
+            if send := kwargs.get("output"):
+                send(message[:10].encode())
+                send(message[10:].encode())
+            return attach(engine, box, handle, *args, **kwargs)
+
+        with mock.patch.object(secret_mask, "masked", scan), mock.patch.object(container, "attached", print_message), \
+                container.phase_reporting(lambda _, chunk: progress.append(chunk or b"")):
+            result = self.run_operation(["emit", "/out/error.json", json.dumps({"message": message, "pin": 6732})],
+                                        outputs=["/out"], secret_env=private)
+        self.assertEqual(result["state"], "done")
+        self.assertTrue(scans)
+        output = json.loads((self.out / "out/error.json").read_text(encoding="utf-8"))
+        self.assertEqual(output["pin"], "[user:PIN]")
+        self.assertEqual(output["message"], "error [user:PASSWORD] id[user:PIN]end ([user:CODE]) ***********")
+        self.assertIn(output["message"], (self.out / "execute.log").read_text(encoding="utf-8"))
+        retained = b"".join(progress) + json.dumps(result).encode() + b"".join(
+            path.read_bytes() for path in self.out.rglob("*") if path.is_file())
+        self.assertNotIn(b"extra-token", retained)
+        self.assertIn(output["message"].encode(), b"".join(progress))
+        for value in ("some-ordinary-password", "id6732end", '"pin": 6732', "(zQ)"):
+            self.assertNotIn(value, "".join(scans))
+            self.assertNotIn(value.encode(), retained)
+
+    def test_private_output_timeout_withholds_text_instead_of_returning_the_unchecked_file(self):
+        with mock.patch.object(secret_mask, "masked", side_effect=TimeoutError("scanner quoted unverified-content")):
+            result = self.run_operation(["emit", "/out/result.txt", "unverified-content 6732"],
+                                        outputs=["/out"], secret_env={"PIN": "6732"})
+        self.assertFalse((self.out / "out/result.txt").exists())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+        kept = json.dumps(result).encode() + b"".join(p.read_bytes() for p in self.out.rglob("*") if p.is_file())
+        self.assertNotIn(b"unverified-content", kept)
+        self.assertNotIn(b"scanner quoted", kept)
+
+    def test_private_output_in_an_app_error_stays_masked_in_the_graph_export_and_mcp(self):
+        import asyncio
+        from contextlib import closing
+        from daodan.core import mcp_server, project_file
+        from daodan.core.dynamic import runner
+
+        message = "login failed for ordinary-pass pin=6732"
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            self.run_operation(["emit", "/out/driver-0.log", message], outputs=["/out"],
+                               secret_env={"PASSWORD": "ordinary-pass", "PIN": "6732"})
+            _, gaps = runner.outcome({"root": ".", "mode": "start", "declared_in": "package.json",
+                                      "argv": ["npm", "start"]}, 0, None, "1", self.out / "out")
+            safe = "login failed for [user:PASSWORD] pin=[user:PIN]"
+            self.assertIn(safe, gaps[0]["detail"])
+            path, export = self.scratch / "graph.daodan", self.scratch / "export.daodan"
+            node = {"id": "app", "kind": "node", "fields": {
+                "name": "app", "species": "cartella", "position": "interno", "status": "confermato",
+                "abstraction": "concreto", "attributes": {"gaps": gaps}}}
+            project_file.create(path, name="app", source={"git_commit": "a" * 40},
+                                analysis={"daodan_version": "test", "config": {}}, rows=[node])
+            project_file.copy(path, export)
+
+            def graph():
+                with closing(project_file.open_project(export)) as db:
+                    return project_file.read(db, "app")
+
+            result = asyncio.run(mcp_server._invoke(types.SimpleNamespace(report_progress=mock.AsyncMock()), graph))
+        for data in (json.dumps(result).encode(), path.read_bytes(), export.read_bytes()):
+            self.assertIn(safe.encode(), data)
+            self.assertNotIn(b"ordinary-pass", data)
+            self.assertNotIn(b"pin=6732", data)
+
+    def test_private_output_interruption_cannot_leave_an_unchecked_log(self):
+        def interrupt(engine, box, handle, *_args, **_kwargs):
+            handle.write(b"unchecked-content 6732")
+            handle.flush()
+            raise KeyboardInterrupt
+
+        with mock.patch.object(container, "attached", interrupt), self.assertRaises(KeyboardInterrupt):
+            self.run_operation(["exit", "0"], secret_env={"PIN": "6732"})
+        self.assertFalse(any(b"unchecked-content" in p.read_bytes() for p in self.out.rglob("*") if p.is_file()))
+
+    def test_private_output_does_not_publish_a_password_cut_at_the_log_limit(self):
+        def truncated(engine, box, handle, *_args, **_kwargs):
+            container.logged(io.BytesIO(b"password=ordinary-secret-phrase"), handle, cap=24)
+            return 0
+
+        with mock.patch.object(container, "attached", truncated), mock.patch.object(
+                secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["exit", "0"], secret_env={"PASSWORD": "ordinary-secret-phrase"})
+        self.assertNotIn(b"ordinary-secret", (self.out / "execute.log").read_bytes())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_never_exports_an_unchecked_text_in_an_unrecognised_format(self):
+        def scan(text, name):
+            return {"text": text.replace("extra-token", "***********"), "found": text.count("extra-token")}
+        with mock.patch.object(secret_mask, "masked", scan):
+            result = self.run_operation(["emit", "/out/failure.csv", "key,extra-token"],
+                                        outputs=["/out"], secret_env={"PIN": "6732"})
+        self.assertNotIn(str(self.out / "out/failure.csv"), result["outputs"])
+        self.assertFalse((self.out / "out/failure.csv").exists())
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_does_not_publish_a_private_path(self):
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["emit", "/out/private-name.txt", "contents"],
+                                        outputs=["/out"], secret_env={"PASSWORD": "private-name"})
+        self.assertFalse(result["outputs"])
+        self.assertNotIn("private-name", json.dumps(result))
+        self.assertFalse(any("private-name" in p.name for p in self.out.rglob("*")))
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
     # Guarantee 2: a disposable copy, the project never written.
     def test_project_is_never_mounted_or_written_and_outputs_come_back(self):
         before = tree_digest(self.project)
@@ -271,6 +434,37 @@ class FakeEngineTest(unittest.TestCase):
                               "fifo": tarfile.FIFOTYPE, "device": tarfile.CHRTYPE}[kind]
                 entry.linkname = data if kind in ("symlink", "hardlink") else ""
                 bundle.addfile(entry)
+
+    def test_named_outputs_skip_absent_files_and_never_request_the_parent(self):
+        result = self.run_operation(["copy", "/work/src/app.js", "/out/app-0.json",
+                                     "/work/src/app.js", "/out/other.json"], outputs={"/out": ["absent.log", "app-0.json"]})
+        self.assertEqual(result["state"], "done", result)
+        self.assertEqual(result["outputs"], [str(self.out / "out" / "app-0.json")])
+        self.assertFalse((self.out / "out" / "other.json").exists())
+        self.assertEqual([call[1].split(":", 1)[1] for call in self.calls() if call[0] == "cp" and call[-1] == "-"],
+                         ["/out/absent.log", "/out/app-0.json"])
+
+    def test_named_outputs_refuse_substitution_or_extra_members(self):
+        named = ("app-0.json", b"{}", "file")
+        extra = ("extra.json", b"{}", "file")
+        for members in [(extra,), (named, extra), (named, named), (("app-0.json", "other", "symlink"),),
+                        (("app-0.json", "", "dir"), ("app-0.json/extra", b"{}", "file"))]:
+            with self.subTest(members=members):
+                shutil.rmtree(self.out, ignore_errors=True)
+                self.serve(*members)
+                result = self.run_operation(["exit", "0"], outputs={"/out": ["app-0.json"]})
+                self.assertEqual(result["state"], "failed", result)
+                self.assertIn("expected one regular file", result["cause"])
+                self.assertEqual(list((self.out / "out").iterdir()), [])
+
+    def test_named_outputs_share_the_run_budget(self):
+        with mock.patch.object(container, "OUTPUT_CAP", (self.project / "src/app.js").stat().st_size):
+            result = self.run_operation(["copy", "/work/src/app.js", "/out/one.log", "/work/src/app.js", "/out/two.log"],
+                                        outputs={"/out": ["one.log", "two.log"]})
+        self.assertEqual(result["state"], "failed", result)
+        self.assertIn("over the 0", result["cause"])
+        self.assertEqual(result["outputs"], [str(self.out / "out" / "one.log")])
+        self.assertFalse((self.out / "out" / "two.log").exists())
 
     def test_an_output_holding_anything_but_files_and_folders_is_refused(self):
         for kind, target in (("symlink", "../../outside"), ("symlink", "inside.txt"), ("hardlink", "out/a.txt"),
@@ -824,6 +1018,25 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual([entry["volumes"] for entry in entries], [self.volumes()])
         self.assertEqual((entries[0]["engine"], entries[0]["pid"]), ("fake", 0))
 
+    def test_a_reused_pid_does_not_inherit_the_previous_runs_resources(self):
+        entry = self.registry / "old.json"
+        name = "daodan-state-aaaaaaaaaaaa"
+        with mock.patch.object(container.engine_pass, "_process_started", return_value="previous:42"):
+            container.record_volumes(entry, self.engine.name, os.getpid(), [name])
+            container.sweep(self.engine)
+            self.assertTrue(entry.exists())
+        with mock.patch.object(container.engine_pass, "_process_started", return_value=None):
+            container.sweep(self.engine)
+            self.assertTrue(entry.exists())
+        with mock.patch.object(container.engine_pass, "_process_started", return_value="current:42"), \
+                mock.patch.object(container, "_removed", return_value=False) as remove:
+            container.sweep(self.engine)
+            remove.assert_called_once_with(self.engine, "volume", name)
+        self.assertEqual(json.loads(entry.read_text())["pid"], 0)
+        with mock.patch.object(container, "_removed", return_value=True):
+            container.sweep(self.engine)
+        self.assertFalse(entry.exists())
+
     def test_the_volumes_a_killed_run_left_are_removed_by_name_at_the_next_run(self):
         dead = int(subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True,
                                   text=True, check=True).stdout)
@@ -1011,6 +1224,45 @@ class FakeEngineTest(unittest.TestCase):
                                             registries=("registry.npmjs.org", "git.example.com"))["state"], "done")
         [proxy] = [call for call in self.created() if "3128" in call]
         self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org"])
+
+    def test_private_output_network_request_never_publishes_a_private_host(self):
+        private = "git.example.com"
+        (self.state / "refused.log").write_text(
+            '@@daodan-refused {"host": "git.example.com", "port": "443"}\n'
+            '@@daodan-refused {"host": "other.example.com", "port": "443"}\n', encoding="utf-8")
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(["exit", "0"], prepare=["exit", "3"], secret_env={"HOST": private})
+        self.assertNotIn(private, json.dumps(result))
+        self.assertEqual([r["host"] for r in egress.pending(str(self.project))], ["other.example.com"])
+        self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
+
+    def test_private_output_held_request_is_denied_without_showing_a_private_host(self):
+        (self.state / "refused.log").write_text(
+            '@@daodan-asked {"host": "git.example.com", "port": "443"}\n', encoding="utf-8")
+        values = {"user": {"HOST": "git.example.com"}}
+        active = container.RunOutput(self.scratch, values, container.masker(values), [])
+        token = container.RUN_OUTPUT.set(active)
+        try:
+            held = container.Asked(self.engine, "daodan-proxy-test", str(self.project))
+            with mock.patch.object(held, "answer") as reply, mock.patch.object(
+                    secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+                held.turn()
+            self.assertEqual(egress.pending(str(self.project)), [])
+            reply.assert_called_once_with("git.example.com", "deny")
+            self.assertFalse(held.waiting())
+        finally:
+            container.RUN_OUTPUT.reset(token)
+
+    def test_private_output_keeps_a_ready_state_when_the_port_or_index_matches_a_setting(self):
+        from daodan.core.dynamic import runner
+        one = {"root": ".", "mode": "start", "declared_in": "package.json", "argv": ["npm", "start"]}
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            self.run_operation(["emit", "/out/app-0.json", json.dumps({"state": "ready", "port": 3000, "seconds": 0})],
+                               outputs={"/out": ["app-0.json"]}, secret_env={"PORT": "3000", "DEBUG": "0"})
+        entry, gaps = runner.outcome(one, 0, None, "0", self.out / "out")
+        self.assertEqual(entry["state"], "ready", gaps)
+        self.assertNotIn("3000", json.dumps(entry))
+        self.assertNotIn(b"3000", (self.out / "out/app-0.json").read_bytes())
 
     def test_a_refused_host_is_a_request_and_a_step_that_fails_with_one_needs_approval(self):
         (self.state / "refused.log").write_text(
@@ -1331,6 +1583,48 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(said.read_text(encoding="ascii"), "allow")
         self.assertEqual(egress.pending(str(self.project)), [])
         self.assertEqual(len(self.ran()), 1)  # answered while it waited: no second run
+
+    def test_late_approval_does_not_repeat_a_requested_browser_visit(self):
+        from daodan.core.dynamic import app
+        run = container.run_in_container
+
+        def fixed_output(project, command, **options):
+            # Use the runner's retry policy, but no real toolchain or browser on the fake engine.
+            return run(project, ["emit", "/out/first.txt", "kept"], engine=self.engine, image="fake/runtime:1",
+                       out_dir=options["out_dir"], outputs=["/out/first.txt"],
+                       **{k: options[k] for k in ("replay_execution",) if k in options})
+
+        for runner, argv in (("npm", ["npm", "run", "dev"]), ("python", ["python", "web.py"])):
+            with self.subTest(runner=runner):
+                entry = dict(root=".", runner=runner, argv=argv, mode="start", declared_in=argv[-1],
+                             surface="web", needs_build=False, port=None)
+                chosen = dict(entry, kind="starts", source="project", passive_scan=True)
+                planned = app.plan({"starts": [entry]}, explore=True, picked=[chosen], choices=[chosen])
+                (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                        '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+                out = self.out / runner
+                before = len(self.ran())
+                with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1), \
+                        mock.patch.object(container, "run_in_container", fixed_output), \
+                        mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                    person = self.answering("once")
+                    seen = app.observe(self.project, planned, out)
+                    person.join(30)
+                egress.end(str(self.project))
+                self.assertEqual(len(self.ran()) - before, 1, seen)
+                self.assertEqual((out / "first.txt").read_text(), "kept")
+                self.assertTrue(any(g["kind"] == "execution_not_repeated" for g in seen["gaps"]), seen)
+
+    def test_late_approval_can_still_repeat_preparation_before_a_single_execution(self):
+        (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1):
+            person = self.answering("once")
+            result = self.run_operation(["exit", "0"], prepare=["exit", "1"], replay_execution=False)
+            person.join(30)
+        self.assertEqual(len(self.ran()), 2, result)
+        self.assertTrue(all(call[-2:] == ["exit", "1"] for call in self.ran()), self.ran())
+        self.assertFalse(any(g["kind"] == "execution_not_repeated" for g in result.get("gaps", ())))
 
     def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
         """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the
@@ -2035,6 +2329,26 @@ def user_settings() -> dict:
 
 @unittest.skipUnless(SMOKE, "set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 class RealEngineSmokeTest(unittest.TestCase):
+    def test_kiri_named_outputs_on_interruption_and_substitution(self):
+        with tempfile.TemporaryDirectory() as scratch, container.lease() as engine:
+            project = Path(scratch) / "project"
+            project.mkdir()
+            for directory in (False, True):
+                out = Path(scratch) / ("directory" if directory else "partial")
+                script = "mkdir /out && echo ready > /out/driver.log && echo marker > /out/extra"
+                if directory:
+                    script += " && mkdir /out/report.json && echo marker > /out/report.json/raw"
+                result = container.run_in_container(
+                    project, ["sh", "-c", script + " && exit 1"], image=ALPINE, engine=engine, keep_engine=True,
+                    out_dir=out, outputs={"/out": ["report.json", "driver.log"]}, memory=256 * 2**20, timeout=30)
+                self.assertEqual(result["state"], "failed" if directory else "done", result)
+                if directory:
+                    self.assertIn("expected one regular file", result["cause"])
+                    self.assertEqual(list((out / "out").iterdir()), [])
+                else:
+                    self.assertEqual(result["exit_code"], 1)
+                    self.assertEqual([p.name for p in (out / "out").iterdir()], ["driver.log"])
+
     def test_preparation_cannot_change_a_staged_execute_script(self):
         with tempfile.TemporaryDirectory(prefix="daodan-staged-command-") as scratch:
             project, out = Path(scratch) / "project", Path(scratch) / "out"
@@ -2502,6 +2816,7 @@ elif verb in ("rm", "kill", "pull"):
 '''
 
 
+@pytest.mark.usefixtures("secretlint_token")
 class BuildImageTest(unittest.TestCase):
     def setUp(self):
         self.scratch = Path(tempfile.mkdtemp(prefix="daodan-buildkit-test-"))
@@ -2653,11 +2968,17 @@ class BuildImageTest(unittest.TestCase):
               "wait": "ports", "ports": ["8000"], "wait_seconds": 90}],
             "container:pod", {"memory": 2**30, "pids": 128}, "abc",
         )
-        self.assertEqual(rows[0]["outcome"], "ready")
+        self.assertEqual((rows[0]["outcome"], rows[0]["ports"]), ("ready", ["8000"]))
         # Reached probe checked explicit port 8000 without needing `image inspect`
         reach = next(c for c in calls if c[:2] == ("run", "--rm"))
         self.assertEqual(reach[-1], "8000")
         self.assertFalse(any(c[:2] == ("image", "inspect") for c in calls))
+        # Ready by its health check alone: no port Kiri checked, none on its row
+        rows = container.start_services(
+            fake_run, [{"name": "db", "image": "db", "pinned": "db", "host": "localhost", "env": {}, "args": [],
+                        "command": []}], "container:pod", {"memory": 2**30, "pids": 128}, "abd")
+        self.assertEqual(rows[0]["outcome"], "ready")
+        self.assertNotIn("ports", rows[0])
 
 
 if __name__ == "__main__":

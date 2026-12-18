@@ -1,13 +1,16 @@
 # Architecture
 
-This is the index of the architecture level: how each step of an analysis and each shared service works, naming the
-modules. An analysis runs eight steps in a fixed order, each owning one question, with shared services beside them
-(the container, the secrets boundary, the plan, the model engines). The normative order, inputs and outputs are in
-the [pipeline contract](../specs/pipeline-contract.md); the meaning of the records is in
-[Data model](../concepts/data-model.md). For each language, build tool and framework,
-[`docs/pipeline/`](../pipeline/index.html) lists what each step uses, and
-[`docs/daodan-pipeline-explainer.html`](../daodan-pipeline-explainer.html) simulates a run. Every term is defined in
-the [glossary](../concepts/glossary.md).
+[← Data model](../concepts/data-model.md) · [L3 · Architecture](../README.md#l3--architecture) · [List files →](steps/01-list-files.md)
+
+The [shop example](../overview/what-is-daodan.md) crosses three parts of the analysis.
+[Step 6](steps/06-find-entry-points.md) finds the handler for `POST /orders`.
+[Step 5](steps/05-link-calls.md) identifies the HTTP client call in the web app.
+[Step 8](steps/08-assemble-graph.md#mechanics) connects the two ends.
+
+To study the whole analysis, start at [step 1](steps/01-list-files.md).
+For a particular component, jump to the [steps](#steps), [shared services](#services) or
+[graph algorithms](#graph-algorithms). The [pipeline catalog](../pipeline/index.html) lists the tools used for
+each language and framework.
 
 ## The pipeline
 
@@ -18,24 +21,27 @@ caller (command line, MCP server, App)
 │    1 list_files          file_inventory.write      the inventory
 │    2 read_code           snapshot.write_reading    the snapshot, manifest.sqlite
 │
-└─ pipeline.run, the six steps of pipeline.STEPS in order, on that snapshot
+└─ pipeline.run, the seven steps of pipeline.STEPS in order, on that snapshot
      3 recognize_stack     host                      stack.json
      4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json
-     5 find_entry_points   container                 entry-points.json
-     6 link_calls          container                 engine-edges.sqlite
-     7 run_and_observe     container, only if asked  commands-box.json, observed edges
+     5 link_calls          container                 engine-edges.sqlite
+     6 find_entry_points   container                 entry-points.json
+     7 run_and_observe     container, unless off     commands-box.json, observed edges
      8 assemble_graph      host                      module edges, static links, gaps, graph.ready
+     9 check_dependencies  host                      security.json
 ```
 
-`list_files` and `read_code` are not classes of `pipeline.STEPS`: `snapshot.read_project` runs them first, and the
-snapshot they write is the input of the pipeline (`pipeline.INPUTS`). `pipeline.IDS` holds the eight ids in order.
+The [analysis service playbook](analysis-playbook.md) explains how to add a language, replace a service and
+call the same API from Python or an AI tool. `pipeline.REGISTRY` holds all nine `Step` classes in order and
+defines `pipeline.IDS`. `snapshot.read_project` runs `list_files` and `read_code`. Their snapshot supplies
+`pipeline.INPUTS` to the seven services in `pipeline.STEPS`.
 
-A caller may run a slice of the six steps. Writing a snapshot runs steps 3 to 5 right after the reading
-(`pipeline.run(stop="find_entry_points")`). The detached [engine pass](../concepts/glossary.md)
-(`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3 to 5 are skipped while their records are fresh, and `link_calls`
+A caller may select a range of steps. Snapshot discovery runs steps 3, 4 and 6 and then 9
+(`pipeline.run(discovery_only=True)`). The detached [engine pass](../concepts/glossary.md)
+(`engine_pass.engine_command`, executed by `resolve_edges`) runs `pipeline.run` whole: steps 3, 4 and 6 are skipped while their records are fresh, and `link_calls`
 runs one analyzer per technology of the plan (`engine_pass.pass_plan`).
 
-What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-eight-steps).
+What each step reads is its `INPUTS`, listed in the [pipeline contract](../specs/pipeline-contract.md#the-nine-steps).
 Which sources and analyzers run inside a step is decided by the routers and the plan:
 [Pipeline orchestration](services/pipeline-orchestration.md).
 
@@ -47,10 +53,11 @@ Which sources and analyzers run inside a step is decided by the routers and the 
 | 2 | `read_code` | [02 · Code reader](steps/02-read-code.md) | The content of each file | No |
 | 3 | `recognize_stack` | [03 · Stack recognition](steps/03-recognize-stack.md) | The stack | No |
 | 4 | `find_modules` | [04 · Module discovery](steps/04-find-modules.md) | The build model | In the container |
-| 5 | `find_entry_points` | [05 · Entry points](steps/05-find-entry-points.md) | Where a user or a request enters | In the container |
-| 6 | `link_calls` | [06 · Call resolution](steps/06-link-calls.md) | Where each call lands | In the container |
-| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container, only when the caller asks |
+| 5 | `link_calls` | [05 · Call resolution](steps/05-link-calls.md) | Where each call lands | In the container |
+| 6 | `find_entry_points` | [06 · Entry points](steps/06-find-entry-points.md) | Where a user or a request enters | In the container |
+| 7 | `run_and_observe` | [07 · Dynamic observation](steps/07-run-and-observe.md) | What is really called | In the container unless disabled before the run |
 | 8 | `assemble_graph` | [08 · Graph assembly](steps/08-assemble-graph.md) | The union, and what is missing | No |
+| 9 | `check_dependencies` | [09 · Dependency security](steps/09-check-dependencies.md) | The dependency report and its coverage | No |
 
 The last column is the step's `EXECUTES` (`no` or `container`). No step runs anything of the project on the host.
 
@@ -63,6 +70,9 @@ The last column is the step's `EXECUTES` (`no` or `container`). No step runs any
 | Secrets and masking | [Secrets and masking](services/secrets-and-masking.md) | `daodan/secrets/`, `daodan/core/secret_mask.py`, `review_guard.py` |
 | AI touchpoints: every place a model enters | [AI touchpoints](services/ai-touchpoints.md) | `daodan/core/engines.py`, `llm_orchestrator.py`, `delegated_tasks/`, `ui_context.py` |
 | Views and the project file | [Views and project file](services/views-and-project-file.md) | `daodan/core/visual.py`, `app_view.py`, `view_cache.py`, `project_file.py`, `project_rows.py` |
+| How filtered views preserve connections and their evidence | [Arrows through hidden nodes](services/hidden-node-projection.md) | `daodan/core/app_view.py`, `system_levels.py`, `graph_algorithms.py` |
+| Desktop windows: from a Python start to the calls a click runs, with the reader of each toolkit | [Desktop windows](services/desktop-windows.md) | `daodan/core/script_discovery/launchers.py`, `preparation/display.py`, `dynamic/app.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py`, `python_record.py` |
+| UI agent benchmark on Chromium, Tkinter and GTK | [UI agent](services/ui-agent/README.md) · [Private MCP tools](services/ui-agent/contratto-mcp.md) · [Adapters](services/ui-agent/adattatore.md) | [Session](../../benchmarks/ui-vision/ui_agent.py), [shared driver](../../benchmarks/ui-vision/agent_driver.cjs), [web](../../benchmarks/ui-vision/agent.cjs), [desktop](../../benchmarks/ui-vision/agent_desktop.cjs), [verdict](../../benchmarks/ui-vision/agent_probe.py) |
 | Review | [Review](services/review.md) | `daodan/review/`, `daodan/core/review_roster.py`, `review_guard.py`, `review_html.py`, `plugins/senior-review/` |
 
 Standalone packages, each with its own README:
@@ -70,7 +80,7 @@ Standalone packages, each with its own README:
 | Package | README | Used by |
 |---|---|---|
 | `daodan.formats`: the format registry and the rules that tell apart languages sharing an extension | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `list_files` |
-| `daodan.secrets`: the classifier of secret and environment files | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `list_files`, the container |
+| `daodan.secrets`: the classifier of environment files, and the secret rules with the engine that runs them | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `list_files`, the container, `secret_mask` |
 | `daodan.ui`: the detector of user interfaces and their targets | [`daodan/ui/README.md`](../../daodan/ui/README.md) | `find_modules` (`ui_context.ensure`) |
 | `daodan.core.delegated_tasks`: the analysis tasks given to a configured model tool | [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md) | `run_and_observe` |
 
@@ -83,14 +93,14 @@ The linked section gives the details.
 |---|---|---|---|
 | `find_modules` | One owner per fact: a build tool is recognized by `recognize_stack` | Only the pre-map sources that `build-tools.json` names are gated by the stack. The others (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) look for their own files on every project | [04](steps/04-find-modules.md#contract-departures) |
 | `find_modules` | A step knows no model engine | `ui_context.ensure` resolves its own engine inside the step (`ui_context._runtime_engine`) | [04](steps/04-find-modules.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
-| `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/05-find-entry-points.md#contract-departures) |
-| `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key (`flows._links_reader_digest`) hashes a list of code files that leaves out `link_strategies.py`, which `link_facts` calls | [08](steps/08-assemble-graph.md#contract-departures) |
+| `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/06-find-entry-points.md#contract-departures) |
+| `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key includes the link readers and strategies (`flows._links_reader_digest`) | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | Registries are data: a new entry is a row, not a branch in the code | Tauri is named in the link code: `link_strategies.IpcCommandAdapter`, and the `tauri_event` branch of `flows.link_facts` | [08](steps/08-assemble-graph.md#contract-departures) |
-| `find_entry_points`, `link_calls` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/05-find-entry-points.md#contract-departures) · [06](steps/06-link-calls.md#contract-departures) |
-| `run_and_observe` | One owner per fact; a step knows no model engine; a `proposto` command runs only once confirmed | The step completes the module graph (`modules.ensure_graph`), resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |
-| `assemble_graph` | The step writes the module edges and declares its inputs | In a full run Step 7 has already written the module edges; the step also reads `premap.json`, which `INPUTS` does not name | [08](steps/08-assemble-graph.md#contract-departures) |
+| `link_calls`, `find_entry_points` | A step writes only its own records | `entry_points.write` and `engine_pass.index_stage` fall back to `premap.ensure`, which can write Step 4's `premap.json` | [05](steps/06-find-entry-points.md#contract-departures) · [06](steps/05-link-calls.md#contract-departures) |
+| `run_and_observe` | A step knows no model engine; a `proposto` command runs only once confirmed | The step resolves the engine of the `commands` task itself, reads `ui.json` outside its declared inputs, and runs a ticked `proposto` command under `chosen` | [07](steps/07-run-and-observe.md#contract-departures) |
+| `assemble_graph` | The step declares its inputs | The step also reads `premap.json`, which `INPUTS` does not name | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | The step joins the facts of the other steps | `AssembleGraph.routes` also applies the link rules a model wrote, when `flow-rules.json` exists | [08](steps/08-assemble-graph.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
-| Secrets and masking | Secretlint on every text that goes to a model | The command `daodan ui detect` sends its packet to the model without it: `daodan.ui` imports nothing from `daodan.core` | [Secrets and masking](services/secrets-and-masking.md#contract-departures) |
+| Secrets and masking | The secret check on every text that goes to a model | The command `daodan ui detect` sends its packet to the model without it: `daodan.ui` imports nothing from `daodan.core` | [Secrets and masking](services/secrets-and-masking.md#contract-departures) |
 
 Hardening gaps that contradict no statement of the contract are listed by their service page:
 [Container and egress](services/container-and-egress.md), [Secrets and masking](services/secrets-and-masking.md),
@@ -105,3 +115,7 @@ list, with the variants kept beside their data and the reason, is in [Graph algo
 
 Every walk of a syntax tree uses `descendants` or `nodes_of_types` of `daodan/core/languages/_treesitter.py`; the
 users and the exceptions, with the reason, are in [Syntax tree walks](algorithms.md#syntax-tree-walks).
+
+---
+
+[Reading guide](../README.md#l3--architecture) · [Which files enter the analysis? →](steps/01-list-files.md)

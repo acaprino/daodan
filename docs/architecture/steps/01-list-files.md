@@ -1,7 +1,9 @@
 # Step 01 · `list_files` — File inventory
 
+[← Architecture](../README.md) · [L3 · Pipeline 1 of 9](../../README.md#l3--architecture) · [Read code →](02-read-code.md)
+
 > **Pipeline position:** Step 1 (`list_files`, runs before `pipeline.STEPS` via `snapshot.read_project`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-8--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-1-of-9--list_files-list-and-classify-project-files) · **Index:** [`docs/architecture/README.md`](../README.md) · **Related:** [`daodan.formats`](../../../daodan/formats/README.md) · [`daodan.secrets`](../../../daodan/secrets/README.md) · [Secrets & Masking](../services/secrets-and-masking.md)
 
 ## Responsibility
 
@@ -25,7 +27,7 @@ detecting a language again. What the inventory is and who reads it is in the
 
 ### Contract departures
 
-None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps).
+None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps).
 
 ## Mechanics
 
@@ -47,17 +49,22 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    - a dot directory, except the project's configuration folders `READ_DOT_DIRECTORIES` (`.config`, `.github`,
      `.maestro`, `.mise`);
    - a dependency or build folder, `DEPENDENCY_DIRS` (`__pycache__`, `build`, `dist`, `node_modules`, `target`,
-     `vendor`, `venv`). Both lists are data of `daodan/formats/data/file-formats.json`;
+     `vendor`, `venv`), unless Git answered, tracks a file in it and Linguist does not call it vendored
+     (`Perimeter._committed`): a `src/build/` or `build/package/` the project commits is walked, a committed
+     `node_modules/`, `vendor/` or `dist/` is not. Vendored is what the project's `.gitattributes` says with
+     `linguist-vendored`, else Linguist's expressions over the path from the work tree's top, as the inventory reads a
+     file. Without Git the name prunes. Both lists are data of
+     `daodan/formats/data/file-formats.json`;
    - a symbolic link or a Windows junction, whether or not its target exists.
 
-   `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the links and the
-   count of ignored paths.
+   `source_files.scope_record` writes what was pruned into the header's `scope`: the dot directories, the dependency
+   and build folders Git does not ignore, the links and the count of ignored paths.
 3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, and an environment file by its name (`.env`, `.env.*`, `*.env`). No file is left out because its name
-   speaks of secrets
-   ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-with-secretlint.md),
-   [ADR](../../adr/2026-12-06-name-environment-files-with-one-rule-and-open-a-true-one-only-in-the-container.md)).
+   folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
+   `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
+   The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
+   source reader, command discovery or Kiri uses it.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a
@@ -82,6 +89,10 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 
 `excluded` is metadata for later steps and the map: Step 2 reads every inventoried file, excluded or not.
 
+Every reader that holds the inventory against the tree (`snapshot.compare_files`, the lexical index, scope selection,
+the semantic map, the scope confirmation) asks `file_inventory.inventoried_paths`: the walk less what this step leaves
+out as a gap. A file over the size limit is a gap, never a change of the tree.
+
 ## Gaps
 
 The gaps are in the header's `gaps`; the record of a gap is described in [Gaps](../../concepts/gaps.md).
@@ -105,3 +116,7 @@ tell binary files apart.
   of `modules.json`, and restates the header's `excluded`, `excluded_unknown` and `gaps` in the pre-map.
 - The callers are the CLI (`daodan snapshot write`), MCP and the App: see
   [Pipeline orchestration](../services/pipeline-orchestration.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How does Daodan read the files? →](02-read-code.md)

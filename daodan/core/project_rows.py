@@ -12,8 +12,9 @@ import json
 import uuid
 from pathlib import Path
 
+from daodan.core import node_model
 from daodan.core.module_taxonomy import from_legacy_type
-from daodan.core.project_file import REFERENCES
+from daodan.core.project_file import PRODUCER_FIELDS, REFERENCES
 
 __all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "to_envelope", "tree_sha256"]
 
@@ -25,11 +26,13 @@ STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "declared"}
-DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
+DESCRIPTIVE = ("languages", "technologies", "libraries", "resolved_libraries", "installed_libraries",
+               "surface", "ui_kind", "technology", "root")
+SOURCES = ("generators",)  # kept with the attributes; `field_provenance` is the row's `sources` (`_field_sources`)
 MODULE_CLASSIFICATION = ("module_category", "module_kind", "surfaces", "runnable")
-FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
+FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete", *SOURCES)
 STEP_FIELDS = ("site", "route", "origin", "generators", "resolver", "conflict", "profile_site", "condition")
-RELATION_ATTRS = ("counts", "link_type", "key", "origin", "generators", "conflict", "profile_site", "condition",
+RELATION_ATTRS = ("counts", "link_type", "key", "origin", *SOURCES, "conflict", "profile_site", "condition",
                   "control_name", "control_role", "event", "opened_by")  # the last four: a press's `attiva` (`visual._ui_nodes`)
 
 
@@ -42,21 +45,40 @@ def _site(site: str) -> dict:
 
 
 def _evidence(items) -> list[dict]:
-    """Source evidence of the analysis from the envelope's `{path, line}`."""
-    return [{"kind": "source", "locator": item["path"],
-             **({"start_line": item["line"]} if isinstance(item.get("line"), int) and item["line"] >= 1 else {})}
-            for item in items if item.get("path")]
+    """Keep source sites and symbolic references to a record of the same analysis."""
+    out = []
+    for item in items:
+        if item.get("kind") == "artifact":
+            target = "record_key" if "record_key" in item else "record_version"
+            out.append({"kind": "artifact", "locator": item["locator"], target: item[target]})
+        elif item.get("path"):
+            site = {"kind": "source", "locator": item["path"]}
+            if isinstance(item.get("line"), int) and item["line"] >= 1:
+                site["start_line"] = item["line"]
+            out.append(site)
+    return out
 
 
 def _identity(key: str) -> dict:
     return {"producer": PRODUCER, "key": key}
 
 
+def _field_sources(item: dict) -> dict:
+    """The producers the envelope names for the fields of `item` (`field_provenance`), as a row's `sources`. A choice
+    made by hand is not one: the project file reads it from its own edits (`project_file.edit_details`)."""
+    return {field: {key: info[key] for key in PRODUCER_FIELDS if info.get(key)}
+            for field, info in (item.get("field_provenance") or {}).items() if info.get("origin") != "manual"}
+
+
+def _site_meta_key(item: dict) -> str:
+    return f"{item['path']}:{item.get('line') or ''}"
+
+
 def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[dict]:
     """The rows of one revision from an envelope built with `symbols=False`: a node per entity, an edge per
-    relation, per logical membership (`member`) and per step of a flow, a flow with one variant without profile per
-    envelope flow, and a gap per entity a gap of the envelope names. `hashes` (path -> SHA-256 of the inventory)
-    puts each file's digest in its identity, which recognises it after a rename."""
+    relation, per logical membership (`member`) and per step of a flow, a flow with its profile variants (or one
+    default variant when unprofiled), and a gap per entity a gap of the envelope names. `hashes` (path -> SHA-256 of
+    the inventory) puts each file's digest in its identity, which recognises it after a rename."""
     hashes = hashes or {}
     entities = {item["ref"]: item for item in envelope["entities"]}
     rows: list[dict] = []
@@ -76,28 +98,38 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             identity["path"] = entity["path"]
             if entity["path"] in hashes:
                 identity["sha256"] = hashes[entity["path"]]
+        provenance = entity.get("provenance") or "analysis"
         status = entity.get("status")
+        if provenance == "proposed" and status is None:
+            status = "inferred"
         if status not in STATUS:
             raise ValueError(f"{ref}: stato sconosciuto {status!r}")
         catalog = entity.get("mark") or (ref.split(":", 1)[1] if entity["type"] in ("external", "technology") else None)
-        # a value the project declares (`codebase-modules.json`) arrives as the analysis's others do, said `declared`
-        provenance = "declared" if entity.get("provenance") == "declared" else "analysis"
         rows.append({"key": ref, "kind": "node", "provenance": provenance, "evidence": _evidence(entity.get("evidence", ())),
+                     **({"version_producer": entity["version_producer"]} if entity.get("version_producer") else {}),
+                     "sources": _field_sources(entity),
                      "fields": {"parent_id": parents.get(ref), "name": entity["name"], "species": entity["species"],
                                 "position": POSITION[entity.get("location")], "status": STATUS[status],
                                 "abstraction": "concreto" if entity.get("concrete", True) else "astratto",
                                 "catalog_id": catalog,
                                 "attributes": {"identity": identity,
-                                               **{key: entity[key] for key in DESCRIPTIVE if entity.get(key) not in (None, "", [])},
+                                               **{key: entity[key] for key in ("description", *DESCRIPTIVE, *SOURCES)
+                                                  if entity.get(key) not in (None, "", [])},
                                                **{key: entity[key] for key in MODULE_CLASSIFICATION
                                                   if key in entity and entity[key] is not None}}}})
     for relation in envelope["relations"]:
         if relation["kind"] == "contains" and parents.get(relation["target"]) == relation["source"]:
             continue  # the parent says it
+        site_meta = {
+            _site_meta_key(ev): {k: ev[k] for k in ("resolver", "conflict") if k in ev}
+            for ev in relation.get("evidence", ())
+            if ev.get("path") and ("resolver" in ev or "conflict" in ev)
+        }
         attributes = {"identity": _identity(relation["ref"]),
-                      **{key: relation[key] for key in RELATION_ATTRS if key in relation}}
-        rows.append({"key": relation["ref"], "kind": "edge", "provenance": "analysis",
-                     "evidence": _evidence(relation.get("evidence", ())),
+                      **{key: relation[key] for key in RELATION_ATTRS if key in relation},
+                      **({"site_meta": site_meta} if site_meta else {})}
+        rows.append({"key": relation["ref"], "kind": "edge", "provenance": relation.get("provenance") or "analysis",
+                     "evidence": _evidence(relation.get("evidence", ())), "sources": _field_sources(relation),
                      "fields": {"source_id": relation["source"], "target_id": relation["target"], "kind": relation["kind"],
                                 "grade": relation.get("status") or "confirmed", "profile": relation.get("profile"),
                                 "attributes": attributes}})
@@ -109,7 +141,8 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
     step_edges: set[str] = set()
     for flow in envelope["flows"]:
         ref = flow["ref"]
-        rows.append({"key": ref, "kind": "flow", "provenance": "analysis",
+        rows.append({"key": ref, "kind": "flow", "provenance": flow.get("provenance") or "analysis",
+                     "sources": _field_sources(flow),
                      "fields": {"name": flow.get("label") or entities[flow["entry"]]["name"], "feature_id": None,
                                 "attributes": {"identity": _identity(ref),
                                                **{key: flow[key] for key in FLOW_FIELDS if key in flow}}}})
@@ -128,7 +161,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             for order, step in enumerate(v_steps):
                 if step["type"] == "stessa informazione":  # an arrow of the map, never the verb of a step
                     raise ValueError(f"{ref}: a step does not walk a stessa informazione arrow")
-                grade = step.get("confidence") or ("declared" if step.get("origin") == "dichiarato" else "confirmed")
+                grade = node_model.step_status(step)
                 s_profile = step.get("profile")
                 edge = (f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
                         + (f"#{s_profile}" if s_profile else ""))
@@ -165,6 +198,9 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                          "fields": {"subject_id": subject if known else None, "description": description,
                                     "cause": gap["reason"], "remedy": gap.get("remedy")}})
             number += 1
+    if envelope.get("passive"):
+        from daodan.core import project_records
+        rows.extend(project_records.zap(report) for report in envelope["passive"])
     return rows
 
 
@@ -186,6 +222,9 @@ def assign(rows: list[dict], ids: dict[str, str]) -> list[dict]:
     for row in rows:
         new = {**row, "id": ids[row["key"]],
                "fields": {**row["fields"], **{name: ref(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}}
+        if row.get("evidence"):
+            new["evidence"] = [{**item, "record_id": ref(item["record_key"])} if "record_key" in item else item
+                               for item in row["evidence"]]
         if "endpoints" in row:
             new["endpoints"] = [{**item, "node_id": ref(item["node_id"])} for item in row["endpoints"]]
         if "edges" in row:
@@ -233,19 +272,27 @@ def source(manifest: Path, commit: str | None = None, committed_at: str | None =
 # The same node at the next analysis (`docs/specs/project-file.md`, «Recognising the same node at re-analysis»)
 
 
+KEYED = {"node": ("nodes", "attributes_json"), "flow": ("flows", "attributes_json"),
+         "record": ("technical_records", "payload_json")}  # the kinds recognised by key, and where the key is kept
+
+
 def _key(row: dict) -> str | None:
-    return ((row["fields"].get("attributes") or {}).get("identity") or {}).get("key")
+    """The identity key of a node, a flow or a record (`project_records`); None for a row that has none."""
+    held = row["fields"].get("payload" if row["kind"] == "record" else "attributes")
+    identity = held.get("identity") if isinstance(held, dict) else None
+    return identity.get("key") if isinstance(identity, dict) else None
 
 
 def _signature(row: dict) -> tuple:
     """What identifies an object that is no node or flow once the objects it points at are reconciled: an edge by
-    its ends, kind, profile, grade and the attributes its key carries (a press's control name and event, which set
-    apart two controls between the same two screens); a variant by flow and profile; a step by variant, first edge and
+    its ends, kind, profile and the attributes its key carries (a press's control name and event, which set apart
+    two controls between the same two screens), never by its grade: an edge that goes from deduced to confirmed is
+    the same edge, with a new version; a variant by flow and profile; a step by variant, first edge and
     order among the steps of that variant on that edge; a gap by subject and text."""
     fields = row["fields"]
     if row["kind"] == "edge":
         attributes = fields.get("attributes") or {}
-        return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"), fields["grade"],
+        return ("edge", fields["source_id"], fields["target_id"], fields["kind"], fields.get("profile"),
                 *(json.dumps(attributes.get(key), sort_keys=True)
                   for key in ("link_type", "key", "conflict", "site",
                               *(("control_name", "event") if fields["kind"] == "attiva" else ()))))
@@ -267,14 +314,35 @@ def _step_signatures(rows: list[dict], ids) -> dict:
     return out
 
 
+def _returned(db, head: int, wanted: list[tuple[str, str]]) -> dict[tuple[str, str], str]:
+    """(kind, key) -> the id of the node, flow or record that had that key and is not active at `head`, for the keys
+    of `wanted`: an object the analysis took away and brings again is the same object, so it takes its id back and its
+    history goes on. Of several that had the key, the one that ended last. One read of each table, whatever the
+    number of keys."""
+    wanted = set(wanted)
+    found: dict[tuple[str, str], tuple[int, str]] = {}
+    for kind, (table, column) in KEYED.items() if wanted else ():
+        for object_id, key, ended in db.execute(
+                f"SELECT v.object_id, json_extract(t.{column}, '$.identity.key'), max(v.until_rev)"
+                f" FROM versions AS v JOIN {table} AS t USING (version_id)"
+                f" WHERE v.until_rev IS NOT NULL AND v.until_rev <= ? AND NOT EXISTS (SELECT 1 FROM versions AS w"
+                f" WHERE w.object_id = v.object_id AND w.from_rev <= ? AND (w.until_rev IS NULL OR ? < w.until_rev))"
+                f" GROUP BY v.object_id, 2", (head, head, head)):
+            if (kind, key) in wanted and found.get((kind, key), (0, "")) < (ended, object_id):
+                found[kind, key] = (ended, object_id)
+    return {slot: object_id for slot, (_, object_id) in found.items()}
+
+
 def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()) -> list[dict]:
     """The rows of a new analysis (`from_envelope`, by key) with the object ids of revision `head` they continue,
-    before any diff: the same key and kind keep the id; a file gone and one come with a digest equal and unique in
+    before any diff: the same key and kind keep the id (a node, a flow, a record of `project_records`), also when the object was taken away by an earlier analysis and
+    comes again (`_returned`); a file gone and one come with a digest equal and unique in
     both inventories (the head's files and `hashes`, path -> SHA-256 of the new inventory) keep it, with or without
     Git, and the symbols of a reconciled file follow it; a copy, whose original is still there, gets a new id; several
     candidates get no automatic match but a `technical_records` `identity_match` (new id, candidates, digest, keys)
     and a gap that names it. An edge, a variant, a step or a gap keeps its id only when its reconciled ends and the
-    rest of its signature are the same (Git's similarity has no part). The nodes of the files of `unread` (paths a
+    rest of its signature are the same (Git's similarity has no part); a unique unmatched edge can follow a line shift in its file
+    (`unique_sites`). Grade is outside the signature. The nodes of the files of `unread` (paths a
     partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
     proposals. A new observation gets a new UUID."""
     from daodan.core import project_file
@@ -306,7 +374,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     keyed: dict[tuple, str] = {}  # (kind, key) -> old id, the keys of renamed files and their symbols translated
     for object_id, row in old.items():
         key = _key(row)
-        if key is None or row["kind"] not in ("node", "flow"):
+        if key is None or row["kind"] not in KEYED:
             continue
         for before, after in renamed.items():
             if key == f"file:{before}":
@@ -314,35 +382,71 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
             elif key.startswith(f"symbol:{before}::"):
                 key = f"symbol:{after}::{key[len(f'symbol:{before}::'):]}"
         keyed[row["kind"], key] = object_id
+    returned = _returned(db, head, [(row["kind"], row["key"]) for row in rows
+                                    if row["kind"] in KEYED and (row["kind"], row["key"]) not in keyed])
     ids: dict[str, str] = {}
     for row in rows:
-        if row["kind"] in ("node", "flow"):
-            ids[row["key"]] = keyed.get((row["kind"], row["key"])) or str(uuid.uuid4())
+        if row["kind"] in KEYED:
+            slot = row["kind"], row["key"]
+            ids[row["key"]] = keyed.get(slot) or returned.get(slot) or str(uuid.uuid4())
 
     def through(key):
         return ids.get(key, key)
-
-    def match(kind, signature_of):
-        """Ids for the rows of `kind` whose signature, read through `ids`, an old object of that kind has."""
-        olds = {}
-        for row in old.values():
-            if row["kind"] == kind:
-                olds.setdefault(signature_of(row, lambda value: value), []).append(row["id"])
-        for row in rows:
-            if row["kind"] == kind:
-                found = olds.get(signature_of(row, through)) or []
-                ids[row["key"]] = found.pop(0) if found else str(uuid.uuid4())
 
     def mapped(row, read):
         fields = {**row["fields"], **{name: read(row["fields"].get(name)) for name in REFERENCES[row["kind"]]}}
         return _signature({**row, "fields": fields})
 
-    match("edge", mapped)
-    match("variant", mapped)
+    def unique_sites(edges, read):
+        """Unmatched calls by file. A second candidate on either side makes the correspondence ambiguous."""
+        sites = {}
+        for edge in edges:
+            fields = edge["fields"]
+            attrs = fields.get("attributes") or {}
+            site = attrs.get("site")
+            if not isinstance(site, str):
+                continue
+            place = _site(site)
+            if "start_line" not in place or not place["locator"]:
+                continue
+            # The full site remains in the version. Only this second lookup omits its line.
+            at_file = {**fields, "attributes": {**attrs, "site": place["locator"]}}
+            key = (mapped({**edge, "fields": at_file}, read),
+                   json.dumps([attrs.get("route"), attrs.get("condition")], sort_keys=True))
+            sites[key] = edge if key not in sites else None
+        return sites
+
+    def match(kind):
+        """Match exact signatures first, preferring the same grade when several edges share a signature."""
+        olds, unmatched = {}, []
+        for row in old.values():
+            if row["kind"] == kind:
+                olds.setdefault(mapped(row, lambda value: value), []).append(row)
+        for row in rows:
+            if row["kind"] != kind:
+                continue
+            found = olds.get(mapped(row, through))
+            if not found:
+                unmatched.append(row)
+                continue
+            same = next((index for index, one in enumerate(found)
+                         if one["fields"].get("grade") == row["fields"].get("grade")), 0)
+            ids[row["key"]] = found.pop(same)["id"]
+        if kind == "edge" and unmatched:
+            previous = unique_sites((edge for group in olds.values() for edge in group), lambda value: value)
+            for key, edge in unique_sites(unmatched, through).items():
+                if edge is not None and previous.get(key) is not None:
+                    ids[edge["key"]] = previous[key]["id"]
+        for row in unmatched:
+            if row["key"] not in ids:
+                ids[row["key"]] = str(uuid.uuid4())
+
+    match("edge")
+    match("variant")
     olds = _step_signatures(list(old.values()), lambda value: value)
     for signature, row in _step_signatures(rows, through).items():
         ids[row["key"]] = olds[signature]["id"] if signature in olds else str(uuid.uuid4())
-    match("gap", mapped)
+    match("gap")
     for path, candidates in proposals:
         record = f"identity_match:{path}"
         rows = rows + [
@@ -372,9 +476,18 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
 # Reading a project file back into the envelope (`daodan/visual@1`) so the app and explorer show it without a run
 
 
-def _evidence_back(items) -> list[dict]:
-    return [{"path": item["locator"], **({"line": item["start_line"]} if item.get("start_line") else {})}
-            for item in items if item.get("kind") == "source" and item.get("locator")]
+def _evidence_back(items, records) -> list[dict]:
+    out = []
+    for item in items:
+        if item["kind"] == "artifact":
+            version = item["record_version"]
+            if version in records and records[version] is None:
+                continue  # the associated tool record failed validation
+            out.append({"kind": "artifact", "locator": item["locator"], "record_version": version,
+                        **({"record_key": records[version]} if version in records else {})})
+        elif item.get("locator"):
+            out.append({"path": item["locator"], **({"line": item["start_line"]} if item.get("start_line") else {})})
+    return out
 
 
 def _site_back(items) -> str:
@@ -397,6 +510,8 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
         return "group", None
     if species == "store":
         return "store", attrs.get("node_type") or "store"
+    if species == "dispositivo" and ref.startswith("dispositivo:"):
+        return species, species  # UI devices live outside the project but belong in the UI view
     if location == "external":
         return "external", species
     if species == "modulo":
@@ -407,10 +522,22 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
     return species, species
 
 
+def _sources(row: dict) -> dict:
+    """The optional sources of a node, a relation or a flow of a project file: its `generators` and the producers of
+    its fields, as the envelope's `field_provenance`."""
+    result = {}
+    generators = (row["fields"].get("attributes") or {}).get("generators")
+    if isinstance(generators, list) and generators and all(isinstance(item, str) for item in generators):
+        result["generators"] = generators
+    if row.get("sources"):
+        result["field_provenance"] = {field: dict(producer) for field, producer in row["sources"].items()}
+    return result
+
+
 def to_envelope(db) -> dict:
     """The `daodan/visual@1` envelope reconstructed from the head revision of a `.daodan` project file, so the app
     and explorer can view, search and edit a saved project file without a live checkout or analysis run."""
-    from daodan.core import project_file
+    from daodan.core import project_file, project_records
     head_rev = project_file.head(db)
     project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
     source = project_file.source_of(db)
@@ -420,8 +547,19 @@ def to_envelope(db) -> dict:
     ).fetchone()
     config = json.loads(config_json) if config_json else {}
     rows = project_file.state(db, head_rev)
+    records = {row["version_id"]: _key(row) for row in rows.values() if row["kind"] == "record" and _key(row)}
+    passive, gaps = [], []
+    for row in rows.values():
+        if row["kind"] != "record" or row["fields"]["kind"] != "zap":
+            continue
+        report = project_records.saved_zap(row["fields"]["payload"])
+        if report is None:
+            records[row["version_id"]] = None
+            gaps.append({"refs": [], "reason": "passive_scan_not_finished"})
+        else:
+            passive.append(report)
     opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
-    base_names = project_file.analysis_names(db, head_rev)
+    edits = project_file.edit_details(db, head_rev)
 
     ref_of: dict[str, str] = {}
     used_refs: dict[str, set[str]] = {"node": set(), "flow": set()}
@@ -459,9 +597,11 @@ def to_envelope(db) -> dict:
             "status": STATUS_BACK.get(f["status"], f["status"]),
             "concrete": f["abstraction"] == "concreto",
             "provenance": row["provenance"],
-            "evidence": _evidence_back(row.get("evidence", ())),
+            "evidence": _evidence_back(row.get("evidence", ()), records),
             "gaps": [],
         }
+        if "version_producer" in row:
+            entity["version_producer"] = dict(row["version_producer"])
         if node_type is not None:
             entity["node_type"] = node_type
         if f.get("catalog_id"):
@@ -475,10 +615,11 @@ def to_envelope(db) -> dict:
             entity["path"] = identity.get("path") or ref.removeprefix("file:")
         elif kind == "directory":
             entity["path"] = ref.removeprefix("directory:")
-        for extra in ("languages", "technologies", "libraries"):
+        for extra in DESCRIPTIVE:
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
-        if species == "modulo":
+        entity.update(_sources(row))
+        if species == "modulo" or any(key in attrs for key in MODULE_CLASSIFICATION):
             cat = attrs.get("module_category") if attrs.get("module_category") is not None else attrs.get("category")
             mkind = attrs.get("module_kind") if attrs.get("module_kind") is not None else attrs.get("kind")
             surfs = attrs.get("surfaces")
@@ -499,10 +640,8 @@ def to_envelope(db) -> dict:
                 entity["surfaces"] = list(surfs)
             if isinstance(run, bool):
                 entity["runnable"] = run
-        if row["provenance"] == "manual":
-            entity["manual"] = True
-        if oid in base_names and base_names[oid] != f["name"]:
-            entity["analysis_name"] = base_names[oid]
+        if oid in edits:
+            project_file.mark_edits(entity, edits[oid], "name")
         if oid in opened_conflicts:
             entity["conflict"] = True
         entities.append(entity)
@@ -563,25 +702,32 @@ def to_envelope(db) -> dict:
         if edge_key.startswith("step:"):
             continue
         attrs = f.get("attributes") or {}
+        ev_list = _evidence_back(row.get("evidence", ()), records)
+        site_meta = attrs.get("site_meta") if isinstance(attrs.get("site_meta"), dict) else None
+        if site_meta:
+            ev_list = [{**ev, **site_meta.get(_site_meta_key(ev), {})} if ev.get("path") else ev for ev in ev_list]
         rel: dict = {
             "ref": edge_key,
             "kind": f["kind"],
+            "provenance": row["provenance"],
             "source": src,
             "target": dst,
             "status": GRADE_BACK.get(f["grade"], f["grade"]),
-            "evidence": _evidence_back(row.get("evidence", ())),
+            "evidence": ev_list,
         }
         if f.get("profile") is not None:
             rel["profile"] = f["profile"]
         for extra in RELATION_ATTRS:
-            if extra in attrs:
+            if extra in attrs and extra not in SOURCES:
                 rel[extra] = attrs[extra]
+        rel.update(_sources(row))
+        if oid in edits:
+            project_file.mark_edits(rel, edits[oid], "kind")
         relations.append(rel)
 
     variants_by_flow: dict[str, list[dict]] = {}
     steps_by_variant: dict[str, list[dict]] = {}
     flow_gaps: dict[str, list[dict]] = {}
-    gaps: list[dict] = []
     flow_ids = {oid for oid, row in rows.items() if row["kind"] == "flow"}
     for row in rows.values():
         if row["kind"] == "variant":
@@ -683,6 +829,7 @@ def to_envelope(db) -> dict:
         divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
         flow_dict: dict = {
             "ref": ref,
+            "provenance": row["provenance"],
             "entry": entry_ref,
             "entry_kind": attrs.get("entry_kind") or "azione",
             "complete": bool(attrs.get("complete", True)),
@@ -697,10 +844,9 @@ def to_envelope(db) -> dict:
         for extra in ("site", "column", "event", "shape"):
             if extra in attrs:
                 flow_dict[extra] = attrs[extra]
-        if row["provenance"] == "manual":
-            flow_dict["manual"] = True
-        if oid in base_names and base_names[oid] != f["name"]:
-            flow_dict["analysis_name"] = base_names[oid]
+        flow_dict.update(_sources(row))
+        if oid in edits:
+            project_file.mark_edits(flow_dict, edits[oid], "label")
         if oid in opened_conflicts:
             flow_dict["conflict"] = True
         flows.append(flow_dict)
@@ -721,8 +867,10 @@ def to_envelope(db) -> dict:
             "git_commit": source.get("git_commit"),
             "git_committed_at": source.get("git_committed_at"),
             "snapshot_digest": source.get("tree_sha256") or (config.get("snapshot_digest") if isinstance(config, dict) else None),
+            **({"pipeline": config["pipeline"]} if isinstance(config.get("pipeline"), dict) else {}),
         },
         "entities": entities,
+        **({"passive": passive} if passive else {}),
         "relations": relations,
         "memberships": memberships,
         "flows": flows,

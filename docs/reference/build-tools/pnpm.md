@@ -9,7 +9,7 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | static read of `pnpm-workspace.yaml`; model through `npm query` (pnpm has no model command of its own in Daodan); command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 6 index; step 7 recorded tests, builds and starts |
+| Capabilities | static read of `pnpm-workspace.yaml`; model through `npm query` (pnpm has no model command of its own in Daodan); command nodes `pnpm run <script>`; restore and `pnpm rebuild` through Corepack; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [pnpm.io](https://pnpm.io/) |
 | Pinned version | none of Daodan's: the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); fallback table `PNPM_LOCKS` |
 | Trigger files | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, a `packageManager` field that names `pnpm` |

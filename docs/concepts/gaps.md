@@ -1,17 +1,24 @@
 # Gaps
 
-A gap is a record of something Daodan could not do or could not establish, with its cause and, where there is one, a
-remedy. This page explains why gaps exist, what a gap record holds, where it is kept, the classes of gap, and how a
-gap reaches the person. Other terms are in the [glossary](glossary.md).
+[← Flows and links](flows-and-links.md) · [L2 · Concepts 3 of 5](../README.md#l2--concepts) · [Modules →](modules.md)
+
+A **gap** tells you what Daodan could not establish, why, and what might help. A missing link in the map
+can mean that Daodan lacked evidence. The application may still work.
+
+Suppose the trace of the [order request](flows-and-links.md#how-sure-is-this-path) stops before the server.
+Read the reason at the call site.
+
+- **`no handler`** means Daodan found no matching route. Compare the method and path in the request with
+  the routes the analysis found.
+- **`several handlers`** means more than one route matched equally well. Inspect the candidates and check
+  which service the deployment uses.
+
+In both cases you can still inspect the steps leading up to the request.
 
 ## Why gaps exist
 
-An analysis is never complete: a tool is missing, a host is not approved, a value is computed at run time, a test
-does not end. Daodan has two honest choices at such a point, to guess or to say what is missing. It always says. A map
-that silently drops what it could not read looks complete and is wrong; a map with gaps says exactly how far it can be
-trusted and what would extend it.
-
-Three decisions make a gap the required outcome rather than a fallback:
+A missing tool, a refused network request or a value computed at runtime can each leave a question open.
+Three design decisions explain when Daodan records a gap.
 
 - Project code runs only in Daodan's container. Without a container, the step is a gap with its cause, never a run on
   the host ([ADR](../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
@@ -63,8 +70,8 @@ and `cause`, one row per entity it names, and no remedy. See the [project file s
 | Place | What it holds |
 | --- | --- |
 | The manifest's metadata | files the inventory left out (`file_too_large`, `file_unreadable`) |
-| `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 5 |
-| the results of the analyzers (step 6) and of the observers (step 7) | each one's `gaps` list |
+| `stack.json`, `premap.json`, `entry-points.json` | the `gaps` list of steps 3, 4 and 6 |
+| the results of the analyzers (step 5) and of the observers (step 7) | each one's `gaps` list |
 | `pipeline-events.jsonl` | each gap a step emits, as an event of kind `gap` with its step |
 | `flow-links.json` | the gaps of the links, and `source_gaps` of the entry sources |
 | the envelope and the `.daodan` file | the gaps of the map |
@@ -135,7 +142,8 @@ The tools ran and one fact could not be tied to another.
 
 - `link_outside`: a symbolic link that points outside the project, or a path that passes through a link, is left
   out of the copy the container gets.
-- `output_withheld`: an output file holds the value of a variable Daodan keeps nowhere, so the file is not kept.
+- `output_withheld` means Daodan could not verify the text or safely remove a secret. The affected content
+  stays out of the results. Check the command's exit code separately.
 
 ### Coverage of the observation
 
@@ -145,7 +153,7 @@ last four are the runtime coverage (`RUNTIME_GAPS`).
 
 ## Gap and hole
 
-A hole is the narrower record of step 6. It is one reference of the code, a call or a read, that the index of a
+A hole is the narrower record of step 5. It is one reference of the code, a call or a read, that the index of a
 call-resolution engine does not answer. Holes are rows of the `holes` table of `engine-edges.sqlite`, each with its
 file, position, `class` and `reason`. The classes are listed in `code_graph.HOLES`, such as `no-occurrence`,
 `computed-callee` or `dynamic-import`; an engine's adapter may name its own cause for a position it does not answer.
@@ -153,13 +161,13 @@ file, position, `class` and `reason`. The classes are listed in `code_graph.HOLE
 | | Gap | Hole |
 | --- | --- | --- |
 | About | a step, a tool, a host, a file, a link | one reference at one position |
-| Written by | every step | step 6 only |
+| Written by | every step | step 5 only |
 | Kept in | the steps' records, the journal, the envelope, the `.daodan` file | `engine-edges.sqlite` |
 | Closed by | the remedy, then a new analysis | an edge observed in a run at that site |
 
 Holes are counted, not listed one by one as gaps: each language satisfies `sites = answered + holes`, and its coverage
 is `complete` only with no hole left, otherwise `lower-bound`. A hole is no answer; it never means "this call goes
-nowhere". See [06 · Call resolution](../architecture/steps/06-link-calls.md).
+nowhere". See [05 · Call resolution](../architecture/steps/05-link-calls.md).
 
 ## How a gap reaches the person
 
@@ -178,3 +186,7 @@ nowhere". See [06 · Call resolution](../architecture/steps/06-link-calls.md).
   and gaps (`ui_findings`); a result that cannot be read is a gap.
 
 See [Surfaces](../overview/surfaces.md).
+
+---
+
+[Reading guide](../README.md#l2--concepts) · [Which files belong to each module? →](modules.md)

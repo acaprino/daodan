@@ -2133,15 +2133,11 @@
           {
             "name": "ACTUAL_SERVER_URL",
             "at": "packages/cli/src/config.ts:174"
-          },
-          {
-            "name": "ACTUAL_PASSWORD",
-            "at": "packages/cli/src/config.ts:181"
           }
         ]
       },
       "what": "Runs the command line from the checkout.",
-      "note": "Every data command needs a server and its password or session; it has no interface of one of the surfaces.",
+      "note": "Data commands accept a password or a session token from options, files or the environment (packages/cli/src/config.ts:178–214).",
       "in_daodan": "not measured"
     },
     {
@@ -3857,13 +3853,20 @@
         "@actual-app/sync-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/sync-server/src/load-config.js:266",
       "required": false,
       "feature": "OpenID login set at start",
       "default_in": "packages/sync-server/src/load-config.js:265",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config-file-env.test.ts:24",
+          "how": "literal"
+        }
+      ],
       "what": "Secret of the client of the identity provider."
     },
     {
@@ -3873,13 +3876,20 @@
         "@actual-app/sync-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/sync-server/src/load-config.js:350",
       "required": false,
       "feature": "OpenID secret from a file",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config-file-env.test.ts:21",
+          "how": "reference"
+        }
+      ],
       "what": "Path of a file with that secret."
     },
     {
@@ -4193,6 +4203,26 @@
           "where": "ci",
           "at": ".github/workflows/build.yml:8",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-pr.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/netlify-release.yml:8",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-nightly-electron.yml:14",
+          "how": "literal"
         }
       ],
       "what": "Reporters, workers and retries of the tests."
@@ -4305,6 +4335,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/e2e-test.yml:49",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-generate.yml:88",
           "how": "literal"
         }
       ],
@@ -4596,6 +4631,21 @@
           "where": "ci",
           "at": ".github/workflows/e2e-test.yml:70",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:124",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:230",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-generate.yml:109",
+          "how": "literal"
         }
       ],
       "what": "Tests the built client instead of the development server."
@@ -4657,6 +4707,16 @@
           "where": "ci",
           "at": ".github/workflows/e2e-test.yml:92",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:147",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:252",
+          "how": "variable"
         }
       ],
       "what": "Number of shards in CI."
@@ -4690,12 +4750,29 @@
         "@actual-app/core"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:174",
       "required": true,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:58",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:79",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:169",
+          "how": "literal"
+        }
+      ],
       "what": "Address of the server for the command line and the library."
     },
     {
@@ -4705,12 +4782,54 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:181",
-      "required": true,
+      "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:59",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:80",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:170",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:336",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:392",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:401",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/cli/README.md:20",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/cli/README.md:209",
+          "how": "literal"
+        }
+      ],
       "what": "Password of the server; a session or an API key may stand for it."
     },
     {
@@ -4720,12 +4839,44 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:180",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:328",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:337",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:345",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:356",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:393",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:402",
+          "how": "reference"
+        }
+      ],
       "what": "Path of a file with the password."
     },
     {
@@ -4750,12 +4901,19 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:186",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:365",
+          "how": "reference"
+        }
+      ],
       "what": "Path of a file with the session."
     },
     {
@@ -4765,13 +4923,20 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:191",
       "required": false,
       "feature": "commands on a budget",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:381",
+          "how": "literal"
+        }
+      ],
       "what": "Budget the commands work on."
     },
     {
@@ -4781,13 +4946,25 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:202",
       "required": false,
       "feature": "encrypted budgets",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:60",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:81",
+          "how": "literal"
+        }
+      ],
       "what": "Password of an encrypted budget."
     },
     {
@@ -4797,13 +4974,20 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:201",
       "required": false,
       "feature": "encrypted budgets",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:366",
+          "how": "reference"
+        }
+      ],
       "what": "Path of a file with that password."
     },
     {
@@ -4813,12 +4997,29 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:220",
       "required": false,
       "default_in": "packages/cli/src/config.ts:224",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:179",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:185",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:195",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds a synced budget is reused."
     },
     {
@@ -4828,12 +5029,19 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:231",
       "required": false,
       "default_in": "packages/cli/src/config.ts:235",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:205",
+          "how": "literal"
+        }
+      ],
       "what": "Seconds to wait for the lock."
     },
     {
@@ -4843,12 +5051,29 @@
         "@actual-app/cli"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "packages/cli/src/config.ts:244",
       "required": false,
       "default_in": "packages/cli/src/config.ts:246",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:246",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:252",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/cli/src/config.test.ts:258",
+          "how": "literal"
+        }
+      ],
       "what": "Switches the lock off."
     },
     {
@@ -4932,6 +5157,11 @@
           "where": "ci",
           "at": ".github/workflows/electron-master.yml:121",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-nightly-electron.yml:98",
+          "how": "secret"
         }
       ],
       "what": "Team of the Apple signature."
@@ -5008,6 +5238,11 @@
           "where": "ci",
           "at": ".github/workflows/publish-mac-app-store.yml:82",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-nightly-electron.yml:95",
+          "how": "secret"
         }
       ],
       "what": "Certificate that signs the desktop app."
@@ -5031,6 +5266,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/publish-mac-app-store.yml:83",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-nightly-electron.yml:94",
           "how": "secret"
         }
       ],
@@ -5146,6 +5386,11 @@
           "where": "ci",
           "at": ".github/workflows/publish-ios.yml:91",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:132",
+          "how": "secret"
         }
       ],
       "what": "Key of App Store Connect."
@@ -5165,6 +5410,11 @@
           "where": "ci",
           "at": ".github/workflows/publish-ios.yml:99",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:130",
+          "how": "secret"
         }
       ],
       "what": "Identifier of that key."
@@ -5183,6 +5433,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/publish-ios.yml:100",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:131",
           "how": "secret"
         }
       ],
@@ -5419,6 +5674,26 @@
           "where": "ci",
           "at": ".github/workflows/count-points.yml:33",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/release-notes/generate/action.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/fork-pr-welcome.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-feature-implemented.yml:39",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-apply.yml:133",
+          "how": "secret"
         }
       ],
       "what": "Token of the workflow for GitHub's API."
@@ -5437,6 +5712,61 @@
         {
           "where": "ci",
           "at": ".github/workflows/electron-master.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-generated-label.yml:26",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:28",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:143",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-close-feature-requests.yml:15",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-close-tech-support.yml:26",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-remove-help-wanted.yml:17",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/migration-warnings-comment.yml:44",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-flathub.yml:60",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:60",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:80",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-notes.yml:81",
           "how": "secret"
         }
       ],
@@ -5549,7 +5879,13 @@
       "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:10",
       "required": true,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/size-compare.yml:186",
+          "how": "variable"
+        }
+      ],
       "what": "Repository of the run, set by the runner."
     },
     {
@@ -5630,6 +5966,16 @@
           "where": "ci",
           "at": ".github/actions/release-notes/check/action.yml:15",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/crdt-version-check.yml:23",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/size-compare.yml:58",
+          "how": "variable"
         }
       ],
       "what": "Base of the pull request."
@@ -5688,7 +6034,28 @@
       "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:17",
       "required": true,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/release-notes/generate/action.yml:30",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:77",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:95",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:120",
+          "how": "variable"
+        }
+      ],
       "what": "Version of the notes."
     },
     {
@@ -5708,6 +6075,31 @@
           "where": "ci",
           "at": ".github/workflows/issues-feature-implemented.yml:38",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-generated-label.yml:28",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:156",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:318",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/size-compare.yml:187",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-apply.yml:147",
+          "how": "variable"
         }
       ],
       "what": "Number of the pull request."
@@ -5730,6 +6122,68 @@
         }
       ],
       "what": "Start of the count of points."
+    },
+    {
+      "name": "TEST_TOKEN_EXPIRATION",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/sync-server/src/load-config.test.js:25",
+      "required": false,
+      "default_in": "packages/sync-server/src/load-config.test.js:24",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:20",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:64",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:70",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:99",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:106",
+          "how": "literal"
+        }
+      ],
+      "what": "Token lifetime in the test configuration schema."
+    },
+    {
+      "name": "TEST_OPENID_AUTHORIZATION_ENDPOINT",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "packages/sync-server/src/load-config.test.js:131",
+      "required": false,
+      "default_in": "packages/sync-server/src/load-config.test.js:129",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/sync-server/src/load-config.test.js:118",
+          "how": "reference"
+        }
+      ],
+      "what": "Authorization endpoint in the test OpenID schema."
     }
   ],
   "logins": [

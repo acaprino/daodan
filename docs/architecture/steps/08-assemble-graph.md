@@ -1,12 +1,14 @@
 # Step 08 · `assemble_graph` — Graph assembly
 
-> **Pipeline position:** Step 8 (`assemble_graph`, last step inside `pipeline.STEPS`)  
-> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-8--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
+[← Run and observe](07-run-and-observe.md) · [L3 · Pipeline 8 of 9](../../README.md#l3--architecture) · [Check dependencies →](09-check-dependencies.md)
+
+> **Pipeline position:** Step 8 (`assemble_graph`, followed by [dependency security](09-check-dependencies.md))  
+> **Guide:** [How Daodan Works](../../overview/how-daodan-works.md#step-8-of-9--assemble_graph-join-modules-routes-and-gaps) · **Index:** [`docs/architecture/README.md`](../README.md)
 
 ## Responsibility
 
-Complete the module graph with the edges that need the files read, join the HTTP calls Step 6 resolved to the
-routes Step 5 offers, and say what the graph does not hold: what a run left unobserved, the files an index left
+Complete the module graph with the edges that need the files read, join the HTTP calls Step 5 resolved to the
+routes Step 6 offers, and say what the graph does not hold: what a run left unobserved, the files an index left
 out, the languages no analyzer lists, the calls between separately indexed languages. It ends with one verdict,
 `graph.ready` or `graph.failed`, that every reader of the graph can trust.
 
@@ -16,7 +18,7 @@ out, the languages no analyzer lists, the calls between separately indexed langu
 |---|---|
 | **Step ID** | `assemble_graph` (`AssembleGraph` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `snapshot`, `modules` (`modules.json`), `entry_points` (`entry-points.json`), `edges` (`engine-edges.sqlite`), `observed` (the result of Step 7), and `flow-rules.json` when it is beside the manifest |
-| **Writes** | The `imports` and `calls` edges of `modules.json` (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Give `assemble_graph` no record of its own](../../adr/2026-11-27-give-assemble-graph-no-record-of-its-own.md)): `pipeline._run` writes its verdict into `engine-report.json` |
+| **Writes** | The `imports` and `calls` edges of `modules.json` when no earlier reader wrote them (`modules.ensure_graph`); the links cache `flow-links.json` (`flows.cached_links`, schema `flows.LINKS_SCHEMA`); `gap` events; the event `graph.ready` or `graph.failed`. It has no record of its own ([Run the analysis as nine steps with one owner per fact](../../adr/2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)): `pipeline._run` writes its verdict into `engine-report.json` |
 | **Executes project code** | Never (`EXECUTES = "no"`) |
 | **Failure** | Fatal at the step's boundary (`WITHOUT = None`). Inside it, one language's unreadable report and links that cannot be computed are gaps that stop no other report. A module graph that is not fresh is a gap too: the step goes on and ends with `graph.failed` |
 | **Freshness** | Always runs (`pipeline._fresh`): `pipeline.runtime()` reads the runtime gaps from the journal's last `graph.ready` or `graph.failed` |
@@ -29,18 +31,13 @@ included.
 
 ### Contract departures
 
-- **The module edges are not the step's alone.** The contract gives the edges between modules to this step.
-  `modules.ensure_graph` adds the `imports` and `calls` edges for whoever calls it first: in a full run that is
-  Step 7 (`script_discovery.assist`), and outside the pipeline any reader named under [Mechanics](#mechanics). The
-  step's own call then finds the graph complete and writes nothing.
 - **An input the step does not declare.** `AssembleGraph.INPUTS` does not name `premap`; `flows.link_facts` reads
   `premap.json` for the declared entries (`flow_entries.evidence`) and the deployment profiles
   (`profile_flows.load_profiles`).
-- **The join is a shared cache.** The join [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-eight-steps)
+- **The join is a shared cache.** The join [`pipeline-contract.md`](../../specs/pipeline-contract.md#the-nine-steps)
   gives to `assemble_graph` is `flows.link_facts`, kept in `flow-links.json`, which any reader may write first
-  (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`); the step counts it. The cache key
-  (`flows._links_reader_digest`) hashes a hand-written list of code files that omits `link_strategies.py`, which
-  `link_facts` calls, so a change there does not invalidate the cache.
+  (`system_brief`, `system_map`, `flow_paths`, `visual`, `mcp_service`). The step counts it. The reader
+  digest covers both `link_types.py` and `link_strategies.py`.
 - **A framework is named in the link code.** The contract asks for one adapter per kind of link, with no framework
   named in the code of the links ([Connection points](../../concepts/flows-and-links.md#connection-points)).
   `link_strategies.IpcCommandAdapter` is the Tauri `invoke` adapter, and `flows.link_facts` pairs Tauri events itself
@@ -56,7 +53,9 @@ included.
 
 1. **Complete the module graph** (`modules.ensure_graph`). A structure-only graph, as Step 4 leaves it, gets its
    `imports` edges from the resolved imports between files of different modules and its `calls` edges from the
-   resolved calls of the edge view (`module_derive._import_edges`, `_call_edges`). The call is not the step's alone:
+   resolved and observed calls of the edge view (`module_derive._import_edges`, `_call_edges`), even for a
+   physical-only graph. The caller's declaration ID distinguishes functions on one line. The same
+   reference and target count once when both static and observed evidence exist. Other readers share this step:
    the `commands` task of Step 7, `flows.cached_links`, `visual`, `system_map`, `system_brief` and `mcp_service`
    make it too, and the first one completes the file. The edge kinds are defined in
    [Modules](../../concepts/modules.md).
@@ -67,10 +66,10 @@ included.
    the store: `java`/`kotlin`, `go`/`c`, `python`/`c`, `python`/`cpp`, `java`/`c`, `java`/`cpp`
    ([Report calls between separately indexed languages as `not-joined`](../../adr/2026-12-11-report-separately-indexed-language-pairs-as-not-joined.md)).
 4. **Count the routes** (`AssembleGraph.routes` → `flows.cached_links` → `flows.link_facts` on a cache miss):
-   - **Offered:** the bound routes of Step 5 after `entry_points.one_entry`, the routes of the recorded rules, and
+   - **Offered:** the bound routes of Step 6 after `entry_points.one_entry`, the routes of the recorded rules, and
      a route only an API specification declares (`flows._spec_routes`). The same pass runs the host entry readers
-     (see [05 · `find_entry_points`](05-find-entry-points.md#contract-departures)).
-   - **Called:** the calls Step 6 resolved into `daodan/data/http-clients.json` (`http_wrappers.CLIENTS`), and the
+     (see [06 · `find_entry_points`](06-find-entry-points.md#contract-departures)).
+   - **Called:** the calls Step 5 resolved into `daodan/data/http-clients.json` (`http_wrappers.CLIENTS`), and the
      calls of the project's own wrappers of a client, which `http_wrappers.py` proves through the edges
      ([List HTTP client functions in a data table keyed by the analyzer's symbol](../../adr/2026-11-27-list-http-client-functions-in-a-data-table.md)).
    - **Linked:** `link_types.join(REST, …)` meets a call and a route on service, method and path schema. The best
@@ -82,19 +81,19 @@ included.
    - An edge that exists through a rule of `flow-rules.json`, or through a classification a model supplied, carries
      `rule: true`: the map reads its generators from it
      ([Candidate and proven links](../../concepts/flows-and-links.md#candidate-and-proven-links)).
-   - The step keeps the four counts and one gap for the calls linked to no route (`called - linked`). `linked`
-     counts edges, so a call the profiles link several times can hide an unlinked one. The per-call gaps stay in
-     `flow-links.json`.
+   - `linked` counts answered calls before profile expansion and edge deduplication. Two calls on the
+     same line count twice even if the display shows one edge. One call dispatched to two profiles counts
+     once. The gap count is `called - linked`. The per-call details stay in `flow-links.json`.
 5. **Give the verdict.** `failed` when the module graph is not fresh; `partial` when a gap of the step remains or
-   Step 7 reported `ui_gaps`; else `ready`. A `not-observed` gap does not count while Step 7 did not run or was
-   skipped. The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
+   Step 7 reported `ui_gaps`; else `ready`. When observation was switched off, Step 8 skips its coverage checks.
+   The event carries `assembly`, each language's `{state, engine}` and Step 7's `ui_controls` and
    `ui_gaps`.
 
 What a link, a connection point and a rule are, and how a flow is traced over the links, is in
 [Flows and links](../../concepts/flows-and-links.md); the decisions are
 [Join flow links only on a shared literal key, with one link type](../../adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 and
-[Add edges only from analysis or observation, never from a model](../../adr/2026-12-11-add-edges-only-from-analysis-or-observation-never-from-a-model.md).
+[Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).
 The flow traces are breadth-first searches (`flows._bfs_trace`, `flow_paths._bfs_steps`), listed in
 [Graph algorithms](../README.md#graph-algorithms). The envelope (`visual.build_envelope`) reads the same links from
 their cache; its fields are in [`visual-envelope.md`](../../specs/visual-envelope.md).
@@ -116,6 +115,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `module-graph-unavailable` | The module graph is not fresh after `ensure_graph`; the verdict is `failed` |
 | `stage-failed` | A step before this one returned `failed` |
 | `no-graph` | An analyzer lists the language and the store holds no fresh graph of it; the gap carries the stage's state and reason |
+| `files-unread` | The snapshot could only read part of a file or could not read it at all. The assembly is partial even when the index is fresh. |
 | `files-missing` | Files of a language are not in its index; the gap counts them with the three commonest reasons |
 | `unreadable-language-report` | A language's coverage could not be read |
 | `no-analyzer` | The snapshot holds files of a language no analyzer lists |
@@ -128,7 +128,7 @@ Every gap is a `gap` event of the step and a row of `assembly.gaps`.
 | `observed-conflict` | An observed edge contradicts a proven edge at the same call; both are kept |
 
 The last four are `pipeline.RUNTIME_GAPS`. The gaps of the entry sources that the links read (`source_gaps` of
-`flow-links.json`, see [05 · `find_entry_points`](05-find-entry-points.md#gaps)) are emitted here with their own
+`flow-links.json`, see [06 · `find_entry_points`](06-find-entry-points.md#gaps)) are emitted here with their own
 kinds. `module_derive` adds `calls_unavailable` to the module graph's own gaps when the resolved calls cannot be
 read.
 
@@ -141,5 +141,9 @@ read.
 - The App, the MCP server (`codebase_map_*` tools, the resource `daodan://project/live`) and the review
   ([Review](../services/review.md)) read the graph through those services.
 - Upstream: [02 · `read_code`](02-read-code.md), [04 · `find_modules`](04-find-modules.md),
-  [05 · `find_entry_points`](05-find-entry-points.md), [06 · `link_calls`](06-link-calls.md),
+  [05 · `link_calls`](05-link-calls.md), [06 · `find_entry_points`](06-find-entry-points.md),
   [07 · `run_and_observe`](07-run-and-observe.md).
+
+---
+
+[Reading guide](../../README.md#l3--architecture) · [How are dependency versions checked? →](09-check-dependencies.md)

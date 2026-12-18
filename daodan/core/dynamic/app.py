@@ -5,6 +5,14 @@ Delegates the generic container process lifecycle (`builds`, `starts`, restores,
 - UI surface resolution and `no_ui` gating from cached `ui.json` (`daodan.core.ui_context`)
 - Playwright/Chromium headless exploration (`explore.cjs`, `login_wall.cjs`, `webkit.cjs`)
 - server/client interval call joining (`_join_control_calls`) and observed-controls caching (`record`, `explore`).
+- the calls a Python desktop app makes until its window shows (`_window_recorded`): `app.cjs` marks them once, in
+  `startup-<n>.json`, and `observe` gives them as `sites`, by folder, which the dynamic step joins on the graph as the
+  tests' are; each start's replace only those the same start gave, kept per snapshot (`startup`).
+
+CPU and memory: every build and start of a run, a Python window under the recorder too, has the run's limits
+(`runner.shape`, the person's `container.shape`, given to the container by `runner.run_processes`); the recorder
+(`python_record.py`) sizes no pool and needs no parameter, it keeps only the calls it sees. A start killed for
+memory is the gap `memory_limit_reached` (`runner.memory_gap`), with the limit, in place of its own.
 
 When `ui.json` has `state == "ran"`, folders without a UI target (and without an explicit user-stated
 surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
@@ -20,12 +28,16 @@ import shlex
 import sqlite3
 from pathlib import Path
 
-from daodan.core import preparation
+from daodan.core.analysis_services import AppResult, Observer, control_observers
+from daodan.core import dynamic, preparation
 from daodan.core.dynamic import javascript
 from daodan.core.dynamic import python as python_tests
-from daodan.core.dynamic import module_runtime, runner
+from daodan.core.dynamic import module_runtime, passive_run, runner, zap
 from daodan.core.preparation import node_runtime
 from daodan.core.indexers import typescript
+
+# The recorder used by the desktop driver for window startup.
+STARTUP_OBSERVER: Observer = python_tests
 
 # Re-exported generic container runner constants and helpers (backward-compatible surface).
 DRIVER = runner.DRIVER
@@ -81,11 +93,37 @@ SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 EXPLORE = 900
 ACTIVE = ("web", "webview", "desktop")
 # Run only where a start or the UI detector states it: a toolkit among a module's technologies says that its files use
-# it (an import too, `stack_recognition.imports`), not that the module's start opens a window.
+# it (an import too, `stack_recognition.imports`), not that the module's start opens a window. A start whose program
+# reaches the toolkit's import (`script_discovery.launchers`, its `reaches`) states it, below the UI detector's targets
+# for its folder (`stated`).
 STATED = ("desktop",)
 WEB = "web"
 DEFERRED = "ui_execution_deferred"
-WINDOW_GAP = "window_not_explored"  # a native window that opened: no reader of its interface exists yet
+# A native window that opened and of which no control was pressed (its toolkit gave none, or no recorder ran), or
+# whose presses stopped when one ended the app (`app.cjs`, `pressWindow`).
+WINDOW_GAP = "window_not_explored"
+WINDOW_PRESS = 300  # seconds a window's presses may add to its driver: above `WINDOW_LIMITS.seconds` of `app.cjs`
+# What a window reader says of a start's windows (`window_reader.py`, or `window_tk.py` with `by`, through `app.cjs`:
+# `window-<n>.json`). The project's processes share the output folder, so the file is checked before use
+# (`runner.checked_json`). maxLength gives headroom above the readers' `LETTERS` (120) so Kiri's `[redacted]`
+# substitutions cannot invalidate the file; a path is the bus's child indexes, or Tk's application, widget and index.
+WINDOW_READING = {
+    "type": "object", "required": ["apps", "nodes", "controls"],
+    "properties": {
+        "apps": {"type": "integer", "minimum": 0}, "nodes": {"type": "integer", "minimum": 0},
+        "cut": {"type": "boolean"}, "by": {"enum": ["tk"]}, "tk_failed": {"type": "string", "maxLength": 2048},
+        "controls": {"type": "array", "maxItems": 300, "items": {
+            "type": "object", "required": ["role", "name", "actions"],
+            "properties": {"role": {"type": "string", "maxLength": 256}, "name": {"type": "string", "maxLength": 256},
+                           "actions": {"type": "array", "items": {"type": "string", "maxLength": 256}},
+                           "path": {"type": "array", "items": {"type": ["integer", "string"], "maxLength": 2048}}}}},
+    },
+}
+WINDOW_FAILED = {
+    "type": "object", "required": ["failed"],
+    "properties": {"failed": {"type": "string", "maxLength": 4096}},
+}
+UNRECORDED = "call_tree_not_recorded"  # a recorder that did not answer (`explore.cjs`, `app.cjs`)
 FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`benchmarks/frontiers/README.md`)
 REMEDY = (
     "where the project also starts the folder on web or webview, set that command for the folder in the app: it "
@@ -129,6 +167,20 @@ def chosen(record: dict) -> dict[str, dict]:
     return found
 
 
+def builds_of(record: dict) -> dict[str, dict]:
+    """The build a start that needs one (`needs_build`) runs first, unless it is a proposal that names its own
+    (`built_by`), by the folder of `record['builds']`: the first by `dynamic.rank`, never `proposto`."""
+    from daodan.core.commands import GRADES
+    from daodan.core.dynamic import rank
+    builds: dict[str, dict] = {}
+    for entry in sorted(
+        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
+        key=rank,
+    ):
+        builds.setdefault(entry["root"], entry)
+    return builds
+
+
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
     from daodan.core.dynamic import _same, slot, source
@@ -141,6 +193,7 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "declared_in": entry.get("declared_in"),
             "grade": entry.get("grade"),
             "argv": entry.get("argv"),
+            **({"proposed_by": entry["proposed_by"]} if "proposed_by" in entry else {}),
         }
         if any(_same(one, named) for one in picked):
             found.setdefault(entry["root"], entry)
@@ -168,6 +221,16 @@ def surfaces(units: list[dict], ui_record: dict | None = None, *, shown: bool = 
             if found:
                 held[root] = sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one))
     return held
+
+
+def stated(entry: dict, ui_by_root: dict | None) -> str | None:
+    """The surface `entry` states: one a file or a person writes; one its program reaches (`reaches`,
+    `script_discovery.launchers`) only where `ui.json` did not run or gives that surface to its folder."""
+    on = entry.get("surface")
+    if on and entry.get("reaches") and ui_by_root is not None:
+        targets = ui_by_root.get(posixpath.normpath(entry.get("root") or "."), ())
+        return on if any(target.get("surface") == on for target in targets) else None
+    return on
 
 
 def surface(entry: dict, held: dict[str, list[str]]) -> str:
@@ -284,26 +347,17 @@ def _manifest(entry: dict) -> str:
     return entry["declared_in"].partition("#")[0]
 
 
-def _compose_build(image: dict, record: dict) -> dict:
-    """A Compose service's image with BuildKit's reading of its build (`docker_builds`, `declared_in`
-    `<file>#services.<name>.build`), which resolves a Dockerfile or context a tracked .env file names: Compose's model
-    gives how it runs, BuildKit's how it builds."""
-    if not (image.get("compose_service") and image.get("compose_file")):
-        return image
-    declared = f"{image['compose_file']}#services.{image['compose_service']}.build"
-    built = next((b for b in record.get("docker_builds") or () if b.get("declared_in") == declared), None)
-    if built is None:
-        return image
-    dotenv = {**(image.get("dotenv") or {}), **(built.get("dotenv") or {})}
-    return {**image, "dockerfile": built["dockerfile"], "context": built.get("context") or ".",
-            "args": dict(built.get("args") or {}), **({"target": built["target"]} if built.get("target") else {}),
-            **({"dotenv": dotenv} if dotenv else {})}
-
-
 def _attach_docker_stages(planned_entry: dict, record: dict) -> None:
     if planned_entry["family"] != "image":
         return
-    planned_entry["image"] = _compose_build(planned_entry["image"], record)
+    from daodan.core.dynamic import compose_build
+
+    image = compose_build(planned_entry["image"], record)
+    if image.get("services"):
+        image = {**image, "services": [
+            {**svc, "build": compose_build(svc["build"], record)} if isinstance(svc.get("build"), dict) else svc
+            for svc in image["services"]]}
+    planned_entry["image"] = image
     if planned_entry["image"].get("stages"):
         return
     df = planned_entry["image"].get("dockerfile")
@@ -349,14 +403,9 @@ def plan(
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import rank
+    from daodan.core.dynamic import passive_requested
 
-    builds: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
-        key=rank,
-    ):
-        builds.setdefault(entry["root"], entry)
+    builds = builds_of(record)
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
@@ -371,21 +420,40 @@ def plan(
     apps: list[dict] = []
     gaps: list[dict] = []
     no_ui_roots: list[str] = []
+    has_passive_request = False
+    zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
-        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not entry.get("surface")
+        own = stated(entry, ui_by_root)
+        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not own
         if is_no_ui:
             no_ui_roots.append(norm_root)
             if explore and not verify:
                 continue
-        on = None if is_no_ui else surface(entry, held)
-        build = builds.get(root) if entry["needs_build"] else None
+        on = None if is_no_ui else surface({**entry, "surface": own}, held)
+        requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
+        # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
+        # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
+        # in the pod by the execution's own script (owner's decision 2026-12-13: every app).
+        isolated = requested and on == WEB and not entry.get("pilot") and zap_supported
+        if requested and not isolated:
+            unsupported = on != WEB or bool(entry.get("pilot"))
+            gaps.append({"kind": "passive_scan_not_piloted" if unsupported else "passive_scan_not_started",
+                         "root": norm_root, "path": entry["declared_in"],
+                         "detail": ("ZAP requires a web browser pilot" if unsupported else
+                                    "ZAP's isolated path needs Daodan's Kiri on Linux")})
+        # a proposal runs only where the person chose it, and then with the build it names (`module_commands.merged`),
+        # whatever that build's grade: choosing the start chose the pair
+        named = entry.get("built_by") if entry["needs_build"] and entry.get("grade") == GRADES["assistant"] else None
+        build = next((one for one in record.get("builds") or () if one.get("declared_in") == named
+                      and posixpath.normpath(one.get("root") or ".") == norm_root), None) if named else (
+            builds.get(root) if entry["needs_build"] else None)
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
         if not is_no_ui and on not in ACTIVE:
-            if entry.get("surface"):
+            if own:
                 gaps.append({
                     "kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
                     "detail": (
@@ -399,6 +467,10 @@ def plan(
                 "kind": "start_runner_not_supported", "path": one["declared_in"], "runner": one["runner"],
                 "detail": f"{one['declared_in']} runs with {one['runner']}: {why}: the app is not started",
             } for one, why in unprepared]
+        elif named and build is None:
+            gaps.append({"kind": "build_command_missing", "path": entry["declared_in"],
+                         "detail": f"{entry['declared_in']} runs after the build {named}, which the record does not "
+                                   "hold: the app is not started"})
         elif entry["needs_build"] and build is None:
             gaps.extend(
                 {key: value for key, value in gap.items() if key != "source"}
@@ -417,6 +489,7 @@ def plan(
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
                 **ui_fields,
+                **({"passive": True} if isolated else {}),
             }
             _attach_docker_stages(planned_entry, record)
             if verify:
@@ -426,6 +499,8 @@ def plan(
                     for technology in unit.get("technologies") or ()
                 })
             apps.append(planned_entry)
+            if requested and on == WEB and not entry.get("pilot"):
+                has_passive_request = True
             toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
 
     if not record.get("starts"):
@@ -444,10 +519,10 @@ def plan(
                     and (posixpath.dirname(gap["path"]) or ".") in active)
     left_out = {
         posixpath.normpath(root or ".") for root, entry in preselected.items()
-        if root not in starts and surface(entry, held) in ACTIVE
+        if root not in starts and surface({**entry, "surface": stated(entry, ui_by_root)}, held) in ACTIVE
     }
     quiet = {
-        posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE
+        posixpath.normpath(root or ".") for root, entry in starts.items() if stated(entry, ui_by_root) in ACTIVE
     } | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
@@ -463,7 +538,9 @@ def plan(
         "explore": explore,
         "seeds": list(seeds),
         "beside": beside,
+        **({"passive_requested": True} if has_passive_request else {}),
         **({"no_ui": no_ui_roots} if no_ui_roots else {}),
+        **({"source_builds": built} if (built := preparation.python.source_builds(record.get("packages"))) else {}),
     }
 
 
@@ -477,16 +554,89 @@ def _app_explore(planned: dict, one: dict) -> bool:
     return _explore_asked(planned, one) and one.get("surface") != "desktop"
 
 
-def _window_extra_outcome(one: dict, _number: int, _found: dict, _back: Path) -> tuple[dict, list[dict]]:
-    """A desktop app whose exploration was asked and whose window opened: the gap says that nothing read it."""
-    return {}, [{
+def _window_extra_outcome(one: dict, number: int, _found: dict, back: Path, asked: bool = True,
+                          kept: dict[str, list[dict]] | None = None) -> tuple[dict, list[dict]]:
+    """A desktop app whose window opened: the calls of its start where the recorder ran (`startup`, the count; in
+    `kept` by folder where every recorded process answered; `UNRECORDED` where it gave no call or some did not
+    answer, whose earlier calls then stay), the controls its reader gave of it (`controls`, those that
+    offer an action; `read`, every element read), and, where the exploration was asked, what its presses gave
+    (`explored`, the totals of `explore-<n>.json`, with the driver's gaps) or the gap that says why none was pressed."""
+    window_file = back / f"window-{number}.json"
+    reading = runner.checked_json(window_file, WINDOW_READING)
+    read = {"read": reading["nodes"], "controls": len(reading["controls"])} if reading else {}
+    explored = _exploration(back, number) if asked and _window_recorded(one) else None
+    totals = explored["totals"] if explored and isinstance(explored.get("totals"), dict) else None
+    if totals:
+        read["explored"] = totals
+    if totals and totals.get("pressed"):
+        said = None  # the driver's own gaps say what the presses left out
+    elif reading and (reading.get("by") == "tk" or reading["controls"] or reading["nodes"] > reading["apps"]):
+        why = (f"none of the {totals.get('controls', 0)} a press is the use of was pressed" if totals else
+               "none was pressed: the driver gave no result of the presses" if _window_recorded(one) else
+               "none is pressed: a press runs only under the call recorder of a Python app")
+        gave = "Tk" if reading.get("by") == "tk" else "the accessibility bus"
+        said = f"{gave} gave {reading['nodes']} elements of it, {len(reading['controls'])} with an action, and {why}"
+    elif reading:
+        no_tk = reading.get("tk_failed", "").strip()[:300]
+        said = ((f"the Tk reader gave no reading ({no_tk})" if no_tk else "no Tk application answered for it") +
+                " and its toolkit put no element of it on the accessibility bus (Kivy and Dear PyGui put none): the "
+                "window is not explored")
+    else:
+        failed = runner.checked_json(window_file, WINDOW_FAILED)
+        detail = failed["failed"].strip()[:300] if failed and failed["failed"].strip() else ""
+        why_no_reading = f" ({detail})" if detail else ""
+        said = f"the window reader gave no reading of it{why_no_reading}: the window is not explored"
+    gaps = [{
         "kind": WINDOW_GAP,
         "path": one["declared_in"],
-        "detail": (
-            f"{_command(one)} in {one['root']} opened its window on the desktop surface, whose interface the "
-            "exploration does not read yet: the window is not explored"
-        ),
-    }]
+        "detail": f"{_command(one)} in {one['root']} opened its window on the desktop surface; {said}",
+    }] if asked and said else []
+    gaps += [{"path": one["declared_in"], **item} for item in (explored or {}).get("gaps", ())]
+    if not _window_recorded(one):
+        return read, gaps
+    sites = _startup(back, number)
+    try:  # what `app.cjs` says of its mark; the folder is the project's too (`dynamic.recorded`)
+        said = dynamic.decoded(dynamic.recorded(back / f"startup-{number}.json"))
+    except (OSError, ValueError):
+        said = {}
+    said = said if isinstance(said, dict) else {}
+    silent = said["unanswered"] if type(said.get("unanswered")) is int and said["unanswered"] > 0 else 0
+    # a recorder that did not answer, even one of several, says nothing of the calls an earlier start made
+    if kept is not None and not silent and (said["answered"] if isinstance(said.get("answered"), bool) else bool(sites)):
+        kept[posixpath.normpath(one["root"] or ".")] = sites
+    if silent:
+        gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
+                     "detail": f"{_command(one)} in {one['root']} opened its window and {silent} of its recorded "
+                               f"processes did not answer in {said.get('waited')} s: their calls are not recorded"})
+    elif not sites:
+        waited = said.get("waited") if said.get("answered") is False else None
+        if type(waited) is int:
+            why = (f"its call recorder did not answer in {waited} s: an interpreter without sys.monitoring (before "
+                   "3.12), a toolkit loop that runs no Python signal handler while it waits, or a start whose calls "
+                   "take longer to write")
+        elif said.get("answered") is True:
+            why = "its call recorder gave no call of the start: a start that runs no Python code of the project"
+        else:
+            why = "its call recorder left no readable startup record"
+        gaps.append({"kind": UNRECORDED, "path": one["declared_in"],
+                     "detail": f"{_command(one)} in {one['root']} opened its window and {why}"})
+    return {"startup": len(sites), **read}, gaps
+
+
+def _window_recorded(one: dict) -> bool:
+    """Whether `one` is a Python app ready on its window (`runner.by_window`), whose start runs under the call
+    recorder: `app.cjs` asks it for the calls made until the window shows."""
+    return runner.by_window(one) and _recorded(one) == "python"
+
+
+def _window_pressed(planned: dict, one: dict) -> bool:
+    """Whether the controls of `one`'s window are pressed: a recorded Python window whose exploration is asked."""
+    return _window_recorded(one) and _explore_asked(planned, one)
+
+
+def _startup(back: Path, number: int) -> list[dict]:
+    """The sites of a start's calls until its window showed (`startup-<n>.json`, written by `app.cjs`)."""
+    return python_tests.sites(back, pattern=f"startup-{number}.json")
 
 
 def _needs_browser(planned: dict) -> bool:
@@ -545,16 +695,19 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     recorders = {_recorded(one) for one in planned["apps"] if _app_explore(planned, one)} - {None}
 
     def per_process(_idx: int, number: int, one: dict, _own: dict, path_prefix: str) -> dict:
-        if not _app_explore(planned, one):
-            return {}
-        seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
-        more = f" {shlex.quote(json.dumps(seeds))}" + (f" {one['pilot']}" if one.get("pilot") else "")
         rec = _recorded(one)
         pre_lines = (
             [f"{path_prefix}python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true"]
             if rec == "python" else []
         )
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
+        if not _app_explore(planned, one):  # a Python window's start runs under the recorder, with `app.cjs`
+            # its driver waits for the calls as long as for the window, then presses what it read where that is asked
+            pressed = _window_pressed(planned, one)
+            return {"pre_lines": pre_lines, "app_env": app_env + ("DAODAN_PRESS_WINDOW=1 " if pressed else ""),
+                    "extra_timeout": READY + (WINDOW_PRESS if pressed else 0)} if _window_recorded(one) else {}
+        seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
+        more = f" {shlex.quote(json.dumps(seeds))}" + (f" {one['pilot']}" if one.get("pilot") else "")
         return {
             "driver": EXPLORER,
             "more": more,
@@ -573,16 +726,62 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     )
 
 
+_TEXT, _TEXTS = {"type": "string"}, {"type": "array", "items": {"type": "string"}}
+_LINE = {"type": ["integer", "null"]}
+# What `explore.cjs` writes, as far as the readers of the pages index or iterate it (`observed_entries.candidates`,
+# `_join_control_calls`, `flows`, `visual`). `joined` and `handler_id` are the host's own (`_join_control_calls`):
+# a driver file that carries them is no exploration.
+EXPLORATION = {
+    "type": "object", "required": ["pages"],
+    "properties": {
+        "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+        "gaps": {"type": "array", "items": {"type": "object", "required": ["kind"], "properties": {"kind": _TEXT}}},
+        "totals": {"type": "object"},
+    },
+    "$defs": {
+        "page": {"type": "object", "required": ["url"], "properties": {
+            "url": _TEXT, "title": _TEXT, "redirected": _TEXT, "errors": _TEXTS,
+            "controls": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "control": {"type": "object", "required": ["role", "name"], "not": {"anyOf": [
+            {"required": ["joined"]}, {"required": ["handler_id"]}]}, "properties": {
+            "role": _TEXT, "name": _TEXT, "state": _TEXT, "occurrence": {"type": "integer"},
+            "url": {"type": ["string", "null"]}, "navigated": _TEXT, "opened_by": _TEXTS,
+            # An in-place observation has no executable references or trusted evidence of another click.
+            "arrival": {"type": "object", "required": ["url", "login", "controls"], "additionalProperties": False,
+                        "properties": {"url": _TEXT, "login": {"type": "boolean"},
+                                       "omitted": {"type": "integer", "minimum": 1},
+                                       "controls": {"type": "array", "items": {"$ref": "#/$defs/seen"}}}},
+            "server_node": _TEXT, "server_python": _TEXT,
+            "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"], "properties": {
+                "method": _TEXT, "url": _TEXT, "path": _TEXT}}},
+            "calls": {"type": "array", "items": {"type": "object", "required": ["name"], "properties": {
+                "name": _TEXT, "line": _LINE, "source": {"type": ["string", "null"]}, "url": _TEXT}}},
+            "handler": {"type": "object", "required": ["name", "url", "line"], "properties": {
+                "name": _TEXT, "url": _TEXT, "source": {"type": ["string", "null"]}, "line": _LINE,
+                "start": {"type": "object", "properties": {"line": _LINE, "column": _LINE}}}},
+            # each site meets the recorder's contract or is left out (`_join_control_calls`): one cannot void a file
+            "server_sites": {"type": "array", "items": {"type": "object"}},
+            "revealed": {"type": "array", "items": {"$ref": "#/$defs/control"}}}},
+        "seen": {"type": "object", "required": ["role", "name", "occurrence"], "additionalProperties": False,
+                 "properties": {"role": _TEXT, "name": _TEXT, "occurrence": {"type": "integer", "minimum": 0}}},
+    },
+}
+
+
+def _exploration(back: Path, number: int) -> dict | None:
+    """A missing, partial or malformed browser result is no result: it must not erase a separate planning gap."""
+    return runner.checked_json(back / f"explore-{number}.json", EXPLORATION)
+
+
 def _explore_extra_outcome(one: dict, number: int, found: dict, back: Path) -> tuple[dict, list[dict]]:
     command = f"{_command(one)} in {one['root']}"
-    try:
-        explored = json.loads((back / f"explore-{number}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    explored = _exploration(back, number)
+    if explored is None or not isinstance(explored.get("totals"), dict):
         return {}, [{
             "kind": "explore_failed",
             "path": one["declared_in"],
             "detail": (
-                f"{command} is up and the exploration wrote nothing: "
+                f"{command} is up and the exploration produced no usable result: "
                 f"{found.get('between_error') or _tail(_text(back / f'driver-{number}.log'))}"
             ),
         }]
@@ -605,34 +804,79 @@ def _outcome(
     return runner.outcome(one, number, built, ended, back, extra_outcome=extra if explore else None)
 
 
+def _ordinary_outputs(run_plan: dict) -> list[str]:
+    """Only the driver results and diagnostics for the processes in this execution. The app's own log stays in
+    the VM: nothing reads it, and it can hold what the browser sent (a query, a body)."""
+    names = []
+    for idx, one in enumerate(run_plan["apps"]):
+        number = one.get("_index", idx)
+        if not one.get("passive"):  # its visit runs after the execution, in a phase of its own (`passive_run`)
+            names.extend((f"app-{number}.json", f"driver-{number}.log"))
+            if _app_explore(run_plan, one):
+                names.append(f"explore-{number}.json")
+            elif _window_recorded(one):
+                names.append(f"startup-{number}.json")
+                if _window_pressed(run_plan, one):
+                    names.append(f"explore-{number}.json")
+            if runner.by_window(one):
+                names.append(f"window-{number}.json")
+        if one.get("build") and not one.get("image"):
+            names.append(f"build-{number}.log")
+        names.extend(f"verify-{number}-{i}.log" for i in range(len(one.get("verify", ()))))
+    return names
+
+
 def _browser_run_options(run_plan: dict) -> dict:
     need_browser = _needs_browser(run_plan)
     recorders = {_recorded(one) for one in run_plan["apps"] if _app_explore(run_plan, one)} - {None}
 
+    windows = any(_window_recorded(one) for one in run_plan["apps"])
+
     def browser_inputs() -> dict:
+        python = ({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER}
+                  if "python" in recorders or windows else {})
         if not need_browser:
-            return {}
+            return python
         return {
             **{f"{IN}/{path.name}": path for path in DRIVERS},
             f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
             **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
-            **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER} if "python" in recorders else {}),
+            **python,
         }
 
     return {
         "inputs": browser_inputs,
         "env": {"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if need_browser else {},
         "registries": javascript.ARCHIVES if need_browser else (),
-        "extra_timeout": EXPLORE if need_browser else 0,
+        "extra_timeout": (EXPLORE if need_browser else 0) + (READY if windows else 0)
+        + (WINDOW_PRESS if any(_window_pressed(run_plan, one) for one in run_plan["apps"]) else 0),
         "keep_root": need_browser,
+        **({"outputs": {OUT: _ordinary_outputs(run_plan)}}
+           if run_plan.get("passive_requested") or run_plan.get("_private") else {}),
+        **({"replay_execution": False} if run_plan.get("passive_requested") else {}),
+        **({"after_execute": passive_run.Visits({
+            one.get("_index", idx): {"port": one.get("port"), "seeds": sorted({*(run_plan.get("seeds") or ()),
+                                                                              *one.get("seeds", ())}),
+                                     **({"serve": True, "build": bool(one.get("build")),
+                                         "recorded": _recorded(one) is not None} if not one.get("image") else {})}
+            for idx, one in enumerate(run_plan["apps"]) if one.get("passive")}, READY)}
+           if any(one.get("passive") for one in run_plan["apps"]) else {}),
+        # a process app's second start joins the pod, which a run without services would not have
+        **({"in_pod": True} if any(one.get("passive") and not one.get("image") for one in run_plan["apps"]) else {}),
     }
 
 
 def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=None) -> dict:
-    """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True."""
+    """Run planned apps in one container run, activating browser exploration only where `_app_explore` is True.
+    The result's `sites` are the calls the Python windows made until they showed (`_window_recorded`), by folder,
+    where the recorder answered."""
+    sites: dict[str, list[dict]] = {}
+
     def extra_outcome(one: dict, number: int, found: dict, back: Path, run_plan: dict) -> tuple[dict, list[dict]]:
         if not _app_explore(run_plan, one):
-            return _window_extra_outcome(one, number, found, back) if _explore_asked(run_plan, one) else ({}, [])
+            if runner.by_window(one):
+                return _window_extra_outcome(one, number, found, back, _explore_asked(run_plan, one), sites)
+            return {}, []
         extra_fields, extra_gaps = _explore_extra_outcome(one, number, found, back)
         if "explored" in extra_fields:
             unobserved = sorted({*(run_plan.get("_ready_siblings") or ()), *(one.get("services") or ())})
@@ -651,7 +895,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
                 }]
         return extra_fields, extra_gaps
 
-    return runner.run_processes(
+    result = runner.run_processes(
         project,
         planned,
         out_dir,
@@ -661,15 +905,42 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None, *, report=
         extra_outcome=extra_outcome,
         report=report,
     )
+    # a folder's `sites`, even empty, where its recorder answered: they replace the calls that start gave before
+    return {**result, "sites": sites} if sites else result
+
+
+def startup(folder: Path, digest: str, answered: dict[str, list[dict]]) -> list[dict]:
+    """The calls of every window's start until it showed, kept for snapshot `digest` (`startup.json` in `folder`,
+    Daodan's own): those of a folder whose recorder `answered` now replace that folder's, the others' stay."""
+    from daodan.core.run_store import _write_json_atomic
+    file = Path(folder) / "startup.json"
+    try:
+        raw = json.loads(file.read_text(encoding="utf-8"))
+        entries = raw["starts"] if isinstance(raw, dict) and raw.get("digest") == digest and isinstance(raw.get("starts"), dict) else {}
+        held = {
+            key: [site for site in found if dynamic.well_formed(site)]
+            for key, found in entries.items()
+            if isinstance(key, str) and isinstance(found, list)
+        }
+    except (OSError, ValueError, AttributeError):
+        held = {}
+    starts = {**held, **answered}
+    file.parent.mkdir(parents=True, exist_ok=True)
+    _write_json_atomic(file, {"digest": digest, "starts": starts})
+    return python_tests.merged([site for found in starts.values() for site in found])
 
 
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family_name: str | None) -> list[dict]:
     """Place each pressed control's recorded server interval sites (`server_sites`) onto snapshot references via
-    `dynamic.join`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
+    `dynamic.control_calls`, and attach confirmed client call edges between functions executed during the press (`calls`)."""
     from daodan.core import code_graph, dynamic, engine_pass, observed_entries, resolve_edges
     if not Path(manifest).is_file():
         return pages
-    observer = javascript if family_name == "node" else python_tests if family_name == "python" else None
+    controls = [control for page in pages for control in observed_entries._walk(page.get("controls") or [])
+                if control.get("state") == "pressed"]
+    if not controls:
+        return pages
+    observer = control_observers(dynamic.observers()).get(family_name)
     rel_folder = posixpath.dirname(str(declared_in or "").partition("#")[0])
     try:
         with code_graph.Snapshot(manifest) as snapshot:
@@ -698,105 +969,113 @@ def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, fam
                     found = [d for d in decls_by_file.get(rel, ()) if abs(d[1] - line) <= 1]
                 return min(found, key=lambda d: (d[2] - d[1], abs(d[1] - line)))[0] if found else None
 
-            for page in pages:
-                for control in observed_entries._walk(page.get("controls") or []):
-                    if control.get("state") != "pressed":
-                        continue
-                    joined: dict[tuple, dict] = {}
-                    raw_sites = control.get("server_sites") or []
-                    if observer and raw_sites:
-                        if observer is javascript:
-                            node = control.get("server_node")
-                            norm = [
-                                {**site, "role": "call",
-                                 "callees": [javascript._callee(c, node) for c in site.get("callees") or ()]}
-                                for site in raw_sites
-                            ]
-                        else:
-                            norm = list(raw_sites)
-                        for language in observer.LANGUAGES:
-                            rows, _facts = dynamic.join(snapshot, language, norm, edges, observer)
-                            for row in rows:
-                                caller = row["caller"] or f"{row['file']}::<module>"
-                                callee = row["target_id"] or row["symbol"]
-                                item = {
-                                    "caller": caller, "callee": callee,
-                                    **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
-                                    **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
-                                    "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
-                                    "verdict": row["verdict"], "resolver": row["resolver"],
-                                }
-                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
-                    caught = control.get("handler") or {}
-                    handler_id = decl_at(
-                        caught.get("source") or caught.get("url"),
-                        (caught.get("start") or {}).get("line") or caught.get("line"),
-                    )
+            server = dynamic.control_calls(snapshot, observer, controls) if observer else {}
+            by_caller = {}
+            for edge in edges:
+                if edge.get("reference_id") is not None and edge.get("caller"):
+                    by_caller.setdefault(edge["caller"], []).append(edge)
+            for number, control in enumerate(controls):
+                rows = server.get(number, [])
+                caught = control.get("handler") or {}
+                handler_id = decl_at(
+                    caught.get("source") or caught.get("url"),
+                    (caught.get("start") or {}).get("line") or caught.get("line"),
+                )
+                if handler_id:
+                    control["handler_id"] = handler_id
+                if edges and (control.get("calls") or handler_id):
+                    ran_ids = {
+                        d for call in control.get("calls") or ()
+                        if (d := decl_at(call.get("source"), call.get("line")))
+                    }
                     if handler_id:
-                        control["handler_id"] = handler_id
-                    if edges and (control.get("calls") or handler_id):
-                        ran_ids = {
-                            d for call in control.get("calls") or ()
-                            if (d := decl_at(call.get("source"), call.get("line")))
-                        }
-                        if handler_id:
-                            ran_ids.add(handler_id)
-                        for edge in edges:
-                            ref = edge.get("reference_id")
-                            caller = edge.get("caller")
-                            target = edge.get("target_id")
-                            if ref is None or caller not in ran_ids:
-                                continue
-                            if (target and target in ran_ids) or edge.get("verdict") == "external":
-                                callee = target or edge.get("symbol") or ""
-                                item = {
-                                    "caller": caller, "callee": callee,
-                                    **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
-                                    **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
-                                    "reference_id": ref, "file": edge["file"], "line": edge["l0"],
-                                    "verdict": edge["verdict"], "resolver": edge["resolver"],
-                                }
-                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
-                    if joined:
-                        control["joined"] = sorted(
-                            joined.values(),
-                            key=lambda item: (item["file"], item["line"], item["reference_id"], item["callee"]),
-                        )
+                        ran_ids.add(handler_id)
+                    for caller in sorted(ran_ids):
+                        for edge in by_caller.get(caller, ()):
+                            if edge.get("target_id") in ran_ids or edge.get("verdict") == "external":
+                                rows.append(edge)
+                joined = {}
+                for row in rows:
+                    caller = row["caller"] or f"{row['file']}::<module>"
+                    callee = row.get("target_id") or row.get("symbol") or ""
+                    item = {
+                        "caller": caller, "callee": callee,
+                        **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
+                        **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
+                        "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
+                        "verdict": row["verdict"], "resolver": row["resolver"],
+                    }
+                    joined.setdefault((caller, callee, item["reference_id"]), item)
+                if joined:
+                    control["joined"] = sorted(
+                        joined.values(), key=lambda item: (item["file"], item["line"], item["reference_id"], item["callee"])
+                    )
     except (OSError, ValueError, sqlite3.Error):
         return pages
     return pages
 
 
-def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
-    """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`."""
+def _passive_verdict(back: Path, number: int) -> dict:
+    """What `passive_run` decided for one app: the checked report (`passive.checked`), or the gap; a missing or
+    malformed verdict is a scan not started, never a clean one."""
+    from daodan.core import passive
+    try:
+        found = json.loads((back / f"passive-{number}.json").read_text(encoding="utf-8"))
+        if found.get("gap") == passive_run.NOT_STARTED:
+            return {"passive_gap": found["gap"]}
+        if found.get("gap") == passive_run.NOT_FINISHED:  # a visit behind ZAP whose reading is lost: no alert
+            found = {"passive": {"version": passive_run.ZAP_VERSION, "coverage": passive_run.NOT_FINISHED, "alerts": []}}
+        return {"passive": passive.checked(found["passive"])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"passive_gap": passive_run.NOT_STARTED}
+
+
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool = True) -> int:
+    """Keep explored pages beside `manifest` (`observed_entries.write`), one app per folder with snapshot `digest`.
+    `read` is False for a run that failed (a refused copy): what it left in `out_dir` is not kept."""
     from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
-    try:
-        held = json.loads(file.read_text(encoding="utf-8"))["apps"]
-    except (OSError, ValueError, KeyError, TypeError):
-        held = []
-    roots = (
-        {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
-        | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
-    )
+    held = observed_entries.stored(manifest)
+    started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+    roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
+    # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
     apps = [
-        one for one in held
-        if isinstance(one, dict) and one.get("digest") == digest and one.get("root") not in roots
+        observed_entries.ordinary(one) for one in held
+        if one.get("digest") == digest and one.get("root") not in roots and one.get("pages")
     ]
+    unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
+                   if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
+    # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.
+    for root, gap in sorted(unavailable.items()):
+        if root not in started:
+            row = next((one for one in apps if one["root"] == root), None)
+            if row is None:
+                apps.append(row := {"root": root, "digest": digest, "declared_in": gap["path"], "pages": []})
+            row["passive_gap"] = gap["kind"]
     kept = 0
     for number, one in enumerate(planned["apps"]):
-        try:
-            explored = json.loads((Path(out_dir) / Path(OUT).name / f"explore-{number}.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        root = posixpath.normpath(one["root"] or ".")
+        folder = Path(out_dir)
+        if (planned.get("beside") or {}).get("per_app"):
+            folder, number = folder / f"module-{number}", 0
+        explored = _exploration(folder / Path(OUT).name, number) if read else None
+        if explored is not None:
+            pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
+            kept += 1
+        elif root in unavailable:
+            # The plan's isolation decision survives a failed or interrupted pilot.
+            # Never count the gap as a visit or reuse the previous run's pages.
+            pages = []
+        else:
             continue
-        pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
         apps.append({
-            "root": posixpath.normpath(one["root"] or "."),
+            "root": root,
             "digest": digest,
             "declared_in": one["declared_in"],
             "pages": pages,
+            **({"passive_gap": unavailable[root]["kind"]} if root in unavailable else {}),
+            **(_passive_verdict(folder / Path(OUT).name, number) if read and one.get("passive") else {}),
         })
-        kept += 1
     apps.sort(key=lambda one: one["root"])
     if apps == held:
         return kept
@@ -818,9 +1097,10 @@ def explore(
     picked: list[dict] | None = None,
     choices: list[dict] | None = None,
     report=None,
-) -> dict:
+    graphs: dict | None = None,
+) -> AppResult:
     """Plan UI exploration from `record_`, `technologies`, and cached `ui.json`, run in container, cache on `digest`."""
-    from daodan.core import commands, technologies, ui_context
+    from daodan.core import commands, edge_store, observed_entries, technologies, ui_context
     from daodan.core.dynamic import execution_cache
 
     planned = plan(
@@ -837,8 +1117,9 @@ def explore(
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     prep_files = sorted(Path(runner.preparation.__file__).resolve().parent.glob("*.py"))
-    for path in (Path(__file__), Path(runner.__file__), Path(module_runtime.__file__), *prep_files,
-                 *DRIVERS, runner.WINDOW_PROBE, javascript.RECORDER, python_tests.RECORDER,
+    for path in (Path(__file__), Path(runner.__file__), Path(runner.container.__file__), Path(module_runtime.__file__),
+                 *prep_files,
+                 *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER, python_tests.RECORDER,
                  runner.preparation.libraries.TABLE):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     secret_hashes = {}
@@ -848,20 +1129,32 @@ def explore(
             val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
             if val is not None:
                 secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
+    digest = observed_entries.exploration_digest(digest, record_)
+    families = {one.get("family", "node") for one in planned["apps"]}
+    controls = [(family, observer.LANGUAGES, execution_cache.observer_inputs(observer))
+                for family, observer in sorted(control_observers(dynamic.observers()).items()) if family in families]
+    # Standalone callers have no open snapshot. Never reuse joined pages against an unknown edge store.
+    if graphs is None and not edge_store.default_edge_store(manifest).is_file():
+        graphs = {}
+    graph_key = execution_cache.graph_inputs(graphs, sorted(graphs)) if graphs is not None else None
     key = hashlib.sha256(
-        json.dumps([digest, planned, drivers.hexdigest(), secret_hashes, commands.memory_gb(str(Path(project).resolve()))],
+        json.dumps([digest, planned, drivers.hexdigest(), controls, graph_key, secret_hashes,
+                    commands.memory_gb(str(Path(project).resolve()))],
                    sort_keys=True).encode()
     ).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
-        if choices is None and kept["key"] == key and planned["apps"]:
+        if choices is None and graph_key is not None and kept["key"] == key and planned["apps"]:
             return {**kept["result"], "reused": True}
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine, **({"report": report} if report else {}))
-    seen["kept"] = record(manifest, planned, folder, digest)
-    if choices is None and seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
+    if isinstance(seen.get("sites"), dict):  # each start's calls replace only those it gave before
+        seen["sites"] = startup(folder, digest, seen["sites"])
+    seen["kept"] = record(manifest, planned, folder, digest, read=seen["state"] != "failed")
+    if (choices is None and graph_key is not None and seen["state"] == "ran" and planned["apps"]
+            and execution_cache.reusable(seen["gaps"], planned["gaps"])):
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
     return seen

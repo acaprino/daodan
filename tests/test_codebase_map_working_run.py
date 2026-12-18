@@ -149,17 +149,14 @@ class WorkingRunTests(unittest.TestCase):
         self.assertNotIn("previous module", {item["name"] for item in modules.load_graph(
             modules.graph_name(working))["modules"]})
 
-    def test_the_first_refresh_keeps_the_signs_of_the_full_scan_sources_it_does_not_run(self):
-        """A source the refresh does not run (here the host check) keeps its signs, with the full scan's `scan`, in the
-        working run born from the published one."""
-        from daodan.core import stack_recognition
-        from daodan.core import technologies
-        hosts = {"sign": "host", "value": "redis", "path": "src/app.py", "line": 1, "strength": "declared",
-                    "source": "registry_hosts"}
-        redis = {"id": "redis", "name": "Redis", "kind": "service", "category": "service", "type": "altro",
-                 "site": None, "mark": None, "source": "registry", "signs": [hosts]}
+    def test_refresh_replaces_the_mentions_but_preserves_the_published_scan(self):
+        from daodan.core import stack_analyser, stack_recognition, technologies
+        host = {"sign": "host", "value": "api.telegram.org", "path": "src/app.py", "line": 1,
+                "strength": "mentioned", "source": f"stack-analyser@{stack_analyser.VERSION}"}
+        telegram = {"id": "telegram", "name": "Telegram", "kind": "service", "category": "service",
+                    "type": "altro", "site": None, "mark": None, "source": "registry", "signs": [host]}
         ran = {"checker": "stack-analyser", "state": "ran"}
-        full = {"found": [redis], "checkers": [ran], "gaps": [], "ran": ["registry_hosts", "stack-analyser"]}
+        full = {"found": [telegram], "checkers": [ran], "gaps": [], "ran": ["stack-analyser"]}
         fast = {"found": [], "checkers": [ran], "gaps": [], "ran": ["stack-analyser"]}
         with mock.patch.object(stack_recognition, "run", return_value=full):
             self.service.create_run("src", "second", engine=False)
@@ -170,13 +167,13 @@ class WorkingRunTests(unittest.TestCase):
         (self.root / "runs.json").write_text(json.dumps(
             {"schema": 2, "active": [], "latest_completed": "second"}), encoding="utf-8")
         published = technologies.recorded(self.root / "runs/second/snapshot/manifest.sqlite")
-        scan = published["technologies"][0]["signs"][0]["scan"]
+        self.assertTrue(published["mentioned"][0]["signs"][0]["scan"])
         self.edit("app.py", "def greet():\n    return 'hello'\n")
         with mock.patch.object(stack_recognition, "run", return_value=fast):
             self.assertEqual(self.refresh()["status"], "fresh")
         record = technologies.recorded(self.working / "snapshot/manifest.sqlite")
-        self.assertEqual([(s["source"], s["scan"]) for e in record["technologies"] for s in e["signs"]],
-                         [("registry_hosts", scan)])
+        self.assertEqual(record["mentioned"], [])
+        self.assertEqual(technologies.recorded(self.root / "runs/second/snapshot/manifest.sqlite"), published)
 
     def test_3_one_refresh_runs_one_waits_the_rest_are_dropped(self):
         self.assertEqual(self.refresh()["status"], "fresh")

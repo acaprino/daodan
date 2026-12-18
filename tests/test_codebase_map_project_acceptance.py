@@ -6,7 +6,6 @@ repository's `.daodan` at each analysis, and what a person chooses sent to the a
 """
 from __future__ import annotations
 
-import getpass
 import http.client
 import json
 import os
@@ -23,6 +22,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
 
 from daodan.core import app as launcher  # noqa: E402
+from daodan.core import egress  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import node_model  # noqa: E402
 from daodan.core import project_file  # noqa: E402
@@ -179,7 +179,7 @@ def test_two_equal_candidates_ask_for_a_confirmation_with_its_author_decision_an
     rev = project.done("/api/app/project/confirm", {"match": proposal["match"], "same": x})["rev"]
     assert project.id_of("file:src/z.py") == x and project.done("/api/app/project/conflicts")["proposals"] == []
     last = project.done("/api/app/project/history")["revisions"][-1]
-    assert (last["rev"], last["kind"], last["author"]) == (rev, "resolution", getpass.getuser())
+    assert (last["rev"], last["kind"], last["author"]) == (rev, "resolution", egress.person())
     assert last["summary"] == "conferma: file:src/z.py è file:src/x.py"
 
 
@@ -203,7 +203,7 @@ def test_a_rename_with_changes_asks_for_a_confirmation_and_then_keeps_the_id_wit
     assert not settled["open"] and settled["resolved_rev"] == rev
     last = project.done("/api/app/project/history")["revisions"][-1]
     assert (last["kind"], last["author"], last["summary"]) == \
-        ("resolution", getpass.getuser(), "conferma: file:src/transfer.py è file:src/payment.py")
+        ("resolution", egress.person(), "conferma: file:src/transfer.py è file:src/payment.py")
     project.analyse()  # the next analysis keeps the pair and the choice
     assert project.id_of("file:src/transfer.py") == original and project.done("/api/app/project/conflicts")["conflicts"] == [settled]
 
@@ -248,7 +248,7 @@ def test_the_24_species_are_accepted_and_an_invented_one_is_refused_by_the_ddl_a
     loose = tmp_path / "loose.daodan"
     with closing(sqlite3.connect(loose, isolation_level=None)) as db:
         db.executescript(EARLIER.read_text(encoding="utf-8"))
-    with pytest.raises(ProjectError, match="lo schema non è quello della versione 1"):
+    with pytest.raises(ProjectError, match="lo schema non è quello della versione 4"):
         project_file.open_project(loose).close()
 
 

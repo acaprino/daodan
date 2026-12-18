@@ -241,7 +241,9 @@
         ]
       },
       "what": "VS Code configuration that runs Astro's development server in a terminal with the Node debugger attached.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "port": 4321,
+      "port_in": "README.md:150"
     },
     {
       "kind": "builds",
@@ -515,9 +517,56 @@
       "required": false,
       "feature": "verification on Google Search Console",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "src/content/posts/_releases/astro-paper-6.md:177",
+          "how": "literal"
+        }
+      ],
       "what": "The value of the meta tag google-site-verification, used when site.googleVerification is not set in astro-paper.config.ts.",
       "note": "Astro reads it through its env schema (astro.config.ts:80-87) and the code uses it at src/config.ts:21. No file of the project gives it a value: a post of the documentation shows how to write it in a .env file, with a sample value (src/content/posts/_releases/astro-paper-6.md:177). It is public: it ends in the HTML of every page."
+    },
+    {
+      "name": "BASE_URL",
+      "secret": false,
+      "units": [
+        "astro-paper-v6"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "src/pages/index.astro:42",
+        "src/pages/index.astro:133",
+        "src/utils/withBase.ts:1"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base path used for internal links. Provided through import.meta.env."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "units": [
+        "astro-paper-v6"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "src/pages/search.astro:67",
+        "src/utils/postFilter.ts:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Development mode used by search and post filtering. Provided through import.meta.env."
     }
   ],
   "logins": [],

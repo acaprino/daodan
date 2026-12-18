@@ -8,7 +8,7 @@ Family: [Node.js](families/node.md).
 | Field | Value |
 | --- | --- |
 | Support level | [5/5](README.md#support-scale) |
-| Capabilities | each `tsconfig*.json` resolved by `tsc --showConfig` in the container; command nodes `build`, `typecheck`, `compile`; `builds` for project references; restore as the family; step 6 index with scip-typescript; step 7 through the family's recorder |
+| Capabilities | each `tsconfig*.json` resolved by `tsc --showConfig` in the container; command nodes `build`, `typecheck`, `compile`; `builds` for project references; restore as the family; step 5 index with scip-typescript; step 7 through the family's recorder |
 | Official site | [typescriptlang.org](https://www.typescriptlang.org/), [`tsc` CLI options](https://www.typescriptlang.org/docs/handbook/compiler-options.html) |
 | Pinned version | the project's own `node_modules/.bin/tsc` first; fallback `typescript@6.0.3` (`TOOLS["tsc"]` in `daodan/core/container_runner.py`, `VERSION` in `daodan/core/premap/tsc.py`). The index is `@sourcegraph/scip-typescript` `0.6.2` (`VERSION` in `daodan/core/indexers/typescript.py`) |
 | Trigger files | every `tsconfig*.json` of the snapshot |
@@ -20,7 +20,7 @@ Family: [Node.js](families/node.md).
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `tsconfig_info` reads `extends` and whether `compilerOptions.paths` is written, from the tree-sitter `json` tree | the folder an inherited `paths` is resolved from |
 | 4 `find_modules` | container | `tsc --showConfig` per tsconfig, after the family's restore and lifecycle scripts, so an `extends` into `node_modules` or into a generated file resolves | per unit `config.tsconfig`, `config.paths`, `config.references`; `builds`; `command_files` |
-| 6 `link_calls` | container | as the [family](families/node.md#index-step-6-scip-typescript), with what the model states | `scip-typescript-0.scip`, `.unbound.jsonl` |
+| 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript), with what the model states | `scip-typescript-0.scip`, `.unbound.jsonl` |
 | 7 `run_and_observe` | container | a `builds` entry is a module's build; tests and starts as the [family](families/node.md#tests-and-apps-step-7) | build logs |
 
 What the model states:
@@ -58,7 +58,7 @@ npx --no -- tsc --noEmit -p <name>
 npx --no -- tsc -p <name>
 ```
 
-Step 6, beside the family's commands, where a tsconfig extends a file under `.svelte-kit` (`GENERATORS`):
+Step 5, beside the family's commands, where a tsconfig extends a file under `.svelte-kit` (`GENERATORS`):
 
 ```sh
 npx --no -- svelte-kit --version

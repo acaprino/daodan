@@ -20,6 +20,13 @@ from daodan.core import mcp_service
 from daodan.core import snapshot
 
 
+@pytest.fixture(autouse=True)
+def publication_work(tmp_path, monkeypatch):
+    from daodan.core import repository
+    monkeypatch.setattr(repository, "default_work", lambda: tmp_path / "work")
+
+
+
 class MapServiceTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="map-mcp-service-")
@@ -108,18 +115,20 @@ class MapServiceTests(unittest.TestCase):
         self.assertIn("engine_unavailable", events)
         self.assertEqual(self.service.index("example", check=True)["engine"]["state"], "unavailable")
 
-    def test_run_commands_reach_the_engine_pass_and_none_runs_by_default(self):
-        """What the dynamic step runs is an argument of `create_run` and `index`, `none` unless asked; a value that
-        is not one of `dynamic.RUN_COMMANDS` is refused before any snapshot, and `check` never runs anything."""
+    def test_run_commands_reach_the_engine_pass_which_runs_them_unless_told_none(self):
+        """What the dynamic step runs is an argument of `create_run` and `index`: nothing said (None) leaves the pass
+        its own default, which runs, and `none` turns it off; a value that is not one of `dynamic.RUN_COMMANDS` is
+        refused before any snapshot, and `check` never runs anything."""
         from daodan.core import resolve_edges
         with mock.patch.object(resolve_edges, "ensure_edges",
                                return_value={"state": "running", "action": "started", "pid": 1}) as ensure:
             self.create(engine=True)
             self.service.index("example", run_commands="preselected")
             self.service.index("example")
+            self.service.index("example", run_commands="none")
             self.service.index("example", again=True)
         self.assertEqual([call.kwargs["run_commands"] for call in ensure.call_args_list],
-                         ["none", "preselected", "none", "none"])
+                         [None, "preselected", None, "none", None])
         self.assertEqual(ensure.call_args.kwargs["again"], True)
         self.assertEqual({Path(call.args[0]).resolve() for call in ensure.call_args_list},
                          {(self.run_dir / "snapshot/manifest.sqlite").resolve()})
@@ -128,6 +137,7 @@ class MapServiceTests(unittest.TestCase):
         for asked in ({"run_commands": "preselected"}, {"again": True}):
             with self.assertRaisesRegex(ValueError, "check starts nothing"):
                 self.service.index("example", check=True, **asked)
+        self.service.index("example", check=True, run_commands="none")  # nothing to run: a check all the same
         with self.assertRaisesRegex(ValueError, "run_commands"):
             self.service.create_run("src", "other", engine=False, run_commands="all")
         self.assertFalse((self.project / ".daodan/map/runs/other").exists())
@@ -181,6 +191,8 @@ class MapServiceTests(unittest.TestCase):
         result = self.service.context('candidate', self.context_request(), recipient, base_run_id='example')
         packet = json.loads(Path(result['path']).read_text(encoding='utf8'))
         self.assertIsNotNone(packet['engine_callee_drift'])
+        self.assertIn('base_engine_premap', packet['indices'])
+        self.assertIn('engine_premap', packet['indices'])
 
     def test_context_resume_has_same_input_through_cli_and_service(self):
         from daodan.core.snapshot_store import open_snapshot
@@ -220,9 +232,9 @@ class MapServiceTests(unittest.TestCase):
         recipient = {'id': 'host', 'available_tokens': 100000, 'reserve_tokens': 1000,
                      'max_chars': 100000, 'max_evaluations': 200}
         original = source_reader.read_packet
-        def bounded(store, requests):
+        def bounded(store, requests, **options):  # also `mask_named`, which the context packet passes
             self.assertTrue(all(r['path'].startswith('src/') for r in requests))
-            return original(store, requests)
+            return original(store, requests, **options)
         with mock.patch.object(source_reader, 'read_packet', side_effect=bounded):
             result = service.context('subproject', request, recipient)
         self.assertEqual(result['status'], 'ready')
@@ -643,10 +655,17 @@ class MapServiceTests(unittest.TestCase):
 
     def test_publish_requires_real_delivery_and_rejects_changed_source(self):
         self.create()
-        self.assertFalse(self.service.publish("example")["published"])
+        refused = self.service.publish("example")
+        self.assertFalse(refused["published"])
+        self.assertNotIn("project", refused)
         self.assertFalse((self.project / ".daodan/map/07-final-report.md").exists())
         self.deliver(1, 2, 3, 4, 5, 6, 7)
-        self.assertTrue(self.service.publish("example")["published"])
+        result = self.service.publish("example")
+        self.assertTrue(result["published"])
+        saved = result["project"]
+        self.assertEqual((saved["state"], saved["rev"]), ("done", 1), saved)
+        self.assertTrue(Path(saved["path"]).is_file())
+        self.assertFalse(Path(saved["path"]).is_relative_to(self.project))
         self.assertEqual(self.service.status("example")["state"]["status"], "complete")
         self.assertEqual(self.service.runs()["registry"]["latest_completed"], "example")
         for operation in (lambda: self.service.stop("example", "stale stop"),
@@ -928,6 +947,17 @@ class MapServiceTests(unittest.TestCase):
         (self.run_dir / "01-structure.md").symlink_to(outside)
         with self.assertRaises(ValueError):
             self.service.artifact("example", "01-structure.md")
+
+    def test_the_stack_record_cannot_be_a_link(self):
+        self.create()
+        stack = self.run_dir / "snapshot/stack.json"
+        stack.unlink(missing_ok=True)
+        try:
+            stack.symlink_to(self.run_dir / "state.json")
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink creation unavailable")
+        with self.assertRaises(ValueError):
+            self.service.status("example")
 
     def test_windows_reparse_path_is_refused_without_symlink_privileges(self):
         original = Path.lstat
@@ -1233,6 +1263,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
     else:
         tools = [(name, list(inspect.signature(tool).parameters)) for name, tool in server._tools.items()]
     assert "codebase_map_status" in dict(tools)
+    assert set(dict(tools)["codebase_map_security"]) - {"ctx"} == {"run_id"}
     for name, parameters in tools:
         words = " ".join([name, *parameters]).lower()
         assert not any(word in words for word in ("egress", "approv", "respond", "reply", "host")), name
@@ -1293,9 +1324,12 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
     from daodan.core import dynamic
     offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
     assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran
+    base = offered.with_name(dynamic.BASE)  # and the base plan beside them, which the proposal does not move
+    assert dynamic.base_of(offered.parent.parent / "manifest.sqlite")["plan"] == []
     offered.unlink()
+    base.unlink()
     assert service.offer("r1", check=True) == {"run_id": "r1", "offered": {}, "planned": False}
-    assert service.offer("r1")["planned"] and offered.is_file()
+    assert service.offer("r1")["planned"] and offered.is_file() and base.is_file()
     with pytest.raises(ValueError, match="outside the project"):
         service.set_command("r1", "tests", "../other", ["pytest"])
     commands.set(key, {"kind": "tests", "root": "src", "argv": ["pytest"]}, "user")

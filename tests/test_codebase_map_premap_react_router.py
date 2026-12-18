@@ -20,7 +20,7 @@ from test_codebase_map_container_runner import bound, container, container_runne
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/react-router-routes/fixture"
 ANSWERS = json.loads((Path(__file__).parent / "fixtures/premap/react-router/answers.json").read_text(encoding="utf-8"))
-SOURCE = "react-router@daodan/premap/v5"  # v5: the route's `schema`; v4: the module row with its `exports`, bound by the links; v3: the root's and a pathless layout's data functions are rows; v2: an absolute child, the root under `app/`: an older pre-map is stale
+SOURCE = "react-router@daodan/premap/v6"  # v6: select the CLI by its npm registry name
 LAST = "nessun ingresso"
 EXPORTS = ("default", "loader", "action", "clientLoader", "clientAction")
 LIMIT = ["timeout", "--kill-after=10", "300"]  # what ends a command that does not end: 10 seconds after the signal, the kill
@@ -684,11 +684,11 @@ def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_reco
 
 def library_gaps(tmp_path, packages_by_file):
     """The gaps the source tells for a project whose `package.json` files declare these dependencies, from the pre-map's
-    own `packages` (what `modules.py` read of each manifest) and through the evidence the flows read."""
+    own `packages` (what `npm_lock` reads of each manifest) and through the evidence the flows read."""
     from daodan.core.entry_points.flow_entries import evidence
     files = {rel: json.dumps({"dependencies": {name: "1.0.0" for name in names}}) for rel, names in packages_by_file.items()}
     _, manifest = manifest_of(tmp_path, files)
-    record = premap.write(manifest, sources=(premap.module_graph,))
+    record = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: [
         {"root": "/work", "returncode": 1, "stdout": "", "stderr": "no tool here"} for _ in commands])
     library = lambda found: [g for g in found if g.get("source") == SOURCE and "routes written in code" in g["detail"]]  # noqa: E731
@@ -713,12 +713,38 @@ def test_a_manifest_that_declares_the_command_has_no_library_gap_and_a_manifest_
     assert sorted(g["path"] for g in gaps) == ["admin/package.json", "web/package.json"]
 
 
+def test_aliases_identify_the_router_and_its_cli_by_registry_name():
+    package = {"ecosystem": "npm", "declared_in": "package.json"}
+    packages = [{**package, "name": "routes", "package_name": "react-router-dom"},
+                {**package, "name": "@react-router/dev", "package_name": "another"}]
+    [gap] = entry_points.react_router.stated_gaps({"packages": packages})
+    assert "react-router-dom" in gap["detail"]
+    packages.append({**package, "name": "cli", "package_name": "@react-router/dev"})
+    assert not entry_points.react_router.stated_gaps({"packages": packages})
+
+
+def test_aliases_select_only_the_registry_cli_in_its_own_folder(tmp_path, real_stack):
+    files = {
+        "web/package.json": {"dependencies": {"react-router-dom": "^7"}, "devDependencies": {"cli": "npm:@react-router/dev@^7"}},
+        "legacy/package.json": {"dependencies": {"cli": "npm:@remix-run/dev@^2"}},
+        "other/package.json": {"dependencies": {"routes": "npm:react-router-dom@^7", "@react-router/dev": "npm:other@1"},
+                               "peerDependencies": {"cli": "npm:@react-router/dev@^7"}},
+    }
+    _, manifest = manifest_of(tmp_path, {file: json.dumps(data) for file, data in files.items()})
+    stated = premap.write(manifest, sources=(premap.npm_lock,))
+    asked, run = runner_for({folder: {"returncode": 0, "stdout": "[]", "stderr": ""} for folder in ("web", "legacy")})
+    entry_points.write(manifest, sources=(entry_points.react_router,), runner=run, stated=stated)
+    assert sorted((c["cwd"], c["argv"][-3]) for c in asked) == [("legacy", "remix"), ("web", "react-router")]
+    [gap] = entry_points.react_router.stated_gaps(stated)
+    assert gap["path"] == "other/package.json"
+
+
 def test_the_library_gap_needs_no_container_and_no_command(tmp_path):
     from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react-router-dom": "6.30.4"}}\n'})
     with open_snapshot(manifest) as store:
         assert entry_points.react_router.commands(premap.Context(manifest, store)) is None
-    stated = premap.write(manifest, sources=(premap.module_graph,))
+    stated = premap.write(manifest, sources=(premap.npm_lock, premap.module_graph))
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
     assert [s["state"] for s in record["sources"] if s["source"].startswith("react-router@")] == ["not_needed"]
     assert len(entry_points.react_router.stated_gaps(stated)) == 1
@@ -742,7 +768,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_ro
 
 
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
-    """No source binds a row (`docs/architecture/steps/05-find-entry-points.md`, «Mechanics»): the pre-map row is the module with the exports its table says start a
+    """No source binds a row (`docs/architecture/steps/06-find-entry-points.md`, «Mechanics»): the pre-map row is the module with the exports its table says start a
     function, and the links' binder puts each entry on the function the snapshot names."""
     from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT})

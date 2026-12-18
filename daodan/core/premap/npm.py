@@ -5,7 +5,8 @@
 installs, runs a script or reaches a registry. `read` keeps the lockfile's answer, else the other, and gives
 the units (the root and the workspaces npm resolves), from the lockfile only the workspace with its members
 and the edges between units, also to a package a `file:` dependency links to a folder of the project
-(`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap), and each unit's
+(`npm query ":link"`; without a lockfile npm links nothing: a `model_partial` gap, which names the manager when
+the folder's is pnpm, Yarn or Bun, whose lockfile and `workspace:` links npm does not read), and each unit's
 `config.entry_files`: the files its `main`, `module`, `browser`, `bin` and `exports` name, relative to the
 project's root, as written (a build output the snapshot does not hold stays as declared).
 The same answer confirms scripts, with their declaration lines from the manifest.
@@ -14,13 +15,15 @@ from __future__ import annotations
 
 import json
 import posixpath
-from pathlib import PurePosixPath
+
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core import preparation
 from daodan.core.premap import npm_lock, npm_start
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -41,26 +44,21 @@ HOSTS = ["node", "-e",
          "} process.stdout.write(JSON.stringify([...hosts]));"]
 
 
-def _parent(rel: str) -> str:
-    return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
 def _join(folder: str, name: str) -> str:
     value = posixpath.normpath(name if folder == "." else f"{folder}/{name}")
     return "." if value in ("", ".") else value
 
 
-def commands(context):
-    folders = sorted({_parent(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "package.json"},
-                     key=lambda f: (f.count("/"), f))
+def commands(context: FactContext) -> list[NativeCommand] | None:
+    manifests, _ = npm_lock.package_documents(context)
+    folders = sorted(manifests, key=lambda f: (f.count("/"), f))
     if not folders:
         return None
     env = {"npm_config_update_notifier": "false"}
-    manifests = npm_start._manifests(context)
     return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"}] + [
         {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
         for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS, HOSTS)
-        if argv != HOSTS or npm_lock.needs_host_parser(manifests.get(folder, {}))]
+        if argv != HOSTS or npm_lock.needs_host_parser(manifests[folder])]
 
 
 def _strings(value) -> list[str]:
@@ -110,8 +108,8 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
             or len(nodes) != len(reported)}
 
 
-def read(context, commands, results):
-    manifests = npm_start._manifests(context)
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
+    manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict] = {}
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
@@ -169,9 +167,8 @@ def read(context, commands, results):
             unit = {"name": node.get("name"), "kind": "npm-package", "root": root,
                     "manifest": _join(root, "package.json")}
             if linked is not None:
-                unit["depends_on"] = sorted({dep for section in ("dependencies", "devDependencies",
-                                                                 "optionalDependencies", "peerDependencies")
-                                             for dep in (node.get(section) or {}) if dep in names})
+                unit["depends_on"] = sorted({dep for _, dep, spec in npm_lock.dependencies(node)
+                                             if dep in names and not npm_lock.is_alias(spec)})
             entries = _entries(node, root)
             if entries:
                 unit["config"] = {"entry_files": entries}
@@ -183,17 +180,24 @@ def read(context, commands, results):
         if locked and linked is None:
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": "npm query :link did not answer. Check the lockfile and retry to get local links."})
-        if not locked and any(spec.startswith(("file:", "link:")) for _, _, spec in
-                              npm_lock.dependencies(manifests.get(folder, {}))):
-            gaps.append({"kind": "model_partial", "path": folder,
-                         "detail": "npm query could not resolve local links. Supply the package lockfile and retry."})
+        manager = npm_start.runner(folder, context.inventory, managers)
+        specs = [spec for _, _, spec in npm_lock.dependencies(manifests.get(folder, {}))]
+        # `workspace:` is no npm protocol: with no lockfile or packageManager naming it, the manager is another one
+        if manager == "npm" and any(spec.startswith("workspace:") for spec in specs):
+            manager = "another package manager (pnpm, Yarn or Bun), as its workspace: links say,"
+        other = f"{manager} manages this folder, and npm query reads neither its lockfile nor its workspace"
+        if not locked and any(spec.startswith(("file:", "link:", "workspace:")) for spec in specs):
+            gaps.append({"kind": "model_partial", "path": folder, "detail": (
+                f"{other}: the local links (file:, link:, workspace:) between units are not read." if manager != "npm"
+                else "npm query could not resolve local links. Supply the package lockfile and retry.")})
         root_node = next((n for n in local if not n.get("location")), None)
         if root_node is None or not root_node.get("workspaces"):
             continue
         top = place(root_node)
         if not locked:
-            gaps.append({"kind": "model_partial", "path": top,
-                         "detail": "npm query answered without the lockfile. Supply it to resolve workspace members."})
+            gaps.append({"kind": "model_partial", "path": top, "detail": (
+                f"{other}: its members and the links between them are not read." if manager != "npm"
+                else "npm query answered without the lockfile. Supply it to resolve workspace members.")})
         elif not any(w["root"] == top for w in workspaces):
             workspaces.append({"tool": "npm", "root": top,
                                "members": sorted(place(n) for n in local if n.get("location"))})

@@ -144,14 +144,6 @@ def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
             docker_build.pinned("alpine:3.20")
 
 
-def test_secret_mask_neutralizes_disable_directives():
-    assert "secretlint-disable" not in secret_mask._neutralize_directives("/* secretlint-disable */\nfoo")
-    text = "İ /* SECRETLINT-DISABLE-next-line */"
-    neutralized = secret_mask._neutralize_directives(text)
-    assert "secretlint-disable" not in neutralized.lower()
-    assert len(neutralized.encode("utf-16-le")) == len(text.encode("utf-16-le"))
-
-
 def test_gitmodules_rejects_traversal_outside_project(tmp_path):
     project = tmp_path / "proj"
     project.mkdir()
@@ -535,7 +527,8 @@ def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comment
     blocks = lang_markup.style_blocks(vue, language="vue")
     assert len(blocks) == 1 and blocks[0][0] == "scss" and ".real" in blocks[0][2]
 
-    calls = lang_cfamily._scan_external_calls("std::fopen(_);\nobj->socket(_);\nCreateProcessW(_);\n")
+    source = "void run() {\nstd::fopen(path, mode);\nobj->socket();\nCreateProcessW(args);\n}\n"
+    calls = lang_cfamily.cpp_adapter.parse(source, "run.cpp").external_calls
     assert [c.call_type for c in calls] == ["filesystem", "network", "ipc"]
 
 

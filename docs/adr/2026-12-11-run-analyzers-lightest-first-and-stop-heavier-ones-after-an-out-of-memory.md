@@ -34,7 +34,7 @@ None recorded.
 
 ## Evidence
 
-- [Step 06 · `link_calls`](../architecture/steps/06-link-calls.md), «Analyzers»
+- [Step 05 · `link_calls`](../architecture/steps/05-link-calls.md), «Analyzers»
 - [`daodan/core/indexers/__init__.py`](../../daodan/core/indexers/__init__.py), `analyzers`
 - [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) for what each tool sees of the container's
   memory
@@ -42,4 +42,4 @@ None recorded.
 ## Related
 
 - [Size project containers like a CI runner: four CPUs, memory from what is free](2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)
-- [Run the analysis as eight steps with one owner per fact](2026-11-25-run-the-analysis-as-eight-steps-with-one-owner-per-fact.md)
+- [Run the analysis as nine steps with one owner per fact](2026-12-13-run-the-analysis-as-nine-steps-with-one-owner-per-fact.md)

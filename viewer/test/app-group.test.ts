@@ -1,5 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { passiveAlert, passiveSummary } from '../src/words.ts';
+
+test('passive coverage is independent of the number of alerts', () => {
+  const empty = { coverage: 'complete', counts: {}, alert_without_entry: 0 };
+  assert.equal(passiveSummary(empty), 'Analisi passiva completa · nessun avviso');
+  assert.equal(passiveSummary({ ...empty, coverage: 'passive_scan_not_finished' }), 'Analisi passiva incompleta');
+  assert.equal(passiveSummary({ ...empty, counts: { Low: 2, High: 1 }, alert_without_entry: 1 }),
+    'Analisi passiva completa · alto 1 · basso 2 · 1 senza ingresso univoco');
+  assert.equal(passiveAlert({ rule: '10020', name: 'Test', risk: 'Medium', method: 'GET', url: '/' }),
+    'ZAP 10020 · Test · rischio medio · GET /');
+});
 import type { Graph, GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
 import {
   callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, screenFlowRows, shortPath, siteOf, stateOf, symbolRows, whatIs,
@@ -41,6 +52,23 @@ test('its perimeter is its files, or its lines, or what it holds open', () => {
   assert.equal(perimeter(graph, node('api', { name: 'Pagamenti' }), 'MotoreOrdini')[0].name, 'Nome dell’analisi');
   assert.equal(perimeter(graph, { ...web, name: 'Interfaccia', analysis_name: 'web' })[0].value, 'web');
   assert.equal(perimeter(graph, node('api', { name: 'api', analysis_name: 'api' })).some(f => f.name === 'Nome dell’analisi'), false);
+});
+
+test('the node, its edited name and the model classification have distinct sources even while open', () => {
+  const model = { origin: 'model', producer: 'runnable' };
+  const item = node('lib', { kind: 'component', provenance: 'declared', module_kind: 'library', surfaces: [], runnable: false,
+    field_provenance: { name: { origin: 'manual', author: 'Ada', confirmed_by: 'Bea' }, module_kind: model, surfaces: model, runnable: model } });
+  for (const shown of [item, { ...item, parent: null }]) {
+    assert.deepEqual(perimeter(graph, shown).slice(-6), [
+      { name: 'Provenienza', value: 'dichiarato dal progetto' },
+      { name: 'Nome scelto da', value: 'Ada' },
+      { name: 'Nome confermato da', value: 'Bea' },  // beside who wrote it, never in their place
+      { name: 'Tipo di modulo', value: 'libreria · proposta dell’IA' },
+      { name: 'Superfici', value: 'nessuna · proposta dell’IA' },
+      { name: 'Avviabile', value: 'no · proposta dell’IA' },
+    ]);
+  }
+  assert.equal(perimeter(graph, node('old', { runnable: false })).some(row => row.value.includes('IA')), false);
 });
 
 test('its relations are read from where it is, and those proven at run time are apart', () => {

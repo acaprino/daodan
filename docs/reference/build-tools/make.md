@@ -8,7 +8,7 @@ GNU Make builds the targets a `Makefile` declares, each from its prerequisites a
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | static read, model in the container, command nodes, step 6 index for C and C++, run in step 7; no restore |
+| Capabilities | static read, model in the container, command nodes, step 5 index for C and C++, run in step 7; no restore |
 | Official site | [gnu.org/software/make](https://www.gnu.org/software/make/) |
 | Pinned version | `4.3`, the image's own (`premap/make.py`, `VERSION`; `container_runner.py`, `IMAGE` and `TOOLS["make"]`) |
 | Trigger files | `GNUmakefile`, `makefile`, `Makefile` (`premap/make.py`, `MAKEFILES`); a folder with `Makefile.in` and `configure` and no Autotools build (`own_configure`) |
@@ -29,7 +29,9 @@ What differs from the family in step 4
   prerequisite and a recipe that names it (`$@` or its name), is not an object file (`.o`, `.obj`, `.lo`) and is not a
   goal of the GNU Coding Standards or `test` (`STANDARD`). Its sources are the project files among its prerequisites;
   the units among them are its edges. The Make syntax tree identifies automatic variables. The shell
-  tree identifies complete arguments and redirection destinations and excludes comments.
+  tree identifies arguments and redirection destinations and excludes comments: its name is a whole argument,
+  `$@` an expansion that ends one (`-o$@`, `--output=$@`, `"$@"`), not one inside text (`"Building $@"`) or
+  before a suffix (`$@.d`).
 - The last database of the output is read: a recursive make prints its own first.
 - Every rule with a recipe origin, a phony mark or prerequisites, a unit's included, is a command node, cited at
   the line the database gives and matched with the static reader's node for its recipe as written.

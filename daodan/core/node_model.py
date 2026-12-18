@@ -38,7 +38,7 @@ ABSTRACT = ("attore", "entità", "funzionalità", "gruppo")
 EDGE_FAMILIES = ("Struttura", "Dipendenza", "Comunicazione", "Flusso")
 EDGE_FAMILY = {
     **dict.fromkeys(("contains", "defines", "member", "on", "workspace-member", "realizzato da"), "Struttura"),
-    **dict.fromkeys(("imports", "dependency", "dev-dependency", "build-dependency", "project-reference", "assets",
+    **dict.fromkeys(("imports", "declares", "dependency", "dev-dependency", "build-dependency", "project-reference", "assets",
                      "codegen", "embeds", "config", "docs", "tests", "stessa informazione"), "Dipendenza"),
     **dict.fromkeys(("http", "rpc", "ipc", "message", "database", "shared-storage", "launches", "uses", "route"),
                     "Comunicazione"),
@@ -55,6 +55,18 @@ STATUSES = ("uncertain", "declared", "observed", "inferred", "confirmed")
 def certainty(status: str | None) -> int:
     """The place of a status in `STATUSES`; one the list does not hold, or none, is the most certain."""
     return STATUSES.index(status) if status in STATUSES else len(STATUSES) - 1
+
+
+def step_status(step: dict) -> str:
+    """The certainty status of a flow step from its `confidence` or `origin`."""
+    if step.get("confidence"):
+        return step["confidence"]
+    origin = step.get("origin")
+    if origin == "osservato":
+        return "observed"
+    if origin == "dichiarato":
+        return "declared"
+    return "confirmed"
 
 
 def relation_status(status: str | None, *ends: str | None) -> str:

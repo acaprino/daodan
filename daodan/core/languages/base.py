@@ -1,5 +1,5 @@
 """
-Shared dataclasses and the LanguageAdapter protocol.
+Shared dataclasses and the LanguageAdapter base class.
 
 The dataclasses are the stable contract returned by every language adapter,
 so analyze_file.py and downstream consumers do not branch on language. Some
@@ -9,10 +9,17 @@ to Python/Java/TS); they remain optional strings so the shape stays uniform.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import ClassVar, Literal, Protocol, runtime_checkable
+from pathlib import Path
+from typing import Literal
+
+# Above this width a single line can contain many declarations with indistinguishable spans.
+MAX_SYMBOL_LINE = 10_000
 
 __all__ = [
+    "MAX_SYMBOL_LINE",
     "ParameterInfo",
     "FunctionInfo",
     "ClassInfo",
@@ -165,6 +172,8 @@ class ImportInfo:
     # Local alias from a direct ES default clause (`import Alias from ...`).
     # Named default specifiers retain source name `default` in names instead.
     default_import: str | None = None
+    # JS also allows a literal property called "*". Its grammar distinguishes that from a namespace.
+    wildcard: bool | None = None
 
 
 @dataclass
@@ -256,37 +265,55 @@ class ParseResult:
     tauri: dict | None = None  # command declarations and invoke-handler registrations read from a Rust tree
 
 
-@runtime_checkable
-class LanguageAdapter(Protocol):
-    """
-    Each language module exposes a module-level `adapter` matching this.
+class LanguageAdapter(ABC):
+    """Common reader lifecycle. The public parse method validates every installed reader."""
 
-    `language` is a class-level constant (each adapter sets it on the class,
-    not the instance) and must equal one of the canonical identifiers in
-    `languages.Language`.
-    """
+    language: str
+    assignment_targets_are_reads = True
+    # Readers that share a context provider are batched together, even across languages.
+    contexts: Callable[[dict[str, bytes]], dict[str, dict]] | None = None
 
-    language: ClassVar[str]
+    def file_level_reason(self, lines: list[str]) -> str | None:
+        """Why the reader cannot give meaningful symbol spans for this file."""
+        return None
 
-    def parse(self, content: str, file_path: str) -> ParseResult:
-        ...
+    def parse(self, content: str, file_path: str, macros: dict | None = None) -> ParseResult:
+        result = (self.parse_source(content, file_path) if macros is None
+                  else self.parse_context(content, file_path, macros))
+        return self.checked(result, file_path)
 
-    def strip_comments_and_blanks(self, content: str) -> int | None:
-        """Return number of non-empty, non-comment lines, or None when unknown."""
-        ...
+    def checked(self, result: ParseResult, file_path: str) -> ParseResult:
+        if not isinstance(result, ParseResult) or (result.language, result.file_path) != (self.language, file_path):
+            raise ValueError(f"{self.language}: expected a parse result for the requested file and language")
+        return result
 
-    def extract_comments(
-        self, content: str
-    ) -> list["CommentToken"]:
-        """
-        Return all comments in the file with their token info.
+    @abstractmethod
+    def parse_source(self, content: str, file_path: str) -> ParseResult:
+        """Read source without executing the analyzed project."""
 
-        See comments.CommentToken for the shape.
-        """
-        ...
+    def parse_context(self, content: str, file_path: str, macros: dict) -> ParseResult:
+        raise ValueError(f"{self.language}: unexpected preprocessor context")
+
+    def script_text(self, content: str) -> str:
+        """The text for script queries, preserving byte positions through any masking."""
+        return content
+
+    def retryable(self, notes: list[str]) -> bool:
+        return False
+
+    def reread(self, root: Path, sources: dict[str, str]) -> dict[str, tuple[ParseResult | None, str | None]]:
+        """A batch retry for rejected files, keyed by checkout-relative path."""
+        return {}
+
+    @abstractmethod
+    def strip_comments_and_blanks(self, content: str, file_path: str | None = None) -> int | None:
+        """Count nonempty, non-comment lines when the reader can establish them."""
+
+    @abstractmethod
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
+        """Return the comments with their source locations."""
 
 
-# Forward import declared here so adapters can import the type from base.
-from .comments import CommentToken  # noqa: E402  (placed after Protocol on purpose)
+from .comments import CommentToken  # noqa: E402
 
 __all__.append("CommentToken")

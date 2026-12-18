@@ -734,6 +734,8 @@ class ObserveTest(FakeEngineTest):
                          ["Agent.java", "MANIFEST.MF", "Modular.java", "Recorder.java", "Walker.java", "asm.jar",
                           "tests.gradle"])
         execution = self.created()[2]
+        self.assertIn("daodan-workers", execution)
+        self.assertIn("-XX:ActiveProcessorCount=$DAODAN_CPUS", " ".join(execution))
         self.assertTrue(execution[execution.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
 
     def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(self):

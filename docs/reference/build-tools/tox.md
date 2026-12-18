@@ -9,7 +9,7 @@ it has no entry in `RESTORES` and makes its own environments.
 | Field | Value |
 | --- | --- |
 | Support level | 5/5 ([scale](README.md#support-scale)) |
-| Capabilities | Static read of `tox.ini` (command nodes), model in the container, its own restore (`--notest`), index through the family (step 6), tests and starts (step 7) |
+| Capabilities | Static read of `tox.ini` (command nodes), model in the container, its own restore (`--notest`), index through the family (step 5), tests and starts (step 7) |
 | Official site | [tox.wiki](https://tox.wiki/) |
 | Pinned version | `4.67.21`: `VERSION` in `daodan/core/preparation/tox.py`, installed from PyPI by uv (`NEED`) |
 | Trigger files | `tox.toml`, `tox.ini`, a `pyproject.toml` with `[tool.tox]`, a `setup.cfg` with `[tox:tox]`; in one folder the first of these wins |
@@ -22,7 +22,7 @@ it has no entry in `RESTORES` and makes its own environments.
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `tox` source is enabled with `python` |
 | 4 `find_modules` | Container | tox prints its environments and their resolved configuration, with every factor and `{...}` substitution expanded by tox | `command_files`: one `tox run -e <env>` node per environment that has commands. `tests` includes one `tox` entry per folder with a compatible test environment and resolved dependencies for matching direct runners |
 | 4 `find_modules` | Host | `command_nodes._tox` gives the declaration lines of a `tox.ini`; `python_tests` reads the `[pytest]` section and literal `python -m unittest` commands under `[testenv]` or named test environments | Lines of the nodes; `tests` entries of the runners pytest and unittest |
-| 6 `link_calls` | Container | As the [family](families/python.md#the-index-step-6); tox is not run | |
+| 5 `link_calls` | Container | As the [family](families/python.md#the-index-step-5); tox is not run | |
 | 7 `run_and_observe` | Container | The environment is made in the preparation, the tests run in the execution under the family's recorder | Observed call sites, the run's log and outcome |
 
 The fast scan leaves environment dependencies to `tox config`. The Bash grammar reads one invocation per nonempty line.

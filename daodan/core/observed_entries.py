@@ -37,13 +37,41 @@ def write(manifest: Path, apps: list[dict]) -> None:
         Path(name).unlink(missing_ok=True)
 
 
-def apps(manifest: Path, digest: str) -> list[dict]:
-    """The apps of the file beside `manifest` explored on the snapshot of `digest` (`snapshot_store.logical_digest`,
-    which `dynamic.app.record` writes on each); none when the exploration did not run. One of another snapshot names
-    lines that are now other code: it is dropped here, as `record` drops it at the next exploration."""
+def exploration_digest(digest: str, record: dict) -> str:
+    """The same snapshot may start a different application after a new resolution."""
+    from daodan.core.module_inventory import _digest
+    graphs = record.get("package_graphs")
+    return _digest([digest, graphs]) if graphs else digest
+
+
+def stored(manifest: Path) -> list[dict]:
+    """Unfiltered rows for updating the working file. Readers use apps() for snapshot matching."""
     try:
         held = json.loads(Path(manifest).with_name(FILE).read_text(encoding="utf-8"))["apps"]
-        return [one for one in held if isinstance(one, dict) and one.get("digest") == digest]
+        return [one for one in held if isinstance(one, dict)] if isinstance(held, list) else []
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def ordinary(row: dict) -> dict:
+    return {k: v for k, v in row.items() if k not in ("passive", "passive_gap")}
+
+
+def expire_passive(manifest: Path) -> None:
+    """Even a skipped step or an interrupted launcher starts with no current verdict."""
+    held = stored(manifest)
+    if any("passive" in row or "passive_gap" in row for row in held):
+        write(manifest, [ordinary(row) for row in held])
+
+
+def apps(manifest: Path, digest: str) -> list[dict]:
+    """Only controls observed on this snapshot with the current dependency graphs."""
+    from daodan.core import premap
+    held = stored(manifest)
+    try:
+        if held and premap.path(manifest).is_file():
+            digest = exploration_digest(digest, premap.load_record(manifest))
+        return [one for one in held if one.get("digest") == digest]
     except (OSError, ValueError, KeyError, TypeError):
         return []
 
@@ -69,8 +97,8 @@ def _project(source: str | None, files: set[str], folder: str) -> str | None:
 
 
 def _path(url: str) -> str:
-    parts = urlsplit(url)
-    return parts.path + (f"?{parts.query}" if parts.query else "")
+    # Older saved explorations can still contain login queries.
+    return urlsplit(url).path
 
 
 def _asked(url: str) -> str:

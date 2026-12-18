@@ -43,14 +43,20 @@ Readers run on the host and only read files:
 
 | Source | Module | What it states |
 | --- | --- | --- |
-| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]` and `[tool.poetry.scripts]` |
+| `python-build` | `premap/python_build.py` | `source_roots` from the build configuration (setuptools, Hatch, Poetry, PDM, uv build backend, `setup.cfg`, a literal `package_dir` passed to `setup()`), the unit's `registries`, declared dependencies for uv projects with a lock, and a start for each script of `[project.scripts]`, `[project.gui-scripts]`, `[tool.poetry.scripts]` and of the `console_scripts` and `gui_scripts` of `setup.cfg` or a literal `setup(entry_points=...)` where setuptools reads them (no other build backend; setup()'s in place of setup.cfg's; none beside a `[project]` with programs of its own; a gap beside one whose `dynamic` misses a table they fill, where setuptools 61–68 and 69 onward differ). Which of them opens a window is `script_discovery/launchers.py`'s |
 | `requirements` | `premap/requirements.py` | Units, `packages` and registries from requirements files, read with `pip-requirements-parser` |
 | `python-tests` | `premap/python_tests.py` | `tests` for configured or declared pytest and for literal unittest commands in a `tox.ini` command setting or a make recipe. A group, an extra or a requirements file can supply pytest dependencies |
 
 The module reader uses TOML, INI and Python syntax. A single `setup()` call can supply a literal name.
-A direct call at module scope can also refer to a literal assigned there. Nested calls leave variable
-references unresolved.
+A direct call at module scope can also refer to a literal assigned there before the call, when nothing else in the
+file binds that name: another assignment, an augmented assignment, an import, a loop, a `global` declaration in a
+function or a star import. A list, dict or set is a constant only when the file names it nowhere else outside the
+call, since a method can change it. A name a function binds without `global` is its own local.
+Nested calls leave variable references unresolved.
 Computed names and package directories produce `not_executed` gaps with suggestions for declaring them.
+A `dynamic` list in `[project]` that names `dependencies` or `optional-dependencies` produces a `not_executed` gap:
+the build backend computes them. A `file:` directive in a `setup.cfg` requirements option produces a
+`manifest_partial` gap that names the files.
 The reader accepts complete PEP 508 requirements through `packaging`, installed with `pip-requirements-parser`.
 Versions use the parser's normalized spelling and ordering. Poetry constraints keep their TOML spelling.
 A malformed requirement gets a `manifest_unreadable` gap and leaves the other declarations available.
@@ -87,6 +93,15 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
 - A local dependency whose path is absolute or leaves the copy is refused before the restore
   (`local_dependency_refused`); the environment is not made and its runs do not run.
 - A restore that fails is a `restore_failed` gap with the manager, the folder and the matching lines of the log.
+- A distribution with no Linux wheel is built by the restore. For pycairo and PyGObject the Ubuntu packages their
+  own guides name for that build are installed first, from APT as root, for an environment whose manifests declare
+  one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
+- An environment that declares PyGObject also gets the package of each typelib its sources ask: the calls
+  `gi.require_version("Gtk", "3.0")`, or the bare `require_version("Gtk", "3.0")`, are read from the syntax tree
+  (`typelibs`), and the table of
+  [system libraries](c-cpp.md#system-libraries-from-ubuntus-indexes) gives the package of `Gtk-3.0.typelib`. A
+  typelib the table holds in no single package is a `DAODAN-LIBRARIES` line of `prepare.log`. A failed install is the
+  missing tool `<distribution>@ubuntu`.
 
 ## Which interpreter
 
@@ -96,16 +111,17 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | --- | --- |
 | uv folder | uv chooses as `uv sync` does: the nearest `.python-version` or `.python-versions`, else `requires-python`; it downloads one when none installed matches (`UV_PYTHON_DOWNLOADS=automatic`) |
 | pip folder, tests under the recorder | The image's `python3`; an exact stated version the image does not hold is installed by mise before the restore |
-| pip folder of a module the step 7 runner prepares (start, build or verified test) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
-| Poetry folder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
+| pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
+| Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
+| Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
 | No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
-| Step 6 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
+| Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
-`python_unavailable` (a range that excludes the image's Python and names no version, or in step 6 a stated Python
+`python_unavailable` (a range that excludes the image's Python and names no version, or in step 5 a stated Python
 the container could not provide or did not run on).
 
-## The index (step 6)
+## The index (step 5)
 
 The analyzer is `scip-python` (`daodan/core/indexers/python.py`): `@sourcegraph/scip-python` `0.6.8` (`VERSION`) with
 a second Pyright, `1.1.414` (`PYRIGHT`), for the checker's pass. It declares `NEEDS_CONTAINER = True`: everything
@@ -125,9 +141,12 @@ One run per outermost Python project (`premap.python_runs`), in two phases of th
    the project's files read. It parses the files with `ast` and runs no project code. Its lines
    (`<index>.unbound.jsonl`) give the cause where the index names nothing at a member.
 
-What the environment reads: `pyproject.toml` (through `uv export --frozen` where a `uv.lock` lies beside it, else the
-pins of a `poetry.lock`, else its dependency tables), a `uv.lock` alone, and requirements `.txt` files. Only plain
-requirements are kept: an editable install, a local path, a URL and an option line stay out.
+The environment combines [pip's parsed requirements](../pip.md#in-the-pipeline) with `pyproject.toml`
+(`uv export --frozen` where a `uv.lock` lies beside it, else the pins of a `poetry.lock`, else its dependency tables),
+standalone `uv.lock` files, and the literal `install_requires` and `extras_require` of `setup.cfg` and `setup()`, read
+on the host by the pre-map's readers (`python_manifests.setup_cfg`, `setup_keywords`, `engine_tools.python_inputs`),
+where a computed value gives nothing. The indexer supplies Daodan's copy of `packaging` to validate PEP 508 declarations
+in the container. Editable installs, local paths, URLs and options stay out.
 
 | Gap | When |
 | --- | --- |
@@ -136,7 +155,7 @@ requirements are kept: an editable install, a local path, a URL and an option li
 | `python_unavailable` | See the table above |
 | `checker_not_run` | Pyright's pass ended with an error: a member the index names nothing at keeps no cause |
 
-See [Step 6](../../../architecture/steps/06-link-calls.md).
+See [Step 5](../../../architecture/steps/05-link-calls.md).
 
 On the host, uv does one thing for Python, in step 2: where a file is written in a syntax newer than Daodan's own
 interpreter, `languages/python_newer.py` asks `engine_tools.python_environment` for an interpreter of the stated
@@ -179,7 +198,7 @@ container's shape (`container.shape`) to a Python tool as a parameter. The regis
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
-| Step 6, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
+| Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
 | Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | Not limited | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
 | Step 7, a module's build, tests and start | The memory the person set for the project, else the shape of the host's free memory (`runner.shape`) | The shape's CPUs: the script is pinned to them with `taskset`, and gets the number in `DAODAN_CPUS` | `memory_limit_reached`: the kernel's count of killed processes rose during the step; the gap gives the limit, the log and, where the machine shows more CPUs than the step was given, both numbers |
 

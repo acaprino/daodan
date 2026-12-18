@@ -85,6 +85,7 @@ def test_a_start_that_needs_a_build_the_package_does_not_declare_is_a_gap(tmp_pa
     record = premapped(tmp_path, {"package.json": package(start="next start")})
     [missing] = [gap for gap in record["gaps"] if gap["kind"] == "build_command_missing"]
     assert missing["path"] == "package.json"
+    assert missing["remedy"] == premap._REMEDIES["build_command_missing"] and missing["cause"] == missing["detail"]
     assert "builds" not in record
 
 
@@ -119,6 +120,8 @@ def test_a_script_that_only_tests_checks_or_names_no_subcommand_is_not_a_start(t
     assert [entry["root"] for entry in plain(record["starts"])] == ["mix", "ok"]
     assert sorted(gap["path"] for gap in record["gaps"] if gap["kind"] == "no_start_command") == [
         "b/package.json", "t/package.json", "w/package.json"]
+    assert {gap["remedy"] for gap in record["gaps"] if gap["kind"] == "no_start_command"} == {
+        premap._REMEDIES["no_start_command"]}
 
 
 def test_the_executor_is_the_one_of_the_lockfile_of_the_folder_or_above(tmp_path):

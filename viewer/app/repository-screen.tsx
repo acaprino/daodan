@@ -1,14 +1,14 @@
-// The repository: its address, whether it can be read, and the branch to analyse; the project in use; and what the analysis may do.
+// The repository: its address, whether it can be read, the branch to analyse and whether its analysis runs the project's commands; the project in use; and what the analysis may do.
 import type { ReactNode } from 'react';
-import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Text } from '@acaprino/sigrid/primitives';
-import { DescriptionList, FormField, Note } from '@acaprino/sigrid/components';
+import { Badge, Button, Card, Cluster, Column, Grid, Icon, Input, Progress, Section, Select, Switch, Text } from '@acaprino/sigrid/primitives';
+import { DescriptionList, FormField, Note, SettingRow } from '@acaprino/sigrid/components';
 import { Listed } from '../src/listed.tsx';
 import { Failed } from '../src/states.tsx';
 import { MORE, plural } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
 import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
-import { OpenProjectDrop } from './project-screen.tsx';
+import { FileAuthors, OpenProjectDrop } from './project-screen.tsx';
 import { accessFeedback, accessible, isPreparing, preparation, repositoryContext, repositorySlug, RESTART, sameChoice, short } from './repository.ts';
 import { ctx, isOpenedFile } from './snapshot.ts';
 import { Step, STEP_FORM, useGoOn } from './step.tsx';
@@ -23,6 +23,7 @@ function ProjectInUse() {
     <Section title="Progetto attivo" level={3} icon={<Icon name="branch" />} gap="lg" end={c && <Badge variant="secondary" tone="success">{opened ? 'File aperto' : 'Pronto'}</Badge>}>
       {c ? <Column data-selectable="">
         <DescriptionList aria-label="Contesto attivo" items={repositoryContext(s).map(fact => ({ ...fact, code: true }))} />
+        <FileAuthors />
         <Text as="p" variant="note">{opened
           ? 'File di progetto aperto dal disco. Le modifiche a mano si salvano nella copia locale; usa i comandi per salvarne una copia.'
           : 'Copia in sola lettura. Se cambi branch o repository l’analisi riparte e riusa i risultati ancora validi.'}</Text>
@@ -78,6 +79,10 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
                   <Select disabled={busy} value={s.branch} onValueChange={model.setBranch}
                     options={repo.branches.map(b => ({ value: b.name, label: `${b.name} · ${short(b.commit)}` }))} />
                 </FormField>}
+                <SettingRow label="Esegui i test e le app del progetto"
+                  description="Daodan registra le chiamate e preme i controlli delle app nel container. Disattiva questa opzione per limitarti alla mappa statica."
+                  control={<Switch aria-label="Esegui i test e le app del progetto" disabled={busy} checked={s.kept.dynamicStep}
+                    onCheckedChange={dynamicStep => model.keep({ dynamicStep })} />} />
               </Column>
             </form>
             {same && !repo && repositorySlug(s.kept.repositoryUrl) !== null && <Cluster>

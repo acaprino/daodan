@@ -29,9 +29,12 @@ import json
 import re
 from pathlib import Path
 
+from daodan.core.analysis_services import IndexResult
+
 from daodan.core import code_graph
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
+from daodan.core.indexers.jvm import VERSION as INDEX_VERSION
 
 OVERLOAD = re.compile(r"^(.*[#/])([^#/().]+|`[^`]+`)\((?:\+\d+)?\)\.$")  # owner, name of a method symbol
 OPERATORS = {"indexed read": "get", "indexed assignment": "set", "for loop": "iterator",
@@ -227,6 +230,8 @@ def refine(index, graph: dict, compiled: dict[str, str], asked: dict | None = No
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
 NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-kotlin", ("kotlin",), frozenset({"gradle-project", "maven-module"}), True
+ADAPTER_FILES = ("indexers/jvm.py", "indexers/KotlinAsk.kt")
+MODELS = ("gradle", "maven")  # the pre-map sources of UNIT_KINDS
 MIN_FREE = 5 * 2**30  # the container's memory: 4,688 MB for all its processes on klaxon (13 November 2026)
 # Under Maven scip-java indexes Java only: `jvm.MAVEN_KOTLIN` indexes the modules' Kotlin after its build, and the
 # targetroot is aggregated again into the index. scip-java runs the build tool it is told (`jvm.tool_line`), else
@@ -296,7 +301,7 @@ def build_logic(rel: str) -> bool:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, roots, tools=None, toolchains=(),
-          modules=(), other_builds=(), engine=None, memory: int = MIN_FREE, declared=None) -> dict:
+          modules=(), other_builds=(), engine=None, memory: int = MIN_FREE, declared=None) -> IndexResult:
     """The forward-only index of each build in `roots` (the pre-map's build folders, built by their `tools`), each
     in a container of its own, its runs, the indexer's time and memory, `configs` (the compile tasks `refine`
     reads, with the build each came from) and `written` (the index as scip-java wrote it). The preparation also

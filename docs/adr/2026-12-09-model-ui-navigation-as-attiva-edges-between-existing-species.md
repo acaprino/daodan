@@ -22,7 +22,7 @@ its own. «Niente overfitting» asks for a measurement on several projects, with
   with no effect stays in `observed-controls.json`, never in the project file. A screen the browser opened is a
   `confirmed` node; `observed` is the grade of its edges.
 - Exploration stays inside step 7, `run_and_observe`, as its `explore` action beside `observe`
-  (`daodan/core/pipeline/plan.py`, `ACTIONS`), with its own pause and resume: the pipeline keeps eight steps.
+  (`daodan/core/pipeline/plan.py`, `ACTIONS`), with its own pause and resume: the pipeline keeps nine steps.
 - An edge's family is derived from its kind (`node_model.EDGE_FAMILY`, [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)) and its `ui` channel from a `schermata`
   end; neither is stored. Only the family table is in the code.
 - Links to `autenticazione` nodes are `inferred` (`declared` when OpenAPI or Compose states them), never `observed`. A
@@ -64,4 +64,4 @@ its own. «Niente overfitting» asks for a measurement on several projects, with
 - [Give each map node a species from a closed list, and derive its natures](2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md)
 - [Recognise access barriers only from protocol signals, official parsers and servers' structured logs](2026-12-09-recognize-access-barriers-from-protocol-signals-and-structured-logs.md)
 - [Explore programmatically first, and let a model act only on the gaps through a closed-schema channel](2026-12-09-explore-programmatically-first-and-let-a-model-act-only-on-the-gaps.md)
-- [Run project commands for observation only when the person asks](2026-11-28-run-project-commands-for-observation-only-when-the-person-asks.md)
+- [Run project commands for observation only when the person asks](2026-12-13-run-project-commands-for-observation-only-when-the-person-asks.md)

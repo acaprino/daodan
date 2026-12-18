@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import posixpath
 
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
@@ -14,7 +16,7 @@ LIST = ["zig", "build", "--list-steps"]
 NAME_WIDTH = 28  # Zig's printSteps writes each stdout line as two spaces, a padded name and a description.
 
 
-def commands(context) -> list[dict]:
+def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = [{"tool": NAME, "cwd": posixpath.dirname(file) or ".", "argv": LIST, "phase": "prepare"}
               for file in sorted(context.inventory.files) if posixpath.basename(file) == MANIFEST]
     return [{"tool": NAME, "cwd": ".", "argv": ["zig", "version"], "phase": "execute"}, *builds] if builds else []
@@ -40,7 +42,7 @@ def _steps(stdout: str) -> tuple[dict[str, str], bool]:
     return steps, partial
 
 
-def read(context, commands: list[dict], results: list[dict]) -> dict:
+def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     version = results[0]["stdout"].strip() if results[0]["returncode"] == 0 else None
     known = {unit["root"] for unit in (context.stated.get("units") or ()) if unit["kind"] == "zig-package"}
     units, starts, builds, tests, files, gaps = [], [], [], [], [], []

@@ -1,5 +1,7 @@
 # Module preparation and start
 
+[← Pipeline contract](pipeline-contract.md) · [L4 · Contracts 2 of 4](../README.md#l4--reference) · [Visual envelope →](visual-envelope.md)
+
 This page specifies how Daodan prepares, verifies and starts a module that a person selected to run. It is part of step 7,
 [`run_and_observe`](../architecture/steps/07-run-and-observe.md). Every command and every file of the analysed project
 runs in Kiri, Daodan's container engine
@@ -29,8 +31,14 @@ A run has two scripts in one container: `prepare`, which has the network behind 
 
 ### 2. Preparation
 
+- [CI prerequisites](../adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md) come from
+  GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
+  require selection for the module. Kiri installs literal Ubuntu packages before the restore and retains the
+  prepared image for execution. Other selected commands run with the CI steps after the restore.
+  The Python specialist targets the interpreter of the selected suite or app, including inherited environments
+  and isolated environments created for scripts with no manifest.
 - The script installs the tools, then the declared toolchains
-  ([ADR](../adr/2026-12-11-install-declared-toolchains-exactly-with-mise.md)), then restores the dependencies
+  ([ADR](../adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)), then restores the dependencies
   ([ADR](../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)). It prints
   `DAODAN-PREPARE toolchains`, `DAODAN-PREPARE dependencies` and `DAODAN-PREPARE jvm` as each phase opens. The
   preparation has 3600 s.
@@ -54,25 +62,36 @@ For each module, in this order; each later step runs only while the module's sta
 | Start | the declared start, through `app.cjs` | 90 s to be ready (990 s for an entry whose `pilot` is `tauri`) | `driver-<n>.log`, `app-<n>.log` | see section 4 |
 
 - Every test of the module runs, also after another one failed, and each prints its own exit code
-  (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed` or
-  `not_run`.
+  (`DAODAN-MODULE <n> test <i> <code>`). The module's record has one result per required test: `passed`, `failed`,
+  `not_run` or `no_tests`. A suite that runs no test is `no_tests`, with the gap `no_tests`: code 5 from pytest or
+  from unittest (from Python 3.12), told by its runner or by the command it starts (`python -m pytest`), or code 0
+  with pytest's summaries all skipped or deselected where the log is pytest's alone (pytest, tox): a script that runs
+  pytest beside another runner has tests Daodan does not count. It does not stop the start, and the module stays
+  `not_verified`. Otherwise `passed` means code 0: Daodan reads no other runner's summary.
+- The module's record also has `voices`, its report voice by voice in the order they run (`environment`, `build`,
+  `test:<i>`, `start`): each with its state (`passed`, `failed`, `no_tests`, `not_run`), exit code and gap kind; the
+  environment of a module no technology checks is `not_run`. A
+  voice that did not run because an earlier one failed is `not_run` with `after`, that voice: everything waits for
+  the environment and the build, the start for the tests too (`module_runtime.voices`).
 - A failed test stops the start of its module only: gap `app_not_started`, plus one gap per failed test,
   `module_test_failed` (exit code, or the time limit), `module_test_unresolved` (no command could be resolved) or
   `memory_limit_reached` when the kernel killed a process at the container's memory limit. A build or a start killed
   there carries `memory_limit_reached` in place of its own gap.
 - A module that became ready without every required test `passed` has state `not_verified` and the gap
-  `module_verification_incomplete`.
+  `module_verification_incomplete` (`no_tests` alone where every other test passed).
 - A module started from an image with required tests is not started: gap `module_tests_need_image_runner`.
 - Builds, tests and starts run on the CPUs and the memory of the run's shape
   ([ADR](../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
 
 ### 4. Start and readiness
 
-`app.cjs` starts the command in its own process group and waits up to the limit of section 3.
+`app.cjs` starts the command in its own session (`setsid`) and waits up to the limit of section 3. The started
+processes are the members of that session: a process may make a process group of its own, as pnpm 12 does for a script
+when it has no terminal, and still belongs to the start; only its own `setsid` (a daemon) takes it out.
 
 | Case | Rule | Driver state | Gap |
 | --- | --- | --- | --- |
-| Verified web module | The address answers HTTP twice, at least 1 s apart, each with a status below 500, and the process is still alive | `ready` | |
+| Verified web module | The address answers HTTP twice, at least 1 s apart, each with any status but 502, 503 and 504 (RFC 9110: nothing serves behind the answer yet), and the process is still alive | `ready` | |
 | Other start with a port | A TCP connection to the port on loopback succeeds | `ready` | |
 | Desktop start | A window opens | `ready` | |
 | Desktop start, no window within the limit | | `not_launched` | `app_not_started` |
@@ -83,10 +102,25 @@ For each module, in this order; each later step runs only while the module's sta
 | No address is known | | `no_address` | `port_not_declared` |
 
 - The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
-  one TCP port in the listen state on loopback or on every interface that belongs to the started process group
+  one TCP port in the listen state on loopback or on every interface that belongs to the started processes
   (`port_source: process`). Two such ports select none.
-- The exploration, when the module has one, uses the started process. The driver then stops the process group
-  (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+- For a verified web process, the driver checks ownership before each HTTP probe and after
+  each successful response. A declared or printed port may select one of several listeners
+  owned by those processes. A listener shared with another process or without proof of ownership
+  cannot give readiness. The driver reports `not_ready` at the deadline. Kiri image starts
+  use `--pod` and have no local process to verify.
+- The exploration, when the module has one, uses the started process. The driver then stops every process group of
+  the session (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+- Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
+  in `explore-<n>.json` retain the origin and path only. Two visits can therefore have the
+  same displayed address. Observed entries also omit queries from older HTTP records.
+- When reading scripts and separate source maps for attribution, the driver checks
+  the exact origin of each resource. A redirect response, an address with credentials
+  or a different origin supplies no attribution. Inline maps remain available.
+- For an explicitly requested web exploration with the passive option, a late network
+  approval can retry a failed preparation. Once the shared execution phase starts, the
+  engine retains its first result and reports `execution_not_repeated` if a retry would
+  have occurred. This includes the ordinary visit used when isolation is unavailable.
 
 ### 5. What the run reports
 
@@ -94,10 +128,67 @@ For each module, in this order; each later step runs only while the module's sta
   `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
   From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),
   and per module `version` (tool and version in use), `environment_failed`, `build`, `test` (path and outcome:
-  `running`, `passed`, `failed`), `start` and `memory`. Each module event carries the module's folder.
+  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`. Each module event carries the module's folder.
 - Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
-  `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record).
+  `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record). The record carries the app's
+  output (`tail`) only for a start that failed; nothing reads it once the app is ready.
+  The runner reads the record and `explore-<n>.json` only when they meet their JSON Schemas
+  (`runner.RECORD`, `app.EXPLORATION`). The app's processes share that folder: a file that does not
+  is no record (`app_not_started`) or no exploration (`explore_failed`).
+- For an explicit passive web request the shared execution copies individual files
+  from `/daodan/out`. Use the original module numbers for driver logs,
+  app records, `explore-<n>.json` for browser visits, local build logs and
+  scheduled test logs. The app's own log, recorder directories and other files
+  stay outside this list. Phase logs and image builds keep their separate paths.
+
+## Environment files in Kiri
+
+**Today.** A locally approved command can [select assignments by file and name](../architecture/services/secrets-and-masking.md#reading-a-private-file-at-start)
+through `file_env`. An unselected private file retains its placeholders. Selecting a key for the file and
+exporting a variable to the process are independent decisions. Each Compose service receives the references
+it declares. The [Kiri probe](../../tests/test_kiri_dotenv.py) covers the database connection and the effect
+of process precedence. Implicit process defaults from examples and CI cannot override a key selected only
+for the file. The graphical selector offers only process variables. A test that uses private inputs runs
+separately. If shared pre-start verification requires that test, Kiri stops the affected module and reports
+why. BuildKit test stages reject those inputs.
+
+Daodan now [checks environment files with the secret check](../architecture/services/secrets-and-masking.md#environment-files-by-name)
+before using their contents for prompts, defaults or the Kiri copy. If the secret check finds a secret in an
+example or cannot check the entire example, Daodan withholds all its assignments, including any previously
+cached defaults. A clean scan does not grant access to private values. Source requests retain the path and line numbers
+of a private environment file with the assignments withheld. The project files stay unchanged.
+
+See [Project settings in Kiri](../reference/configuration.md#project-settings-in-kiri) for the three choices.
+
+### Rules for an authorised run
+
+These are a prerequisite for [addresses and connections](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md).
+The [database probe](../../benchmarks/module-runtime/README.md#does-replacing-the-environment-file-change-what-the-app-can-connect-to)
+tests delivery and disclosure together. The application opens the connection with the selected URL.
+When it prints the URL, the published log shows `database=[.env:DATABASE_URL]`.
+
+1. **Check every environment file in scope.** Apply the check above to the files identified
+   by `daodan.secrets` within each consumer's existing perimeter. A file name alone cannot make values public.
+2. **Resolve references privately.** Only a local selection grants access to a value for this run, module,
+   consumer and phase. A label in a log or a model response is inert. Daodan rejects model-supplied
+   environment selections, even if a label names a real key. Permission to contact a host grants no access
+   to credentials.
+3. **Preserve how the project reads configuration.** In Kiri, give each authorised consumer the real inputs
+   through the channels the project uses. Keep file paths, quoting, interpolation, empty and missing values, and
+   the original precedence between files, process variables and Compose. A file-only key stays file-only.
+   Let the project's loader interpret the file in Kiri. Use the isolated Compose reader for Compose.
+   Never expose a whole private file to satisfy one approved key.
+4. **Limit access to the approved work.** A start's values do not automatically reach installers, builds, tests,
+   other modules or services. If a required input is missing, denied or cannot be isolated faithfully, report the
+   affected operation and cause without the value. Do not run that operation with a substitute. Remove private
+   copies and bindings on success, failure and cancellation. Keep them out of reusable images and caches.
+5. **Protect what leaves the run.** Replace known private values, including short PINs and booleans. Check
+   the remaining text with the secret check before publishing a log, diagnostic or file. Withhold unchecked
+   content and report `output_withheld`. If an approval would reveal a destination containing a private
+   value, keep the connection closed and omit the prompt. A hidden port must not turn a successful start
+   into a failure. Model input, App and MCP results, the graph, `.daodan` and exports
+   inherit the checked output. Keep the reverse mapping private. See the [limits of literal matching](../architecture/services/secrets-and-masking.md#how-daodan-checks-a-runs-output).
 
 ## Control during the preparation
 
@@ -137,3 +228,7 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | Start of every project of `examples/`, with versions, tests, outcome and gaps | [`benchmarks/module-runtime`](../../benchmarks/module-runtime/README.md) |
 | The pnpm version rule | [`benchmarks/pnpm-version`](../../benchmarks/pnpm-version/README.md) |
 | Kiri started on Linux as root | [`benchmarks/kiri-everywhere`](../../benchmarks/kiri-everywhere/README.md) |
+
+---
+
+[Reading guide](../README.md#l4--reference) · [How does the App receive a map? →](visual-envelope.md)

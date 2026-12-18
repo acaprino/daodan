@@ -1,12 +1,12 @@
-"""The delegated task `commands`: for each module of the project, how the dynamic step starts it live and runs its tests.
+"""The delegated task `commands`: how the dynamic step prepares, starts and tests each module.
 
 Daodan knows the modules (the static graph) and finds what it can on its own: the pre-map reads each build tool's
 configuration with the tool's own reader (`premap`: npm scripts, `[project.scripts]`, `cargo metadata`, `go list`,
-MSBuild, Gradle, Maven, Compose, the CI) and states starts and tests. The model confirms those for each module, corrects
+MSBuild, Gradle, Maven, Compose, the CI) and states starts, tests and installations. The model confirms them, corrects
 them, or builds the ones missing from the module's files. Input (`INPUT`, `given`), nothing of the project run:
 `modules`, the modules of the graph a file can belong to (`modules.owners_of`), each a unit (`unit`: its name, its
 folder where another has the same name), its folder, manifest and tools; `entries`, the processes that start each one
-(`find_entry_points` and the pre-map: one line each, no route); `found`, the pre-map's starts and tests as words
+(`find_entry_points` and the pre-map: one line each, no route); `found`, the pre-map's commands as words
 (`FOUND`), and `evidence`, the index of the files that may write a command, by unit ("" the whole system for what no
 module holds): each a path and its size, no text. They are the project's files no code analyzer reads (manifests, CI,
 containers, launch configurations, documents): the snapshot's without a language, and the text files Git tracks that
@@ -21,7 +21,7 @@ its number, as many files a call as it holds (a longer file in pieces). The last
 what the earlier ones gave (`SO FAR`): only there may the model propose. The answers are joined, a command once, each
 with its unit. Measured in `benchmarks/box-context`.
 
-Output (`OUTPUT`): `commands`, starts and tests only, each `confirmed`, `corrected` or `added`, declared with the line
+Output (`OUTPUT`): `commands`, starts, tests and required installations, each `confirmed`, `corrected` or `added`, declared with the line
 that holds it (`declared_in`, `has`) or proposed with the places it rests on (`rests_on`, `why`), with the fields the
 dynamic step reads (`root`, `argv`, `surface`, `port`, `runner`); `gaps`, a module that does not start or has no
 tests, and why. The schema is strict (every field present, `null` where it says nothing), so a small model decodes to
@@ -30,7 +30,7 @@ it; `check` drops what the project does not show, with its gap. A reference of t
 `TEST_SCOPES`) is the label of its case through `label`.
 
 In the pipeline `run_and_observe` keeps the record beside the snapshot (`FILE`, `ensure`) before it runs anything, fresh
-while its sources are (`state`); its starts and tests are offered to the dynamic step as the assistant's, `proposto`,
+while its sources are (`state`); its commands are offered to the dynamic step as the assistant's, `proposto`,
 never preselected (`merged`): no command of a model runs until the person confirms it.
 """
 from __future__ import annotations
@@ -44,16 +44,17 @@ import posixpath
 import stat
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import islice
 from pathlib import Path
 
-from daodan.core import delegated_tasks
+from daodan import secrets
+from daodan.core import delegated_tasks, secret_mask
+from daodan.core.preparation import system_packages
 
-NAME, VERSION = "commands", 6
+NAME, VERSION = "commands", 8
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
-ASKED = ("starts", "tests")  # what the dynamic step runs of the task's answer (`merged`)
+ASKED = ("starts", "tests", "prepares")  # what the dynamic step runs of the task's answer (`merged`)
 STATUSES = ("confirmed", "corrected", "added")  # of a command the pre-map found, or one it did not
 KINDS = ("tests", "starts", "builds", "prepares", "debug")  # the corpus' references: `commands.KINDS`, and two more
 SOURCES = {"ci": "dichiarato", "project": "dichiarato", "convention": "dichiarato", "proposal": "proposto"}
@@ -72,6 +73,7 @@ HEAD_ITEMS = 20  # the found commands of a header
 FOUND_CHARS = 1_000  # of what a unit's earlier calls found, said to its last
 WORKERS = 4  # the units asked side by side
 NEAR = 3  # a cited text is looked for this many lines around its line, as the corpus' checker does
+WHOLE = "the whole system"  # how a text names the unit "", what no module holds
 
 
 def _object(**properties) -> dict:
@@ -97,17 +99,29 @@ def _schema() -> dict:
 OUTPUT = _schema()
 
 SYSTEM = (
-    "You give, for one module of a software project, how Daodan starts it live and runs its tests. You see UNIT (a "
+    "You give, for one module of a software project, how Daodan prepares it, starts it live and runs its tests. You see UNIT (a "
     "module of the project's graph, or the whole system for files no module holds), its ENTRY lines (the processes "
-    "that start it), its FOUND lines (the starts and tests Daodan's build tool readers found, each with its place), "
+    "that start it), its FOUND lines (the starts, tests and installations Daodan found, each with its place), "
     "its CALL lines (commands the project's own tool lists, with their working folder, source and optional text), "
     "then files of the unit, or pieces of them, each under `=== path ===` and each line after its number.\n"
-    "- Check each FOUND command against the files: status confirmed if it starts or tests the unit as written, "
+    "- Check each FOUND command against the files: status confirmed if it prepares, starts or tests the unit as written, "
     "corrected with the right words if not. Add what FOUND lacks: status added.\n"
     "- starts: one per interface the unit serves (surface web, webview, desktop, tui, android, ios or windows; null "
     "for a process with none, as an API, a worker or a command line), the development start that runs from source, "
     "and port the TCP port it listens on where the files say it. tests: one command that runs the unit's tests, "
     "runner its test tool.\n"
+    "- prepares: what to install before a test, build or start and how. Validate FOUND prepares. Complete "
+    "partial findings only from cited files. Include required system executables, development libraries and data "
+    "even when absent from the language manifest. "
+    "Look at the matching Linux CI job, its setup and services, Dockerfiles and project instructions. For each "
+    "installation give the module root, a package manager argv and why it is needed. The cwd of a FOUND install "
+    "is its working directory. An optional install has no proven suite. Confirm only an exact FOUND root, argv "
+    "and declared_in. For additions or corrections quote the literal shell command alone in has. Use apt-get install with "
+    "literal Ubuntu package names for system requirements. Use uv pip install for pip packages. "
+    "No sudo, shell, repository changes or secrets. "
+    "Cite the install with has. If only the need is documented, construct a proposal on LAST, cite the evidence "
+    "in rests_on and explain the choice. Report an unresolved prerequisite as a prepares gap. "
+    "Never copy an install from an unrelated job or platform.\n"
     "- A command these lines write has source ci or project, declared_in that path and the number of the line that "
     "writes it (or a FOUND place copied as it is). A tool's own command (source convention, as `cargo test` where a "
     "Cargo.toml is) has declared_in the manifest line that makes it apply. has is a piece of that line copied "
@@ -120,12 +134,12 @@ SYSTEM = (
     "- A unit that does not start (a library, a plugin of a tool, or a support unit: workspace, config, tooling, test, "
     "benchmark, example, docs) or has no tests: a gap with kind and why, never a command without argv. Root scripts of a workspace that orchestrate "
     "other modules belong to the whole system (or target the started modules), never as a start of the workspace itself. "
-    "Nothing else: no build, install, lint or release, no second place of the same command, no other environment of the "
+    "Nothing else: no standalone build, lint or release, no second place of the same command, no other environment of the "
     "same interface.")
 PICK = (
-    "You help find how one module of a software project starts and runs its tests. You see UNIT (a module of its "
+    "You help find how one module of a software project is prepared, starts and runs its tests. You see UNIT (a module of its "
     "graph, or the whole system), what Daodan already found, and FILES, the index of its files that may say so: each "
-    "a path and its size in characters, no text. Choose the files to read, the most telling first: the manifest, task "
+    "a path and its size in characters, no text. Choose the files to read, the most telling for prerequisites, starts and tests: the manifest, task "
     "runners, CI workflows, container files, the documents that say how to run. You may read at most {read} "
     "characters in all.")
 PICKED = _object(files={"type": "array", "items": {"type": "string"}})
@@ -150,9 +164,36 @@ def declared(record: dict) -> dict:
     """The facts of the pre-map `record` the model reads (`FOUND`), each a list of entries as words (`_words`)."""
     out = {}
     for fact in FOUND:
-        entries = [_words(entry) for entry in (record.get(fact) or ())[:FACT_ITEMS] if isinstance(entry, dict)]
-        if entries:
-            out[fact] = entries
+        counts: dict[str, int] = {}
+        for entry in record.get(fact) or ():
+            if not isinstance(entry, dict) or entry.get("proposed_by") == PROPOSED_BY:
+                continue
+            folder = posixpath.normpath(str(entry.get("root") or "."))
+            if counts.get(folder, 0) >= FACT_ITEMS:
+                continue
+            counts[folder] = counts.get(folder, 0) + 1
+            item = _words(entry)
+            if fact == "prepares" and entry.get("argv"):
+                # Never present a shortened install as runnable.
+                argv = entry["argv"]
+                if len(json.dumps(argv)) > FOUND_CHARS:
+                    item["argv"], item["partial"] = argv[:1], True
+                else:
+                    item["argv"] = argv
+            out.setdefault(fact, []).append(item)
+    prepare_counts: dict[str, int] = {}
+    for item in out.get("prepares") or ():
+        folder = posixpath.normpath(str(item.get("root") or "."))
+        prepare_counts[folder] = prepare_counts.get(folder, 0) + 1
+    for gap in record.get("gaps") or ():
+        if gap.get("cause") == "computed requirements":
+            folder = posixpath.dirname(gap["path"]) or "."
+            if prepare_counts.get(folder, 0) < FACT_ITEMS:
+                prepare_counts[folder] = prepare_counts.get(folder, 0) + 1
+                out.setdefault("prepares", []).append({
+                    "root": folder, "path": gap["path"], "declared_in": gap["path"],
+                    "partial": True, "cause": gap["detail"][:TEXT_CHARS],
+                })
     return out
 
 
@@ -240,16 +281,22 @@ def _modules(graph: dict) -> list[dict]:
 
 def _tracked(inventory) -> tuple[dict, str | None]:
     """The text files Git tracks that the snapshot does not record, each with its size, and why Git did not list
-    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never one in a dependency folder, a link, one longer
-    than the snapshot reads; binary files are told apart as Git does (`source_files.git_binary`)."""
+    them: a kind of file the snapshot does not read, a folder whose name starts with a dot. Never one in a dependency
+    folder the snapshot's perimeter leaves out (`tree_scope.Perimeter`), a link, one longer than the snapshot reads;
+    binary files are told apart as Git does (`source_files.git_binary`)."""
     from daodan.core import source_files
-    from daodan.core.tree_scope import DEPENDENCY_DIRS
+    from daodan.core.tree_scope import DEPENDENCY_DIRS, Perimeter
     names, why = source_files.git_tracked(inventory.root)
-    sizes = {}
+    perimeter, sizes = None, {}
     for rel in names:
         parts = rel.split("/")
-        if rel in inventory.headers or DEPENDENCY_DIRS.intersection(parts):
+        if rel in inventory.headers:
             continue
+        depth = max((at for at, part in enumerate(parts[:-1], 1) if part in DEPENDENCY_DIRS), default=0)
+        if depth:
+            perimeter = perimeter or Perimeter(inventory.root)
+            if not perimeter.covers(inventory.root.joinpath(*parts[:depth], "probe")):
+                continue
         path = inventory.root.joinpath(*parts)
         try:
             status = os.lstat(path)
@@ -282,12 +329,23 @@ def _evidence(inventory, graph: dict, *, include_source=False, gui_imports=()) -
     sizes = {rel: header.get("size") or 0 for rel, header in inventory.headers.items()
              if include_source or header.get("language") is None
              or (header["language"] in languages and (owner(rel), header["language"]) in gui)}
-    marks = {**{rel: inventory.hash(rel) for rel in sizes}, **{rel: f"{size}" for rel, size in outside.items()}}
+    marks = {**{rel: inventory.hash(rel) for rel in sizes},
+             **{rel: _mark_outside(inventory.root, rel, size) for rel, size in outside.items()}}
     found: dict = {}
     for rel, size in sorted({**sizes, **outside}.items()):
         if size:
             found.setdefault(names.get(owner(rel), ""), {})[rel] = size
     return found, marks, why
+
+
+def _mark_outside(root: Path, rel: str, size: int) -> str:
+    from daodan.core import confinement
+    path = root / rel
+    try:
+        confinement.reject_link_chain(path)
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except (OSError, ValueError):
+        return f"{size}"
 
 
 @contextlib.contextmanager
@@ -304,6 +362,9 @@ def _read(manifest: Path, graph: dict, *, include_source=False, bind=False, gui_
 
         def text(rel: str) -> str | None:
             try:
+                if secrets.is_env_file(rel):
+                    expected = None if rel in outside else inventory.hash(rel) or ""
+                    return secret_mask.example_text(inventory.root, rel, expected)
                 if rel in outside:
                     confinement.reject_link_chain(inventory.root / rel)
                     return source_files.read_text(inventory.root / rel)
@@ -371,9 +432,27 @@ def _gui(manifest: Path, record: dict) -> dict:
     return found if found and premap.binding_matches(manifest, binding) else {}
 
 
+def gui_signs(gui: dict, files) -> list[dict]:
+    """The desktop toolkit imports (`_gui`) of `files`, each with its path."""
+    return [{"path": rel, **sign} for rel in files for sign in gui.get(rel, ())]
+
+
 def _input(manifest, graph, record, evidence, calls, gui_imports):
-    return {"schema": INPUT, "modules": _modules(graph), "entries": entries(manifest, graph),
-            "found": declared(record), "evidence": evidence[0], "evidence_partial": evidence[1],
+    modules, found = _modules(graph), declared(record)
+    index = {name: dict(files) for name, files in evidence[0].items()}
+    # A shared file can declare a command for a different module. Offer the same indexed evidence there too.
+    sizes = {path: size for files in index.values() for path, size in files.items()}
+    by_root = {}
+    for module in modules:
+        by_root.setdefault(module["root"], []).append(unit(module, modules))
+    for group in found.values():
+        for item in group:
+            path = (item.get("declared_in") or "").partition("#")[0]
+            if path in sizes:
+                for name in by_root.get(item.get("root"), ()):
+                    index.setdefault(name, {})[path] = sizes[path]
+    return {"schema": INPUT, "modules": modules, "entries": entries(manifest, graph),
+            "found": found, "evidence": index, "evidence_partial": evidence[1],
             **({"calls": calls} if calls else {}), **({"gui_imports": gui_imports} if gui_imports else {})}
 
 
@@ -382,21 +461,21 @@ def header(given: dict, name: str) -> str:
     then its entries and what the pre-map found in its folder (all of it for the whole system)."""
     modules = given.get("modules") or ()
     module = next((one for one in modules if unit(one, modules) == name), None)
-    lines = [f"UNIT: {name or 'the whole system'}"]
+    lines = [f"UNIT: {name or WHOLE}"]
     if module is None:
         lines += ["MODULES: " + ", ".join(f"{one['name']} @{one['root']}" for one in modules)]
     else:
         lines += [" ".join(f"{key}={','.join(value) if isinstance(value, list) else value}"
                            for key, value in module.items() if value and key != "name")]
     lines += [f"ENTRY: {entry}" for entry in (given.get("entries") or {}).get(name, ())]
-    lines += [f"FOUND {kind}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
-              for kind, found in (given.get("found") or {}).items() for entry in found
-              if module is None or entry.get("root") == module["root"]][:HEAD_ITEMS]
+    # Reserve room for every kind, even when the module declares dozens of starts.
+    facts = [[f"FOUND {kind}: {json.dumps(entry, ensure_ascii=False, separators=(',', ':'))}"
+              for entry in found if module is None or entry.get("root") == module["root"]]
+             for kind, found in (given.get("found") or {}).items()]
+    lines += ([group[0] for group in facts if group] + [line for group in facts for line in group[1:]])[:HEAD_ITEMS]
     lines += [f"CALL: {_call_text(call)}" for call in (given.get("calls") or {}).get(name, ())]
-    gui = given.get("gui_imports") or {}
-    imports = ({"path": rel, **sign} for rel in (given.get("evidence") or {}).get(name, ())
-               for sign in gui.get(rel, ()))
-    hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in islice(imports, HEAD_ITEMS)]
+    imports = gui_signs(given.get("gui_imports") or {}, (given.get("evidence") or {}).get(name, ()))
+    hints = [f"GUI_IMPORT: {_call_text(sign)}" for sign in imports[:HEAD_ITEMS]]
     if hints:
         lines.append("Stack Analyser found Python desktop toolkit imports here. Use the source and other evidence "
                      "to identify the actual launcher. If no start is supported, report a gap.")
@@ -432,7 +511,8 @@ def _numbered(body: str, first: int = 1) -> str:
     return numbered if numbered.endswith("\n") or not numbered else numbered + "\n"
 
 
-def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False) -> list[dict]:
+def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
+               unread: list[str] | None = None, unit_name: str = "") -> list[dict]:
     """Read the files of a unit, choosing from the index if they exceed the read budget."""
     available = PIECE - len(head) - FOUND_CHARS
     room = max(available - 32, 1) if facts_only else max(available, PIECE // 2)
@@ -447,6 +527,8 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
             continue  # the model knows the sizes and the count: a file over what is left is not read
         left -= len(body)
         blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
+    if unread is not None and chosen and not blocks and not facts_only:
+        unread.append(unit_name or WHOLE)
     answers, texts = [], _packed(blocks, room)
     if not texts and facts_only:
         texts = [""]
@@ -458,8 +540,8 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
     return answers
 
 
-def _unit(given: dict, name: str, ask, text) -> list[dict]:
-    answers = _read_unit(given["evidence"][name], header(given, name), ask, text)
+def _unit(given: dict, name: str, ask, text, unread: list[str] | None = None) -> list[dict]:
+    answers = _read_unit(given["evidence"][name], header(given, name), ask, text, unread=unread, unit_name=name)
     return [{field: [{**one, "unit": name or None} for one in answer[field]] for field in ("commands", "gaps")}
             for answer in answers]
 
@@ -468,6 +550,7 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
     """The task's answer from its calls (see the module): None where calls were made and none was answered. Without a
     project no file is read, and the answer is empty."""
     answered: list[bool] = []
+    unread: list[str] | None = [] if project is not None else None
 
     def counted(system: str, schema: dict, text: str) -> dict | None:
         output = ask(system, schema, text)
@@ -476,7 +559,7 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
     text = project.text if project is not None else lambda rel: None
 
     def read(name):
-        return [] if stopped() else _unit(given, name, counted, text)
+        return [] if stopped() else _unit(given, name, counted, text, unread=unread)
 
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
         answers = [answer for found in pool.map(read, sorted(given.get("evidence") or {})) for answer in found]
@@ -484,13 +567,17 @@ def asked(given: dict, ask, project: Project | None, *, workers: int = WORKERS, 
         return None
     joined, seen = {"commands": [], "gaps": []}, set()
     for answer in answers:
-        for field, identity in (("commands", lambda one: [one["kind"], one["root"], one["argv"]]),
+        # Two sites for an install can differ in evidence or working directory. Check both before merging.
+        for field, identity in (("commands", lambda one: one if one["kind"] == "prepares" else
+                                 [one["kind"], one["root"], one["argv"]]),
                                 ("gaps", lambda one: one)):
             for one in answer[field]:
                 key = json.dumps([field, identity(one)], sort_keys=True)
                 if key not in seen:
                     seen.add(key)
                     joined[field].append(one)
+    if unread:
+        joined["unread"] = sorted(set(unread))
     return joined
 
 
@@ -513,6 +600,8 @@ def project(root: Path) -> Project:
         path = (root / rel).resolve()
         if rel not in files or not path.is_relative_to(root):
             return None
+        if secrets.is_env_file(rel) or secrets.is_env_file(path.name):
+            return secret_mask.example_text(root, rel)
         try:
             return path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -556,10 +645,10 @@ class _Grounds:
         _rel, line, lines = self.lines(place)
         return lines is not None and (line is None or 0 < line <= len(lines))
 
-    def cited(self, place: str | None, has: str | None) -> bool:
-        if self.project is None or place in self.declared:
+    def cited(self, place: str | None, has: str | None, *, require_text=False) -> bool:
+        if self.project is None or (not require_text and place in self.declared):
             return place is not None
-        if not place or not has:
+        if not place or not has or not has.strip():
             return False
         rel, line, lines = self.lines(place)
         if not lines or line is not None and not 0 < line <= len(lines):
@@ -589,9 +678,16 @@ class _Grounds:
                 return "a proposal has no declared_in, rests on places of the project and says why"
             unseen = next((place for place in one["rests_on"] if not self.place(place)), None)
             return None if unseen is None else f"it rests on {unseen!r}, no place of the project"
-        if trusted or self.cited(one["declared_in"], one["has"]):
+        if trusted:
             return None
-        return f"{one['declared_in']!r} does not hold {one['has']!r}"
+        if not self.cited(one["declared_in"], one["has"]):
+            return f"{one['declared_in']!r} does not hold {one['has']!r}"
+        if self.project is not None and one.get("kind") != "prepares" and one["declared_in"]:
+            from daodan.core.delegated_tasks import module_commands
+            if module_commands._prose(self.lines(one["declared_in"])[0]) and not self.cited(
+                    one["declared_in"], " ".join(one["argv"]), require_text=True):
+                return f"{one['declared_in']!r} does not write {' '.join(one['argv'])!r}"
+        return None
 
 
 def check(given: dict, output: dict, project: Project | None) -> tuple[dict, list[dict]]:
@@ -603,32 +699,67 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
         "give the project's folder")]
     if given.get("evidence_partial"):
         gaps.append(delegated_tasks.gap("box_evidence_partial", str(given["evidence_partial"])[:delegated_tasks.GAP_TEXT]))
+    for unit_name in output.get("unread") or ():
+        gaps.append(delegated_tasks.gap("box_evidence_partial",
+                                        f"{unit_name}: none of its chosen evidence files could be read"))
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
+    installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))
+                for item in (given.get("found") or {}).get("prepares", ()) if not item.get("partial")}
     kept = []
     for index, one in enumerate(output["commands"]):
         place = one["declared_in"]
         trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
         why = grounds.command(one, trusted=trusted)
+        if why is None and one["kind"] == "prepares":
+            if system_packages.invocation(one["argv"]) is None:
+                why = ("Daodan runs installations only in the forms it lists (APT and the package installers of "
+                       "system_packages.INSTALLERS): this command is not one of them")
+            elif project is None:
+                why = "an installation needs checked project evidence"
+            elif one.get("status") == "confirmed":
+                if (one["root"], tuple(one["argv"]), place) not in installs:
+                    why = "the confirmed installation differs from the declared module, command or site"
+            elif one["source"] != "proposal" and not trusted:
+                quote = one.get("has")
+                if not (one.get("why") or "").strip() or not grounds.cited(place, quote, require_text=True):
+                    why = "a new or corrected installation needs a quoted command and a reason"
+                elif not any(system_packages.invocation(words) == system_packages.invocation(one["argv"])
+                             for _, words in system_packages.literal(quote)):
+                    why = "the quoted command does not show this installation"
+            if why is None and system_packages.proposal(one) is None:
+                why = "no supported installation with a project citation"
         if why is None:
             kept.append({**one, "root": _folder(one["root"])})
         else:
             detail = f"commands[{index}] ({one['kind']} {' '.join(one['argv'])[:80]}): {why}"[:delegated_tasks.GAP_TEXT]
             gaps.append(delegated_tasks.gap("box_commands_dropped", detail))
-    return {**output, "commands": kept}, gaps
+    return {**{k: v for k, v in output.items() if k != "unread"}, "commands": kept}, gaps
 
 
-TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check)
+_TEXT = {"type": "string"}
+_MODULE = _object(name=_TEXT, root=_TEXT, manifest=_null(_TEXT), tool=_TEXT,
+                  tools={"type": "array", "items": _TEXT})
+_MODULE["required"] = ["name", "root"]
+_FILES = {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+INPUT_SCHEMA = _object(
+    schema={"const": INPUT}, modules={"type": "array", "items": _MODULE},
+    entries={"type": "object"}, found={"type": "object"},
+    evidence={"type": "object", "additionalProperties": _FILES}, evidence_partial=_null(_TEXT),
+    calls={"type": "object"}, gui_imports={"type": "object"})
+INPUT_SCHEMA["required"] = ["schema", "modules", "entries", "found", "evidence"]
+TASK = delegated_tasks.Task(NAME, VERSION, OUTPUT, asked, check, input_schema=INPUT_SCHEMA, auxiliary={"pick": PICKED})
 BOX = TASK  # former Python API
 
 
 def label(reference: dict) -> dict:
-    """The answer the task should give for a real case (`examples/<case>/commands.json`): its starts and tests, and the
+    """The answer the task should give for a real case (`examples/<case>/commands.json`): its starts, tests, installs and
     gaps that say a unit does not start or has no tests (`LABELLED_GAPS`), in the task's schema, each `added`."""
     commands = [{
         "kind": one["kind"], "status": "added", "root": one["root"], "argv": one["argv"], "source": one["source"],
         "declared_in": one.get("declared_in"), "has": one.get("has"), "rests_on": one.get("rests_on") or [],
-        "why": one.get("why"), "surface": one.get("surface"), "port": one.get("port"), "runner": one.get("runner"),
+        "why": one.get("why") or (one.get("what") if one["kind"] == "prepares" and isinstance(one.get("what"), str) else None),
+        "surface": one.get("surface"), "port": one.get("port"), "runner": one.get("runner"),
     } for one in reference["commands"] if one["kind"] in ASKED]
     gaps = [{"kind": LABELLED_GAPS[one["class"]], "why": one["why"]}
             for one in reference.get("gaps") or () if one["class"] in LABELLED_GAPS]
@@ -688,38 +819,100 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, environment=os.env
 
 
 def merged(record: dict, box_record: dict | None) -> dict:
-    """The pre-map `record` with the task's starts and tests after its own, in its form and `proposto` (`by`
+    """The pre-map `record` with the task's starts, tests and installations after its own, in its form and `proposto` (`by`
     `assistant`, never preselected); one the record already holds in its folder, or a folder whose command of that
     kind the user set, is left out. The record itself is not changed."""
-    from daodan.core import commands as kept
     if not isinstance(box_record, dict) or box_record.get("state") != "ran":
         return record
     out = dict(record)
+    installs = {system_packages.key(item["root"], item["argv"], item.get("cwd"))
+                for item in record.get("prepares") or ()}
     for index, one in enumerate((box_record.get("output") or {}).get("commands") or ()):
         kind = one.get("kind")
         if kind not in ASKED or not one.get("argv"):
             continue
-        there = list(out.get(kind) or ())
-        same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
-        if any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in same_root):
-            continue
-        same_command = [entry for entry in same_root if list(entry.get("argv") or ()) == one["argv"]]
-        # An alternative can supply a README port or surface that the native reader could not establish.
-        # Keep its build prerequisites, and leave the original plan intact until the person selects it.
-        details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
-        if same_command and (kind != "starts" or not details or any(
-                all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
-            continue
-        original = same_command[0] if same_command else {}
-        entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": f"{FILE}#commands.{index}",
-                 "by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
-        if kind == "tests":
-            entry["runner"] = one.get("runner") or one["argv"][0]
-        else:
-            entry.setdefault("mode", "start")
-            entry.setdefault("runner", one["argv"][0])
-            entry.setdefault("needs_build", False)
-            entry.setdefault("port", None)
-            entry.update(details)
-        out[kind] = [*there, entry]
+        if kind == "prepares":
+            if one.get("status") != "confirmed":  # a confirmed one's declaration has its original cwd and suite binding
+                _installation(out, installs, one)
+        elif entry := _proposed(out.get(kind) or (), kind, one, f"{FILE}#commands.{index}"):
+            out[kind] = [*(out.get(kind) or ()), entry]
     return out
+
+
+def _graded() -> dict:
+    """What an entry a model proposes carries (`merged`, `module_commands.merged`): the assistant's, `proposto`, which
+    nothing preselects."""
+    from daodan.core import commands as kept
+    return {"by": "assistant", "grade": kept.GRADES["assistant"], "proposed_by": PROPOSED_BY}
+
+
+def _installation(out: dict, installs: set, one: dict) -> None:
+    """`out` with the installation `one` proposes (`system_packages.proposal`: its `root`, `argv`, `declared_in` or
+    `rests_on`, and `why`), `proposto`: a `prepares` entry that cites its place and an optional CI step bound to its
+    content (`system_packages.option`), unless `installs` holds its `system_packages.key`; then `installs` does."""
+    step = system_packages.proposal(one)
+    if step is None:
+        return
+    from daodan.core import commands as kept
+    packages = system_packages.requested(one["argv"])
+    if packages and set(packages) <= {
+        pkg for entry in out.get("prepares") or ()
+        if not entry.get("optional") and entry.get("grade") != kept.GRADES["assistant"]
+        and (entry.get("cwd") or entry["root"]) == step["cwd"]
+        for pkg in system_packages.requested(entry.get("argv") or []) or ()
+    }:
+        return
+    key = system_packages.key(step["cwd"], one["argv"])
+    if key in installs:
+        return
+    installs.add(key)
+    if one.get("why"):
+        step["name"] += f" · {one['why'][:TEXT_CHARS]}"
+    command = {"root": step["cwd"], "argv": list(one["argv"]), "declared_in": system_packages.citation(step),
+               "why": one.get("why"), **_graded()}
+    out["prepares"] = [*(out.get("prepares") or ()), command]
+    out["ci_steps"] = [*(out.get("ci_steps") or ()), {**step, **_graded()}]
+
+
+def _words_of(kind: str, entry: dict) -> list[str]:
+    if entry.get("argv"):
+        return list(entry["argv"])
+    return [*str(entry.get("runner") or "").split(), *(entry.get("args") or ())] if kind == "tests" else []
+
+
+def _proposed(there, kind: str, one: dict, declared_in: str) -> dict | None:
+    """The entry of `kind` (`starts`, `tests` or `builds`) that `one` (its folder `root`, `argv`, a test's `runner`, a
+    start's `port` and `surface`) adds after the record's `there`, in their form, `proposto` and at `declared_in`; None
+    where the user set the command of that kind of its folder, or `there` holds one of its folder with its words (a
+    start: with each port or surface it states)."""
+    same_root = [entry for entry in there if posixpath.normpath(entry.get("root") or ".") == one["root"]]
+    if _set_by_person(same_root):
+        return None
+    same_command = [entry for entry in same_root if _words_of(kind, entry) == one["argv"]]
+    # An alternative can supply a README port or surface that the native reader could not establish.
+    # Keep its build prerequisites, and leave the original plan intact until the person selects it.
+    details = {key: one[key] for key in ("port", "surface") if one.get(key) is not None}
+    if same_command and (kind != "starts" or not details or any(
+            all(entry.get(key) == value for key, value in details.items()) for entry in same_command)):
+        return None
+    # a surface `script_discovery.launchers` found (`reaches`) stays found, unless the proposal states its own
+    original = {key: value for key, value in (same_command[0] if same_command else {}).items()
+                if key != "reaches" or "surface" not in details}
+    entry = {**original, "root": one["root"], "argv": list(one["argv"]), "declared_in": declared_in, **_graded()}
+    if kind == "tests":
+        entry["runner"] = one.get("runner") or one["argv"][0]
+        return entry
+    entry.setdefault("mode", "start" if kind == "starts" else "build")
+    entry.setdefault("runner", one["argv"][0])
+    if kind == "starts":
+        entry.setdefault("needs_build", False)
+        entry.setdefault("port", None)
+        entry.update(details)
+    return entry
+
+
+def _set_by_person(entries) -> bool:
+    """Whether the person set one of `entries`, the commands of one kind and folder: by `user`, and no proposal
+    (`proposto`, as a file received from someone is until they approve it)."""
+    from daodan.core import commands as kept
+    return any(entry.get("by") == "user" and entry.get("grade") != kept.GRADES["assistant"] for entry in entries)

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gtimelog/gtimelog",
+  "commit": "158c1e219deb3ab3f18b3de6857645b79e974908",
+  "licence": "GPL-2.0-only",
+  "why": "GTK 3 (PyGObject) time tracker started from a setup.py gui_scripts entry (setup.py:91) or the checkout's ./gtimelog; the compiled GSettings schema is committed, so no build step comes first."
+}

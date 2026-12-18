@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { receipt, securityRows } from '../app/security.ts';
+import type { SecurityReport } from '../app/security.ts';
+
+test('tag targets, declarations and end of support are separate from selected package warnings', () => {
+  const alert = { id: 'MAL-test', name: 'lib-ciao', ecosystem: 'npm', version: '20.1.7', malware: true,
+    evidence: [{ kind: 'registry' }], sources: { 'MAL-test': { url: 'https://osv.dev/vulnerability/MAL-test', fixed: ['20.1.8'] } },
+    kev: {}, epss: {} };
+  const report: SecurityReport = { run_id: 'a', state: 'partial', checked: 1, findings: [],
+    unresolved: [{ name: 'lib-ciao', ecosystem: 'npm', requirement: '^20', reason: 'possible_match', candidates: [alert],
+      evidence: { kind: 'declared', path: 'b/package.json', line: 8 } }],
+    tags: [{ name: 'lib-ciao', tag: 'latest', version: '20.1.7', installed_version: '20.1.6', root: 'a', findings: [alert] }],
+    releases: [{ purl: 'pkg:generic/node', version: '18.0.0', eol: true, url: 'https://endoflife.date/nodejs', evidence: [] }],
+    feeds: { npm: { state: 'ready', checked: 14 }, pypi: { state: 'stale', checked: 10 } } };
+  const { findings, registry, possible, releases, oldest_check } = receipt(report);
+  assert.deepEqual([findings, registry, possible, releases, oldest_check], [0, 1, 1, 1, 10]);
+  const [tag, candidate, release] = securityRows(report);
+  assert.match(tag.lines.join(' '), /Installata · 20.1.6.*MAL-test.*20.1.8/);
+  assert.match(candidate.lines.join(' '), /b\/package.json · riga 8.*MAL-test/);
+  assert.match(release.label, /Supporto terminato/);
+});
+
+test('the inventory stays searchable without a catalog and preserves a distributor revision', () => {
+  const report: SecurityReport = { run_id: 'a', state: 'unavailable', findings: [], unresolved: [], releases: [], tags: [],
+    coverage: { total: 1, checked: 0, uncertain: 0, unsupported: 1, incomplete: 0, affected: 0, malware: 0 },
+    components: [{ ecosystem: 'apt', name: 'ffmpeg', category: 'system', state: 'unsupported_ecosystem',
+      version: '7:6.1.1-3ubuntu5', evidence: [{ kind: 'installed', root: 'server' }] }] };
+  const [component] = securityRows(report);
+  assert.equal(receipt(report).coverage?.unsupported, 1);
+  assert.equal(component.group, 'Inventario · apt');
+  assert.match(component.label, /ffmpeg.*7:6.1.1-3ubuntu5.*Ecosistema non coperto/);
+  assert.match(component.lines.join(' '), /Pacchetto di sistema.*Installata.*server/);
+});
+
+test('one workspace lock keeps each member searchable in the inventory', () => {
+  const report: SecurityReport = { run_id: 'a', state: 'partial', findings: [], unresolved: [], releases: [], tags: [],
+    components: [{ ecosystem: 'crates', name: 'codec', category: 'package', state: 'checked', version: '1.0.0',
+      evidence: ['client', 'server'].map(name => ({ kind: 'resolved', path: 'Cargo.lock', declared_in: name + '/Cargo.toml' })) }] };
+  const [component] = securityRows(report);
+  assert.match(component.lines.join(' '), /Cargo.lock.*client\/Cargo.toml.*Cargo.lock.*server\/Cargo.toml/);
+});

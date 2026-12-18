@@ -7,6 +7,14 @@ import shlex
 
 from .base import IN, T, failure_marker, guarded, runs
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://mesonbuild.com/Running-Meson.html and https://mesonbuild.com/Unit-tests.html
+    "meson": "Meson builds out of source: meson setup <builddir> once, then meson compile -C <builddir> and "
+             "meson test -C <builddir>. Tests are those meson.build declares, logged in "
+             "meson-logs/testlog.txt. Keep the build folder and options the project uses.",
+}
+
 VERSION = "1.12.1"
 WHEEL = ("https://files.pythonhosted.org/packages/py3/m/meson/meson-1.12.1-py3-none-any.whl",
          "930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02", "meson.whl")
@@ -20,7 +28,20 @@ NEED = {"files": [WHEEL, NINJA],
                   f"python3 -m zipfile -e {IN}/ninja.whl {T}/ninja-whl"
                   f" && cp {T}/ninja-whl/ninja-*.data/scripts/ninja {T}/bin/ && chmod 755 {T}/bin/ninja"],
         "version": VERSION}
-ENV = None  # its commands need nothing beside `PATH`
+ENV = None
+# Meson test counts CPUs independently of compile -j. Both share the container's
+# memory limit. callgrind.stopped reports tests_killed.
+WORKERS = ("MESON_TESTTHREADS",)
+COMPILE = 'meson compile -j "$DAODAN_CPUS"'
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """Ninja starts extra jobs by default, even with affinity. Pass the phase count to Meson.
+    Keep project arguments separate from the shell that expands the count."""
+    argv = entry.get("argv") or []
+    if argv[:2] == ["meson", "compile"]:
+        return ["sh", "-c", f'exec {COMPILE} "$@"', "meson", *argv[2:]]
+    return None
 
 
 def _build_target(one: dict) -> tuple[str, str] | None:

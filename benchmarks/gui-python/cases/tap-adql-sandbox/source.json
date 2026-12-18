@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/retifrav/tap-adql-sandbox",
+  "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+  "licence": "GPL-3.0-or-later",
+  "why": "Dear PyGui astronomy app started from a setup.cfg console_scripts entry (setup.cfg:45) whose module imports dearpygui directly."
+}

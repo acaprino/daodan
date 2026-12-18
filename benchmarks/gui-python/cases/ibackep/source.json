@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/redromnon/iBackep",
+  "commit": "ba80f5949d73a56bb228da735eb9d6d8a7d5315b",
+  "licence": "GPL-3.0-only",
+  "why": "Flet 1.x desktop app with no package metadata: the start is only in the README (cd src, python main.py), so only the model can find it."
+}

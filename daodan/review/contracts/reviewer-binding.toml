@@ -21,3 +21,8 @@ values = ["independent", "full-context", "verification"]
 type = "string"
 [fields.source_bindings]
 type = "object"
+# With coverage and a bound map, a discovery job's map documents, read whole before its paths:
+# each a path, sha256, bytes and the stale lines that cite code changed since the map.
+[fields.map]
+type = "array"
+items = "object"
