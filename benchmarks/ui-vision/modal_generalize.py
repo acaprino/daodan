@@ -1,4 +1,4 @@
-"""One index per case and fresh Kiri state per arm. Pass --live openrouter-sonnet to include hybrid."""
+"""One index per case, fresh Kiri state per arm. --automatic uses scripted Mukade unless --live is set."""
 import json
 from pathlib import Path
 import sys
@@ -14,12 +14,14 @@ PROBE = f"{REMOTE}/benchmarks/ui-vision/generalize.py"
 CASES = ("ctk-theme-builder", "tap-adql-sandbox", "healthchecks")
 
 
-def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False):
+def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False, automatic=False):
     """The driver VM never gets the credential. Only the lease sees a masked tool result."""
-    visual = (vision or sequence) and stage == "hybrid" and live == "openrouter-sonnet"
-    option = "--sequence" if sequence else "--vision"
+    visual = (vision or sequence or automatic) and stage == "hybrid" and live == "openrouter-sonnet"
+    flags = ["--sequence" if sequence else "--vision"] if visual else []
+    if automatic and stage == "hybrid":
+        flags = ["--automatic"] if live else ["--automatic", "--offline"]
     proc = vm.exec(*ENV, "UI_BENCHMARK=modal", "DAODAN_LIVE_LLM=0", "python", "-u", "-B", PROBE, case, stage,
-                   *([option] if visual else []), workdir=REMOTE, timeout=1800)
+                   *flags, workdir=REMOTE, timeout=1800)
     brain = None
     result = None
     try:
@@ -57,15 +59,17 @@ def measure(vm, boxes, case, stage, live, *, vision=False, sequence=False):
 
 
 @app.local_entrypoint()
-def main(live: str = "", vision: bool = False, sequence: bool = False):
+def main(live: str = "", vision: bool = False, sequence: bool = False, automatic: bool = False):
     if live not in ("", "openrouter-sonnet"):
         raise SystemExit("Use --live openrouter-sonnet or omit it for the two deterministic arms")
-    if vision and sequence:
-        raise SystemExit("Select --vision or --sequence")
-    desktop = vision or sequence
-    if desktop and not live:
+    if sum((vision, sequence, automatic)) > 1:
+        raise SystemExit("Select just one of --vision, --sequence or --automatic")
+    desktop = vision or sequence or automatic
+    if desktop and not live and not automatic:
         raise SystemExit("Visual guidance requires --live openrouter-sonnet")
     report = "window-sequence.jsonl" if sequence else "window-vision.jsonl" if vision else "generalization.jsonl"
+    if automatic:
+        report = "automatic-vision.jsonl"
     boxes = modal.App.lookup("daodan-ui-kiri-boxes", create_if_missing=True)
     project = image
     for folder in ("examples/ctk-theme-builder", "examples/healthchecks", "benchmarks/gui-python/cases/tap-adql-sandbox"):
@@ -77,8 +81,8 @@ def main(live: str = "", vision: bool = False, sequence: bool = False):
         vm = modal.Sandbox.create(image=project, app=boxes, cpu=4, memory=16384, timeout=3600, runtime="vm")
         try:
             stages = ["prepare", "frontier"] if desktop else ["prepare", "script", "frontier"]
-            for stage in stages + (["hybrid"] if live else []):
-                row = measure(vm, boxes, case, stage, live, vision=vision, sequence=sequence)
+            for stage in stages + (["hybrid"] if live or automatic else []):
+                row = measure(vm, boxes, case, stage, live, vision=vision, sequence=sequence, automatic=automatic)
                 print(json.dumps(row), flush=True)
                 with (HERE / report).open("a", encoding="utf-8") as file:
                     file.write(json.dumps(row) + "\n")

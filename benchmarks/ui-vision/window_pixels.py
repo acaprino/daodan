@@ -108,46 +108,119 @@ def click(conn, identity, point, expected):
     return "delivered"
 
 
-def press(conn, identity, region, request):
+def move(conn, point):
+    xtest.fake_input(conn, X.MotionNotify, x=point[0], y=point[1])
+    conn.sync()
+
+
+def discover(conn, identity, effect=None):
+    """Local only. Ask XTEST for hover feedback, never a click or a key.
+
+    AT-SPI cannot describe painted controls. Pillow supplies the changed bounds.
+    A bounded sample can miss small controls. A repaint is not consent to share.
+    """
+    geometry, before = frame(conn, identity)
+    original = stamp(geometry, before)
+    left, top, right, bottom = 0, 0, before.width, before.height
+    if effect is not None:
+        # Inspect only the change witnessed after the gesture. Traversing the
+        # entire window again can activate unrelated menus on pointer motion.
+        left, top, right, bottom = effect["bounds"]
+        if (effect["stamp"] != original or not 0 <= left < right <= before.width
+                or not 0 <= top < bottom <= before.height):
+            raise ValueError("stale visual effect")
+    width, height = right - left, bottom - top
+    cols, rows = min(16, 1 + width // 24), min(14, 1 + height // 12)
+    origin = geometry[-2:]
+    boxes = set()
+    deadline = time.monotonic() + 19  # leave headroom on the 30 s driver channel
+    try:
+        for row in range(rows):
+            for col in range(cols):
+                if time.monotonic() >= deadline:
+                    raise ValueError("incomplete hover scan")
+                x = left + (2 * col + 1) * width // (2 * cols)
+                y = top + (2 * row + 1) * height // (2 * rows)
+                if any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in boxes):
+                    continue
+                point = max(0, geometry[1]) + x, max(0, geometry[2]) + y
+                move(conn, point)
+                time.sleep(.04)
+                hovered, active = frame(conn, identity)
+                if hovered != (*geometry[:-2], *point):
+                    raise ValueError("window changed during hover")
+                box = ImageChops.difference(before, active).getbbox()
+                if box:
+                    x0, y0, x1, y1 = box
+                    if x0 <= x < x1 and y0 <= y < y1:
+                        boxes.add(box)
+    finally:
+        move(conn, origin)
+    time.sleep(.2)
+    if original != stamp(*frame(conn, identity)):
+        raise ValueError("hover changed the view")
+    return geometry, before, sorted(boxes)
+
+
+def locate(conn, identity, policies, effect=None):
+    """Choose one unambiguous grant by content alone. No supplied rectangles."""
+    geometry, before, boxes = discover(conn, identity, effect)
+    matches = []
+    for left, top, right, bottom in boxes:
+        region = [left, top, right - left, bottom - top]
+        try:
+            crop = capture(geometry, before, region)
+        except ValueError:
+            continue  # over the channel limit
+        digest = hashlib.sha256(base64.b64decode(crop["png"])).hexdigest()
+        for slot, policy in enumerate(policies):
+            if policy and digest == policy["sha256"]:
+                matches.append({"slot": slot, "stamp": crop["stamp"], "region": region})
+    return {"candidates": len(boxes), "selected": matches[0] if len(matches) == 1 else None}
+
+
+def press(conn, identity, region, request, *, automatic=False):
     geometry, before = frame(conn, identity)
     if stamp(geometry, before) != request["stamp"]:
-        return "stale"
+        return {"status": "stale"}
     left, top, width, height = region
     x, y = request["x"], request["y"]
     if not (type(x) is type(y) is int and 0 <= x < width and 0 <= y < height):
-        return "denied"
+        return {"status": "denied"}
     point = max(0, geometry[1]) + left + x, max(0, geometry[2]) + top + y
     origin = geometry[-2:]
 
-    def move(to):
-        xtest.fake_input(conn, X.MotionNotify, x=to[0], y=to[1])
-        conn.sync()
-
     try:
-        move(point)
+        move(conn, point)
         time.sleep(.25)
         hovered, active = frame(conn, identity)
         if hovered != (*geometry[:-2], *point) or conn.screen().root.query_pointer().child.id != identity:
-            return "stale"
+            return {"status": "stale"}
         # Hover may highlight a control, but must not have changed the surrounding view.
         area = left, top, left + width, top + height
         change = ImageChops.difference(before, active)
         change.paste(0, area)
         if change.getbbox():
-            return "stale"
+            return {"status": "stale"}
         delivery = click(conn, identity, point, stamp(hovered, active))
         if delivery != "delivered":
-            return delivery
+            return {"status": delivery}
     finally:
-        move(origin)
+        move(conn, origin)
     time.sleep(.45)
     final, after = frame(conn, identity)
     time.sleep(.2)
     if final != geometry or stamp(final, after) != stamp(*frame(conn, identity)):
-        return "unknown"
+        return {"status": "unknown"}
     effect = ImageChops.difference(before, after)
     effect.paste(0, area)
-    return "executed" if effect.getbbox() else "unknown"
+    bounds = effect.getbbox()
+    if not bounds:
+        return {"status": "unknown"}
+    reply = {"status": "executed"}
+    if automatic:
+        reply["effect"] = {"bounds": bounds, "stamp": stamp(final, after)}
+    return reply
 
 
 def identify(geometry, image, policies):
@@ -164,9 +237,21 @@ def identify(geometry, image, policies):
     return found
 
 
-def main(identity, policies, request):
+def main(identity, policies, request, automatic=False):
     conn = display.Display()
     try:
+        if automatic:
+            if request is None or "effect" in request:
+                return locate(conn, identity, policies, request and request["effect"])
+            policy = policies[request["slot"]]
+            region = request["region"]
+            current = capture(*frame(conn, identity), region)
+            if (not policy or current["stamp"] != request["stamp"]
+                    or hashlib.sha256(base64.b64decode(current["png"])).hexdigest() != policy["sha256"]):
+                raise ValueError("stale or unapproved visual target")
+            if "x" not in request:
+                return current
+            return press(conn, identity, region, request, automatic=True)
         if request is None:
             return identify(*frame(conn, identity), policies)
         region = policies[request["slot"]]["region"]
@@ -175,10 +260,11 @@ def main(identity, policies, request):
             if request != identify(*current, policies):
                 raise ValueError("stale capture")
             return capture(*current, region)
-        return {"status": press(conn, identity, region, request)}
+        return press(conn, identity, region, request)
     finally:
         conn.close()
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(int(sys.argv[1], 16), json.loads(sys.argv[2]), json.loads(sys.argv[3]))))
+    print(json.dumps(main(int(sys.argv[1], 16), json.loads(sys.argv[2]), json.loads(sys.argv[3]),
+                          sys.argv[4:] == ["--automatic"])))

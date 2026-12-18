@@ -111,6 +111,23 @@ Per contare il gesto serve anche un cambiamento stabile fuori dall’area dei co
 dopo aver riportato il puntatore alla posizione iniziale. Il nome generico `Visual action`
 indica un effetto visibile verificato. Solo il recorder può fornire le chiamate Python.
 
+## Ricerca senza coordinate predefinite
+
+Nella [prova automatica](../../../../benchmarks/ui-vision/automatic-vision.md) il lettore
+riceve solo le impronte dei PNG autorizzati per la revisione. Sul display privato
+sposta il puntatore senza premere, misura quali aree cambiano e ripristina la posizione.
+Se la schermata iniziale è cambiata, scarta la ricerca. Dopo un clic visivo,
+la ricerca si concentra sulla parte della finestra che il gesto ha cambiato
+in modo stabile. Un controllo piccolo o che non reagisce al puntatore può sfuggire.
+
+Il pianificatore conserva la precedenza sui riferimenti nativi. Se la lettura
+include dei comandi, il driver la ricontrolla dopo la ricerca e prima del gesto.
+Al di fuori di Kiri arrivano il conteggio dei candidati e, durante la sessione,
+un identificatore opaco per l’unica corrispondenza ammessa. Ogni ritaglio richiesto
+viene ricontrollato prima del passaggio a Mukade. Una vista con più corrispondenze,
+o senza contenuti autorizzati, non offre la cattura. L’automatismo riguarda la
+localizzazione e resta confinato al benchmark.
+
 ## Più gesti nella stessa finestra
 
 Nella [prova con più ritagli](../../../../benchmarks/ui-vision/window-sequence.md) il

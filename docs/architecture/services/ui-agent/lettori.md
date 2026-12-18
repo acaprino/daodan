@@ -25,12 +25,12 @@ Le due colonne si leggono separatamente. **Provato** vale per il caso collegato.
 | Electron | Playwright `_electron` | Da provare | Il [pilota webview](../../steps/07-run-and-observe.md#active-surfaces) apre l’app. |
 | Tauri su Linux | Web Inspector di WebKitGTK | Da provare | [Prima finestra](../../../../daodan/core/dynamic/webkit.cjs), esclusi frame e shadow root. |
 | Tkinter e ttk | Tk | **Provato** | [Tk → punto → Tk e solo immagine](../../../../benchmarks/ui-vision/agent.md#live-results) su finestre sintetiche. |
-| CustomTkinter | Tk, parziale | Da provare sui controlli disegnati | [CTk Theme Builder](../../../../benchmarks/ui-vision/window-vision.md) ha esposto 50 controlli. Dopo il primo clic la seconda applicazione Tk ha fermato la prova. |
+| CustomTkinter | Tk, parziale | Da provare sui controlli disegnati | [CTk Theme Builder](../../../../benchmarks/ui-vision/automatic-vision.md) ha esposto 50 controlli. La scansione visiva non ha prodotto una lettura utilizzabile. Dopo il primo clic nativo una seconda applicazione Tk ha fermato la prova. |
 | PyQt6 e PySide6 | AT-SPI con accessibilità Qt attiva | Da provare | [Suncal, NormCap e Syncplay](../../../../benchmarks/gui-python/README.md) hanno prodotto clic con chiamate registrate. |
 | GTK 3 | AT-SPI | Da provare | [GTimeLog](../../../../benchmarks/gui-python/README.md) e [finestra sintetica](../../../../benchmarks/ui-vision/agent.md#live-results). |
 | GTK 4 | AT-SPI | Da provare | [Pulsante di prova](../../../../benchmarks/gui-atspi/README.md#result) letto e premuto. |
 | PyQt5 | AT-SPI solo in alcune installazioni | Da provare | [Pacchetto Ubuntu](../../../../benchmarks/gui-atspi/README.md#result) sensibile all’ordine di avvio. La wheel provata non espone l’albero. |
-| Dear PyGui | Nessun controllo nel caso provato | **Provato** | [TAP ADQL Sandbox](../../../../benchmarks/ui-vision/window-sequence.md) ha aperto il menu e poi una finestra con due ritagli autorizzati. Il secondo clic ha raggiunto una nuova funzione Python. |
+| Dear PyGui | Nessun controllo nel caso provato | **Provato** | [TAP ADQL Sandbox](../../../../benchmarks/ui-vision/window-sequence.md) ha aperto il menu e poi una finestra con due ritagli autorizzati. La [ricerca senza coordinate predefinite](../../../../benchmarks/ui-vision/automatic-vision.md) con risposte simulate via Mukade ha confermato gli stessi due clic e la stessa nuova funzione Python. |
 | Kivy | Nessun lettore nativo verificato | Da provare | [KaTrain](../../../../benchmarks/gui-python/cases/katrain/source.json) è nel corpus. Le chiamate di avvio non dimostrano un clic. |
 | wxPython e Flet | Lettura da verificare | Da provare | [pyfa e iBackep](../../../../benchmarks/gui-python/corpus.json) sono censiti nel corpus. |
 | Windows, inclusi gli `.exe` generici | UI Automation e Win32 da valutare tramite pywinauto | Differito | L’estensione non identifica il toolkit. Serve un ambiente Windows isolato. |
@@ -46,11 +46,13 @@ Le due colonne si leggono separatamente. **Provato** vale per il caso collegato.
 | [Tk](../../../../daodan/core/dynamic/window_tk.py) · prodotto | Tk di sistema 8.6, `python3-tk`, X11 e `xauth`. Interroga con `send` e attiva con `invoke`. | Primo tentativo desktop. Se fornisce controlli, resta il lettore dell’avvio. |
 | [AT-SPI](../../../../daodan/core/dynamic/window_reader.py) · prodotto | D-Bus privato, libatspi e PyGObject. Legge ruolo, nome e azioni, esegue l’azione predefinita. | Secondo tentativo se Tk non dà controlli. [Versioni e risultati](../../../../benchmarks/gui-atspi/README.md#result) per Qt e GTK. |
 | [Midscene ComputerDevice](../../../../benchmarks/ui-vision/agent_desktop.cjs) · benchmark sintetico | [Midscene 1.20.1](../../../../benchmarks/ui-vision/midscene.md), Xvfb e `sharp`. Cattura e preme un punto. | La finestra di prova permette di verificare il widget e l’evento. Può alternare riferimenti e pixel. |
-| [X11](../../../../benchmarks/ui-vision/window_pixels.py) · benchmark su app reali | Xvfb, python-xlib e Pillow. XTEST invia il clic, X RECORD verifica la consegna. | Il [driver in Kiri](../../../../benchmarks/ui-vision/generalize.cjs) richiede una lettura completa con zero controlli e un’area approvata riconosciuta in modo univoco. |
+| [X11](../../../../benchmarks/ui-vision/window_pixels.py) · benchmark su app reali | Xvfb, python-xlib e Pillow. XTEST muove il puntatore e invia il clic, X RECORD verifica la consegna. | Il [driver in Kiri](../../../../benchmarks/ui-vision/generalize.cjs) usa ritagli fissi se mancano i controlli. Con [`--automatic`](../../../../benchmarks/ui-vision/automatic-vision.md) cerca anche accanto ai controlli nativi. Per mostrare il ritaglio serve una sola corrispondenza autorizzata. |
 
 ## Quando fermarsi
 
 Una lettura completa con zero controlli consente di valutare il percorso visivo.
+Con `--automatic` una lettura completa può esporre solo parte dei comandi disegnati.
+In questo caso il pianificatore continua a preferire i riferimenti nativi utilizzabili.
 Una lettura fallita, un albero troncato o più applicazioni lasciano incerto il bersaglio.
 In questi casi il benchmark desktop si ferma. Anche la sola cattura rinnova la vista.
 Il [controllo del punto](adattatore.md#prima-di-premere-un-punto) precede ogni gesto.

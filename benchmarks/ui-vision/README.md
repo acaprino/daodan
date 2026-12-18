@@ -22,6 +22,10 @@ In the [two-click run](window-sequence.md), the first gesture opened Tools. The 
 opened a local window and reached `showSimbadIDsWindow` for the first time. Both crops
 were reviewed independently. Each showed a single control.
 
+The [automatic localization trial](automatic-vision.md) uses the same content approvals
+without giving the reader any saved coordinates. It tests pointer feedback on a private
+display and native priority with a scripted Mukade endpoint. Ordinary step 7 stays unchanged.
+
 The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
 The [navigation experiment](navigation.md) tests three consecutive actions and a final confirmation
 using a fresh screenshot after each click.

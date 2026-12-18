@@ -59,7 +59,7 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
   // Require a changed native reading after a successful, revalidated invocation.
   let current;
   function usable(view) {
-    if (!view || view.by !== first.by || !Array.isArray(view.controls)) gap('reader_unavailable');
+    if (!view || view.failed || view.tk_failed || view.by !== first.by || !Array.isArray(view.controls)) gap('reader_unavailable');
     else if (view.apps !== 1) gap(view.apps > 1 ? 'multiple_apps' : 'missing_app');
     else if (view.cut !== false) gap('incomplete_tree');
     else return true;
@@ -104,30 +104,52 @@ function windowAdapter(first, read, invoke, pause = sleep, gap = () => {}) {
     gap('unstable_tree');
     return { status: 'executed', hit: target.name, view: null };
   }
-  return { observe: () => observe(first), press };
+  return {
+    observe: () => observe(first), press,
+    refresh: async () => observe(await read()),
+    unchanged: async () => !!current && same(current.view, await read()),
+  };
 }
 
-function visualAdapter(invoke, pixels) {
-  let current;
+function visualAdapter(invoke, pixels, native) {
+  let current, base, published;
   const consumed = new Set();
-  async function observe() {
-    // Reread after a verified gesture, before offering another crop. No application data
-    // or window stamp crosses the pipe. A repeated region retains its identity but has no action.
-    if (current === undefined) current = await pixels(null, consumed);
+  async function observe(next) {
+    // Keep the native references and pixels bound to one reading. Only an opaque
+    // slot is public. Re-evaluate the window after either kind of gesture.
+    published = undefined;
+    if (next === null) return null;
+    if (current === undefined) {
+      base = next ?? (native ? native.observe() : { context: 'window', heading: '', buttons: [] });
+      if (!base) return null;
+      current = await pixels(null, consumed);
+    }
+    if (native && !await native.unchanged()) return null;
     const capture = !!current && !consumed.has(current.slot);
-    return { snapshot_id: randomUUID(), context: 'window', heading: '', buttons: [],
-      capture, point: capture, structure: current ? 'region-' + current.slot : 'closed' };
+    published = randomUUID();
+    return { ...base, snapshot_id: published, capture, point: capture,
+      structure: current ? 'region-' + current.slot : (native ? '' : 'closed') };
   }
   return {
     observe,
-    press: () => ({ status: 'denied' }),
+    async press(command) {
+      if (!native || !base) return { status: 'denied' };
+      if (!published || command.snapshot_id !== published) return { status: 'stale' };
+      published = undefined;
+      const reply = await native.press({ ...command, snapshot_id: base.snapshot_id });
+      current = undefined;
+      if (reply.view) reply.view = await observe(reply.view).catch(() => null);
+      return reply;
+    },
     async capture() {
       const { png, width, height, stamp } = await pixels(current, consumed);
       if (stamp !== current.stamp) throw Error('stale capture');
       return { png: Buffer.from(png, 'base64'), width, height, stamp };
     },
     async point({ x, y }, { stamp }) {
-      if (!current || consumed.has(current.slot) || current.stamp !== stamp) return { status: 'stale' };
+      if (!published || !current || consumed.has(current.slot) || current.stamp !== stamp
+          || (native && !await native.unchanged())) return { status: 'stale' };
+      published = undefined;
       consumed.add(current.slot);
       let status = 'blocked';
       const hit = await invoke(async () => {
@@ -140,7 +162,7 @@ function visualAdapter(invoke, pixels) {
       const code = Array.isArray(server_sites) && Buffer.byteLength(JSON.stringify(server_sites)) <= 32768
         ? { recorded: true, calls: [], server_sites } : undefined;
       current = undefined;
-      const view = await observe().catch(() => null);
+      const view = await (native ? native.refresh().then(observe) : observe()).catch(() => null);
       return { status: 'executed', hit: name, view, code };
     },
   };
@@ -152,20 +174,43 @@ async function desktop(adapter) {
   finally { input.close(); }
 }
 
-function windowGuide(first, read, invoke) {
+function windowGuide(first, read, invoke, visual) {
   const gap = code => fs.writeFileSync(`${process.argv[2]}/reader-gap.json`, JSON.stringify(code));
-  return desktop(windowAdapter(first, read, invoke, sleep, gap));
+  const native = windowAdapter(first, read, invoke, sleep, gap);
+  return visual ? windowGuide.empty(visual.windowId, visual.point, native) : desktop(native);
 }
 
-if (require.main === module && process.argv[8] === '--vision') {
+if (require.main === module && ['--vision', '--automatic'].includes(process.argv[8])) {
   const run = require('node:util').promisify(require('node:child_process').execFile);
   const policies = JSON.parse(process.argv[9]);
-  windowGuide.empty = (id, invoke) => desktop(visualAdapter(invoke, async (request, consumed) => {
+  const automatic = process.argv[8] === '--automatic';
+  windowGuide.mixed = automatic;
+  const scans = [];
+  let effect;
+  windowGuide.empty = (id, invoke, native) => desktop(visualAdapter(invoke, async (request, consumed) => {
     const active = policies.map((policy, i) => consumed?.has(i) ? null : policy);
-    const args = ['-I', __dirname + '/window_pixels.py', id, JSON.stringify(active), JSON.stringify(request)];
-    const { stdout } = await run('/usr/bin/python3', args, { timeout: 8000, maxBuffer: 65536 });
-    return JSON.parse(stdout);
-  }));
+    if (automatic && !request && consumed.size && !active.some(Boolean)) return null;
+    const query = !request && effect ? { effect } : request;
+    effect = undefined;
+    const args = ['-I', __dirname + '/window_pixels.py', id, JSON.stringify(active), JSON.stringify(query)];
+    if (automatic) args.push('--automatic');
+    let stdout;
+    try {
+      ({ stdout } = await run('/usr/bin/python3', args, { timeout: automatic && !request ? 22000 : 8000, maxBuffer: 65536 }));
+    } catch (error) {
+      // If the display is unsuitable the native view still has its own freshness check.
+      if (!automatic || request || !native) throw error;
+      scans.push(null);
+      fs.writeFileSync(`${process.argv[2]}/visual-scans.json`, JSON.stringify(scans));
+      return null;
+    }
+    const answer = JSON.parse(stdout);
+    if (automatic && request && 'x' in request) effect = answer.effect;
+    if (!automatic || request) return answer;
+    scans.push(answer.candidates);
+    fs.writeFileSync(`${process.argv[2]}/visual-scans.json`, JSON.stringify(scans));
+    return answer.selected;
+  }, native));
 }
 
 if (require.main === module) require('./app.cjs').run(
