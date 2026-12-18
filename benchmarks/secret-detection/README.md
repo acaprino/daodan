@@ -989,6 +989,20 @@ of the 80 projects and the 366 of the extra corpus.
   Outside the forms, each a strict xfail (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`): a
   Dockerfile's `ENV`, JSON (`app.json`), TOML, a YAML block scalar, GitLab's `description:` before `value:` and
   Compose's `- KEY="value"`.
+- Rule 37 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
+  `generic-credential-uri`, each measured alone. `jdbc.3` (`take: password`, in `jdbc.credentials`) masks its 3
+  examples, which the catalog leaves, adds no finding on either corpus and masks no negative. `jdbc.2` does the same,
+  but masks one negative the catalog leaves, a sample password of Kingfisher's
+  `connection-string.password.jdbc-query` (`?PASSWORD=` in capitals): it stays under `except` with that reason until
+  the owner chooses. `generic-credential-uri` adds 70 findings on the 80 projects, 11 of them `not_secret` (one by its
+  key: its user name stops at the `:` of `${DB_USER:-default}`, so it takes the rest of the references as a password,
+  in tududi's `docker-compose.yml`; ten by the same value labelled in their project), 20 on the extra corpus, and
+  masks 9 negatives the catalog leaves, all placeholders or sample passwords: it stays under `except`, its reason
+  updated. With it stays a Redis URL with an empty user (`redis://:…@`, as redis-py and Celery write it), which
+  Titus's `np.redis.1` misses in its own example (a row of `docs/upstream-gaps.md`): a literal stands in that form in
+  3 of the 105 projects (Rust, TypeScript and Ruby sources, an `.env` example). Rule 38 does not reach it, since a
+  catalogue's rule reads it. A JDBC password in a query stays a gap too: Kingfisher's rule is refused by RE2 and
+  `jdbc.2` waits for the owner (`test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`).
 
 ## Stack Analyzer credential probes
 

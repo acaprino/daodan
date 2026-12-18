@@ -383,3 +383,33 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     before = '"first line\\n'
     text = before + token + '"'
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
+
+
+@pytest.mark.parametrize("url", [
+    "jdbc:sqlserver://sql.example.com:1433;databaseName=inventory;user=sa;password={password}",
+    "jdbc:jtds:sqlserver://db.example.com:1433/app;user=svc;password={password};ssl=require",
+])
+def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
+    """Rule 37 of the benchmark: Titus's `kingfisher.jdbc.3`, taking the password alone (`take: password`), so the
+    placeholders keep a reference where Titus keeps it by a filter the engine does not run."""
+    password = _hex("jdbc properties " + url, 16)
+    text = 'String url = "' + url.format(password=password) + '";'
+    start = text.index(password)
+    assert engine.Finding("jdbc.credentials", start, start + len(password)) in scanner.findings(text, "App.java")
+    assert not scanner.findings(text.replace(password, "${SQL_PASS}"), "App.java")
+
+
+@pytest.mark.xfail(strict=True, reason="rule 37 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
+                   "sample password of Kingfisher's negatives (`?PASSWORD=` in capitals): the owner's choice; Betterleaks's "
+                   "`generic-credential-uri` reads `redis://:…@` but masks references split at `${VAR:-default}` "
+                   "(rule 9); Titus's `np.redis.1` needs a user name")
+@pytest.mark.parametrize("name, template", [
+    ("App.java", 'String url = "jdbc:postgresql://db:5432/app?user=app&password={value}";'),
+    ("App.java", 'String url = "jdbc:mysql://db:3306/app?useSSL=true&password={value}";'),
+    ("celery.py", 'broker_url = "redis://:{value}@cache:6379/0"'),
+    (".env", "REDIS_URL=rediss://:{value}@cache.example.com:6380/0"),
+])
+def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner, name, template):
+    value = _hex("owner " + template, 24)
+    text = template.format(value=value)
+    assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))

@@ -64,6 +64,8 @@ A capture that holds only literal markers, or one inside a repetition (it keeps 
 credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` and `microsoft-teams-webhook` do
 (`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
 masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
+`kingfisher.jdbc.3` takes its `password` group, whose whole match is the JDBC URL: the placeholders then keep
+`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 37 of the benchmark).
 Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
 the target label only for an identical start and end. Adjacent values, nested matches and every
 masked position are preserved. Targets must exist and cannot themselves have a preference. The
