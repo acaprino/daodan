@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import posixpath
 import re
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
@@ -25,7 +25,7 @@ from daodan.core.premap import command_nodes
 from daodan.core.paths import outermost
 
 NAME, VERSION, RANK = "sbt", "1.13.1", "model"  # the launcher; the build's `sbt.version` is what loads it
-CACHE_KEYS = ("sbt-project-names-v2", "sbt-partial-show-v1", "sbt-build-uri-v1")
+CACHE_KEYS = ("sbt-project-names-v2", "sbt-partial-show-v1", "sbt-build-uri-v2")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "workspace", "builds", "tests")
 DOWNLOAD = (("https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tgz",
@@ -96,14 +96,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              if posixpath.join(top, m).removeprefix("./") in headers),
                             posixpath.join(top, "build.sbt").removeprefix("./"))
         nodes, here = [], posixpath.normpath(posixpath.join(root, top))
+        current = urlsplit(uris.get(selected) or "").path or here  # the URI of the build the selected project is in
         for name, (base, needs) in found.items():
             manifest = posixpath.join(base, "build.sbt").removeprefix("./")
             units.append({"name": name, "kind": "sbt-project", "root": base,
                           **({"display_name": display} if selected == name and display else {}),
                           "manifest": manifest if manifest in headers else None,
                           "depends_on": sorted(set(needs) & set(found) - {name})})
-            # a project of another build is named with that build's folder, as sbt resolves `{<uri>}` from this one
-            folder = posixpath.relpath(unquote(urlsplit(uris.get(name) or "").path) or here, here)
+            # a project of another build is named with that build's folder, as sbt resolves `{<uri>}` from the current
+            # one; both stay encoded, as sbt's key parser reads only URI characters (`lib%20dir`, never `lib dir`)
+            folder = posixpath.relpath(urlsplit(uris.get(name) or "").path or current, current)
             prefix = "" if base == top else f"{name}/" if folder == "." else f"{{{folder}}}{name}/"
             for task in ("compile", "test", "run"):
                 label = task if base == top and len(found) == 1 else f"{name}:{task}"

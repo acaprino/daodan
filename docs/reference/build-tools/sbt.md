@@ -69,7 +69,8 @@ $SBT update compile
   and it did not show are named in a `model_partial` gap.
 - sbt resolves a bare id in the root build only. A project of another build (a `ProjectRef` to another folder,
   listed under that build's `In <uri>` header) is shown with that URI, and its command nodes are
-  `{<folder>}<id>/<task>`, the folder relative to the build the command loads.
+  `{<folder>}<id>/<task>`, the folder relative to the build the command loads and encoded as in the URI
+  (`{lib%20dir}`): sbt's key parser reads no space.
 - No step 5 index: Java and Kotlin under an `sbt-project` are `unavailable`, with the cause the
   [family](families/jvm.md#step-5-analyzers) quotes.
 - sbt reaches `repo.scala-sbt.org` and `scala.jfrog.io` beside the registries. In step 4 they pass `egress.preflight`:
