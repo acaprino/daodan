@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "suite, proof, UI measure, named tests, the real Kiri corpus, or the secret-detection measure"
+        description: "Select a Modal run. pilot launches 45 Kiri cases with paid OpenRouter inference."
         type: choice
-        options: [suite, proof, measure, vision, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, vision, tests, corpus, pilot, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       allow_openrouter:
         description: "vision only: authorize a separate paid openrouter-sonnet attempt if janura-fast fails"
@@ -22,6 +22,10 @@ on:
         default: ""
       discovery:
         description: "corpus: check native commands with the configured model, then run reference-matched proposals"
+        type: boolean
+        default: false
+      planner:
+        description: "corpus: enable discovery with the per-module planner and select its proposals by flag"
         type: boolean
         default: false
       corpus_run:
@@ -41,9 +45,9 @@ on:
         type: string
         default: ""
       endpoint:
-        description: "corpus: the .mukade/endpoints.json profile of the command reader (openrouter-sonnet needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
+        description: "corpus: command reader profile (OpenRouter needs OPENROUTER_API_KEY in the Modal secret daodan-llm)"
         type: choice
-        options: [janura-bench, openrouter-sonnet]
+        options: [janura-bench, openrouter-sonnet, openrouter-qwen-9b, openrouter-qwen-27b]
         default: janura-bench
       approve_network:
         description: "corpus: automatically answer public network requests for this isolated benchmark"
@@ -65,12 +69,13 @@ on:
         description: "corpus: also explore each started app (a page's controls in the browser, a desktop window's through AT-SPI)"
         type: boolean
         default: false
-      planner:
-        description: "corpus, with discovery: the model plans each module (module_commands) and Kiri runs its plan, by: flag"
-        type: boolean
-        default: false
+      skills:
+        description: "pilot or corpus with planner: include reviewed planning guidance"
+        type: choice
+        options: ["off", method, technology, both]
+        default: "off"
       correct:
-        description: "corpus, with planner: the rounds in which the model corrects its plan from Kiri's report (one batch at most)"
+        description: "pilot or corpus with planner: correction rounds using Kiri's report (additional paid calls)"
         type: choice
         options: ["0", "1", "2", "3"]
         default: "0"
@@ -103,7 +108,7 @@ env:
 
 jobs:
   modal:
-    if: inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
+    if: inputs.run != 'corpus' && inputs.run != 'pilot' && inputs.run != 'report' && inputs.run != 'verified-report'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -297,6 +302,48 @@ jobs:
           path: report/
           if-no-files-found: error
 
+  pilot:
+    if: inputs.run == 'pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        repetition: [1, 2, 3]
+        profile: [base, openrouter-qwen-9b, openrouter-qwen-27b]
+    env:
+      ONLY: normcap,healthchecks,paperless-ngx,alacritty,lldap
+      KIRI_PILOT_REPEAT: ${{ matrix.repetition }}
+      KIRI_CORPUS_ENDPOINT: ${{ matrix.profile }}
+      KIRI_CORPUS_LLM: ${{ matrix.profile != 'base' && '1' || '0' }}
+      KIRI_PLANNER: ${{ matrix.profile != 'base' && '1' || '0' }}
+      KIRI_SKILLS: ${{ matrix.profile != 'base' && inputs.skills || 'off' }}
+      KIRI_CORRECT: ${{ matrix.profile != 'base' && inputs.correct || '0' }}
+      KIRI_VERIFY: "1"
+      KIRI_AUTO_APPROVE: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run five pinned projects in Kiri
+        run: |
+          python -m pip install -q modal
+          modal run benchmarks/module-runtime/modal_corpus.py --only "$ONLY" --parallel 3 --out pilot/kiri-corpus-0.json
+      - name: Check coverage and the per-module budget for this repetition
+        if: "!cancelled()"
+        run: |
+          python benchmarks/module-runtime/summarize.py --inputs pilot --out pilot --only "$ONLY" --run-id "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kiri-pilot-${{ matrix.profile }}-${{ matrix.repetition }}
+          path: pilot/
+          if-no-files-found: error
+
   corpus-plan:
     if: inputs.run == 'corpus'
     runs-on: ubuntu-latest
@@ -327,7 +374,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
-          DISCOVERY: ${{ inputs.discovery }}
+          DISCOVERY: ${{ inputs.discovery || inputs.planner }}
           WIDE: ${{ inputs.wide }}
         run: |
           # Use the workflow's planner with the checkout whose tools will actually run.
@@ -350,19 +397,20 @@ jobs:
           ref: ${{ needs.corpus-plan.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        if: inputs.discovery
+        if: inputs.discovery || inputs.planner
         with:
           python-version: "3.13"
       - name: Run the shard in Modal
         env:
           ONLY: ${{ inputs.only }}
-          KIRI_CORPUS_LLM: ${{ inputs.discovery && '1' || '0' }}
+          KIRI_CORPUS_LLM: ${{ (inputs.discovery || inputs.planner) && '1' || '0' }}
+          KIRI_PLANNER: ${{ inputs.planner && '1' || '0' }}
           KIRI_CORPUS_ENDPOINT: ${{ inputs.endpoint }}
           KIRI_AUTO_APPROVE: ${{ inputs.approve_network && '1' || '0' }}
           KIRI_MEMORY_GB: ${{ inputs.memory_gb }}
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
-          KIRI_PLANNER: ${{ inputs.planner && '1' || '0' }}
+          KIRI_SKILLS: ${{ inputs.skills }}
           KIRI_CORRECT: ${{ inputs.correct }}
           KIRI_HANDLER_AUDIT: ${{ inputs.handler_audit }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}

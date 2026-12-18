@@ -6,6 +6,13 @@ import posixpath
 
 from .base import IN, T, inside, invocations
 
+# https://doc.rust-lang.org/cargo/commands/cargo-run.html
+PLANNING = {
+    "cargo": "Start: cargo run selects the package and binary before -- and passes arguments after it. "
+             "If the built program prints usage, check its documented subcommands for the intended start. "
+             "Use only arguments evidenced by the project or Kiri's report.",
+}
+
 VERSION = "1.99.1"
 ARCHIVES = [
     ("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unknown-linux-gnu.tar.xz",

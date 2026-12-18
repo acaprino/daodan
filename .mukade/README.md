@@ -11,6 +11,9 @@ Daodan itself stays **default-off** for external users: nothing in `daodan/` har
 | `janura` | General dev runs, manual trials | `janura-qwen` | 16384 | `DAODAN_API_KEY` |
 | `janura-fast` | Live smoke tests (`pytest -m live_llm`) | `janura-qwen` | 4096 | `DAODAN_API_KEY` |
 | `janura-bench` | Benchmarks (`box-context`, blind runs) | `janura-qwen` | 16384 | `DAODAN_API_KEY` |
+| `openrouter-qwen-9b` | Pilot P, small | `qwen/qwen3.5-9b` | 16384 | `OPENROUTER_API_KEY` |
+| `openrouter-qwen-27b` | Pilot P, large | `qwen/qwen3.5-27b` | 16384 | `OPENROUTER_API_KEY` |
+| `openrouter-sonnet` | Vision fallback | `anthropic/claude-sonnet-5.5` | 16384 | `OPENROUTER_API_KEY` |
 
 Change `model` in `janura-fast` or `janura-bench` when separate models are added to the gateway.
 

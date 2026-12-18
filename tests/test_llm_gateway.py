@@ -299,6 +299,12 @@ def test_remote_retry_uses_the_mukade_provider_error(monkeypatch, messages, sett
     assert outcome.get("unreachable", False) is (len(messages) == 2 and messages[-1] is not None)
 
 
+def _reader_input(units=("alpha", "beta", "gamma"), size=9):
+    from test_boxes import given
+
+    return given(modules=units, evidence={unit: {"README.md": size} for unit in units})
+
+
 @pytest.mark.parametrize("cutoff", ["before_first", "between_units", "during_call"])
 def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkeypatch, cutoff):
     import corpus_reader
@@ -306,7 +312,7 @@ def test_corpus_reader_checks_completed_answers_at_its_deadline(tmp_path, monkey
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
     project = commands.project(tmp_path)
-    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    given = _reader_input()
     command = {"kind": "starts", "root": ".", "argv": ["demo"], "source": "project",
                "declared_in": "README.md:1", "has": "run demo"}
     answer = commands.label({"commands": [command, {**command, "argv": ["invented"], "has": "no such quote"}]})
@@ -350,7 +356,7 @@ def test_a_provider_that_failed_a_call_twice_is_sent_no_further_call_of_the_task
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
     project = commands.project(tmp_path)
-    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    given = _reader_input()
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
     sent = []
 
@@ -370,7 +376,7 @@ def test_a_provider_that_failed_a_call_twice_is_sent_no_further_call_of_the_task
     assert failed["remedy"].startswith("retry later")
     # the task alone sends no further call either, past those its workers had already sent side by side
     sent.clear()
-    many = {"evidence": {f"unit{index}": {"README.md": 9} for index in range(commands.WORKERS + 3)}}
+    many = _reader_input([f"unit{index}" for index in range(commands.WORKERS + 3)])
     assert delegated_tasks.run(commands.TASK, many, Engine(), project)["state"] == "failed"
     assert 1 <= len(sent) <= commands.WORKERS
 
@@ -415,8 +421,7 @@ def test_live_commands_builds_an_install_from_the_documented_requirement(live_ll
 
     readme = "This module requires the Tesseract executable and English language data for OCR on Linux.\n"
     (tmp_path / "README.md").write_text(readme, encoding="utf-8")
-    given = {"schema": commands.INPUT, "modules": [{"name": "scan", "root": "."}], "found": {},
-             "evidence": {"scan": {"README.md": len(readme)}}}
+    given = _reader_input(["scan"], len(readme))
     engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, environment=live_llm_env, seconds=300,
                                        data_dir=Path(live_llm_env["MUKADE_DATA_DIR"]))
     answer = delegated_tasks.run(commands.TASK, given, engine, commands.project(tmp_path))
@@ -535,7 +540,7 @@ def test_effort_comparison_replays_only_the_selected_masked_call(tmp_path, monke
             return {"state": "failed", "cause": "output limit"}
 
     (tmp_path / "README.md").write_text("run demo\n", encoding="utf-8")
-    given = {"evidence": {unit: {"README.md": 9} for unit in ("alpha", "beta", "gamma")}}
+    given = _reader_input()
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: "masked")
     result = corpus_reader.read(given, commands.project(tmp_path), Engine(), "revision",
                                 deadline=10, clock=lambda: 0, compare_call=2)

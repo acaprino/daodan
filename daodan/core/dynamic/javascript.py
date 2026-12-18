@@ -136,13 +136,19 @@ def external(callee: dict) -> dict:
     return {"manager": "node", "package": package, "version": callee.get("version")}
 
 
+def playwright_config(root: str, files) -> str | None:
+    """Conventional config in this package. The file is a candidate until Playwright resolves it."""
+    folder = "" if root in (".", "") else root
+    return next((rel for name in PLAYWRIGHT_CONFIGS if (rel := posixpath.join(folder, name)) in files), None)
+
+
 def web_server(test: dict, files: list[str], read) -> dict | None:
     """The `tests_need_container_engine` gap of a Playwright entry whose configuration, in its package's folder, has
     a webServer that is `dotnet run --project` of an Aspire app host (`dotnet.ASPIRE`); None otherwise."""
     from . import dotnet
     listed = set(files)
     folder = "" if test["root"] in (".", "") else test["root"]
-    config = next((rel for rel in (posixpath.join(folder, name) for name in PLAYWRIGHT_CONFIGS) if rel in listed), None)
+    config = playwright_config(folder, listed)
     text = (read(config) or "") if config and read else ""
     start = text.find("webServer")
     if start < 0:

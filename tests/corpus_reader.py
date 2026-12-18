@@ -2,6 +2,7 @@
 import json
 from copy import copy
 from dataclasses import replace
+from functools import partial
 from time import monotonic
 
 from daodan.core import delegated_tasks
@@ -59,9 +60,24 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
     retry_causes = []
     expired = False
     down = []  # the task stopped calling an unreachable provider: the calls it does not send are not counted
-    is_v9 = isinstance(given.get("modules"), dict)
-    base_task = module_commands.TASK if is_v9 else commands.TASK
-    asker = module_commands.asked if is_v9 else commands.asked
+    per_module = isinstance(given.get("modules"), dict)
+    base_task = module_commands.TASK if per_module else commands.TASK
+    asker = (partial(module_commands.asked, for_unit=lambda name, ask: partial(ask, module=name))
+             if per_module else commands.asked)
+
+    # One worker. Measure the masked input at the engine boundary, counting the schema once even when Mukade
+    # receives it separately. A withheld prompt never reaches run.
+    reader = copy(engine)
+    sent_chars = 0
+
+    def measured(task, say, cancelled):
+        nonlocal sent_chars
+        sent_chars = len(task["system"]) + len(task["prompt"])
+        if getattr(engine, "DECODES", False):
+            sent_chars += len(json.dumps(task["schema"], separators=(",", ":")))
+        return engine.run(task, say, cancelled)
+
+    reader.run = measured
 
     def exhausted():
         nonlocal expired
@@ -83,9 +99,11 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
 
     def wrapped(delegate):
         def ask_timed(given_input, ask, proj):
-            def timed(system, schema, text):
+            def timed(system, schema, text, *, module=None):
+                nonlocal sent_chars
                 if exhausted() or down:
                     return None
+                sent_chars = 0
                 started, before = clock(), len(retry_causes)
                 number = len(calls) + 1
                 emit("start", number)
@@ -93,7 +111,10 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
                 causes = retry_causes[before:]
                 outcome = {"answered": answer is not None, "seconds": round(clock() - started, 2),
                            "attempts": 1 + len(causes), "retry_causes": causes,
-                           "sent_chars": len(delegated_tasks.instruction(system, schema, engine)) + len(text)}
+                           "sent_chars": sent_chars}
+                if per_module:
+                    # The project-wide runnable selection precedes the pilot's single planning round.
+                    outcome.update({"task": "runnable"} if module is None else {"module": module, "round": 1})
                 calls.append(outcome)
                 emit("end", number, **outcome)
                 return answer
@@ -103,8 +124,8 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
         return ask_timed
 
     selection = None
-    if is_v9 and isinstance(runnable_given, dict):
-        selection = delegated_tasks.run(replace(runnable.TASK, asked=wrapped(runnable.asked)), runnable_given, engine,
+    if per_module and isinstance(runnable_given, dict):
+        selection = delegated_tasks.run(replace(runnable.TASK, asked=wrapped(runnable.asked)), runnable_given, reader,
                                         None, say=on_event, cancelled=exhausted)
         kept = set(runnable.units(runnable_given, selection)) | ({""} & set(given["modules"]))
         given = {**given, "modules": {k: v for k, v in given["modules"].items() if k in kept}}
@@ -112,9 +133,13 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
     result = delegated_tasks.run(
         replace(base_task, asked=wrapped(
             lambda g, t, p: asker(g, t, p, workers=1, stopped=lambda: exhausted() or bool(down)))),
-        given, engine, project, say=on_event, cancelled=exhausted)
+        given, reader, project, say=on_event, cancelled=exhausted)
     if selection is not None:
         result["runnable"] = {"state": selection["state"], "gaps": selection["gaps"]}
+    if per_module:
+        cards = {name: unit["skills"] for name, unit in given["modules"].items() if unit.get("skills")}
+        if cards:
+            result["skills"] = cards
     if expired:
         # This reader's only cancellation source is its own deadline.
         result["gaps"] = [gap for gap in result["gaps"] if not (
