@@ -15,9 +15,10 @@ generator writes the whole key as that prefix and the base64 of the presigned UR
 Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
 read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
 
-ADO.NET and ODBC connection strings (rule 31 of the benchmark): Titus's rule stopped a password at `$`, `%`, `*` or
-`{`, which the connection string syntax allows in a value; the own rule takes it whole, to the `;`, quote or space that
-ends it, and leaves a value that starts with one of the four (a reference) and Python's keyword arguments.
+ADO.NET and ODBC connection strings (rules 31 and 33 of the benchmark): Titus's rule stopped a password at `$`, `%`,
+`*` or `{`, which the connection string syntax allows in a value; the own rule takes it whole, to the `;`, quote or
+space that ends it, as far after the server as Titus's rule reads. It leaves a value that starts with punctuation and
+holds one of the four among its first four characters (a reference or a template), and Python's keyword arguments.
 """
 from __future__ import annotations
 
@@ -352,4 +353,91 @@ def test_what_is_no_connection_string_password_is_left_alone(scanner, name, text
     connection string: its pairs end with `;`. A reference (`$env:…`, `%…%`) or code is no password, and a keyword is
     read only as a pair of its own."""
     assert [f for f in scanner.findings(text, name) if f.rule == "dotnet.connection-string"] == []
+
+
+# Rule 33 of the benchmark: between the server's value and the password the rule reads what Titus's rule read, up to
+# 200 characters outside quotes and line breaks, with any number of pairs. Rule 31's reader stopped at 10 pairs of at
+# most 100 characters each, and left these passwords whole.
+ORACLE_DESCRIPTOR = ("(DESCRIPTION = (ADDRESS = (PROTOCOL = TCP)(HOST = db.internal.invalid)(PORT = 1521)) "
+                     "(CONNECT_DATA = (SERVICE_NAME = ORCL) (FAILOVER_MODE = (TYPE = SELECT))))")
+NPGSQL_OPTIONS = ("Port=5432;Database=app;Pooling=true;Min Pool Size=0;Max Pool Size=100;Connection Lifetime=0;"
+                  "Timeout=15;CommandTimeout=30;SslMode=Require;Trust Server Certificate=true;User Id=svc")
+ATTACHED_FILE = (r"C:\Users\someone\Documents\Visual Studio 2022\Projects\CustomerPortal\CustomerPortal.Web"
+                 r"\App_Data\CustomerPortal.mdf")
+
+
+@pytest.mark.parametrize("name, form", [
+    ("app.config", 'cs = "Server=db.internal.invalid;' + ";".join(f"Opt{i}=v{i}" for i in range(11))
+     + ';Password={pw};"\n'),
+    ("appsettings.json", '{{"Db": "Server=db.internal.invalid;' + NPGSQL_OPTIONS + ';Password={pw}"}}\n'),
+    ("app.config", 'cs = "Server=db.internal.invalid;Application Name=' + "b" * 120 + ';Password={pw};"\n'),
+    ("web.config", r'<add name="Db" connectionString="Data Source=.\SQLEXPRESS;AttachDbFilename=' + ATTACHED_FILE
+     + ';User Instance=False;User ID=sa;Password={pw};" />\n'),
+    ("web.config", '<add name="Ora" connectionString="Data Source=' + ORACLE_DESCRIPTOR
+     + ';User Id=scott;Password={pw};" />\n'),
+])
+def test_a_connection_string_password_is_masked_whole_however_many_pairs_stand_before_it(name, form):
+    from daodan.core import secret_mask
+
+    for index in range(4):
+        pw = _password(f"connection string synthetic password far {index}", index)
+        text = form.format(pw=pw)
+        assert secret_mask.masked(text, name)["text"] == text.replace(pw, "*" * len(pw)), text
+
+
+@pytest.mark.parametrize("name, text", [
+    ("db.rb", 'cs = "Server=db;Database=app;Password=#{pw};"\n'),  # Ruby: one of rule 27's code forms
+    ("database.rb", 'cs = "Data Source=db;User Id=app;Password=#{ENV.fetch("DB_PASSWORD")};"\n'),
+    ("config.exs", 'cs = "Server=db;Database=app;Password=#{System.get_env("PW")};"\n'),  # Elixir
+    ("web.config", '<add name="Db" connectionString="Server=db;Database=app;Password=#{DbPassword};" />\n'),  # Octopus
+    ("database.yml.erb", "cs: Server=db;Database=app;Password=<%=ENV['DB_PASSWORD']%>;\n"),  # ERB
+    ("config.ini.php", 'dsn = "Server=db;Database=app;Password=<?=$pw?>;"\n'),  # PHP's short echo
+    ("app.html", "<p>Server=db;Database=app;Password=[[${pw}]];</p>\n"),  # Thymeleaf
+    ("app.html", "<p>Server=db;Database=app;Password=[(${pw})];</p>\n"),
+])
+def test_a_template_in_a_connection_string_is_left_as_written(name, text):
+    """A value that starts with neither a letter nor a digit and holds `$`, `%`, `*` or `{` among its first four
+    characters is where a reference or a template opens. Titus's rule required four characters without them at the
+    start of every value, and rule 33 keeps that start; rule 31's reader masked these."""
+    from daodan.core import secret_mask
+
+    assert secret_mask.masked(text, name)["text"] == text
+
+
+def _left(reason: str):
+    return pytest.mark.xfail(strict=True, reason=reason)
+
+
+AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Security Info=False;"
+                 "MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+                 "Max Pool Size=200;Min Pool Size=5;Pooling=true;Application Name=App;User ID=svc")
+
+
+@pytest.mark.parametrize("name, form, lead", [
+    pytest.param("db.sh", "server=db.internal.invalid user=sa password={pw}\n", "", marks=_left(
+        "pairs separated by a space are outside the connection string syntax, whose pairs end with `;`: "
+        "Titus's rule read them after `server=`, rules 31 and 33 do not")),
+    pytest.param("app.config", 'cs = "Server=db.internal.invalid;Password={pw};"\n', "!@#$", marks=_left(
+        "a value that starts with punctuation and holds `$`, `%`, `*` or `{` among its first four characters is "
+        "read as a template's opening, as Titus's rule reads it (rule 33)")),
+    pytest.param("appsettings.json", '{{"Db": "' + AZURE_OPTIONS + ';Password={pw};"}}\n', "", marks=_left(
+        "more than 200 characters between the server's value and the password: Titus's reach, kept by rule 33")),
+    pytest.param("Db.cs", 'var cs = @"Server=db.internal.invalid;\n    Database=app;\n    Password={pw};";\n', "",
+                 marks=_left("a pair on a line of its own between the server and the password: the reader does not "
+                             "cross a line break before the last `;`, as Titus's rule did not")),
+    pytest.param("web.config", '<add name="Db" connectionString="Provider=SQLOLEDB.1;Password={pw};Persist Security '
+                 'Info=True;User ID=sa;Initial Catalog=Northwind;Data Source=(local)" />\n', "", marks=_left(
+                     "a password before the server: the reader looks only after `Data Source` or `Server`, as "
+                     "Titus's rule did")),
+    pytest.param("appsettings.json", '{{"Db": "Host=db.internal.invalid;Database=app;Username=svc;Password={pw}"}}\n',
+                 "", marks=_left("Npgsql's `Host` keyword: the reader reads `Data Source` and `Server`, as Titus's "
+                                 "rule did")),
+])
+def test_what_the_connection_string_reader_leaves(name, form, lead):
+    """The limits of rule 33, each a known hole with its cause (docs/upstream-gaps.md, the Titus row)."""
+    from daodan.core import secret_mask
+
+    pw = lead + _password("connection string synthetic password left", 1)
+    text = form.format(pw=pw)
+    assert secret_mask.masked(text, name)["text"] == text.replace(pw, "*" * len(pw))
 
