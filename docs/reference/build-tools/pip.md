@@ -27,7 +27,8 @@ with pip's own parser and lets uv resolve and install them.
 
 How a file belongs to a unit: a folder whose only Python manifest is a requirements file is a unit of its own; a file
 beside a `pyproject.toml` or below a Python unit adds to that unit. A `-r` include belongs to the unit of the file
-that includes it, a `-c` constraint to none. A file `pip-compile` wrote goes with the `.in` its header names.
+that includes it, a `-c` constraint to none. Includes are followed to the last, as pip reads them, each file read by
+pip's parser. A file `pip-compile` wrote goes with the `.in` its header names.
 
 A root file, for `uv-pip`, is a `.txt` that no other file of the unit includes and no other `.txt` constrains.
 
@@ -86,6 +87,10 @@ is opened beside the registries only when one of the module's tests is verified.
   installs, local paths, URLs and option lines of a file stay out of the environment.
 - A `-e` or bare local path that is absolute or leaves the copy: `local_dependency_refused`. A local path with no
   build unit at it: `dependency_unresolved`.
+- A `-r` include not read (missing, ignored by Git, outside the copy, a link, a URL): `manifest_partial`, cause
+  `include not read`, on the including file. A URL is named by its origin only, never with its user or token. An
+  included `.in` is read from disk like the others, whatever its name.
+- A `.in` file that is a link, or cannot be read: `manifest_unreadable` on that file; the other files are still read.
 
 ## Tests
 

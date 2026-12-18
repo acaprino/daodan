@@ -261,6 +261,16 @@ def test_build_units_yaml_parses_flutter_inline_sdk_mapping():
     assert data["dependencies"]["http"] == "^1.2.0"
 
 
+def test_build_units_yaml_runs_on_libyaml_with_the_same_scalars_and_errors_by_line():
+    import yaml
+
+    assert build_units._yaml("a: ~\nb: 1\nc: true\nd: [x, null]\n") == {"a": None, "b": "1", "c": "true",
+                                                                          "d": ["x", None]}
+    assert issubclass(build_units._YAML_LOADER, getattr(yaml, "CBaseLoader", yaml.BaseLoader))
+    with pytest.raises(ValueError, match="^invalid YAML on line 2$"):
+        build_units._yaml("a: 1\n  token: s3cret: x\n")
+
+
 def test_css_read_json_and_scoped_package_name(tmp_path):
     bad = tmp_path / "package.json"
     bad.write_text("{corrupt", encoding="utf-8")

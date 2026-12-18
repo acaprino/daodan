@@ -1,16 +1,18 @@
 """Source: TypeScript's own reading of every tsconfig, `tsc --showConfig -p <file>`, run in Daodan's container.
 
-`commands` describes one `tsc --showConfig` per `tsconfig*.json` of the snapshot, in its folder: tsc reads JSON
-only, follows `extends`, and runs nothing of the project. Before them the runner's setup restores the project's
+`commands` describes one `tsc --showConfig` per `tsconfig*.json` of the snapshot, in its folder, then one `node -e`
+over all of them that asks TypeScript's own API (`BASES`): both read JSON only, follow `extends`, and run nothing of
+the project. Before them the runner's setup restores the project's
 packages the project's own way, lifecycle scripts after (`container_runner.TOOLS`, `preparation.node_prepare`),
 so an `extends` into `node_modules` or into a file a framework generates at install (SvelteKit's
 `.svelte-kit/tsconfig.json`) is there. `read` gives each tsconfig to the unit of its nearest
 folder holding a `project.json` (nx-project), a `deno.json` or `deno.jsonc` (deno-project) or a `package.json`
 (npm-package): the unit's `config.tsconfig` lists its files (the folder's `tsconfig.json`, then the references it
 names in their order, then the others) and `config.paths` merges their `compilerOptions.paths`, each target
-resolved against `baseUrl` when the shown configuration has one, else against the folder of the tsconfig that
-writes them (`_written_in`: tsc shows an inherited `paths` as written), relative to the project's root. A tsconfig tsc refuses (an `extends` no restore brought) is a `model_failed` gap; one no
-unit holds is a `config_outside_units` gap.
+resolved against the folder TypeScript resolves them from (`BASES`: its `baseUrl`, else the folder of the tsconfig
+whose `paths` it keeps along `extends`; tsc shows an inherited `paths` as written), relative to the project's root.
+A tsconfig tsc refuses (an `extends` no restore brought) is a `model_failed` gap; one no unit holds is a
+`config_outside_units` gap; `paths` TypeScript gives no folder for are a `model_partial` gap.
 """
 from __future__ import annotations
 
@@ -20,9 +22,11 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
+from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
+CACHE_KEYS = ("tsc-paths-base-typescript-gives-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "builds")
 # `--`: without it npx takes `tsc` as the value of `--no` and keeps `-b` and `-p <file>` for itself
@@ -30,22 +34,35 @@ MODEL_FACETS = ("units", "builds")
 CLI = ("npx", "--no", "--", "tsc")
 OWNERS = (("project.json", "nx-project"), ("deno.json", "deno-project"), ("deno.jsonc", "deno-project"),
           ("package.json", "npm-package"))
+# The folder TypeScript resolves each tsconfig's `paths` from (`getPathsBasePath`: `baseUrl`, else the folder of the
+# file whose `paths` its precedence keeps along `extends`), from the root: `--showConfig` prints no internal option.
+# Its TypeScript is the one `tsc` runs, the project's first, Daodan's after; no file list is read.
+BASES = ["node", "-e",
+         "const path = require('node:path'); const out = {};"
+         "for (const file of process.argv.slice(1)) {"
+         "  out[file] = null;"
+         "  try {"
+         "    const ts = require(require.resolve('typescript',"
+         f"      {{paths: [path.dirname(path.resolve(file)), '{preparation.T}/npm/lib']}}));"
+         "    const host = {...ts.sys, readDirectory: () => [], onUnRecoverableConfigFileDiagnostic() {}};"
+         "    const parsed = ts.getParsedCommandLineOfConfigFile(file, {}, host);"
+         "    const base = parsed && ts.getPathsBasePath(parsed.options, host);"
+         "    if (base) out[file] = path.relative(process.cwd(), base).split(path.sep).join('/') || '.';"
+         "  } catch (error) { console.error(`${file}: ${error.message}`); }"
+         "} process.stdout.write(JSON.stringify(out));"]
 
 
-def tsconfig_info(text: str) -> tuple[list[str], bool]:
-    """Read `(extends_paths, has_compiler_options_paths)` from a tsconfig JSON/JSONC file via tree-sitter `json`."""
+def tsconfig_extends(text: str) -> list[str]:
+    """The files a tsconfig JSON/JSONC file extends, as written, read from the tree-sitter `json` tree."""
     try:
         root, said, _ = command_nodes._tree("json", text)
     except LookupError:
-        return [], False
+        return []
     top = next((part for part in root.named_children if part.type == "object"), None)
     if top is None:
-        return [], False
+        return []
     fields = {key: value for key, value, _ in command_nodes._pairs(top, said)}
-    extends = command_nodes.json_strings(fields.get("extends"), said)
-    compiler_options = fields.get("compilerOptions")
-    has_paths = any(key == "paths" for key, _, _ in command_nodes._pairs(compiler_options, said))
-    return extends, has_paths
+    return command_nodes.json_strings(fields.get("extends"), said)
 
 
 def _parent(rel: str) -> str:
@@ -56,31 +73,14 @@ def _join(folder: str, name: str) -> str:
     return posixpath.normpath(name if folder == "." else f"{folder}/{name}")
 
 
-def _written_in(context, rel: str) -> str:
-    """The folder of the tsconfig that writes the `paths` tsc shows for `rel`: its own, or that of the one it
-    extends by a relative path, followed while the snapshot holds the file and it writes none. tsc prints an
-    inherited `paths` as written, and resolves it from the file that writes it."""
-    seen = set()
-    while rel in context.inventory.headers and rel not in seen:
-        seen.add(rel)
-        extends, has_paths = tsconfig_info(context.inventory.text(rel) or "")
-        if has_paths:
-            break
-        # TypeScript 5+ array `extends` resolves left-to-right with later entries taking precedence.
-        relative = [target for target in reversed(extends) if target.startswith(".")]
-        if not relative:
-            break
-        candidates = [_join(_parent(rel), target) for target in relative]
-        candidates = [c if c.endswith(".json") else f"{c}.json" for c in candidates]
-        rel = next((c for c in candidates if c in context.inventory.headers), candidates[0])
-    return _parent(rel)
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     files = [rel for rel in context.inventory.files
              if PurePosixPath(rel).name.startswith("tsconfig") and rel.endswith(".json")]
-    return [{"tool": "tsc", "argv": ["tsc", "--showConfig", "-p", PurePosixPath(rel).name], "cwd": _parent(rel),
-             "env": {}, "phase": "execute"} for rel in files] or None
+    if not files:
+        return None
+    return [*({"tool": "tsc", "argv": ["tsc", "--showConfig", "-p", PurePosixPath(rel).name], "cwd": _parent(rel),
+               "env": {}, "phase": "execute"} for rel in files),
+            {"tool": "tsc", "argv": [*BASES, *files], "cwd": ".", "env": {}, "phase": "execute"}]
 
 
 def _owner(context, rel: str):
@@ -95,8 +95,16 @@ def _owner(context, rel: str):
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
-    shown, gaps = {}, []
+    shown, gaps, bases, said = {}, [], {}, ""
     for command, result in zip(commands, results):
+        if command["argv"][:len(BASES)] == BASES:
+            try:
+                answer = json.loads(result["stdout"]) if result["returncode"] == 0 else None
+            except ValueError:
+                answer = None
+            bases = answer if isinstance(answer, dict) else {}
+            said = (result["stderr"] or ("" if bases else result["stdout"])).strip()[-400:]
+            continue
         rel = _join(command["cwd"], command["argv"][-1])
         data = None
         if result["returncode"] == 0:
@@ -110,7 +118,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_failed", "path": rel,
                          "detail": f"tsc --showConfig: {(result['stderr'] or result['stdout']).strip()[-400:]}"})
     units: dict[tuple, dict] = {}
-    for rel in sorted({_join(c["cwd"], c["argv"][-1]) for c in commands}):
+    for rel in sorted({_join(c["cwd"], c["argv"][-1]) for c in commands if c["argv"][:len(BASES)] != BASES}):
         owner = _owner(context, rel)
         if owner is None:
             gaps.append({"kind": "config_outside_units", "path": rel,
@@ -149,8 +157,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             options = (shown.get(rel) or {}).get("compilerOptions") or {}
             if not isinstance(options.get("paths"), dict):
                 continue
-            base = _join(_parent(rel), options["baseUrl"]) if isinstance(options.get("baseUrl"), str) \
-                else _written_in(context, rel)
+            base = bases.get(rel)
+            if not isinstance(base, str):
+                gaps.append({"kind": "model_partial", "path": rel,
+                             "detail": "TypeScript gave no folder its `paths` resolve from, so its aliases are not "
+                                       f"stated{f': {said}' if said else ''}"})
+                continue
             for key, targets in options["paths"].items():
                 paths.setdefault(key, [_join(base, t) for t in targets if isinstance(t, str)])
         if paths:

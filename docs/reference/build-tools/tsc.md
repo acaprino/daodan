@@ -18,8 +18,7 @@ Family: [Node.js](families/node.md).
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host | `tsconfig_info` reads `extends` and whether `compilerOptions.paths` is written, from the tree-sitter `json` tree | the folder an inherited `paths` is resolved from |
-| 4 `find_modules` | container | `tsc --showConfig` per tsconfig, after the family's restore and lifecycle scripts, so an `extends` into `node_modules` or into a generated file resolves | per unit `config.tsconfig`, `config.paths`, `config.references`; `builds`; `command_files` |
+| 4 `find_modules` | container | `tsc --showConfig` per tsconfig, after the family's restore and lifecycle scripts, so an `extends` into `node_modules` or into a generated file resolves; TypeScript's `getPathsBasePath` for every tsconfig in one `node -e` (`BASES`) | per unit `config.tsconfig`, `config.paths`, `config.references`; `builds`; `command_files` |
 | 5 `link_calls` | container | as the [family](families/node.md#index-step-5-scip-typescript), with what the model states | `scip-typescript-0.scip`, `.unbound.jsonl` |
 | 7 `run_and_observe` | container | a `builds` entry is a module's build; tests and starts as the [family](families/node.md#tests-and-apps-step-7) | build logs |
 
@@ -29,8 +28,9 @@ What the model states:
   or `deno.jsonc` (`deno-project`) or a `package.json` (`npm-package`).
 - `config.tsconfig` lists the unit's files: the folder's `tsconfig.json`, then the references it names, then the
   others. `config.references` holds references outside the unit.
-- `config.paths` merges the aliases; a target is resolved against `baseUrl` where the shown configuration has one,
-  else against the folder of the tsconfig that writes `paths`.
+- `config.paths` merges the aliases; a target is resolved against the folder TypeScript itself resolves them from
+  (`getPathsBasePath`): `baseUrl`, else the folder of the tsconfig whose `paths` TypeScript keeps along `extends`, also
+  one the snapshot does not hold (a later entry of an array overrides an earlier one, the file itself all).
 - A `tsconfig.json` with references gives a `builds` entry `npx --no -- tsc -b`.
 - Each shown tsconfig is one command node: `build` where it has references; else `typecheck` where `noEmit` is
   set, else `compile`. A file other than `tsconfig.json` adds its name (`build:tsconfig.app.json`).
@@ -42,11 +42,14 @@ extends, each unit's aliases, and the folder of each package another reaches by 
 
 Step 4, one per tsconfig, in its folder (container least memory 3 GB). `tsc` is Daodan's wrapper
 `/daodan/state/tools/bin/tsc` (`TSC_WRAPPER`): it runs the first `node_modules/.bin/tsc` found from the folder up
-to `/work`, else the fallback.
+to `/work`, else the fallback. Then one `node -e` from the root, over every tsconfig, loads the same TypeScript
+(the first `typescript` found from the tsconfig's folder up, else the fallback) and prints, for each, the folder
+`getPathsBasePath` gives, reading no file list.
 
 ```sh
 npm install -g --prefix /daodan/state/tools/npm --ignore-scripts --no-audit --no-fund --loglevel=error typescript@6.0.3
 tsc --showConfig -p <tsconfig file name>
+node -e <BASES> <tsconfig path>...
 ```
 
 Command nodes and builds the model emits:
@@ -67,7 +70,7 @@ npx --no -- svelte-kit sync
 
 ## Code
 
-- `daodan/core/premap/tsc.py`: `commands`, `read`, `tsconfig_info`, `_written_in`, `CLI`.
+- `daodan/core/premap/tsc.py`: `commands`, `read`, `BASES`, `tsconfig_extends` (the index's `_extending`), `CLI`.
 - `daodan/core/container_runner.py`: `TOOLS["tsc"]`, `TSC_WRAPPER`.
 - `daodan/core/indexers/typescript.py`: `structure`, `_tsconfig`, `_aliases`, `_extending`, `generator`,
   `_not_generated`, `missing`.
@@ -78,6 +81,8 @@ npx --no -- svelte-kit sync
 ## Limits and known gaps
 
 - `model_failed`: `tsc --showConfig` refused a tsconfig (for example an `extends` no restore brought).
+- `model_partial`: TypeScript gave no folder for a tsconfig's `paths` (its error, if any, in the detail): its aliases
+  are not stated.
 - `config_outside_units`: no `package.json`, `deno.json` or `project.json` above the tsconfig.
 - `alias_ambiguous`: two units give one alias different targets; the one program keeps all, and an import resolves
   to the first target that holds the file.

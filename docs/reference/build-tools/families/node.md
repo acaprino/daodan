@@ -60,7 +60,9 @@ snapshot does not hold. Gaps: `no_start_command`, `build_command_missing`, `shel
 **Test scripts.** `npm-tests` recognises Jest, Vitest, Mocha, `node --test`, `bun test`, Turborepo, Lerna and
 Playwright in the `test` script, and follows a script that runs another script of the package up to three levels.
 A runner that only the package's other scripts start is one more entry, from the script that does not watch; where
-every such script watches, none is proposed. Gaps: `tests_not_declared`, `test_script_placeholder`.
+every such script watches, none is proposed. A script watches only by an explicit flag (`--watch`, `--watchAll`,
+Vitest's `-w` or `--ui`, `--inspect-brk`): the observer runs with `CI=true`, under which bare `vitest`, `vitest watch`
+and `react-scripts test` run once. Gaps: `tests_not_declared`, `test_script_placeholder`.
 
 ## Node choice and pin
 

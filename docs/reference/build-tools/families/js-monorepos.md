@@ -83,7 +83,7 @@ A test entry reaches the observer in one of two ways:
 | Entry | Runner name | How it runs |
 | --- | --- | --- |
 | a package script that starts the runner (`turbo run test`, `lerna run test`), found by `premap/npm_tests.py` | `turbo`, `lerna` | `npm run <script>` in the package's folder |
-| a task the runner's own model names (`premap/nx.py`, `premap/turbo.py`) | `nx`, `turbo-run` | the entry's argv as written, `sh -c 'exec npx --no <runner> run <task>'` (`dynamic.scripted`) |
+| a task the runner's own model names (`premap/nx.py`, `premap/turbo.py`), where it depends on other tasks or `premap/npm_tests.py` reads no test of that package | `nx`, `turbo-run` | the entry's argv as written, `sh -c 'exec npx --no <runner> run <task>'` (`dynamic.scripted`) |
 
 Only recorded tests switch the cache off. Builds and starts of step 7 (`daodan/core/dynamic/runner.py`) keep the
 runner's cache. Reason:

@@ -26,8 +26,8 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.module_inventory import _join
 from daodan.core.premap import npm_lock, shell
 
-NAME, VERSION, RANK = "npm-tests", "daodan/premap/v8", "reader"
-WATCH = {"jest": {"--watch", "--watchAll"}, "vitest": {"--watch"}, "mocha": {"--watch", "-w"},
+NAME, VERSION, RANK = "npm-tests", "daodan/premap/v9", "reader"
+WATCH = {"jest": {"--watch", "--watchAll"}, "vitest": {"--watch", "-w", "--ui"}, "mocha": {"--watch", "-w"},
          "node:test": {"--watch", "--watch-path"}, "bun": {"--watch"}, "lerna": {"--watch"},
          "playwright": {"--ui", "--ui-host", "--ui-port", "--debug"}}
 SUBCOMMANDS = {"react-scripts": "jest", "bun": "bun", "playwright": "playwright"}
@@ -90,15 +90,14 @@ def _runner(words: list[str]) -> tuple[str, int] | None:
 
 
 def _endless(runner: str, words: list[str]) -> bool:
-    """A runner's watch or interactive mode, or Node waiting for a debugger, on complete argv tokens."""
+    """A runner's watch or interactive mode, or Node waiting for a debugger, on complete argv tokens. Only an explicit
+    flag counts: the observer runs every script with `CI=true` (`dynamic/javascript.py`), where Vitest does not watch
+    by default (its `watch` option is `!process.env.CI && process.stdin.isTTY`; `vitest watch` falls back to `vitest
+    run`) and `react-scripts test` adds no `--watch` (its `scripts/test.js` does only without `CI`)."""
     flags = {word.partition("=")[0] for word in words if word.startswith("-") and not word.endswith("=false")}
     if flags & {"--inspect-brk", "--inspect-wait"} or flags & WATCH.get(runner, set()):
         return True
-    if runner == "vitest":
-        return not {"run", "--run"} & set(words)
-    if runner == "turbo":
-        return words[1:2] == ["watch"]
-    return posixpath.basename(words[0]) == "react-scripts" and "--watchAll=false" not in words
+    return runner == "turbo" and words[1:2] == ["watch"]
 
 
 def _runners(steps, scripts, depth=0):

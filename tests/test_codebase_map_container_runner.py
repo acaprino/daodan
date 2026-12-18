@@ -145,13 +145,14 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
                                                                                                     no_download):
     """A tsconfig extends a file of an installed package, or one a framework generates when the packages are
     installed (SvelteKit's `.svelte-kit/tsconfig.json`): the setup restores each package folder of the snapshot the
-    project's own way, its lifecycle scripts after with no network, before any `tsc --showConfig`; the commands stay tsc's own."""
+    project's own way, its lifecycle scripts after with no network, before any `tsc --showConfig`; the commands stay TypeScript's own."""
     from daodan.core import preparation
     from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, SVELTEKIT)
     with open_snapshot(manifest) as store:
         asked = premap.tsc.commands(premap.Context(manifest, store))
-    assert [c["argv"] for c in asked] == [["tsc", "--showConfig", "-p", "tsconfig.json"]]
+    assert [c["argv"] for c in asked] == [["tsc", "--showConfig", "-p", "tsconfig.json"],
+                                          [*premap.tsc.BASES, "tsconfig.json"]]
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
@@ -188,7 +189,7 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
         asked = premap.tsc.commands(premap.Context(manifest, store))
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        [answer] = container_runner.runner(manifest)(asked)
+        answer, *_ = container_runner.runner(manifest)(asked)
     first = calls[0]["commands"][0]
     line = preparation.restore("npm", ["."])
     assert "npm install --ignore-scripts --no-audit --no-fund" in line and "timeout" not in line

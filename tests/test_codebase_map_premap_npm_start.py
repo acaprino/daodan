@@ -221,6 +221,23 @@ def test_a_tauri_package_starts_its_development_window_by_the_script_of_its_cli(
         "npm": (["npm", "run", "tauri", "--", "dev", "--no-watch"], "webview", "tauri", "dev", False, "npm/package.json#scripts.tauri")}
 
 
+class _LookedUp(dict):
+    """An inventory a reader may look a file up in, never scan: a scan for each package costs files times packages."""
+
+    def __iter__(self):
+        raise AssertionError("the inventory was scanned")
+
+
+def test_the_tauri_check_looks_its_files_up_without_scanning_the_inventory():
+    from types import SimpleNamespace
+
+    context = SimpleNamespace(inventory=SimpleNamespace(headers=_LookedUp.fromkeys(
+        ["app/src-tauri/Cargo.toml", "app/src-tauri/Tauri.toml"], {})))
+    start = npm_start._tauri("app", "app/package.json", {"tauri": "tauri"}, "npm", context, [])
+    assert (start["argv"], start["pilot"]) == (["npm", "run", "tauri", "--", "dev", "--no-watch"], "tauri")
+    assert npm_start._tauri("app", "app/package.json", {"dev": "vite"}, "npm", context, []) is None
+
+
 def test_a_tauri_window_comes_after_the_page_its_folder_serves_and_alone_where_it_serves_none(tmp_path):
     from daodan.core.dynamic import app
     core = {"src-tauri/Cargo.toml": "[package]\nname = 'x'\n", "src-tauri/tauri.conf.json": "{}\n"}

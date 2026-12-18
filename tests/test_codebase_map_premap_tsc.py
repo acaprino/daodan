@@ -1,7 +1,8 @@
-"""The pre-map's `tsc` source: an alias a tsconfig inherits is resolved where it is written.
+"""The pre-map's `tsc` source: an alias a tsconfig inherits is resolved from the folder TypeScript resolves it from.
 
-TypeScript resolves `paths` against the folder of the tsconfig that writes them, and `tsc --showConfig` prints
-them as written, whatever file they come from: the answers here are what tsc prints for these files.
+`tsc --showConfig` prints `paths` as written, whatever file they come from, and TypeScript resolves them from its
+`baseUrl`, else from the folder of the tsconfig whose `paths` it keeps: the answers here are what tsc and TypeScript's
+`getPathsBasePath` give for these files (TypeScript 6.0).
 """
 from __future__ import annotations
 
@@ -26,13 +27,20 @@ def context(files: dict) -> SimpleNamespace:
                                                      text=texts.__getitem__))
 
 
-def stated(files: dict, shown: dict) -> dict:
+def answers(commands: list, shown: dict, bases: dict) -> list[dict]:
+    """tsc's `shown` configuration for each tsconfig, and TypeScript's `bases`, the folder each one's `paths` resolve
+    from, for the one command that asks it of every tsconfig."""
+    asked = len(tsc.BASES)
+    return [{"returncode": 0, "stderr": "", "stdout": json.dumps(
+        {file: bases.get(file) for file in command["argv"][asked:]} if command["argv"][:asked] == tsc.BASES
+        else shown[tsc._join(command["cwd"], command["argv"][-1])])} for command in commands]
+
+
+def stated(files: dict, shown: dict, bases: dict) -> dict:
     """The aliases each unit gets, by its folder, when tsc shows `shown` for the tsconfigs of `files`."""
     given = context(files)
     commands = tsc.commands(given)
-    results = [{"returncode": 0, "stderr": "", "stdout": json.dumps(
-        shown[tsc._join(command["cwd"], command["argv"][-1])])} for command in commands]
-    read = tsc.read(given, commands, results)
+    read = tsc.read(given, commands, answers(commands, shown, bases))
     assert not read["gaps"], read["gaps"]
     return {unit["root"]: unit["config"].get("paths") for unit in read["facts"]["units"]}
 
@@ -44,7 +52,8 @@ def test_an_alias_a_generated_tsconfig_writes_is_resolved_from_that_file():
              "tsconfig.json": {"extends": "./.svelte-kit/tsconfig.json", "compilerOptions": {"strict": True}}}
     shown = {"tsconfig.json": {"compilerOptions": {"strict": True, "paths": {
         "$lib": ["../src/lib"], "$lib/*": ["../src/lib/*"]}}}}
-    assert stated(files, shown) == {".": {"$lib": ["src/lib"], "$lib/*": ["src/lib/*"]}}
+    bases = {"tsconfig.json": ".svelte-kit"}
+    assert stated(files, shown, bases) == {".": {"$lib": ["src/lib"], "$lib/*": ["src/lib/*"]}}
 
 
 def test_an_alias_a_base_tsconfig_writes_is_resolved_from_the_base_through_the_chain():
@@ -55,8 +64,8 @@ def test_an_alias_a_base_tsconfig_writes_is_resolved_from_the_base_through_the_c
     inherited = {"compilerOptions": {"paths": {"@acme/*": ["packages/*/src"]}}}
     shown = {"tsconfig.base.json": inherited, "packages/tsconfig.shared.json": inherited,
              "packages/web/tsconfig.json": inherited}
-    assert stated(files, shown) == {".": {"@acme/*": ["packages/*/src"]},
-                                    "packages/web": {"@acme/*": ["packages/*/src"]}}
+    assert stated(files, shown, dict.fromkeys(shown, ".")) == {".": {"@acme/*": ["packages/*/src"]},
+                                                               "packages/web": {"@acme/*": ["packages/*/src"]}}
 
 
 def test_an_alias_a_tsconfig_writes_itself_or_under_a_base_url_stays_where_it_was():
@@ -66,11 +75,40 @@ def test_an_alias_a_tsconfig_writes_itself_or_under_a_base_url_stays_where_it_wa
              "api/tsconfig.json": {"extends": "@tsconfig/node20/tsconfig.json"}}
     shown = {"web/tsconfig.json": {"compilerOptions": {"paths": {"@/*": ["./src/*"]}}},
              "api/tsconfig.json": {"compilerOptions": {"baseUrl": "./lib", "paths": {"~/*": ["*"]}}}}
-    assert stated(files, shown) == {"web": {"@/*": ["web/src/*"]}, "api": {"~/*": ["api/lib/*"]}}
+    bases = {"web/tsconfig.json": "web", "api/tsconfig.json": "api/lib"}
+    assert stated(files, shown, bases) == {"web": {"@/*": ["web/src/*"]}, "api": {"~/*": ["api/lib/*"]}}
 
 
-def test_tsconfig_info_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
-    """Tree-sitter JSON reading ignores commented-out `paths` and follows TS 5+ array `extends` right-to-left."""
+def test_an_alias_of_an_array_extends_is_resolved_from_the_entry_typescript_keeps_it_from():
+    """TypeScript 5's array `extends`: a later entry overrides an earlier one, also one the snapshot does not hold
+    (SvelteKit's generated tsconfig after the shared base), and TypeScript names the folder its `paths` come from;
+    every tsconfig is asked in one command, from the project's root."""
+    files = {"package.json": {"name": "root"}, "apps/web/package.json": {"name": "web"},
+             "tsconfig.base.json": {"compilerOptions": {"paths": {"@lib/*": ["libs/*"]}}},
+             "apps/web/tsconfig.json": {"extends": ["../../tsconfig.base.json", "./.svelte-kit/tsconfig.json"]}}
+    commands = tsc.commands(context(files))
+    assert commands[-1] == {"tool": "tsc", "argv": [*tsc.BASES, "apps/web/tsconfig.json", "tsconfig.base.json"],
+                            "cwd": ".", "env": {}, "phase": "execute"}
+    shown = {"tsconfig.base.json": {"compilerOptions": {"paths": {"@lib/*": ["libs/*"]}}},
+             "apps/web/tsconfig.json": {"compilerOptions": {"paths": {"$lib": ["../src/lib"]}}}}
+    bases = {"tsconfig.base.json": ".", "apps/web/tsconfig.json": "apps/web/.svelte-kit"}
+    assert stated(files, shown, bases) == {".": {"@lib/*": ["libs/*"]}, "apps/web": {"$lib": ["apps/web/src/lib"]}}
+
+
+def test_paths_typescript_gives_no_folder_for_are_a_gap_and_no_alias():
+    files = {"package.json": {"name": "web"}, "tsconfig.json": {"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}}
+    given = context(files)
+    commands = tsc.commands(given)
+    results = answers(commands, {"tsconfig.json": {"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}}, {})
+    results[-1] = {"returncode": 1, "stdout": "", "stderr": "SyntaxError: Unexpected token"}
+    read = tsc.read(given, commands, results)
+    assert "paths" not in read["facts"]["units"][0]["config"]
+    [gap] = read["gaps"]
+    assert (gap["kind"], gap["path"]) == ("model_partial", "tsconfig.json") and "SyntaxError" in gap["detail"]
+
+
+def test_tsconfig_extends_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
+    """Tree-sitter JSON reading ignores comments and keeps TS 5+ array `extends` in order."""
     from daodan.core.indexers import typescript
 
     files = {
@@ -83,8 +121,8 @@ def test_tsconfig_info_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
             '  "extends": ["../../tsconfig.base.json", "../../tsconfig.override.json"]\n}\n'
         ),
     }
-    extends, has_paths = tsc.tsconfig_info(files["packages/app/tsconfig.json"])
-    assert extends == ["../../tsconfig.base.json", "../../tsconfig.override.json"] and not has_paths
+    assert tsc.tsconfig_extends(files["packages/app/tsconfig.json"]) == ["../../tsconfig.base.json",
+                                                                          "../../tsconfig.override.json"]
 
     given = context(files)
     cmds = tsc.commands(given)
@@ -93,9 +131,7 @@ def test_tsconfig_info_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
         "tsconfig.override.json": {"compilerOptions": {"paths": {"@ov/*": ["ov/*"]}}},
         "packages/app/tsconfig.json": {"compilerOptions": {"paths": {"@ov/*": ["ov/*"]}}},
     }
-    res = [{"returncode": 0, "stderr": "", "stdout": json.dumps(
-        shown[tsc._join(c["cwd"], c["argv"][-1])])} for c in cmds]
-    read = tsc.read(given, cmds, res)
+    read = tsc.read(given, cmds, answers(cmds, shown, dict.fromkeys(shown, ".")))
     units = {u["root"]: u for u in read["facts"]["units"]}
     assert units["packages/app"]["config"]["paths"] == {"@ov/*": ["ov/*"]}
 
@@ -124,9 +160,7 @@ def test_tsc_read_emits_composite_builds_cross_unit_references_and_command_files
     }
     given = context(files)
     cmds = tsc.commands(given)
-    res = [{"returncode": 0, "stderr": "", "stdout": json.dumps(
-        shown[tsc._join(c["cwd"], c["argv"][-1])])} for c in cmds]
-    read = tsc.read(given, cmds, res)
+    read = tsc.read(given, cmds, answers(cmds, shown, {}))
     assert not read["gaps"]
     units = {u["root"]: u for u in read["facts"]["units"]}
     assert units["."]["config"]["references"] == ["packages/core/tsconfig.json", "packages/app/tsconfig.json"]
@@ -160,3 +194,28 @@ def test_the_flags_of_a_build_line_reach_tsc_not_npx(tmp_path, flags):
                           env={**os.environ, "npm_config_cache": str(tmp_path / "npm-cache"),
                                "PATH": f"{NODE_BIN}{os.pathsep}{os.environ['PATH']}"})
     assert (done.returncode, done.stdout.split()) == (0, flags), done.stderr
+
+
+VIEWER_MODULES = ROOT / "viewer/node_modules"
+
+
+@pytest.mark.skipif(not (NODE_BIN / "node").is_file() or not (VIEWER_MODULES / "typescript").is_dir(),
+                    reason="Node and the viewer's TypeScript (`npm ci` in viewer/) answer")
+def test_typescript_names_the_folder_of_the_paths_it_keeps(tmp_path):
+    """The `BASES` line, run by a real TypeScript (the one in the container is found the same way, from the
+    tsconfig's folder up): the later entry of an array `extends` wins, also over a base that writes `paths`; a
+    `baseUrl` wins over both; a tsconfig with no `paths` has no folder."""
+    files = {"tsconfig.base.json": {"compilerOptions": {"paths": {"@lib/*": ["libs/*"]}}},
+             "apps/web/tsconfig.json": {"extends": ["../../tsconfig.base.json", "./.svelte-kit/tsconfig.json"]},
+             "apps/web/.svelte-kit/tsconfig.json": {"compilerOptions": {"paths": {"$lib": ["../src/lib"]}}},
+             "apps/api/tsconfig.json": {"extends": "../../tsconfig.base.json", "compilerOptions": {"baseUrl": "./lib"}},
+             "apps/api/tsconfig.strict.json": {"compilerOptions": {"strict": True}}}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(json.dumps(text), encoding="utf-8")
+    asked = [rel for rel in files if ".svelte-kit" not in rel]
+    done = subprocess.run([*tsc.BASES, *asked], cwd=tmp_path, capture_output=True, text=True, timeout=120,
+                          env={**os.environ, "NODE_PATH": str(VIEWER_MODULES),
+                               "PATH": f"{NODE_BIN}{os.pathsep}{os.environ['PATH']}"})
+    assert json.loads(done.stdout) == {"tsconfig.base.json": ".", "apps/web/tsconfig.json": "apps/web/.svelte-kit",
+                                       "apps/api/tsconfig.json": "apps/api/lib", "apps/api/tsconfig.strict.json": None}

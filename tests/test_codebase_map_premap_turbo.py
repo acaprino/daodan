@@ -13,7 +13,7 @@ from daodan.core.premap import command_nodes, npm_tests, turbo
 def _ctx(files: dict[str, str | dict]) -> SimpleNamespace:
     texts = {rel: val if isinstance(val, str) else json.dumps(val, indent=2) for rel, val in files.items()}
     return SimpleNamespace(inventory=SimpleNamespace(files=sorted(texts), headers=dict.fromkeys(texts, {}),
-                                                     text=texts.__getitem__))
+                                                     text=texts.__getitem__), stated={})
 
 
 def test_command_nodes_reads_turbo_json_and_jsonc_with_dependencies():
@@ -127,6 +127,16 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
     # Dynamic app runner sets TURBO_TELEMETRY_DISABLED=1 for turbo starts/builds.
     _, run_exec = dynamic_runner.build_scripts({"apps": [{**facts["starts"][0], "family": "node"}]}, [])
     assert "TURBO_TELEMETRY_DISABLED=1" in run_exec
+
+    # Where npm-tests already states the package's own `test` script, Turbo's run stays for the task that depends on
+    # a build (`@acme/api#build`); one that depends on nothing runs once, through that script.
+    ctx.stated = {"tests": [{"root": "apps/api", "runner": "vitest", "declared_in": "apps/api/package.json#scripts.test",
+                             "args": []}]}
+    again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(dry_payload), "stderr": ""}])
+    assert again["facts"]["tests"] == facts["tests"]
+    alone = {"tasks": [{**task, "dependencies": []} if task["task"] == "test" else task for task in dry_payload["tasks"]]}
+    again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(alone), "stderr": ""}])
+    assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
 
 
 def test_turbo_read_reports_model_failed_on_nonzero():

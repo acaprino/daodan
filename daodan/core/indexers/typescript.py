@@ -437,7 +437,7 @@ def _extending(project_dir: Path, tsconfigs: list[str] | None = None):
         path for path in _project_files(project_dir) if path.match("tsconfig*.json"))
     for config in sorted(configs):
         here = config.relative_to(project_dir).as_posix()
-        extends, _ = tsc.tsconfig_info(config.read_text(encoding="utf-8", errors="replace"))
+        extends = tsc.tsconfig_extends(config.read_text(encoding="utf-8", errors="replace"))
         folder = posixpath.dirname(here) or "."
         for target in extends:
             yield (here, folder, posixpath.normpath(posixpath.join(folder, target)),
