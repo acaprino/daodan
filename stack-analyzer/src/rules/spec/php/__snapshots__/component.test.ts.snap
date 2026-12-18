@@ -38,7 +38,6 @@ exports[`php > should match everything 1`] = `
   "bootstrap",
   "box",
   "brevo",
-  "browerbase",
   "bugsnag",
   "chargebee",
   "clickhouse",
@@ -59,7 +58,6 @@ exports[`php > should match everything 1`] = `
   "elasticsearch",
   "firebase",
   "firebase.firestore",
-  "firecrawl",
   "freshdesk",
   "fusionauth",
   "gcp",
@@ -205,16 +203,6 @@ exports[`php > should match everything 1`] = `
 
 exports[`php > should match everything 2`] = `
 [
-  [
-    "php",
-    "@browserbasehq/sdk",
-    "0.0.0",
-  ],
-  [
-    "php",
-    "@mendable/firecrawl-js",
-    "0.0.0",
-  ],
   [
     "php",
     "DataDomeServiceProvider",
