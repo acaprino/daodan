@@ -223,8 +223,8 @@ def _in_files(context, gaps: list[dict]) -> dict[str, str]:
                     found[rel] = (base / name).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
                 except (OSError, confinement.ConfinementError) as error:
                     gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
-                                 "detail": str(error),
-                                 "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
+                                 "detail": str(error), "remedy": "Keep the file itself in the project, not a link, "
+                                                                 "readable, and scan again."})
     return found
 
 
@@ -257,7 +257,8 @@ def run(context: FactContext) -> FactResult | None:
     gaps += [{"kind": "manifest_partial", "path": rel, "cause": "include not read",
               "detail": f"-r {name}: the snapshot holds no {target}, so the requirements pip reads there are not "
                         "in the map.", "remedy": "Keep the included file in the project, or correct the path."}
-             for rel in files for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) not in parsed]
+             for rel in files for name in parsed[rel]["includes"]
+             if (target := _join(_parent(rel), name)) not in parsed]
     compiled = {rel: _join(_parent(rel), parsed[rel]["compiled"]) for rel in files if parsed[rel]["compiled"]}
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}

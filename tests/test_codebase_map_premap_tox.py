@@ -95,6 +95,29 @@ def test_tox_read_skips_tests_when_only_older_python_envs_exist(tmp_path):
     assert len(out["facts"]["command_files"][0]["nodes"]) == 1
 
 
+def test_tox_never_picks_an_environment_whose_dotted_python_is_below_3_12(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv:unit]\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    cfg_stdout = ("[testenv:unit]\ncommands = pytest\nbase_python = python3.11\n"
+                  "[testenv:legacy]\ncommands = pytest\nbase_python = py3.10\n"
+                  "[testenv:modern]\ncommands = pytest\nbase_python = python3.13\n")
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "unit\nlegacy\nmodern\n", "stderr": ""},
+                                      {"returncode": 0, "stdout": cfg_stdout, "stderr": ""}])
+    [test] = out["facts"]["tests"]
+    assert test["argv"] == ["tox", "run", "-e", "modern"]
+
+
+def test_tox_output_that_is_no_ini_is_a_gap_by_its_line_never_its_text(tmp_path):
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\nset_env = TOKEN=hunter2-s3cret\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    cfg_stdout = "[testenv:py313]\ncommands = pytest\nTOKEN hunter2-s3cret\n"
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                                      {"returncode": 0, "stdout": cfg_stdout, "stderr": ""}])
+    [gap] = out["gaps"]
+    assert (gap["kind"], gap["cause"]) == ("model_failed", "invalid tox output") and "line 3" in gap["detail"]
+    assert "hunter2" not in str(gap)
+
+
 def test_tox_read_records_model_failed_gap(tmp_path):
     ctx = _context(tmp_path, {"tox.toml": 'env_list = ["py313"]\n'})
     cmds = premap.tox.commands(ctx)

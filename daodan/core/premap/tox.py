@@ -21,11 +21,11 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
-from daodan.core import preparation
+from daodan.core import build_units, preparation
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
-CACHE_KEYS = ("locked-uv-and-tox-models-v4",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v5",)
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -100,9 +100,14 @@ def _env_lines(rel: str, text: str) -> dict[str, dict]:
 
 
 def _py_factor(token: str) -> tuple[int, int] | None:
-    """Extract `(major, minor)` from a tox factor like `py313`, `python312`, or `py311-django`."""
+    """`(major, minor)` of a tox factor or `base_python` spec: `py313`, `python312`, `py311-django`, `python3.11`,
+    `py3.12`. tox prints `base_python` as written; its parser, virtualenv's `PythonSpec.from_string_spec`, is in tox's
+    container and not on the host, so the two forms it gives a version in, undotted and dotted, are read here."""
     for part in token.lower().split("-"):
         digits = part.removeprefix("python") if part.startswith("python") else part.removeprefix("py") if part.startswith("py") else ""
+        major, dot, minor = digits.partition(".")
+        if dot and major.isdigit() and minor.split(".")[0].isdigit():
+            return int(major), int(minor.split(".")[0])
         if digits.isdigit() and 2 <= len(digits) <= 3:
             return int(digits[0]), int(digits[1:])
     return None
@@ -156,9 +161,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         parser = configparser.ConfigParser(interpolation=None, strict=False)
         try:
             parser.read_string(cfg_res["stdout"])
-        except configparser.Error as exc:
-            gaps.append({"kind": "model_failed", "path": rel,
-                         "cause": "invalid tox output", "detail": f"tox config output was not valid INI: {exc}",
+        except configparser.Error as exc:  # its lines hold what tox resolved, `set_env` values too: by line only
+            gaps.append({"kind": "model_failed", "path": rel, "cause": "invalid tox output",
+                         "detail": f"tox config output was not valid INI: {build_units.parse_error(exc)}",
                          "remedy": "Check the tox config output in the container."})
             continue
 
