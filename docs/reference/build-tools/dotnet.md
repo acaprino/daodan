@@ -136,6 +136,12 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
   unit, references and packages are that evaluation's, which holds no `Compile` item (the outer build globs none): the
   unit has no source roots. Its shared frameworks come from each inner build, evaluated with that `TargetFramework`. An
   inner build that fails is a `model_failed` gap naming its target framework, and the ones after it are not evaluated.
+- Step 9: a shared framework (`FrameworkReference`) is a `nuget` component without a version, proven by MSBuild's
+  evaluation. Its version is the runtime's, which `TargetFramework` selects, never a NuGet resolution. The identity is
+  the `nuget` ecosystem of `daodan/core/ecosystems.py`, and with no version `daodan/core/versions.py` has nothing to
+  compare. No advisory source covers NuGet, so every NuGet component stays visible as `unsupported_ecosystem`. Stack
+  Analyzer names `Microsoft.AspNetCore.App` ASP.NET Core; `Microsoft.NETCore.App` is a library of each module with no
+  technology.
 - A test project that is an Aspire app host, or tests one with `Aspire.Hosting.Testing`, does not run:
   `tests_need_container_engine`. The execution gives the tests no container engine.
 - A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.
