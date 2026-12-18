@@ -887,9 +887,16 @@ labelled `chosen_secret` on its password alone (a new key, labelled in the revie
 129 groups instead of 117 of 131, the other labels unchanged. Of the negative examples it masks 2, both masked before
 by Titus's rule (`titus:kingfisher.dotnet.connstring.2#2`, `titus:np.generic.9#1`), and leaves
 `kingfisher:kingfisher.connection-string.password.unquoted#3`, a `ProxyServer=` pair Titus's rule took for `Server=`:
-290 masked instead of 291. The code forms of rule 27 stay unmasked, as do `$env:…`, `%…%`, Python's keyword arguments
-and `NewPassword=` (`tests/test_secrets_own_rules.py`). The settings pass 8,175 checks and the probes 387 of 387. The
-catalog keeps 693 identities, with 879 variants instead of 874 (the five of rule 29).
+290 masked instead of 291. `$env:…`, `%…%`, Python's keyword arguments, `NewPassword=` and a C# concatenation stay
+unmasked (`tests/test_secrets_own_rules.py`). The settings pass 8,175 checks and the probes 387 of 387. The catalog
+keeps 693 identities, with 879 variants instead of 874 (the five of rule 29).
+
+*Corrected on 18 December 2026.* This result first said that the code forms of rule 27 stay unmasked, and its measures
+missed two defects of the reader, which the stage's review found on synthetic connection strings. The reader masked
+Ruby's `#{pw}`, one of rule 27's code forms, and other template openings that Titus's rule left (`<%=…%>`,
+`[[${…}]]`). It also left whole a password that Titus's rule masked, when more than 10 pairs, or a pair longer than
+100 characters, stood between the server and the password. Neither form is in the 105 projects, so the counts above
+stand. Rule 33 corrects the reader.
 
 **Result of rule 32.** Of the 14 `not_secret` of the extra corpus, the 2 of Titus's `kingfisher.dotnet.connstring.1`
 go with rule 31. Two rules stay because their identity would lose its probe without them, and their harm is a row of
@@ -923,6 +930,32 @@ is no blind test. The corpora, the negatives, the settings and the probes are me
     shipped catalog leaves; the scoped settings and the probes pass as before. Some forms Titus's rule read outside the
     syntax, which rule 31 left: pairs separated by a comma or a space, and a keyword that only ends in `Server` or
     `Password`. They stay left, and are written in the register and among the known holes.
+
+**Result of rule 33**: taken. On synthetic connection strings (`tests/test_secrets_own_rules.py`, run at rule 31's
+commit and at this one) the reader masks whole, and alone, every password of the new cases that rule 31 left and
+Titus's rule masked with the string around it: after 11 pairs, after Npgsql's 11 options, after an `Application Name`
+of 120 characters, after an `AttachDbFilename` path and after an Oracle descriptor written with spaces. It leaves the
+12 template openings of the new cases, which rule 31 masked and Titus's rule left: Ruby's and Elixir's `#{…}`,
+Octopus's `#{…}` and `#{…}#`, ERB's `<%=…%>`, PHP's `<?=$…?>`, Thymeleaf's `[[${…}]]` and `[(${…})]`, and Razor's
+`@{…}`. Rule 31's cases pass unchanged: a password that starts with a letter or a digit is masked whole past `$`, `%`,
+`*` and `{`. On both corpora its masks are rule 31's, interval by interval, in each of the 130,425 tracked text files
+of the 105 projects, scanned with the three catalogs in turn. No connection string there has more than 100
+characters between the server's value and the password (23 places in 8 projects), and none has a template where
+its password stands. So the counts stay rule 31's: on the 80 projects `provider_token` 36 of 40, `chosen_secret` 43,
+`placeholder` 75, `not_secret` 0 and 588 findings; on the extra corpus a precision of 117 of 129 groups. The negative
+examples give rule 31's 290 masks, entry by entry. The settings pass 8,175 checks. The probes pass 387 of 388: the one
+that fails is the known miss of Instagram's current token ([below](#instagrams-token-after-the-basic-display-api-18-december-2026)).
+On those files the catalog before rule 31 took 137.0 s, rule 31's 139.8 s and rule 33's 139.3 s, in a rotating order
+on the same run. What the reader leaves is a strict `xfail` each, with its cause
+(`test_what_the_connection_string_reader_leaves`). Titus's rule left these too: more than 200 characters between the
+server and the password, a pair on a line of its own between them, a password before the server, Npgsql's `Host=` and
+a quoted value (the syntax's form for a password that holds `;`). It also left a value that starts with punctuation
+and holds `$`, `%`, `*` or `{` among its first four characters, which rule 31 masked. A value that holds a space is
+masked up to it, as Titus's rule masked it. Titus's rule masked the string around a password in pairs separated by a
+space or a comma, which rules 31 and 33 leave (Python's keyword arguments are written so). Both also leave, by their
+syntax and without an `xfail`, a keyword that only ends in `Server` or `Password`, which Titus's rule read:
+`ProxyServer=` (one of Kingfisher's negative examples) and `NewPassword=` (a case of what stays unmasked). The
+register's Titus row and the known secret holes list all of them.
 
 ## Stack Analyzer credential probes
 

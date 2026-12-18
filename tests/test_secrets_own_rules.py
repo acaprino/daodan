@@ -387,13 +387,17 @@ def test_a_connection_string_password_is_masked_whole_however_many_pairs_stand_b
 
 @pytest.mark.parametrize("name, text", [
     ("db.rb", 'cs = "Server=db;Database=app;Password=#{pw};"\n'),  # Ruby: one of rule 27's code forms
+    ("db.rb", "cs = \"Server=db;Database=app;Password=#{ENV['DB_PASSWORD']};\"\n"),
     ("database.rb", 'cs = "Data Source=db;User Id=app;Password=#{ENV.fetch("DB_PASSWORD")};"\n'),
     ("config.exs", 'cs = "Server=db;Database=app;Password=#{System.get_env("PW")};"\n'),  # Elixir
     ("web.config", '<add name="Db" connectionString="Server=db;Database=app;Password=#{DbPassword};" />\n'),  # Octopus
-    ("database.yml.erb", "cs: Server=db;Database=app;Password=<%=ENV['DB_PASSWORD']%>;\n"),  # ERB
+    ("web.config", '<add name="Db" connectionString="Server=db;Database=app;Password=#{DbPassword}#;" />\n'),
+    ("app.yml.erb", "cs: Server=db;Database=app;Password=<%=pw%>;\n"),  # ERB
+    ("database.yml.erb", "cs: Server=db;Database=app;Password=<%=ENV['DB_PASSWORD']%>;\n"),
     ("config.ini.php", 'dsn = "Server=db;Database=app;Password=<?=$pw?>;"\n'),  # PHP's short echo
     ("app.html", "<p>Server=db;Database=app;Password=[[${pw}]];</p>\n"),  # Thymeleaf
     ("app.html", "<p>Server=db;Database=app;Password=[(${pw})];</p>\n"),
+    ("Db.cshtml", "<p>Server=db;Database=app;Password=@{pw};</p>\n"),  # Razor
 ])
 def test_a_template_in_a_connection_string_is_left_as_written(name, text):
     """A value that starts with neither a letter nor a digit and holds `$`, `%`, `*` or `{` among its first four
@@ -417,6 +421,9 @@ AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Secur
     pytest.param("db.sh", "server=db.internal.invalid user=sa password={pw}\n", "", marks=_left(
         "pairs separated by a space are outside the connection string syntax, whose pairs end with `;`: "
         "Titus's rule read them after `server=`, rules 31 and 33 do not")),
+    pytest.param("db.txt", "Server=db.internal.invalid, Password={pw}\n", "", marks=_left(
+        "pairs separated by a comma are outside the syntax too, and Python's keyword arguments are written so "
+        "(`server=…, password=…`, code: rule 9): Titus's rule read them, rules 31 and 33 do not")),
     pytest.param("app.config", 'cs = "Server=db.internal.invalid;Password={pw};"\n', "!@#$", marks=_left(
         "a value that starts with punctuation and holds `$`, `%`, `*` or `{` among its first four characters is "
         "read as a template's opening, as Titus's rule reads it (rule 33)")),
@@ -432,6 +439,12 @@ AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Secur
     pytest.param("appsettings.json", '{{"Db": "Host=db.internal.invalid;Database=app;Username=svc;Password={pw}"}}\n',
                  "", marks=_left("Npgsql's `Host` keyword: the reader reads `Data Source` and `Server`, as Titus's "
                                  "rule did")),
+    pytest.param("app.config", "cs = \"Server=db.internal.invalid;Password='{pw}';\"\n", "", marks=_left(
+        "a quoted value, the syntax's form for a password that holds `;`: the reader starts no value at a quote, as "
+        "Titus's rule did not")),
+    pytest.param("app.config", 'cs = "Server=db.internal.invalid;Password={pw};"\n', "Kq7rTq9 ", marks=_left(
+        "a value may hold a space, but the reader ends it at one, as Titus's rule did: the words after it stay "
+        "readable")),
 ])
 def test_what_the_connection_string_reader_leaves(name, form, lead):
     """The limits of rule 33, each a known hole with its cause (docs/upstream-gaps.md, the Titus row)."""
