@@ -384,8 +384,9 @@ measured what it adds.
 package and a branch. MIT. Taken: 72 of the 74 patterns with a fixed signature, under 26 identities (19 new).
 `SEC101/050` (npm, which adds nothing) and `SEC101/565` (a sample token) are under `except`; the intake report lists
 the five patterns without a fixed signature with their flags. The Id `SEC101/199` names two patterns, so an origin is
-`<Id>.<Name>`. The two other files the command exports (`HighConfidenceSecurityModels.json`,
-`UnclassifiedPotentialSecurityKeys.json`) hold no pattern with a fixed signature that this one lacks.
+`<Id>.<Name>`. The four other files the command exports hold no pattern with a fixed signature that this one lacks:
+`HighConfidenceSecurityModels.json` has 75 patterns, the 74 with one all here, and `MediumConfidenceSecurityModels.json`
+(5), `LowConfidenceSecurityModels.json` (5) and `UnclassifiedPotentialSecurityKeys.json` (9) have none.
 
 1. **Compare releases** on each new version of the NuGet package
    (`https://api.nuget.org/v3-flatcontainer/microsoft.security.utilities.core/index.json`) and at least monthly. Read
