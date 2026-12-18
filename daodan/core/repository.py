@@ -33,6 +33,11 @@ CHECKOUT = "source"  # the checkout in its commit's folder: what is written abou
 PROJECT = "project.daodan"  # the repository's project file, beside its commits' folders: one for all of them
 
 
+def default_work() -> Path:
+    return Path.home() / ".daodan" / "app"
+
+
+
 def parse(address: str) -> dict:
     """`{host, owner, name, url}` of a GitHub repository's address; any other text is refused."""
     found = ADDRESS.fullmatch(address.strip()) if isinstance(address, str) else None

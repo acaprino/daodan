@@ -270,7 +270,7 @@ def create_server(
 
     @expose(annotations=writes)
     async def codebase_map_publish(ctx: Context, run_id: str) -> dict:
-        """Publish through canonical freshness/delivery gates after the host verifies requested views."""
+        """Publish after delivery checks. Read project.state for the separate result of saving the revision."""
         return await _invoke(ctx, publish, run_id)
 
     explorer: list = []

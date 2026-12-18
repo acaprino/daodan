@@ -1528,7 +1528,7 @@ class MapService:
             if not target.exists():
                 raise ValueError("source target is missing; restore it before publishing")
             self._source_paths(target)
-            result = snapshot.publish_run(run)
+            result = snapshot.publish_run(run, via="mcp")
             if result.get("published"):
                 self._event(run, "run_published")
             return result

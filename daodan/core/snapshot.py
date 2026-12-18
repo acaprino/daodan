@@ -1243,6 +1243,9 @@ def cmd_prepare(args: argparse.Namespace) -> int:
                 state["flags"]["phase"] = args.phase
             _bound_manifest(run_dir, root, state)
             delivery = _initial_delivery(run_dir, root, state, args.stop_after)
+            from daodan.core import egress
+            if person := egress.person():
+                state["initiated_by"] = person
         state["delivery"] = delivery
         _write_json_atomic(run_dir / "state.json", state)
         print(json.dumps(delivery, sort_keys=True))
@@ -1278,10 +1281,12 @@ def cmd_registry(args: argparse.Namespace) -> int:
         return 2
 
 
-def publish_run(run_dir: Path) -> dict:
-    run_dir, root, state = _run_context(run_dir)
+def publish_run(run_dir: Path, *, via: str = "cli") -> dict:
+    run_dir, root, _ = _run_context(run_dir)
     lock = _acquire_registry_lock(root)
     try:
+        # A previous publisher may have completed the run while we waited for the registry.
+        _, _, state = _run_context(run_dir)
         if state.get("status") != "in_progress":
             raise RunControlError(f"only an in-progress run can publish; status is {state.get('status')!r}; resume it first")
         checked = check_delivery(run_dir)
@@ -1314,7 +1319,7 @@ def publish_run(run_dir: Path) -> dict:
             rechecked = check_delivery(run_dir)
             if not rechecked["may_publish"] or any((run_dir / name).read_bytes() != data for name, data in payloads.items() if name in PHASE_FILES):
                 raise RunControlError("delivery changed while preparing publication")
-            _bound_manifest(run_dir, root, state, fresh=True)
+            header = _bound_manifest(run_dir, root, state, fresh=True)
             try:
                 for name in names:
                     destination = root / name
@@ -1333,7 +1338,13 @@ def publish_run(run_dir: Path) -> dict:
                         destination.write_bytes(data)
                 (run_dir / "state.json").write_bytes(run_state_before)
                 raise
-        return {"published": True, "run_id": state["run_id"], "mirror": root.as_posix()}
+        # The mirror is committed. A failed project write must never invite a second publication.
+        try:
+            from daodan.core import project_recording
+            project = project_recording.published(run_dir, store_project(root), header, state, via)
+        except Exception as error:  # noqa: BLE001 - report the independent recording failure to both callers
+            project = {"state": "failed", "rev": None, "path": None, "cause": f"{type(error).__name__}: {error}"[:600]}
+        return {"published": True, "run_id": state["run_id"], "mirror": root.as_posix(), "project": project}
     finally:
         lock.unlink()
 
@@ -2111,7 +2122,7 @@ def _add_run_commands(sub) -> None:
     check_parser.add_argument("--json", action="store_true", help="emit the mode-aware delivery result")
     check_parser.set_defaults(func=cmd_check)
 
-    publish_parser = sub.add_parser("publish", help="replace the complete phase-file mirror")
+    publish_parser = sub.add_parser("publish", help="replace the complete phase-file mirror and record the project revision")
     publish_parser.add_argument("run_dir")
     publish_parser.set_defaults(func=cmd_publish)
 

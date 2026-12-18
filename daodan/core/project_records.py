@@ -3,7 +3,7 @@ the system map and the decisions on the entries.
 
 Each lives in a store of its own beside the run (`card_store`, `flow-cards.json`, `system_map.FILE`,
 `entry-reviews.sqlite`), where the analysis and MCP read and write it. `rows` reads those stores as they are and gives
-one row `record` for each item (`technical_records`: a `kind` of `KINDS` and the item as `payload`), which the App
+one row `record` for each item (`technical_records`: a `kind` of `KINDS` and the item as `payload`), which the analysis
 adds to the rows of the map when it records an analysis. In the project file a record is an object as a node is: it
 has versions and revisions, its producer, the edits and confirmations made by hand, its conflicts and the history of
 each field (`project_file.field_history`), with no table and no mechanism of its own. `kept` reads them back.
@@ -13,7 +13,7 @@ node is. Its producer is who writes the store: an assistant over MCP (`model`), 
 none is recorded. A store that is not there, or cannot be read, gives no row and a gap that says why: nothing is
 deduced.
 
-Limit: an item written to its store after the App recorded the analysis enters the file at the next recording.
+Limit: an item written to its store after a recording enters the file at the next recording.
 """
 from __future__ import annotations
 
@@ -79,13 +79,14 @@ def _cards(manifest: Path, root: str) -> list[dict]:
     found = card_store.digests(path, root)
     payloads = card_store.read_cards(path, root, [row[0] for row in found])
     rows = []
-    for symbol_id, file, symbol, *digests, _updated in found:
+    for symbol_id, file, symbol, *digests, updated in found:
         card = payloads.get(symbol_id)
         if card is not None:
             card.pop("updated_at", None)  # the store's bookkeeping: a rewrite of the same card is no change of it
-            rows.append(_row("card", symbol_id, {"symbol_id": symbol_id, "file": file, "symbol": symbol,
-                                                 "digests": dict(zip(_CARD_DIGESTS, digests)), **card},
-                             [{"kind": "source", "locator": file}]))
+            payload = {"symbol_id": symbol_id, "file": file, "symbol": symbol,
+                       "digests": dict(zip(_CARD_DIGESTS, digests)), **card}
+            row = _row("card", symbol_id, payload, [{"kind": "source", "locator": file}])
+            rows.append({**row, "updated_at": updated})
     return rows
 
 
@@ -150,8 +151,14 @@ def rows(manifest: Path | str, root: str) -> list[dict]:
 
 def kept(db, rev: int | None = None, kind: str | None = None) -> list[dict]:
     """The records of the project file at `rev` (the head if None), of `kind` or of every kind of `KINDS`, in the
-    order of their keys: `{id, kind, key, payload, provenance, sources}`, the payload without its identity."""
+    order of their keys. A card carries its store date as of this analysis when it was recorded."""
     from daodan.core import project_file
+    dates = {}
+    if kind in (None, "card"):
+        dates = dict(db.execute(
+            "SELECT d.key, d.value FROM revisions JOIN analyses USING (analysis_id),"
+            " json_each(config_json, '$.card_updated_at') AS d WHERE rev = ? AND d.type = 'text'",
+            (project_file.head(db) if rev is None else rev,)))
     found = []
     for row in project_file.state(db, rev).values():
         fields = row["fields"]
@@ -166,7 +173,8 @@ def kept(db, rev: int | None = None, kind: str | None = None) -> list[dict]:
             payload = dict(fields["payload"])
             key = (payload.pop("identity", None) or {}).get("key")
         found.append({"id": row["id"], "kind": fields["kind"], "key": key, "payload": payload,
-                      "provenance": row["provenance"], "sources": row["sources"]})
+                      "provenance": row["provenance"], "sources": row["sources"],
+                      **({"updated_at": dates[key]} if fields["kind"] == "card" and isinstance(key, str) and key in dates else {})})
     return sorted(found, key=lambda item: str(item["key"]))
 
 
