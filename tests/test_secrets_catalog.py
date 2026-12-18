@@ -439,18 +439,19 @@ def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name
 
 
 def test_every_generated_token_ends_at_markup():
-    """Rules 26 and 41: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix
-    widened by `<>&,)]}` and `:[{#@`; its name-bound rules keep it. A pin whose generator writes another suffix leaves
-    the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    """Rules 26 and 41: every unique token Betterleaks's and Gitleaks's generators close with their suffix is taken
+    with the suffix widened by `<>&,)]}` and `:[{#@`; their name-bound rules keep it. A pin whose generator writes
+    another suffix leaves the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured
+    again. 141 of Betterleaks's tokens and 2 of Gitleaks's are widened."""
     from daodan.secrets import translate
 
-    narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
-    wide = translate.re2("x" + patterns.SUFFIXES["betterleaks"][1])[1:]
     tokens = [variant["expression"] for variants in catalog.read()["rules"].values() for variant in variants
               if any(origin.startswith(("betterleaks:", "gitleaks:")) for origin in variant["from"])
               and variant["expression"].startswith(patterns.UNIQUE_TOKEN)]
-    assert not [expression for expression in tokens if expression.endswith(narrow)]
-    assert sum(expression.endswith(wide) for expression in tokens) >= 120
+    for source, widened in (("betterleaks", 120), ("gitleaks", 2)):
+        narrow, wide = (translate.re2("x" + suffix)[1:] for suffix in patterns.SUFFIXES[source])
+        assert not [expression for expression in tokens if expression.endswith(narrow)], source
+        assert sum(expression.endswith(wide) for expression in tokens) >= widened, source
 
 
 @pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
