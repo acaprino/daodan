@@ -55,8 +55,8 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        --fetch benchmarks/stack-review/inputs/$case.json
    done
    ```
-3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b-deepinfra`, since `janura-bench` was
-   offline on 2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
+3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on
+   2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
    the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
    longest instructions before it selects. Three repetitions each.
    A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
@@ -64,30 +64,17 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    never a message).
 
    OpenRouter sends each request to one of the model's providers, and not every provider reads the system message,
-   where the task contract and the guidance are. On 2026-12-18, before any arm was pinned, seven calls of nine counted
-   the same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer
-   counts them): the user message plus a fixed 186 tokens, no system message. The other two counted it to the token.
-   Those three logs (`results/unpinned/`) measure no arm. So the arms run only on a provider that reads the system
-   message, and on that one provider for every call:
-   1. `providers.py` asks each provider of the model twice, pinned to it, with the arms' response schema: once with a
-      system message that holds a code word, once without it (twelve short calls). A provider reads the system message
-      when the code word comes back and the system message adds input tokens.
-      On 2026-12-18 (`results/providers/2026-12-18.log`) Alibaba's endpoint did not return the code word and its system
-      message added 7 input tokens; the five others (Chutes, DeepInfra's three, SiliconFlow) returned it and added 25.
-      Alibaba is the cheapest, so OpenRouter chose it for most calls.
-   2. The profile `openrouter-qwen-27b-deepinfra` pins one provider that does, DeepInfra's `deepinfra/fp8` (the
-      price the plan assumed), through the account's OpenRouter preset `daodan-stack-review` in its model
-      (`qwen/qwen3.5-27b@preset/daodan-stack-review`: that provider alone, no fallback, no system prompt, no
-      parameters), because Mukade cannot add a provider to the request. `providers.py` then asks three times through
-      that model, as the arms do: one provider, which reads the system message every time.
-   3. `score.py` checks the counts again (step 4) and measures nothing when they show a system message left unread.
+   where the task contract and the guidance are. On 2026-12-18 seven calls of nine counted the same input tokens in B
+   and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer counts them): the user
+   message plus a fixed 186 tokens, no system message. The other two counted it to the token. Those three logs
+   (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is the Mukade
+   profile's, not Daodan's (the owner, 2026-12-18): the arms run again once the profile reaches only providers that
+   read the system message.
 
    A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs
    one repetition of both arms of one case, within the worker's half hour (`run_live`):
    ```sh
-   mkdir -p benchmarks/stack-review/results/providers
-   modal run tests/modal_live_llm.py --args "benchmarks/stack-review/providers.py -m live_llm -s -q" \
-     | tee benchmarks/stack-review/results/providers/<date>.log
+   mkdir -p benchmarks/stack-review/results
    for case in actual healthchecks paperless-ngx normcap atuin alacritty; do for r in 1 2 3; do
      modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k $case-r$r" \
        | tee benchmarks/stack-review/results/<date>-$case-r$r.log
@@ -97,7 +84,7 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    the review: the provider refused the key (`http_401`) or had no credit (`http_402`), the worker stopped before the log
    ended, or the input counts show a system message left unread. A failure the request can cause (another status, a
    malformed or cut answer) stays in the log. Written on 2026-12-18, after the key was refused in `actual-r3` and the
-   unread system messages were found, before any pinned invocation.
+   unread system messages were found, before the remaining invocations.
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
