@@ -249,6 +249,65 @@ def test_two_entries_of_one_source_never_merge():
         ("cli", ("cmake@3",)), ("core", ("cmake@3", "reader@1"))]
 
 
+def test_the_join_of_several_sources_keeps_its_entries_values_and_order():
+    """The join's every rule at once, its whole answer pinned: a looser identity level where a stricter one has no field,
+    PEP 503 names, a file's line, argv in any order; several entries at the first level that matches are none, two
+    of one source never merge, a source matches an entry once; `null` is not the name of a unit without one."""
+    parts = [
+        part("scan@1", "scanner", units=[unit("web", "npm-package", "web"), unit("lib", "python-project", "acme.lib")]),
+        part("files@1", "reader",
+             units=[unit("lib", "python-project", "Acme_Lib", manifest="lib/pyproject.toml"),
+                    unit("web", "npm-package", "web", manifest="web/package.json", registries=["https://a.example"]),
+                    unit("app", "cargo-crate", "app"), unit("app", "cargo-crate", "app-cli")],
+             toolchains=[{"tool": "node", "declared_in": "web/.nvmrc", "version": "20"}],
+             prepares=[{"root": "web", "argv": ["npm", "ci"], "declared_in": "ci.yml#L3"}],
+             command_files=[{"path": "Makefile", "nodes": [{"id": "Makefile:a"}], "partial": False}]),
+        part("npm@10", "model",
+             units=[unit("web", "npm-package", "@acme/web", manifest="web/package.json", source_roots=["web/src"],
+                         registries=["https://b.example", "https://a.example"],
+                         config={"tsconfig": ["web/tsconfig.json"]})],
+             toolchains=[{"tool": "node", "declared_in": "web/.nvmrc#L1", "version": "20.1"}],
+             prepares=[{"root": "web", "argv": ["ci", "npm"], "declared_in": "ci.yml#L3"}],
+             command_files=[{"path": "Makefile", "nodes": [{"id": "Makefile:b"}, {"id": "Makefile:a"}], "partial": True}]),
+        {**part("cargo@1", "model", units=[unit("app", "cargo-crate", None), unit("tools", "cargo-crate", "gen"),
+                                           unit("tools", "cargo-crate", "gen2"), unit("x", "cargo-crate", None),
+                                           unit("x", "cargo-crate", "other")]),
+         "covers": {"cargo-crate": ["tools"]}},
+        part("uv@1", "model", units=[unit("lib", "python-project", "acme-lib", source_roots=["lib/src"]),
+                                     unit("lib", "python-project", "acme-lib", source_roots=["lib/other"])]),
+        part("old@1", "reader", units=[unit("tools", "cargo-crate", "tools"), unit("x", "cargo-crate", "null")]),
+    ]
+    assert premap.join(parts) == {
+        "units": [
+            {"sources": ["npm@10", "files@1", "scan@1"], "root": "web", "kind": "npm-package", "name": "@acme/web",
+             "manifest": "web/package.json", "source_roots": ["web/src"],
+             "registries": ["https://a.example", "https://b.example"], "config": {"tsconfig": ["web/tsconfig.json"]},
+             "conflicts": [{"field": "name", "value": "web", "source": "files@1", "kept_from": "npm@10"},
+                           {"field": "name", "value": "web", "source": "scan@1", "kept_from": "npm@10"}]},
+            {"sources": ["cargo@1", "files@1"], "root": "app", "kind": "cargo-crate", "name": None,
+             "conflicts": [{"field": "name", "value": "app", "source": "files@1", "kept_from": "cargo@1"}]},
+            {"sources": ["cargo@1"], "root": "tools", "kind": "cargo-crate", "name": "gen"},
+            {"sources": ["cargo@1"], "root": "tools", "kind": "cargo-crate", "name": "gen2"},
+            {"sources": ["cargo@1"], "root": "x", "kind": "cargo-crate", "name": None},
+            {"sources": ["cargo@1"], "root": "x", "kind": "cargo-crate", "name": "other"},
+            {"sources": ["uv@1"], "root": "lib", "kind": "python-project", "name": "acme-lib", "source_roots": ["lib/src"]},
+            {"sources": ["uv@1"], "root": "lib", "kind": "python-project", "name": "acme-lib",
+             "source_roots": ["lib/other"]},
+            {"sources": ["files@1"], "root": "lib", "kind": "python-project", "name": "Acme_Lib",
+             "manifest": "lib/pyproject.toml"},
+            {"sources": ["files@1"], "root": "app", "kind": "cargo-crate", "name": "app-cli"},
+            {"sources": ["old@1"], "root": "x", "kind": "cargo-crate", "name": "null"},
+            {"sources": ["scan@1"], "root": "lib", "kind": "python-project", "name": "acme.lib"}],
+        "toolchains": [{"sources": ["npm@10", "files@1"], "tool": "node", "declared_in": "web/.nvmrc#L1",
+                        "version": "20.1",
+                        "conflicts": [{"field": "version", "value": "20", "source": "files@1", "kept_from": "npm@10"}]}],
+        "prepares": [{"sources": ["npm@10", "files@1"], "root": "web", "argv": ["ci", "npm"], "declared_in": "ci.yml#L3"}],
+        "command_files": [{"sources": ["npm@10", "files@1"], "path": "Makefile",
+                           "nodes": [{"id": "Makefile:b"}, {"id": "Makefile:a"}], "partial": True}],
+        "superseded": [{"kind": "superseded", "path": "tools", "source": premap.RULE,
+                        "detail": "cargo-crate tools of old@1: cargo@1 answers for this folder without it"}]}
+
+
 def test_a_facet_no_source_gives_is_absent():
     joined = premap.join([part("a@1", "reader", units=[unit(".", "go-module", "m")])])
     assert "toolchains" not in joined and "excluded" not in joined
@@ -1310,6 +1369,21 @@ def test_python_code_without_a_manifest_is_a_gap_not_a_unit(tmp_path):
     assert gap["path"] == "scripts" and gap["language"] == "Python" and gap["files"] == 2
 
 
+def test_code_no_unit_holds_is_a_gap_of_each_outermost_folder_with_the_files_inside_it(tmp_path):
+    """A unit's folder and an excluded one (a submodule) hold their files; `scriptsX` is no folder of `scripts`; the
+    files of `tools/a/b` count in `tools/a`, which holds it, beside `tools/e`."""
+    extra = {".gitmodules": '[submodule "lib"]\n\tpath = ext/lib\n\turl = https://github.com/example/lib.git\n',
+             "ext/lib/v.py": "V = 1\n", "pkg/pyproject.toml": '[project]\nname = "pkg"\n', "pkg/m.py": "M = 1\n",
+             "pkg/sub/n.py": "N = 1\n", "scriptsX/y.py": "Y = 1\n", "tools/a/d.py": "D = 1\n",
+             "tools/a/b/c.py": "C = 1\n", "tools/e/f.py": "F = 1\n"}
+    _, _, record = build(tmp_path, "loose_python", extra=extra)
+    assert [(g["path"], g["files"], g["detail"]) for g in gaps(record, "code_outside_units") if g["language"] == "Python"] == [
+        ("scripts", 2, "2 Python files that no unit of kind python-project holds"),
+        ("scriptsX", 1, "1 Python files that no unit of kind python-project holds"),
+        ("tools/a", 2, "2 Python files that no unit of kind python-project holds"),
+        ("tools/e", 1, "1 Python files that no unit of kind python-project holds")]
+
+
 def test_an_unreadable_package_manifest_names_its_reader(tmp_path):
     _, _, record = build(tmp_path, "mixed", extra={"broken/package.json": "{not json"})
     [gap] = gaps(record, "manifest_unreadable")
@@ -1411,6 +1485,7 @@ def test_the_gaps_the_runner_hands_back_are_the_sources_gaps(tmp_path):
     _, _, record = build(tmp_path, "mixed", sources=(built,), runner=runner)
     assert read == [["x", "x"]]
     assert [g for g in record["gaps"] if g["kind"] == "toolchain_unavailable"] == [{**gap, "source": "built@1"}]
+
 
 
 # ------------------------------------------------------------------ analyzers

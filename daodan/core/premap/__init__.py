@@ -20,6 +20,7 @@ with its class. Deterministic for the same snapshot, source versions and command
 """
 from __future__ import annotations
 
+from collections import Counter
 import hashlib
 import inspect
 import json
@@ -124,16 +125,21 @@ def _canonical(value) -> str:
     return json.dumps(value, sort_keys=True)
 
 
+def _key(facet: str, field: str, value, ecosystem=None) -> tuple[str, str]:
+    """What two values of a field are compared by: the same fact's when their keys are equal. Names fold as PEP 503
+    does: uv prints `acme-cli` for `acme_cli`; a unit's name is compared only between entries of the same root and
+    kind. The first word keeps a folded value apart from a value as written (`null` from no name)."""
+    if value and field == "name" and (facet == "units" or (facet == "packages" and ecosystem == "pypi")):
+        return "name", normalize_pypi_name(value)
+    if value and (facet, field) in (("toolchains", "declared_in"), ("packages", "declared_in")):
+        return "file", str(value).split("#", 1)[0]
+    if value and (facet, field) == ("packages", "name"):
+        return "name", str(value).casefold()
+    return "value", _canonical(value)
+
+
 def _same(facet: str, field: str, a, b, ecosystem=None) -> bool:
-    # Names fold as PEP 503 does: uv prints `acme-cli` for `acme_cli`; a unit's name is compared only between
-    # entries of the same root and kind.
-    if field == "name" and (facet == "units" or (facet == "packages" and ecosystem == "pypi")) and a and b:
-        return normalize_pypi_name(a) == normalize_pypi_name(b)
-    if (facet, field) in (("toolchains", "declared_in"), ("packages", "declared_in")) and a and b:
-        return str(a).split("#", 1)[0] == str(b).split("#", 1)[0]
-    if (facet, field) == ("packages", "name") and a and b:
-        return str(a).casefold() == str(b).casefold()
-    return _canonical(a) == _canonical(b)
+    return _key(facet, field, a, ecosystem) == _key(facet, field, b, ecosystem)
 
 
 def _set(entry: dict, facet: str, field: str, key: str | None, value, source: str) -> None:
@@ -275,15 +281,29 @@ def _package_matcher(entries: list[dict], source: str):
     return match
 
 
-def _match(facet: str, entries: list[dict], item: dict, source: str, identity: dict):
-    for level in identity[facet]:
-        if any(item.get(field) is None for field in level):
-            continue
-        found = [e for e in entries if source not in e["sources"]
-                 and all(field in e and _same(facet, field, e[field], item[field], item.get("ecosystem")) for field in level)]
-        if found:
-            return found[0] if len(found) == 1 else None
-    return None
+def _matcher(facet: str, entries: list[dict], source: str, identity: dict):
+    """Hash join on the identity levels of `facet`, the strictest first: an item joins the one entry that has its fields
+    at the first level where any entry has them, none where several do. An entry `source` states is no match, also once
+    an item of `source` joins it."""
+    levels = identity[facet]
+    index: list[dict[tuple, list[dict]]] = [{} for _ in levels]
+    for entry in entries:
+        if source not in entry["sources"]:
+            for level, held in zip(levels, index):
+                if all(field in entry for field in level):
+                    held.setdefault(tuple(_key(facet, field, entry[field]) for field in level), []).append(entry)
+
+    def match(item):
+        for level, held in zip(levels, index):
+            if any(item.get(field) is None for field in level):
+                continue
+            found = [entry for entry in held.get(tuple(_key(facet, field, item[field]) for field in level), ())
+                     if source not in entry["sources"]]
+            if found:
+                return found[0] if len(found) == 1 else None
+        return None
+
+    return match
 
 
 def _add(facet: str, entries: list[dict], item: dict, source: str, match: dict | None) -> None:
@@ -323,10 +343,10 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
                 continue
             entries = out.setdefault(facet, [])
             source = parts[i]["source"]
-            lookup = _package_matcher(entries, source) if facet == "packages" else None
+            match = (_package_matcher(entries, source) if facet == "packages"
+                     else _matcher(facet, entries, source, identity))
             for item in items:
-                match = lookup(item) if lookup else _match(facet, entries, item, source, identity)
-                _add(facet, entries, item, source, match)
+                _add(facet, entries, item, source, match(item))
     for entries in out.values():
         for entry in entries:
             entry.pop("_from")
@@ -350,6 +370,11 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
 
 def _inside(rel: str, root: str) -> bool:
     return root == "." or rel == root or rel.startswith(root + "/")
+
+
+def _holders(rel: str) -> set[str]:
+    """`rel` and every folder that holds it, '.' too: the roots `_inside(rel, root)` is true of."""
+    return {rel, *(folder.as_posix() for folder in PurePosixPath(rel).parents)}
 
 
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
@@ -430,25 +455,23 @@ def _unlisted(unread: dict) -> list[dict]:
 
 def _coverage(record: dict, context: Context) -> list[dict]:
     """Code of a language that no unit able to index it holds, per outermost folder."""
-    excluded = [e["path"].rstrip("/") for e in record.get("excluded", [])]
+    excluded = {e["path"].rstrip("/") for e in record.get("excluded", [])}
     table = indexed_by()
-    roots = {language: [u["root"] for u in record["units"] if u["kind"] in kinds] for language, kinds in table.items()}
+    roots = {language: {u["root"] for u in record["units"] if u["kind"] in kinds} for language, kinds in table.items()}
     loose: dict[str, list[str]] = {}
     for rel, header in context.inventory.headers.items():
         language = suffix_table.NAMES.get(header.get("language"))
-        if language not in table or any(_inside(rel, e) for e in excluded):
-            continue
-        if not any(_inside(rel, root) for root in roots[language]):
+        if language in table and not _holders(rel) & (excluded | roots[language]):
             loose.setdefault(language, []).append(rel)
     gaps = []
     for language, files in sorted(loose.items()):
-        folders = sorted({PurePosixPath(rel).parent.as_posix() for rel in files})
-        outer = [f for f in folders if not any(other != f and _inside(f, other) for other in folders)]
+        folders = {PurePosixPath(rel).parent.as_posix() for rel in files}
+        outer = {folder for folder in folders if not (_holders(folder) - {folder}) & folders}
+        held = Counter(next(iter(_holders(rel) & outer)) for rel in files)  # one outer folder holds each file
         kinds = ", ".join(sorted(table[language]))
-        for folder in outer:
-            held = sum(1 for rel in files if _inside(rel, folder))
-            gaps.append({"kind": "code_outside_units", "path": folder, "language": language, "files": held,
-                         "detail": f"{held} {language} files that no unit of kind {kinds} holds", "source": RULE})
+        gaps.extend({"kind": "code_outside_units", "path": folder, "language": language, "files": held[folder],
+                     "detail": f"{held[folder]} {language} files that no unit of kind {kinds} holds", "source": RULE}
+                    for folder in sorted(outer))
     return gaps
 
 
