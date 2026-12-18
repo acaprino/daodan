@@ -29,9 +29,14 @@ def recorded(name: str) -> dict:
                       gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
 
 
+# A command no recording holds did not run, as `container.run_commands` says of one: no invented answer. Gradle's run
+# in the folder of an included build with its own settings is one (`gradle.read` leaves it to the including build's).
+NOT_RUN = {"returncode": None, "stdout": "", "stderr": "", "root": "/work"}
+
+
 def replay(*names: str):
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for name in names for run in recorded(name)["runs"]}
-    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
+    return lambda commands: [table.get(json.dumps(command, sort_keys=True), NOT_RUN) for command in commands]
 
 
 def build(tmp_path, name: str, sources, files: dict | None = None, answers: str | None = None) -> dict:
@@ -148,15 +153,78 @@ def test_each_gradle_answer_records_the_current_script_and_init_file():
             assert run["result"]["returncode"] == (1 if path.stem == "klaxon" else 0), path
 
 
-def test_gradle_runs_once_per_top_build_with_the_registries_open():
+def test_gradle_runs_in_each_build_s_root_with_the_registries_open():
+    """Gradle stops at the nearest settings file: `libs/money` is a build of its own, which the root may include or not;
+    buildSrc and a nested script are the root build's."""
     class Context:
         class inventory:  # noqa: N801 - the shape Context gives a source
             files = ["settings.gradle.kts", "app/build.gradle.kts", "buildSrc/build.gradle.kts",
                      "libs/money/settings.gradle.kts", "tools/gen/build.gradle", "web/package.json"]
 
-    [command] = gradle.commands(Context())  # buildSrc, an included build and a nested script are the top's
-    assert command["cwd"] == "." and command["phase"] == "prepare"
-    assert command["argv"][:2] == ["sh", "-c"] and command["argv"][-1] == gradle.INIT
+    commands = gradle.commands(Context())
+    assert [command["cwd"] for command in commands] == [".", "libs/money"]
+    assert all(c["phase"] == "prepare" and c["argv"] == ["sh", "-c", gradle.SCRIPT, "gradle", gradle.INIT]
+               for c in commands)
+
+
+def test_a_build_with_its_own_settings_is_configured_in_its_folder_unless_a_build_above_configured_it(tmp_path):
+    """`samples/demo` has its own settings and the root build does not include it: Gradle configures it in its own
+    folder, so its project is a unit, its start is stated and the Java gap at its root is answered. `tooling`, which
+    the root includes and configured, keeps the root's answer: its own run (which fails alone) is not read."""
+    files = {"settings.gradle.kts": 'rootProject.name = "shop"\nincludeBuild("tooling")\n',
+             "build.gradle.kts": "plugins { java }\n", "tooling/settings.gradle.kts": 'rootProject.name = "tooling"\n',
+             "tooling/build.gradle.kts": "plugins { java }\n",
+             "samples/demo/settings.gradle.kts": 'rootProject.name = "demo"\n',
+             "samples/demo/build.gradle.kts": "plugins { application }\n"}
+    project = tmp_path / "proj"
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+
+    def build(folder, name, nested):
+        return {"kind": "build", "root": f"/work{folder}", "name": name, "nested": nested, "gradle": "9.9.1",
+                "projects": [{"path": ":", "dir": f"/work{folder}", "buildFile": f"/work{folder}/build.gradle.kts",
+                              "buildFileExists": True}]}
+
+    def configured(folder, name, *applies):
+        return {"kind": "project", "build": name, "path": ":", "buildFile": f"/work{folder}/build.gradle.kts",
+                "uses": [], "facts": {}, "applies": list(applies)}
+
+    def answer(returncode, *records):
+        return {"returncode": returncode, "root": "/work", "stderr": "alone it fails" if returncode else "",
+                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
+    answers = {".": answer(0, build("", "shop", False), build("/tooling", "tooling", True), configured("", None),
+                           configured("/tooling", "tooling")),
+               "tooling": answer(1), "samples/demo": answer(0, build("/samples/demo", "demo", False),
+                                                            configured("/samples/demo", None, "application"))}
+    record = premap.write(manifest, sources=(jvm_files, gradle),
+                          runner=lambda commands: [answers[command["cwd"]] for command in commands])
+    assert sorted((u["root"], u["name"], u.get("display_name")) for u in record["units"]
+                  if u["kind"] == "gradle-project") == [
+        (".", ":", "shop"), ("samples/demo", ":", "demo"), ("tooling", ":tooling", "tooling")]
+    assert [(s["root"], s["argv"]) for s in record["starts"]] == [("samples/demo", ["gradle", ":run"])]
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared"]
+
+
+def test_an_included_build_read_in_its_own_folder_names_its_edges_as_its_units_are():
+    """The root includes `lib` and does not configure it; `lib`'s own command does, as a root build: `:` uses `:core`
+    there, which is `:lib:core` in the build tree the units are named by."""
+    def build(name, nested):
+        return {"kind": "build", "root": "/w/lib", "name": name, "nested": nested, "gradle": "9.9.1", "projects": [
+            {"path": path, "dir": f"/w/lib{folder}", "buildFile": f"/w/lib{folder}/build.gradle.kts",
+             "buildFileExists": True} for path, folder in ((":", ""), (":core", "/core"))]}
+
+    def answer(*records):
+        return {"root": "/w", "returncode": 0, "stderr": "",
+                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
+    root = {"kind": "build", "root": "/w", "name": "app", "nested": False, "gradle": "9.9.1", "projects": []}
+    own = [{"kind": "project", "build": None, "path": path, "buildFile": f"/w/lib{folder}/build.gradle.kts",
+            "uses": uses, "facts": {}} for path, folder, uses in ((":", "", [":core"]), (":core", "/core", []))]
+    facts = gradle.read(None, [{"cwd": "."}, {"cwd": "lib"}], [answer(root, build("lib", True)),
+                                                               answer(build("lib", False), *own)])["facts"]
+    assert {u["name"]: u.get("depends_on") for u in facts["units"]} == {":lib": [":lib:core"], ":lib:core": []}
 
 
 def test_the_repositories_a_gradle_build_resolves_from_are_registries():

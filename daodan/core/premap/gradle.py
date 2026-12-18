@@ -1,7 +1,8 @@
 """Source: Gradle's own model of a build, read by an init script while Gradle configures it.
 
-`commands` describes, for Daodan's container, `gradle help` with the init script `gradle_model.gradle` in each top
-folder holding a settings script (or, without one, a build script), with the Gradle Daodan carries. The init script
+`commands` describes, for Daodan's container, `gradle help` with the init script `gradle_model.gradle` in each folder
+holding a settings script (Gradle stops at the nearest one: each is a build's root, which a build above it may include
+or not) and in each top folder holding only a build script, with the Gradle Daodan carries. The init script
 applies to every build Gradle loads (the root build, included builds, buildSrc) and prints, once a build's settings
 are evaluated, its root folder and the tree of projects its settings made (each project's path, folder and build
 file); once its projects are configured, per project with a build file, the projects it depends on, the external
@@ -32,7 +33,8 @@ settings did not evaluate is a `model_failed` gap; one that failed while configu
 command exited 0 and printed a project record for each of its build files) answers for its Java version (`covers`
 `toolchain_undeclared` at its root): what `jvm_files` could not read there is closed by the targets stated, or by none
 set. The command turns configure on demand off, so Gradle configures every project of the root build; an included
-build whose projects print no record in a command was not configured there.
+build whose projects print no record in a command was not configured there. The answer of a folder whose build an
+earlier command configured (an included build with its own settings) is that command's, and its own is not read.
 
 A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
 entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
@@ -95,7 +97,10 @@ def _inside(rel: str, folder: str) -> bool:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = [rel for rel in context.inventory.files if PurePosixPath(rel).name in SETTINGS + BUILDS]
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
-    tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
+    roots = {_folder(rel) for rel in marks if PurePosixPath(rel).name in SETTINGS}
+    # shortcut: an included build with its own settings runs here too, and `read` leaves its answer to the build that
+    # includes it; skip that run once a command can follow what an earlier one printed.
+    tops = [f for f in folders if f in roots or not any(o != f and _inside(f, o) for o in folders)]
     return [{"tool": "gradle", "argv": ["sh", "-c", SCRIPT, "gradle", INIT], "cwd": top,
              "env": {"GRADLE_OPTS": "-Xmx512m", "LC_ALL": "C.UTF-8"}, "phase": "prepare"}
             for top in tops] or None
@@ -136,6 +141,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     headers = getattr(getattr(context, "inventory", None), "headers", {})
     starts, uses, answered = [], {}, set()
     for command, result in zip(commands, results):
+        if command["cwd"] in answered:  # an included build an earlier command configured: that answer is its own
+            continue
         root = result.get("root") or "/"
         # Two builds of one repository both have `:app`, and two nested builds can share a name (every buildSrc is
         # `buildSrc`): a unit is held by its build's root and its path there, which a project's record reaches by its
@@ -194,16 +201,20 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             key = owners.get(project["buildFile"])
             unit, build_file = units.get(key), rel(project["buildFile"])
             if unit is not None and result["returncode"] == 0:
-                uses[key] = [((key[0], path), _name(project["build"], path)) for path in project["uses"]]
+                # named as its unit is: a build read in its own command prints its projects as a root build's
+                targets = [(key[0], path) for path in project["uses"]]
+                uses[key] = [(to, units[to]["name"] if to in units else _name(project["build"], to[1])) for to in targets]
             if unit is not None:
                 registries[key] |= {origin(url) for url in project.get("repositories") or ()}
             plugin, task = next(((plugin, task) for plugin, task in STARTS if plugin in project.get("applies", ())),
                                 (None, None))
             if plugin and unit is not None and build_file and result["returncode"] == 0:
                 path = project["path"]
-                starts.append({"root": unit["root"], "mode": "start", "runner": "gradle",
-                               "argv": ["gradle", f"{'' if path == ':' else path}:{task}"],
-                               "declared_in": f"{build_file}#plugins.{plugin}", "port": None, "needs_build": False})
+                start = {"root": unit["root"], "mode": "start", "runner": "gradle",
+                         "argv": ["gradle", f"{'' if path == ':' else path}:{task}"],
+                         "declared_in": f"{build_file}#plugins.{plugin}", "port": None, "needs_build": False}
+                if start not in starts:  # a build an earlier command configured in part prints it again
+                    starts.append(start)
             for name in project.get("platforms") or () if build_file and result["returncode"] == 0 else ():
                 item = {"ecosystem": "maven", "name": name, "declared_in": build_file, "role": "bom"}
                 if item not in packages:
