@@ -261,13 +261,13 @@ def recorded(path: Path, task: Task) -> dict:
 
 
 def state(task: Task, path: Path, sources: str, environment=os.environ) -> str:
-    """`fresh` where the record at `path` answers these sources with this setting and did not fail (a failed one is
-    asked again), `stale` where not, `missing`."""
+    """`fresh` where the record at `path` answers these sources with this setting and did not fail (a failed one, or
+    one with a call that failed or a unit no call answered, is asked again), `stale` where not, `missing`."""
     there = recorded(path, task)
     if there["state"] == "missing":
         return "missing"
     if there["state"] == "ran" and (task.private and there["gaps"] or any(
-            g.get("kind") == "box_engine_failed" for g in there["gaps"])):
+            g.get("kind") in ("box_engine_failed", "box_modules_unanswered") for g in there["gaps"])):
         return "stale"
     key = digest(task, sources, raw_setting(task.name, environment))
     return "fresh" if there["state"] != "failed" and there.get("digest") == key else "stale"

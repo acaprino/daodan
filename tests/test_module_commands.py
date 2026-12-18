@@ -32,11 +32,14 @@ def test_module_graph_retains_rank_and_reaches_only_within_the_module():
         db.execute("CREATE TABLE sem_edges(source, target)")
         db.executemany("INSERT INTO sem_edges VALUES (?, ?)",
                        [("pkg/main.py", "pkg/worker.py"), ("pkg/worker.py", "lib/api.py")])
-        facts = module_graph.collect(db, graph, {"p": "app", "l": "lib"}, [{"site": "pkg/main.py:4"}])
+        names, rows = {"p": "app", "l": "lib"}, [{"site": "pkg/main.py:4"}]
+        facts = module_graph.collect(db, graph, names, rows, ["app", "lib"])
+        asked = module_graph.collect(db, graph, names, rows, ["app"])
     assert facts["app"] == {"ranked": ["pkg/config.py", "pkg/worker.py", "pkg/main.py"],
                             "unimported": ["pkg/config.py", "pkg/main.py"], "roots": ["pkg/main.py"],
                             "entries": {"pkg/main.py": ["pkg/worker.py"]}, "uses": ["lib"], "used_by": []}
     assert facts["lib"]["used_by"] == ["app"]
+    assert asked == {"app": facts["app"]}  # only the units asked, each as it is among all
 
 
 def _command(file, line, name, call, runs, **more):
@@ -58,7 +61,8 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     linked = module_graph.links(nodes)
     assert linked["apps/web/package.json:all"][1] == {"apps/web/package.json:dev": "calls"}
     assert linked["Makefile:up"][1] == {"Makefile:lint": "needs"} and not linked["Makefile:serve"][1]
-    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "web", "r": "root"})
+    units = {"w": "web", "r": "root"}
+    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], module_graph.node_owners(nodes, graph, units), units)
     assert [node["id"] for node in pool["nodes"]] == [
         "apps/web/package.json:dev", "apps/web/package.json:all", "Makefile:serve", "Makefile:lint", "Makefile:up"]
     assert pool["named"] == {"Makefile:serve"}  # a path inside the unit's folder; `other/Makefile` is in no pool
@@ -93,7 +97,8 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
     runs = [[line, f"{long}{line}"] for line in range(2, 9)]
     nodes = [_command("apps/web/Makefile", 1, "all", ["make", "all"], runs), _command("Makefile", 1, "all", ["make", "all"], runs)]
     monkeypatch.setattr(module_graph, "NODE_CHARS", 400)
-    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, {"w": "web", "r": "root"})
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0],
+                                 module_graph.node_owners(nodes, graph, units), units)
     text, _, shown = module_graph.text("web", "{}", [], [], {}, pool, {}, [], 60_000)
     assert text.splitlines()[3:] == [
         "== apps/web/Makefile | make <name> | root apps/web | static | in UNIT", " all @1",
@@ -126,13 +131,14 @@ def test_a_node_of_a_file_no_module_holds_is_the_system_unit_s_own():
              _command("Makefile", 1, "up", ["make", "up"], [[2, "cd apps/web && npm run dev"]]),
              _command("apps/web/package.json", 4, "dev", ["npm", "run", "dev"], [[4, "vite"]])]
     linked, units = module_graph.links(nodes), {"w": "web", "a": "api", "": ""}
-    system = module_graph.subgraph(nodes, linked, module_commands.SYSTEM_UNIT, graph, units)
+    owners = module_graph.node_owners(nodes, graph, units)
+    system = module_graph.subgraph(nodes, linked, module_commands.SYSTEM_UNIT, owners, units)
     assert [node["id"] for node in system["nodes"]] == ["ops/justfile:deploy", "Makefile:up"]
     assert system["own"] == {"ops/justfile:deploy", "Makefile:up"} and not system["named"]
-    web = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, units)
+    web = module_graph.subgraph(nodes, linked, graph["modules"][0], owners, units)
     assert [node["id"] for node in web["nodes"]] == ["apps/web/package.json:dev", "Makefile:up"]
     assert web["own"] == {"apps/web/package.json:dev"} and web["named"] == {"Makefile:up"}
-    api = module_graph.subgraph(nodes, linked, graph["modules"][1], graph, units)
+    api = module_graph.subgraph(nodes, linked, graph["modules"][1], owners, units)
     assert [node["id"] for node in api["nodes"]] == ["Makefile:up"] and not api["own"]
 
 
@@ -235,7 +241,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 14
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 15
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -393,6 +399,26 @@ class Asking:
         return {"state": "done", "text": json.dumps(self.say(task["prompt"])), "session": None, "cause": None}
 
 
+def test_a_unit_whose_answer_breaks_the_schema_is_named_in_a_gap_and_its_record_is_asked_again(tmp_path):
+    given, project = _given(tmp_path, "web", "api")
+    path = tmp_path / commands.FILE
+    engine = Asking(lambda prompt: {"plan": []} if prompt.startswith("UNIT: api") else answer())  # api's has no read
+    record = delegated_tasks.ensure(module_commands.TASK, path, "sources", lambda: given, project, environment={},
+                                    engine=engine)
+    assert record["state"] == "ran" and list(record["output"]["modules"]) == ["web"]
+    assert [(gap["kind"], gap["detail"]) for gap in record["gaps"] if gap["kind"] != "box_answer_malformed"] == [
+        ("box_modules_unanswered", "no answer: api")]
+    assert delegated_tasks.state(module_commands.TASK, path, "sources", {}) == "stale"
+
+
+def test_a_cited_line_and_a_requested_line_end_at_a_newline_alone():
+    text = {"setup.py": "a\n\fb\n\nc\n"}.get  # a form feed ends no line for tree-sitter and the module graph
+    assert module_commands._evidence({"evidence": [{"path": "setup.py", "line": 4}]}, text) == ["setup.py:4| c"]
+    unit = {"text": "UNIT: app", "readable": {"setup.py": True}}
+    assert module_commands._requested(unit, [{"path": "setup.py", "from": 3, "to": None}], text) == (
+        "=== setup.py ===\n3| \n4| c\n", [])  # a blank line is given too
+
+
 def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read(tmp_path):
     given, project = _given(tmp_path, "web", "api")
     first = _item(node="Makefile:start", surface="web")
@@ -456,7 +482,7 @@ def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_c
     names = [f"starts:{index}" for index in range(60)]
     given["modules"]["web"]["left"] = {"past the 60000 characters of a call": ["README.md"],
                                        "past the 20 facts of FOUND": names}
-    _, gaps = module_commands.check(given, {"modules": {}}, project)
+    _, gaps = module_commands.check(given, {"modules": {"web": answer()}}, project)
     assert {gap["kind"] for gap in gaps} == {"box_evidence_partial"} and len(gaps) > 2
     assert gaps[0]["detail"] == "web: not in its text, past the 60000 characters of a call: README.md"
     said = [name for gap in gaps[1:] for name in gap["detail"].split(": ", 2)[2].split(", ")]
@@ -730,7 +756,8 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
     linked = module_graph.links(nodes)
     assert linked["package.json:start"][1] == {"package.json:start:browser": "calls"}
     assert linked["package.json:start:browser"][1] == {"package.json:start:browser-frontend": "mentions"}
-    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "@shop/web", "r": "shop"})
+    units = {"w": "@shop/web", "r": "shop"}
+    pool = module_graph.subgraph(nodes, linked, graph["modules"][0], module_graph.node_owners(nodes, graph, units), units)
     assert pool["named"] == {"package.json:start", "package.json:start:browser", "package.json:start:browser-frontend",
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
@@ -1066,6 +1093,32 @@ def test_a_base_packages_item_adds_no_step_and_what_two_units_plan_is_offered_on
 
 
 # F2, step 6: setting-gated pipeline wiring (`script_discovery`) and `benchmarks/module-runtime` fixture
+
+def test_the_planner_reads_runnable_s_rows_once_and_each_node_s_owners_once_whatever_the_units(tmp_path,
+                                                                                               monkeypatch):
+    from daodan.core import modules
+    from daodan.core.delegated_tasks import runnable
+    from daodan.core.entry_points import flow_entries
+    from test_module_evidence import _snapshot
+
+    manifest = _snapshot(tmp_path, {}, root=False)
+    rows, nodes, entries, rels = [], [], [], []
+    read_rows, read_nodes, evidence = runnable._rows, module_commands._nodes, flow_entries.evidence
+    owners_of = modules.owners_of
+    monkeypatch.setattr(runnable, "_rows", lambda *args: rows.append(args) or read_rows(*args))
+    monkeypatch.setattr(module_commands, "_nodes", lambda *args: nodes.append(args) or read_nodes(*args))
+    monkeypatch.setattr(flow_entries, "evidence", lambda *args: entries.append(args) or evidence(*args))
+    assert module_commands.ensure(manifest, environment={})["state"] == "stub"
+    assert (len(rows), len(nodes), len(entries)) == (1, 1, 1)  # each command file parsed once, the entries read once
+    monkeypatch.setattr(modules, "owners_of", lambda graph, rel: rels.append(rel) or owners_of(graph, rel))
+    counted = []
+    for units in (["web"], ["api", "web"]):
+        rels.clear()
+        with module_commands.prepared(manifest, units=units) as (given, _project):
+            assert sorted(given["modules"]) == units
+        counted.append(len(rels))
+    assert counted[0] == counted[1]  # a unit more asks no more of the graph
+
 
 def test_planner_meter_counts_masked_text_and_the_separate_schema_once(tmp_path, monkeypatch):
     import corpus_reader

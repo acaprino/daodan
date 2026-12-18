@@ -177,9 +177,9 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 ### Command discovery task
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
-fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
-`VERSION = 8`). Its input, calls, output and checks are specified in
-[`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
+fresh record is reused without a call; with no engine and no setting the stub is kept and the snapshot is not read.
+The task is `delegated_tasks/commands.py` (`NAME = "commands"`, `VERSION = 9`). Its input, calls, output and checks
+are specified in [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
   numbered file text, masked by `delegated_tasks._masked`.
@@ -195,7 +195,7 @@ incompatible file as a gap.
 
 ### Module planner variant
 
-[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 14`) is the per-module variant of command discovery. It is not in
+[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 15`) is the per-module variant of command discovery. It is not in
 `delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
 its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
 
@@ -275,6 +275,7 @@ No text leaves the machine and no secret check runs.
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
 | `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
+| `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
 | `ui_model_error` | the UI model call failed or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |
