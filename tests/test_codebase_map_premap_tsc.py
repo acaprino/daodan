@@ -69,6 +69,27 @@ def test_an_alias_a_tsconfig_writes_itself_or_under_a_base_url_stays_where_it_wa
     assert stated(files, shown) == {"web": {"@/*": ["web/src/*"]}, "api": {"~/*": ["api/lib/*"]}}
 
 
+def test_an_alias_of_an_array_extends_is_resolved_from_the_entry_typescript_keeps_it_from():
+    """TypeScript 5's array `extends`: a later entry, with its own chain, overrides an earlier one, and `paths` are
+    resolved from the file that writes them: `web` keeps the base's (its later entry writes none), `api` its later
+    entry's chain's."""
+    files = {"package.json": {"name": "root"}, "apps/web/package.json": {"name": "web"},
+             "apps/api/package.json": {"name": "api"},
+             "tsconfig.base.json": {"compilerOptions": {"paths": {"@lib/*": ["libs/*"]}}},
+             "apps/web/tsconfig.json": {"extends": ["../../tsconfig.base.json", "./tsconfig.strict.json"]},
+             "apps/web/tsconfig.strict.json": {"compilerOptions": {"strict": True}},
+             "apps/api/tsconfig.json": {"extends": ["../../tsconfig.base.json", "./tsconfig.local.json"]},
+             "apps/api/tsconfig.local.json": {"extends": "./config/paths.json"},
+             "apps/api/config/paths.json": {"compilerOptions": {"paths": {"@lib/*": ["../src/*"]}}}}
+    base = {"compilerOptions": {"paths": {"@lib/*": ["libs/*"]}}}
+    local = {"compilerOptions": {"paths": {"@lib/*": ["../src/*"]}}}
+    shown = {"tsconfig.base.json": base, "apps/web/tsconfig.json": {**base, "compilerOptions": {
+        **base["compilerOptions"], "strict": True}}, "apps/web/tsconfig.strict.json": {"compilerOptions": {"strict": True}},
+        "apps/api/tsconfig.json": local, "apps/api/tsconfig.local.json": local}
+    assert stated(files, shown) == {".": {"@lib/*": ["libs/*"]}, "apps/web": {"@lib/*": ["libs/*"]},
+                                    "apps/api": {"@lib/*": ["apps/api/src/*"]}}
+
+
 def test_tsconfig_info_handles_jsonc_comments_and_ts5_extends_array(tmp_path):
     """Tree-sitter JSON reading ignores commented-out `paths` and follows TS 5+ array `extends` right-to-left."""
     from daodan.core.indexers import typescript

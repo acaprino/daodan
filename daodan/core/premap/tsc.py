@@ -23,6 +23,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "tsc", "6.0.3", "model"  # typescript@6.0.3 fallback; container wrapper prefers local tsc
+CACHE_KEYS = ("tsc-paths-from-the-extends-typescript-keeps-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "builds")
 # `--`: without it npx takes `tsc` as the value of `--no` and keeps `-b` and `-p <file>` for itself
@@ -57,23 +58,31 @@ def _join(folder: str, name: str) -> str:
 
 
 def _written_in(context, rel: str) -> str:
-    """The folder of the tsconfig that writes the `paths` tsc shows for `rel`: its own, or that of the one it
-    extends by a relative path, followed while the snapshot holds the file and it writes none. tsc prints an
-    inherited `paths` as written, and resolves it from the file that writes it."""
-    seen = set()
-    while rel in context.inventory.headers and rel not in seen:
-        seen.add(rel)
+    """The folder of the tsconfig that writes the `paths` tsc shows for `rel`: tsc prints an inherited `paths` as
+    written, and resolves it from the file that writes it. By TypeScript's precedence, the file itself, then its
+    relative `extends`, the later first, each with its own chain (a later entry of an array overrides an earlier one):
+    a depth-first search, pre-order, stopping at the first file that writes `paths`. Where no file the snapshot holds
+    writes them, the first one it does not hold does (an install generates it: SvelteKit's `.svelte-kit/tsconfig.json`).
+    TypeScript's `getParsedCommandLineOfConfigFile` gives this folder (`options.pathsBasePath`), but `--showConfig`
+    prints no internal option, and calling the API needs a script of Daodan's beside tsc in the container."""
+    unheld = []
+
+    def writer(rel: str, seen: frozenset) -> str | None:
+        if rel not in context.inventory.headers:
+            unheld.append(_parent(rel))
+            return None
         extends, has_paths = tsconfig_info(context.inventory.text(rel) or "")
         if has_paths:
-            break
-        # TypeScript 5+ array `extends` resolves left-to-right with later entries taking precedence.
-        relative = [target for target in reversed(extends) if target.startswith(".")]
-        if not relative:
-            break
-        candidates = [_join(_parent(rel), target) for target in relative]
-        candidates = [c if c.endswith(".json") else f"{c}.json" for c in candidates]
-        rel = next((c for c in candidates if c in context.inventory.headers), candidates[0])
-    return _parent(rel)
+            return _parent(rel)
+        for target in reversed(extends):
+            if not target.startswith("."):
+                continue
+            path = _join(_parent(rel), target)
+            path = path if path.endswith(".json") else f"{path}.json"
+            if path not in seen and (found := writer(path, seen | {path})) is not None:
+                return found
+        return None
+    return writer(rel, frozenset({rel})) or (unheld[0] if unheld else _parent(rel))
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:

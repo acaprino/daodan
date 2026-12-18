@@ -30,7 +30,8 @@ What the model states:
 - `config.tsconfig` lists the unit's files: the folder's `tsconfig.json`, then the references it names, then the
   others. `config.references` holds references outside the unit.
 - `config.paths` merges the aliases; a target is resolved against `baseUrl` where the shown configuration has one,
-  else against the folder of the tsconfig that writes `paths`.
+  else against the folder of the tsconfig that writes `paths`, by TypeScript's precedence: the file itself, then its
+  `extends`, the later entry of an array first, each with its own chain.
 - A `tsconfig.json` with references gives a `builds` entry `npx --no -- tsc -b`.
 - Each shown tsconfig is one command node: `build` where it has references; else `typecheck` where `noEmit` is
   set, else `compile`. A file other than `tsconfig.json` adds its name (`build:tsconfig.app.json`).
