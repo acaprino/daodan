@@ -809,7 +809,8 @@ A consumer can still handle an application secret.
    them under `known_other_rules` as a diagnostic. A miss with an intended ID must have no hit.
    List every additional label under `known_other_rules`, including nested matches. A label appearing
    or disappearing requires review even when the expected ID still masks the full value. A partial mask,
-   a masked placeholder or a newly passing gap requires review. Remove a resolved gap and pin the
+   a masked placeholder or a newly passing gap requires review. When another rule misreads a gap's context and
+   masks its placeholder too, list the case under `known_placeholder_masks`. Remove a resolved gap and pin the
    expected ID in the fixture. Never update expectations automatically from scanner output.
 4. For new rules follow [catalog maintenance](../../daodan/secrets/README.md#maintenance) and the
    project benchmark criteria. Confirm both the CI result and upstream negative comparison. Catalog

@@ -503,6 +503,45 @@ def probes():
            h[:24], ";encrypt=true", "jdbc")
     yield ("oracledatabase", "jdbc.credentials", ".env", "JDBC_URL=", "jdbc:oracle:thin:alice/" + h[:24] + "@db.invalid:1521",
            "/FREEPDB1", "jdbc")
+    # The other forms of the DSN group's members. An ODBC string's PWD needs no braces (the attribute grammar of
+    # https://learn.microsoft.com/en-us/sql/odbc/reference/syntax/sqldriverconnect-function). Azure SQL Database through
+    # Microsoft's JDBC driver: the quickstart's application.properties
+    # (https://learn.microsoft.com/en-us/azure/azure-sql/database/connect-query-java) and the same properties in the URL,
+    # with the user name followed by `@server` as drivers before 4.0 required
+    # (https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-to-an-azure-sql-database). node-mssql's classic
+    # connection string (https://github.com/tediousjs/node-mssql#classic-connection-string) and Microsoft's JDBC URL, which
+    # the jdbc-mssql gem packages. HiveServer2's URL in beeline-site.xml
+    # (https://cwiki.apache.org/confluence/display/Hive/HiveServer2+Clients), Spark's shared secret
+    # (https://spark.apache.org/docs/latest/security.html) in spark-defaults.conf, Teradata's JDBC URL
+    # (https://teradata-docs.s3.amazonaws.com/doc/connectivity/jdbc/reference/current/jdbcug_chapter_2.html) and
+    # Oracle's Easy Connect string with its credentials
+    # (https://python-oracledb.readthedocs.io/en/latest/user_guide/connection_handling.html).
+    yield None, None, ".env", "DSN=warehouse;PWD=", h[:20], ";", "dsn/unbraced"
+    azure = "jdbc:sqlserver://srv.database.windows.net:1433;database=demo;"
+    options = "encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;"
+    yield "azure.sql", None, "application.properties", "url=" + azure + options + "\nuser=demo@srv\npassword=", h[:24]
+    yield "azure.sql", None, ".env", "JDBC_URL=" + azure + "user=demo@srv;password=", h[:24], ";" + options, "jdbc"
+    yield ("mssql", "dotnet.connection-string", ".env", "MSSQL_CONNECTION_STRING=",
+           "Server=db.invalid,1433;Database=shop;User Id=alice;Password=" + h[:24], ";Encrypt=true", "connection-string")
+    yield ("mssql", None, ".env", "JDBC_URL=jdbc:sqlserver://db.invalid:1433;databaseName=shop;user=alice;password=",
+           h[:24], ";encrypt=true", "jdbc")
+    yield ("apache_hive", None, "beeline-site.xml", "<configuration>\n  <property>\n    <name>beeline.hs2.jdbc.url.tcpUrl"
+           "</name>\n    <value>jdbc:hive2://db.invalid:10000/default;user=alice;password=", h[:24],
+           "</value>\n  </property>\n</configuration>")
+    yield "apache_spark", None, "spark-defaults.conf", "spark.authenticate true\nspark.authenticate.secret ", h[:32]
+    yield "teradata", None, ".env", "JDBC_URL=jdbc:teradata://db.invalid/DATABASE=shop,USER=alice,PASSWORD=", h[:24], "", "jdbc"
+    yield "oracledatabase", None, ".env", "ORACLE_CONNECT_STRING=alice/", h[:24], "@db.invalid:1521/FREEPDB1", "easy-connect"
+    # Database and messaging URLs with schemes of their own: MariaDB Connector/Node.js
+    # (https://mariadb.com/docs/connectors/mariadb-connector-nodejs/node-js-connection-options), a NATS URL with its
+    # user and password (https://github.com/nats-io/nats.go#basic-usage), Cockroach Labs' SQLAlchemy dialect
+    # (https://docs.cockroachlabs.com/docs/stable/build-a-python-app-with-cockroachdb-sqlalchemy) and CrateDB's
+    # (https://github.com/crate/sqlalchemy-cratedb/blob/main/docs/overview.rst), and the password of the Bitnami Redis
+    # image (https://github.com/bitnami/containers/blob/main/bitnami/redis/README.md).
+    yield "mariadb", None, ".env", "DATABASE_URL=mariadb://alice:", h[:24], "@db.internal:3306/shop"
+    yield "nats", None, ".env", "NATS_URL=nats://alice:", h[:24], "@db.invalid:4222"
+    yield "cockroachdb", None, ".env", "DATABASE_URL=cockroachdb://alice:", h[:24], "@db.invalid:26257/defaultdb?sslmode=verify-full"
+    yield "cratedb", None, ".env", "DATABASE_URL=crate://alice:", h[:24], "@db.invalid:4200/?sslmode=require"
+    yield "redis", None, ".env", "REDIS_PASSWORD=", h[:24]
     # MongoDB's SRV form (https://www.mongodb.com/docs/manual/reference/connection-string-formats/).
     yield ("mongodb", "database.connection-string", ".env", "URL=", "mongodb+srv://alice:" + h[:12] + "@cluster0.db.invalid/shop",
            "", "srv")

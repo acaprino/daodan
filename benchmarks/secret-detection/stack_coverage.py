@@ -80,7 +80,8 @@ def run_case(tech, identity, name, prefix, value, suffix="", label=""):
 
 def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
     """One result per context. A known miss must stay a complete miss until reviewed, and names its cause. Hits on a
-    gap without an intended ID come from another rule: a reviewed diagnostic in `known_other_rules`, never coverage."""
+    gap without an intended ID come from another rule: a reviewed diagnostic in `known_other_rules`, never coverage.
+    A rule that misreads the context also masks the placeholder: each such case is listed in `known_placeholder_masks`."""
     misses, causes = review["known_misses"], review["causes"]
     if not isinstance(misses, dict) or not set(misses.values()) <= causes.keys():
         raise ValueError("known_misses maps each case key to a cause in causes")
@@ -98,12 +99,15 @@ def evaluate(fixtures, review: dict) -> tuple[dict, dict, list[str]]:
         result["cause"] = None if result["passed"] else misses.get(key)
         cases[key] = result
         diagnostic = not result["id"] and key in misses
-        if not result["placeholder_kept"] or (not result["passed"] and result["hits"] and not diagnostic):
+        if not result["passed"] and result["hits"] and not diagnostic:
             errors.append(f"unexpected interval, identity or placeholder change for {key}")
 
     gaps = {key for key, case in cases.items() if not case["passed"]}
     for key in sorted(gaps ^ misses.keys()):
         errors.append(f"review changed result for {key}")
+    masked = {key for key, case in cases.items() if not case["placeholder_kept"]}
+    for key in sorted(masked ^ set(review["known_placeholder_masks"])):
+        errors.append(f"review changed placeholder result for {key}")
     # A correct full mask can still introduce a wrong provider or an additional partial match.
     other = {key: sorted(set(case["hits"]) - {case["id"]}) for key, case in cases.items()
              if case["passed"] or not case["id"]}

@@ -15,8 +15,9 @@ def audit(monkeypatch):
 
 
 def review():
-    return {"known_misses": {}, "causes": {}, "contexts": {}, "known_other_rules": {}, "account": {}, "protocol": {},
-            "consumer": {}, "pending": {}, "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
+    return {"known_misses": {}, "causes": {}, "contexts": {}, "known_other_rules": {}, "known_placeholder_masks": [],
+            "account": {}, "protocol": {}, "consumer": {}, "pending": {},
+            "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
 
 
 def miss(plan, keys, cause="gap"):
@@ -261,3 +262,22 @@ def test_a_users_application_default_credentials_file_holds_what_google_auth_rea
     _, key, result = audit.run_case(*fixture)
     assert (key, result["id"], result["passed"]) == (
         "gcp/application_default_credentials.json", "gcp.application-default-credentials", True)
+
+
+def test_a_rule_that_misreads_a_context_and_masks_its_placeholder_is_a_reviewed_diagnostic(audit):
+    """`jdbc.credentials` reads Azure's `host:1433;…;user=demo@srv` as `user:password@host`: it masks the server, the
+    port, the database and the user, placeholder included, and leaves the password readable. The case stays a gap,
+    the label and the masked placeholder are reviewed, and each change of either needs review."""
+    fixture = next(row for row in audit.probes() if row[0] == "azure.sql" and row[-1] == "jdbc")
+    plan = review()
+    miss(plan, ["azure.sql/jdbc"], "password-not-in-userinfo")
+    plan["known_other_rules"]["azure.sql/jdbc"] = ["jdbc.credentials"]
+    assert audit.evaluate([fixture], plan)[2] == ["review changed placeholder result for azure.sql/jdbc"]
+    plan["known_placeholder_masks"] = ["azure.sql/jdbc"]
+    cases, _, errors = audit.evaluate([fixture], plan)
+    case = cases["azure.sql/jdbc"]
+    assert not errors and not case["passed"] and not case["placeholder_kept"] and not case["exact_mask"]
+    kept = next(row for row in audit.probes() if row[0] == "mssql" and row[-1] == "jdbc")
+    miss(plan, ["azure.sql/jdbc", "mssql/jdbc"], "password-not-in-userinfo")
+    plan["known_placeholder_masks"] = ["azure.sql/jdbc", "mssql/jdbc"]
+    assert audit.evaluate([fixture, kept], plan)[2] == ["review changed placeholder result for mssql/jdbc"]
