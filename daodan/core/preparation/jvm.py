@@ -7,6 +7,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
+from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
@@ -348,6 +349,8 @@ def _decoded(node, said) -> str:
         start, end = child.start_byte - node.start_byte, child.end_byte - node.start_byte
         if child.type == "escape":
             escape = raw[start + 1:end].decode("utf-8")
+            if escape[0] == "u" and len(escape) != 5:  # the grammar takes `\u` alone when four hex digits do not follow
+                raise ValueError("malformed \\uxxxx escape")
             out += [raw[at:start].decode("utf-8"), chr(int(escape[1:], 16)) if escape[0] == "u"
                     else CONTROLS.get(escape, escape)]
             at = end
@@ -359,23 +362,31 @@ def _decoded(node, said) -> str:
     return "".join(out) + raw[at:].decode("utf-8")
 
 
-def parse_properties(text: str) -> tuple[dict[str, str], dict[str, int]]:
-    """Each key of a Java `.properties` text -> its value, and -> its line: the properties grammar (tree-sitter) finds
-    each entry, its separator (`=`, `:` or white space), escapes and line continuations; `_decoded` reads them as
-    `Properties.load` does, the last of a repeated key winning. ValueError when the text does not parse, or an
-    escape `\\u` has no four hex digits (`load` refuses it too)."""
-    root, said, picked = tree("properties", text)
+def parse_properties(text: str) -> tuple[dict[str, str], dict[str, int], str | None]:
+    """Each key of a Java `.properties` text -> its value, and -> its line, and where the grammar stopped reading it
+    (`syntax error: line N`, None when it read all of it). The properties grammar (tree-sitter) finds each entry, its
+    separator (`=`, `:` or white space), escapes and line continuations; `_decoded` reads them as `Properties.load`
+    does, the last of a repeated key winning. An entry the grammar does not read (an unclosed `${`, a NUL: `load` takes
+    them as text) is left out. ValueError when an escape `\\u` has no four hex digits (`load` refuses it too)."""
+    # Evaluated: `javaproperties` (MIT) and `jproperties` (BSD-3-Clause) read a text as `load` does; neither is a
+    # dependency of Daodan, which carries the grammar already (`manifest_syntax`).
+    # shortcut: the grammar ends a key at a line continuation (`ke\` then `y=v` is the key `key` to `load`), takes a
+    # leading separator into the key (`=v` is the empty key to `load`) and a continuation before the separator into the
+    # value; take `javaproperties` once a wrapper or daemon file of a project is written so.
+    root, said, picked = tree("properties", text, strict=False)
     values, lines = {}, {}
     for prop in picked(root, ("property",)):
+        if prop.has_error:
+            continue
         key, *rest = (child for child in prop.named_children if child.type in ("key", "value"))
         name = _decoded(key, said)
         values[name], lines[name] = _decoded(rest[0], said) if rest else "", prop.start_point[0] + 1
-    return values, lines
+    return values, lines, _treesitter.check_syntax_errors(root)
 
 
-def properties(path: Path) -> dict[str, str]:
-    """The keys and values of a Java `.properties` file (`parse_properties`)."""
-    return parse_properties(path.read_text(encoding="utf-8", errors="replace"))[0]
+def properties(path: Path) -> tuple[dict[str, str], dict[str, int], str | None]:
+    """`parse_properties` of a Java `.properties` file."""
+    return parse_properties(path.read_text(encoding="utf-8", errors="replace"))
 
 
 def wanted(
@@ -386,34 +397,34 @@ def wanted(
 ) -> list[tuple[str, str, str | None, str]]:
     """`(tool, url, sha256, where)` of each Gradle or Maven build tool `project_dir` asks for."""
     project_dir, out = Path(project_dir), []
-    builds = {
-        "gradle": ("settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"),
-        "maven": ("pom.xml",),
-    }
     wrappers = {"gradle": "gradle/wrapper/gradle-wrapper.properties", "maven": ".mvn/wrapper/maven-wrapper.properties"}
     defaults = {
         "gradle": (f"{GRADLE_SITE}gradle-{gradle[0]}-bin.zip", gradle[1]),
         "maven": (f"{MAVEN_SITE}{maven[0]}/apache-maven-{maven[0]}-bin.zip", maven[1]),
     }
-    for tool, files in builds.items():
-        if not any((project_dir / name).is_file() for name in files):
+    for tool in BUILD_TOOLS:
+        if not any((project_dir / name).is_file() for name in RESTORES[tool]["marks"]):
             continue
         wrapper = project_dir / wrappers[tool]
         try:
-            values = properties(wrapper) if wrapper.is_file() else {}
+            values, _, unread = properties(wrapper) if wrapper.is_file() else ({}, {}, None)
         except ValueError as error:
-            from daodan.core import container
-            raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {error}",
-                                f"check the syntax of {wrappers[tool]}") from error
+            values, unread = {}, str(error)
         if values.get("distributionUrl"):
             out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
+        elif unread:  # what the grammar did not read may hold it: no default Gradle or Maven for it
+            from daodan.core import container
+            raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {unread}",
+                                f"check the syntax of {wrappers[tool]}")
         else:
             out.append((tool, *defaults[tool], "Daodan's default"))
     return out
 
 
 def registries(project_dir: Path) -> tuple[str, ...]:
-    gradle = any(tool == "gradle" for tool, *_ in wanted(project_dir))
+    """The registries a build in `project_dir` resolves from, Gradle's plugin portal for a Gradle build: its build files
+    say so alone (its wrapper is read where its Gradle is fetched, `builders`)."""
+    gradle = any((Path(project_dir) / name).is_file() for name in RESTORES["gradle"]["marks"])
     return READ_ONLY + (PLUGIN_PORTAL if gradle else ())
 
 

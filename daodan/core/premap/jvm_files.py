@@ -29,7 +29,7 @@ from daodan.core.manifest_syntax import xml
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v9", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v10", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -99,10 +99,13 @@ def _properties_at(context, rel, gaps):
             if not path.is_file():
                 return {}, {}
             text = path.read_text(encoding="utf-8", errors="replace")
-        return parse_properties(text)
+        values, lines, unread = parse_properties(text)
     except (OSError, ValueError) as error:
         gaps.append(_unread(rel, error))
         return {}, {}
+    if unread:  # the entries the grammar read stand, as `Properties.load` reads them
+        gaps.append(_unread(rel, ValueError(f"properties: {unread}")))
+    return values, lines
 
 
 def wrapper(context, tool, folder, gaps, toolchains=None):
