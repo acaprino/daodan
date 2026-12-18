@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import uuid
 
 import pytest
 
@@ -415,7 +416,8 @@ def test_an_ibm_cloud_key_is_masked_and_what_betterleaks_2_filters_out_is_left_a
     """Rule 27 of the benchmark: without their filters, Betterleaks 2.0.3's `ibm-cloud-user-api-key` (whose value also
     ends at `)`) and `curl-auth-header` (which also reads a header without quotes) mask a macro argument after `,` and
     the scheme of a header, Betterleaks's own negative examples. Both stay out: Titus's `kingfisher.ibm.1` holds the
-    IBM Cloud key and Gitleaks's `curl-auth-header` the quoted headers."""
+    IBM Cloud key where it reads it, here, and Gitleaks's `curl-auth-header` the quoted headers. What they lose is in
+    the strict `xfail`s below (rule 29)."""
     key = _hex("ibm cloud api key", 44)
     for text in (f"ibmcloud_apikey = {key}\n", f'ibm_platform_key="{key}"'):
         start = text.index(key)
@@ -439,11 +441,84 @@ def test_a_token_in_a_curl_header_without_quotes_is_masked(scanner):
     assert engine.Finding("curl.auth-header", start, start + len(token)) in scanner.findings(text)
 
 
+IBM_NAMES = ("Titus's `kingfisher.ibm.1` reads an IBM Cloud key only where `ibm`, `ibmcloud` or `bx` starts a word and "
+             "`key`, `token`, `secret`, `access` or `private` follows; Betterleaks 2.0.3's `ibm-cloud-user-api-key`, "
+             "which reads these names, is under `except` (rule 27: without its filter it masks a macro argument in its "
+             "own negative example). Rule 29 measured the loss; taking the rule back is the owner's choice")
+NAMED = ("Betterleaks 2.0.3 reads the provider's name in an assignment with 2.0's grammar: a name that goes on after "
+         "it (`CO_API_KEY_PROD`, `PINECONE_API_KEY_DEV`) or Endor Labs's without `key` or `secret` is no longer read. "
+         "Gitleaks's `cohere-api-token`, under `except` by rule 23, would keep Cohere's; the others only generic rules, "
+         "which mask code (rules 8 and 9). Rule 29 measured the loss: the owner's choice")
+
+
+@pytest.mark.parametrize("name, line", [
+    pytest.param("deploy.sh", "export TF_VAR_ibmcloud_api_key={}\n", id="ibm-tf-var-export"),
+    pytest.param(".github/workflows/deploy.yml", "env:\n  TF_VAR_ibmcloud_api_key: {}\n", id="ibm-tf-var-workflow"),
+    pytest.param(".env", "APP_IBM_API_KEY={}\n", id="ibm-app-prefix"),
+    pytest.param(".env", "MY_IBM_CLOUD_KEY={}\n", id="ibm-my-prefix"),
+    pytest.param(".env", "IBM_CLOUD_PASSWORD={}\n", id="ibm-password"),
+    pytest.param("config.yml", "ibmcloud_iam: {}\n", id="ibm-iam"),
+])
+@pytest.mark.xfail(strict=True, reason=IBM_NAMES)
+def test_an_ibm_cloud_key_after_a_name_betterleaks_read_is_masked(scanner, name, line):
+    """Forms the catalog of Betterleaks 1.10.1 masked whole (rule 29 of the benchmark)."""
+    key = _hex("ibm cloud api key", 44)
+    text = line.format(key)
+    start = text.index(key)
+    assert any(hit.start <= start and hit.end >= start + len(key) for hit in scanner.findings(text, name))
+
+
+@pytest.mark.parametrize("line, value", [
+    pytest.param("CO_API_KEY_PROD={}\n", _hex("cohere api key", 40), id="cohere"),
+    pytest.param("PINECONE_API_KEY_DEV={}\n", str(uuid.UUID(_hex("pinecone api key", 32))), id="pinecone"),
+    pytest.param("ENDOR_TOKEN={}\n", "endr+" + _hex("endor labs key", 16), id="endorlabs"),
+])
+@pytest.mark.xfail(strict=True, reason=NAMED)
+def test_a_key_after_a_name_betterleaks_2_no_longer_reads_is_masked(scanner, line, value):
+    """Forms the catalog of Betterleaks 1.10.1 masked whole (rule 29 of the benchmark)."""
+    text = line.format(value)
+    start = text.index(value)
+    assert any(hit.start <= start and hit.end >= start + len(value) for hit in scanner.findings(text, ".env"))
+
+
+@pytest.mark.parametrize("name, line", [
+    ("app.js", "const fb = {{app_id: '{app}', app_secret: '{secret}'}};\n"),
+    ("config.py", "fb_config = dict(client_id='{app}', client_secret='{secret}')\n"),
+])
+def test_facebook_app_credentials_on_one_line_are_masked(scanner, name, line):
+    """Titus's `np.facebook.3`, which rule 17 left out after the move to Betterleaks 2.0.3 (whose `facebook-secret`
+    reads the secret in a scope `facebook` owns) and rule 29 takes again: with `fb` or on one line no other rule reads
+    it."""
+    secret = _hex("facebook app secret", 32)
+    text = line.format(app=str(int(_hex("facebook app id", 12), 16))[:15], secret=secret)
+    start = text.index(secret)
+    assert engine.Finding("facebook.app-credentials", start, start + len(secret)) in scanner.findings(text, name)
+
+
+@pytest.mark.parametrize("after", [".", ":", "|", "(", "#", "/"])
+def test_a_jina_key_is_masked_before_a_character_betterleaks_does_not_end_it_at(scanner, after):
+    """Titus's `np.jina.1` ends the key at `\\b`; Betterleaks 2.0.3's `jina-ai-api-key` only at its suffix. Rule 29's
+    samples and oracle show no loss without the Titus rule, which stays the owner's choice of rule 27: kept, it keeps
+    these."""
+    key = "jina_" + _hex("jina api key", 60)
+    text = f"JINA_API_KEY={key}{after}x\n"
+    start = text.index(key)
+    assert engine.Finding("jina.search-foundation-api-key", start, start + len(key)) in scanner.findings(text, ".env")
+
+
 POSTHOG_43 = ("Titus's `kingfisher.posthog.1` reads `phc_` and 43 characters, and Betterleaks 2.0 dropped the rule that read 41 "
               "to 44 (`rules/generic/filter.go` lists the key among public ones): the 44th character stays")
+POSTHOG_SHORT = ("Titus's `kingfisher.posthog.1` reads `phc_` and exactly 43 characters, and Betterleaks 2.0 dropped the "
+                 "rule that read 41 to 44 (`rules/generic/filter.go` lists the key among public ones): a key of 41 or 42 "
+                 "characters is not masked at all (rule 29)")
 
 
-@pytest.mark.parametrize("size", [43, pytest.param(44, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_43))])
+@pytest.mark.parametrize("size", [
+    pytest.param(41, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_SHORT)),
+    pytest.param(42, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_SHORT)),
+    43,
+    pytest.param(44, marks=pytest.mark.xfail(strict=True, reason=POSTHOG_43)),
+])
 def test_a_posthog_project_key_is_masked_whole(scanner, size):
     key = "phc_" + _hex("posthog project key", size)
     text = f"posthog.init('{key}', {{api_host: 'https://eu.i.posthog.com'}})"

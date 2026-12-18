@@ -780,7 +780,8 @@ filters, which the engine does not run, `curl-auth-header` (now also a header wi
 Betterleaks's own negative examples. Gitleaks's `curl-auth-header` keeps the quoted headers (8 of Betterleaks's
 examples, headers without quotes, are lost; none on the corpus) and Titus's `kingfisher.ibm.1` the IBM Cloud key: no
 longer covered (rule 17), it finds Titus's values on the corpus, the seeded values and its examples (rule 8), nothing
-on the corpus or in the negatives, in under 0.05 s a file. Of the 8 rules removed, 3 leave identities with other
+on the corpus or in the negatives, in under 0.05 s a file. It reads the key under fewer names than 1.10.1's rule did,
+which this gate did not measure: rule 29's result. Of the 8 rules removed, 3 leave identities with other
 origins; `adobe-client-id` and `lob-pub-api-key` give way to Gitleaks's rules (1 and 2 positive examples the rest
 leaves) and `posthog-project-api-key` to Titus's `kingfisher.posthog.1` (2 corpus `provider_token`, rule 24); DevCycle's
 client and mobile SDK keys are retired. 2.0.3 lists the keys of PostHog projects and Lob's publishable keys among the
@@ -788,12 +789,13 @@ public ones its generic rule leaves (`rules/generic/filter.go`): those two ident
 
 Rule 17 again: 186 Titus rules covered instead of 181. `kingfisher.posthog.1` and `kingfisher.ibm.1` are taken; of the 7
 newly covered, `kingfisher.discord.1` and `np.facebook.3` go under `except`, `np.github.6` already is (rule 9), and 4 stay
-for the owner, since leaving them out fails what rule 27 keeps: without `np.adobe.1`, `np.jina.1` or `np.tavily.1` a
-token followed by `!`, `#`, `$`, `%`, `(`, `*`, `:`, `?`, `@`, `[`, `\`, `^`, `{`, `|` or a no-break space is lost (Titus
-ends it at `\b`; `tests/test_secrets_adversarial.py`), without `np.mapbox.2` the probe `mapbox/MAPBOX_ACCESS_TOKEN` and 33
-of the oracle's contexts (an `sk.` token whose signature does not end in `A`, `Q`, `g` or `w`, which 2.0.3's
-`mapbox-secret-token` requires). Rule 26 holds: 141 of the catalog's variants end a generated token at `<>&,)]}` (125
-with 1.10.1).
+for the owner, since leaving them out loses tokens: without `np.adobe.1`, `np.jina.1` or `np.tavily.1` a token followed
+by `!`, `#`, `$`, `%`, `(`, `*`, `:`, `?`, `@`, `[`, `\`, `^`, `{`, `|` or a no-break space is lost (Titus ends it at `\b`;
+the oracle, `tests/test_secrets_adversarial.py`, shows it for Tavily, a probe for the other two), without `np.mapbox.2`
+the probe `mapbox/MAPBOX_ACCESS_TOKEN` and 33 of the oracle's contexts (an `sk.` token whose signature does not end in
+`A`, `Q`, `g` or `w`, which 2.0.3's `mapbox-secret-token` requires). Corrected on 18 December 2026 after the review:
+rule 27 measured no positive form, and rule 29 decides these six rules (its result). Rule 26 holds: 141 of the
+catalog's variants end a generated token at `<>&,)]}` (125 with 1.10.1).
 
 On the corpus (79,773 files) the 588 findings stay and one changes: `atuin`'s PostHog project key, 44 characters after
 `phc_`, is masked by `kingfisher.posthog.1` but its last (Titus reads 43: a gap, `tests/test_secrets_catalog.py`); no
@@ -846,6 +848,57 @@ gate read no positive form but the catalogues' examples.
     and no negative but rule 10's. Every other identity that loses sampled values keeps the decision of rule 27 or 28;
     its loss is written with its cause (the register's reason, `docs/upstream-gaps.md`, the known holes, a strict
     `xfail` on a lost form) and goes to the owner with the cost of the rule that would keep it.
+
+**Result of rule 29**, measured on 18 December 2026 (aggregates only, synthetic values generated at run time, never
+written) with [`containment.py`](containment.py): `python -I benchmarks/secret-detection/containment.py <catalog of
+79866434> --keepers --catalogue …` for the move, `--drop titus:<rule>` for one Titus rule left out; `--keepers` names,
+for each lost value, the rules of the pinned catalogues that alone mask it whole. The catalog of rules 27 and 28 changes
+231 identities. Of the values sampled from the variants of 1.10.1 that it removes, 28,797 are found by their variant
+alone: it masks 27,168 whole, 7 in part and 1,622 not at all, 150 of them `np.facebook.3`'s.
+
+Titus's rules that rule 17 leaves out after the move: `np.facebook.3` is taken again, since without it the catalog
+leaves all 150 of its values (app credentials after `fb` or on one line, which Betterleaks 2.0.3's `facebook-secret`
+reads only in a scope `facebook` owns: `tests/test_secrets_catalog.py`), and it masks no negative and nothing on the 80
+projects or the extra corpus. So are `np.adobe.1` (147 of 150 values lost without it), `np.mapbox.2` (150, and 33 of the
+oracle's contexts) and `np.tavily.1` (no sampled value, but two keys side by side at 15 of the oracle's delimiters),
+none of which masks a negative or anything on either corpus: they no longer wait for the owner. `kingfisher.discord.1` stays out: the catalog masks all 150 of its values whole, and the
+oracle's Discord webhooks keep the same two known gaps (the webhook's ID) with it or without it. `np.jina.1` loses
+nothing by this measure (its values end at `\b`, and the oracle has no Jina key), so rule 29 gives no reason to take it,
+and it stays as rule 27's result left it, for the owner and kept: without it a key followed by `|`, `:`, `(`, `[`, `{`,
+`#`, `!`, `?`, `@`, `*`, `%`, `$`, `^`, a no-break space, `.` or `/` is lost (a probe; `tests/test_secrets_catalog.py`
+holds six), a token of a known shape that the owner's pact of 15 December masks wherever it is; it masks no negative
+and nothing on either corpus.
+
+Every other identity that loses sampled values keeps rule 27's decision. Its loss, with the rule that would keep it (how
+many of the lost values it alone masks whole, and the rule that leaves it out) and that rule's cost, measured alone on
+the 2,705 negatives, the 80 projects and the extra corpus:
+
+| Identity | Values lost, of those found | Cause | The rule that keeps them | Its cost |
+|---|---|---|---|---|
+| `ibm-cloud.user-api-key` | 85 of 85 | Betterleaks's rule is under `except` (rule 27); Titus's `kingfisher.ibm.1` reads the key only where `ibm`, `ibmcloud` or `bx` starts a word and `key`, `token`, `secret`, `access` or `private` follows: after `export TF_VAR_ibmcloud_api_key=`, `APP_IBM_API_KEY=`, `MY_IBM_CLOUD_KEY=`, `IBM_CLOUD_PASSWORD=` or `ibmcloud_iam:` it is lost (strict `xfail`s); it gains 149 of its own 150 values, among them `ibmcloud login --apikey` | Betterleaks's `ibm-cloud-user-api-key` (85, rule 27) | its own negative example, a macro argument (rule 22); nothing on either corpus |
+| `posthog.project-api-key` | 146 of 150 (7 in part) | Betterleaks 2.0 removed its rule (a public key upstream); Titus's `kingfisher.posthog.1` reads `phc_` and exactly 43 characters in lower case: a key of 41 or 42 is not masked, one of 44 keeps its last (strict `xfail`s) | none | — |
+| `pinecone.api-key` | 129 of 150 | 2.0's grammar reads `PINECONE_API_KEY` but no name that goes on after it (`PINECONE_API_KEY_DEV=`, strict `xfail`) | only generic rules (`generic-api-key`, Betterleaks's 96 and Gitleaks's 112; `np.generic.2`, 1) | identifiers and a public key on the corpus (rules 8 and 9) |
+| `cohere.api-token` | 30 of 150 | the same for `CO_API_KEY` (`CO_API_KEY_PROD=`, strict `xfail`) | Gitleaks's `cohere-api-token` (30, rule 23) | none measured |
+| `endorlabs.api-key`, `endorlabs.api-secret` | 73 and 71 of 150 | 2.0.3 reads `key` or `secret` after `endor` (`ENDOR_TOKEN=`, strict `xfail`) | none | — |
+| `mailchimp.api-key` | 25 of 150 | `MailchimpSDK`, one character and `initialize` before an assignment (23), which 2.0.3 reads as a call (`MailchimpSDK.initialize(token:` is gained), and a value followed by an escaped quote (2) | Gitleaks's `mailchimp-api-key` (23, rule 23), Titus's `np.mailchimp.1` (9, rule 17) | none measured |
+| `lob.pub-api-key` | 14 of 150 | a value followed by an escaped quote (`\'`), which 1.10.1's suffix read and Gitleaks's rule does not; a public key upstream (`rules/generic/filter.go`) | Titus's `kingfisher.lob.2` (14, rule 17) | none measured |
+| `adobe.client-id` | 6 of 150 | the same, in Gitleaks's `adobe-client-id` | none | — |
+| `dropbox.api-token` | 150 of 150 | 2.0.3 names the field (`secret`, `token`); 1.10.1's values are 15 characters, an app key, which 2.0.3 reads as an identifier it never reports | Gitleaks's `dropbox-api-token` (140, rule 23) | none measured |
+| `plaid.client-id` | 150 of 150 | 2.0.3 names the field (`client_id`) | Gitleaks's `plaid-client-id` (141, rule 23) | none measured |
+| `mapbox.api-token` | 150 of 150 | 2.0.3 reads a public token by its shape (`pk.eyJ1Ijoi…`), which 1.10.1's expression does not generate | Gitleaks's `mapbox-api-token` (146, rule 23); Titus's `np.mapbox.1` (150), outside Titus's default rules | none measured |
+| `tailscale.api-key` | 150 of 150 | 2.0.3 and Secretlint read the key's shape (`tskey-api-…-…`), which 1.10.1's expression does not generate | Titus's `kingfisher.tailscale.1` (149, rule 17) | one negative the catalog already masks |
+| `devcycle.client-sdk-key`, `devcycle.mobile-sdk-key` | 150 and 150 of 150 | retired: 2.0.3 removed the rules and lists the keys among the public ones | none | — |
+
+The catalog after rule 29 changes 229 identities against 1.10.1's (three variants scoped to a path are not sampled):
+of the values sampled from those removed, 28,647 found, 27,168 masked whole, 7 in part, 1,472 not at all (the 1,479 of
+the table); of those sampled from the variants added, 32,969 found, of which 1.10.1's catalog masks 18,118 whole, 5 in
+part and 14,846 not at all (178 identities gain). It masks 522 of the 2,705 negatives (506 with 1.10.1: the 19 of rule
+10 added, DevCycle's and PostHog's 3 public keys gone); on the corpus the same 588 findings, no `not_secret`; 2.0.3's
+tests with a secret have it masked whole in 1,085, and it masks 996 of Titus's examples (990 with 1.10.1; 5 of
+`np.html.1`'s went with it, rule 28), Kingfisher's 186 and 1.10.1's `tps` 195 as before; the oracle passes 553 cases with its 69 known gaps; the
+probes pass 387 of 387 and the scoped settings 9,920 checks. The owner chooses, with the costs above, whether to take
+back Betterleaks's `ibm-cloud-user-api-key` and the other rules of the table, or to retire `posthog.project-api-key` as
+a public key.
 
 ## Stack Analyzer credential probes
 
