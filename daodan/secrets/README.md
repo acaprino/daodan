@@ -176,12 +176,14 @@ agent only in a trusted project and with the session's sandbox.
    resolved miss and a cause no miss names.
    Keep the case key stable when adding its expected identity. For a new scoped literal include
    the applicable path in `false_positives.check_settings` and test a different file name as a control.
-4. Open a PR into `develop`. [Secret catalog](../../.github/workflows/secret-catalog.yml) rebuilds the
-   catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
+4. The owner or the session that started the agent opens a PR into `develop` from the commits the agent hands over
+   (`AGENTS.md`, «Agenti locali per i cataloghi»). [Secret catalog](../../.github/workflows/secret-catalog.yml)
+   rebuilds the catalog and replays upstream negatives. Download the `secret-catalog` artifact for that revision.
    Read `intake.json`, the variant diff and every changed negative example. The report lists IDs added,
    removed or changed since the catalog in the checkout. A missing or unreadable baseline yields `null`. For a behavioral
-   update use the [decision rules](../../benchmarks/secret-detection/README.md#decision-rule) and run
-   `sh benchmarks/secret-detection/run.sh <private-work>` on Modal. Keep raw queues private.
+   update use the [decision rules](../../benchmarks/secret-detection/README.md#decision-rule); the owner or that
+   session runs `sh benchmarks/secret-detection/run.sh <private-work>` on Modal, from the command the agent hands
+   over. Keep raw queues private.
 5. Commit the reviewed `daodan/data/secret-patterns.json` and, when warranted, the new
    `benchmarks/secret-detection/results/false-positives.json` from Actions. Check the clean comparison
    on the final revision. Change and roll back pins, register, adapters, tests and generated data together:
