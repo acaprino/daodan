@@ -11,8 +11,9 @@ decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds th
 
 - **Where it lives.** In `PLANNING` of the technology's expert in `daodan/core/preparation/`, with the official
   pages it comes from in the comment above it.
-- **Entry conditions.** Its key is a Stack Analyzer technology ID, and the technology has an expert, so Kiri can
-  prepare what the card talks about.
+- **Entry conditions.** The technology has an expert, so Kiri can prepare what the card talks about. Its key is a
+  Stack Analyzer technology ID or, for an expert Stack Analyzer does not recognize, the program its commands start
+  with (`make`, `meson`): the planner matches both against the module.
 - **Content.** Only what no project file states: the order of steps, a default port or address, what a command
   needs before it works, a typical failure with its cause. Never a fact Daodan already reads with the official
   tool, a version condition, or a flag the project does not show.
@@ -85,6 +86,17 @@ covers a manual review too.
 | `tauri` | `rust.py` | 1 | [1](https://tauri.app/start/prerequisites/) · [2](https://tauri.app/reference/config/) | 2.13.1 (CLI) | 2026-12-18 |
 | `sbt` | `sbt.py` | 1 | [1](https://www.scala-sbt.org/1.x/docs/Running.html) · [2](https://www.scala-sbt.org/1.x/docs/Multi-Project.html) | 1.13.1, pin | 2026-12-18 |
 | `zig` | `zig.py` | 1 | [1](https://ziglang.org/learn/build-system/) | 0.16.0, pin | 2026-12-18 |
+| `make` | `make.py` | 1 | [1](https://www.gnu.org/software/make/manual/make.html) | 4.4.1, manual of the release | 2026-12-18 |
+| `meson` | `meson.py` | 1 | [1](https://mesonbuild.com/Running-Meson.html) · [2](https://mesonbuild.com/Unit-tests.html) | 1.12.1, pin | 2026-12-18 |
+| `bazel` | `bazel.py` | 1 | [1](https://bazel.build/run/build) · [2](https://bazel.build/docs/user-manual) | 9.3.1, pin | 2026-12-18 |
+| `just` | `just.py` | 1 | [1](https://github.com/casey/just/blob/master/README.md) | 1.59.0, pin | 2026-12-18 |
+| `task` | `task.py` | 1 | [1](https://taskfile.dev/docs/reference/cli) · [2](https://taskfile.dev/docs/getting-started) | 3.55.0, pin | 2026-12-18 |
+| `tox` | `tox.py` | 1 | [1](https://tox.wiki/en/latest/reference/cli.html) · [2](https://tox.wiki/en/latest/reference/config.html) | 4.67.21, pin | 2026-12-18 |
+| `mise` | `mise.py` | 1 | [1](https://mise.jdx.dev/tasks/) · [2](https://mise.jdx.dev/tasks/running-tasks.html) | 2026.11.8, pin | 2026-12-18 |
+| `pyside` | `display.py` | 1 | [1](https://doc.qt.io/qt-6/qguiapplication.html) · [2](https://doc.qt.io/qt-6/linux-requirements.html) | Qt 6, current documentation | 2026-12-18 |
+| `pyqt` | `display.py` | 1 | [1](https://doc.qt.io/qt-6/qguiapplication.html) · [2](https://doc.qt.io/qt-6/linux-requirements.html) | Qt 6, current documentation | 2026-12-18 |
+| `tkinter` | `display.py` | 1 | [1](https://docs.python.org/3/library/tkinter.html) | Python 3.15.3 documentation | 2026-12-18 |
+| `android` | `jvm.py` | 1 | [1](https://developer.android.com/studio/test/command-line) · [2](https://developer.android.com/tools/sdkmanager) | current documentation | 2026-12-18 |
 
 The seven cards marked «not rechecked» predate the register. Their release is the newest on 18 December 2026,
 recorded for the next check, and their text has not been compared with it.
@@ -98,8 +110,8 @@ None.
 | Technology | Why |
 |---|---|
 | Ruby and Rails, PHP and Laravel, Elixir and Phoenix, Dart and Flutter, Swift, Deno | Stack Analyzer recognizes them. Daodan has no expert that prepares them. |
-| Make, Meson, Bazel, just, Task, tox, mise | They have an expert. Stack Analyzer gives them no ID. |
 | Autotools | The expert already generates and runs `configure`. |
+| Other desktop toolkits (wxPython, Kivy, GTK, JavaFX) | The display expert prepares them. No card is written yet. |
 | Micronaut | Its documentation could not be read on 18 December 2026. |
 
 Ready sources: the planner already adapts two published startup skills, which guide every technology at once

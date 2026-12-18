@@ -6,6 +6,13 @@ import posixpath
 
 from .base import IN, T, invocations, runs
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://mise.jdx.dev/tasks/ and https://mise.jdx.dev/tasks/running-tasks.html
+    "mise": "mise run <task> runs a task of mise.toml or of the task folders, after its depends. mise tasks "
+            "ls lists them. A task can set its own dir, env and tools. Use only tasks the project defines.",
+}
+
 VERSION = "2026.11.8"
 BINARY = (
     f"https://github.com/jdx/mise/releases/download/v{VERSION}/mise-v{VERSION}-linux-x64",

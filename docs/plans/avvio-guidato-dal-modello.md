@@ -224,7 +224,11 @@ sperimentali sono in `PLANNING` negli esperti. Restano disattivate per impostazi
 statico sui tre progetti Playwright verifica quali file il modello può chiedere. Per adottare una scheda servono
 ancora le misure di Kiri previste sopra.
 
-**Le schede, 45 (il proprietario, 18 dicembre).** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
+**Le schede, 56 (il proprietario, 18 dicembre).** Il proprietario ha poi chiesto altre tecnologie: 11 schede
+per Make, Meson, Bazel, just, Task, tox, mise, Android, PySide, PyQt e tkinter. Make, Meson, Bazel, just, Task, tox
+e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando.
+
+**Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
 Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack
 Analyzer riconosce, scritta apposta dalla documentazione ufficiale e solo su come si costruisce, si prova e si avvia.
 La richiesta precede i fallimenti della prova a tre bracci: le 38 schede nuove sono candidate, e la regola di
@@ -237,11 +241,11 @@ decisione le tiene o le toglie una per una.
 | `jvm.py`, `sbt.py`, `ant.py`, `clojure.py` | Maven, Gradle, Spring Boot, Quarkus, sbt, Ant, Clojure CLI |
 | `rust.py`, `go.py`, `dotnet.py`, `cmake.py`, `zig.py` | Tauri, Go, .NET, ASP.NET Core, CMake, Zig |
 
-- Una scheda entra solo se la sua chiave è un ID di Stack Analyzer e la tecnologia ha un esperto in `preparation/`:
-  senza esperto Kiri non la prepara, e un consiglio non avrebbe dove eseguirsi. Restano fuori per questo Ruby e
-  Rails, PHP e Laravel, Elixir e Phoenix, Dart e Flutter, Swift e Deno. Make, Meson, Bazel, just, Task, tox e mise
-  hanno un esperto ma Stack Analyzer non li riconosce. Autotools resta fuori perché l'esperto genera e lancia già
-  `configure`, Micronaut perché la sua documentazione non era leggibile al momento della scrittura.
+- Una scheda entra solo se la tecnologia ha un esperto in `preparation/`: senza esperto Kiri non la prepara, e un
+  consiglio non avrebbe dove eseguirsi. Per questo restano fuori Ruby e Rails, PHP e Laravel, Elixir e Phoenix, Dart
+  e Flutter, Swift e Deno. La chiave è l'ID di Stack Analyzer o, dove manca, il programma con cui inizia il comando.
+  Autotools resta fuori perché l'esperto genera e lancia già `configure`, Micronaut perché la sua documentazione non
+  era leggibile al momento della scrittura.
 - Ogni scheda porta accanto la pagina ufficiale da cui viene e sta in un sesto del bilancio (333 caratteri con il suo
   prefisso), così in un modulo ne entrano almeno sei (`tests/test_planner_context.py`).
 - Il [registro](../reference/planner-cards.md) tiene per ogni scheda la revisione, le pagine ufficiali, la versione

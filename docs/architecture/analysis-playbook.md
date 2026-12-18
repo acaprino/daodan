@@ -100,8 +100,9 @@ to see which implementations the project needs. A plan alone grants no permissio
 A planner card is a short text on how a technology is built, tested or started. The experimental
 `module_commands` planner adds a module's cards to its input as `GUIDANCE` lines. Cards are off by default.
 
-1. **Check entry.** The key is a Stack Analyzer technology ID and the technology has a specialist in
-   `preparation.TECHNOLOGIES`. Otherwise record it under «Left out» in the [register](../reference/planner-cards.md).
+1. **Check entry.** The technology has a specialist in `preparation.TECHNOLOGIES`. The key is its Stack
+   Analyzer ID, or the program its commands start with where Stack Analyzer has none. Otherwise record it
+   under «Left out» in the [register](../reference/planner-cards.md).
 2. **Write from the source.** Add the card to the specialist's `PLANNING` with its official pages in the
    comment above. State only what no project file gives. A fact Daodan reads with the official tool goes to the
    model as a fact. A difference between releases is a `VERSION_RULES` row.

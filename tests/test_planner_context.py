@@ -449,7 +449,7 @@ def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatc
     assert row["rounds"][1]["gateway"]["calls"][0]["sent_chars"] == 200
 
 
-def test_every_technology_card_is_a_stack_analyzer_id_and_leaves_room_for_others():
+def test_every_card_is_a_known_technology_and_leaves_room_for_others():
     from daodan.core import preparation
 
     registry = json.loads((Path(module_commands.__file__).parents[2] / "data/service-registry.json").read_text("utf-8"))
@@ -457,7 +457,15 @@ def test_every_technology_card_is_a_stack_analyzer_id_and_leaves_room_for_others
     cards = [(key, text) for expert in preparation.TECHNOLOGIES.values()
              for key, text in getattr(expert, "PLANNING", {}).items()]
     keys = [key for key, _ in cards]
-    assert len(keys) == len(set(keys)) and not set(keys) - known
+    # a card names a Stack Analyzer technology, or the program of an expert Stack Analyzer does not recognize
+    assert len(keys) == len(set(keys)) and not set(keys) - known - set(preparation.TECHNOLOGIES)
     # six cards fit the guidance budget with their prefix, so one long card cannot displace a module's others
     assert all(len(f"\nGUIDANCE ({key}, verify against evidence): {text}") <= module_commands.SKILL_CHARS // 6
                for key, text in cards)
+
+
+def test_a_card_keyed_by_a_program_reaches_the_module_that_runs_it():
+    facts = {"tests:0": {"root": "lib", "argv": ["meson", "test", "-C", "build"]}}
+    cards = module_commands._skills("technology", {"root": "lib", "tools": []}, {}, facts)
+    assert set(cards) == {"meson"}
+    assert not module_commands._skills("technology", {"root": "app", "tools": []}, {}, facts)

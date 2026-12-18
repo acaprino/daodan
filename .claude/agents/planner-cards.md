@@ -20,8 +20,9 @@ Start from the request: one technology, one tool release, or a recheck of every 
    - `split`: releases the projects still use behave differently. Keep the card to what holds for all of
      them and propose the difference as a `VERSION_RULES` row under the root rule for experts. Never write
      a version condition into a card.
-   - `retired`: the pages no longer support the card, or its technology lost its Stack Analyzer ID or its
-     expert. Remove the card and move its row to «Retired» with the reason.
+   - `retired`: the pages no longer support the card, or its technology lost its expert, or the key it is
+     filed under (a Stack Analyzer ID, or the program its commands start with) no longer names it. Remove
+     the card and move its row to «Retired» with the reason.
    - `unread`: a page could not be fetched. Change nothing in the card. Record the address and the error in
      the row and leave its date as it was.
 4. For a new card first apply the register's entry conditions. Search for a ready, licensed source that

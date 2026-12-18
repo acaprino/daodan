@@ -6,6 +6,15 @@ import posixpath
 
 from .base import failure_marker, guarded, invocations
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # GNU Make manual 4.4.1, «Arguments to Specify the Goals», «Standard Targets», «Summary of Options»
+    # https://www.gnu.org/software/make/manual/make.html
+    "make": "make with no goal builds the first target of the first makefile, or .DEFAULT_GOAL. check and test "
+            "are the standard names for self tests. -C <dir> reads the makefiles there. Use only targets the "
+            "makefile defines. A generated Makefile needs its configure step first.",
+}
+
 NEED = None
 ENV = None
 
