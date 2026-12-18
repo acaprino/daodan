@@ -173,6 +173,13 @@ any measure of `map-docs`. The bound map stays the default when, on at least two
 of `source-only`. Otherwise the coordinator binds `map: null` by default and the
 map's binding becomes a gap with its cause.
 
+The rule for the review's own count of relations is written on 18 December 2026, before any measure of
+`link_read_rate` and with one of `cut_read_rate` (0.63, trial 8). Today `composition account` counts files: a cell
+closes when its reviewer read the file, whatever it did with the other end of a link. The account also keeps open a
+cut link whose other end the job's result does not list as read, and the report names it, when on two cases from
+different projects either holds for the default configuration: its median `cut_read_rate` is below 0.9, or a missed
+defect has the cause `use` in two of its three runs. Until then the benchmark is the only count of relations.
+
 ## Result
 
 None yet. Eight trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
