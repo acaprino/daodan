@@ -74,6 +74,16 @@ of the larger model, and no project loses a start that was ready or a suite that
 change. Count the text the nodes add. Offline, the readers give 3 nodes on Healthchecks, 5 on NormCap, 11 on
 Paperless-ngx, 9 on LLDAP and 6 on Alacritty, with no gap.
 
+**A start no longer waits for the tests. Not measured yet.** In the
+[pilot of 18 December](https://github.com/acaprino/daodan/actions/runs/50343247474) four of the five projects had a
+start no run tried, because a required test failed or the selected image could not run it; on Healthchecks the test
+the larger model found took away the image start that was ready, three repetitions of three. The start is now tried
+and the module is `not_verified`
+([ADR](../../docs/adr/2026-12-18-try-a-modules-start-whatever-its-tests-say.md)). Decision rule, written before the
+measure: at the same commits, Healthchecks is started (`ready` or `not_verified`) in every repetition of every arm,
+no project has fewer `ready` modules than in that run, and the starts of NormCap, of Paperless-ngx's `src-ui` and of
+the images are tried.
+
 All guidance is on by default (`skills=both`, the owner's rule of 18 December 2026). To attribute an effect,
 compare `skills=off` with `repository` first. Both read the same native plan,
 restore roots, locks, service declarations and CI evidence. The latter adds the reviewed
@@ -297,7 +307,9 @@ policy and one memory, and that each project appears once at the commit of its s
   the modules whose command Kiri took on), ready modules (`pronti`), test commands and passed tests, toolchain
   versions, gaps and cause, seconds, and the columns of the discovery (`stato_llm`, `chiamate_llm`, `risposte_llm`,
   `retry_llm`, `comandi_llm`, `citazioni_scartate`, `gateway_irraggiungibile`) and those of the correction
-  (`giri_correzione`, `pronti_senza_correzione`: the modules ready in round 0, `fine_correzione`);
+  (`giri_correzione`, `pronti_senza_correzione`: the modules ready in round 0, `fine_correzione`), and the modules
+  that started with a test of theirs not passed or not run (`avviati_non_verificati`; alone, they make the outcome
+  `avviato_non_verificato`);
 - `kiri-host.csv`: the network decisions by phase, tool, host and port;
 - `kiri-summary.json`: the counts by outcome, the pre-map gaps where an expected start is missing, the gaps where a
   module was started and none is ready, and the projects still missing.

@@ -122,7 +122,8 @@ runs with Daodan's unprivileged flags.
   `--chmod`, a `USER` other than root, `FROM scratch`, and a last `RUN` that does not run the indexer's build.
 - **`image_build_failed`, `image_port_missing`.** The image did not build (with the Dockerfile's line where
   BuildKit gives one), or neither Compose `ports` nor `EXPOSE` declares a port.
-- **`module_tests_need_image_runner`.** The image cannot run the module's required tests before it starts.
+- **`module_tests_need_image_runner`.** The image cannot run the module's required tests: it is started without
+  them, and the module is `not_verified`.
 - **`tests_failed`, `tests_not_started`** (stage a CI names). A `RUN` of the stage failed, at its line; or the
   build could not start. The stage runs with no recorder: it gives an outcome and no observed call.
 - **Egress.** Base image registries and the hosts a build reaches go through the run's proxy and its approvals.
