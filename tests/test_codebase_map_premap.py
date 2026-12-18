@@ -34,9 +34,14 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 def replay(name):
     """The runner of the outputs saved from a Linux container (`outputs/<name>.json`), with TypeScript's answers where
-    `tsc/record.py` recorded the case (`tsc/<name>.json`)."""
-    runs = [run for folder in ("outputs", "tsc") if (FIXTURES / folder / f"{name}.json").is_file()
-            for run in json.loads((FIXTURES / folder / f"{name}.json").read_text(encoding="utf-8"))["runs"]]
+    `tsc/record.py` recorded the case at `tsc.VERSION` (`tsc/<name>.json`)."""
+    runs = []
+    for path in (FIXTURES / "outputs" / f"{name}.json", FIXTURES / "tsc" / f"{name}.json"):
+        if path.is_file():
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            assert stored["versions"].get("typescript", tsc.VERSION) == tsc.VERSION, \
+                f"the recording is not at tsc.VERSION: record it again, tests/fixtures/premap/tsc/record.py {name}"
+            runs += stored["runs"]
     for run in runs:
         argv = run["command"]["argv"]
         if argv[3:4] == [renovate.YARN_NAME]:  # the capture has the descriptor-only form of Yarn's answer
