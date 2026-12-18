@@ -8,7 +8,8 @@ from pathlib import Path
 
 from daodan.core import confinement, preparation
 from daodan.core.commands import GRADES
-from daodan.core.preparation.base import folder, inside
+from daodan.core.paths import inside
+from daodan.core.preparation.base import folder
 from daodan.core.preparation import node_runtime
 
 TEST_TIMEOUT = 900

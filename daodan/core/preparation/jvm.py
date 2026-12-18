@@ -9,10 +9,11 @@ import shlex
 
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
+from daodan.core.paths import inside
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
-from .base import (PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, perimeter_files,
+from .base import (PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, perimeter_files,
                    restore_line, restores_for)
 from .mise import TOOL_VERSIONS
 

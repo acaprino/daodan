@@ -27,7 +27,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import disk_text, origin
-from daodan.core.preparation.base import inside
+from daodan.core.paths import inside
 
 NAME, VERSION, RANK = "requirements", "daodan/premap/v8", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.

@@ -45,6 +45,7 @@ from typing import Callable
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core.paths import inside
 from daodan.core.preparation import jvm as jvm_prep
 
 VERSION = "0.14.2"  # org.scip-code:scip-java, released 2026-11-12
@@ -260,7 +261,6 @@ _major = preparation.jdk_major
 daemon_jdk = jvm_prep.daemon_jdk
 for_tool = jvm_prep.for_tool
 wanted_jdk = jvm_prep.wanted_jdk
-inside = jvm_prep.inside
 applying = jvm_prep.applying
 
 
