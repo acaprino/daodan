@@ -335,6 +335,49 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
     assert secret_mask.masked(text, ".env")["text"] == text.replace(key, "*" * len(key))
 
 
+def _fly_macaroon(seed: str) -> str:
+    import base64
+    import hashlib
+
+    return base64.b64encode(hashlib.sha256(seed.encode()).digest() * 4).decode()[:120]
+
+
+@pytest.mark.parametrize("token", ["fo1_" + _hex("synthetic fly org token", 43),
+                                   "fm2_" + _fly_macaroon("synthetic fly macaroon"),
+                                   "fm1r_" + _fly_macaroon("synthetic fly read-only macaroon")])
+def test_a_bare_flyio_token_is_masked(scanner, token):
+    """Rule 31: Betterleaks's `flyio-access-token` reads a token only after `FlyV1 `; Gitleaks's, taken by the owner's
+    choice of 17 December 2026 (rule 10), reads the bare `fo1_`, `fm1a_`, `fm1r_` and `fm2_` tokens too."""
+    text = f'FLY_API_TOKEN="{token}"\n'
+    start = text.index(token)
+    assert engine.Finding("flyio.access-token", start, start + len(token)) in scanner.findings(text, "deploy.sh")
+
+
+@pytest.mark.parametrize("name, value", [
+    ("db.rb", "#{pw}"), ("db.py", "{password}"), ("db.py", "%(password)s"), ("deploy.sh", "$(cat /run/secrets/db)"),
+    ("database.yml.erb", "<%= ENV[pw] %>"), ("db.py", "getpass()"), ("form.ts", "Password"),
+    ("form.ts", "At least 8 characters"), ("db.py", "${DB_PASSWORD}"),
+])
+def test_code_and_text_after_a_quoted_user_name_are_left_alone(scanner, name, value):
+    """Rule 31: Titus's `np.generic.3` stays out. After a quoted user name it reads any 5 to 30 characters between
+    quotes as the password: an interpolation, a format verb, a command, a call or the text of a form, a mask of code
+    being a `not_secret` (rule 9). The test passwords and the sample password it would add are no harm (rule 10)."""
+    for text in (f'user = "admin"\npassword = "{value}"\n', f"username = 'admin'\npassword = '{value}'\n"):
+        assert scanner.findings(text, name) == [], text
+
+
+@pytest.mark.parametrize("name, text", [
+    ("Db.cs", 'var cs = "Server=db;Database=app;User Id=sa;Password=" + password + ";";'),
+    ("db.php", '$cs = "Server=db;Database=app;Password=" . $pw . ";";'),
+    ("db.py", "cs = f'Server=db;Database=app;Password=\"{pw}\";'"),
+    ("db.ps1", "$cs = 'Server=db;Database=app;Password=\"$Password\";'"),
+])
+def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name, text):
+    """Rule 31: Kingfisher's `connection-string.password.double-quoted` stays out: without its filter it masks code
+    and references between double quotes, as `single-quoted` does between single ones."""
+    assert scanner.findings(text, name) == []
+
+
 def test_every_generated_token_ends_at_markup():
     """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
     by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
@@ -548,3 +591,51 @@ def test_a_mapbox_secret_token_of_its_own_shape_is_masked_whole_with_an_undersco
         start = text.index(token)
         assert any(hit.rule == "mapbox.secret-access-token" and hit.start <= start and hit.end >= start + len(token)
                    for hit in scanner.findings(text))
+
+
+def test_a_mapbox_secret_token_with_an_underscore_is_masked_whole():
+    """COV-08: a secret token is `sk.`, the base64url of its JSON payload, a dot and the base64url of a 16-byte
+    signature (22 characters, as the sample token of Mapbox's Tokens API writes it)."""
+    import base64
+    import hashlib
+
+    from daodan.core import secret_mask
+
+    def b64url(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    payload = b64url(json.dumps({"u": "synthetic", "a": _hex("mapbox account", 25)}, separators=(",", ":")).encode())
+    signature = next(b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16]) for n in range(1000)
+                     if "_" in b64url(hashlib.sha256(f"mapbox signature {n}".encode()).digest()[:16])[:12])
+    token = "sk." + payload + "." + signature
+    text = f"MAPBOX_SECRET_TOKEN={token}\n"
+    assert secret_mask.masked(text, ".env")["text"] == text.replace(token, "*" * len(token))
+
+
+BOX_TOKEN = _hex("box synthetic developer token", 32)
+
+
+@pytest.mark.parametrize("name, text", [
+    (".env", f"BOX_ACCESS_TOKEN={BOX_TOKEN}\n"), (".env", f"MY_BOX_DEVELOPER_TOKEN={BOX_TOKEN}\n"),
+    ("config.yml", f"box_client_secret: '{BOX_TOKEN}'\n"), ("app.js", f'const boxToken = "{BOX_TOKEN}";\n'),
+])
+def test_a_box_developer_token_is_masked(name, text):
+    """Betterleaks's `box-api-access-token` reads Box's 32-character developer token after a name with `box`."""
+    from daodan.core import secret_mask
+
+    checked = secret_mask.masked(text, name)
+    assert checked["text"] == text.replace(BOX_TOKEN, "*" * 32) and "box.api-access-token" in checked["kinds"]
+
+
+@pytest.mark.xfail(strict=True, reason="Betterleaks's `box-api-access-token` has no boundary before `box` (COV-09), and "
+                   "an override cannot add one; a rule of Daodan's own needs a Box token seen in 2 projects (rule 11), "
+                   "and none of the 105 holds one (rule 34 of the benchmark, docs/upstream-gaps.md)")
+@pytest.mark.parametrize("name, text", [
+    (".env", f"TYPEBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"CODESANDBOX_API_KEY={BOX_TOKEN}\n"),
+    (".env", f"NETBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"BRAINTREE_SANDBOX_PRIVATE_KEY={BOX_TOKEN}\n"),
+    (".env", f"DROPBOX_KEY={BOX_TOKEN}\n"),
+    ("Panel.vue", "  components: { InboxActions, Inbox, "
+                  + BOX_TOKEN.translate(str.maketrans("0123456789", "ghijklmnop")) + " },\n"),
+])
+def test_a_name_that_only_ends_in_box_is_not_box(scanner, name, text):
+    assert [hit for hit in scanner.findings(text, name) if hit.rule == "box.api-access-token"] == []

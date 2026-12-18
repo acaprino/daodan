@@ -12,8 +12,9 @@ symptom. Separate an upstream review from a change to the shipped catalog.
    List every tag newer than the pin and upstream HEAD with `git ls-remote` as Maintenance step 1 shows,
    not only the next tag, and read files at a tag from the official raw, npm or Go module address. The GitHub
    API may be unavailable; that is no reason to stop. Re-check every condition the register sets for taking,
-   deferring or retiring something. Record version, digest, license, changes to captures, exclusions and
-   unsupported forms.
+   deferring or retiring something. Weigh a rule that rule 17 left out again against the corpus and the oracle's
+   documented formats (`tests/secret_formats.py`; rules 24 and 33 of the benchmark). Record version, digest,
+   license, changes to captures, exclusions and unsupported forms.
 2. Keep the existing Daodan ID when the same credential arrives through another detector. Check the actual
    value selected by each variant. Keep variants with different contexts. Review placeholders separately.
    For an original rule, read the format in the provider's documentation or official SDK, cite it in

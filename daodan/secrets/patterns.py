@@ -48,6 +48,9 @@ SOURCES = {
 }
 DIALECTS = {"titus": "regexp2", "secretlint": "javascript"}  # `translate`'s dialect of each catalogue's expressions, `re2` when not named
 MAX_BYTES = 8 * 1024 * 1024  # upper bound on a downloaded catalogue file (4.6 MB for Titus 1.3.1's module)
+# The workflow that rebuilds the catalog from the pinned catalogues on each pull request into `develop` and compares it
+# with the committed one: what `check` cannot rewrite offline, the variants read from a catalogue file.
+WORKFLOW = ".github/workflows/secret-catalog.yml"
 # The keys of a rule that each reader takes, then those it knowingly leaves to the tool (descriptions, scores,
 # validators, entropy and other filters, which have no authority over masking: README.md). Any other key is a schema
 # change that can move the secret: Betterleaks 2.0 writes `valueGroup` where 1.x wrote `secretGroup`, and a reader that
@@ -368,6 +371,9 @@ def _validate(register: dict) -> None:
             raise ValueError(f"{PATH.name}: `{source}` must hold `except`, each rule id with the harm that keeps it out")
         elif "components" in register[source] and not _strings(register[source]["components"]):
             raise ValueError(f"{PATH.name}: `{source}.components` must be a list of rule ids")
+        both = sorted(set(register[source].get("components", ())) & set(left_out))
+        if both:  # a part is taken (`components`) or left out with its harm (`except`), never both
+            raise ValueError(f"{PATH.name}: `{source}` names {both[0]} both under `components` and under `except`")
     if not isinstance(register["identities"], dict) or not register["identities"]:
         raise ValueError("the catalog needs identities")
     if not register["secretlint"]:
@@ -431,6 +437,17 @@ def _verify(data: dict, register: dict) -> None:
             or data["placeholders"] != register["placeholders"] or not actual
             or actual != {name: sorted(refs) for name, refs in expected.items()}):
         raise ValueError("source pins, register or identities differ")
+    # What the register writes by itself is written again here, offline: Daodan's own variants and every override. A
+    # variant read from a pinned catalogue needs its file: `build` rewrites it, and the catalog workflow compares.
+    variants = {ref: variant for rows in data["rules"].values() for variant in rows for ref in variant["from"]}
+    for entry in entries(register, "daodan", register["patterns"]):
+        ref = entry.pop("name")
+        if {key: value for key, value in variants[ref].items() if key != "from"} != {
+                **entry, **register["overrides"].get(ref, {})}:
+            raise ValueError(f"{ref} is not the variant the register writes")
+    for ref, override in register["overrides"].items():
+        if any(variants[ref].get(key) != value for key, value in override.items()):
+            raise ValueError(f"{ref} does not hold its override")
     catalog.compile_catalog(data)
 
 
@@ -478,7 +495,8 @@ def build(fetched: Iterable[Path] = (), *, report: Path | None = None) -> Path:
 
 
 def check() -> list[str]:
-    """Offline integrity, policy and mapping checks. CI also repeats the intake from pinned source data."""
+    """Offline integrity, policy and mapping checks; Daodan's own variants and the overrides are written again from the
+    register. The variants read from the pinned catalogues need their files: `WORKFLOW` rebuilds and compares them."""
     try:
         register = load()
         _validate(register)

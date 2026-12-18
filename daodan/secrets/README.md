@@ -42,14 +42,17 @@ variants for each ID. Identical matchers share a variant with multiple origins i
 capture, path, keyword, check, line scope or resumption point keeps a separate variant. Matches of
 the same ID on the same interval yield one finding. All intervals across all IDs contribute to the mask.
 `sources` records versions and file digests. The register digest and catalog checksum detect stale inputs
-and accidental edits. The independent rebuild in Actions checks the source translations.
+and accidental edits. A hand edit that writes the checksum again is found offline in Daodan's own variants and
+the overrides, which `check` writes again from the register. A variant read from a pinned catalogue needs that
+file: the rebuild in the [catalog workflow](../../.github/workflows/secret-catalog.yml) compares it on each pull
+request into `develop`. A direct push to `develop` is not rebuilt.
 
 ### Intake
 
 | Input | Data and review boundary |
 |---|---|
 | Secretlint | [Port](secretlint.py) reads pinned TypeScript with tree-sitter. Compare each changed file with its `PORTS` digest and [local checks](checks.py). Pattern numbers after `#` start at 1 in the selected port. Review the split by prefix when a pattern covers several credentials. |
-| Betterleaks | TOML, including the reviewed standalone `components`. Compare its filter with our policy using the intake report. |
+| Betterleaks | TOML, including the reviewed standalone `components`. A part that a measured harm keeps out is under `except` alone: the register refuses a part named in both. Compare its filter with our policy using the intake report. |
 | Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
 | Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
 | Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |
@@ -118,7 +121,8 @@ agent only in a trusted project and with the session's sandbox.
 2. Update the adapter's pin, URL and SHA-256 together. Check the [notices](../data/REGISTRY-NOTICES.md).
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
-   unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
+   unsupported expressions; a rule that rule 17 left out is weighed against the corpus and the oracle's documented
+   formats too (rules 24 and 33 of the benchmark). An eligible unmapped rule or a missing mapped one stops the build.
    So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 1.x's `secretGroup`,
    which 2.0 replaced by `valueGroup`): read what it does upstream, then take it in the reader or list it among the
    keys left to the tool.
@@ -126,7 +130,9 @@ agent only in a trusted project and with the session's sandbox.
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
    and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
-   to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
+   to `patterns`. Add `daodan:<id>` to `identities`. A rule that replaces an upstream one (Titus's connection string
+   rule, rule 35 of the benchmark) puts that one under `except`, naming the replacement, and keeps its row in
+   `docs/upstream-gaps.md`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.
    Add a [credential probe](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
@@ -168,6 +174,8 @@ python -m pytest -q tests/test_secrets_*.py tests/test_codebase_map_secret_mask.
 `build` also accepts repeated `--catalogue FILE` arguments for previously downloaded inputs.
 Every file must match a pin. Missing inputs are downloaded over HTTPS with an 8 MiB limit per file.
 `check` works offline and validates classification, register, identities, provenance, checksum and compilation.
+It writes Daodan's own variants and the overrides again from the register, and its last line names the workflow
+that compares the variants of the pinned catalogues.
 `classify` prints a JSON object keyed by the paths given. The same commands are available under `daodan secrets`.
 
 ## Data files
@@ -180,7 +188,9 @@ The secret register and runtime catalog are described [above](#secret-rules).
 `tests/test_secrets_module.py` holds the contract: no import of `daodan.core`, the command in process and in a fresh
 process, the three kinds on real names, `filter_env_paths` and `find_env_shell`, what `engine_rule` writes for each
 form of expression and what it refuses, the readers of Kingfisher and Titus with the secret each takes, each reader refusing a rule key it does not know, the files
-`build` joins, `check` on a file `build` would not write and `build` when the download fails. On Modal,
+`build` joins, `check` on a file `build` would not write (also a hand edit with its checksum written again; a strict
+`xfail` keeps the edit of a variant read from a pinned catalogue, which only the workflow refuses) and
+`build` when the download fails. On Modal,
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the
 catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,

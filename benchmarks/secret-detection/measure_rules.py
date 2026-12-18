@@ -28,8 +28,8 @@ Report: the findings of each taken rule, grouped with the canary preset's findin
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
 that shares a place or a value with it, else of `labels.json` under its own key; of the examples, only what a rule
 finds in one the catalogue gives as no secret of that rule is labelled. `--queue` writes the unlabelled ones, with
-their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17 and 19
-of the README.
+their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17, 19 and
+24 of the README, 17 and 24 as rule 32 reads them: on intervals, with the catalog's placeholders on both sides.
 
 `--times` (rule 20): the engine with Daodan's configuration, timed on the corpus.
 """
@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import importlib.util
 import json
 import os
@@ -50,7 +51,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from daodan.secrets import engine, patterns  # noqa: E402
+from daodan.secrets import catalog, engine, patterns  # noqa: E402
 
 ENGINES = ("canary", "rules")
 STEMS = {"betterleaks": "rules"}  # the name of a catalogue's files, when it is not the catalogue's
@@ -73,8 +74,11 @@ def _named(source: str) -> str:
 
 def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[str]]:
     """The rules `entries` takes with nothing left out, the reason of each refused one, and those the catalogue
-    never reports alone that the register does not name as secrets (`components`)."""
-    components = patterns.load()[source].get("components", [])
+    never reports alone that the register does not name as secrets (`components`, or `except` for a part a harm
+    keeps out: it is measured again as the other rules left out are)."""
+    block = patterns.load()[source]
+    parts = {rule["id"] for rule in rules if rule.get("skipReport")}
+    components = [*block.get("components", []), *sorted(parts & set(block.get("except", {})))]
     taken = patterns.entries({source: {"except": {}, "components": components}}, source, rules)
     names = {entry["name"] for entry in taken}
     refused, unreported = {}, []
@@ -303,10 +307,12 @@ def _engine(rules: list[dict]) -> engine.Engine:
 
 
 def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source: str) -> tuple[list[dict], dict]:
-    """The findings of `scanner` on `files` of `project`, as `Engine.findings` makes them, each rule timed on each file
-    (rule 19): `{rule id: [seconds, file]}` where a rule took more than `SLOW`. A file with a NUL in its first 8 kB is
-    binary and not read, as Betterleaks does; a text is read as UTF-8 without its BOM, as Secretlint does."""
-    found, slowest = [], {}
+    """The findings of `scanner` on `files` of `project`, as `Engine.findings` makes them, each with its interval in
+    the file's UTF-8 (`start`, `end`), each rule timed on each file (rule 19): `{rule id: [seconds, file]}` where a rule
+    took more than `SLOW`. A value the scanner's placeholders take is dropped, as `Engine.findings` drops it. A file with
+    a NUL in its first 8 kB is binary and not read, as Betterleaks does; a text is read as UTF-8 without its BOM, as
+    Secretlint does."""
+    found, slowest, placeholder = [], {}, scanner._placeholder
     for name in files:
         data = (project / name).read_bytes()
         if b"\0" in data[:8192]:
@@ -322,17 +328,25 @@ def engine_scan(scanner: engine.Engine, project: Path, files: list[str], source:
             if took > max(SLOW, slowest.get(rule, [0])[0]):
                 slowest[rule] = [round(took, 3), name]
             for begin, end in spans:
-                if end > begin:
-                    found.append(measure._finding(project, name, encoded.count(b"\n", 0, begin) + 1,
-                                                  _named(source) + rule,
-                                                  encoded[begin:end].decode("utf-8", "surrogatepass")))
+                value = encoded[begin:end].decode("utf-8", "surrogatepass")
+                if end > begin and not (placeholder and placeholder(value)):
+                    found.append(dict(measure._finding(project, name, encoded.count(b"\n", 0, begin) + 1,
+                                                       _named(source) + rule, value), start=begin, end=end))
     return found, slowest
 
 
+def _placeholders() -> engine.Placeholders:
+    """The placeholders of the shipped catalog (rule 22), which `Engine.findings` drops in every rule's secret."""
+    policy = catalog.read(patterns.RULES)["placeholders"]
+    return engine.Placeholders(tuple(policy["matches"]), tuple(policy["contains"]))
+
+
+@functools.cache
 def _configured(source: str) -> engine.Engine:
-    """The engine with the rules Daodan's register takes from every catalogue but `source` (rule 17)."""
-    return engine.Engine(rule for rule in patterns.rules(by_origin=True)
-                         if not rule.name.startswith(source + ":"))
+    """The engine with the rules Daodan's register takes from every catalogue but `source`, and the catalog's
+    placeholders (rules 17 and 24, as rule 32 reads them)."""
+    return engine.Engine((rule for rule in patterns.rules(by_origin=True) if not rule.name.startswith(source + ":")),
+                         _placeholders())
 
 
 def measured_engine(source: str, project: Path, folder: Path, work: Path, scanner: engine.Engine, ids: set[str],
@@ -361,8 +375,9 @@ def measured_engine(source: str, project: Path, folder: Path, work: Path, scanne
     seconds = round(time.monotonic() - start, 2)
     if source == "titus":
         raw["titus_bare"] = _titus_alone(work, project, bare, raw)
-    if folder.name.endswith("-examples-rules"):  # rule 17: the engine with the other catalogues, Secretlint's included
-        raw["daodan"] = engine_scan(_configured(source), project, files, source)[0]
+        # rules 17 and 24: the engine with the other catalogues, Secretlint's included, where `rules` finds something
+        raw["daodan"] = engine_scan(_configured(source), project, sorted({item["file"] for item in raw["rules"]}),
+                                    source)[0]
     (folder / f"{stem}-engine.json").write_text(json.dumps(raw, indent=1), encoding="utf-8")
     return {"files": len(files), "seconds": {"engine": seconds}, "filtered": filtered, "slowest": slowest,
             "findings": {engine_name: by_rule(raw[engine_name], source) for engine_name in ("rules", named)}}
@@ -461,21 +476,44 @@ def engine_times(arguments) -> int:
     return 0
 
 
+def _covered(span: tuple[int, int], spans: list[tuple[int, int]]) -> bool:
+    """Interval cover, by a sweep over `spans` sorted by their start: whether their union holds every byte of `span`."""
+    reach, end = span
+    for begin, finish in sorted(spans):
+        if begin > reach:
+            break
+        reach = max(reach, finish)
+    return reach >= end
+
+
+def _spans(items: list[dict]) -> dict[str, list[tuple[int, int]]]:
+    """The intervals of `items` in each file."""
+    spans = collections.defaultdict(list)
+    for item in items:
+        spans[item["file"]].append((item["start"], item["end"]))
+    return spans
+
+
+def _left(items: list[dict], spans: dict, placeholder) -> list[dict]:
+    """Rule 32: the findings of `items` that the intervals `spans` (of Daodan's configuration without the source's
+    rules) leave or leave in part, in the same file; a value the catalog's placeholders take is masked by neither."""
+    return [item for item in items if not placeholder(item["value"])
+            and not _covered((item["start"], item["end"]), spans.get(item["file"], []))]
+
+
 def _needless(raw: dict | None, source: str) -> set[str]:
-    """Rule 17: the rules each of whose examples that hold a secret (`pos-*`, as the reference reads its secret) holds a
-    finding of Daodan's configuration as built, without the source's rules, that holds that secret."""
+    """Rule 17, as rule 32 reads it: the rules each of whose examples that hold a secret (`pos-*` of the rule's own
+    folder) the configuration without the source's rules masks wherever the rule does (`_left`). A rule rule 8 does not
+    keep out finds there the values the reference finds."""
     if raw is None:
         return set()
-    masked = collections.defaultdict(list)
-    for item in raw["daodan"]:
-        masked[item["file"]].append(item["value"])
-    examples = collections.defaultdict(lambda: collections.defaultdict(set))
-    for item in raw[f"{source}_bare"]:
-        rule_folder, name = item["file"].split("/", 1)
-        if name.startswith("pos-") and item["rule"] == rule_folder:
-            examples[item["rule"]][item["file"]].add(item["value"])
-    return {rule for rule, files in examples.items()
-            if all(any(secret in value for value in masked[file]) for file, secrets in files.items() for secret in secrets)}
+    found = collections.defaultdict(list)
+    for item in raw["rules"]:
+        rule, (folder, name) = _rule(item, source), item["file"].split("/", 1)
+        if rule == folder and name.startswith("pos-"):
+            found[rule].append(item)
+    placeholder, spans = _placeholders().compiled(), _spans(raw["daodan"])
+    return {rule for rule, items in found.items() if not _left(items, spans, placeholder)}
 
 
 def _first_measure_labels(case: str, first: dict, labels: dict) -> dict:
@@ -500,6 +538,11 @@ def report_all(arguments) -> int:
     differs: dict[str, list] = collections.defaultdict(list)
     harms: dict[str, list] = collections.defaultdict(list)  # rule 9: where it masks a `not_secret`
     projects: dict[str, set] = collections.defaultdict(set)  # the projects of its tokens the canary misses
+    # rules 23 and 24 (32): by label, the places of the corpus where a rule masks what the configuration leaves, and
+    # the negative examples where it does
+    alone: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    negatives: collections.Counter = collections.Counter()
+    placeholder = _placeholders().compiled()
     raws, queue, seconds = {}, [], collections.Counter()
     for case, row in results["cases"].items():
         if "error" in row:
@@ -525,6 +568,9 @@ def report_all(arguments) -> int:
         first = {"canary": []} if case == examples else json.loads(
             (work / case / "secrets.json").read_text(encoding="utf-8"))
         known = _first_measure_labels(case, first, labels)
+        at, spans = collections.defaultdict(list), _spans(raw["daodan"]) if source == "titus" else {}
+        for item in raw["rules"]:
+            at[item["file"], item["line"], item["sha256"]].append(item)
         for group in report.groups({"canary": first["canary"], "rules": raw["rules"]}, ENGINES):
             rules = {item.split(named, 1)[1] for item in group["rules"] if item.startswith("rules:")}
             if not rules or (case == examples and not Path(group["file"]).name.startswith("neg-")):
@@ -540,6 +586,13 @@ def report_all(arguments) -> int:
                     projects[rule].add(case)
                 if label == "not_secret":
                     harms[rule].append([case, group["file"], group["line"]])
+                if source == "titus" and _left([item for member in dict.fromkeys(group["members"])
+                                                for item in at.get(member, []) if _rule(item, source) == rule],
+                                               spans, placeholder):
+                    if case == examples:
+                        negatives[rule] += 1
+                    else:
+                        alone[rule][label or "unlabelled"] += 1
             if label is None:
                 lines = (project / group["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
                 line = lines[group["line"] - 1][:300] if 0 < group["line"] <= len(lines) else ""
@@ -551,7 +604,8 @@ def report_all(arguments) -> int:
                 slow[rule] = [took, f"{case}/{file}"]
     if source == "titus":
         needless = _needless(raws.get(examples), source)
-    decided = differs.keys() | harms.keys() | slow.keys() | needless  # rules 8, 9, 16 and 17 need no label
+    # rules 8, 9, 16 and 17 need no label; rule 24 the labels of what a rule rule 17 leaves out masks alone
+    decided = differs.keys() | harms.keys() | slow.keys() | {rule for rule in needless if not alone[rule]}
     queue = [item for item in queue if not decided.issuperset(item["rules"])]
     decisions = {}
     for rule in results["taken"]:
@@ -562,6 +616,11 @@ def report_all(arguments) -> int:
             decision = "out: masks a not_secret (9)"
         elif rule in slow:
             decision = "out: over 1 s on one file (16)"
+        elif rule in needless and alone[rule]["provider_token"]:
+            decision = ("out: alone it masks a provider_token of the corpus, and a negative example (23, 24)"
+                        if negatives[rule] else "taken: alone it masks a provider_token of the corpus (24)")
+        elif rule in needless and alone[rule]["unlabelled"]:
+            decision = "pending: unlabelled findings"
         elif rule in needless:
             decision = "out: the configuration masks its examples (17)"
         elif any(label.startswith("unlabelled") for label in counts):
@@ -573,6 +632,8 @@ def report_all(arguments) -> int:
                            "differs": len(differs.get(rule, [])), "differs_first": differs.get(rule, [])[:10]}
         if rule in slow:
             decisions[rule]["slowest"] = slow[rule]
+        if alone[rule] or negatives[rule]:
+            decisions[rule].update(alone=dict(sorted(alone[rule].items())), negatives_left=negatives[rule])
     summary = {source: results[source], "refused": len(results["refused"]),
                "unreported": len(results["unreported"]), "taken": len(results["taken"]), "seconds": dict(seconds),
                "decisions": collections.Counter(d["decision"] for d in decisions.values()),

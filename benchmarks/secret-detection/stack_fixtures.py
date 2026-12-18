@@ -122,6 +122,7 @@ def probes():
         ("ibmcloud", "ibm-cloud.user-api-key", "IBMCLOUD_API_KEY", h[:44]),
         ("influxdb", "influxdb.api-token", "INFLUXDB_TOKEN", long[:86] + "=="),
         ("inngest", "inngest.signing-key", "INNGEST_SIGNING_KEY", "signkey-prod-" + h),
+        # A legacy shape: the Basic Display API's token (Titus's `np.instagram.1`), retired on 4 December 2024.
         ("instagram", "instagram.graph-api-access-token", "INSTAGRAM_ACCESS_TOKEN", "IGQVJ" + h),
         ("intercom", "intercom.api-key", "INTERCOM_API_KEY", h[:60]),
         ("ionic", "ionic.personal-access-token", "IONIC_TOKEN", "ion_" + h[:42]),
@@ -236,6 +237,12 @@ def probes():
     yield "snowflake", "snowflake.programmatic-access-token", ".env", "SNOWFLAKE_TOKEN=", long[:124]
     yield "woocommerce", "woocommerce.consumer-secret", ".env", "WOO_CONSUMER_SECRET=", "cs_" + h[:40]
     yield "supabase", "supabase.project-api-key", ".env", "SUPABASE_SECRET_KEY=", "sb_secret_" + h[:31]
+    # Instagram's Basic Display API, whose `IGQVJ` tokens the case above holds, ended on 4 December 2024
+    # (https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api/). Its replacement,
+    # the Instagram API with Instagram Login, documents no token format. `IGAA` and base64url is the shape the review's
+    # coverage matrix probes for its tokens, and no rule reads it: a known miss (stack-review.json).
+    yield ("instagram", "instagram.graph-api-access-token", ".env", "INSTAGRAM_ACCESS_TOKEN=",
+           "IGAA" + base64.urlsafe_b64encode(bytes.fromhex(long[:240])).decode(), "", "instagram-login")
     # A short-term Bedrock key is the base64 of a presigned bedrock.amazonaws.com URL; the signature sits past the
     # fixed prefix (https://github.com/aws/aws-bedrock-token-generator-python, token_generator.py).
     presigned = ("bedrock.amazonaws.com/?Action=CallWithBearerToken&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ASIA"

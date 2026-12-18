@@ -576,6 +576,90 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
         patterns.build([other])
 
 
+def test_a_part_of_a_rule_is_taken_or_left_out_never_both():
+    """`components` takes a part of another rule that is a secret itself, `except` leaves a rule out with its harm: a
+    part named in both lists is refused, so the intake reports it under one reason (INTAKE-10)."""
+    from daodan.secrets import patterns
+
+    register = patterns.load()
+    patterns._validate(register)
+    for source in ("betterleaks", "gitleaks", "kingfisher", "titus"):
+        assert not set(register[source].get("components", ())) & set(register[source]["except"]), source
+    named = register["betterleaks"]["components"][0]
+    both = dict(register, betterleaks={**register["betterleaks"],
+                                       "except": {**register["betterleaks"]["except"], named: "a harm"}})
+    with pytest.raises(ValueError, match=f"`betterleaks` names {named} both under `components` and under `except`"):
+        patterns._validate(both)
+
+
+def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the_rebuild_for_the_rest(tmp_path,
+                                                                                                     monkeypatch):
+    """A hand edit of the shipped catalog with its checksum written again (INTAKE-09): `check` writes Daodan's own
+    variants and every override again from the register and refuses one that differs. A variant read from a pinned
+    catalogue needs that file: the workflow `check` names rebuilds the catalog and compares it with the committed one."""
+    import yaml
+    from daodan.secrets import catalog, patterns
+
+    said = io.StringIO()
+    assert secrets.main(["check"], stdout=said) == 0
+    assert f"build` in {patterns.WORKFLOW}, on each pull request into develop" in said.getvalue()
+    workflow = yaml.safe_load((REPO_ROOT / patterns.WORKFLOW).read_text(encoding="utf-8"))
+    pulls = workflow[True]["pull_request"]  # YAML 1.1 reads the key `on` as true
+    assert pulls["branches"] == ["develop"] and "daodan/data/secret-patterns.json" in pulls["paths"]
+    runs = [step.get("run", "") for job in workflow["jobs"].values() for step in job["steps"]]
+    rebuilt = next(at for at, run in enumerate(runs) if "python -m daodan.secrets build" in run)
+    assert any("git diff --exit-code" in run and "daodan/data/secret-patterns.json" in run for run in runs[rebuilt:])
+
+    register, shipped = patterns.load(), catalog.read(patterns.RULES)
+
+    def edited(ref: str, key: str, value: object) -> list[str]:
+        return _check_edited(tmp_path, monkeypatch, shipped, ref, key, value)
+
+    own = f"daodan:{register['patterns'][0]['id']}"
+    variant = _variant(shipped, own)
+    assert edited(own, "take", variant["take"]) == []  # the same catalog, written again
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    for key, value in (("expression", variant["expression"] + "never"), ("keywords", ["never"]), ("take", 9)):
+        assert edited(own, key, value) == [f"{stale}: {own} is not the variant the register writes"], key
+    ref, override = next((ref, held) for ref, held in register["overrides"].items() if not ref.startswith("daodan:"))
+    for key in override:
+        assert edited(ref, key, ["changed"]) == [f"{stale}: {ref} does not hold its override"], key
+
+
+@pytest.mark.xfail(strict=True, reason="INTAKE-09's rest: offline, `check` cannot write again a variant read from a "
+                   "pinned catalogue, which needs the catalogue's file; the rebuild of `patterns.WORKFLOW` compares it "
+                   "on each pull request into develop, and a direct push to develop is not rebuilt")
+@pytest.mark.parametrize("key", ["expression", "keywords"])
+def test_check_refuses_a_hand_edit_of_a_variant_read_from_a_pinned_catalogue(tmp_path, monkeypatch, key):
+    from daodan.secrets import catalog, patterns
+
+    register, shipped = patterns.load(), catalog.read(patterns.RULES)
+    upstream = next(ref for rows in shipped["rules"].values() for row in rows for ref in row["from"]
+                    if not ref.startswith("daodan:") and ref not in register["overrides"])
+    value = _variant(shipped, upstream)["expression"] + "never" if key == "expression" else ["never"]
+    assert _check_edited(tmp_path, monkeypatch, shipped, upstream, key, value) != []
+
+
+def _variant(data: dict, ref: str) -> dict:
+    return next(variant for rows in data["rules"].values() for variant in rows if ref in variant["from"])
+
+
+def _check_edited(tmp_path, monkeypatch, shipped: dict, ref: str, key: str, value: object) -> list[str]:
+    """What `check` says of the `shipped` catalog with `key` of `ref`'s variant set to `value` and its checksum written
+    again, as a hand edit would leave it."""
+    import copy
+
+    from daodan.secrets import catalog, patterns
+
+    data = copy.deepcopy(shipped)
+    _variant(data, ref)[key] = value
+    data["sha256"] = catalog.digest({name: held for name, held in data.items() if name != "sha256"})
+    path = tmp_path / "secret-patterns.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(patterns, "RULES", path)
+    return patterns.check()
+
+
 def test_build_says_in_one_line_when_the_catalogue_cannot_be_fetched(monkeypatch):
     import http.client
     from daodan.formats import catalog

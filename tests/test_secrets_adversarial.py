@@ -73,22 +73,18 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
     ("jdbc-postgres-password", "missing"): (MISSING + ": a `password=` query parameter of a JDBC URL (Kingfisher's "
                                             "`jdbc-query` is refused: RE2 does not read its repetition)",
                                             EVERY_CONTEXT),
-    ("alibaba-access-key-id", "missing"): (MISSING + ": Gitleaks's `alibaba-access-key-id` waits for comparison",
-                                           EVERY_CONTEXT),
+    ("alibaba-access-key-id", "missing"): (MISSING + ": the AccessKey ID names a user and its secret verifies it, so "
+                                           "Gitleaks's `alibaba-access-key-id` stays out by rule 23 and Betterleaks reads "
+                                           "the ID only as a part of `alibaba-secret-key`", EVERY_CONTEXT),
     ("notion-token", "missing"): ("the rules read `ntn_` and 11 digits, a shape Notion does not document; the "
                                   "synthetic token has none", EVERY_CONTEXT),
-    **{(name, "context"): (CONTEXT_BOUND, ("bare", "bare-no-newline", "after-text-no-newline", "python-call",
-                                           "k8s-data-base64", "url-query", "embedded-sentence", "concatenated",
-                                           "html-attribute", "sql", "markdown-code")) for name in (
-        "mapbox-secret-token", "airtable-pat")},
-    ("plaid-access-token", "context"): (CONTEXT_BOUND, (
-        "bare", "bare-no-newline", "after-text-no-newline", "json-escaped-quotes", "xml-element", "plist",
-        "plist-one-line", "python-call", "typescript-template", "csharp-verbatim", "shell-backslash-quotes",
-        "k8s-data-base64", "terraform", "url-query", "embedded-sentence", "concatenated", "html-attribute", "sql",
-        "markdown-code")),
+    ("mapbox-secret-token", "context"): (CONTEXT_BOUND, (
+        "bare", "bare-no-newline", "after-text-no-newline", "python-call", "k8s-data-base64", "url-query",
+        "embedded-sentence", "concatenated", "html-attribute", "sql", "markdown-code")),
+    # Rule 33 of the benchmark took Titus's `np.mailchimp.1`, which reads the key within 20 characters of `mailchimp`
+    # or `mc` in any form (XML, JSON with escaped quotes, a template, a verbatim string): far from the name it stays.
     ("mailchimp-api-key", "context"): (CONTEXT_BOUND, (
-        "bare", "bare-no-newline", "after-text-no-newline", "json-escaped-quotes", "xml-element", "xml-attribute",
-        "plist", "plist-one-line", "python-call", "typescript-template", "csharp-verbatim", "shell-backslash-quotes",
+        "bare", "bare-no-newline", "after-text-no-newline", "plist", "plist-one-line", "python-call",
         "k8s-data-base64", "terraform", "url-query", "embedded-sentence", "concatenated", "html-attribute", "sql",
         "markdown-code")),
     **{(name, "over"): (OVER_URI, tuple(sorted(NAMED - {"env", "env-export", "env-crlf", "env-bom", "yaml", "ini",
@@ -109,11 +105,6 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
                                          ("xml-element", "xml-attribute", "plist", "plist-one-line",
                                           "typescript-template", "csharp-verbatim", "json-escaped-quotes",
                                           "shell-backslash-quotes", "terraform")),
-    ("algolia-admin-key", "named"): ("Algolia's admin key (32 hex digits) is read only next to the word `algolia` "
-                                     "with an `=` or `:`", ("xml-element", "xml-attribute", "plist", "plist-one-line",
-                                                            "typescript-template", "csharp-verbatim",
-                                                            "json-escaped-quotes", "shell-backslash-quotes",
-                                                            "terraform")),
 }
 
 
@@ -133,7 +124,7 @@ def _cases(fmt: F.Format):
 
 # Formats whose provider rule needs the provider's name nearby (CONTEXT_BOUND): where a generic rule masks the value
 # exactly (a curl header, a .NET setting), the mask is right and only the provider's ID is missing.
-NAME_BOUND = {"plaid-access-token", "mailchimp-api-key", "mapbox-secret-token", "airtable-pat"}
+NAME_BOUND = {"mailchimp-api-key", "mapbox-secret-token"}
 
 
 def _verdict(fmt: F.Format, context: F.Context) -> dict:
@@ -212,7 +203,7 @@ ADJACENT_KNOWN = {
                                                                           "!", "?", "@", "*", "%", "$", "^",
                                                                           "\u00a0"}),
     **{name: (CONTEXT_BOUND + ": alone on a line it is not read", set(DELIMITERS)) for name in (
-        "plaid-access-token", "mailchimp-api-key", "mapbox-secret-token", "airtable-pat")},
+        "mailchimp-api-key", "mapbox-secret-token")},
     **{name: (MISSING, set(DELIMITERS)) for name in (
         "alibaba-access-key-id", "stripe-organization-key", "stripe-webhook-secret", "braintree-access-token",
         "flutterwave-secret-key", "notion-token")},
