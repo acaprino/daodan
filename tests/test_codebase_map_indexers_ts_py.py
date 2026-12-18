@@ -475,6 +475,19 @@ def test_a_yarn_project_on_plug_n_play_is_laid_out_in_node_modules_for_the_index
             "reads no .pnp.cjs")}]
 
 
+def test_the_linker_is_the_top_level_node_linker_yarn_reads_from_its_yaml(tmp_path):
+    """.yarnrc.yml is YAML: only its top-level `nodeLinker` chooses the linker, quoted or not; a key of the same name
+    under another one (a package extension, a plugin's settings) does not; a file YAML cannot parse is Yarn's to
+    refuse, and the restore is left as it is."""
+    for name, text, plug in (("quoted", 'nodeLinker: "node-modules"\n', False), ("pnpm", "nodeLinker: pnpm\n", False),
+                             ("pnp", "nodeLinker: pnp\n", True),
+                             ("nested", "packageExtensions:\n  nodeLinker: node-modules\n", True),
+                             ("broken", "nodeLinker: [\n", False)):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / ".yarnrc.yml").write_text(text, encoding="utf-8")
+        assert typescript._plug_n_play(tmp_path / name) is plug, name
+
+
 def test_a_berry_project_without_a_yarnrc_is_on_plug_n_play_too_and_yarn_1_keeps_its_restore(sandbox):
     """The restore takes Berry's line from the Yarn Corepack runs, so `packageManager: yarn@4` with no .yarnrc.yml
     installs on Berry's default linker, Plug'n'Play: the index lays it out in node_modules and says so. A Yarn 1
