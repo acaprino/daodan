@@ -1,6 +1,7 @@
 'use strict';
 // Experiment: the call sites a served Bun app runs between two marks of step 7's driver (`app.cjs`,
-// `makeRecorder`). Loaded as a Bun preload through `BUN_OPTIONS`, in Kiri, beside a staged copy of
+// `makeRecorder`). Loaded with `bun run --preload` on the app's command line (`CONVERTX_PRELOAD`,
+// `convertx.cjs`; through `BUN_OPTIONS` Bun 1.4.4 exited), in Kiri, beside a staged copy of
 // Daodan's own Bun recorder that exports its loader (`convertx_probe.py`, `--server`).
 // It writes callers only: no callee, no symbol, no handler. A count of sites says the server ran
 // project code for a press, never which function answered (`convertx.md`, «Server side»).
