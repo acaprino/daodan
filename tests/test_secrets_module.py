@@ -502,7 +502,8 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     own = {"id": "sample", "regex": "smp_[a-z]{20}", "keywords": ["smp_"], "source": "https://example.com/format"}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
-                "kingfisher": {"except": {}}, "titus": {"except": {}}, "patterns": [own]}
+                "kingfisher": {"except": {}}, "titus": {"except": {}}, "security-utilities": {"except": {}},
+                "patterns": [own]}
     rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"], "path": r"\.env$"},
              {"id": "slack-legacy-token", "regex": "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+"},
              {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},

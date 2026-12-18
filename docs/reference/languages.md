@@ -114,7 +114,7 @@ Everything Daodan downloads goes once into the shared folder, verified by checks
 | uv | `0.11.28` | `UV_VERSION`, `UV_ASSETS` in `daodan/core/engine_tools.py` | — | host: provides the interpreter that parses newer Python syntax |
 | Secretlint's rules | `14.1.0` | `SOURCES` in `daodan/secrets/patterns.py`, `VERSION` in `daodan/secrets/secretlint.py` | — | read as data, run by Daodan's engine in its own process |
 
-The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kingfisher and Titus) reads environment files, including examples, and masks recognised secrets in
+The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kingfisher, Titus and Microsoft security-utilities) reads environment files, including examples, and masks recognised secrets in
 [guarded prompts and results](../architecture/services/secrets-and-masking.md#secret-check-boundary).
 
 ### Recognizing the stack (step 3)

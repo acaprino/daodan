@@ -41,6 +41,8 @@ of the tool and at least once a month; whoever checks updates the date.
 | Titus 1.3.1 (`kingfisher.posthog.1`) | It reads `phc_` and exactly 43 characters: a PostHog project key of 44 (`atuin`'s) keeps its last character, and one of 41 or 42 is not masked at all. Betterleaks's rule, which read 41 to 44, is gone since 2.0: upstream lists the key, `phc_` and 41 to 44 characters, among the public ones its generic rule leaves (`rules/generic/filter.go`) | Declared gap (strict `xfail`s in `tests/test_secrets_catalog.py`; rule 29 of the benchmark: 146 of 150 values sampled from 1.10.1's rule lost, 7 in part) | An issue to open: `{41,44}`, as Betterleaks's filter reads the key | 18 December 2026: v1.3.1 is the latest release | A release reads 41 to 44 characters, or the owner retires the identity as a public key |
 | Betterleaks 2.0.3 (`cohere-api-token`, `pinecone-api-key`, `endorlabs-api-key`, `endorlabs-api-secret`) | 2.0's grammar reads the provider's name in an assignment more narrowly than 1.10.1: `CO_API_KEY` and `PINECONE_API_KEY` only as whole names (not `CO_API_KEY_PROD=` or `PINECONE_API_KEY_DEV=`), Endor Labs's only with `key` or `secret` after `endor` (not `ENDOR_TOKEN=`). Of 150 values sampled from each of 1.10.1's rules, 30, 129, 73 and 71 are lost (rule 29 of the benchmark) | Declared gap (strict `xfail`s in `tests/test_secrets_catalog.py`); Gitleaks's `cohere-api-token`, under `except` by rule 23, would keep Cohere's at no cost measured, the owner's choice; Pinecone's and Endor Labs's only generic rules, which mask code (rules 8 and 9), and of Endor Labs's sampled values none | An issue to open: a name that goes on after the provider's, and Endor Labs's `endr+` key under any name | 18 December 2026: v2.0.3 is the latest release | A release reads those names: the strict `xfail`s pass, and go |
 | Secretlint 14.1.0 | The pattern rule finds no keyword in an expression with a scoped flag (`(?i:…)`, `(?-i:…)`): `extractKeywords` (`packages/@secretlint/core/src/helper/extract-keywords.ts`) gives up at «a group with modifiers», though its keywords are matched in any case. Such an entry runs on every file: 27 of Kingfisher's rules keep the secret's case under `i` that way | The catalogues' rules no longer run in the pattern rule: Daodan's engine finds each rule's keywords with the same algorithm (`translate.keywords` in `daodan/secrets/translate.py`, [ADR](adr/2026-12-16-run-the-rule-catalogues-in-daodans-own-engine.md)) | A pull request to open: read a group with modifiers as a group | 16 December 2026: v14.1.0 is the latest release | Secretlint leaves Daodan with the port of its own rules, and the row with it |
+| Microsoft security-utilities 1.21.0 | Its scanner checks what its expressions only shape (`GetMatchIdAndName` of each class in `src/Microsoft.Security.Utilities.Core/PreciselyClassifiedSecurityKeys/`): an identifiable key's Marvin32 checksum, NuGet's single case, and for `SEC101/200` a provider none of those it names (`LegacyCaskProviderSignatures.cs`). The checksum's seed is also what tells Search's query key from its admin key, and IoT Hub's three keys and API Management's four apart: their expressions are the same | The owner's choice of 16 December runs no filter of a catalogue (rule 22 of the benchmark): a key of the right shape with a wrong checksum, or a NuGet key of mixed case (its negative example), is masked, rule 10's sample key; one expression has one label (a Search admin key is `azure.search-query-key`) (rule 30) | None upstream: the checks are there | 18 December 2026: 1.21.0 (commit `a164cb75`) is the latest package | The owner runs those checks |
+| Microsoft security-utilities 1.21.0 (the legacy common annotated patterns that name a provider) | Their group `refine` leaves out the last four characters of a key's long form (88 characters, two and `==`), which `SEC101/200`'s takes: a provider's long-form key has two labels, the provider's on 84 characters and `azure.common-annotated-security-key` on 88, since `prefer_over` drops a label only on the same interval | Declared gap: all 88 characters are masked (the strict `xfail` `test_the_long_form_of_a_providers_key_has_its_providers_label_alone` in `tests/test_secrets_security_utilities.py`; rule 30 of the benchmark) | An issue to open: the optional tail inside `refine`, as `SEC101/200` writes it | 18 December 2026: 1.21.0 (commit `a164cb75`) is the latest package | A release takes the tail in `refine`: the strict `xfail` passes, and goes |
 
 **How a row is checked.** Read the state of the pull requests and the notes of the latest release. To know whether a fix
 is in the code without trusting the notes: for scip-clang, `LinkageSpecDecl` is absent from the list of unhandled cases
@@ -362,6 +364,45 @@ mask two chosen test passwords and one sample password of Titus's negatives.
 3. **Verify** as for [Betterleaks](#following-betterleaks-upstream), with
    `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
    above.
+
+## Following Microsoft security-utilities upstream
+
+Daodan takes the patterns [security-utilities](https://github.com/microsoft/security-utilities) exports as data:
+`daodan secrets build` reads `GeneratedRegexPatterns/PreciselyClassifiedSecurityKeys.json` at the commit and sha256 of
+`SOURCES["security-utilities"]` in [`patterns.py`](../daodan/secrets/patterns.py), the file upstream's own command
+writes from its high-confidence models (`src/Microsoft.Security.Utilities.Cli/ExportDetectionsCommand.cs`), in RE2's
+syntax. It reads the patterns whose `DetectionMetadata` holds `FixedSignature`
+(`src/Microsoft.Security.Utilities.Core/DetectionMetadata.cs`, where `Identifiable` holds it too), but those
+[`secret-rules.json`](../daodan/secrets/data/secret-rules.json) leaves out with their reason; the secret is the group
+`refine` (`RegexPattern.cs`), the keywords its `Signatures`. It runs no code of security-utilities and has no fork.
+Rule 30 of [the benchmark](../benchmarks/secret-detection/README.md#microsoft-security-utilities-18-december-2026)
+measured what it adds.
+
+**Upstream review, 18 December 2026.** The latest release is 1.21.0 (the NuGet package
+`Microsoft.Security.Utilities.Core`, 15 October 2025), whose `.nuspec` names commit `a164cb75` of the branch
+`release/v1.21.0`, the pinned one; `main` holds the same file. The git tags stop at v1.4.22: a release is a NuGet
+package and a branch. MIT. Taken: 72 of the 74 patterns with a fixed signature, under 26 identities (19 new).
+`SEC101/050` (npm, which adds nothing) and `SEC101/565` (a sample token) are under `except`; the intake report lists
+the five patterns without a fixed signature with their flags. The Id `SEC101/199` names two patterns, so an origin is
+`<Id>.<Name>`.
+
+1. **Compare releases** on each new version of the NuGet package
+   (`https://api.nuget.org/v3-flatcontainer/microsoft.security.utilities.core/index.json`) and at least monthly. Read
+   the commit its `.nuspec` names (`repository commit`), fetch the file at that commit and compare it with the pinned
+   one: patterns added or removed, and changed `Pattern`, `Signatures` or `DetectionMetadata`. A flag the reader does
+   not know stops the build: read `DetectionMetadata.cs` and extend `FLAGS` in `patterns.py`. Read too what upstream's
+   scanner checks beyond the expressions (`GetMatchIdAndName` of the classes in `PreciselyClassifiedSecurityKeys/`,
+   `LegacyCaskProviderSignatures.cs`), which Daodan does not run (the register above). Record the date, version, commit
+   and what was taken or skipped here.
+2. **Move to a release** by setting the version, the file's address (its commit) and its sha256 in
+   `SOURCES["security-utilities"]`, then `daodan secrets build`, on a short branch from `develop`. Map a new pattern to
+   the identity of its credential, or to a new one; a pattern that names a provider's common annotated key prefers its
+   identity over `azure.common-annotated-security-key`. Measure as rule 30 did: the values sampled from each new
+   expression (`containment.py`), the keys upstream's generators write (`GenerateTruePositiveExamples` of each class
+   in `PreciselyClassifiedSecurityKeys/`, with its Marvin32 checksum), the corpus and the negatives; a pattern that adds
+   nothing or masks a negative goes under `except`.
+3. **Verify** as for [Betterleaks](#following-betterleaks-upstream), with `tests/test_secrets_security_utilities.py`
+   (keys rebuilt at run time). Then update the date above.
 
 ## Manifest coverage
 

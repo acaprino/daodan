@@ -53,6 +53,7 @@ and accidental edits. The independent rebuild in Actions checks the source trans
 | Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
 | Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
 | Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |
+| Microsoft security-utilities | `PreciselyClassifiedSecurityKeys.json`, the RE2 expressions its own command exports, pinned by commit. Only patterns whose `DetectionMetadata` holds `FixedSignature` (alone or in `Identifiable`) are read; the intake report lists the others with their flags, and the reader refuses a flag it does not know. Each origin is `<Id>.<Name>`, since one `Id` can name two patterns. The secret is the group `refine`, the keywords its `Signatures`; no checksum or other filter of its scanner runs. |
 | Daodan | Provider formats and scoped credential settings in `patterns` with local positive and negative cases. |
 | TruffleHog | Independent evidence from the [benchmark](../../benchmarks/secret-detection/README.md) with verification disabled. Import detector names and project counts for investigation. Keep external code and project credentials out of the catalog. |
 
@@ -188,4 +189,8 @@ regexp2 lets stand twice, renamed in its repeats, and a negated class inside a n
 `tests/test_secrets_secretlint.py` holds
 `translate.javascript`, each ported check on Secretlint's own ok and ng cases, a rule's line scope and resumed search,
 and the sha256 guard on Secretlint's sources.
+`tests/test_secrets_security_utilities.py` holds the reader of Microsoft security-utilities (what it takes, what it
+reports and what it refuses) and keys rebuilt at run time as upstream's generators write them, with the Marvin32
+checksum checked on upstream's own vectors: each masked whole under its identity, and the same characters without
+their signature or their edges not masked.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.

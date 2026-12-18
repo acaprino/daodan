@@ -278,7 +278,7 @@ Registries are data files the steps consult.
 | `daodan/data/system-pkgconfig.tsv` | The Ubuntu package of each pkg-config module, for a build's system packages | `preparation.libraries` |
 | `daodan/data/entry-queries.json` | Tree-sitter queries for entries | `entries.py`, which the sources of `find_entry_points` use |
 | `daodan/data/http-clients.json` | HTTP client functions as the analyzers name them | The static links (`flows.py`, `http_wrappers.py`) |
-| `daodan/data/secret-patterns.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json`, Secretlint's pinned source and the pinned catalogues of Betterleaks, Kingfisher and Titus | The rules Daodan's engine runs (`daodan/secrets/engine.py`): name, RE2 expression, secret group, keywords, path, and for Secretlint's rules their scope and ported check | `secret_mask` |
+| `daodan/data/secret-patterns.json`, built by `daodan secrets build` from `daodan/secrets/data/secret-rules.json`, Secretlint's pinned source and the pinned catalogues of Betterleaks, Kingfisher, Titus and Microsoft security-utilities | The rules Daodan's engine runs (`daodan/secrets/engine.py`): name, RE2 expression, secret group, keywords, path, and for Secretlint's rules their scope and ported check | `secret_mask` |
 
 ## Common services
 

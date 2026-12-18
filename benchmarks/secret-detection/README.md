@@ -947,6 +947,63 @@ which `GetMatchIdAndName` drops).
     is not measured: the source is a .NET library, with no executable here, and its expressions are written in RE2's
     syntax.
 
+**Result of rule 30**, measured on 18 December 2026 against the catalog of `f61d20af`, the catalog without the source
+(aggregates only; every key sampled or generated at run time, never written). The reader takes 74 of the 79 patterns;
+the intake report lists the other five with their flags (`SEC101/102` `HighEntropy, EmbeddedChecksum`, `SEC101/104`
+`ObsoleteFormat, HighEntropy`, `SEC101/105` `ObsoleteFormat, HighEntropy, MediumConfidence`, `SEC101/106`
+`HighEntropy`, `SEC101/110` `HighEntropy, HighConfidence`).
+
+- Sampled values (`containment.py`, 150 from each of the 67 expressions but `SEC101/565`'s): the catalog without the
+  source masks 283 of the 10,050 whole, none in part and 9,767 not at all. It leaves every value of the expressions of
+  19 credentials it has no identity for and of the Storage, Search, App Configuration and Azure OpenAI keys it has
+  one for; 140 of the 150 of the Entra ID client secret (`SEC101/156`: Betterleaks's `azure-ad-client-secret` reads the
+  secret only between the delimiters it lists, upstream's pattern wherever the characters around it cannot be part
+  of it); 32 of Azure DevOps's (`SEC101/201`), all of the long form of 88 characters, which no rule of the catalog
+  reads; and 145 of NuGet's (`SEC101/031`), all of mixed case, which upstream's filter drops and which count as no gain.
+  It masks all 150 of npm's (`SEC101/050`).
+- The source's own forms (10,228, rebuilt as its generators write them, each key with its Marvin32 checksum, alone,
+  after `=` and before `;`): the catalog without the source masks 388 whole (npm's 50, the client secret's 2, the 186
+  of Azure DevOps's short form, NuGet's 150 in lower case) and 9,840 not at all (NuGet's 50 in upper case and every
+  form of the other 69 patterns). With the source all 10,228 are masked whole, each under one label, its identity.
+  NuGet's negative example, a key of mixed case, in 50 forms: 1 masked without the source, all 50 with it, rule 10's
+  sample key of a wrong form.
+- The catalogues' positive examples (2,764: 1,263 of Betterleaks's tests with a secret, 1,240 of Titus's, 261 of
+  Kingfisher's): the source's patterns read 38, and the catalog without it masks all of them whole but one of Titus's
+  `np.redis.1` examples, an Azure Cache for Redis key it does not mask at all and `SEC101/154` masks whole.
+- The 80 projects (all 79,773 files of their checkouts): the same 588 findings with the source and without it, none
+  added or removed; on the review's private extra corpus (25 projects) the same 368 findings. By origin, the source's
+  patterns read two values on the 80 projects, both `SEC101/050`'s and both masked whole without the source, and none
+  in the 50,652 files of the extra corpus's checkouts.
+- The negatives (1,984: Kingfisher's 360, Titus's 554, Betterleaks's 1,070): 351 masked, 350 without the source. The
+  one more is Kingfisher's `kingfisher.azure-openai.api-key` #9, a common annotated key with AI Services' provider
+  data, which Kingfisher's rule leaves as no OpenAI key: masked as `azure.ai-services-key`, a sample key of a true
+  shape (rule 10). Nine negatives the catalog already masks get the source's origins too and no masked character
+  more (Betterleaks's `nuget.go` #8 and #10 to #12 and `azure.go` #1, Titus's `np.generic.1` #1, Kingfisher's
+  `kingfisher.azure-openai.api-key` #10 to #12).
+- Labels: on its own forms each pattern gives one label. The long form (88 characters) of a provider's common
+  annotated key has `azure.common-annotated-security-key` too: the provider's patterns leave its last four characters
+  out of `refine` and `SEC101/200`'s takes them, so the two intervals differ and `prefer_over` keeps both labels
+  (the strict `xfail` `test_the_long_form_of_a_providers_key_has_its_providers_label_alone`); all 88 characters are
+  masked. The catalog without the source already labels a key after `SharedAccessKey=` as Notification Hubs' (281 of
+  the short forms tried there) and some after `AccountKey=` as Storage's (32): those labels stay beside the source's.
+- The adversarial oracle (`tests/test_secrets_adversarial.py`): the Entra ID client secret in a URL query, one of its
+  known gaps, is masked exactly, and two client secrets side by side are both masked across `(`, `:` and `>` (the
+  second of its values has `2Q~`, which `SEC101/156` does not read, so the other delimiters stay known gaps); 553
+  cases pass with 68 known gaps, 69 without the source.
+- The Stack Analyzer probes pass 387 of 387 (69 masked as opaque) and the scoped settings 9,920 checks, with the
+  source and without it; the per-ID CSV is the same. The time on the corpus (`measure_rules.py --times`, interleaved):
+  78.9 and 78.5 s without the source (908 rules), 79.7 and 79.2 s with it (974), 158.9 s against 157.4 s, 1.0 % more,
+  with other measures running on the machine's four CPUs.
+
+So 72 of the 74 patterns enter, in 66 variants (one for each distinct expression) under 26 identities: they join
+`nuget.api-key`, `azure.storage-account-key`, `azure.ad-client-secret`, `azure.search-query-key`,
+`azure.app-configuration-connection-string`, `azure-devops.personal-access-token` and `azure.openai-api-key`, and
+give 19 new ones (the register's `security-utilities` block and `identities`). `SEC101/050` goes under `except`: it
+adds nothing, since Kingfisher's `veles.secrets/npmjsaccesstoken` reads `npm_` and 36 characters at any edge.
+`SEC101/565` goes under `except` as rule 10's sample. The 49 patterns of a common annotated key that name a provider
+prefer their identity over `azure.common-annotated-security-key`. The tests rebuild the keys at run time
+(`tests/test_secrets_security_utilities.py`, upstream's Marvin32 checked on its own vectors).
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
