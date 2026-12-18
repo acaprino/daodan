@@ -3,8 +3,8 @@
 `commands` describes, for the execution of Daodan's container, a configure into a build folder outside the
 copy, with a codemodel-v2 query: of each CMakeLists.txt that no other one's folder holds, of each one below them
 that calls `project()` (a project of its own, which the top may never add), and, where a CMakePresets.json sits
-beside it, of each configure preset it names (not hidden; a file that is no JSON names none and is a
-`manifest_unreadable` gap). Configuring runs the project's CMake scripts. The
+beside it, of each configure preset it names (not hidden; a file that is no JSON, or no list of named presets, names
+none and is a `manifest_unreadable` gap). Configuring runs the project's CMake scripts. The
 command prints the reply files, each after a record separator line naming it. `read` turns each target CMake
 reports, interface libraries included (not `UTILITY` or imported ones), into a `cmake-target` unit named by the
 target: its folder, the CMakeLists.txt of that folder, the folders of its sources, the targets it links as
@@ -44,7 +44,7 @@ from daodan.core.premap import command_nodes, meson
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v2",)
+CACHE_KEYS = ("cmake-file-api-projects-v3",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -132,16 +132,23 @@ def _error(stderr: str | None, first=CMAKE_ERROR) -> str:
 
 
 def _preset_data(context, top: str) -> tuple[dict, dict | None]:
-    """The presets file beside `top`'s CMakeLists.txt, {} for none; one that is no JSON is {} and the gap naming it:
-    CMake refuses its presets, not the plain configure, which never reads it."""
+    """The presets file beside `top`'s CMakeLists.txt, {} for none; one that is no JSON, or no object whose
+    `configurePresets` is a list of presets with a name, is {} and the gap naming it: CMake refuses its presets, not
+    the plain configure, which never reads it."""
     rel = posixpath.join(top, PRESETS).removeprefix("./")
     if rel not in context.inventory.headers:
         return {}, None
     try:
-        return json.loads(context.inventory.text(rel)), None
+        data, said = json.loads(context.inventory.text(rel)), "configurePresets is no list of presets with a name"
     except ValueError as error:
-        return {}, {"kind": "manifest_unreadable", "path": rel, "detail": f"{PRESETS}: {error}",
-                    "remedy": "Fix the JSON of the presets file: none of its configure presets is configured."}
+        data, said = None, str(error)
+    # shortcut: the object, its list and each preset's name are checked, not the other fields CMake's schema types
+    # (`inherits`, `toolchainFile`, `cacheVariables`), until a project writes one of another type.
+    presets = data.get("configurePresets", []) if isinstance(data, dict) else None
+    if isinstance(presets, list) and all(isinstance(p, dict) and isinstance(p.get("name"), str) for p in presets):
+        return data, None
+    return {}, {"kind": "manifest_unreadable", "path": rel, "detail": f"{PRESETS}: {said}",
+                "remedy": "Fix the presets file: none of its configure presets is configured."}
 
 
 def _presets(context, top: str, gaps: list) -> list[str]:

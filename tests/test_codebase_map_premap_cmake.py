@@ -10,6 +10,8 @@ from pathlib import Path
 import shutil
 import sys
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
@@ -341,12 +343,15 @@ def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
     assert {c["phase"] for c in commands} == {"execute"} and {c["tool"] for c in commands} == {"cmake"}
 
 
-def test_a_presets_file_that_is_no_json_is_its_gap_and_the_plain_configure_still_runs():
-    """A trailing comma in CMakePresets.json: CMake would refuse its presets, never `cmake -S . -B`, which does not
-    read it. The top keeps its plain configure and its restore (vcpkg, both managers declared and no preset read), and
-    the file is a gap; the other top is configured as before."""
+@pytest.mark.parametrize("presets", [
+    '{"configurePresets": [{"name": "dev"},]}', "[]", '{"configurePresets": ["dev"]}',
+    '{"configurePresets": [{"displayName": "dev"}]}'], ids=["trailing-comma", "list", "names", "no-name"])
+def test_a_presets_file_that_is_no_json_is_its_gap_and_the_plain_configure_still_runs(presets):
+    """A trailing comma in CMakePresets.json, or JSON of another shape than presets: CMake would refuse its presets,
+    never `cmake -S . -B`, which does not read it. The top keeps its plain configure and its restore (vcpkg, both
+    managers declared and no preset read), and the file is a gap; the other top is configured as before."""
     texts = {"CMakeLists.txt": "project(a)\n", "vcpkg.json": "{}", "conanfile.txt": "[requires]\n",
-             "CMakePresets.json": '{"configurePresets": [{"name": "dev"},]}', "tools/CMakeLists.txt": "project(t)\n",
+             "CMakePresets.json": presets, "tools/CMakeLists.txt": "project(t)\n",
              "tools/CMakePresets.json": '{"configurePresets": [{"name": "dev"}]}'}
 
     class Inventory:
