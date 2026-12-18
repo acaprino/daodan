@@ -1220,7 +1220,7 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     def put(text: str) -> str:
         return MARKER.sub(lambda found: resolved.get(found.group(1), found.group()), str(text))
 
-    def inside(source: str) -> str:
+    def bind_source(source: str) -> str:
         given = posixpath.normpath(put(source))
         return source if posixpath.isabs(given) or given.split("/")[0] == ".." else given
 
@@ -1228,7 +1228,7 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
     return {**service, "env": {key: put(value) for key, value in (service.get("env") or {}).items()},
             "args": [put(arg) for arg in service.get("args") or ()],
             "command": [put(word) for word in service.get("command") or ()],
-            **({"files": [[inside(source), target] for source, target in service["files"]]}
+            **({"files": [[bind_source(source), target] for source, target in service["files"]]}
                if service.get("files") else {}),
             **({"pull": image} if image != (service.get("image") or "") else {})}
 
@@ -2552,8 +2552,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     service = filled(item, values)  # the values only here, never on record
                     if app_service and service["name"] == app_service:
                         for path in selected:
-                            if not any(path == src or src == "." or path.startswith(src + "/")
-                                       for src, _ in service.get("files", ())):
+                            if not any(inside(path, src) for src, _ in service.get("files", ())):
                                 raise Gap(f"{app_service}: no bind mount for {path}", "select a mounted .env file")
                         service_files[app_service] = selected
                         service = {**service, "env": {**exported_values, **service.get("env", {}), **merged_secrets}}
@@ -2701,11 +2700,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     # execution keeps the image's identity (observers need its /daodan/out), so root writes them with
                     # DAC_OVERRIDE: without it a build or an app cannot write its own checkout or its HOME (EACCES).
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
-                inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
+                folded = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
-                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if inside
+                            command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if folded
                             else prepare, env=proxied, limits=limits,
-                            timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
+                            timeout=prepare_timeout + (timeout if folded else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
                             paused=paused(), entrypoint=entrypoint)
                 append_record(record, {**row, "copy": digest})

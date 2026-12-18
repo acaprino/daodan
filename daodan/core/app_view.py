@@ -19,6 +19,7 @@ from pathlib import PurePosixPath
 
 from daodan.core import edge_view, graph_algorithms, versions
 from daodan.core import node_model
+from daodan.core.paths import inside
 from daodan.formats import STACK_SOURCES, unambiguous_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked
@@ -63,10 +64,6 @@ def unlinked(found: dict) -> dict:
         return {"gaps": [], "count": 0}
     return {"gaps": [{"site": gap["site"], "symbol": gap.get("symbol") or "", "reason": gap["reason"]} for gap in found["gaps"]],
             "count": found["gap_count"]}
-
-
-def _inside(path: str, root: str) -> bool:
-    return root in ("", ".") or path == root or path.startswith(root.rstrip("/") + "/")
 
 
 def _dependencies(module: dict) -> list[dict]:
@@ -225,7 +222,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             sign = module.get("technology_evidence", {}).get(ident)
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
-                sign = library_sources.get(ident) or next((s for s in signs if any(_inside(s["path"], path) for path in paths)), {})
+                sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
@@ -240,7 +237,7 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
                                  **({"image": service["image"]} if service.get("image") else {})})
     for unit in units:
         parents = [other for other in units if other is not unit and other["root"] != unit["root"]
-                   and _inside(unit["root"], other["root"])]
+                   and inside(unit["root"], other["root"])]
         unit["parent"] = max(parents, key=lambda other: len(other["root"]))["id"] if parents else None
     by_file, by_name = _file_signs(stack["technologies"], logos), _mark_by_name(logos)
 
