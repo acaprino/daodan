@@ -745,7 +745,7 @@ the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, wh
 
 **Decision rules**, written on 17 December 2026 before the measure:
 
-27. (C1-betterleaks2) Betterleaks moves to 2.0.3, its `valueGroup` read as its scanner takes the value (`config/rule.go`,
+27. Betterleaks moves to 2.0.3, its `valueGroup` read as its scanner takes the value (`config/rule.go`,
     `captureSpan` in `scan/spans.go`). Its new rules that it reports are pending rules: one whose credential an
     identity already holds joins it under rule 23; one of a new credential gets an identity of its own and is taken
     under rule 7. Either goes under `except` with its harm when it masks a `not_secret` on the corpus (rule 9), a
@@ -756,7 +756,7 @@ the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, wh
     is retired. Rule 26 holds for 2.0's unique tokens. Against the catalog of 1.10.1 the move then adds no `not_secret`
     on the corpus, no negative but those of rule 10, passes the Stack Analyzer probes and the scoped settings as before,
     and takes less than 10 % more time on the corpus (interleaved); otherwise the owner chooses, with the cost.
-28. (C1-betterleaks2) `translate.re2` writes a construct it refused only where the written expression finds what the
+28. `translate.re2` writes a construct it refused only where the written expression finds what the
     catalogue's engine finds: a group name regexp2 (Titus) lets stand twice, renamed in its repeats when they stand in
     different alternatives of one alternation outside any repetition (at most one takes part in a match) and the
     secret is not taken by that name; a class with a negated class inside a negated one or beside another
@@ -839,7 +839,7 @@ review found forms that the catalog of 1.10.1 masked whole and the catalog of ru
 after `APP_IBM_API_KEY=` or `export TF_VAR_ibmcloud_api_key=`, Facebook app credentials written on one line): rule 27's
 gate read no positive form but the catalogues' examples.
 
-29. (C1-betterleaks2) For every identity whose variants rules 27 and 28 change, 150 values are sampled from each of its
+29. For every identity whose variants rules 27 and 28 change, 150 values are sampled from each of its
     variants in the catalog of 1.10.1 (`hypothesis.from_regex`, derandomized, as rule 23 samples) and masked by the
     catalog after the move, and 150 from each of its variants after the move by the catalog of 1.10.1: what the move
     loses and what it gains. A Titus rule that rule 17 leaves out after the move and did not before is taken again
@@ -924,7 +924,7 @@ which `GetMatchIdAndName` drops).
 
 **Decision rule**, written on 18 December 2026 before the measure:
 
-30. (C2-microsoft) security-utilities 1.21.0 enters as a catalogue read as data: `PreciselyClassifiedSecurityKeys.json`
+30. security-utilities 1.21.0 enters as a catalogue read as data: `PreciselyClassifiedSecurityKeys.json`
     at commit `a164cb75`, by its sha256, each pattern under its `Id` and `Name`. Only the patterns whose
     `DetectionMetadata` holds `FixedSignature` are read; the others are listed in the intake report with their flags.
     The secret is the group `refine`, the keywords its `Signatures` in lower case; no filter of `GetMatchIdAndName` runs
