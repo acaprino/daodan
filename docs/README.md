@@ -132,6 +132,9 @@ is to connect each verified gesture to the recorded calls.
 
 ## Roadmap
 
+[Reviewing the technology stack with AI](specs/proposed/stack-review.md) proposes a second look at ambiguous
+or missing technologies after module discovery. The review would keep its proposals separate from the facts.
+
 **For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
 uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
 `flows.investigate`; no tool returns it to the LLM yet.

@@ -5,6 +5,9 @@
 | Area | Repository | Classe | Cosa ne facciamo |
 | --- | --- | --- | --- |
 | Stack | [Specfy / Stack Analyser](https://github.com/specfy/stack-analyser) | `intake` | Da questo progetto deriva [Stack Analyzer](../../stack-analyzer). Abbiamo aggiunto regole e riferimenti ai file che identificano ogni tecnologia. |
+| Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/main/skills/acquire-codebase-knowledge) | `studio` | Per la [revisione dello stack](../specs/proposed/stack-review.md) valutiamo come separare i moduli e chiarire i manifesti ambigui. |
+| Stack | [Agents Inc / Skills](https://github.com/agents-inc/skills/tree/main/src/skills/meta-config-stack-detect) | `studio` | Valutiamo come cercare due riscontri indipendenti per una tecnologia mancante. |
+| Stack | [FullStack Pilot](https://github.com/AgenticPawan/FullStack-Pilot/tree/master/plugins/pilot-core/skills/stack-detection) | `studio` | Valutiamo come citare i file a sostegno di ogni proposta e lasciare espliciti i dubbi. |
 | Segreti | [Secretlint](https://github.com/secretlint/secretlint) | `intake` | Abbiamo tradotto le regole TypeScript per il motore di Daodan. |
 | Segreti | [Betterleaks](https://github.com/betterleaks/betterleaks) | `intake` | Importiamo le regole TOML e i componenti selezionati. |
 | Segreti | [Gitleaks](https://github.com/gitleaks/gitleaks) | `intake` | Confrontiamo le regole con Betterleaks e uniamo i duplicati. |

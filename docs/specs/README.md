@@ -27,6 +27,7 @@ Each proposal distinguishes current behaviour from work still under evaluation.
 
 | Proposal | Proposes |
 |---|---|
+| [Reviewing the technology stack with AI](proposed/stack-review.md) | Review conflicting or missing module assignments using cited evidence, with separate proposals and a benchmark against the programmatic result |
 | [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
 | [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today |
