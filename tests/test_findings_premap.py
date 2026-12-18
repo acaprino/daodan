@@ -103,6 +103,16 @@ def test_an_unread_yarn_workspace_names_yarn_and_asks_for_no_npm_lockfile(tmp_pa
     assert not [d for d in details if "Supply it" in d or "Supply the package lockfile" in d], summary(record)
 
 
+def test_a_member_its_root_s_answer_does_not_list_keeps_the_failure_of_its_own_query(tmp_path):
+    """Same project. npm query runs in the root alone (`npm.MODEL`): npm answers a member from that tree, which without
+    npm's lockfile lists none, so each member keeps the `model_failed` its own query gives, never a unit missing."""
+    record = corpus_premap(tmp_path, "js-yarn-berry")
+    failed = [g for g in record["gaps"] if g["kind"] == "model_failed" and g["source"].startswith("npm@")]
+    assert sorted(g["path"] for g in failed) == ["packages/app", "packages/lib"], summary(record)
+    assert all(g["detail"].startswith("npm query returned no local package") for g in failed), summary(record)
+    assert not [g for g in record["gaps"] if g["kind"] == "model_unit_missing"], summary(record)
+
+
 SETUP_CFG = ("[metadata]\nname = mytool\nversion = 0.1\n\n[options]\npackages = find:\n\n"
              "[options.entry_points]\nconsole_scripts =\n    mytool = pkg.cli:main\n")
 CLI = {"pkg/__init__.py": "", "pkg/cli.py": "def main():\n    print('hi')\n"}

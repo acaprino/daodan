@@ -103,8 +103,9 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(r
     def replay(commands):
         if commands[0]["tool"] == "renovate":
             return [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}]
-        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else
-                 json.dumps([] if cmd["argv"] == premap.npm.LINKS else [{"name": "web", "location": ""}])}
+        said = {"returncode": 0, "stdout": json.dumps([{"name": "web", "location": ""}]), "stderr": ""}
+        model = json.dumps({"web": {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}}})  # `npm.MODEL`
+        return [{"returncode": 0, "stderr": "", "stdout": "11.6" if cmd["argv"][-1] == "--version" else model}
                 for cmd in commands]
 
     facts = premap.write(manifest, sources=(module_graph, requirements, renovate, premap.npm_lock, premap.npm),

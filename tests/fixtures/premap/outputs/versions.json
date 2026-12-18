@@ -3,7 +3,8 @@
   "go": "go version go1.27.3 linux/amd64",
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
-  "renovate": "44.239.1"
+  "renovate": "44.239.1",
+  "npm": "11.19.1"
  },
  "runs": [
   {
@@ -52,17 +53,17 @@
     "returncode": 0,
     "stdout": "11.19.1\n",
     "stderr": "",
-    "root": "/work/versions"
+    "root": "/work"
    }
   },
   {
    "command": {
     "tool": "npm",
     "argv": [
-     "npm",
-     "query",
-     ":root, .workspace",
-     "--package-lock-only"
+     "node",
+     "-e",
+     "const { spawnSync } = require('node:child_process'), path = require('node:path'), { signals } = require('node:os').constants;const Config = require('/daodan/state/tools/node/lib/node_modules/npm/node_modules/@npmcli/config');const { definitions, flatten, shorthands } = require('/daodan/state/tools/node/lib/node_modules/npm/node_modules/@npmcli/config/lib/definitions');const queries = Object.entries({\"lock\": [\"npm\", \"query\", \":root, .workspace\", \"--package-lock-only\"], \"tree\": [\"npm\", \"query\", \":root, .workspace\"], \"links\": [\"npm\", \"query\", \":link\", \"--package-lock-only\"]});(async () => {  const out = {}, asked = new Map();  for (const folder of process.argv.slice(1)) {    const config = new Config({ npmPath: '/daodan/state/tools/node/lib/node_modules/npm', definitions, flatten, shorthands, argv: [],      cwd: path.resolve(folder) });    const prefix = await config.loadLocalPrefix().then(() => config.localPrefix, () => null);    if (asked.has(prefix)) { out[folder] = asked.get(prefix); continue; }    if (prefix) asked.set(prefix, folder);    out[folder] = Object.fromEntries(queries.map(([query, [command, ...args]]) => {      const { status, signal, stdout, stderr, error } = spawnSync(command, args, { cwd: folder,        encoding: 'utf8', maxBuffer: Infinity });      return [query, { returncode: signal ? 128 + signals[signal] : status ?? 127, stdout: stdout || '',        stderr: error ? error.message : stderr }];    }));  }  process.stdout.write(JSON.stringify(out));})();",
+     "."
     ],
     "cwd": ".",
     "env": {
@@ -72,52 +73,9 @@
    },
    "result": {
     "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"site\",\n    \"engines\": {\n      \"node\": \">=20\"\n    },\n    \"dependencies\": {\n      \"ms\": \"^2.1.0\"\n    },\n    \"pkgid\": \"site@\",\n    \"location\": \"\",\n    \"path\": \"/work/versions\",\n    \"realpath\": \"/work/versions\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [\n      \"node_modules/ms\"\n    ],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
+    "stdout": "{\".\":{\"lock\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"site\\\",\\n    \\\"engines\\\": {\\n      \\\"node\\\": \\\">=20\\\"\\n    },\\n    \\\"dependencies\\\": {\\n      \\\"ms\\\": \\\"^2.1.0\\\"\\n    },\\n    \\\"pkgid\\\": \\\"site@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [\\n      \\\"node_modules/ms\\\"\\n    ],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"tree\":{\"returncode\":0,\"stdout\":\"[\\n  {\\n    \\\"name\\\": \\\"site\\\",\\n    \\\"engines\\\": {\\n      \\\"node\\\": \\\">=20\\\"\\n    },\\n    \\\"dependencies\\\": {\\n      \\\"ms\\\": \\\"^2.1.0\\\"\\n    },\\n    \\\"pkgid\\\": \\\"site@\\\",\\n    \\\"location\\\": \\\"\\\",\\n    \\\"path\\\": \\\"/work\\\",\\n    \\\"realpath\\\": \\\"/work\\\",\\n    \\\"resolved\\\": null,\\n    \\\"from\\\": [],\\n    \\\"to\\\": [],\\n    \\\"dev\\\": false,\\n    \\\"inBundle\\\": false,\\n    \\\"deduped\\\": false,\\n    \\\"overridden\\\": false,\\n    \\\"queryContext\\\": {}\\n  }\\n]\\n\",\"stderr\":\"\"},\"links\":{\"returncode\":0,\"stdout\":\"[]\\n\",\"stderr\":\"\"}}}",
     "stderr": "",
-    "root": "/work/versions"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":root, .workspace"
-    ],
-    "cwd": ".",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[\n  {\n    \"name\": \"site\",\n    \"engines\": {\n      \"node\": \">=20\"\n    },\n    \"dependencies\": {\n      \"ms\": \"^2.1.0\"\n    },\n    \"pkgid\": \"site@\",\n    \"location\": \"\",\n    \"path\": \"/work/versions\",\n    \"realpath\": \"/work/versions\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
-    "stderr": "",
-    "root": "/work/versions"
-   }
-  },
-  {
-   "command": {
-    "tool": "npm",
-    "argv": [
-     "npm",
-     "query",
-     ":link",
-     "--package-lock-only"
-    ],
-    "cwd": ".",
-    "env": {
-     "npm_config_update_notifier": "false"
-    },
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[]\n",
-    "stderr": "",
-    "root": "/work/versions"
+    "root": "/work"
    }
   }
  ]
