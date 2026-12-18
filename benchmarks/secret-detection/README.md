@@ -1003,6 +1003,31 @@ of the 80 projects and the 366 of the extra corpus.
   3 of the 105 projects (Rust, TypeScript and Ruby sources, an `.env` example). Rule 38 does not reach it, since a
   catalogue's rule reads it. A JDBC password in a query stays a gap too: Kingfisher's rule is refused by RE2 and
   `jdbc.2` waits for the owner (`test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`).
+- Rule 38 is taken for three names and one shape. `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD` (the MariaDB
+  Knowledge Base, «MariaDB Docker Environment Variables») hold a literal in 4 projects each, `MYSQL_PASSWORD` (the
+  MySQL image on Docker Hub) in 6: they join `dotenv-password-env`. Their values hold 4 to 14 characters, under the
+  pattern's 20, so they add no finding today. SQLAlchemy's `dialect+driver://user:password@host` (its «Database
+  URLs») holds one in 2 projects: `sqlalchemy-url-password` (in `database.connection-string`, the password alone;
+  Python's `{password}` and `%(password)s` stay as written) adds 5 findings on the 80 projects, one 8-character test
+  password in sqlmodel's `.github/workflows/test.yml`, labelled `chosen_secret`, and 2 on the extra corpus, the word
+  `password` in a CI file, a chosen test value. With the three rules (931 rules) the negatives, `--check-settings` and
+  the probes give what rule 36 gave; the time is 65.5 s and 66.6 s before, 66.6 s and 66.2 s after, a ratio of
+  1.005. The rest stays a gap with its count of projects: `MSSQL_SA_PASSWORD`, `SA_PASSWORD` and
+  `MONGO_INITDB_ROOT_PASSWORD` 1 each; `MSSQL_PASSWORD`, `ORACLE_PWD`, `ORACLE_PASSWORD`, `APP_USER_PASSWORD`,
+  `PGPASSWORD`, `CLICKHOUSE_PASSWORD`, `DOCKER_INFLUXDB_INIT_PASSWORD`, `DOCKER_INFLUXDB_INIT_ADMIN_TOKEN`,
+  `COUCHDB_PASSWORD`, `KEYCLOAK_ADMIN_PASSWORD`, `REDIS_PASSWORD`, `FLASK_SECRET_KEY`, `HCAPTCHA_SECRET`,
+  `HCAPTCHA_SECRET_KEY`, `SANITY_AUTH_TOKEN`, `X_BEARER_TOKEN` and `DJANGO_SECRET_KEY` 0; `mssql://` 1 (a Markdown
+  file); Prisma's `sqlserver://`, a NATS seed, a BIP-39 phrase outside an environment file, a Polkadot seed, a Solana
+  keypair (`id.json`), `.npmrc`'s `_auth` and `_password`, containerd's registry password and Django's `SECRET_KEY` in
+  a settings package 0 (`test_names_and_scopes_without_two_projects_are_a_known_gap`,
+  `test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap`).
+- COV-05: at the database images' passwords Daodan reads (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD` and the three of
+  rule 38) the 105 projects hold 219 literals of 4 to 17 characters, none of 20 or more (5 to 17 on the 80 projects,
+  not 6 as written above, which came from the review's count of environment files and Compose); one project of the
+  extra corpus holds 25 at `SA_PASSWORD`, which no rule reads. The minimum stays
+  (`test_a_short_chosen_database_password_goes_as_written`).
+- TC2-14: a Kubernetes Secret's `.dockerconfigjson` was already masked at the stage's base;
+  `test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential` keeps it so.
 
 ## Stack Analyzer credential probes
 

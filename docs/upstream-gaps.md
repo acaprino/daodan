@@ -143,6 +143,16 @@ when revisiting Kingfisher's filter. New settings, HTTP headers and the mnemonic
 patterns. The [matrix](../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies)
 tracks the credential forms and open evidence. Source versions and exclusions stayed fixed.
 
+**18 December 2026, named settings beyond environment files.** Each `dotenv` pattern also reads its names in YAML
+through two variants, `<id>#yaml` and `<id>#yaml-item`, which `READERS["daodan"]` adds at build time: a pattern added
+or retired brings or takes both refs in its identity and its overrides
+(`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). `MARIADB_ROOT_PASSWORD`,
+`MARIADB_PASSWORD` and `MYSQL_PASSWORD` joined `dotenv-password-env`, and Daodan's `sqlalchemy-url-password` reads
+SQLAlchemy's `dialect+driver://` URL, under rule 38 of the
+[benchmark](../benchmarks/secret-detection/README.md#named-settings-beyond-environment-files-18-december-2026).
+Titus's `kingfisher.jdbc.3` left `except` with `take: password` (rule 37); `kingfisher.jdbc.2` stays there for the
+owner and Betterleaks's `generic-credential-uri` for its harm. Source versions stayed fixed.
+
 ## Following Gitleaks upstream
 
 On each release and monthly compare [Gitleaks](https://github.com/gitleaks/gitleaks) tags and HEAD,

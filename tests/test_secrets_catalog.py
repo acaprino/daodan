@@ -399,6 +399,24 @@ def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
     assert not scanner.findings(text.replace(password, "${SQL_PASS}"), "App.java")
 
 
+def test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential():
+    """TC2-14: a `kubernetes.io/dockerconfigjson` Secret's `data:` is base64 of Docker's `config.json`; the decoding
+    reads Kingfisher's `docker.1` in it and masks the characters that encode the credential."""
+    import base64
+
+    from daodan.core import secret_mask
+
+    auth = base64.b64encode(("ci:" + _hex("registry password", 32)).encode()).decode()
+    config = json.dumps({"auths": {"registry.example.com": {"auth": auth}}})
+    data = base64.b64encode(config.encode()).decode()
+    before = "apiVersion: v1\nkind: Secret\ntype: kubernetes.io/dockerconfigjson\ndata:\n  .dockerconfigjson: "
+    text = before + data + "\n"
+    first, last = config.index(auth), config.index(auth) + len(auth)
+    encoding = [index for index in range(len(data)) if 6 * index // 8 >= first and (6 * index + 5) // 8 < last]
+    masked = secret_mask.masked(text, "k8s/registry-secret.yaml")["text"]
+    assert len(encoding) >= 50 and all(masked[len(before) + index] == "*" for index in encoding)
+
+
 @pytest.mark.xfail(strict=True, reason="rule 37 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
                    "sample password of Kingfisher's negatives (`?PASSWORD=` in capitals): the owner's choice; Betterleaks's "
                    "`generic-credential-uri` reads `redis://:…@` but masks references split at `${VAR:-default}` "
@@ -413,3 +431,25 @@ def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner
     value = _hex("owner " + template, 24)
     text = template.format(value=value)
     assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))
+
+
+@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no catalogue reads these forms and none holds a "
+                   "literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
+@pytest.mark.parametrize("name, template, value", [
+    ("README.md", "mssql://sa:{value}@db:1433/app", _hex("mssql", 20)),
+    (".env", 'DATABASE_URL="sqlserver://db:1433;database=app;user=sa;password={value};encrypt=true"', _hex("prisma", 20)),
+    ("user.creds", "-----BEGIN USER NKEY SEED-----\n{value}\n------END USER NKEY SEED------\n",
+     "SU" + "".join("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[int(c, 16) * 2] for c in _hex("nats seed", 56))),
+    ("wallet.json", '{{"mnemonic": "{value}"}}', " ".join(["zexample"] * 12)),
+    ("hardhat.config.js", "accounts: {{ mnemonic: \"{value}\" }},", " ".join(["zexample"] * 24)),
+    ("chain.json", '{{"secretSeed": "{value}"}}', "0x" + _hex("polkadot seed", 64)),
+    ("id.json", "[{value}]", ",".join(str(int(_hex(f"solana keypair {i}", 2), 16)) for i in range(64))),
+    (".npmrc", "//registry.example.com/:_auth={value}", _hex("npm auth", 24) + "=="),
+    (".npmrc", "//registry.example.com/:_password={value}", _hex("npm password", 24) + "=="),
+    ("config.toml", '[plugins."io.containerd.grpc.v1.cri".registry.configs."registry.example.com".auth]\n'
+                    '  password = "{value}"', _hex("containerd", 24)),
+])
+def test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap(scanner, name, template, value):
+    text = template.format(value=value)
+    assert any(hit.start <= text.index(value) and text.index(value) + len(value) <= hit.end
+               for hit in scanner.findings(text, name))

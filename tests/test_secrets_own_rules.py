@@ -18,6 +18,10 @@ read only part of that alphabet and missed 768 of 800 such keys, so its value cl
 Named settings in YAML (rule 36 of the benchmark): the names of an environment file hold a literal in the forms their
 tools write in YAML too, Compose's `environment` (a map, a list), Kubernetes's `EnvVar`, GitHub Actions's `env` and
 GitLab CI's `variables`; the names, the value's shape and its checks are those of the environment file.
+
+SQLAlchemy's URLs (rule 38): `dialect+driver://username:password@host/database`, whose password no catalogue reads
+after a driver. References in Python's formats (`{password}`, `%(password)s`) are left alone: the password holds no
+brace, and `%` only as URL encoding (`%40`), as SQLAlchemy asks for special characters.
 """
 from __future__ import annotations
 
@@ -347,6 +351,7 @@ YAML_FORMS = {
 }
 SETTINGS = [  # a name of each kind of value, with the identity it is masked as
     ("POSTGRES_PASSWORD", _literal("yaml postgres"), "dotenv.password"),
+    ("MARIADB_PASSWORD", _literal("yaml mariadb"), "dotenv.password"),
     ("JWT_SECRET", _literal("yaml jwt"), "dotenv.signing-secret"),
     ("NX_CLOUD_ACCESS_TOKEN", _literal("yaml nx"), "dotenv.access-token"),
     ("RAILS_MASTER_KEY", _literal("yaml rails"), "rails.master-key"),
@@ -385,6 +390,28 @@ def test_yaml_forms_leave_short_values_references_and_other_files_alone(scanner,
     assert not masked(scanner, text, name)
 
 
+@pytest.mark.parametrize("length", [6, 8, 14, 17, 19])
+@pytest.mark.parametrize("name, template", [(".env", "POSTGRES_PASSWORD={value}\n"),
+                                            ("docker-compose.yml", "      POSTGRES_PASSWORD: {value}\n")])
+def test_a_short_chosen_database_password_goes_as_written(scanner, length, name, template):
+    """COV-05, closed by the owner's rule of 10 December 2026: «A short chosen value such as
+    POSTGRES_PASSWORD=changethis still goes as the project wrote it.» At the database images' password names
+    (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`) the 105
+    projects of the benchmark hold 219 literals of 4 to 17 characters; a named password is read from 20."""
+    assert not masked(scanner, template.format(value=_literal(f"short {length}")[:length]), name)
+    value = _literal(f"twenty {length}")[:20]
+    assert masked(scanner, f"POSTGRES_PASSWORD={value}\n", ".env") == [("dotenv.password", value)]
+
+
+@pytest.mark.parametrize("key", ["MARIADB_ROOT_PASSWORD", "MARIADB_PASSWORD", "MYSQL_PASSWORD"])
+def test_the_mariadb_and_mysql_images_passwords_are_named_settings(scanner, key):
+    """Rule 38: the MariaDB image (its Knowledge Base, «MariaDB Docker Environment Variables») and the MySQL image
+    (Docker's official images) document them; a literal stands at each in 4 to 6 of the 105 projects."""
+    value = _literal(key)
+    assert masked(scanner, f"{key}={value}\n", ".env") == [("dotenv.password", value)]
+    assert masked(scanner, f"      - {key}={value}\n", "compose.yaml") == [("dotenv.password", value)]
+
+
 def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides():
     register = patterns.load()
     owner = {ref: name for name, refs in register["identities"].items() for ref in refs}
@@ -414,3 +441,47 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
 def test_a_named_setting_outside_its_read_forms_is_a_known_gap(scanner, name, template):
     value = _literal("gap " + name + template)
     assert ("dotenv.password", value) in masked(scanner, template.format(value=value), name)
+
+
+@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no catalogue reads these names, and none holds a "
+                   "literal in 2 of the 105 projects (MSSQL_SA_PASSWORD, SA_PASSWORD and MONGO_INITDB_ROOT_PASSWORD 1 "
+                   "each, the others 0), nor a Django `SECRET_KEY` in a settings package")
+@pytest.mark.parametrize("name, text", [
+    ("compose.yaml", "      MSSQL_SA_PASSWORD: {value}\n"),
+    ("compose.yaml", "      - SA_PASSWORD={value}\n"),
+    ("compose.yaml", "      MONGO_INITDB_ROOT_PASSWORD: {value}\n"),
+    ("compose.yaml", "      ORACLE_PWD: {value}\n"),
+    ("compose.yaml", "      CLICKHOUSE_PASSWORD: {value}\n"),
+    (".env", "PGPASSWORD={value}\n"),
+    (".env", "FLASK_SECRET_KEY={value}\n"),
+    (".env", "HCAPTCHA_SECRET={value}\n"),
+    (".env", "SANITY_AUTH_TOKEN={value}\n"),
+    (".env", "X_BEARER_TOKEN={value}\n"),
+    ("mysite/settings/production.py", "SECRET_KEY = '{value}'\n"),
+])
+def test_names_and_scopes_without_two_projects_are_a_known_gap(scanner, name, text):
+    value = _literal("unread " + text)
+    assert value in {found for _, found in masked(scanner, text.format(value=value), name)}
+
+
+@pytest.mark.parametrize("scheme", ["postgresql+psycopg2", "postgresql+psycopg", "postgresql+asyncpg",
+                                    "mysql+mysqldb", "mariadb+mariadbconnector", "oracle+oracledb", "mssql+pyodbc"])
+def test_a_sqlalchemy_url_password_is_masked(scanner, scheme):
+    password = _literal(scheme)[:16]
+    text = f'engine = create_engine("{scheme}://scott:{password}@db.internal:5432/app")\n'
+    assert ("database.connection-string", password) in masked(scanner, text, "app/db.py")
+    encoded = "kx%40jj5%2F" + password[:6]
+    assert ("database.connection-string", encoded) in masked(scanner, text.replace(password, encoded), "app/db.py")
+
+
+@pytest.mark.parametrize("text", [
+    'url = f"postgresql+asyncpg://{user}:{password}@{host}/{database}"',
+    'url = "postgresql+psycopg2://%(user)s:%(password)s@%(host)s/app" % settings',
+    'url = "postgresql+psycopg2://scott:%s@db/app" % password',
+    'url = "postgresql+psycopg2://scott:${DB_PASSWORD}@db/app"',
+    'url = "postgresql+psycopg2://scott:$DB_PASSWORD@db/app"',
+    'url = "postgresql+psycopg2://scott@db/app"',
+    'url = "sqlite+pysqlite:///:memory:"',
+])
+def test_a_sqlalchemy_url_without_a_written_password_is_left_alone(scanner, text):
+    assert not masked(scanner, text + "\n", "app/db.py")

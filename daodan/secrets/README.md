@@ -97,7 +97,10 @@ Use the existing provider ID where the credential is identifiable. For an opaque
 `dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.
 The spelling of a setting alone does not establish a provider or guarantee a particular value length.
 For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.docker.com/_/postgres)
-document different environment names for database passwords. Both use `dotenv.password`.
+document different environment names for database passwords. Both use `dotenv.password`, as do the
+[MariaDB image](https://mariadb.com/kb/en/mariadb-docker-environment-variables/)'s `MARIADB_ROOT_PASSWORD` and
+`MARIADB_PASSWORD`. A name enters with its publisher's documentation and a literal at it in 2 of the benchmark's 105
+projects (rule 38): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none.
 
 The default `configured_literal` check requires letters and digits, paired quotes when present, and
 rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64
@@ -109,9 +112,11 @@ decision (rule 31 of [the benchmark](../../benchmarks/secret-detection/README.md
 expression sets the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
-Ordinary prose matching that shape in a seed setting can be masked. A short password, a multiline
-value, a value with unsupported punctuation or one outside the reviewed path and assignment can
-still be missed. Never rely on this check to classify an environment file as safe. Example files
+Ordinary prose matching that shape in a seed setting can be masked. A short password goes as written: a chosen
+value such as `POSTGRES_PASSWORD=changethis` «still goes as the project wrote it» (the owner's rule of 10 December
+2026), and at the database images' names it reads the benchmark's 105 projects hold 4 to 17 characters, under the
+pattern's 20. A multiline value, a value with unsupported punctuation or one outside the reviewed path and
+assignment can still be missed. Never rely on this check to classify an environment file as safe. Example files
 have the same credential checks as private ones.
 
 ## Maintenance
