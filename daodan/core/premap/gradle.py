@@ -38,10 +38,11 @@ earlier command configured in a run that exited 0 (an included build with its ow
 a project of a build an earlier command printed (a subproject with settings of its own, whose folder that build
 answers for once configured), is that command's: the init script lists those folders and SCRIPT runs no Gradle there.
 So is a folder with a settings file among the resources of a project an earlier command configured (a TestKit
-fixture: data that project's build copies, not a build it loads): it has no unit, and Gradle's model answers for that
-(`covers` `model_unit_missing` there) and for its Java version. A folder with settings that no earlier command lists
-(a sample no build includes) is a build of its own, configured in its folder. A build an earlier command printed whose
-own command stops before its settings is `model_partial` there, not `model_failed`.
+fixture: data that project's build copies, not a build it loads): it has no unit, nor has a folder with a Gradle file
+below it (the fixture's own projects), and Gradle's model answers for that (`covers` `model_unit_missing` at each) and
+for its Java version. A folder with settings that no earlier command lists (a sample no build includes) is a build of
+its own, configured in its folder. A build an earlier command printed whose own command stops before its settings is
+`model_partial` there, not `model_failed`.
 
 A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
 entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
@@ -63,7 +64,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
-from daodan.core.paths import outermost
+from daodan.core.paths import inside, outermost
 
 NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.py` GRADLE
 CACHE_KEYS = (
@@ -266,7 +267,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     facts = {key: value for key, value in (("units", list(units.values())), ("workspace", workspaces),
                                            ("toolchains", toolchains), ("packages", packages),
                                            ("starts", starts)) if value}
+    # a fixture's own projects (a build file below its settings) are that data too: no Gradle file there is a unit's
+    files = getattr(getattr(context, "inventory", None), "files", ())
+    data = {_folder(rel) for rel in files if PurePosixPath(rel).name in SETTINGS + BUILDS
+            and any(inside(_folder(rel), folder) for folder in resources)}
     covers = {kind: sorted(folders) for kind, folders in (("toolchain_undeclared", answered),
-                                                         ("model_unit_missing", resources)) if folders}
+                                                         ("model_unit_missing", data)) if folders}
     return {"facts": facts, "gaps": gaps, **({"covers": covers} if covers else {}),
             **({"version": version} if version else {})}

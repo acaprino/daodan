@@ -169,7 +169,8 @@ def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_res
     is a unit and its start is stated. `tooling`, which the root includes and configured, `sub`, a project of the root
     build with settings of its own, and `src/test/resources/fixture`, a TestKit fixture among the root project's test
     resources, run no Gradle in the container: the root's answer stands for them, the fixture is no unit, which the
-    module graph does not ask of it, and the Java gap jvm-files leaves at each folder is answered."""
+    module graph does not ask of it, nor of a project of the fixture's own (`sub` below it, which runs no command), and
+    the Java gap jvm-files leaves at each folder is answered."""
     runs = {run["command"]["cwd"]: run["result"] for run in recorded("gradle/nested-builds")["runs"]}
     assert {cwd: bool(result["stdout"]) for cwd, result in runs.items()} == {
         ".": True, "sub": False, "tooling": False, "samples/demo": True, "src/test/resources/fixture": False}
@@ -181,6 +182,12 @@ def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_res
     assert [(s["root"], s["argv"]) for s in record["starts"]] == [("sub", ["gradle", ":sub:run"]),
                                                                   ("samples/demo", ["gradle", ":run"])]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared"]
+    own = ANSWERS / "nested-builds"
+    files = {path.relative_to(own).as_posix(): path.read_text(encoding="utf-8") for path in own.rglob("*")
+             if path.is_file()}
+    files["src/test/resources/fixture/sub/build.gradle.kts"] = "plugins { java }\n"
+    record = build(tmp_path / "with-sub", "nested-builds", (*readers, gradle), files, answers="gradle/nested-builds")
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
 def test_a_build_that_a_failed_run_configured_runs_gradle_in_its_own_folder(tmp_path):

@@ -119,8 +119,8 @@ gradle <path>:run
   root build with settings of its own is the root build's project: the root's run answers for its folder, and no run
   happens there. A folder with settings that no run lists (a sample no build includes) is a build of its own.
 - A folder with a settings file among the resources of a project Gradle configured (a TestKit fixture under
-  `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit, and its Java gap
-  is answered.
+  `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit there or for a
+  build file below it (the fixture's own projects), and its Java gap is answered.
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.
