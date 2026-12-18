@@ -26,6 +26,7 @@ import shlex
 import sys
 from typing import Protocol, TypedDict, runtime_checkable
 
+from daodan.core.paths import inside, outermost
 from daodan.core.tree_scope import Perimeter
 
 STATE = "/daodan/state"
@@ -90,12 +91,6 @@ def folder_of(rel: str) -> str:
 def sq(text: str) -> str:
     """POSIX single-quoted shell literal (always quoted, escaping embedded single quotes)."""
     return "'" + text.replace("'", "'\"'\"'") + "'"
-
-
-def inside(rel: str, parent: str) -> bool:
-    """Whether relative POSIX path `rel` equals or sits below `parent` (`''` or `'.'` for the root)."""
-    clean = parent.rstrip("/")
-    return not clean or clean == "." or rel.rstrip("/") == clean or rel.startswith(f"{clean}/")
 
 
 def perimeter_files(project) -> list[str]:
@@ -186,10 +181,11 @@ def restores_for(specs: dict[str, dict], files) -> dict[str, list[str]]:
         for rel in files if alone else ():
             if posixpath.basename(rel) in marks:
                 held.setdefault(folder_of(rel), set()).add(posixpath.basename(rel))
+        tops = set(outermost(marked))
         for candidate in marked:
             nested = any(specs[name].get("nested") for name in managers)
             own = bool(held.get(candidate)) and held[candidate] <= alone
-            if nested or own or candidate in locked or not any(o != candidate and inside(candidate, o) for o in marked):
+            if nested or own or candidate in locked or candidate in tops:
                 out.setdefault(locked.get(candidate, default), []).append(candidate)
     return out
 

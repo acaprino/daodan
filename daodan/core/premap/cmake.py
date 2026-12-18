@@ -41,7 +41,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, meson
-from daodan.core.preparation.base import inside
+from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
@@ -343,7 +343,7 @@ def _profiles(context, top: str, gaps: list):
 def commands(context: FactContext) -> list[NativeCommand] | None:
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
-    tops = [f for f in lists if not any(o != f and inside(f, o) for o in lists)]
+    tops = outermost(lists)
     out, gaps = [], []
     for folder in lists:
         if folder in tops:

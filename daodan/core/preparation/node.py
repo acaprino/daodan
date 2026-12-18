@@ -525,22 +525,25 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json", decla
                     return key.split("@", 1)[1].split("(")[0]
         return ""
     if lock_name == "yarn.lock":
-        # Evaluated: Yarn's own reader, `@yarnpkg/parsers`, which the pre-map runs in its container
-        # (`premap/renovate.py`); this plan is made on the host, where no container answers.
+        data = _load_yaml(lock)
+        if isinstance(data, dict) and "__metadata" in data:  # Berry's lockfile, which is YAML
+            for key, entry in data.items():
+                keys = {part.strip() for part in str(key).split(",")}
+                if isinstance(entry, dict) and (f"lerna@npm:{declared}" in keys if declared else
+                                                any(key.startswith("lerna@") for key in keys)):
+                    return str(entry.get("version") or "")
+            return ""
+        # Yarn 1's lockfile is no YAML. Evaluated: Yarn's own reader, `@yarnpkg/parsers`, which the pre-map runs in its
+        # container (`premap/renovate.py`); this plan is made on the host, where no container answers.
         # shortcut: the entries' keys and `version` lines, not Yarn's grammar; take the version from the pre-map when
         # it carries one.
-        wanted = {f"lerna@{declared}", f"lerna@npm:{declared}"} if declared else set()
         in_lerna = False
         for line in lock.splitlines():
             if line and not line[0].isspace():
                 keys = {part.strip().strip('"') for part in line.strip().rstrip(":").split(",")}
-                in_lerna = bool(keys & wanted) if wanted else any(key.startswith("lerna@") for key in keys)
-            elif in_lerna:
-                s = line.strip()
-                if s.startswith("version "):
-                    return s[len("version ") :].strip().strip('"')
-                if s.startswith("version:"):
-                    return s[len("version:") :].strip().strip('"')
+                in_lerna = f"lerna@{declared}" in keys if declared else any(key.startswith("lerna@") for key in keys)
+            elif in_lerna and line.strip().startswith("version "):
+                return line.strip()[len("version ") :].strip().strip('"')
     return ""
 
 

@@ -180,9 +180,9 @@ def env_examples(context) -> tuple[list[dict], list[dict]]:
              "declared_in": rel} for path, (rel, example) in sorted(pairs.items())], list(withheld.values())
 
 
-def prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
-    """The commands of a source that reads Compose files and their results without the copies of `env_examples`,
-    and a `model_partial` gap for each copy made: the model reads the example's values."""
+def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """The commands of `compose` and their results without the copies of `env_examples`, and a `model_partial` gap
+    for each copy made: the model reads the example's values."""
     gaps = [{"kind": "model_partial", "path": command["declared_in"],
              "detail": f"{command['declared_in']}: {command['argv'][2]} is not in the project: Compose reads the "
                        f"example {command['argv'][1]} beside it, which the project publishes, in its place"}
@@ -205,6 +205,9 @@ OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compo
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")
 WRAPPERS = {"sudo", "exec", "time", "command", "nohup"}  # programs that run the next word as a program
+# Evaluated: Compose's own flag set (cobra and pflag, `cmd/compose` of docker/compose at the release `DOWNLOAD` pins),
+# which answers only as `--help` text for people, in the container, while these words are read on the host from the
+# scripts that run Compose. Read both sets again when `DOWNLOAD` moves.
 VALUED = {"-f", "--file", "-p", "--project-name", "--project-directory", "--env-file", "--profile", "--parallel",
           "--ansi", "--progress"}  # Compose's global options that take a value
 UP_VALUED = {"--attach", "--exit-code-from", "--no-attach", "--pull", "--scale", "-t", "--timeout", "--wait-timeout"}
@@ -894,7 +897,7 @@ def _image_lines(context, files: list[str]) -> dict[str, str]:
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap.module_graph import declared_image  # module_graph reads Compose files with this module
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
-    commands, results, gaps = prepared(commands, results)
+    commands, results, gaps = _prepared(commands, results)
     gaps += env_examples(context)[1]  # the examples the secret check withholds: why Compose finds no file there
     facts, starts, profile_facts, command_files, seen_starts = [], [], [], [], set()
     packages: dict[tuple[str, str], dict] = {}

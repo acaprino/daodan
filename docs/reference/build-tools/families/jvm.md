@@ -153,9 +153,12 @@ Every kind is defined in [gap kinds](../../gap-kinds.md).
 
 **What the JVM counts.** Every script of `preparation/jvm.py` (`HEAD`) exports
 `JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=$HOME"`: each JVM of a Gradle or
-Maven build, in steps 5 and 7, sizes its heap from the container's memory limit, not the machine's. No parameter
-receives the container's shape: the JVM reads the limit itself, so the family has no `VERSION_RULES` (the register
-is [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+Maven build, in steps 5 and 7, sizes its heap from the container's memory limit, not the machine's: the JVM reads
+the limit itself, and no parameter carries the memory. Where the run has its shape's CPUs (`DAODAN_CPUS`), the same
+variable gets `-XX:ActiveProcessorCount=$DAODAN_CPUS`, the CPUs HotSpot sizes its pools by, and
+`-Dorg.gradle.workers.max=$DAODAN_CPUS`, Gradle's worker pool, which Gradle sizes apart. These reach every version
+alike, so the family has no `VERSION_RULES` (the register is
+[Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 
 **Fixed heaps.** Where a step sets a heap, it is a constant under the least memory of its run (below), so it
 needs no shape:
@@ -185,9 +188,9 @@ inherit that affinity. A JVM run allows 4,096 processes (`PIDS`).
 
 **A process killed for memory.**
 
-- Step 4: each answer carries the limit the run had (`memory`); a command killed at it (exit 137, or no exit
-  status, the first only where the kill ended the run's shell) is a `model_failed` gap on its folder whose cause
-  names that limit in GB.
+- Step 4: each answer carries the limit the run had (`memory`); a command killed at it (exit 137 outside `timeout`,
+  or no exit status, the first only where the kill ended the run's shell) is a `model_failed` gap on its folder whose
+  cause names that limit in GB.
 - Step 5: every phase log ends with the container's memory peak (`DAODAN_PEAK`, from cgroup `memory.peak`), kept as
   `peak_mb` on each run. A stage whose log says it ran out of memory stops the heavier analyzers after it, with the
   remedy to close programs and analyze again

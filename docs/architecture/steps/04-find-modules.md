@@ -75,12 +75,12 @@ The artifacts and their readers are in the [data model](../../concepts/data-mode
    them in the container and `read` turns the output into facts. The split is on `commands`, not on `RANK`
    (`renovate` has `RANK = "reader"` and runs commands). They run in `SOURCES`' order; each sees the join of what the
    earlier ones stated (`Context.stated`), and the toolchains stated so far go to the runner. A command the memory
-   limit of its run killed (exit 137, or no exit status) is also a `model_failed` gap of its source, on its folder,
-   whose cause names that limit in GB; where the kill ended the run's shell, only the first command without a
-   status has it, as the ones after it never started. Where the run had the most memory a pre-map run gets
-   (`container.MEMORY`, 16 GB), its remedy says the tool needs more, not to free memory. A run whose commands do
-   not end in their 1800 seconds (`container_runner.SECONDS`) is the source's `source_failed` gap, which names
-   those seconds. Among the commands:
+   limit of its run killed (exit 137 outside `timeout`, or no exit status) is also a `model_failed` gap of its
+   source, on its folder, whose cause names that limit in GB; where the kill ended the run's shell, only the first
+   command without a status has it, as the ones after it never started. Where the run had the most memory a pre-map
+   run gets (`container.MEMORY`, 16 GB), its remedy says the tool needs more, not to free memory. A run whose
+   commands do not end in their 1800 seconds (`container_runner.SECONDS`) is the source's `source_failed` gap, which
+   names those seconds. Among the commands:
    `npm query`, `tsc --showConfig`, `cargo metadata`, `go`, a Gradle init script, `mvn help:effective-pom`, `sbt`,
    `dotnet msbuild`, the CMake file API, `meson introspect`, `bazel query`, `make -pnk`, `zig build --list-steps`,
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend

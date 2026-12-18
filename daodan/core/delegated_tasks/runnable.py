@@ -229,10 +229,8 @@ def check(given: dict, output: dict, project=None) -> tuple[dict, list[dict]]:
                     "box_module_inconsistent",
                     f"modules[{index}] ({one['unit'][:80]!r}): {'; '.join(issues)}"[:delegated_tasks.GAP_TEXT]))
     unanswered = [unit for unit in ids if unit not in seen]
-    if unanswered:
-        gaps.append(delegated_tasks.gap(
-            "box_modules_unanswered",
-            f"{len(unanswered)} modules have no answer and stay in: {', '.join(unanswered)}"[:delegated_tasks.GAP_TEXT]))
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail) for detail in delegated_tasks.named(
+        f"{len(unanswered)} modules have no answer and stay in: ", unanswered)]
     return {"modules": kept}, gaps
 
 

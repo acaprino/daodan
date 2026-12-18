@@ -68,6 +68,7 @@ from pathlib import Path
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
+from daodan.core.build_units import _yaml
 from daodan.core import preparation
 from daodan.core import versions
 from daodan.core.indexers import components
@@ -577,8 +578,11 @@ def _plug_n_play(folder: Path) -> bool:
     where the `packageManager` Corepack runs is Yarn 2 or later."""
     rc = folder / ".yarnrc.yml"
     if rc.is_file():
-        return not re.search(r"(?m)^\s*nodeLinker:\s*[\"']?(node-modules|pnpm)",
-                             rc.read_text(encoding="utf-8", errors="replace"))
+        try:
+            linker = _yaml(rc.read_text(encoding="utf-8", errors="replace")).get("nodeLinker")
+        except (OSError, ValueError):  # Yarn refuses a file it cannot read, and the restore says so
+            return False
+        return linker not in ("node-modules", "pnpm")
     # shortcut: the folder's own `packageManager`, as `preparation.node_prepare` names a manager, not Corepack's walk
     # up to a parent's; follow it when a measured project keeps Yarn's version above its lockfile.
     try:

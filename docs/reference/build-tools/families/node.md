@@ -278,7 +278,7 @@ the range with npm's `semver`, and exports the variable when it matches. The one
 
 | Package | Range | Variable | Value |
 |---|---|---|---|
-| `next` | `<16.5.0` | `CIRCLE_NODE_TOTAL` | `$(( $(nproc) + 1 ))` |
+| `next` | `<16.5.0` | `CIRCLE_NODE_TOTAL` | `$(( DAODAN_CPUS + 1 ))` |
 
 The register that owns the rows, and how they are maintained, is
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).

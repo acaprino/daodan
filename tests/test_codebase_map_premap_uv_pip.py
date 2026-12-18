@@ -123,7 +123,7 @@ def test_a_linked_requirements_in_is_its_own_gap_and_the_other_files_are_read_an
     assert not [g for g in record["gaps"] if g["kind"] == "source_failed"]
     assert sorted(p["name"] for p in record["packages"]) == ["flask", "requests"]
     [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
-    assert gap["path"] == "svc/requirements.in" and gap["remedy"]
+    assert gap["path"] == "svc/requirements.in" and gap["remedy"] and str(tmp_path) not in str(gap)  # no host path
     assert [(c["cwd"], c["argv"][-1]) for c in asked] == [(".", "requirements.txt"), ("svc", "requirements.txt")]
 
 
