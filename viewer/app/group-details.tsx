@@ -26,7 +26,7 @@ import {
 import type { Row } from './group.ts';
 import { short } from './repository.ts';
 import { analysisNameOf } from './project.ts';
-import { NodeProject } from './project-screen.tsx';
+import { NodeProject, RelatedProject } from './project-screen.tsx';
 import { iconOf } from './scene.ts';
 import { ctx, isOpenedFile } from './snapshot.ts';
 import { model, useModel, useModelSlice, useSymbols } from './use-model.ts';
@@ -209,7 +209,12 @@ function EdgeDetails({ id }: { id: string }) {
   const graph = useModelSlice(s => s.graph), onOpenSite = useOpenSite();
   const edge = graph?.edges.find((item, index) => graphEdgeId(item, index) === id);
   if (!graph || !edge) return muted(GONE);
-  return <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} onOpenSite={onOpenSite} />;
+  return <>
+    <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} onOpenSite={onOpenSite} />
+    {!!edge.relations?.length && <Fold label="Cronologia della relazione">
+      <RelatedProject label="Relazione" items={edge.relations.map(value => ({ value, label: value }))} />
+    </Fold>}
+  </>;
 }
 
 const EDGE = 'graph.edge';
@@ -234,7 +239,7 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
     const thing = thingById(graph, id);
     return thing ? nodeName(thing) : shortEnd(id);
   };
-  return <FlowDetailsContent
+  return <><FlowDetailsContent
     summary={summary}
     detail={detail}
     nameOf={nameOf}
@@ -247,7 +252,11 @@ function AppFlowDetails({ summary }: { summary: FlowSummary }) {
     activeProfile={graphProfile}
     onSelectProfile={profile => model.keep({ graphProfile: profile })}
     onOpenSite={onOpenSite}
-  />;
+  />
+    <Fold label="Cronologia del flusso">
+      <RelatedProject label="Flusso" items={[{ value: summary.ref, label: summary.ref }]} />
+    </Fold>
+  </>;
 }
 
 const FLOW = 'graph.flow';

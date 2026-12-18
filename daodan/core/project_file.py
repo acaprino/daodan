@@ -33,7 +33,7 @@ __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_co
            "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
            "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
            "fact", "field_history", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
-           "key_of", "object_history", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
+           "key_of", "object_fields", "object_history", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
@@ -1030,39 +1030,32 @@ FIELDS = {"name": "/name", "description": "/attributes/description"}  # what the
 
 
 def key_of(row: dict) -> str | None:
-    """The identity key of a row: the envelope's `ref` of a node or a flow, the key of a record (`project_records`)."""
+    """The graph or record key. A step has no stored key: address it by its stable object id, never its order."""
+    if row["kind"] == "step":
+        return "step-id:" + row["id"]
     held = row["fields"].get("attributes") or row["fields"].get("payload")
     return ((held if isinstance(held, dict) else {}).get("identity") or {}).get("key")
 
 
 def find(db: sqlite3.Connection, key: str) -> str:
-    """The object id of the node, flow, edge or record active at the head whose identity key is `key`."""
-    rev = head(db)
-    sql = (
-        "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
-        " UNION ALL "
-        "SELECT v.object_id FROM versions AS v JOIN flows AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
-        " UNION ALL "
-        "SELECT v.object_id FROM versions AS v JOIN edges AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
-        " UNION ALL "
-        "SELECT v.object_id FROM versions AS v JOIN technical_records AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.payload_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.payload_json, '$.identity.key') = ?"
-    )
-    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key) * 4)]
-    if len(found) != 1:
-        raise ProjectError(f"nessun nodo, flusso, collegamento o record attivo con la chiave {key}")
-    return found[0]
+    """Resolve an active object's ref, including the individual relations behind a graph arrow."""
+    if key.startswith("step-id:"):
+        step = key.removeprefix("step-id:")
+        if db.execute("SELECT 1 FROM versions JOIN steps USING (version_id)"
+                      " WHERE object_id = ? AND until_rev IS NULL", (step,)).fetchone():
+            return step
+    else:
+        tables = (("nodes", "attributes_json"), ("flows", "attributes_json"),
+                  ("technical_records", "payload_json"), ("edges", "attributes_json"))
+        sql = " UNION ALL ".join(
+            f"SELECT v.object_id FROM versions AS v JOIN {table} AS t USING (version_id)"
+            f" WHERE v.until_rev IS NULL AND json_type(t.{column}, '$.identity.key') = 'text'"
+            f" AND json_extract(t.{column}, '$.identity.key') = :key"
+            for table, column in tables)
+        found = db.execute(sql, {"key": key}).fetchmany(2)
+        if len(found) == 1:
+            return found[0][0]
+    raise ProjectError(f"nessun oggetto attivo univoco con la chiave {key}")
 
 
 def fact(db: sqlite3.Connection, object_id: str, pointer: str) -> str:
@@ -1084,6 +1077,25 @@ def fact(db: sqlite3.Connection, object_id: str, pointer: str) -> str:
     return pointer
 
 
+def object_fields(db: sqlite3.Connection, object_id: str) -> dict:
+    """The fields of all versions of this object and the stable refs of the steps in the current flow."""
+    kind, = db.execute("SELECT kind FROM objects WHERE object_id = ?", (object_id,)).fetchone()
+    fields = ["/" + name for name in COLUMNS[kind] if name not in JSON_COLUMNS and name not in REFERENCES[kind]]
+    if "attributes" in COLUMNS[kind]:
+        names = db.execute(f"SELECT DISTINCT a.key FROM versions JOIN {TABLES[kind]} AS t USING (version_id),"
+                           " json_each(t.attributes_json) AS a WHERE versions.object_id = ? ORDER BY a.key", (object_id,))
+        fields.extend(JsonPointer.from_parts(["attributes", name]).path for name, in names if name and name != "identity")
+    steps = []
+    if kind == "flow":
+        steps = [{"ref": "step-id:" + step, "profile": profile, "order": order, "label": label}
+                 for step, profile, order, label in db.execute(
+                     "SELECT sv.object_id, v.profile, s.display_order, s.label FROM variants AS v"
+                     " JOIN versions AS vv ON vv.version_id = v.version_id JOIN steps AS s ON s.variant_id = vv.object_id"
+                     " JOIN versions AS sv ON sv.version_id = s.version_id"
+                     " WHERE v.flow_id = ? AND vv.until_rev IS NULL AND sv.until_rev IS NULL"
+                     " ORDER BY v.profile, s.display_order, sv.object_id", (object_id,))]
+    return {"fields": fields, "steps": steps}
+
 def _field_producer(row: dict | None, field_path: str) -> dict:
     """Who produced the field of the state row `row`: the producer the version names for it, else the object's
     origin. A field inside one the version names (`/payload/purpose` of a record) has its producer. A row that is
@@ -1101,7 +1113,8 @@ def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
     details: dict[str, dict] = {}
     confirmed: list[dict] = []  # the confirmations of a value of the analysis
     for edit in _edits(db, rev):
-        item = details.setdefault(edit["object_id"], {"field_provenance": {}})
+        item = details.setdefault(edit["object_id"], {"field_provenance": {}, "values": {}})
+        item["values"][edit["field_path"]] = edit["value"]
         if edit["set_id"] is None:
             confirmed.append(edit)
             continue
@@ -1237,39 +1250,59 @@ def mark_edits(item: dict, details: dict, label: str) -> None:
 
 
 def applied(envelope: dict, db: sqlite3.Connection) -> dict:
-    """A copy of `envelope` with the names and descriptions chosen by hand at the head: an entity or a flow whose
-    object holds a choice takes its name and description and says `manual`, carries `analysis_name` when `/name` was
-    edited to another value, and says `conflict` too when one of its choices has an open conflict. The analysis stays
-    as it is: only what the person chose is carried."""
+    """Overlay choices on the live envelope in its vocabulary, just as a reopened file shows them."""
+    from daodan.core import project_rows
     rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
     edits = edit_details(db, rev)
-    chosen: dict[str, tuple[str, str, dict]] = {}
+    chosen: dict[str, str] = {}
     held = sorted(edits)  # the objects a choice holds on: read alone, never the whole state
     for chunk in (held[start:start + 500] for start in range(0, len(held), 500)):
-        for table in ("nodes", "flows"):
-            for object_id, name, attrs_json in db.execute(
-                    f"SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN {table} AS t USING (version_id)"
+        for table in ("nodes", "flows", "edges"):
+            for object_id, key in db.execute(
+                    f"SELECT v.object_id, json_extract(t.attributes_json, '$.identity.key')"
+                    f" FROM versions AS v JOIN {table} AS t USING (version_id)"
                     f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
                     f" AND v.object_id IN ({', '.join('?' * len(chunk))})", (rev, rev, *chunk)):
-                attrs = json.loads(attrs_json)
-                key = (attrs.get("identity") or {}).get("key")
                 if key is not None:
-                    chosen[key] = (object_id, name, attrs)
+                    chosen[key] = object_id
 
     def marked(item: dict, label: str) -> dict:
-        row = chosen.get(item["ref"])
-        if row is None:
+        object_id = chosen.get(item["ref"])
+        if object_id is None:
             return item
-        object_id, name, attrs = row
-        description = attrs.get("description")
-        result = {**item, label: name,
-                  **({"description": description or ""} if "description" in item or description else {}),
-                  **({"conflict": True} if object_id in opened else {})}
-        mark_edits(result, edits.get(object_id, {}), label)
+        result = dict(item)
+        details = edits[object_id]
+        for path, held_value in details["values"].items():
+            value = held_value.get("value")
+            if path == "/name":
+                result[label] = value
+            elif path == "/status":
+                result["status"] = project_rows.STATUS_BACK.get(value, value)
+            elif path == "/grade":
+                result["status"] = project_rows.GRADE_BACK.get(value, value)
+            elif path == "/position":
+                result["location"] = project_rows.POSITION_BACK.get(value, value)
+            elif path == "/abstraction":
+                result["concrete"] = value == "concreto"
+            elif path in ("/species", "/kind", "/profile"):
+                result[_field_key(path)] = value
+            elif path.startswith("/attributes/"):
+                field = _field_key(path)
+                if field in ("description", *project_rows.DESCRIPTIVE, *project_rows.MODULE_CLASSIFICATION,
+                             *project_rows.FLOW_FIELDS, *project_rows.RELATION_ATTRS):
+                    if held_value["present"]:
+                        result[field] = value
+                    else:
+                        result.pop(field, None)
+        if object_id in opened and label != "kind":  # a relation's conflict is a fact of the graph
+            result["conflict"] = True
+        mark_edits(result, details, label)
         return result
+
     return {**envelope, "entities": [marked(item, "name") for item in envelope["entities"]],
-            "flows": [marked(item, "label") for item in envelope["flows"]]}
+            "flows": [marked(item, "label") for item in envelope["flows"]],
+            **({"relations": [marked(item, "kind") for item in envelope["relations"]]} if "relations" in envelope else {})}
 
 
 def history(db: sqlite3.Connection) -> list[dict]:
@@ -1278,11 +1311,12 @@ def history(db: sqlite3.Connection) -> list[dict]:
     what, from which revision; `value_of` is the `set` a `confirm` names)."""
     opened = dict(db.execute("SELECT from_rev, count(*) FROM versions GROUP BY from_rev"))
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
-    keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
-        "SELECT v.object_id, t.attributes_json FROM versions AS v JOIN (SELECT version_id, attributes_json FROM nodes"
-        " UNION ALL SELECT version_id, attributes_json FROM flows"
-        " UNION ALL SELECT version_id, payload_json FROM technical_records) AS t USING (version_id)"
-        " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
+    keys = dict(db.execute(
+        "SELECT v.object_id, CASE WHEN o.kind = 'step' THEN 'step-id:' || v.object_id ELSE"
+        " json_extract(coalesce(n.attributes_json, f.attributes_json, e.attributes_json, r.payload_json), '$.identity.key') END"
+        " FROM (SELECT DISTINCT object_id FROM manual_edits) JOIN versions AS v USING (object_id)"
+        " JOIN objects AS o USING (object_id) LEFT JOIN nodes AS n USING (version_id) LEFT JOIN flows AS f USING (version_id)"
+        " LEFT JOIN edges AS e USING (version_id) LEFT JOIN technical_records AS r USING (version_id) ORDER BY v.version_id"))
     edits: dict[int, list] = {}
     for edit, rev, object_id, path, action, base_rev, base, value, value_of in db.execute(
             "SELECT edit_id, rev, object_id, field_path, action, base_rev, base_json, value_json, value_of"

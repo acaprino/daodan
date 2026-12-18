@@ -2801,6 +2801,8 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/status"}))[0] == 200
         assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/attributes/identity"}))[0] == 400
         told = request(port, "/api/app/project/object?" + urlencode({"ref": group}))[1]
+        assert "/status" in told["fields"] and "/attributes/identity" not in told["fields"]
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "/status", "value": "dedotto"})[0] == 400
         assert [(item["rev"], item["change"], item["fields"], item["edits"]) for item in told["history"]] == [
             (1, "added", [], []), (2, "changed", ["name"], [{"field_path": "/name", "action": "set"}]),
             (3, None, [], [{"field_path": "/name", "action": "confirm"}])]
@@ -2825,6 +2827,12 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert original.read_bytes() == before
         assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
+        status_field = {"ref": group, "field": "/status"}
+        assert request(port, "/api/app/project/confirm", {**status_field, "base_rev": 4})[0] == 400
+        assert request(port, "/api/app/project/confirm", {**status_field, "base_rev": 5}) == (200, {"rev": 6})
+        details = request(port, "/api/app/project/field?" + urlencode(status_field))[1]
+        assert details["history"][-1]["confirmed_by"] == person
+        assert request(port, "/api/app/project/release", {**status_field, "base_rev": 6}) == (200, {"rev": 7})
         assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
     finally:
         app.close()

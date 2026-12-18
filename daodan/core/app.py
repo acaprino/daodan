@@ -766,8 +766,9 @@ class App:
         if not isinstance(query.get("ref"), str):
             raise ValueError("an object's history is a ref")
         with self._reading() as db:
-            return {"head": project_file.head(db),
-                    "history": project_file.object_history(db, project_file.find(db, query["ref"]))}
+            object_id = project_file.find(db, query["ref"])
+            return {"head": project_file.head(db), **project_file.object_fields(db, object_id),
+                    "history": project_file.object_history(db, object_id)}
 
     def project_conflicts(self, query: dict) -> dict:
         """The conflicts of the head, open or settled, each with the key of its object (the graph's node id)."""
@@ -794,7 +795,8 @@ class App:
                 raise ValueError("base_rev is a revision number")
             object_id = project_file.find(db, body["ref"])
             row = project_file.state(db, base, [object_id]).get(object_id)
-            if row is not None and (row["kind"] == "record") != field.startswith("/payload/"):
+            allowed = ("record",) if field.startswith("/payload/") else ("node", "flow")
+            if row is not None and row["kind"] not in allowed:
                 raise ValueError("a node or a flow takes a name or a description, a record a field of its payload")
             if field.startswith("/payload/"):
                 value = self._record_value(db, base, object_id, row, field, value)

@@ -587,10 +587,12 @@ with `change` (`added`, `changed`, `removed`, `returned`, or none for an edit th
 value changed (`fields`), those whose producer alone changed (`producers`), whether its origin or its evidence changed,
 and the edits. The App serves it at `/api/app/project/object` (`ref`). Nothing is stored for it.
 
-In a node's details the App shows the node's history, newest first, and one field at a time, chosen among the name,
-the description, the status and the module classification, with its history; it confirms the value a field has with
-`/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
-confirmed its name and its description beside who wrote them.
+In a node's details the App lists its history newest first. “Chi ha scritto e confermato un campo” shows one
+field at a time, including fields that disappeared. A grouped arrow lists individual relations. A flow offers
+its own fields and “Cronologia dei passi”. A step has a stable ref (`step-id:<object_id>`) independent of order.
+The response to `/api/app/project/object` includes the field pointers and the steps of the current flow.
+A confirmation sends the value's `ref`, `field` and `base_rev` to `/api/app/project/confirm`. “Torna all’analisi”
+releases the choice. Open conflicts show the incoming proposal separately from the value the person kept.
 
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
 `project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it

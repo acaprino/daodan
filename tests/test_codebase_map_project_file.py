@@ -410,6 +410,35 @@ def _object(db, key):
     return found
 
 
+def test_history_fields_include_past_attributes_and_choices_on_edges_and_steps(tmp_path):
+    with closing(project_file.open_project(_analysed(tmp_path), write=True)) as db:
+        module, edge, flow = "module:core", "calls:file:src/a.py->file:src/b.py", "flow:pay"
+        module_id = project_file.find(db, module)
+        _reanalyse(db, label="Ordine")
+        _reanalyse(db, label="Ordine", languages=())
+        _reanalyse(db, label="Ordine", languages=())
+        assert [item["rev"] for item in project_file.object_history(db, module_id)] == [1, 3]
+        fields = project_file.object_fields(db, module_id)["fields"]
+        assert "/attributes/languages" in fields and "/status" in fields
+        assert "/attributes/identity" not in fields and "/parent_id" not in fields
+        step, = project_file.object_fields(db, project_file.find(db, flow))["steps"]
+        assert step["order"] == 0 and step["label"] == "chiama"
+        for ref, pointer in ((module, "/status"), (flow, "/attributes/complete"), (edge, "/grade"), (step["ref"], "/label")):
+            oid = project_file.find(db, ref)
+            before = project_file.head(db)
+            assert pointer in project_file.object_fields(db, oid)["fields"]
+            project_file.confirm_field(db, object_id=oid, field_path=pointer, author="ada", base_rev=before)
+            assert project_file.changes(db, before, before + 1)["changed"] == []
+            assert project_file.history(db)[-1]["edits"][0]["key"] == ref
+            assert project_file.field_history(db, oid, pointer)[-1]["confirmed_by"] == "ada"
+        edge_id = project_file.find(db, edge)
+        _reanalyse(db, grade="inferred")
+        assert project_file.find(db, edge) == edge_id
+        for view in (project_file.applied(_envelope(grade="inferred"), db), project_rows.to_envelope(db)):
+            relation = next(item for item in view["relations"] if item["ref"] == edge)
+            assert relation["status"] == "confirmed" and relation["field_provenance"]["grade"]["confirmed_by"] == "ada"
+
+
 def test_edits_name_the_person_without_claiming_the_proposal_or_its_classification(tmp_path):
     env = _envelope()
     core = next(item for item in env["entities"] if item["ref"] == "module:core")
@@ -682,6 +711,10 @@ def test_a_confirmed_value_tells_who_brings_it_now_and_a_kept_value_never_takes_
         assert conflict["provenance"]["version"] == "10" and project_file.read(db, module)["attributes"]["module_kind"] == "library"
         assert project_file.state(db, only=[module])[module]["sources"]["module_kind"] == v11
         assert shown(db) == ("library", {**v11, "confirmed_by": "alfio"})
+        env = _classified(module_kind=v10)
+        next(item for item in env["entities"] if item["ref"] == "module:core")["module_kind"] = "tool"
+        node = next(item for item in project_file.applied(env, db)["entities"] if item["ref"] == "module:core")
+        assert node["module_kind"] == "library" and node["field_provenance"]["module_kind"] == {**v11, "confirmed_by": "alfio"}
         assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 5
         assert shown(db) == ("tool", {**v10, "confirmed_by": "bob"})
         told = [(item["rev"], item["change"], item["fields"], item["producers"], [edit["action"] for edit in item["edits"]])

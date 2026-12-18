@@ -205,6 +205,8 @@ test('a revision of an object says what changed in it, by the names the screens 
   ]);
   assert.equal(objectRow(changes[2]).name, 'R3 · Modifica a mano · alfio');
   assert.equal(objectQuery('component:server'), '/api/app/project/object?ref=component%3Aserver');
+  assert.equal(fieldLabel('/attributes/entry_kind'), 'Tipo di ingresso');
+  assert.equal(fieldLabel('/grade'), 'Grado di certezza');
 });
 
 test('the project is read with the graph, and a change made by hand is sent with its head and read again', async () => {
@@ -218,7 +220,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/release': { rev: 5 },
     '/api/app/project/confirm': { rev: 6 },
     '/api/app/project/field': { head: 3, history: steps },
-    '/api/app/project/object': { head: 3, history: changes },
+    '/api/app/project/object': { head: 3, history: changes, fields: ['/name', '/status'], steps: [] },
     '/api/app/project/records': { head: 3, editable: ['purpose', 'notes'], records: [card] },
   };
   const model = createModel({
@@ -268,7 +270,7 @@ test('the project is read with the graph, and a change made by hand is sent with
   await model.loadObjectHistory('component:server');
   await model.loadObjectHistory('component:server');
   assert.equal(asked('/api/app/project/object'), 1);
-  assert.deepEqual(model.snapshot().objectHistories[fieldKey(3, 'component:server', '')], changes);
+  assert.deepEqual(model.snapshot().objectHistories[fieldKey(3, 'component:server', '')], answers['/api/app/project/object']);
   assert.equal(await model.confirmFact('component:server', '/attributes/module_kind'), true);
   assert.deepEqual(calls.filter(call => call.path === '/api/app/project/confirm').at(-1)?.body,
     { ref: 'component:server', field: '/attributes/module_kind', base_rev: 3 });

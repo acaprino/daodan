@@ -47,8 +47,21 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },
 ];
 
-export const fieldLabel = (path: string) => [...Object.values(FIELDS), ...NODE_FACTS].find(field => field.path === path)?.label
-  ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
+const GRAPH_FIELDS: Record<string, string> = {
+  status: 'Stato', species: 'Specie', position: 'Posizione', abstraction: 'Astrazione', catalog_id: 'Voce di catalogo',
+  module_category: 'Categoria del modulo', module_kind: 'Tipo di modulo', surfaces: 'Superfici', runnable: 'Avviabile',
+  entry_kind: 'Tipo di ingresso', complete: 'Completo', kind: 'Tipo di relazione', grade: 'Grado di certezza',
+  profile: 'Profilo', label: 'Etichetta', display_order: 'Ordine', generators: 'Generatori', site: 'Punto nel codice',
+  languages: 'Linguaggi', technologies: 'Tecnologie', libraries: 'Librerie', event: 'Evento', condition: 'Condizione',
+};
+
+export function fieldLabel(path: string): string {
+  const known = [...Object.values(FIELDS), ...NODE_FACTS].find(field => field.path === path);
+  if (known) return known.label;
+  if (path.startsWith('/payload/')) return fieldName(path.slice('/payload/'.length));
+  const name = path.startsWith('/attributes/') ? path.slice('/attributes/'.length) : path.slice(1);
+  return Object.hasOwn(GRAPH_FIELDS, name) ? GRAPH_FIELDS[name] : path;
+}
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -91,6 +104,10 @@ export type ObjectEntry = {
   rev: number; kind: string; author: string; created_at: string; summary: string;
   change: 'added' | 'changed' | 'removed' | 'returned' | null; fields: string[]; producers: string[]; origin: boolean; evidence: boolean;
   edits: { field_path: string; action: Edit['action'] }[];
+};
+export type ObjectHistory = {
+  head: number; history: ObjectEntry[]; fields: string[];
+  steps: { ref: string; profile: string | null; order: number; label: string }[];
 };
 export const objectQuery = (ref: string) => `/api/app/project/object?${new URLSearchParams({ ref })}`;
 const CHANGE: Record<NonNullable<ObjectEntry['change']>, string> = {
