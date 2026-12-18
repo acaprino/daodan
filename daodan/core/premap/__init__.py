@@ -459,11 +459,13 @@ def _coverage(record: dict, context: Context) -> list[dict]:
     """Code of a language that no unit able to index it holds, per outermost folder."""
     excluded = {e["path"].rstrip("/") for e in record.get("excluded", [])}
     table = indexed_by()
-    roots = {language: {u["root"] for u in record["units"] if u["kind"] in kinds} for language, kinds in table.items()}
+    # the folders that claim a language's files: an excluded one, or the root of a unit able to index it
+    claimed = {language: excluded | {u["root"] for u in record["units"] if u["kind"] in kinds}
+               for language, kinds in table.items()}
     loose: dict[str, list[str]] = {}
     for rel, header in context.inventory.headers.items():
         language = suffix_table.NAMES.get(header.get("language"))
-        if language in table and not _holders(rel) & (excluded | roots[language]):
+        if language in claimed and not _holders(rel) & claimed[language]:
             loose.setdefault(language, []).append(rel)
     gaps = []
     for language, files in sorted(loose.items()):
