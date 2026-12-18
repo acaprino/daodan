@@ -439,9 +439,7 @@ def _operations(record: dict, facts: dict, files: dict) -> tuple[list[str], set[
         if not site:
             continue
         steps = dynamic.ci_steps(record, [fact])["steps"]
-        jobs = {system_packages.job_of(step["declared_in"]) for step in steps}
-        jobs.update(system_packages.job_of(step["declared_in"]) for step in record.get("ci_steps") or ()
-                    if step.get("tests") == site and step.get("test") and not step.get("optional"))
+        jobs = dynamic.test_jobs(record, fact)
         refs = [f"CI before {step['declared_in']}" for step in steps]
         for service in record.get("services") or ():
             if service.get("declared_in") and dynamic._job_prefix(service["declared_in"]) in jobs:

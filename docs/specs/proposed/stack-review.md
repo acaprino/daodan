@@ -2,7 +2,9 @@
 
 [Specifications](../README.md#proposed) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-**Status · proposal awaiting a benchmark.** The review would be opt-in.
+**Status · standalone task implemented, awaiting the benchmark.** `daodan delegate stack_review <manifest.sqlite>`
+asks it on request ([delegated tasks](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)); no step
+asks it, and Step 4 integration waits for the [decision rule](#decision-rule).
 
 Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
 for each proposed correction so a person can judge it.
@@ -161,8 +163,9 @@ The links record what was studied. No skill is installed, fetched during analysi
 | [Agents Inc · meta-config-stack-detect](https://github.com/agents-inc/skills/blob/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect/SKILL.md#L118-L133) | Look for a second, independent signal. Distinguish declaration, resolution and configuration. | External catalog downloads and publishing |
 | [FullStack Pilot · stack-detection](https://github.com/AgenticPawan/FullStack-Pilot/blob/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection/SKILL.md) | Cite every judgement. Abstain when the sites cannot resolve a question. | Stack-specific assumptions and writes to the checkout |
 
-Keep these sources under `studio` in the [upstream register](../../reference/upstream-repositories.md)
-until adoption. For an adaptation, record the adopted commit, files, attribution and license.
+The three adapted texts are `stack_review.GUIDANCE`, off by default and turned on only by arm C. The
+[upstream register](../../reference/upstream-repositories.md) records them under `intake` with the adopted commit,
+and `daodan/core/delegated_tasks/NOTICE.txt` holds the attribution and license.
 Review upstream changes against the adopted revision and rerun the comparison before replacing guidance.
 The [startup skills](../../reference/startup-skills.md) and [technology cards](../../reference/planner-cards.md)
 retain their own scope.

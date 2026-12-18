@@ -147,6 +147,23 @@ def _configured_services(facts: dict, excluded: tuple[str, ...]) -> list[dict]:
     return sorted(result, key=lambda item: (item["path"], item.get("line", 0), item["declared_in"], item["name"]))
 
 
+def requirements_of(facts: dict) -> dict[str, tuple]:
+    """The requirements files of each Python project's folder, as the pre-map reads them."""
+    return {u["root"]: (u.get("config") or {}).get("requirements", ())
+            for u in facts.get("units", ()) if u["kind"] == "python-project"}
+
+
+def owned_files(unit: dict, physical: list[dict], requirements: dict[str, tuple]) -> set[str]:
+    """The files whose declarations are a module's: its own, the requirements of its Python folders and a compose
+    service's sites."""
+    owned = _module_files(unit, physical)
+    for folder in python_roots(unit):
+        owned.update(requirements.get(folder, ()))
+    if unit["kind"] == "compose-service":
+        owned.update(site["path"] for site in unit["evidence"] if site.get("path"))
+    return owned
+
+
 def python_roots(module: dict) -> list[str]:
     """A requirements-only project can live in the virtual source tree. Other colocated builds do not own it."""
     if module["provenance"] == "virtual" or (module["provenance"] == "build" and "python" in module.get("ecosystems", ())):
@@ -303,8 +320,7 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         for i, node in enumerate(model["nodes"]):
             if "manifest" in node:
                 resolved_members.setdefault(node["manifest"], []).append((model, i))
-    requirements = {u["root"]: (u.get("config") or {}).get("requirements", ())
-                    for u in facts.get("units", ()) if u["kind"] == "python-project"}
+    requirements = requirements_of(facts)
     environments = python_environments(facts)
     raw_packages = [s for s in packages
                     if s[0] != "docker" and not service_registry._is_excluded(s[2], left_out)]
@@ -337,12 +353,8 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
             }
             all_modules.append(item)
             continue
-        owned = _module_files(unit, physical)
-        for folder in python_roots(unit):
-            owned.update(requirements.get(folder, ()))
+        owned = owned_files(unit, physical, requirements)
         compose = unit["kind"] == "compose-service"
-        if compose:
-            owned.update(site["path"] for site in unit["evidence"] if site.get("path"))
         local = [s for s in configured if s["path"] in owned and (not compose or s["name"] == unit["name"])]
         images = {service_registry.package_key("docker", s["image"]) for s in local if s.get("image")} if compose else set()
         evidence = {}

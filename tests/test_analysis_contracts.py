@@ -270,7 +270,7 @@ def test_native_tool_without_a_runner_is_a_gap_and_static_walk_is_available():
     assert premap._run(reader, None, None)[0]["state"] == "ran"
 
 
-@pytest.mark.parametrize("task", ["commands", "hosts", "runnable"])
+@pytest.mark.parametrize("task", ["commands", "hosts", "runnable", "stack_review"])
 def test_invalid_evidence_never_reaches_a_model(task):
     from importlib import import_module
     service = import_module(delegated_tasks.TASKS[task]).TASK

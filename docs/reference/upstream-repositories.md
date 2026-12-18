@@ -5,9 +5,9 @@
 | Area | Repository | Classe | Cosa ne facciamo |
 | --- | --- | --- | --- |
 | Stack | [Specfy / Stack Analyser](https://github.com/specfy/stack-analyser) | `intake` | Da questo progetto deriva [Stack Analyzer](../../stack-analyzer). Abbiamo aggiunto regole e riferimenti ai file che identificano ogni tecnologia. |
-| Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/main/skills/acquire-codebase-knowledge) | `studio` | Per la [revisione dello stack](../specs/proposed/stack-review.md) valutiamo come separare i moduli e chiarire i manifesti ambigui. |
-| Stack | [Agents Inc / Skills](https://github.com/agents-inc/skills/tree/main/src/skills/meta-config-stack-detect) | `studio` | Valutiamo come cercare due riscontri indipendenti per una tecnologia mancante. |
-| Stack | [FullStack Pilot](https://github.com/AgenticPawan/FullStack-Pilot/tree/master/plugins/pilot-core/skills/stack-detection) | `studio` | Valutiamo come citare i file a sostegno di ogni proposta e lasciare espliciti i dubbi. |
+| Stack | [GitHub / Awesome Copilot](https://github.com/github/awesome-copilot/tree/b90a917abab5938d6769ccc57ac4d4ef5dfc1172/skills/acquire-codebase-knowledge) | `intake` | Per la [revisione dello stack](../specs/proposed/stack-review.md) una guida di tre frasi (`stack_review.GUIDANCE`, spenta di default, accesa solo dal braccio C del benchmark) su ogni workspace a sé e i manifesti ambigui; licenza in `daodan/core/delegated_tasks/NOTICE.txt`. |
+| Stack | [Agents Inc / Skills](https://github.com/agents-inc/skills/tree/845a1f2833eedc494bb82e3172710c06cab547a1/src/skills/meta-config-stack-detect) | `intake` | Una guida (spenta di default) sui due riscontri indipendenti e sul lockfile che non dichiara. |
+| Stack | [FullStack Pilot](https://github.com/AgenticPawan/FullStack-Pilot/tree/55801da1034a4a69e72b2baaabb4a608fbb59ec9/plugins/pilot-core/skills/stack-detection) | `intake` | Una guida (spenta di default) sul citare i siti di ogni giudizio e rispondere `unclear` quando non bastano. |
 | Segreti | [Secretlint](https://github.com/secretlint/secretlint) | `intake` | Abbiamo tradotto le regole TypeScript per il motore di Daodan. |
 | Segreti | [Betterleaks](https://github.com/betterleaks/betterleaks) | `intake` | Importiamo le regole TOML e i componenti selezionati. |
 | Segreti | [Gitleaks](https://github.com/gitleaks/gitleaks) | `intake` | Confrontiamo le regole con Betterleaks e uniamo i duplicati. |
