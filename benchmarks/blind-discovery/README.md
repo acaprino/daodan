@@ -1,29 +1,17 @@
 # Blind discovery of the system map
 
-## Status
-
-Stopped. `modal_blind.py` exits before it creates a sandbox (`STOPPED`). The last measure ran one case,
-`bank-of-anthos` with the model `gemini-4-hydrogen`, on Docker 29.10.0 in a Modal VM Sandbox. Docker is not Daodan's
-engine ([Use only Daodan's own pinned Kiri as the container engine](../../docs/adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)),
-so the figures below describe a run the product cannot make, and the scripts still install and start Docker. No ADR
-decides on the result itself.
-
-What it measured is in the product: the two prompts (`llm_orchestrator.LINKS`, `llm_orchestrator.MAP`) are the ones
-the App sends (`daodan/core/app.py`), the role file `plugins/codebase-map/roles/system-mapper.md` exists, and
-`codebase_map_flows` is a tool of the MCP server.
-
 ## Question
 
 Given only a repository at a pinned commit, how much of a hand-written reference map (`examples/<case>/system.json`)
-does a model recover when it can use nothing but Daodan's MCP server?
+does a model recover when Daodan's App asks it, with nothing but Daodan's MCP server to read the project?
 
 ## Component
 
 | Part | Code |
 | --- | --- |
 | The pipeline that prepares the run | `daodan/core/pipeline/__init__.py` (`run`, with `run_commands="preselected"`) |
-| The prompts of the two sessions | `daodan/core/llm_orchestrator.py` (`SYSTEM`, `LINKS`, `ROUNDS`, `MAP`) |
-| The role of the mapping session | `plugins/codebase-map/roles/system-mapper.md` |
+| The two sessions | `daodan/core/app.py` (`App.link`, `App.map` with `flow_questions.Review`), prompts in `daodan/core/llm_orchestrator.py` (`LINKS`, `ROUNDS`, `MAP`) |
+| The engine | `daodan/core/engines.py` (`MukadeRemote`, the pinned Mukade, an endpoint profile of `.mukade/endpoints.json`) |
 | The tools the model calls | `daodan/core/mcp_server.py` (`codebase_map_flows` and the reading tools), `daodan/core/mcp_service.py` |
 | The check of link rules | `daodan/core/flows.py` (`load_rules`, `validate_rules`) |
 
@@ -31,35 +19,48 @@ does a model recover when it can use nothing but Daodan's MCP server?
 
 - **Corpus.** One project of `examples/`, at the commit of its `source.json`. Only `source.json` enters the sandbox;
   `system.json`, `graph.json`, `commands.json` and the `.daodan` file stay on the launching machine.
-- **Run.** `blind_driver.py` clones the project, runs the pipeline once, then for each model restores a clean copy of
-  the run and starts two separate headless sessions of `@google/gemini-cli` as the unprivileged user `runner`, in an
-  empty folder, with the built-in tools excluded and only the MCP server `daodan` enabled:
-  1. link rules (`LINKS`), at most `session_timeout` seconds (default 1200);
-  2. the whole-system map (the role file and `MAP`).
+- **Preparation.** `blind_driver.py prepare`, as root in the VM: the checkout (`real_build_tools.checkout_source`), the
+  run beside it as the App keeps it, and the pipeline in Daodan's container on its Kiri
+  (`container.find_engine()` -> `kiri_linux.start()`). The network questions get the answers of
+  `--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
+  user's own network, for this analysis only; they are recorded in the result (`prep.network`). No host is preapproved.
+- **Sessions.** `blind_driver.py sessions`, for each endpoint profile on a fresh copy of the prepared run: the App finds
+  the links (`App.link`) and, when they are done, maps the system (`App.map`), with the remote engine on that profile.
+  Each phase is closed after `--session-timeout` seconds, as when the person closes the App. The App sends these two
+  tasks with no system prompt (only `App.ask` has one), and so does the benchmark. Only this process gets the
+  `daodan-llm` secret (`Sandbox.exec(..., secrets=...)`), after the project's commands have ended; the launcher checks
+  that the secret holds the profile's key before the pipeline starts.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
   thirds of the reference nodes are present and at least half of the proposed nodes match, and as a directed flow
   when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
   reference nodes.
-- **Parameters.** `--case`, `--models`, `--engine` and `--endpoint` (default `remote`, `janura-bench`), `--commit`,
-  `--run-commands` (default `preselected`), `--session-timeout`, `--out`. On `remote` the system prompt (`SYSTEM`, the
-  role file) reaches the model as Mukade's own (`--system-file`), as the App sends it; `@google/gemini-cli`, which
-  Mukade does not run, gets it ahead of the prompt, as in the result below.
-- **Rerun.** Not possible while `STOPPED` stands. The command was:
+- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `openrouter-qwen4-35b`; the
+  owner allows tests only on Qwen 4 and Sonnet), `--commit`, `--run-commands` (default `preselected`),
+  `--session-timeout` (seconds of each phase, default 3600), `--out`.
+- **Rerun.** From a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md, «Modal si lancia da
+  qui»), and only on the owner's request: a run pays one VM.
 
   ```sh
-  modal run benchmarks/blind-discovery/modal_blind.py --case bank-of-anthos --models gemini-4-hydrogen \
-      --out benchmarks/blind-discovery/results/bank-of-anthos-hydrogen.json
+  uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \
+      --case bank-of-anthos --endpoints openrouter-qwen4-35b \
+      --out benchmarks/blind-discovery/results/bank-of-anthos-qwen4.json
   ```
-
-  The Gemini sessions need the Modal secret `gemini-cli` with `GEMINI_API_KEY`.
 
 ## Decision rule
 
 None is written. The benchmark reports the scores against the reference and decides nothing.
 
 ## Result
+
+Pending: the first run on Kiri.
+
+## Earlier result, on Docker
+
+Measured before the benchmark moved onto Kiri and the App, with `@google/gemini-cli` as its own engine and the
+benchmark's own prompts (`llm_orchestrator.SYSTEM` before `LINKS`, the role file
+`plugins/codebase-map/roles/system-mapper.md` before `MAP`); the figures describe a run the product cannot make.
 
 Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29.10.0, pipeline started
 2026-12-01; file [`results/bank-of-anthos-hydrogen.json`](results/bank-of-anthos-hydrogen.json). The Modal run id
@@ -87,6 +88,6 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 ## Limits
 
 - One case and one model: no figure says how the score varies across projects or models.
-- The run used Docker, not Daodan's Kiri.
+- Mukade gives no token counts to Daodan, so a run records the engine's tasks and tool calls but not its tokens.
 - The reference map is hand-written; a node the model cuts differently (a few files of a service in place of its
   folder) scores as not found.
