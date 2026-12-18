@@ -72,8 +72,9 @@ READER_SECONDS = 30 * 60
 READER_HARD_LIMIT = READER_SECONDS + 120
 
 
-# Imported by the corpus harness. Its untrusted project VMs never receive the model secret.
-@app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
+# Imported by the corpus harness. Its untrusted project VMs never receive the model secret. One container unless the
+# launcher asks for more readers at once (`KIRI_READERS`, `modal_corpus.main`): the internal gateway has one model slot.
+@app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=int(os.environ.get("KIRI_READERS") or 1),
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
                    runnable_given: dict | None = None, revision: dict | None = None) -> dict:

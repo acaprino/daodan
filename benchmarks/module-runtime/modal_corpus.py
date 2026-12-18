@@ -510,7 +510,7 @@ else:
                 return json.loads(line.removeprefix("RESULT "))
         return {"state": "blocked", "phase": mode, "cause": f"exit {code}: {process.stderr.read()[-900:]}"}
 
-    def _case(boxes, source: dict, name: str, model_slot: threading.Lock, peers: int, audit: dict | None) -> dict:
+    def _case(boxes, source: dict, name: str, model_slot: threading.Semaphore, peers: int, audit: dict | None) -> dict:
         box = None
         started = time.monotonic()
         progress = {}
@@ -669,7 +669,9 @@ else:
         if not selected:
             return
         boxes = modal.App.lookup("daodan-module-corpus-vms", create_if_missing=True)
-        model_slot = threading.Lock()
+        # how many readers ask the model at once (`KIRI_READERS`): one for the internal gateway, which has one model
+        # slot; the pilot's hosted endpoint takes one per project (`infer_commands`' `max_containers`).
+        model_slot = threading.Semaphore(int(os.environ.get("KIRI_READERS") or 1))
         peers = min(parallel, len(selected))
         with ThreadPoolExecutor(max_workers=peers) as pool:
             waiting = {pool.submit(_case, boxes, source, name, model_slot, peers, audits.get(name)): (name, source)

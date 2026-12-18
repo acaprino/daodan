@@ -430,7 +430,8 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     is `modal run tests/modal_live_llm.py --args "tests/live_pilot.py -m live_llm -v"`.
     Dispatch `modal.yml` with `run=pilot` for all 45 cases at the dispatched commit and the five revisions in
     `examples/*/source.json`. Three repetitions each run the base plan and both planners with verification
-    enabled. Correction and guidance default to off. At most three groups run at once, with three project VMs and one reader per group.
+    enabled. Guidance (`skills=both`) and three correction rounds are the defaults. The nine groups run at once, each with
+    its five project VMs and one reader per project (`KIRI_READERS`); a run lasts about as long as its slowest project.
     Each `kiri-pilot-<profile>-<repetition>` artifact holds the raw shard and its own report. The shard records
     the base revision, goals before selection (base and added starts and suites by content ID) and
     `kiri_seconds` spent running the project VM commands, excluding queue and model time.
