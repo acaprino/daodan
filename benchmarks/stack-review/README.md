@@ -1,7 +1,9 @@
 # Stack review
 
-**Status · not measured.** The labels, the frozen inputs' script, the arms and the scoring are published before any
-model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. No arm has run yet.
+**Status · ran, no arm measured.** The labels, the frozen inputs' script, the arms and the scoring were published
+before any model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. The arms ran on
+2026-12-18; the [result](#result) says why the rule scores neither, and why the review's questions reach one labelled
+error of 132.
 
 ## Question
 
@@ -81,6 +83,10 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        | tee benchmarks/stack-review/results/<date>-$case-r$r.log
    done; done
    ```
+   The calls run no project code and need no Kiri, so they also run in a cloud session, which costs nothing (AGENTS.md,
+   «Modal si lancia da qui»): `python -B -m pytest -p no:cacheprovider benchmarks/stack-review/ask.py -m live_llm -s -q
+   -k <case>-r<n>` with the profile's key and the variables `run_live` sets (`DAODAN_LIVE_LLM`, `DAODAN_MUKADE`, a
+   `MUKADE_DATA_DIR` outside the repository holding `.mukade/endpoints.json`).
    An invocation is run again, and its log replaced, whatever the review answered, when a call failed for a cause outside
    the review: the provider refused the key (`http_401`) or had no credit (`http_402`), the worker stopped before the log
    ended, or a call's input count does not show its system message read (`guidance_unread` or `input_unproven`, step 4),
@@ -131,7 +137,43 @@ it and the guidance earn their place.
 
 ## Result
 
-None yet: no arm has run.
+Run on 2026-12-18 with `qwen/qwen4-35b-a3b` (`openrouter-qwen4-35b`), `ask.py` and `stack_review.py` at 274b9173, three
+repetitions of B and C in each case: the logs are in `results/`, every attempt run again in `results/retried/`. `actual`
+r1–r3, the first two attempts of `healthchecks-r1` and `normcap-r1` ran on Modal's live worker, the rest in a cloud
+session with the same Mukade (0.1.8, built from its tag), the same key and the same environment. `MukadeRemote` passed
+each system message with `--system`, which Mukade 0.1.8 sends as the request's system message. `score.py` over the 18
+logs, run again after the logs were merged, gives the figures below.
+
+**No arm is measured.** In five cases of six a call's input count does not show both system messages read
+(`input_unproven` 2, 4, 3, 1 and 1 in `actual`, `alacritty`, `atuin`, `healthchecks` and `normcap`; 0 in
+`paperless-ngx`; `guidance_unread` 0 everywhere), so B, C and C over B are not scored. Four invocations (`alacritty-r1`,
+`atuin-r1`, `healthchecks-r1`, `paperless-ngx-r1`) were run again three times, once more than step 3 allows; by that
+rule those cases are not measured either. OpenRouter chooses which of the model's providers answers a call, and Daodan
+does not choose it.
+
+**What does not depend on the model: the questions reach one labelled error of 132.** A's records hold 132 labelled
+errors (130 omissions, 2 wrong assignments; 90 of them packages with no registry entry) and A gets credit for none. With
+the budget the review asks about one of them (`asked_errors`, a wrong assignment in `paperless-ngx`); with no budget it
+would also ask about that one alone (`askable_errors`). Of the 261 open questions of the six cases 191 are about scope,
+69 about an omission (none of them reaches a labelled omission) and one about a conflict; within the budget no omission
+question is sent in `actual`, `paperless-ngx`, `atuin` and `alacritty`. Whatever the model or the guidance, an arm can
+then correct an error in one repository at most, and the rule asks for two: running again with another model or provider
+cannot meet it while `build` asks no question about those omissions.
+
+What the runs show besides, outside the rule:
+
+| Case | Errors (packages) | Asked · askable | Corrected B · C | False on controls B · C | Scope accuracy B · C | Failed calls B · C | Output tokens B · C |
+| --- | ---: | ---: | --- | --- | --- | --- | --- |
+| actual | 2 (1) | 0 · 0 | 0 · 0 | 0 · 0 | 0.0 · 1.0 | 1 · 2 | 19,535 · 47,971 |
+| alacritty | 29 (24) | 0 · 0 | 0 · 0 | 0 · 0 | 0.875 · 0.909 | 0 · 0 | 54,190 · 78,806 |
+| atuin | 29 (20) | 0 · 0 | 0 · 0 | 0 · 0 | 1.0 · 1.0 | 0 · 0 | 77,576 · 89,064 |
+| healthchecks | 31 (16) | 0 · 0 | 0 · 0 | 0 · 0 | 1.0 · 0.75 | 1 · 1 | 26,776 · 40,344 |
+| normcap | 18 (15) | 0 · 0 | 0 · 0 | 1 · 0 | 0.357 · 0.429 | 1 · 1 | 22,723 · 32,664 |
+| paperless-ngx | 23 (14) | 1 · 1 | 0 · 0 | 0 · 0 | 0.679 · 0.667 | 2 · 3 | 50,019 · 58,404 |
+
+*Corrected* is per repetition (0 in each of the three). The false move is a challenge of a correct assignment in one
+`normcap` repetition of B. Every failed call (12 of 96) is an answer the check refused (exit 4); two `normcap` runs
+failed (B in r3, C in r1). C wrote 1.15 to 2.5 times B's output tokens. The logs record no cost (0 in every call).
 
 ## Limits
 
