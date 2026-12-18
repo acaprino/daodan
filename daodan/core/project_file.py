@@ -12,6 +12,7 @@ A row is one object's version as the writer takes it and `state` gives it back: 
 kind's table, with `attributes` and `payload` as JSON values), `evidence` (`{kind, locator, start_line, end_line,
 symbol, blob_ref, record_version}`), and for a variant its `endpoints` (`{role, node_id, description}`), for a step its `edges`
 (object ids, in order) and `transitions` (`{to_step_id, condition}`).
+Optional `version_producer` gives the tool, version and model where known. `sources` holds field overrides.
 """
 from __future__ import annotations
 
@@ -344,6 +345,15 @@ def _evidence(db: sqlite3.Connection, analysis_id: int, item: dict) -> int:
                       [analysis_id] + [item.get(column) for column in EVIDENCE]).lastrowid
 
 
+def _version_producer(row: dict) -> dict:
+    """The producer inherited by every field without its own source. The origin stays on the row."""
+    details = row.get("version_producer", {})
+    if not isinstance(details, dict) or set(details) - set(PRODUCER_FIELDS[1:]):
+        raise ProjectError(f"produttore di versione non valido: {details!r}")
+    return {"origin": row.get("provenance") or "analysis", **{k: v for k, v in details.items() if v}}
+
+
+
 def _producer(db: sqlite3.Connection, producer: dict, known: dict) -> int:
     """The row of `producers` that says `producer` (`{origin}` with `producer`, `version` and `model` where known),
     written once however many fields name it; `known` remembers the ids found during one write."""
@@ -376,7 +386,7 @@ def _open(db: sqlite3.Connection, rev: int, row: dict, analysis_id: int, produce
         if stored != kind:
             raise ProjectError(f"l'oggetto {object_id} è un {stored}, non un {kind}")
         version = db.execute("INSERT INTO versions (object_id, from_rev, producer_id) VALUES (?, ?, ?)", (
-            object_id, rev, _producer(db, {"origin": row.get("provenance") or "analysis"}, producers))).lastrowid
+            object_id, rev, _producer(db, _version_producer(row), producers))).lastrowid
         columns = ["version_id"] + [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
         values = [version] + [json.dumps(fields.get(column, {} if column == "attributes" else None), sort_keys=True)
                               if column in JSON_COLUMNS else fields.get(column) for column in COLUMNS[kind]]
@@ -494,7 +504,7 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
     by_version: dict[int, dict] = {}
     for kind, table in TABLES.items():
         columns = [JSON_COLUMNS.get(column, column) for column in COLUMNS[kind]]
-        query = (f"SELECT v.object_id, v.version_id, p.origin, {', '.join('t.' + column for column in columns)}"
+        query = (f"SELECT v.object_id, v.version_id, p.origin, p.producer, p.version, p.model, {', '.join('t.' + column for column in columns)}"
                  f" FROM versions AS v JOIN producers AS p USING (producer_id) JOIN {table} AS t USING (version_id)"
                  f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)")
         chosen = sorted(set(only)) if only is not None else None
@@ -505,11 +515,14 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                 continue
             sql = query + (f" AND v.object_id IN ({', '.join('?' * len(chunk))})" if chunk is not None else "")
             params = (rev, rev, *(chunk or ()))
-            for object_id, version, provenance, *values in db.execute(sql, params):
+            for object_id, version, provenance, producer, producer_version, model, *values in db.execute(sql, params):
                 fields = {column: json.loads(value) if column in JSON_COLUMNS else value
                           for column, value in zip(COLUMNS[kind], values)}
                 row = {"id": object_id, "kind": kind, "provenance": provenance, "version_id": version, "fields": fields,
                        "evidence": [], "sources": {}}
+                if producer or producer_version or model:
+                    details = zip(PRODUCER_FIELDS[1:], (producer, producer_version, model))
+                    row["version_producer"] = {key: value for key, value in details if value}
                 if kind == "variant":
                     row["endpoints"] = []
                 if kind == "step":
@@ -551,7 +564,7 @@ def _content(row: dict) -> str:
     """What a version says, for comparing an incoming row with the active one: provenance, fields, the producers of
     its fields and the rows it owns, with every optional column filled. A producer that changes under an equal value
     is a change."""
-    return json.dumps({"kind": row["kind"], "provenance": row.get("provenance") or "analysis", "fields": row["fields"],
+    return json.dumps({"kind": row["kind"], "producer": _version_producer(row), "fields": row["fields"],
                        "sources": {field: [producer.get(column) or "" for column in PRODUCER_FIELDS]
                                    for field, producer in (row.get("sources") or {}).items()},
                        "evidence": sorted(json.dumps({column: item.get(column) for column in EVIDENCE}, sort_keys=True)
@@ -823,7 +836,9 @@ def incoming(edit: dict, version: dict) -> tuple[dict, dict]:
     precedence. Another answer of the owner changes this function, its test and the sentence of the spec."""
     fields = version["fields"]
     producer = _source(version.get("sources") or {}, edit["field_path"])
-    return _lookup(fields, edit["field_path"]), producer or {
+    if producer or version.get("version_producer"):
+        return _lookup(fields, edit["field_path"]), producer or _version_producer(version)
+    return _lookup(fields, edit["field_path"]), {
         "origin": version.get("provenance") or "analysis",
         "producer": ((fields.get("attributes") or {}).get("identity") or {}).get("producer")}
 
@@ -838,11 +853,13 @@ def _merge(row: dict, edits: list[dict], pending: dict[int, dict], before: dict 
     for item in edits:
         value, provenance = incoming(item, {**row, "fields": fields})
         if value != item["value"]:
-            key, held = _field_key(item["field_path"]), (before or {}).get("sources") or {}
-            if key in held:
-                sources[key] = held[key]
-            else:
-                sources.pop(key, None)
+            key = _field_key(item["field_path"])
+            sources.pop(key, None)
+            if before:
+                kept = _field_producer(before, item["field_path"])
+                inherited = _source(sources, item["field_path"]) or _version_producer(row)
+                if kept != inherited or key in before["sources"]:
+                    sources[key] = kept
             if value != item["base"] and pending.get(item["edit_id"]) != value:
                 conflicts.append({"edit_id": item["edit_id"], "incoming": value, "evidence": row.get("evidence", ()),
                                   "provenance": provenance})
@@ -942,7 +959,11 @@ def _settle(db, current, object_id, field_path, value, action, base, author, sum
         # A field can already have this producer through its payload or the object's origin.
         previous, previous_producer = incoming(record, now)
         if previous != value or any(previous_producer.get(key) != producer.get(key) for key in PRODUCER_FIELDS):
-            sources[_field_key(field_path)] = {key: producer[key] for key in PRODUCER_FIELDS if producer.get(key)}
+            key = _field_key(field_path)
+            given = {k: producer[k] for k in PRODUCER_FIELDS if producer.get(k)}
+            sources.pop(key, None)
+            if given != (_source(sources, field_path) or _version_producer(now)):
+                sources[key] = given
     opened, closed = _delta({object_id: now}, [{**now, "fields": fields, "sources": sources}])
     return commit(db, expected_head=current, kind=kind, author=author, summary=summary,
                   opened=opened, closed=closed, edits=[record], resolved=resolved)
@@ -1105,7 +1126,7 @@ def _field_producer(row: dict | None, field_path: str) -> dict:
     not there had its absence from the analysis."""
     if row is None:
         return {"origin": "analysis"}
-    return dict(_source(row["sources"], field_path) or {"origin": row["provenance"]})
+    return dict(_source(row["sources"], field_path) or _version_producer(row))
 
 
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
@@ -1191,7 +1212,7 @@ def object_history(db: sqlite3.Connection, object_id: str) -> list[dict]:
             entry["fields"] = sorted(key for key in before.keys() | after.keys() if before.get(key, _ABSENT) != after.get(key, _ABSENT))
             entry["producers"] = sorted(key for key in last["sources"].keys() | row["sources"].keys()
                                         if key not in entry["fields"] and last["sources"].get(key) != row["sources"].get(key))
-            entry["origin"] = last["provenance"] != row["provenance"]
+            entry["origin"] = _version_producer(last) != _version_producer(row)
             entry["evidence"] = _cited(last) != _cited(row)
         out.append(entry)
         last = row if row is not None else last

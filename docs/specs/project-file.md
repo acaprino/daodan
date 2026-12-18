@@ -294,8 +294,26 @@ producer names it in `version_fields`. Both point at `producers`, so no fact has
   over it and never rewrites it; an edit of one field leaves the rows of the others.
 - A field with no row has the producer of its version. Nothing is deduced for it.
 
-`project_file.state` gives the rows of a version as `sources`: field → `{origin, producer, version, model}`, without
-what is not recorded.
+The visual envelope and `project_file.state` carry the version's optional `version_producer` beside its
+`provenance`. It holds the recorded `producer`, `version` and `model`. Field overrides are in
+`field_provenance` in the envelope and `sources` in the state. They include their own `origin`.
+
+| Node | Source of the version |
+| --- | --- |
+| Declared or proposed module | `codebase-modules.json` or `proposals.json`. The proposals ledger has no model id. |
+| Build unit | `module_derive`, which assembles units from declarations and build models |
+| Registry service or technology | `technologies` and its matcher version |
+| UI target, device and fallback screen | `daodan.ui` with the model id if recorded, or `observed_entries` for a target from execution |
+| Other screen | `observed_entries` if seen only at runtime, otherwise `visual` with the contributing generators in the node's attributes |
+
+The UI cache records the explicit model id on a successful detection. Reuse reads that record as it stands.
+A later configuration change cannot supply a missing name. The model that classifies a module still applies
+only to its classification fields.
+
+Format 4 already has these columns. The first analysis that supplies the additional details opens a version
+for each affected object. Older revisions retain the attribution they had. Under a confirmed value, a new
+producer is visible when it supplies the same value. When a different value conflicts, the held field
+retains its previous producer and the proposal names its own.
 
 ## Content tables
 
