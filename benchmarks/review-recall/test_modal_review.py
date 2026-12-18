@@ -73,6 +73,71 @@ def test_b_refuses_a_job_without_the_map_and_a_review_without_a_prepared_record(
         "no prepared review was written after the review started"]
 
 
+def test_c_needs_the_flow_units_a_and_b_refuse_them_and_the_ends_of_cut_links_read_are_counted(tmp_path):
+    root = tmp_path / "project"
+    record = prepared(root, bound=True)
+    assert launcher.as_claimed("C", launcher.map_use(stream(tmp_path / "review.jsonl", []), record)) == [
+        "the bind bound no flow units"]
+    record["coverage"]["flow_units"] = (root / "UNITS.json").as_posix()
+    record["jobs"][0]["cut_links"] = [
+        {"entry": "app/1.py::start", "edge": ["app/1.py::start", "app/2.py::handle"], "type": "chiama"},
+        {"type": "store", "store": "orders", "writer_file": "app/1.py", "reader_files": ["app/2.py", "app/3.py"]}]
+    calls = [("w1", "Read", str(root / "app/2.py")), ("w1", "Write", ".team-review/jobs/job-01.json"),
+             ("w2", "Write", ".team-review/jobs/job-02.json")]
+    use = launcher.map_use(stream(tmp_path / "review.jsonl", calls), record)
+    # job-01's own file is no other end; job-02 has no cut link, so its worker does not enter the rate.
+    assert [(job["cut_files"], job["cut_unread"]) for job in use["jobs"]] == [
+        (["app/2.py", "app/3.py"], {"w1": ["app/3.py"]}), ([], {})]
+    assert (use["cut_read_rate"], launcher.as_claimed("C", use)) == (0.5, [])
+    assert launcher.as_claimed("B", use) == ["the bind bound flow units"]
+    assert launcher.as_claimed("A", use)[0] == "the bind bound flow units"
+    assert launcher.map_use(stream(tmp_path / "review.jsonl", []), prepared(root, bound=True))["cut_read_rate"] is None
+
+
+def test_d_needs_the_run_on_the_jobs_and_the_worker_with_the_queries_and_the_others_refuse_both(tmp_path):
+    root = tmp_path / "project"
+    record = prepared(root, bound=True)
+    record["coverage"]["flow_units"] = (root / "UNITS.json").as_posix()
+    trace = "mcp__plugin_codebase-map_codebase-map__codebase_map_trace"
+
+    def run(agents: dict[str, str], asked: list[tuple[str, dict]]) -> dict:
+        """A stream where the coordinator starts each worker on its agent, then each worker asks and delivers."""
+        events = [{"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": worker, "name": "Agent", "input": {"subagent_type": agent}}
+            for worker, agent in agents.items()]}}]
+        events += [{"type": "assistant", "parent_tool_use_id": worker, "message": {"content": [
+            {"type": "tool_use", "name": trace, "input": arguments}]}} for worker, arguments in asked]
+        events += [{"type": "assistant", "parent_tool_use_id": worker, "message": {"content": [
+            {"type": "tool_use", "name": "Write", "input": {"file_path": f".team-review/jobs/job-0{n}.json"}}]}}
+            for n, worker in enumerate(agents, 1)]
+        path = tmp_path / "review.jsonl"
+        path.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+        return launcher.map_use(path, record)
+
+    plain = {"w1": "senior-review:isolated-worker", "w2": "senior-review:isolated-worker"}
+    assert launcher.as_claimed("D", run(plain, [])) == ["the bind gave no job the map's run to query"]
+    assert launcher.as_claimed("C", run(plain, [])) == []
+    for job in record["jobs"][:2]:
+        job["map_run"] = "review"
+    assert launcher.as_claimed("D", run(plain, [])) == ["job-01 ran on senior-review:isolated-worker",
+                                                        "job-02 ran on senior-review:isolated-worker"]
+    with_map = {"w1": "senior-review:isolated-worker-map", "w2": "senior-review:isolated-worker-map"}
+    use = run(with_map, [("w1", {"run_id": "review", "start": "app/1.py::start"}),
+                         ("w1", {"run_id": "review", "start": "app/1.py::start", "uncertain": True}),
+                         ("coordinator-helper", {"run_id": "review", "start": "app/2.py::handle"})])
+    assert (use["map_tools"], use["map_queries"], use["uncertain_queries"]) == (True, 2, 1)  # discovery workers only
+    assert [job["agents"] for job in use["jobs"]] == [["senior-review:isolated-worker-map"]] * 2
+    assert launcher.as_claimed("D", use) == []
+    assert launcher.as_claimed("D", run(with_map, [])) == []  # a worker that asks nothing is an outcome
+    assert launcher.as_claimed("C", use) == ["the bind gave the jobs the map's run to query",
+                                             "discovery workers called a map tool 2 times"]
+    assert launcher.as_claimed("A", use)[:2] == ["the bind bound flow units", "the bind gave the jobs the map's run to query"]
+    del record["coverage"]["flow_units"]  # both reasons stand: the queries given and the units missing
+    assert launcher.as_claimed("C", run(with_map, [])) == ["the bind gave the jobs the map's run to query",
+                                                           "the bind bound no flow units"]
+    assert "D" in launcher.FLAGS and launcher.FLAGS["D"].split() == ["--flow-units", "--map-tools"]
+
+
 def test_a_refuses_a_bound_map_and_a_discovery_workers_read_of_the_mirror_but_not_a_verifiers(tmp_path):
     root = tmp_path / "project"
     calls = [("v1", "Read", str(root / ".daodan/map/05-risks.md")), ("w1", "Write", ".team-review/jobs/job-01.json")]

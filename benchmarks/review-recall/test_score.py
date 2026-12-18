@@ -94,3 +94,8 @@ def test_the_share_of_workers_that_read_the_map_is_carried_and_its_median_needs_
     assert score.matrix(CASE, rows)["B"]["map_read_rate"] == 0.75
     rows.append(score.score(CASE, run("B"), {}))
     assert rows[-1]["map_read_rate"] is None and score.matrix(CASE, rows)["B"]["map_read_rate"] is None
+    cut = [score.score(CASE, {**run("C"), "map_use": {"cut_read_rate": rate}}, {}) for rate in (0.2, 0.6)]
+    assert score.matrix(CASE, cut)["C"]["cut_read_rate"] == 0.4 and rows[0]["cut_read_rate"] is None
+    asked = [score.score(CASE, {**run("D"), "map_use": {"map_queries": n, "uncertain_queries": 1}}, {}) for n in (2, 6)]
+    assert (score.matrix(CASE, asked)["D"]["map_queries"], score.matrix(CASE, asked)["D"]["uncertain_queries"]) == (4, 1)
+    assert cut[0]["map_queries"] is None and score.matrix(CASE, cut)["C"]["map_queries"] is None

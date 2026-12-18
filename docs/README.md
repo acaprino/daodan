@@ -137,7 +137,7 @@ or missing technologies after module discovery. The review would keep its propos
 
 **For LLM investigations.** [Investigating uncertain paths](specs/proposed/uncertain-paths.md)
 uses the shop to show how an LLM could explore both candidate handlers when a trace stops. The extractor is
-`flows.investigate`; no tool returns it to the LLM yet.
+`flows.investigate`, and `codebase_map_trace` returns it with `uncertain=true`.
 
 The [product brief](product-brief.md) lists what Daodan promises, to whom and on what evidence.
 The [roadmap](roadmap.md) includes the [dependency coverage plan](plans/copertura-dipendenze.md).

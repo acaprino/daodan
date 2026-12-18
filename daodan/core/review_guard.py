@@ -1,7 +1,7 @@
 """PreToolUse mechanical guard for senior-review runs: blocks secrets (via Daodan's secret check + file-formats) and out-of-root writes.
 
 Active only during a review — when an active `.team-review/guard.json` (or `DAODAN_REVIEW_GUARD`) exists,
-or when invoked by `senior-review:isolated-worker`. Outside a review it exits 0 without touching anything.
+or when invoked by `senior-review:isolated-worker` or `senior-review:isolated-worker-map`. Outside a review it exits 0 without touching anything.
 
 Secret detection is `secret_mask` (Daodan's engine with Secretlint's and the catalogues' rules) alone: no file is forbidden for its name (the owner's rule of
 10 December 2026, `daodan.secrets`). At `write`, the target tree is walked under Daodan's `Perimeter` and scanned in
@@ -153,7 +153,7 @@ def _grep_excludes(rel_posix: str, glob_str: str | None, file_type: str | None) 
 def _is_isolated_worker(event: dict) -> bool:
     for key in ("agent_type", "subagent_type", "agent_name", "role"):
         value = event.get(key)
-        if isinstance(value, str) and (value == "isolated-worker" or value.endswith(":isolated-worker")):
+        if isinstance(value, str) and value.rpartition(":")[2] in ("isolated-worker", "isolated-worker-map"):
             return True
     return False
 

@@ -1137,6 +1137,34 @@ class SystemMapServiceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "'infrastruttura' ora si chiama 'fisico'"):
             self.service.flows("system", about="Pagare un ordine", levels=["infrastruttura"])
 
+    def test_trace_answers_one_flow_and_its_uncertain_alternatives_and_records_nothing(self):
+        badge, snapshot_dir = "app/web/badge.ts::renderBadge", Path(self.temporary.name).resolve() / ".daodan/map/runs/system/snapshot"
+        self.service.flows("system", start=badge, direction="to")  # the links are computed and kept before the listing
+        before = {path.name: path.read_bytes() for path in snapshot_dir.iterdir() if path.is_file()}
+        for direction, level in (("to", "dati"), ("from", "codice"), ("through", "codice")):
+            with self.subTest(direction=direction, level=level):
+                self.assertEqual(self.service.trace("system", badge, direction=direction, level=level),
+                                 self.service.flows("system", start=badge, direction=direction, level=level))
+        self.assertEqual(self.service.trace("system", badge, direction="to", limit=1)["edge_count"],
+                         self.service.trace("system", badge, direction="to")["edge_count"])
+        self.assertEqual(len(self.service.trace("system", badge, direction="to", limit=1)["edges"]), 1)
+        asked = self.service.trace("system", badge, direction="to", uncertain=True)
+        self.assertEqual((asked["status"], asked["schema"]), ("ok", "daodan/investigation/v1"))
+        self.assertNotIn("complete", asked)
+        self.assertTrue(asked["edges"])
+        self.assertTrue(all("uncertain_steps" in edge for edge in asked["edges"]))
+        self.assertEqual(len(self.service.trace("system", badge, direction="to", limit=1, uncertain=True)["edges"]), 1)
+        for refused, options in (("from or to", {"direction": "through", "uncertain": True}),
+                                 ("level codice", {"level": "dati", "uncertain": True}),
+                                 ("from, to or through", {"direction": "around"}),
+                                 ("'logico' ora si chiama 'moduli'", {"level": "logico"}),
+                                 ("limit must be", {"limit": 0})):
+            with self.subTest(refused=refused), self.assertRaisesRegex(ValueError, refused):
+                self.service.trace("system", badge, **options)
+        with self.assertRaisesRegex(ValueError, "start must be a node"):
+            self.service.trace("system", " ")
+        self.assertEqual({path.name: path.read_bytes() for path in snapshot_dir.iterdir() if path.is_file()}, before)
+
     def test_ast_candidates_are_inspectable_before_rules_and_do_not_count_as_covered_entries(self):
         from daodan.core import entries
         from unittest.mock import patch

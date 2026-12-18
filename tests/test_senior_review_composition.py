@@ -372,6 +372,32 @@ class CoverageBindTest(CoverageCase):
         with self.assertRaisesRegex(ValueError, "coverage.units"):
             self.bind([CODE], units=["app/a.py"])
 
+    def test_flow_units_file_gives_each_cut_link_to_the_jobs_holding_an_end(self):
+        edge = {"edge": ["web/c.ts::start", "app/a.py::handle"], "type": "chiama"}
+        store = {"type": "store", "store": "orders", "writer_file": "app/a.py", "reader_files": ["app/b.py"]}
+        outside = {"entry": "web/c.ts::start", "edge": ["app/a.py::handle", "outside.py::send"], "type": "chiama"}
+        printed = self.root / "UNITS.json"
+        printed.write_text(json.dumps({
+            "units": [{"files": ["web/c.ts"], "entries": ["web/c.ts::start"]}, {"files": ["app/a.py"]},
+                      {"files": ["app/b.py", "docs/d.md"]}],
+            "cuts": [{"entry": "web/c.ts::start", **edge}, {"entry": "web/c.ts::other", **edge}, store, outside,
+                     {"entry": "app/b.py::job", "edge": ["app/b.py::job", "docs/d.md::text"], "type": "chiama"}],
+        }), encoding="utf-8")
+        prepared = self.bind([CODE], budget=60000, units=str(printed))
+        self.assertEqual(self.groups(prepared, CODE), [["web/c.ts"], ["app/a.py"], ["app/b.py", "docs/d.md"]])
+        first = {"entry": "web/c.ts::start", **edge}
+        self.assertEqual([job.get("cut_links") for job in prepared["jobs"]],
+                         [[first], [first, store, outside], [store]])
+        self.assertEqual([job["context_paths"] for job in prepared["jobs"]],
+                         [["app/a.py"], ["app/b.py", "web/c.ts"], ["app/a.py"]])
+        self.assertEqual(prepared["coverage"]["flow_units"], printed.as_posix())
+        self.assertNotIn("flow_units", self.bind([CODE], units=[["web/c.ts"]])["coverage"])
+        with self.assertRaisesRegex(ValueError, "output of flows units"):
+            self.bind([CODE], units=str(self.root / "absent.json"))
+        printed.write_text(json.dumps({"units": [], "cuts": [{"edge": ["web/c.ts::start"]}]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cuts need"):
+            self.bind([CODE], units=str(printed))
+
     def test_map_context_stays_a_reference_and_only_inside_the_perimeter(self):
         units = [{"files": ["web/c.ts", "web/c.ts"], "context": ["app/a.py", "outside.py", "app/b.py"],
                   "entries": ["web/c.ts::start"]}, {"files": ["app/a.py"]}]
@@ -765,6 +791,23 @@ class MapBindTest(MapCase):
         other = [job for job in prepared["jobs"] if job["scope_id"] == "elsewhere"]
         self.assertEqual([("paths" in job, "map" in job) for job in other], [(False, False)])
         self.assertTrue(all("map" in job for job in prepared["jobs"] if job["scope_id"] != "elsewhere"))
+
+    def test_map_tools_write_the_run_on_the_jobs_that_carry_the_map_and_need_one(self):
+        self.assertFalse(any("map_run" in job for job in self.bind([CODE])["jobs"]))
+        required = [{"specialist_id": TESTING, "scope_id": "elsewhere",
+                     "evidence": [{"source": "requirements", "path": "app/a.py", "reason": "tests are in scope"}]}]
+        prepared = self.bind([CODE], required=required, extra={"map_tools": True})
+        self.assertTrue(any("map" in job for job in prepared["jobs"]))
+        self.assertEqual([job.get("map_run") for job in prepared["jobs"]],
+                         ["r1" if "map" in job else None for job in prepared["jobs"]])
+        self.assertFalse(any("map_run" in job for job in self.bind(
+            [CODE], extra={"input_mode": "verification", "map_tools": True})["jobs"]))
+        with self.assertRaisesRegex(ValueError, "map_tools is true or false"):
+            self.bind([CODE], extra={"map_tools": "yes"})
+        self.bound_map = None
+        with self.assertRaisesRegex(ValueError, "true needs a bound map"):
+            self.bind([CODE], extra={"map_tools": True})
+        self.assertFalse(any("map_run" in job for job in self.bind([CODE], extra={"map_tools": False})["jobs"]))
 
     def test_a_withheld_map_is_a_gap_and_changes_no_body(self):
         bound = self.bind([CODE])

@@ -124,9 +124,10 @@ KIND_ROSTER = {
 }
 # Roles the procedure dispatches beside the reviewers: premise-auditor for
 # standalone/document claim checks; jobs, the adversarial verifier and the
-# critic run on the plugin's isolated worker.
+# critic run on the plugin's isolated worker; a discovery job that carries `map_run`
+# runs on the worker that may also query that map run.
 # Context comes from the complete map's tools in Phase 1, not from a dispatched role.
-SUPPORT = ["senior-review:premise-auditor", "senior-review:isolated-worker"]
+SUPPORT = ["senior-review:premise-auditor", "senior-review:isolated-worker", "senior-review:isolated-worker-map"]
 # Signal-activated specialists, added at any branch rigor when the signal is present.
 LANGUAGE_ROLE = {
     "typescript": "senior-review:typescript-auditor",

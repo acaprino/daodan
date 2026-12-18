@@ -16,8 +16,9 @@ map covers the whole repository; the review covers the case's `target` (`.` unle
 
 A run that is not the configuration it claims is `invalid` (README, `## Method`). The prepared review the bind wrote
 and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents, the ones
-its workers did not Read and the share of workers that read them all (`map_use`), and the reasons a run is not what it
-claims (`not_as_claimed`).
+its workers did not Read and the share of workers that read them all, then the files at the other end of each job's
+cut links and the share of them its workers Read (`map_use`), and the reasons a run is not what it claims
+(`not_as_claimed`).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -49,8 +50,8 @@ MAP = (f"/codebase-map:map . --resume-from --run-name {RUN_ID} The run `{RUN_ID}
        " the static analysis of the whole project: complete its map, link rules included." + ASKED)
 REVIEW = ("/senior-review:review-method {target} {flags} Review the whole current content of `{target}` (`full` basis),"
           " not a change. Save the final-report record as final-report.json and render the HTML report." + ASKED)
-# C and D enter when the product can run them (README, `## Method`).
-FLAGS = {"A": "--no-context", "B": ""}
+FLAGS = {"A": "--no-context", "B": "", "C": "--flow-units", "D": "--flow-units --map-tools"}
+MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")
 PLUGINS = ("codebase-map", "senior-review")
@@ -145,7 +146,11 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     of the prepared review (`output_path`). For each such job: its map documents, the workers that wrote its result
     and the documents each of them did not Read. `map_read_rate` is the share of the workers of the jobs that carry
     the map that read each of their documents, None where no such worker wrote; `map_reads` counts the discovery
-    workers' Reads under `.daodan/map/`, a run's folder or the published mirror."""
+    workers' Reads under `.daodan/map/`, a run's folder or the published mirror. A job's `cut_files` are the files at
+    the other end of its `cut_links`; `cut_read_rate` is the share of them its workers Read, over every worker of a
+    job that has some. A job's `agents` are the agents its workers ran on (`subagent_type` of the call that started
+    each); `map_tools` says the bind gave some job the map's run to query (`map_run`), `map_queries` counts the
+    discovery workers' calls of a map tool and `uncertain_queries` those that asked for uncertain alternatives."""
     root = Path(((prepared or {}).get("coverage") or {}).get("root") or WORK / "project")
 
     def where(path: str) -> str:
@@ -156,13 +161,22 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     owner = {where(job["output_path"]): job["job_id"] for job in jobs if job.get("output_path")}
     reads: dict[str, list[str]] = {}
     writers: dict[str, set[str]] = {}
+    agents: dict[str, str] = {}
+    queries: dict[str, list[bool]] = {}
     for event in stream_events(stream):
         worker, message = event.get("parent_tool_use_id"), event.get("message")
         content = message.get("content") if isinstance(message, dict) else None
-        for part in content if worker and isinstance(content, list) else ():
+        for part in content if isinstance(content, list) else ():
             arguments = part.get("input") if isinstance(part, dict) else None
-            if not isinstance(arguments, dict) or part.get("type") != "tool_use" \
-                    or not isinstance(arguments.get("file_path"), str):
+            if not isinstance(arguments, dict) or part.get("type") != "tool_use":
+                continue
+            if isinstance(arguments.get("subagent_type"), str) and part.get("id"):
+                agents[part["id"]] = arguments["subagent_type"]  # the call that starts a worker is the worker's id
+            if not worker:
+                continue
+            if "__codebase_map_" in str(part.get("name")):
+                queries.setdefault(worker, []).append(arguments.get("uncertain") is True)
+            if not isinstance(arguments.get("file_path"), str):
                 continue
             path = where(arguments["file_path"])
             if part.get("name") == "Read":
@@ -173,17 +187,35 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
     discovery = {worker for ids in writers.values() for worker in ids}
     bound = (prepared or {}).get("map")
     rows = []
-    given = whole = 0
+    given = whole = ends = followed = 0
     for job in jobs:
         documents = [document["path"] for document in job.get("map") or () if isinstance(document, dict)]
+        workers = sorted(writers.get(job["job_id"], ()))
         unread = {worker: [document for document in documents if where(document) not in reads.get(worker, ())]
-                  for worker in sorted(writers.get(job["job_id"], ()))}
+                  for worker in workers}
         if documents:
             given += len(unread)
             whole += sum(not missed for missed in unread.values())
+        # A cut link is a flow's edge (two `file::symbol` ends) or a store's writer and readers (composition.py).
+        cut_files = sorted({file for link in job.get("cut_links") or () if isinstance(link, dict)
+                            for file in (*(end.partition("::")[0] for end in link.get("edge") or ()),
+                                         *filter(None, [link.get("writer_file")]), *(link.get("reader_files") or ()))
+                            } - set(job["paths"]))
+        cut_unread = {worker: [file for file in cut_files if where(file) not in reads.get(worker, ())]
+                      for worker in workers}
+        ends += len(cut_files) * len(workers)
+        followed += sum(len(cut_files) - len(missed) for missed in cut_unread.values())
         rows.append({"job_id": job["job_id"], "documents": documents, "workers": len(unread),
-                     "unread": {worker: missed for worker, missed in unread.items() if missed}})
+                     "map_run": job.get("map_run"), "agents": sorted({str(agents.get(worker)) for worker in workers}),
+                     "unread": {worker: missed for worker, missed in unread.items() if missed},
+                     "cut_files": cut_files,
+                     "cut_unread": {worker: missed for worker, missed in cut_unread.items() if missed}})
     return {"prepared": prepared is not None,
+            "flow_units": bool(((prepared or {}).get("coverage") or {}).get("flow_units")),
+            "cut_read_rate": followed / ends if ends else None,
+            "map_tools": any(job.get("map_run") for job in jobs),
+            "map_queries": sum(len(queries.get(worker, ())) for worker in discovery),
+            "uncertain_queries": sum(sum(queries.get(worker, ())) for worker in discovery),
             "map": {"run_id": bound.get("run_id"), "recommendation": bound.get("recommendation"),
                     "documents": [document.get("path") for document in bound.get("documents") or ()]}
             if isinstance(bound, dict) else None,
@@ -194,18 +226,31 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
 
 def as_claimed(configuration: str, use: dict) -> list[str]:
     """Why the review is not the configuration it claims; none when it is. A binds no map and no discovery worker
-    reads one. B, and C and D after it, give the map to every discovery job. Whether the workers read it, and whether
-    a worker delivered at all, is the review's outcome (`map_read_rate`, the coverage), not its configuration."""
+    reads one. B, and C and D after it, give the map to every discovery job. Only C, and D after it, bind the units
+    of `flows units`. Only D gives the jobs the map's run to query, each on the worker that can; in the others no
+    discovery worker calls a map tool. Whether the workers read the map or the other end of a cut link, whether they
+    asked the map anything, and whether a worker delivered at all, is the review's outcome (`map_read_rate`,
+    `cut_read_rate`, `map_queries`, the coverage), not its configuration."""
     if not use["prepared"]:
         return ["no prepared review was written after the review started"]
+    units = ["the bind bound flow units"] if use["flow_units"] and configuration in ("A", "B") else []
+    if configuration != "D":
+        units += (["the bind gave the jobs the map's run to query"] if use["map_tools"] else []) + (
+            [f"discovery workers called a map tool {use['map_queries']} times"] if use["map_queries"] else [])
     if configuration == "A":
-        return ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
+        return units + ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
             [f"discovery workers read the map {use['map_reads']} times"] if use["map_reads"] else [])
     if not use["map"]:
         return ["the bind bound no map"]
     if not use["jobs"]:
         return ["the prepared review has no discovery job"]
-    return [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
+    if configuration != "B" and not use["flow_units"]:
+        units.append("the bind bound no flow units")
+    if configuration == "D":
+        units += ["the bind gave no job the map's run to query"] if not use["map_tools"] else [
+            f"{job['job_id']} ran on {agent}" for job in use["jobs"] if job["map_run"]
+            for agent in job["agents"] if agent.rpartition(":")[2] != MAP_WORKER]
+    return units + [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
 
 
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:
