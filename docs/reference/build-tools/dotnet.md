@@ -12,7 +12,7 @@ Basic projects (`.sln`, `.slnx`, `.csproj`). It belongs to no family page: this 
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts` and `tests`). Restore: yes. Index: yes (C#). Run and test: yes (C#) |
 | Official site | [dotnet.microsoft.com](https://dotnet.microsoft.com/) |
 | Pinned version | .NET SDK `10.0.404` (`VERSION` in `daodan/core/preparation/dotnet.py`; the same in `daodan/core/premap/dotnet.py`), scip-dotnet `0.2.16` built from the owner's fork at `COMMIT` (`daodan/core/indexers/csharp.py`), Mono.Cecil `0.11.6` (`CECIL` in `daodan/core/dynamic/dotnet.py`) |
-| Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries), `global.json` (the SDK and the test runner) |
+| Trigger files | `.csproj`, `.fsproj`, `.vbproj` (model, restore), `.sln`, `.slnx` (restore, index, tests), `nuget.config` (registries, through `dotnet nuget list source`), `global.json` (the SDK and the test runner) |
 | Gate | None: `daodan/data/build-tools.json` does not name the `dotnet` source, so it runs on every project and emits a command only where a project or solution file exists |
 
 ## In the pipeline
@@ -22,7 +22,7 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the NuGet sources of the `nuget.config` files from the root down | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference` and central package versions, the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
@@ -49,6 +49,8 @@ dotnet msbuild <project file> -nologo \
   -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
   -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally \
   -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion
+dotnet sln <solution> list                    # in the folder of each solution
+dotnet nuget list source --format short       # once per project folder
 ```
 
 Restore, in the preparation, in each folder that holds a solution or a project file: the first solution of the
@@ -134,10 +136,13 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - NuGet packages are read from `api.nuget.org`; another feed opens only after the person approves it
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 - A failed restore is `restore_failed`; an SDK that mise cannot install is `toolchain_unavailable`.
-- A `nuget.config` whose XML cannot be read, or that is a symbolic link (Daodan follows none), is a
-  `manifest_unreadable` gap: its package sources are not known, and the projects are read all the same.
-- A package source whose value names an environment variable (`%NAME%`) is no registry: NuGet expands it only at the
-  restore. It is a `manifest_partial` gap that names the source and its `nuget.config`, never the value.
+- The registries of a project are the hosts of the enabled sources NuGet lists in its folder, as the restore merges
+  them: its `nuget.config` files, with `<clear />` and the disabled sources applied, and the container's user
+  configuration, which brings `api.nuget.org` unless a `<clear />` drops it. Daodan reads no `nuget.config` itself.
+- A listing NuGet refuses (a `nuget.config` that is no XML) is a `model_failed` gap of the folder: its package sources
+  are not known, and the projects are read all the same.
+- A source whose host names an environment variable (`%NAME%`) the container does not set is no registry. It is a
+  `manifest_partial` gap of the folder, which never writes the source.
 
 ## Tests
 

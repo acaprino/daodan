@@ -20,9 +20,9 @@ import tarfile
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[3] / "daodan/core"))
+sys.path.insert(0, str(HERE.parents[3]))
 
-from premap import dotnet  # noqa: E402
+from daodan.core.premap import dotnet  # noqa: E402
 
 SDK = Path("/daodan/state/tools/dotnet")
 WORK = Path("/work")
