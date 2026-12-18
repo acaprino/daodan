@@ -7,6 +7,12 @@ REPO = HERE.parents[1]
 CASES = ("actual", "healthchecks", "paperless-ngx", "normcap", "atuin", "alacritty")
 ARMS = ("B", "C")  # A is the records themselves: it asks nothing
 REPEATS = 3
+# janura-bench was offline on 2026-12-18, and the models to test on are Qwen 4 and Sonnet (the owner, 2026-12-18).
+# Which provider answers is not Daodan's: score.py refuses a run whose input counts do not show the system message read.
+PROFILE = "openrouter-qwen4-35b"
+# C's system message minus B's, in tokens of PROFILE's model (Qwen's tokenizer.json; actual-r2 counted it on both
+# calls): a provider that reads both whole counts the same call this far apart.
+GUIDANCE_TOKENS = 163
 
 
 def source(case: str) -> dict:

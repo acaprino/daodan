@@ -8,7 +8,7 @@ B asks with the task contract only, C with the three guidance texts too; both se
 one frozen call text, no tools. Nothing of a project is fetched or run here. One repetition per invocation: a call
 takes up to two minutes, and four calls of two arms stay within the worker's half hour. Each call keeps how it ended:
 the tool's state and exit code, Mukade's reason (an HTTP status, a transport error, a timeout or its error kind) and
-whether it cut the answer; never a message, which can quote the request.
+whether it cut the answer, and which frozen call it carried; never a message, which can quote the request.
 """
 import json
 from pathlib import Path
@@ -19,13 +19,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from corpus import ARMS, CASES, REPEATS, frozen  # noqa: E402
+from corpus import ARMS, CASES, PROFILE, REPEATS, frozen  # noqa: E402
 from daodan.core import delegated_tasks  # noqa: E402
 from daodan.core.delegated_tasks import stack_review  # noqa: E402
-
-# janura-bench was offline on 2026-12-18, and the models to test on are Qwen 4 and Sonnet (the owner, 2026-12-18).
-# Which provider answers is not Daodan's; score.py refuses calls whose counts show the system message unread.
-PROFILE = "openrouter-qwen4-35b"
 
 USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_usd")
 
@@ -48,10 +44,10 @@ def arm(given: dict, name: str) -> dict:
 
 
 def guard(monkeypatch, given: dict, calls: list) -> None:
-    """Let through only the frozen call texts, masked as `run` masks them, each with no tools; keep the usage and how
-    each call ended."""
+    """Let through only the frozen call texts, masked as `run` masks them, each with no tools; keep the usage, how each
+    call ended and which frozen call it carried, so that a retried attempt keeps its call."""
     from daodan.core import engines
-    expected = {delegated_tasks._masked(stack_review._text(call)) for call in given["calls"]}
+    expected = {delegated_tasks._masked(stack_review._text(call)): index for index, call in enumerate(given["calls"])}
     send = engines._run_tool_json
 
     def counted(argv, **kwargs):
@@ -61,8 +57,8 @@ def guard(monkeypatch, given: dict, calls: list) -> None:
         result = send(argv, **kwargs)
         state, code, payload = result[0], result[1], result[2] if isinstance(result[2], dict) else {}
         usage = payload.get("usage") or {}
-        calls.append({"ms": round((time.perf_counter() - started) * 1000), "state": state,
-                      "code": code if type(code) is int else None, **_ending(engines, state, payload),
+        calls.append({"call": expected[kwargs["stdin_text"]], "ms": round((time.perf_counter() - started) * 1000),
+                      "state": state, "code": code if type(code) is int else None, **_ending(engines, state, payload),
                       **{k: usage[k] for k in USAGE if type(usage.get(k)) in (int, float)}})
         return result
 
@@ -95,7 +91,7 @@ def test_the_guard_lets_only_the_frozen_calls_through(monkeypatch):
         record = delegated_tasks.run(stack_review.TASK, arm(given, name), engines.MukadeRemote(endpoint="offline"))
         assert record["state"] == "ran" and not record["gaps"]
     assert len(sent) == 2 and sent[0][1] == sent[1][1] and [c["input_tokens"] for c in calls] == [9, 9]
-    assert [(c["state"], c["code"]) for c in calls] == [("done", 0), ("done", 0)]
+    assert [(c["call"], c["state"], c["code"]) for c in calls] == [(0, "done", 0), (0, "done", 0)]
     systems = [argv[argv.index("--system") + 1] for argv, _ in sent]
     assert "GUIDANCE" not in systems[0] and all(f"GUIDANCE ({name})" in systems[1] for name in stack_review.GUIDANCE)
 

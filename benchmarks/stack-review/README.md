@@ -57,18 +57,20 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    ```
 3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen4-35b`: `janura-bench` was offline on 2026-12-18,
    and the models to test on are Qwen 4 and Sonnet, the owner's rule of the same day). A is the records themselves and
-   asks nothing. B asks the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
-   longest instructions before it selects. Three repetitions each.
-   A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
-   ended (the tool's state and exit code, Mukade's HTTP status, transport error, timeout or error kind, a cut answer;
-   never a message).
+   asks nothing. B asks the frozen calls with the task contract only, C with the three guidance texts as well. B and C
+   send the same calls, questions and evidence: `build` reserves room for the longest instructions before it selects.
+   Three repetitions each. A guard lets through only the frozen call texts, with no tools, and keeps per call which
+   frozen call it carried, its tokens, cost, time and how it ended (the tool's state and exit code, Mukade's HTTP
+   status, transport error, timeout or error kind, a cut answer; never a message).
 
    OpenRouter sends each request to one of the model's providers, and not every provider reads the system message,
    where the task contract and the guidance are. On 2026-12-18, with `qwen/qwen3.5-27b`, seven calls of nine counted the
-   same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer counts them): the user
-   message plus a fixed 186 tokens, no system message. The other two counted it to the token. Those three logs
-   (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is not Daodan's to
-   choose (the owner, 2026-12-18): a log whose counts show a system message unread is run again (below).
+   same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen's tokenizer counts
+   them): the user message plus a fixed 186 tokens, no system message. The other two counted it to the token. Those
+   three logs (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is not
+   Daodan's to choose (the owner, 2026-12-18): a log whose counts do not show a system message read is run again
+   (below). `qwen/qwen4-35b-a3b` has 18 endpoints, at int4, fp4, fp8 or bf16; the counts do not show which served a
+   call.
 
    A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs
    one repetition of both arms of one case, within the worker's half hour (`run_live`):
@@ -81,9 +83,10 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    ```
    An invocation is run again, and its log replaced, whatever the review answered, when a call failed for a cause outside
    the review: the provider refused the key (`http_401`) or had no credit (`http_402`), the worker stopped before the log
-   ended, or the input counts show a system message left unread. A failure the request can cause (another status, a
-   malformed or cut answer) stays in the log. Written on 2026-12-18, after the key was refused in `actual-r3` and the
-   unread system messages were found, before the remaining invocations.
+   ended, or a call's input count does not show its system message read (`guidance_unread` or `input_unproven`, step 4),
+   both arms again and at most twice; past that the case is not measured. A failure the request can cause (another
+   status, a malformed or cut answer) stays in the log. Written on 2026-12-18, after the key was refused in `actual-r3`
+   and the unread system messages were found, before the remaining invocations.
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
@@ -101,10 +104,16 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about (`asked_errors`) and
    would ask with no budget (`askable_errors`), each with a question whose decisions can correct it (an omission
    question only suggests); the rest are blind spots, errors no question reaches, unscored labels
-   and proposals, failed runs and failed calls, tokens, cost and time. Each case also says what its input counts show
-   (`guidance_unread`: C calls not above the B call of their repetition; `input_varies`: calls of an arm whose count
-   changes between repetitions of the same text, another provider's). Either above zero, no arm is measured. An arm is scored only with its three repetitions in every case, and a
-   repetition logged twice (two logs of one case) is refused: pass one log per case.
+   and proposals, failed runs and failed calls, tokens, cost and time. Each case also says what its input counts show:
+   `guidance_unread`, C calls not above the B call of their repetition, and `input_unproven`, counted calls that no
+   count of the same call in the other arm, in any repetition, sets apart by exactly the guidance's 163 tokens
+   (`GUIDANCE_TOKENS` in `corpus.py`, for `PROFILE`'s model), the one sign in the counts that both system messages were
+   read whole. Either above zero, no arm is measured. `input_varies`, calls of an arm whose count changes between
+   repetitions of the same call (another provider), is only reported. Changed on 2026-12-18 after `actual-r1` and
+   `actual-r2` on `qwen/qwen4-35b-a3b`, whose `score.py` output had been read: `input_varies` stopped on a B call that
+   counted 161 tokens more in one repetition, and let through a call routed the same way in every repetition, such as
+   a B call whose system message is dropped while C's is read. An arm is scored only with its three repetitions in
+   every case, and a repetition logged twice (two logs of one case) is refused: pass one log per case.
    `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs
    their offline checks.
 

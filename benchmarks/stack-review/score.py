@@ -15,7 +15,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
-from corpus import ARMS, CASES, REPEATS  # noqa: E402
+from corpus import ARMS, CASES, GUIDANCE_TOKENS, PROFILE, REPEATS  # noqa: E402
 from daodan.core import ecosystems  # noqa: E402
 
 
@@ -184,21 +184,25 @@ def _ratio(part: int, whole: int):
 
 
 def unread(runs: list[dict], name: str) -> dict:
-    """What the input counts of `name`'s calls say about the system message, which only the counts show: B and C send
-    the same text and C's system message is longer by the guidance. `guidance_unread` counts the C calls not above the
-    B call of their repetition; `input_varies` the calls of an arm whose count differs between repetitions of the same
-    text, another provider's (benchmarks README, step 3)."""
-    calls = {(run["arm"], run["repeat"]): run.get("calls") or [] for run in runs if run["case"] == name}
+    """What the input counts say about the system message, which only they show: B and C send the same calls and C's
+    system message is longer by the guidance, `GUIDANCE_TOKENS` in `PROFILE`'s model. `guidance_unread` counts the C
+    calls not above the B call of their repetition; `input_unproven` the counted calls that no count of the same call in
+    the other arm, in any repetition, sets apart by exactly the guidance, the one sign that both system messages were
+    read whole; `input_varies`, reported only, the calls of an arm whose count changes between repetitions of the same
+    text, another provider's (benchmarks README, steps 3 and 4)."""
     count = lambda call: call.get("input_tokens") if type(call.get("input_tokens")) is int else None
-    unread_calls = sum(1 for (arm, repeat), asked in calls.items() if arm == "C"
-                       for b, c in zip(calls.get(("B", repeat), []), asked)
-                       if None not in (count(b), count(c)) and count(c) <= count(b))
-    seen: dict[tuple[str, int], set[int]] = {}
-    for (arm, _repeat), asked in calls.items():
-        for index, call in enumerate(asked):
-            if count(call) is not None:
-                seen.setdefault((arm, index), set()).add(count(call))
-    return {"guidance_unread": unread_calls, "input_varies": sum(len(values) - 1 for values in seen.values())}
+    counted = [(run, call.get("call", index), count(call)) for run in runs if run["case"] == name
+               for index, call in enumerate(run.get("calls") or []) if count(call) is not None]
+    by_repeat = {(run["arm"], run["repeat"], call): n for run, call, n in counted}
+    by_call: dict[tuple[str, int], set[int]] = {}
+    for run, call, n in counted:
+        by_call.setdefault((run["arm"], call), set()).add(n)
+    other = {"B": ("C", GUIDANCE_TOKENS), "C": ("B", -GUIDANCE_TOKENS)}
+    return {"guidance_unread": sum(1 for (arm, repeat, call), n in by_repeat.items()
+                                   if arm == "C" and by_repeat.get(("B", repeat, call), -1) >= n),
+            "input_unproven": sum(1 for run, call, n in counted if run.get("profile") != PROFILE
+                                  or n + other[run["arm"]][1] not in by_call.get((other[run["arm"]][0], call), ())),
+            "input_varies": sum(len(values) - 1 for values in by_call.values())}
 
 
 def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
@@ -250,8 +254,8 @@ def advances(per_case: dict, arm: str, than: str) -> str:
     if any(case[arm]["runs"] != REPEATS or than != "A" and case[than]["runs"] != REPEATS
            for case in per_case.values()):
         return "not measured"  # every repetition of every repository, no fewer and no more
-    if any(case.get("guidance_unread") or case.get("input_varies") for case in per_case.values()):
-        return "not measured: a call's input count shows a system message left unread"
+    if any(case.get("guidance_unread") or case.get("input_unproven") for case in per_case.values()):
+        return "not measured: a call's input count does not show its system message read"
     level = {name: case[than] if than == "A" else case[than]["median"] for name, case in per_case.items()}
     medians = {name: case[arm]["median"] for name, case in per_case.items()}
     if any(case[arm]["false_on_controls"] for case in per_case.values()):
@@ -296,8 +300,8 @@ def _label(ids, present, scope=None, module="api"):
 
 
 def _run(case, arm, *proposals, repeat=1):
-    return {"case": case, "arm": arm, "repeat": repeat, "state": "ran",  # C's system message is longer by the guidance
-            "calls": [{"input_tokens": 12 if arm == "C" else 10, "output_tokens": 2}],
+    return {"case": case, "arm": arm, "repeat": repeat, "state": "ran", "profile": PROFILE,  # C's is longer by the guidance
+            "calls": [{"input_tokens": 10 + GUIDANCE_TOKENS if arm == "C" else 10, "output_tokens": 2}],
             "output": {"proposals": [{"module": "api", "candidate": c, "decision": d, "scope": s} for c, d, s in proposals]}}
 
 
@@ -346,14 +350,36 @@ def test_input_counts_that_leave_the_system_message_out_are_flagged():
         return {**_run("p", arm, repeat=repeat), "calls": [{"input_tokens": n} for n in counts]}
 
     read = [run("B", 1, 2770, 460), run("C", 1, 2933, 623), run("B", 2, 2770, 460), run("C", 2, 2933, 623)]
-    assert unread(read, "p") == {"guidance_unread": 0, "input_varies": 0}
+    assert unread(read, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 0}
     seen = [run("B", 1, 2712, 402), run("C", 1, 2712, 402), run("B", 2, 2770, 402), run("C", 2, 2933)]
     seen[-1]["calls"].append({"failure": "failed"})  # the logs of 2026-12-18 on an unpinned route
-    assert unread(seen, "p") == {"guidance_unread": 2, "input_varies": 2}
+    assert unread(seen, "p") == {"guidance_unread": 2, "input_unproven": 5, "input_varies": 2}
+    # actual-r1 and r2 on qwen4-35b: B's second call counts 161 more in r1, a count no C count pairs
+    logged = [run("B", 1, 2782, 633), run("C", 1, 635), run("B", 2, 2782, 472), run("C", 2, 2945, 635)]
+    logged[1]["calls"].insert(0, {"failure": "answer"})
+    assert unread(logged, "p") == {"guidance_unread": 0, "input_unproven": 1, "input_varies": 1}
+    # another provider in both arms of a repetition (a template 4 tokens shorter) is read; a B call left without its
+    # system message in every repetition, C's read, is not, though no count varies and C stays above B
+    paired = [run("B", 1, 2782, 472), run("C", 1, 2945, 635), run("B", 2, 2778, 468), run("C", 2, 2941, 631)]
+    assert unread(paired, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 4}
+    dropped = [run("B", k, 2782, 233) for k in (1, 2, 3)] + [run("C", k, 2945, 635) for k in (1, 2, 3)]
+    assert unread(dropped, "p") == {"guidance_unread": 0, "input_unproven": 6, "input_varies": 0}
+    retried = [run("B", 1, 2782, 472), run("C", 1, 2945, 635)]  # a retried attempt keeps its call's index
+    retried[0]["calls"] = [{"call": 0, "failure": "http_429"}, {"call": 0, "input_tokens": 2782},
+                           {"call": 1, "input_tokens": 472}]
+    assert unread(retried, "p") == {"guidance_unread": 0, "input_unproven": 0, "input_varies": 0}
+    other = [{**one, "profile": "openrouter-qwen-27b"} for one in read]  # the guidance is counted for one model only
+    assert unread(other, "p")["input_unproven"] == 8
     cases = {name: _case(["celery"]) for name in ("p", "q")}
     labels = {name: {"labels": [_label(["celery"], False)]} for name in cases}
     right = [_run(name, arm, ("celery", "challenge", "test"), repeat=k) for name in cases for arm in ARMS for k in (1, 2, 3)]
     assert advances(summary(cases, labels, right), "B", "A") == "advances"
+    for one in right:  # the third repetition on another provider in both arms: its counts vary and are read
+        one["calls"][0]["input_tokens"] -= 4 * (one["repeat"] == 3)
+    assert advances(summary(cases, labels, right), "B", "A") == "advances"
+    for one in right:  # B's call without its system message, C's read: C stays above B and no count varies
+        one["calls"] = [{"input_tokens": 1 if one["arm"] == "B" else 10 + GUIDANCE_TOKENS}]
+    assert advances(summary(cases, labels, right), "C", "B").startswith("not measured: a call's input count")
     for one in right:
         one["calls"] = [{"input_tokens": 10}]
     assert advances(summary(cases, labels, right), "B", "A").startswith("not measured: a call's input count")
