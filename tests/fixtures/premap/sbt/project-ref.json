@@ -1,0 +1,30 @@
+{
+ "versions": {
+  "sbt": "1.13.1"
+ },
+ "image": "tests/modal_pytest.py, Temurin 17.0.21",
+ "runs": [
+  {
+   "command": {
+    "tool": "sbt",
+    "argv": [
+     "sh",
+     "-c",
+     "sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false projects > /tmp/sbt-projects.txt; r=$?; cat /tmp/sbt-projects.txt; [ $r -eq 0 ] || exit $r; set --; for i in $(awk '/^\\[info\\] In /{u=$3} /^\\[info\\] \\t[ *]*[^ ]*$/{print \"{\" u \"}\" $NF}' /tmp/sbt-projects.txt); do set -- \"$@\" \"show $i/thisProject\"; done; exec sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false \"$@\""
+    ],
+    "cwd": ".",
+    "env": {
+     "SBT_OPTS": "-Xmx1g",
+     "JAVA_OPTS": "-Xmx1g"
+    },
+    "phase": "prepare"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] In file:/work/\n[info] \t * root\n[info] In file:/work/lib/\n[info] \t   libcore\n[info] welcome to sbt 1.13.1 (Eclipse Adoptium Java 17.0.21)\n[info] loading project definition from /work/project\n[info] loading settings for project root from build.sbt...\n[info] loading settings for project libcore from build.sbt...\n[info] set current project to app (in build file:/work/)\n[info] Project(id root, base: /work, dependencies: List(ResolvedClasspathDependency(ProjectRef(file:/work/lib/,libcore),None)), configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n[info] Project(id libcore, base: /work/lib, configurations: List(compile, runtime, test, provided, optional), plugins: List(<none>), autoPlugins: List(sbt.plugins.CorePlugin, sbt.plugins.Giter8TemplatePlugin, sbt.plugins.IvyPlugin, sbt.plugins.JvmPlugin, sbt.plugins.JUnitXmlReportPlugin, sbt.plugins.MiniDependencyTreePlugin, sbt.plugins.SemanticdbPlugin))\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

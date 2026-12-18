@@ -1,7 +1,7 @@
 """The sbt source of the pre-map: sbt's loaded build, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/sbt/<case>.json`, captured with the sbt 1.13.1 launcher on Temurin 17
-through the pre-map's container runner, from the projects beside them (`tests/fixtures/premap/sbt/<case>/`).
+The answers are in `tests/fixtures/premap/sbt/<case>.json`, recorded on Modal with the sbt 1.13.1 launcher on Temurin 17
+by `tests/fixtures/premap/sbt/record.py`, from the projects beside them (`tests/fixtures/premap/sbt/<case>/`).
 """
 from __future__ import annotations
 
@@ -90,9 +90,24 @@ def test_sbt_read_emits_command_files_builds_and_tests(tmp_path):
     assert nodes["api:test"]["call"] == ["sbt", "-batch", "-no-colors", "api/test"]
 
 
+def test_a_project_of_another_build_is_shown_with_its_build_s_uri(tmp_path):
+    """`libcore` is a project of the build in `lib/`, which a `ProjectRef` loads beside the root build: `projects` lists
+    it under that build's URI and its `show` names that URI, so it is the unit the root project depends on. Its command
+    nodes name it from the root build by that build's folder, as sbt resolves a bare id in the root build only."""
+    record = build(tmp_path, "project-ref")
+    units = {u["name"]: (u["root"], u["manifest"], u["depends_on"]) for u in record["units"] if u["kind"] == "sbt-project"}
+    assert units == {"root": (".", "build.sbt", ["libcore"]), "libcore": ("lib", "lib/build.sbt", [])}
+    [workspace] = record["workspace"]
+    assert (workspace["root"], workspace["members"]) == (".", ["lib"])
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+    nodes = {n["name"]: n["call"] for cf in record["command_files"] for n in cf["nodes"]}
+    assert (nodes["root:compile"], nodes["libcore:test"]) == (["sbt", "-batch", "-no-colors", "compile"],
+                                                              ["sbt", "-batch", "-no-colors", "{lib}libcore/test"])
+
+
 def test_a_show_that_fails_keeps_the_projects_sbt_showed_before_it():
-    """`libcore` is a project of another build (`In file:/work/lib/`): its bare id fails and ends the batch. `root` and
-    `core`, shown before it, stay units, and the gap names what sbt did not show."""
+    """sbt stops at the first `show` that fails, `libcore`'s here: `root` and `core`, shown before it, stay units, and
+    the gap names what sbt did not show."""
     stdout = "\n".join([
         "[info] set current project to shop (in build file:/work/)", "[info] In file:/work/", "[info] \t   core",
         "[info] \t * root", "[info] In file:/work/lib/", "[info] \t   libcore",
