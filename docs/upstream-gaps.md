@@ -182,7 +182,8 @@ The other 154 are under `except` with their reasons: harm on the corpus or on th
 (`codecov-access-token`, `atlassian-api-token`), or nothing that the catalog misses. No candidate is pending. Decision
 rule 23 of the [benchmark](../benchmarks/secret-detection/README.md#pending-rules-and-exclusions-17-december-2026)
 records the test. Later the same day rule 31 took `flyio-access-token` (its `fo1_` placeholder is no harm, the owner's
-choice): 153 stay under `except`.
+choice), and rule 27, which moved Betterleaks to 2.0.3, took `adobe-client-id` and `lob-pub-api-key`, whose
+Betterleaks rules 2.0 dropped (below): 151 stay under `except`.
 
 **Initial intake on 17 December 2026.** The pinned v8.30.1 TOML supplies 222 candidates. Of those, 62 share
 an approved matcher, 155 await comparison, four have measured exclusions and one is path-only.
