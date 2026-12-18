@@ -6,9 +6,8 @@ The model has no shell recipes: dependencies, locations and the names of each ta
 itself. The first target in declaration order that runs one of Ant's JUnit tasks (`TESTS`: `junit`, `junitlauncher`)
 is the folder's `tests` entry (one per folder and runner, `premap.IDENTITY`): `ant <target>` in the build file's folder,
 runner `ant`, a command the JVM observer runs as written (`dynamic.scripted`). Declaration order is the build file's
-own targets by line, then those of the files it imports by path and line: the order the build is written in, the one
-Ant runs a `depends` list in. The model lists the targets by name (`ant -projecthelp`'s order), where `coverage` comes
-before `test`.
+own targets by line, then those of the files it imports by path and line: the order the build is written in, not the
+model's, which lists the targets by name (`ant -projecthelp`'s order), where `coverage` comes before `test`.
 """
 from __future__ import annotations
 
@@ -22,6 +21,7 @@ from daodan.core import preparation
 from daodan.core.premap import command_nodes, task_commands
 
 NAME, VERSION, RANK = "ant", preparation.ANT_VERSION, "model"
+CACHE_KEYS = ("ant-tests-declaration-order-v1",)
 COMMAND_NODES = True
 MODEL_FACETS = ("units",)
 MANIFEST, WRAPPER = "build.xml", "AntModel.java"

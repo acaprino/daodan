@@ -21,7 +21,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core.premap import command_nodes
 
 NAME, VERSION, RANK = "sbt", "1.13.1", "model"  # the launcher; the build's `sbt.version` is what loads it
-CACHE_KEYS = ("sbt-project-names-v2",)
+CACHE_KEYS = ("sbt-project-names-v2", "sbt-partial-show-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "workspace", "builds", "tests")
 DOWNLOAD = (("https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tgz",
