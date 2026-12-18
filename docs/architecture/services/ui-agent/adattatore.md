@@ -84,11 +84,28 @@ permettono di verificare le prove anche dove il lettore nativo vede solo parte d
 | Canvas Tk con o senza altri pulsanti | La finestra indica un rettangolo. La presenza di Cancel lascia disponibile il ritaglio. Un clic per punto vale solo dentro un elemento disegnato ammesso. La lettura successiva riprova il percorso nativo. |
 | Lettori disabilitati in `tk-visual` | La finestra occupa tutto lo schermo privato. Il modello sceglie fra Light e Dark dai pixel. Il banco di prova fornisce ancora titolo e conferma visibile. |
 
-Per la parte visiva il driver usa solo `ComputerDevice` di Midscene. Acquisisce il PNG,
+Nelle finestre sintetiche il driver usa `ComputerDevice` di Midscene. Acquisisce il PNG,
 ritaglia con `sharp` e traduce le coordinate locali in coordinate dello schermo. Prima del
 gesto confronta identità, fuoco, geometria e pixel e verifica il widget sotto il punto.
 Dopo il gesto richiede un solo callback e, per un punto, le coordinate effettive.
 L’IA passa sempre da Mukade.
+
+## Se la finestra reale ha zero controlli
+
+Nella [prova in Kiri](../../../../benchmarks/ui-vision/window-vision.md) il driver
+offre una sola cattura quando Tk e AT-SPI hanno finito la lettura senza trovare comandi.
+Se ci sono riferimenti nativi, resta sul percorso nativo. Una lettura incompleta o più
+applicazioni sullo schermo fermano la prova. Il passo 7 ordinario lascia la cattura disattivata.
+
+Il [lettore X11](../../../../benchmarks/ui-vision/window_pixels.py) conserva in Kiri la
+posizione, l’identità della finestra e l’impronta dell’area visibile. Prima di mostrare
+il ritaglio a Mukade, Daodan verifica che il PNG coincida con quello autorizzato per la
+revisione. Il modello sceglie un punto. Il lettore riconferma finestra, fuoco e pixel,
+poi usa XTEST per inviare il clic e X RECORD per verificarne la consegna.
+
+Per contare il gesto serve anche un cambiamento stabile fuori dall’area dei comandi,
+dopo aver riportato il puntatore alla posizione iniziale. Il nome generico `Visual action`
+indica un effetto visibile verificato. Solo il recorder può fornire le chiamate Python.
 
 ## Che cosa torna alla sessione
 
