@@ -34,6 +34,7 @@ import xml.etree.ElementTree as ET
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core.premap.origins import origin
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 CACHE_KEYS = (
@@ -65,14 +66,10 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                      key=lambda f: (f.count("/"), f))
-    tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
+    tops = [f for f in folders if not any(o != f and inside(f, o) for o in folders)]
     return [{"tool": "maven", "argv": ["sh", "-c", SCRIPT], "cwd": top, "env": {"MAVEN_OPTS": "-Xmx512m"},
              "phase": "prepare"} for top in tops] or None
 

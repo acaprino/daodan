@@ -18,6 +18,8 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
+from daodan.core.preparation.base import inside
+
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v2",)
 ENV = {"GOFLAGS": "-mod=readonly", "GOTOOLCHAIN": "local", "CGO_ENABLED": "1"}
@@ -26,10 +28,6 @@ OFF = {**ENV, "GOWORK": "off"}
 
 def _parent(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
 def _stream(text: str) -> list:
@@ -57,7 +55,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     out += [_command(["go", "work", "edit", "-json"], work, ENV, "execute") for work in works]
     for mod in mods:
         out.append(_command(["go", "mod", "edit", "-json"], mod, OFF, "execute"))
-        for env in [OFF] + ([ENV] if any(_inside(mod, work) for work in works) else []):
+        for env in [OFF] + ([ENV] if any(inside(mod, work) for work in works) else []):
             out += [_command(["go", "list", "-m", "-json"], mod, env, "execute"),
                     _command(["go", "list", "-e", "-json", "./..."], mod, env, "prepare")]
     return out
@@ -99,7 +97,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     mods = sorted({cwd for cwd, argv, _ in answers if argv == "go mod edit -json"})
     active = {}
     for mod in mods:
-        nearest = max((w for w in workspaces if _inside(mod, w["root"])),
+        nearest = max((w for w in workspaces if inside(mod, w["root"])),
                       key=lambda w: len(w["root"].split("/")) + (w["root"] != "."), default=None)
         if nearest and mod in nearest["members"]:
             active[mod] = nearest["root"]

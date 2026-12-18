@@ -27,6 +27,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import disk_text, origin
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "requirements", "daodan/premap/v8", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
@@ -166,10 +167,6 @@ def _join(folder: str, name: str) -> str:
     return "." if value in ("", ".") else value
 
 
-def _inside(rel: str, root: str) -> bool:
-    return root == "." or rel == root or rel.startswith(root + "/")
-
-
 def is_requirements(rel: str) -> bool:
     path = PurePosixPath(rel)
     return path.suffix in (".txt", ".in") and ("requirements" in path.name or path.parent.name == "requirements")
@@ -301,7 +298,7 @@ def run(context: FactContext) -> FactResult | None:
     for rel, folder in sorted(home.items()):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
-        owner = next((root for root in python if _inside(folder, root)), None)
+        owner = next((root for root in python if inside(folder, root)), None)
         wheels = {rel: wheel_requirements(parsed[rel]["requirements"]) for rel in members if rel.endswith(".txt")}
         unit = {"root": owner or folder, "kind": "python-project",
                 "config": {"requirements": sorted(members), "wheel_requirements": wheels}}

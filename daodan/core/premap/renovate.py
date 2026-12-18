@@ -428,6 +428,7 @@ def _npm_script(words: list[str], scripts: dict) -> str | None:
 
 
 def _inside(path: str, folder: str) -> bool:
+    # not `preparation.base.inside`, which holds every path in '/', a CI step's absolute working-directory
     return folder == "." or path == folder or path.startswith(folder + "/")
 
 

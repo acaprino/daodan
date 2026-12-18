@@ -29,6 +29,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core import python_manifests
 from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, requirements, shell
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "python-tests", "daodan/premap/v4", "reader"  # v4: a parse error by its line, never its text
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
@@ -38,10 +39,6 @@ LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "e
 
 def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
-def _inside(rel: str, root: str) -> bool:
-    return root == "." or rel == root or rel.startswith(root + "/")
 
 
 def _is_pytest(name: str | None) -> bool:
@@ -201,12 +198,12 @@ def run(context: FactContext) -> FactResult | None:
             found.setdefault((root, "unittest"), {"root": root, "runner": "unittest", "declared_in": rel,
                                                   "args": args})
     declared_roots = [root for root, runner in found if runner == "pytest"]
-    outer = sorted(folder for folder in conftests if not any(other != folder and _inside(folder, other)
+    outer = sorted(folder for folder in conftests if not any(other != folder and inside(folder, other)
                                                              for other in conftests))
     for folder in outer:
-        if any(_inside(folder, root) for root in declared_roots):
+        if any(inside(folder, root) for root in declared_roots):
             continue  # that folder's pytest collects it
-        above = [root for root in manifests if _inside(folder, root)]
+        above = [root for root in manifests if inside(folder, root)]
         root = max(above, key=lambda r: (r != ".", len(r))) if above else "."
         entry = found.setdefault((root, "pytest"), {"root": root, "runner": "pytest",
                                                      "declared_in": f"{folder}/conftest.py".removeprefix("./"),
