@@ -974,7 +974,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 IDs counts the technologies a cause leaves `partial` or `missed`; 287 IDs have at least one gap.
 
 `curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
-or Python `requests` stays readable: the 114 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
+or Python `requests` stays readable: the 114 members of the nine curl header groups and thirdweb are `partial`. A Bearer
 header in a README's curl block is masked. Basic credentials are masked in a curl header and a curl URL, not after
 `curl -u` or in code. Titus `np.http.2` and Betterleaks `curl-auth-user` and `generic-credential-uri` read these
 forms. Rule 9 excludes them because they masked a comment's words and `$VAR` or `${VAR}` references. Each can come
@@ -996,14 +996,14 @@ Spark's `spark.authenticate.secret`, and Spring Boot's `spring.datasource.passwo
 
 AWS's shared credentials file is masked, and so is the whole of a user's Application Default Credentials file as
 gcloud writes it, with the client ID, client secret and refresh token google-auth reads. `AWS_SESSION_TOKEN` and a
-Terraform provider block are not masked, so the 49 IDs of the AWS group are `partial`. So are Scaleway's 9 for its
-configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage
-SAS signature, a function key, the GA4 `api_secret` or a Vercel Global Config token in a URL, nor the SAS token the
-Azure CLI reads from `AZURE_STORAGE_SAS_TOKEN`: Azure Storage and its blob client are `partial`. No rule reads the keys
-Cal.com, Ory, Mercado Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file,
-the `DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's secret under
-AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure Maps or Azure AI
-services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
+Terraform provider block are not masked, so AWS and the 49 IDs of its group are `partial`. So are Scaleway and its 9
+for its configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a
+storage SAS signature, a function key, the GA4 `api_secret` or a Vercel Global Config token in a URL, nor the SAS
+token the Azure CLI reads from `AZURE_STORAGE_SAS_TOKEN`: Azure Storage and its blob client are `partial`. No rule
+reads the keys Cal.com, Ory, Mercado Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana
+keypair file, the `DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's
+secret under AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure Maps
+or Azure AI services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
 
 The publishers' documentation moved these IDs:
 
