@@ -120,7 +120,7 @@ gradle <path>:run
   happens there. A folder with settings that no run lists (a sample no build includes) is a build of its own.
 - A folder with a settings file among the resources of a project Gradle configured (a TestKit fixture under
   `src/test/resources`) is data that project's build copies, not a build it loads: no run, no unit, and its Java gap
-  is answered. The module graph names its build files `model_unit_missing`: Gradle's model holds no project there.
+  is answered.
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.

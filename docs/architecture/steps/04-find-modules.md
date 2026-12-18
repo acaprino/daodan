@@ -263,7 +263,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | Record | Kind | Cause |
 |---|---|---|
 | `premap.json` | `model_not_run` | A source's model commands did not run: no runner (fast scan), or no container, with its cause and remedy |
-| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder; while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
+| | `model_unit_missing` | A model supplied no unit or workspace for a manifest that requires one, and named no failure at that file or its folder nor answered that no unit belongs there (`covers`); while the source has not run, a file a source cannot read has its `manifest_unreadable` instead; the remedy follows the source's state |
 | | `source_failed` | A source raised, or stated a facet outside `IDENTITY` |
 | | `source_unavailable` | A source's tool could not be installed; the remedy says how |
 | | `superseded` | A unit that a reader stated in a folder where a model source answers for every unit of that kind without it |

@@ -797,7 +797,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     for unit in record["units"]:
         unit.setdefault("depends_on", [])
     if module_graph in sources:
-        gaps.extend(module_graph.missing_units(record, context.inventory, gaps))
+        gaps.extend(module_graph.missing_units(record, context.inventory, gaps, covers))
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
     gaps = _prerequisites(record, gaps, {s["source"] for s in statuses if s.get("rank") == "model"})
     record["gaps"] = (gaps + _run_facts(record, context, gaps) + _coverage(record, context)

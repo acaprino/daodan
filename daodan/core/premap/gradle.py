@@ -38,10 +38,10 @@ earlier command configured in a run that exited 0 (an included build with its ow
 a project of a build an earlier command printed (a subproject with settings of its own, whose folder that build
 answers for once configured), is that command's: the init script lists those folders and SCRIPT runs no Gradle there.
 So is a folder with a settings file among the resources of a project an earlier command configured (a TestKit
-fixture: data that project's build copies, not a build it loads): it has no unit, and Gradle's model answers for its
-Java version. A folder with settings that no earlier command lists (a sample no build includes) is a build of its
-own, configured in its folder. A build an earlier command printed whose own command stops before its settings is
-`model_partial` there, not `model_failed`.
+fixture: data that project's build copies, not a build it loads): it has no unit, and Gradle's model answers for that
+(`covers` `model_unit_missing` there) and for its Java version. A folder with settings that no earlier command lists
+(a sample no build includes) is a build of its own, configured in its folder. A build an earlier command printed whose
+own command stops before its settings is `model_partial` there, not `model_failed`.
 
 A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
 entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
@@ -75,6 +75,7 @@ CACHE_KEYS = (
     "gradle-build-owners-v1",
     "gradle-build-roots-v1",
     "gradle-answered-folders-v1",
+    "gradle-resource-covers-v1",
 )
 DOWNLOAD = (("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
              "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"),)  # what the runner carries
@@ -265,5 +266,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     facts = {key: value for key, value in (("units", list(units.values())), ("workspace", workspaces),
                                            ("toolchains", toolchains), ("packages", packages),
                                            ("starts", starts)) if value}
-    covers = {"covers": {"toolchain_undeclared": sorted(answered)}} if answered else {}
-    return {"facts": facts, "gaps": gaps, **covers, **({"version": version} if version else {})}
+    covers = {kind: sorted(folders) for kind, folders in (("toolchain_undeclared", answered),
+                                                         ("model_unit_missing", resources)) if folders}
+    return {"facts": facts, "gaps": gaps, **({"covers": covers} if covers else {}),
+            **({"version": version} if version else {})}
