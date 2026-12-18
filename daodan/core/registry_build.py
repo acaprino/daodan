@@ -5,7 +5,7 @@
 """Build the registry of external services and projects from public catalogs. A development tool.
 
 Sources, at fixed versions: the catalogue of rules of the stack-analyser release Daodan runs (`stack_analyser.catalogue`:
-id, name, type and hosts of each rule; MIT, a fork of specfy/stack-analyser), which makes the register of names and
+id, name, type and hosts of each rule; derived from Specfy's stack-analyser (MIT)), which makes the register of names and
 leaves the recognizing to the release; the marks of Simple Icons (CC0), joined by name and written, clean, as one SVG
 per entry in `data/marks/ID.svg` (the entry's `mark`), and the official marks of the services Simple Icons lacks
 (`add-mark`: the owner's file, its URL, the day and its terms, or with `--own` a drawing of Daodan's, kept in the
@@ -99,7 +99,7 @@ CNCF_SKIPPED = {"CNCF Members", "Special"}  # companies and certified vendors, n
 # ---------------------------------------------------------------- support
 
 def support(entry: dict) -> str:
-    """How far Daodan supports an entry: `none` when the fork has no rule for it (`from`), so no project shows it.
+    """How far Daodan supports an entry: `none` when Stack Analyzer has no rule for it (`from`), so no project shows it.
     A service or a tool asks only to be recognized, and is `full` with a rule: the graph has its node and the arrows
     to it. A framework or a library is `full` when a reader of `READERS` reads how the project uses it (its routes,
     its templates, its styles), `partial` when it is recognized and nothing more."""
@@ -157,7 +157,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
         if entry.get("type") not in flows.NODE_TYPES:
             problems.append(f"{ident}: type is one of {', '.join(flows.NODE_TYPES)}")
         if "signs" in entry:
-            problems.append(f"{ident}: no signs, the rules are the fork's")
+            problems.append(f"{ident}: no signs, the rules are Stack Analyzer's")
         if "support" in entry and entry.get("from") and entry["support"] != support(entry):
             problems.append(f"{ident}: support is {support(entry)}, what its rule, its category and READERS give")
         if entry.get("card") != planned.get(ident):
@@ -177,7 +177,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: mark and mark_source are two cases, an entry has one")
         if package is not None and not _package_ok(package):
             problems.append(f"{ident}: mark_source is {', '.join(PACKAGE_KEYS)}: https URLs, the sha256 and a safe member")
-    problems += [f"additions: {record.get('id')} has {field}, the rules are the fork's"
+    problems += [f"additions: {record.get('id')} has {field}, the rules are Stack Analyzer's"
                  for record in additions or () for field in ("signs", "wrong_signs") if field in record]
     problems += [f"additions: {record.get('id')}: rune is the slug of a brand, or false for none"
                  for record in additions or () if "rune" in record

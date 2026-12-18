@@ -119,7 +119,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
                      languages: dict[str, str | None]) -> dict[tuple[str, str], str | None]:
     """For each cited folder or file, the first inventoried file bearing each reported suffix.
 
-    The fork supplies the technology and the case-sensitive suffix, including compound suffixes.
+    Stack Analyzer supplies the technology and the case-sensitive suffix, including compound suffixes.
     None means the suffix exists but all its files were excluded or classified differently by content.
     """
     wanted: dict[str, set[str]] = {}
@@ -148,7 +148,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
-TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as the fork writes them
+TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Stack Analyzer writes them
 
 
 def _package(item, files: set[str], excluded: tuple[str, ...]) -> dict | None:

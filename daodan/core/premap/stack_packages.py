@@ -1,4 +1,4 @@
-"""Re-use the inventory's stack scan. Only the fork's explicit, sited declarations are manifest facts."""
+"""Re-use the inventory's stack scan. Only Stack Analyzer's explicit, sited declarations are manifest facts."""
 
 from daodan.core.analysis_services import FactContext, FactResult
 NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v1", "scanner"
@@ -16,5 +16,5 @@ def stack_inputs(stack: dict) -> list:
 
 
 def run(context: FactContext) -> FactResult | None:
-    if packages := declarations(context.stack):  # the fork declares no Composer platform package
+    if packages := declarations(context.stack):  # Stack Analyzer declares no Composer platform package
         return {"version": context.stack["package_source"], "facts": {"packages": packages}}

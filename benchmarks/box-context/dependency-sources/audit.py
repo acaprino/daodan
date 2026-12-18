@@ -45,7 +45,7 @@ def key(p):
 
 
 def fork_overlap(packages, rows):
-    """Compare the fork's sited declarations by name and version, independent of file."""
+    """Compare Stack Analyzer's sited declarations by name and version, independent of file."""
     triples = {(p["ecosystem"], package_key(p["ecosystem"], p["name"]), p.get("version") or "")
                for p in packages}
     names = {t[:2] for t in triples}

@@ -14,7 +14,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| Stack Analyzer, bundled fork | The base entries: id, name, type, hosts | `1.27.6-daodan.18` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.18` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |
@@ -39,7 +39,7 @@ is missing, wrong, or set where the technology has no card.
 
 | Field | What it says | Taken from |
 |---|---|---|
-| `support` | How far Daodan supports the entry: `full`, `partial` or `none` | the fork's rule, the category and `READERS` (`registry_build.support`) |
+| `support` | How far Daodan supports the entry: `full`, `partial` or `none` | Stack Analyzer's rule, the category and `READERS` (`registry_build.support`) |
 | `card` | The technology's [planner card](planner-cards.md): the file of the expert that holds it, from `daodan/core/` | `PLANNING` of the experts in `preparation.TECHNOLOGIES` (`registry_build.cards`) |
 
 An entry without a planner card has no `card`. After a card is added or retired, run

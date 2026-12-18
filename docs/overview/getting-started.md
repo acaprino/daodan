@@ -17,7 +17,7 @@ You can start with the code alone. Running tests, starting the project's app and
 |---|---|
 | The Windows window | Windows x64, WSL 2 (see [Platforms](#platforms)) and Git on the `PATH`. The zip carries its own Python. |
 | The Python package, on any system | Python 3.12 or later and [uv](https://docs.astral.sh/uv/); for the App, Git on the `PATH` |
-| Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, the stack-analyser fork, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
+| Every surface | Internet access on first use: Daodan downloads its own pinned tools into its shared folder (Node, Stack Analyzer, the Kiri container engine, the analyzers), each checked by SHA-256. The first analysis takes longer for this. |
 | Call resolution (step 5) | Free memory for each language's indexer, from 1.5 GiB for stylesheets to 8 GiB for Rust. An indexer without enough free memory does not start, and the step records a gap with the remedy. |
 
 The App clones with Git. For a local folder, Daodan asks Git, where it is installed, what the project ignores, with
