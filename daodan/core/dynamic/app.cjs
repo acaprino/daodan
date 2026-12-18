@@ -115,11 +115,11 @@ async function interval(recorder, dispatch, entry, gaps) {
 // exploration (`app.EXPLORATION`), `window:/`, so the host places it as it places a page's.
 // shortcut for the batch: one start and one reading. A press that ends the app leaves the controls after it unpressed, and what a
 // press reveals (a dialog, a second window) is not read again; restart and read again when a measure asks for it.
-async function pressWindow(reading, recorder, app, title, ask = askReader, guide) {
+async function pressWindow(reading, recorder, app, title, ask = askReader, guide, windowId) {
   const controls = [], seen = new Map(), hit = new Set(), gaps = [], started = Date.now();
   let presses = 0, closedBy = null, silent = 0;
-  async function press(control, proof) {
-    if (!WINDOW_ROLES.has(control.role)) return false;
+  async function press(control, proof, dispatch) {
+    if (!dispatch && !WINDOW_ROLES.has(control.role)) return false;
     const key = `${control.role}\0${control.name}`, occurrence = guide ? 0 : seen.get(key) || 0;
     seen.set(key, occurrence + 1);
     const entry = { role: control.role, name: control.name, occurrence, state: 'failed' };
@@ -132,6 +132,11 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     presses += 1;
     const reader = WINDOW_READERS[reading.by] || WINDOW_READERS.atspi;
     const { hit: pressed, recorded } = await interval(recorder, async () => {
+      if (dispatch) {
+        if (await dispatch() !== true) { entry.reason = 'unverified'; return false; }
+        entry.state = 'pressed';
+        return true;
+      }
       if (guide && !await proof.current()) { entry.reason = 'stale'; return false; }
       const said = await ask(['press', JSON.stringify({ path: control.path, role: control.role, name: control.name })], 10, reader);
       if (said.pressed !== true) {
@@ -146,15 +151,21 @@ async function pressWindow(reading, recorder, app, title, ask = askReader, guide
     if (!pressed) return false;
     if (app.ended) { entry.closed_the_app = true; closedBy = entry; }
     else if (!guide && !recorded) silent += 1;
-    return true;
+    return dispatch ? entry : true;
   }
   if (guide) {
     // The guide gets the preserved first reading and this window's reader. No batch after a stop or a lost reply.
     // A Tk screen without buttons can be the confirmation. Do not start a search on a different bus.
     const refresh = reading.by === 'tk' ? () => ask(['read'], WINDOW_READ, WINDOW_READERS.tk)
       : () => ask([String(WINDOW_READ)], WINDOW_READ, WINDOW_READERS.atspi);
-    try { await guide(reading, refresh, press); }
-    catch { gaps.push({ kind: 'window_not_explored', detail: 'The guided window visit stopped.' }); }
+    try {
+      if (reading.controls.length) await guide(reading, refresh, (control, proof) => press(control, proof));
+      else if (windowId && reading.cut === false && !reading.failed && !reading.tk_failed
+               && [0, 1].includes(reading.apps) && typeof guide.empty === 'function') {
+        // The opt-in pilot owns capture and revalidation. The same limits and recorder surround its gesture.
+        await guide.empty(windowId, dispatch => press({ role: 'point', name: 'Visual action' }, null, dispatch));
+      }
+    } catch { gaps.push({ kind: 'window_not_explored', detail: 'The guided window visit stopped.' }); }
   } else {
     for (const control of reading.controls) await press(control);
   }
@@ -538,9 +549,10 @@ async function run([out, name, cwd, port, limit, command], between, hide = text 
     // After the start's calls, so that the reader's questions are none of them: the controls the window shows.
     const reading = await readWindow(WINDOW_READ);
     fs.writeFileSync(`${out}/window-${name}.json`, JSON.stringify(reading));
-    if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls) && reading.controls.length) {
+    if (recorder && process.env.DAODAN_PRESS_WINDOW === '1' && Array.isArray(reading.controls)
+        && (reading.controls.length || onWindow?.empty)) {
       fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify(
-        await pressWindow(reading, recorder, app, ready.window && ready.window.title, askReader, onWindow),
+        await pressWindow(reading, recorder, app, ready.window?.title, askReader, onWindow, ready.window?.id),
         (key, value) => typeof value === 'string' ? hide(value) : value));
     }
   }

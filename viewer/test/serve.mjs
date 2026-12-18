@@ -494,6 +494,16 @@ export const respond = async route => {
     }
     return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
   }
+  if (mode.renamedNode && path === '/api/app/project/object') {
+    const { released } = mode.renamedNode;
+    const base = { created_at: '2026-12-02T09:00:00+00:00', summary: '', producers: [], evidence: false, origin: false };
+    const manual = { ...base, kind: 'manual', author: 'ada', change: 'changed', fields: ['name'] };
+    return route.fulfill({ json: { head: released ? 3 : 2, fields: ['/name'], steps: [], history: [
+      { ...base, rev: 1, kind: 'analysis', author: 'daodan', change: 'added', fields: [], edits: [] },
+      { ...manual, rev: 2, edits: [{ field_path: '/name', action: 'set' }] },
+      ...(released ? [{ ...manual, rev: 3, edits: [{ field_path: '/name', action: 'release' }] }] : []),
+    ] } });
+  }
   if (mode.renamedNode && path === '/api/app/project/history') {
     const { manual, original, released } = mode.renamedNode;
     const baseRev = { rev: 1, kind: 'analysis', author: 'daodan', created_at: '2026-12-02T09:00:00+00:00', summary: 'analisi', opened: 2, closed: 0, edits: [] };
@@ -504,9 +514,6 @@ export const respond = async route => {
       ...(released ? [{ rev: 3, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:06:00+00:00', summary: "/name torna all'analisi", opened: 1, closed: 1,
         edits: [{ ...setEdit, action: 'release', base_rev: 2, value: { present: false } }] }] : []),
     ];
-    if (url.searchParams.has('ref')) return route.fulfill({ json: {
-      head: released ? 3 : 2, object_id: 'o1', versions: revisions.map(item => item.rev), fields: ['/name'], steps: [],
-    } });
     return route.fulfill({ json: { head: released ? 3 : 2, revisions } });
   }
   if (mode.renamedNode && path === '/api/app/project/conflicts') {

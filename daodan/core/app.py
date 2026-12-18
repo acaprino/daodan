@@ -706,20 +706,31 @@ class App:
         return self._opened(path, write)
 
     def project_history(self, query: dict) -> dict:
-        """All revisions, or just the versions and available fields of one object in the project."""
+        """The project file's revisions with author, kind, summary and the fields changed (`project_file.history`)."""
         with self._reading() as db:
-            if "ref" in query:
-                if not isinstance(query["ref"], str):
-                    raise ValueError("the object ref must be a string")
-                return {"head": project_file.head(db), **project_file.object_history(db, query["ref"])}
             return {"head": project_file.head(db), "revisions": project_file.history(db)}
 
     @staticmethod
-    def _project_field(db, request: dict, *, edit: bool = False) -> tuple[str, str]:
-        ref, field = request.get("ref"), request.get("field")
-        if not isinstance(ref, str) or not isinstance(field, str):
-            raise ValueError("the object ref and field must be strings")
-        return project_file.field_target(db, ref, field, edit=edit)
+    def _field_path(field) -> str | None:
+        """The field a history or a confirmation names: `name` or `description` of a node or a flow
+        (`project_file.FIELDS`), or a field of a record's payload as its pointer (`/payload/purpose`), whole."""
+        if not isinstance(field, str):
+            return None
+        if field in project_file.FIELDS:
+            return project_file.FIELDS[field]
+        from jsonpointer import JsonPointer, JsonPointerException
+        try:
+            parts = JsonPointer(field).parts
+        except JsonPointerException:
+            return None
+        return field if len(parts) == 2 and parts[0] == "payload" and parts[1] else None
+
+    @staticmethod
+    def _pointer_of(field) -> str | None:
+        """The field a history, a confirmation or a release names: `name` or `description` (`project_file.FIELDS`), or
+        the pointer of any other field, which `project_file.fact` checks on the object (`/status`,
+        `/attributes/module_kind`, `/payload/purpose`)."""
+        return project_file.FIELDS.get(field, field) if isinstance(field, str) else None
 
     def project_records(self, query: dict) -> dict:
         """The records of the head of `kind` (`project_records.KINDS`, `card` if left out), each with who wrote and
@@ -739,10 +750,25 @@ class App:
                                              for item in project_records.kept(db, rev, kind)]}
 
     def project_field(self, query: dict) -> dict:
-        """Who produced, changed and confirmed one field of a graph object or record, revision by revision."""
+        """The history of one field of a node, a flow, an edge or a record active at the head, `ref` (its id in the
+        graph, or its key) and `field` (`_pointer_of`): who produced, changed and confirmed its value, revision by
+        revision (`project_file.field_history`)."""
+        field = self._pointer_of(query.get("field"))
+        if field is None or not isinstance(query.get("ref"), str):
+            raise ValueError(f"a field's history is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
         with self._reading() as db:
-            object_id, field = self._project_field(db, query)
-            return {"head": project_file.head(db), "history": project_file.field_history(db, object_id, field)}
+            return {"head": project_file.head(db),
+                    "history": project_file.field_history(db, project_file.find(db, query["ref"]), field)}
+
+    def project_object(self, query: dict) -> dict:
+        """The history of a node, a flow, an edge or a record active at the head, `ref` (its id in the graph, or its
+        key): every revision that changed it, an analysis's as well as a person's (`project_file.object_history`)."""
+        if not isinstance(query.get("ref"), str):
+            raise ValueError("an object's history is a ref")
+        with self._reading() as db:
+            object_id = project_file.find(db, query["ref"])
+            return {"head": project_file.head(db), **project_file.object_fields(db, object_id),
+                    "history": project_file.object_history(db, object_id)}
 
     def project_conflicts(self, query: dict) -> dict:
         """The conflicts of the head, open or settled, each with the key of its object (the graph's node id)."""
@@ -760,14 +786,19 @@ class App:
         "description" | "/payload/<field>", "value": <a text, or a list of texts for a card's list>, "base_rev": <the
         head it was made on, the head if left out>}`, by the person using the app. A node or a flow takes a text in its
         name or description; a record a value its store would take (`project_records.checked`)."""
-        value = body.get("value")
+        field, value = self._field_path(body.get("field")), body.get("value")
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"an edit is a ref, a field ({', '.join(project_file.FIELDS)}, /payload/<field>) and a value")
         with self._reading(write=True) as db:
             base = body.get("base_rev", project_file.head(db))
             if type(base) is not int:
                 raise ValueError("base_rev is a revision number")
-            object_id, field = self._project_field(db, body, edit=True)
+            object_id = project_file.find(db, body["ref"])
+            row = project_file.state(db, base, [object_id]).get(object_id)
+            allowed = ("record",) if field.startswith("/payload/") else ("node", "flow")
+            if row is not None and row["kind"] not in allowed:
+                raise ValueError("a node or a flow takes a name or a description, a record a field of its payload")
             if field.startswith("/payload/"):
-                row = project_file.state(db, base, [object_id]).get(object_id)
                 value = self._record_value(db, base, object_id, row, field, value)
             elif not isinstance(value, str):
                 raise ValueError("a name or a description is a text")
@@ -793,13 +824,17 @@ class App:
         return project_records.checked(fields, field, value, siblings=siblings, flow_card=check)
 
     def project_release(self, body: dict) -> dict:
-        """Let the field of a graph object or record follow the analysis again."""
+        """Let a field follow the analysis again: `{"ref": <node or flow id of the graph, or a record's key>,
+        "field": "name" | "description" | <a pointer, `project_file.fact`>, "base_rev": <the head it was made on, the
+        head if left out>}`."""
+        field = self._pointer_of(body.get("field"))
+        if field is None or not isinstance(body.get("ref"), str):
+            raise ValueError(f"a release is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
         with self._reading(write=True) as db:
-            object_id, field = self._project_field(db, body)
             base = body.get("base_rev", project_file.head(db))
             if not isinstance(base, int) or isinstance(base, bool):
                 raise ValueError("base_rev is a revision number")
-            rev = project_file.release(db, object_id=object_id, field_path=field,
+            rev = project_file.release(db, object_id=project_file.find(db, body["ref"]), field_path=field,
                                        author=_author(), base_rev=base)
         return {"rev": rev}
 
@@ -814,16 +849,19 @@ class App:
         """Settle an identity proposal, `{"match": <its record's id>, "same": <a candidate's id, or null>}`, or say that
         a node is one of before, `{"new": <its ref>, "same": <the ref of the one before>}`: a file renamed with
         changes, whose edited original the analysis left with a conflict (`project_file.pair`). Or confirm the value
-        a field has, with the same ref and field as its history and the head it was read on (`base_rev`).
-        The person confirms the value without taking credit for it."""
+        a field has, `{"ref": <node, flow or edge id of the graph, or a record's key>, "field": "name" | "description" |
+        <a pointer, `project_file.fact`>, "base_rev": <the head it was read on, the head if left out>}`: the value and who wrote it
+        stay, the person is who confirmed it (`project_file.confirm_field`)."""
         if "field" in body:
+            field = self._pointer_of(body.get("field"))
+            if field is None or not isinstance(body.get("ref"), str):
+                raise ValueError(f"a confirmation of a value is a ref and a field ({', '.join(project_file.FIELDS)}, or a pointer)")
             with self._reading(write=True) as db:
-                object_id, field = self._project_field(db, body)
                 base = body.get("base_rev", project_file.head(db))
                 if type(base) is not int:
                     raise ValueError("base_rev is a revision number")
-                return {"rev": project_file.confirm_field(db, object_id=object_id, field_path=field,
-                                                          author=_author(), base_rev=base)}
+                return {"rev": project_file.confirm_field(db, object_id=project_file.find(db, body["ref"]),
+                                                          field_path=field, author=_author(), base_rev=base)}
         if isinstance(body.get("new"), str) and isinstance(body.get("same"), str):
             with self._reading(write=True) as db:
                 return {"rev": project_file.pair(db, project_file.find(db, body["new"]), project_file.find(db, body["same"]),
@@ -1432,7 +1470,8 @@ class App:
                   "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,
-                  "/api/app/project/field": self.project_field, "/api/app/project/records": self.project_records,
+                  "/api/app/project/field": self.project_field,
+                  "/api/app/project/object": self.project_object, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
                   "/api/app/engine/harnesses": self.engine_harnesses,
                   "/api/app/dialogue": self.dialogue}

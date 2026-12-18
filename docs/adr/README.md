@@ -187,6 +187,7 @@ reasons live here.
 | 2026-12-12 | [Keep cards, the system map and the decisions on entries as versioned records of the `.daodan`](2026-12-12-keep-cards-the-system-map-and-entry-decisions-as-versioned-records-of-the-daodan.md) | Accepted |
 | 2026-12-12 | [Record a confirmation as its own edit that holds, and never let it replace who wrote the value](2026-12-12-record-a-confirmation-as-its-own-edit-that-holds-and-never-replaces-who-wrote-the-value.md) | Accepted |
 | 2026-12-13 | [Project simple paths by hidden component](2026-12-13-project-simple-paths-by-hidden-component.md) | Accepted |
+| 2026-12-18 | [Follow every field of an object, and tell its history with the analyses' changes](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md) | Accepted |
 
 ### Review
 

@@ -2780,10 +2780,6 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert shown["name"] == "Il server" and shown["manual"] is True and "conflict" not in shown
         told = request(port, "/api/app/project/history")[1]
         assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
-        info = request(port, "/api/app/project/history?" + urlencode({"ref": group}))[1]
-        assert info["head"] == 2 and info["versions"] == [1, 2] and "/status" in info["fields"]
-        assert request(port, "/api/app/project/edit", {"ref": group, "field": "/status", "value": "dedotto"})[0] == 400
-        assert request(port, "/api/app/project/confirm", {"ref": group, "field": "/attributes/identity"})[0] == 400
         assert "pipeline" in told["revisions"][0] and "pipeline" not in told["revisions"][1]
         (made,) = told["revisions"][1]["edits"]
         person = egress.person()  # one label signs a manual edit, a command and a network answer
@@ -2801,6 +2797,15 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
             (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
             (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
         assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
+        # any field but a reference or the identity has a history; the node's own history tells the analysis's revision too
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/status"}))[0] == 200
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/attributes/identity"}))[0] == 400
+        told = request(port, "/api/app/project/object?" + urlencode({"ref": group}))[1]
+        assert "/status" in told["fields"] and "/attributes/identity" not in told["fields"]
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "/status", "value": "dedotto"})[0] == 400
+        assert [(item["rev"], item["change"], item["fields"], item["edits"]) for item in told["history"]] == [
+            (1, "added", [], []), (2, "changed", ["name"], [{"field_path": "/name", "action": "set"}]),
+            (3, None, [], [{"field_path": "/name", "action": "confirm"}])]
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
         assert app.recorded == {"state": "done", "rev": 4, "cause": None}

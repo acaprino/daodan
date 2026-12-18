@@ -56,7 +56,7 @@ const GRAPH_FIELDS: Record<string, string> = {
 };
 
 export function fieldLabel(path: string): string {
-  const known = Object.values(FIELDS).find(field => field.path === path);
+  const known = [...Object.values(FIELDS), ...NODE_FACTS].find(field => field.path === path);
   if (known) return known.label;
   if (path.startsWith('/payload/')) return fieldName(path.slice('/payload/'.length));
   const name = path.startsWith('/attributes/') ? path.slice('/attributes/'.length) : path.slice(1);
@@ -98,6 +98,41 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
     ].filter(Boolean).join(' · '),
   };
 }
+// One revision that changed an object (`/api/app/project/object`), an analysis's as well as a person's: what happened to it, the
+// fields whose value changed, those whose producer alone changed, whether its origin or its evidence changed, and the edits on it.
+export type ObjectEntry = {
+  rev: number; kind: string; author: string; created_at: string; summary: string;
+  change: 'added' | 'changed' | 'removed' | 'returned' | null; fields: string[]; producers: string[]; origin: boolean; evidence: boolean;
+  edits: { field_path: string; action: Edit['action'] }[];
+};
+export type ObjectHistory = {
+  head: number; history: ObjectEntry[]; fields: string[];
+  steps: { ref: string; profile: string | null; order: number; label: string }[];
+};
+export const objectQuery = (ref: string) => `/api/app/project/object?${new URLSearchParams({ ref })}`;
+const CHANGE: Record<NonNullable<ObjectEntry['change']>, string> = {
+  added: 'compare', changed: 'cambia', removed: 'esce dalla mappa', returned: 'torna nella mappa',
+};
+// A revision of an object's history as a row: the revision and who made it, then what changed in it.
+export function objectRow(entry: ObjectEntry): { name: string; about: string } {
+  const label = (name: string) => [`/attributes/${name}`, `/${name}`].map(fieldLabel).find(found => !found.startsWith('/')) ?? fieldName(name);
+  const names = (fields: string[]) => fields.map(label).join(', ');
+  return {
+    name: `R${entry.rev} · ${KIND[entry.kind] ?? entry.kind} · ${entry.author}`,
+    about: [dateText(entry.created_at), entry.change && CHANGE[entry.change],
+      entry.fields.length > 0 && `valori: ${names(entry.fields)}`, entry.producers.length > 0 && `chi li dà: ${names(entry.producers)}`,
+      entry.origin && 'cambia l’origine', entry.evidence && 'cambiano le prove',
+      ...entry.edits.map(edit => `${fieldLabel(edit.field_path)}: ${ACTION[edit.action]}`),
+    ].filter(Boolean).join(' · '),
+  };
+}
+// The fields of a node that are followed and confirmed besides its name and description (`project_file.fact`), as pointers.
+export const NODE_FACTS: readonly { path: string; label: string }[] = [
+  { path: '/status', label: 'Stato' }, { path: '/attributes/module_kind', label: 'Tipo di modulo' },
+  { path: '/attributes/module_category', label: 'Categoria del modulo' }, { path: '/attributes/surfaces', label: 'Superfici' },
+  { path: '/attributes/runnable', label: 'Si avvia' },
+];
+
 // The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
 // `field`: `name` or `description` of a node, or the pointer of a record's field (`recordPointer`).
 export const fieldKey = (head: number, ref: string, field: string) => `${head} ${field} ${ref}`;
@@ -193,29 +228,9 @@ export function recordMatches(record: ProjectRecord, search: string): boolean {
   return texts.some(text => typeof text === 'string' && text.toLocaleLowerCase('it').includes(wanted));
 }
 
-// The file supplies only the version boundaries of the selected object. A confirmation may open no version,
-// and a conflict may be the only trace of an analysis which left the chosen value unchanged.
-export type ObjectHistory = {
-  head: number; object_id: string; versions: number[]; fields: string[];
-  steps: { ref: string; profile: string | null; order: number; label: string }[];
-};
-export const objectQuery = (ref: string) => `/api/app/project/history?${new URLSearchParams({ ref })}`;
-
-export function historyOf(project: Project | null, key?: string, object?: ObjectHistory): Revision[] {
-  if (!project) return [];
-  const revisions = [...project.revisions].reverse();
-  if (key === undefined) return revisions;
-  const versions = new Set(object?.versions);
-  if (object) for (const conflict of project.conflicts) {
-    if (conflict.object_id !== object.object_id) continue;
-    versions.add(conflict.detected_rev);
-    if (conflict.resolved_rev !== null) versions.add(conflict.resolved_rev);
-  }
-  return revisions.flatMap(revision => {
-    const edits = revision.edits.filter(edit => object ? edit.object_id === object.object_id : edit.key === key);
-    return edits.length || versions.has(revision.rev) ? [{ ...revision, edits }] : [];
-  });
-}
+// The revisions that changed a node or a flow of the graph (its id is the file's key), the newest first; all of them without one.
+export const historyOf = (project: Project | null, key?: string): Revision[] =>
+  [...(project?.revisions ?? [])].reverse().filter(revision => key === undefined || revision.edits.some(edit => edit.key === key));
 
 export const openConflicts = (project: Project | null, key?: string): Conflict[] =>
   (project?.conflicts ?? []).filter(conflict => conflict.open && (key === undefined || conflict.key === key));
