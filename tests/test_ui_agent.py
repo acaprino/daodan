@@ -334,7 +334,7 @@ def test_configured_profile_and_only_its_key_reach_mukade(monkeypatch, tmp_path,
     profile = "janura-fast"
     binary = tmp_path.resolve() / "mukade"
     monkeypatch.setenv("DAODAN_UI_ENGINE", json.dumps({"engine": "remote", "endpoint": profile}))
-    monkeypatch.setenv("DAODAN_API_KEY", "synthetic_selected")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "synthetic_selected")
     monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic_other")
     monkeypatch.setattr(agent_probe.ui_vision, "local_settings", lambda p: (binary, p))
     cli = Mock(return_value=("done", 0, {"ok": True}, ""))
@@ -347,7 +347,7 @@ def test_configured_profile_and_only_its_key_reach_mukade(monkeypatch, tmp_path,
     assert argv[argv.index("--system") + 1] == ui_agent.SYSTEM
     assert cli.call_args.kwargs["stdin_text"] == ui_agent.GOAL
     assert "--mcp" in argv and ("--vision" in argv) == vision
-    assert env["DAODAN_API_KEY"] == "synthetic_selected" and "OPENROUTER_API_KEY" not in env
+    assert env["JANURA_LLM_API_KEY"] == "synthetic_selected" and "OPENROUTER_API_KEY" not in env
     assert "synthetic_" not in str(argv)
 
 
@@ -625,7 +625,7 @@ def test_evaluator_accepts_any_non_repeating_feature_branch():
 def test_desktop_child_never_inherits_a_display_or_provider_credentials(monkeypatch):
     import agent_adapters
 
-    for key in ("DAODAN_API_KEY", "OPENROUTER_API_KEY", "DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS"):
+    for key in ("JANURA_LLM_API_KEY", "OPENROUTER_API_KEY", "DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS"):
         monkeypatch.setenv(key, "private-value")
     proc = Mock(returncode=0, wait=AsyncMock())
     create = AsyncMock(return_value=proc)

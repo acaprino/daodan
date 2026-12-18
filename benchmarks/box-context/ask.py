@@ -6,7 +6,7 @@
 
 The box is the pipeline's (`delegated_tasks.commands`, its calls and its sizes), on the static records of `cases.analysed`. By
 default the engine targets the repo's portable Mukade endpoint (`janura-bench` in `.mukade/endpoints.json`, key in
-`DAODAN_API_KEY`); `--engine claude_code --model sonnet` switches to a local harness. Every call runs in an empty
+`JANURA_LLM_API_KEY`); `--engine claude_code --model sonnet` switches to a local harness. Every call runs in an empty
 folder, masked by Secretlint first (`delegated_tasks.run`). What is counted is engine-neutral: the calls, the characters sent
 (the instruction with its schema, and the text) and received.
 

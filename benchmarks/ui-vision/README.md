@@ -71,7 +71,7 @@ pinned in [the live test image](../../tests/modal_live_llm.py). Vision is enable
    The evaluator compares the reply and prints only profile, status, PNG size and elapsed seconds per attempt.
 
 Run manually from the repository root with Modal credentials and the `daodan-llm` secret containing
-`DAODAN_API_KEY`. The client needs the Modal Python package. On a proxy network install
+`JANURA_LLM_API_KEY`. The client needs the Modal Python package. On a proxy network install
 `modal[api-proxy-support]` and keep the proxy environment.
 
 ```sh
@@ -100,7 +100,7 @@ This command skips Janura entirely.
 DAODAN_LIVE_LLM=1 python -B benchmarks/ui-vision/ui_vision.py --local-openrouter --control
 ```
 
-For `janura-fast` (`janura-qwen`), supply `DAODAN_API_KEY` through the environment.
+For `janura-fast` (`janura-qwen`), supply `JANURA_LLM_API_KEY` through the environment.
 This command stays on Janura even if the request fails.
 
 ```sh

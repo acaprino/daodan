@@ -198,7 +198,13 @@ Nei test automatici di preparazione e avvio dei progetti, inclusi i benchmark, p
 - Usa `tests/llm_gateway.py` (download on-demand del binario `mukade` in `.mukade/bin/`, ignorato da git, e staging
   esterno di `MUKADE_DATA_DIR` fuori dal repository) e imposta le box con
   `{"engine": "remote", "endpoint": "janura-bench"}` (o `janura-fast` per `DAODAN_UI_ENGINE`).
-- La chiave API sta solo nella variabile `DAODAN_API_KEY` (e su Modal nel secret `daodan-llm`), mai committata in git.
+- La chiave API sta solo nella variabile `JANURA_LLM_API_KEY` (e su Modal nel secret `daodan-llm`), mai committata in git.
+- La chiave del profilo `openrouter-sonnet` sta solo nella variabile d'ambiente `OPENROUTER_API_KEY` (negli ambienti
+  cloud di Claude Code e nelle variabili utente di Windows). Su Modal la legge dal secret `daodan-llm`, che contiene
+  `JANURA_LLM_API_KEY` e `OPENROUTER_API_KEY`. Per crearlo o aggiornarlo prendi i valori dalle variabili d'ambiente, senza
+  scriverli in file né stamparli: `modal secret create daodan-llm --force JANURA_LLM_API_KEY="$JANURA_LLM_API_KEY"
+  OPENROUTER_API_KEY="$OPENROUTER_API_KEY"`. `--force` sostituisce tutto il secret: se una delle due variabili è vuota,
+  fermati.
 - Il prodotto (`daodan/`) resta sempre **default-off** per gli utenti esterni: nessun riferimento hardcoded a questo
   gateway entra in `daodan/`. I test live (`@pytest.mark.live_llm`) restano opt-in (`DAODAN_LIVE_LLM=1`, su Modal
   `python tests/modal_pytest.py --live-llm`) e non entrano in Verify su `develop`.

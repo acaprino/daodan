@@ -8,9 +8,9 @@ Daodan itself stays **default-off** for external users: nothing in `daodan/` har
 
 | Profile | Use | Model | `max_output` | Key env |
 |---|---|---|---|---|
-| `janura` | General dev runs, manual trials | `janura-qwen` | 16384 | `DAODAN_API_KEY` |
-| `janura-fast` | Live smoke tests (`pytest -m live_llm`) | `janura-qwen` | 4096 | `DAODAN_API_KEY` |
-| `janura-bench` | Benchmarks (`box-context`, blind runs) | `janura-qwen` | 16384 | `DAODAN_API_KEY` |
+| `janura` | General dev runs, manual trials | `janura-qwen` | 16384 | `JANURA_LLM_API_KEY` |
+| `janura-fast` | Live smoke tests (`pytest -m live_llm`) | `janura-qwen` | 4096 | `JANURA_LLM_API_KEY` |
+| `janura-bench` | Benchmarks (`box-context`, blind runs) | `janura-qwen` | 16384 | `JANURA_LLM_API_KEY` |
 | `openrouter-qwen-9b` | Pilot P, small | `qwen/qwen3.5-9b` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-qwen-27b` | Pilot P, large | `qwen/qwen3.5-27b` | 16384 | `OPENROUTER_API_KEY` |
 | `openrouter-sonnet` | Vision fallback | `anthropic/claude-sonnet-5.5` | 16384 | `OPENROUTER_API_KEY` |
@@ -21,7 +21,7 @@ Change `model` in `janura-fast` or `janura-bench` when separate models are added
 
 1. Export the key in your shell (never commit it):
    ```powershell
-   $env:DAODAN_API_KEY = "<virtual-key>"
+   $env:JANURA_LLM_API_KEY = "<virtual-key>"
    ```
 2. Download the verified `mukade` CLI on demand into `.mukade/bin/` (Windows):
    ```powershell
@@ -32,7 +32,7 @@ Change `model` in `janura-fast` or `janura-bench` when separate models are added
    python tests/llm_gateway.py models
    python tests/llm_gateway.py ask "Reply with OK"
    ```
-4. Run live tests on Modal (uses Modal secret `daodan-llm` with `DAODAN_API_KEY`):
+4. Run live tests on Modal (uses Modal secret `daodan-llm` with `JANURA_LLM_API_KEY`):
    ```powershell
    python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -q
    ```

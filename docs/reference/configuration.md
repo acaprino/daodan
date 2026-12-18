@@ -218,7 +218,7 @@ None of these is read by the product. Each is read under `tests/` or `.github/`.
 | `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal inside its containers: a test that needs the real tools runs only there |
 | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | `.github/workflows/modal.yml` | The repository secrets that let the workflow start runs on Modal |
 | `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer |
-| `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `DAODAN_API_KEY` and a real `mukade`, runs the tests that call a model |
+| `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `JANURA_LLM_API_KEY` and a real `mukade`, runs the tests that call a model |
 | `DAODAN_LIVE_LLAMA_TEST` | `tests/test_ui_pipeline_and_runner.py` | `1` runs the download of the pinned `llama-server` |
 | `DAODAN_WHEEL` | `tests/test_daodan_package.py`, set in `.github/release.json` | The wheel the package test installs |
 | `DAODAN_STACK_ANALYSER` | `tests/test_codebase_map_host_programs.py` | A real stack-analyser release to test against |

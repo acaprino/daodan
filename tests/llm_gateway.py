@@ -2,7 +2,7 @@
 
 Reads the committed Mukade profiles from `.mukade/endpoints.json` (`janura`, `janura-fast`, `janura-bench`),
 downloads the verified `mukade` CLI on demand into `.mukade/bin/` (ignored by git) when needed on Windows,
-and builds isolated environment dicts / `MukadeRemote` engines. API keys live only in `DAODAN_API_KEY`
+and builds isolated environment dicts / `MukadeRemote` engines. API keys live only in `JANURA_LLM_API_KEY`
 (or Modal secret `daodan-llm`), never in committed files.
 
     python tests/llm_gateway.py setup
@@ -37,7 +37,7 @@ FAST_PROFILE = "janura-fast"
 BENCH_PROFILE = "janura-bench"
 PROFILES = (DEFAULT_PROFILE, FAST_PROFILE, BENCH_PROFILE)
 
-KEY_ENV = "DAODAN_API_KEY"
+KEY_ENV = "JANURA_LLM_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"

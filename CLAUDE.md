@@ -10,7 +10,7 @@ Never compile, build or lint on this machine (`cargo`, `tauri`, `tsc`, `vite bui
 `npm install` of a git dependency that runs `prepare`): GitHub Actions does it. Only an explicit request of the owner, in that
 request, to build or test locally overrides this. See "Nothing is compiled on this machine" in AGENTS.md.
 
-Per test live, prove, black box (`commands`, `runnable`, `daodan.ui`) e benchmark con un LLM reale usa il gateway interno in `.mukade/endpoints.json` (`janura-fast` / `janura-bench`, chiave in `DAODAN_API_KEY`, Modal secret `daodan-llm`, helper `tests/llm_gateway.py`). Il prodotto resta default-off. Vedi «Endpoint LLM interno per test, prove, box e benchmark» in AGENTS.md.
+Per test live, prove, black box (`commands`, `runnable`, `daodan.ui`) e benchmark con un LLM reale usa il gateway interno in `.mukade/endpoints.json` (`janura-fast` / `janura-bench`, chiave in `JANURA_LLM_API_KEY`, Modal secret `daodan-llm`, helper `tests/llm_gateway.py`). Il prodotto resta default-off. Vedi «Endpoint LLM interno per test, prove, box e benchmark» in AGENTS.md.
 
 ## Markdown documentation
 

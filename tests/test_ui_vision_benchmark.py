@@ -42,7 +42,7 @@ def test_only_the_screenshot_reaches_mcp_once(monkeypatch):
         assert argv[argv.index("--max-tool-rounds") + 1] == "1"
         assert argv[argv.index("--max-vision-bytes") + 1] == str(probe.LIMIT)
         assert argv[argv.index("--endpoint") + 1] == probe.PRIMARY
-        assert env["DAODAN_API_KEY"] == "primary-test-key" and "OPENROUTER_API_KEY" not in env
+        assert env["JANURA_LLM_API_KEY"] == "primary-test-key" and "OPENROUTER_API_KEY" not in env
         assert EXPECTED not in stdin_text and EXPECTED not in str(argv)
         assert "primary-test-key" not in str(argv) and base64.b64encode(PNG).decode() not in stdin_text
         config = json.loads(argv[argv.index("--mcp") + 1])
@@ -52,7 +52,7 @@ def test_only_the_screenshot_reaches_mcp_once(monkeypatch):
                            "tool_rounds": 1, "truncated": False, "text": EXPECTED,
                            "tool_calls": [CALL]}, ""
 
-    monkeypatch.setenv("DAODAN_API_KEY", "primary-test-key")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "primary-test-key")
     monkeypatch.setenv("OPENROUTER_API_KEY", "other-test-key")
     monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
     results = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
@@ -82,7 +82,7 @@ def test_an_answer_alone_never_proves_vision(monkeypatch, change, status):
                  "truncated": False, **change}
         return "done", 0 if reply["ok"] else 1, reply, ""
 
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "test")
     monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
     result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=False)
     assert result["status"] == status
@@ -93,14 +93,14 @@ def test_unconsumed_png_cannot_pass_even_with_a_successful_tool_log(monkeypatch)
         return "done", 0, {"schema": "mukade.ask/1", "ok": True, "endpoint": probe.PRIMARY,
                            "tool_calls": [CALL], "tool_rounds": 1, "truncated": False, "text": EXPECTED}, ""
 
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "test")
     monkeypatch.setattr(engines, "_run_tool_json", fake_cli)
     result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
     assert result["status"] == "tool_error"
 
 
 def test_missing_janura_key_does_not_authorize_another_profile(monkeypatch):
-    monkeypatch.delenv("DAODAN_API_KEY", raising=False)
+    monkeypatch.delenv("JANURA_LLM_API_KEY", raising=False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test")
     monkeypatch.setattr(engines, "_run_tool_json", lambda *a, **kw: pytest.fail("unexpected CLI"))
     result, = probe.measure(EXPECTED, PNG, probe.read, allow_openrouter=True)
@@ -130,14 +130,14 @@ def test_synthetic_browser_has_no_provider_environment(monkeypatch):
         return subprocess.CompletedProcess(argv, 0, stdout=EXPECTED.encode() + PNG)
 
     monkeypatch.setenv("HOME", "/home/test")
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "test")
     monkeypatch.setattr(subprocess, "run", run)
     assert probe.capture("/opt/pw") == (EXPECTED, PNG)
 
 
 @pytest.mark.parametrize("selected,key,other", [
-    (probe.PRIMARY, "DAODAN_API_KEY", "OPENROUTER_API_KEY"),
-    (probe.ALTERNATE, "OPENROUTER_API_KEY", "DAODAN_API_KEY"),
+    (probe.PRIMARY, "JANURA_LLM_API_KEY", "OPENROUTER_API_KEY"),
+    (probe.ALTERNATE, "OPENROUTER_API_KEY", "JANURA_LLM_API_KEY"),
 ])
 def test_local_probe_requires_opt_in_and_stays_on_selected_profile(monkeypatch, selected, key, other):
     import llm_gateway
@@ -183,7 +183,7 @@ def single_frame(monkeypatch):
 
 
 def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(monkeypatch, capsys, single_frame):
-    monkeypatch.setenv("DAODAN_API_KEY", "test")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "test")
 
     def fake_cli(argv, **kwargs):
         frame = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
@@ -211,11 +211,11 @@ def test_paired_control_uses_one_frame_and_exposes_only_safe_failure_details(mon
 
 
 def test_openrouter_pair_uses_only_its_own_key_and_profile(monkeypatch, capsys, single_frame):
-    monkeypatch.setenv("DAODAN_API_KEY", "unrelated")
+    monkeypatch.setenv("JANURA_LLM_API_KEY", "unrelated")
     monkeypatch.setenv("OPENROUTER_API_KEY", "selected")
 
     def fake_cli(argv, *, env, **kwargs):
-        assert env["OPENROUTER_API_KEY"] == "selected" and "DAODAN_API_KEY" not in env
+        assert env["OPENROUTER_API_KEY"] == "selected" and "JANURA_LLM_API_KEY" not in env
         assert argv[argv.index("--endpoint") + 1] == probe.ALTERNATE
         frame = Path(json.loads(argv[argv.index("--mcp") + 1])["cwd"]) / "screen.png"
         assert frame.read_bytes() == PNG

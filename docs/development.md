@@ -150,12 +150,12 @@ Tests that call a real model are opt-in and go through Mukade, the suite's model
 
 - [`.mukade/endpoints.json`](../.mukade/endpoints.json) holds three endpoint profiles for the internal gateway:
   `janura` (general runs), `janura-fast` (live smoke tests) and `janura-bench` (benchmarks). Each reads its key from
-  the environment variable `DAODAN_API_KEY`. No key is committed.
+  the environment variable `JANURA_LLM_API_KEY`. No key is committed.
 - [`tests/llm_gateway.py`](../tests/llm_gateway.py) reads the profiles, stages them into a `MUKADE_DATA_DIR` outside
   the repository and builds the test engines. Its commands `setup`, `check`, `models` and `ask` try the gateway by
   hand.
 - A live test is marked `@pytest.mark.live_llm` (declared in `pyproject.toml`) and uses the fixtures `live_llm_env` or
-  `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `DAODAN_API_KEY` are set.
+  `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set.
 - On Modal: `python tests/modal_pytest.py --live-llm` runs `tests/modal_live_llm.py`, an app and image of its own, with
   the key from the Modal secret `daodan-llm`.
 - Nothing under `daodan/` names this folder or the gateway: the product ships with no endpoint configured.
