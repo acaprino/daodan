@@ -38,7 +38,7 @@ const time = (at: string) => { const when = new Date(at); return Number.isNaN(wh
 
 function inquiry(message: DialogueMessage): ChatInquiry {
   const ask = message.ask!, secret = ask.kind === 'secret';
-  const decision = message.state === 'waiting' ? (secret ? { answered: false, text: 'Rispondi nel riquadro sopra il messaggio.' } : undefined)
+  const decision = message.state === 'waiting' ? undefined
     : message.state === 'answered' ? { answered: true, text: message.answer ?? '' }
     : { answered: false, text: SETTLED[message.state ?? ''] ?? SETTLED.expired };
   return {
@@ -49,11 +49,38 @@ function inquiry(message: DialogueMessage): ChatInquiry {
   };
 }
 
-// The turns of the chat, oldest first. A picture is in the text of its turn, over its caption.
-export const chatOf = (dialogue: Dialogue): ChatMessage[] => dialogue.messages.map(message => ({
-  id: String(message.n), from: message.from === 'person' ? 'user' as const : 'assistant' as const, time: time(message.at),
-  text: message.kind === 'ask' ? ''
-    : message.kind === 'screenshot' && message.image ? `![${message.text.replace(/[\[\]\n]/g, ' ')}](data:image/png;base64,${message.image})\n\n${message.text}`
-    : message.text,
-  ...(message.kind === 'ask' && message.ask && { inquiries: [inquiry(message)] }),
-}));
+// The pictures the exploration showed, oldest first: the screen beside the thread shows the last one.
+export type Shot = { id: string; src: string; alt: string; caption: string; time?: string };
+export const shotsOf = (dialogue: Dialogue): Shot[] => dialogue.messages.filter(message => message.kind === 'screenshot' && message.image)
+  .map(message => ({ id: String(message.n), src: `data:image/png;base64,${message.image}`, alt: message.text, caption: message.text, time: time(message.at) }));
+
+const inline = (message: DialogueMessage) => `![${message.text.replace(/[\[\]\n]/g, ' ')}](data:image/png;base64,${message.image})`;  // text with no grammar: a caption on one line
+
+// The turns of the chat, oldest first. What the exploration did between two requests is one turn, a step for each thing. A request is a turn of its own; a secret that waits is typed in its field, not here.
+// `pictures`: the screens are in the thread, where there is no room for them beside it.
+export function chatOf(dialogue: Dialogue, { pictures = true }: { pictures?: boolean } = {}): ChatMessage[] {
+  const turns: ChatMessage[] = [];
+  let run: DialogueMessage[] = [];
+  const close = () => {
+    if (run.length === 0) return;
+    const shown = pictures ? run.filter(message => message.kind === 'screenshot' && message.image) : [];
+    turns.push({
+      id: `run ${run[0].n}`, from: 'assistant', time: time(run.at(-1)!.at), text: shown.map(inline).join('\n\n'),
+      trail: run.map(message => ({
+        id: String(message.n), title: message.kind === 'screenshot' ? `Schermata: ${message.text}` : message.text,
+        state: 'done' as const,
+      })),
+    });
+    run = [];
+  };
+  for (const message of dialogue.messages) {
+    if (message.from === 'explorer' && message.kind !== 'ask') { run.push(message); continue; }
+    close();
+    if (message.from === 'person') turns.push({ id: String(message.n), from: 'user', time: time(message.at), text: message.text });
+    else if (message.ask && !(message.ask.kind === 'secret' && message.state === 'waiting')) {
+      turns.push({ id: String(message.n), from: 'assistant', time: time(message.at), text: '', inquiries: [inquiry(message)] });
+    }
+  }
+  close();
+  return turns;
+}

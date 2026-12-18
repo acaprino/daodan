@@ -12,7 +12,7 @@ o scrive un’indicazione.
 | --- | --- | --- |
 | Canale | [`ui_dialogue.py`](../../../../daodan/core/dynamic/ui_dialogue.py) | Conserva la conversazione di un progetto e fa aspettare una richiesta fino alla risposta. |
 | App | [`app.py`](../../../../daodan/core/app.py) · `/api/app/dialogue` | Legge la conversazione (GET) e porta la risposta o le parole della persona (POST). Lo stato dell’App dice quante richieste aspettano. |
-| Chat | [`dialogue-drawer.tsx`](../../../../viewer/app/dialogue-drawer.tsx) e [`dialogue.ts`](../../../../viewer/app/dialogue.ts) | Il componente `Chat` di Sigrid nel cassetto delle richieste, che si apre da solo quando l’esplorazione chiede. |
+| Chat | [`exploration-screen.tsx`](../../../../viewer/app/exploration-screen.tsx) e [`dialogue.ts`](../../../../viewer/app/dialogue.ts) | La vista «Esplorazione» dell’App: il componente `Chat` di Sigrid a tutta larghezza, con accanto la schermata corrente in grande (le precedenti si sfogliano). I passi tra due richieste sono un solo turno; un segreto si scrive in un campo che lo nasconde, sotto il campo della chat. Dove le due colonne non entrano, le schermate stanno nel filo. Le richieste in attesa sono anche nel cassetto «Richieste», che porta qui. |
 
 ## Contratto per la sessione
 

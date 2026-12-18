@@ -66,7 +66,7 @@ function Said() {
 
 export function RequestsDrawer() {
   const s = useModel();
-  const { groups, commands, conflicts, answers, asks } = requestsOf(s), busy = s.projectBusy, { talk } = useFrame();
+  const { groups, commands, conflicts, answers, asks } = requestsOf(s), busy = s.projectBusy, { go, hush } = useFrame();
   const others = requestKeys({ groups: [], commands, conflicts, answers, asks: [] }).length;
   return <Column gap="xl" data-selectable="">
     <Part title="Firewall" icon="key" count={groups.length} none="Nessuna richiesta di rete.">
@@ -74,8 +74,8 @@ export function RequestsDrawer() {
       {groups.map(group => <HostsRequest key={groupKey(group)} group={group} />)}
     </Part>
     <Part title="Esplorazione dell’interfaccia" icon="comment" count={asks.length} none="L’esplorazione non chiede nulla.">
-      <Text as="p" variant="note">L’esplorazione aspetta un dato per proseguire. Rispondi nella sua conversazione.</Text>
-      <Cluster><Button variant="outline" onClick={talk}>Apri la conversazione</Button></Cluster>
+      <Text as="p" variant="note">L’esplorazione aspetta un dato per proseguire. Rispondi nella sua conversazione, in «Esplorazione».</Text>
+      <Cluster><Button variant="outline" onClick={() => { hush(); go(() => model.navigate('exploration')); }}>Apri la conversazione</Button></Cluster>
     </Part>
     <Part title="Altre richieste" icon="tasks" count={others} none="Nessuna richiesta.">
       {commands.map(command => <Card key={JSON.stringify([command.kind, command.root, command.runner])}><KeptCommand command={command} /></Card>)}

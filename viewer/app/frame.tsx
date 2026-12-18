@@ -23,7 +23,6 @@ export type Frame = {
   reveal: RefObject<(() => void) | null>;      // shows what the search is in, while it is hidden
   detail: Detail | null; show: (detail: Detail) => void; close: () => void;
   asking: boolean; ask: () => void; hush: () => void;  // the drawer of the requests, in the details' place: `show` takes it back
-  talking: boolean; talk: () => void;          // that drawer shows the conversation of the UI exploration in the requests' place
   go: (act: () => void) => void;               // to another screen: the details close, and the content takes the focus
 };
 

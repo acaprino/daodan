@@ -28,7 +28,7 @@ import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { askKeys } from './dialogue.ts';
-import { DialogueDrawer } from './dialogue-drawer.tsx';
+import { explorationActions, ExplorationScreen } from './exploration-screen.tsx';
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
 import { overviewActions, OverviewScreen } from './overview-screen.tsx';
@@ -49,6 +49,7 @@ const PLACES: Screen[] = [
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
   { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
+  { id: 'exploration', label: 'Esplorazione', icon: 'comment', command: 'Vai all’Esplorazione', Screen: ExplorationScreen, actions: explorationActions },
   { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
 ];
 
@@ -62,7 +63,7 @@ const inDetails = () => document.activeElement?.closest('aside, [role="dialog"]'
 function useShared(screen: string): { frame: Frame; leave: () => void } {
   const [opened, setDetail] = useState<{ detail: Detail; screen: string } | null>(null);
   const detail = opened && opened.screen === screen ? opened.detail : null;
-  const [asking, setAsking] = useState(false), [talking, setTalking] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [field, search] = useState<HTMLInputElement | null>(null);
   const reveal = useRef<(() => void) | null>(null);
   const opener = useRef<HTMLElement | null>(null), back = useRef<HTMLElement | null>(null);
@@ -73,8 +74,7 @@ function useShared(screen: string): { frame: Frame; leave: () => void } {
     setDetail({ detail: next, screen: model.snapshot().kept.screen });
     setAsking(false);
   }, []);
-  const ask = useCallback(() => { setTalking(false); setAsking(true); }, []);
-  const talk = useCallback(() => { setTalking(true); setAsking(true); }, []);
+  const ask = useCallback(() => setAsking(true), []);
   const hush = useCallback(() => setAsking(false), []);
   const close = useCallback(() => {
     back.current = inDetails() ? opener.current : null;
@@ -91,7 +91,7 @@ function useShared(screen: string): { frame: Frame; leave: () => void } {
     if (detail === null) back.current?.focus({ preventScroll: true });
     back.current = null;
   }, [detail]);
-  return { frame: useMemo(() => ({ search, field, reveal, detail, show, close, asking, ask, hush, talking, talk, go }), [field, detail, asking, talking]), leave };
+  return { frame: useMemo(() => ({ search, field, reveal, detail, show, close, asking, ask, hush, go }), [field, detail, asking]), leave };
 }
 
 // The key of the graph in view, in the foot: the graph has the room it took.
@@ -111,7 +111,7 @@ function Key() {
 function App() {
   const s = useModel();
   const { frame, leave } = useShared(s.kept.screen);
-  const { field, reveal, detail, close, asking, ask, hush, talking, talk } = frame;
+  const { field, reveal, detail, close, asking, ask, hush } = frame;
   const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
   const place = PLACES.find(item => item.id === s.kept.screen)!;
@@ -129,14 +129,14 @@ function App() {
   };
   // The drawer of the requests opens by itself when something new asks, and moves no focus; closed by the person, it waits for something
   // else. Where it is not beside the page but over it, what asks is said, and the button opens it. With Daodan not in front Windows says it.
-  const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length);
+  const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length), asks = askKeys(s.server?.dialogue);
   useEffect(() => {
     if (!asksNow(requests, s.kept.requestsClosed)) return;
-    // What the exploration asks is answered in its conversation: the drawer opens there.
-    const open = asksNow(askKeys(s.server?.dialogue), s.kept.requestsClosed) ? talk : ask;
-    if (tight) notify(waiting, { id: 'daodan.requests', actions: [{ label: 'Richieste', items: [{ id: 'open', label: 'Apri', onClick: open }] }] });
-    else open();
-    if (s.kept.desktopNotices) void window_.tell(waiting, 'Apri Daodan per rispondere.', open);
+    // What the exploration asks is answered in its conversation: on its screen the request is already in sight, and no drawer covers it.
+    if (s.kept.screen === 'exploration' && !asksNow(requests.filter(key => !asks.includes(key)), s.kept.requestsClosed)) return;
+    if (tight) notify(waiting, { id: 'daodan.requests', actions: [{ label: 'Richieste', items: [{ id: 'open', label: 'Apri', onClick: ask }] }] });
+    else ask();
+    if (s.kept.desktopNotices) void window_.tell(waiting, 'Apri Daodan per rispondere.', ask);
   }, [requests.join('\n')]);
   // When an analysis ends while Daodan is not in front, Windows says so too (never on the first load of one already done).
   const busy = runningAnalysis(s), wasBusy = useRef(false);
@@ -153,7 +153,6 @@ function App() {
   };
   const toggleRequests = () => (asking ? closeRequests() : ask());
   useCommand({ id: 'daodan.requests', label: 'Richieste', group: 'Viste', icon: <Icon name="notifications" />, run: toggleRequests });
-  useCommand({ id: 'daodan.dialogue', label: 'Conversazione con l’esplorazione', group: 'Viste', icon: <Icon name="comment" />, run: () => (asking && talking ? closeRequests() : talk()) });
   useCommand({ id: 'daodan.details.close', label: 'Chiudi dettaglio', group: 'Viste', keys: 'Escape', icon: <Icon name="close" />, when: detail !== null || asking,
     run: () => (asking ? closeRequests() : close()) });
 
@@ -185,9 +184,9 @@ function App() {
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
       status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
       footer={graphShown(s) && groups > 0 ? <Key /> : <Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}
-      inspector={<Inspector title={asking ? (talking ? 'Esplorazione' : 'Richieste') : detail?.title ?? 'Dettaglio'} open={asking || detail !== null}
+      inspector={<Inspector title={asking ? 'Richieste' : detail?.title ?? 'Dettaglio'} open={asking || detail !== null}
         onOpenChange={open => { if (!open) { if (asking) closeRequests(); else close(); } }} footer={asking ? undefined : detail?.footer}>
-        {asking ? (talking ? <ScreenBoundary key="dialogue"><DialogueDrawer /></ScreenBoundary> : <ScreenBoundary key="requests"><RequestsDrawer /></ScreenBoundary>) : <Column gap="lg" data-selectable="">
+        {asking ? <ScreenBoundary key="requests"><RequestsDrawer /></ScreenBoundary> : <Column gap="lg" data-selectable="">
           {/* The one live region: it stays while what the details are of changes, and reads the name alone. */}
           <Cluster wrap={false} align="start" aria-live="polite" aria-atomic="true">
             {detail && <><Mark image={detail.image} icon={detail.icon} /><Column><Heading size="small"><Text pre>{detail.name}</Text></Heading></Column></>}
