@@ -119,7 +119,13 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
 
 
 def _units(targets: list[dict], top: str, rel) -> list[dict]:
-    outputs = {f: t["name"] for t in targets for f in t.get("filename", [])}
+    # Each output file under itself and every path it ends with: a linker parameter names one of them.
+    outputs: dict[str, set[str]] = {}
+    for target in targets:
+        for file in target.get("filename", []):
+            parts = file.split("/")
+            for key in (file, *("/".join(parts[n:]) for n in range(1, len(parts)))):
+                outputs.setdefault(key, set()).add(target["name"])
     units = []
     for target in targets:
         groups = [g for g in target.get("target_sources", []) if "sources" in g]
@@ -136,8 +142,8 @@ def _units(targets: list[dict], top: str, rel) -> list[dict]:
             config["build_tags"] = defines
         units.append({"name": target["name"], "kind": "meson-target", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
-                      "depends_on": sorted({name for file, name in outputs.items() if name != target["name"]
-                                            and any(file == p or file.endswith("/" + p) for p in linked)}),
+                      "depends_on": sorted({name for p in linked for name in outputs.get(p, ())
+                                            if name != target["name"]}),
                       "config": config})
     return units
 
