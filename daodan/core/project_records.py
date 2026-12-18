@@ -3,8 +3,8 @@ the system map and the decisions on the entries.
 
 Each lives in a store of its own beside the run (`card_store`, `flow-cards.json`, `system_map.FILE`,
 `entry-reviews.sqlite`), where the analysis and MCP read and write it. `rows` reads those stores as they are and gives
-one row `record` for each item (`technical_records`: a `kind` of `KINDS` and the item as `payload`), which the analysis
-adds to the rows of the map when it records an analysis. In the project file a record is an object as a node is: it
+one row `record` for each item (`technical_records`: a `kind` of `KINDS` and the item as `payload`), which the writer
+adds to the graph at each recording. In the project file a record is an object as a node is: it
 has versions and revisions, its producer, the edits and confirmations made by hand, its conflicts and the history of
 each field (`project_file.field_history`), with no table and no mechanism of its own. `kept` reads them back.
 
@@ -13,7 +13,7 @@ node is. Its producer is who writes the store: an assistant over MCP (`model`), 
 none is recorded. A store that is not there, or cannot be read, gives no row and a gap that says why: nothing is
 deduced.
 
-Limit: an item written to its store after a recording enters the file at the next recording.
+Limit: later writes to the run's stores reach the file at the next recording.
 """
 from __future__ import annotations
 

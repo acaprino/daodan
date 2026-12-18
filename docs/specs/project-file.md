@@ -174,9 +174,9 @@ row.
 for each file concatenate the path's length in bytes (unsigned 64-bit, big endian), the path, and the binary SHA-256
 of the bytes read; the value is the lowercase hexadecimal SHA-256 of the whole.
 
-The writer always writes `tree_sha256`, with `inventory_policy` set to the JSON object
-`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when available. Local runs can supply a short commit id
-(`project_rows.source`).
+The writer always supplies `tree_sha256`, with `inventory_policy` set to the JSON object
+`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when available. Local runs can
+supply a short commit id (`project_rows.source`).
 
 ### `analyses`
 
