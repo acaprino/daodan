@@ -1,7 +1,7 @@
 {
  "versions": {
   "go": "go version go1.27.3 linux/amd64",
-  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27): tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's image, not Daodan's engine",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
   "renovate": "44.239.1"
  },

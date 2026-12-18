@@ -1,15 +1,18 @@
-"""Record a tool's answers again in the recordings the tests replay, in a container only (Modal, or
+"""Record npm's or cargo's answers again in the recordings the tests replay, in a container only (Modal, or
 tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/outputs/record.py cargo rust_bin" \
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
-A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the corpus,
-whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone
-(`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The tool is
-set up as `container_runner.plan` sets it up, the case is copied to `/work`, and each command of the tool's source
-(`premap.<tool>`) runs in its folder there with the container's environment, those of the preparation first. The
-tool's runs in the recording are replaced by these, where the old ones were.
+The tool's name is its source's module (`premap.<tool>`), its tool in `container_runner.TOOLS` and the program that
+answers `--version`: a tool whose names differ or whose program answers no `--version` (angular-workspace, go) is not
+recorded here. A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture
+of the corpus, whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back
+text alone (`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The
+tool is set up as `container_runner.plan` sets it up, the case is copied to `/work`, and each command of the tool's
+source runs in its folder there with the container's environment, those of the preparation first. The tool's runs in
+the recording are replaced by these, where the old ones were, and its `versions` entry says they were made here, not by
+Daodan's engine, whose run the other entries may describe.
 """
 from __future__ import annotations
 
@@ -88,7 +91,8 @@ def main(tool: str, *cases: str) -> None:
         at = old[0] if old else len(kept)
         kept[at:at] = [{"command": c, "result": r} for c, r in zip(commands, results)]
         record["runs"] = kept
-        record["versions"][tool] = version
+        record["versions"][tool] = (f"{version}: tests/fixtures/premap/outputs/record.py, in tests/modal_pytest.py's"
+                                    " image, not Daodan's engine")
         text = json.dumps(record, indent=1) + "\n"
         path.write_bytes(gzip.compress(text.encode("utf-8"), 9, mtime=0) if path.suffix == ".gz" else text.encode("utf-8"))
         print(f"{name}: {len(commands)} {tool} commands, {sum(r['returncode'] != 0 for r in results)} failed")
