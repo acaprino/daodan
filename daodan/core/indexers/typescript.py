@@ -69,6 +69,7 @@ from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
 from daodan.core import preparation
+from daodan.core import versions
 from daodan.core.indexers import components
 from daodan.core.languages._treesitter import descendants
 
@@ -559,10 +560,7 @@ def node_modules(project_dir: Path, restored: dict, why: str) -> dict:
     and later use Plug'n'Play unless .yarnrc.yml says otherwise, and what reads the packages here reads no
     .pnp.cjs (`why`): the index's restore lays the same lockfile out in node_modules, in the container's copy only,
     and a `build_edited` gap per folder says so. The dynamic step keeps the project's own linker."""
-    plug = [folder for folder in restored["restores"].get("yarn", ())
-            if (project_dir / folder / ".yarnrc.yml").is_file() and not re.search(
-                r"(?m)^\s*nodeLinker:\s*[\"']?(node-modules|pnpm)",
-                (project_dir / folder / ".yarnrc.yml").read_text(encoding="utf-8", errors="replace"))]
+    plug = [folder for folder in restored["restores"].get("yarn", ()) if _plug_n_play(project_dir / folder)]
     if not plug:
         return restored
     linked = [f"export YARN_NODE_LINKER=node-modules; {line}" if "corepack yarn" in line else line
@@ -572,6 +570,24 @@ def node_modules(project_dir: Path, restored: dict, why: str) -> dict:
                 "Yarn's Plug'n'Play (.yarnrc.yml sets no nodeLinker, or pnp): the index's restore lays the same "
                 f"lockfile out in node_modules (YARN_NODE_LINKER=node-modules) in the container's copy, as {why}")}
                 for folder in plug)]}
+
+
+def _plug_n_play(folder: Path) -> bool:
+    """Whether Yarn lays `folder` out on Plug'n'Play: a .yarnrc.yml with no nodeLinker of node-modules or pnpm, or none
+    where the `packageManager` Corepack runs is Yarn 2 or later."""
+    rc = folder / ".yarnrc.yml"
+    if rc.is_file():
+        return not re.search(r"(?m)^\s*nodeLinker:\s*[\"']?(node-modules|pnpm)",
+                             rc.read_text(encoding="utf-8", errors="replace"))
+    # shortcut: the folder's own `packageManager`, as `preparation.node_prepare` names a manager, not Corepack's walk
+    # up to a parent's; follow it when a measured project keeps Yarn's version above its lockfile.
+    try:
+        manifest = json.loads((folder / "package.json").read_text(encoding="utf-8", errors="replace"))
+    except (OSError, ValueError):
+        return False
+    named = manifest.get("packageManager") if isinstance(manifest, dict) else None
+    name, _, version = str(named or "").partition("@")
+    return name == "yarn" and (versions.npm_major("", locked=version) or 0) >= 2
 
 
 def _runs(out_dir: Path, cause: str | None) -> list[dict]:
@@ -618,7 +634,6 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     gaps += [gap for gap in restored["gaps"] if gap["path"] not in reached]
     # Resolve a range that excludes the image just as the dependency installer does. A range
     # already met by the bundled interpreter needs no additional tool or network permission.
-    from daodan.core import versions
     bundled = preparation.NEEDS["node"]["version"]
     requested = [t for t in toolchains if t.get("tool") == "node" and t.get("version")]
     use_bundled = all(versions.tool_request(str(t["version"])) == "range"

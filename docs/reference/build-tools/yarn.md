@@ -30,7 +30,7 @@ Family: [Node.js](families/node.md).
 (`corepack yarn --version`), the one its `packageManager` names: a Berry project needs no `.yarnrc.yml`.
 
 **Plug'n'Play.** A Berry folder whose `.yarnrc.yml` sets no `nodeLinker` of `node-modules` or `pnpm` is on
-Plug'n'Play. TypeScript's resolver reads no `.pnp.cjs`, so the index's restore and rebuild lines are prefixed with
+Plug'n'Play, and so is one with no `.yarnrc.yml` whose own `packageManager` names Yarn 2 or later. TypeScript's resolver reads no `.pnp.cjs`, so the index's restore and rebuild lines are prefixed with
 `export YARN_NODE_LINKER=node-modules;`, in the container's copy only
 (`typescript.node_modules`,
 [ADR](../../adr/2026-12-10-lay-out-yarn-plug-n-play-in-node-modules-only-for-the-index.md)).

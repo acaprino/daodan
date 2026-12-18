@@ -475,6 +475,23 @@ def test_a_yarn_project_on_plug_n_play_is_laid_out_in_node_modules_for_the_index
             "reads no .pnp.cjs")}]
 
 
+def test_a_berry_project_without_a_yarnrc_is_on_plug_n_play_too_and_yarn_1_keeps_its_restore(sandbox):
+    """The restore takes Berry's line from the Yarn Corepack runs, so `packageManager: yarn@4` with no .yarnrc.yml
+    installs on Berry's default linker, Plug'n'Play: the index lays it out in node_modules and says so. A Yarn 1
+    folder (`yarn@1.22.22`, or no `packageManager`, Corepack's default) gets no gap."""
+    project = _written(sandbox["root"] / "project" / "berry", {
+        "package.json": {"name": "app", "packageManager": "yarn@4.6.0+sha512.5383cc12", "dependencies": {"clsx": "2.1.1"}},
+        "yarn.lock": "", "src/a.ts": "import clsx from 'clsx';\n",
+        "classic/package.json": {"name": "classic", "packageManager": "yarn@1.22.22"}, "classic/yarn.lock": "",
+        "plain/package.json": {"name": "plain"}, "plain/yarn.lock": ""})
+    box = _contained(sandbox, index=FIXTURES / "ts/index.scip")
+    result = typescript.index(project, sandbox["root"] / "work", roots={"", "classic", "plain"})
+    assert result["restores"] == {"yarn": [".", "classic", "plain"]}
+    lines = box.asked[0]["prepare"][2]
+    assert lines.index("export YARN_NODE_LINKER=node-modules") < lines.index("corepack yarn install")
+    assert [gap["path"] for gap in result.get("gaps", ()) if gap["kind"] == "build_edited"] == ["."]
+
+
 def test_the_project_runs_on_the_node_it_states_and_the_indexer_on_daodans(sandbox):
     project = _project(sandbox, "ts")
     box = _contained(sandbox, index=FIXTURES / "ts/index.scip")
