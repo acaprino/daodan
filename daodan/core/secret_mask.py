@@ -125,8 +125,11 @@ def masked(text: str, name: str, *also: str, secrets: set[str] | None = None) ->
     bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
     body = text[len(bom):]
     try:
-        findings = [finding for each in dict.fromkeys((name, *also))
-                    for finding in _findings(body, each.replace("\\", "/"))]
+        names = []
+        for each in (name, *also):
+            if not any(_read_alike(each.replace("\\", "/"), kept) for kept in names):
+                names.append(each.replace("\\", "/"))
+        findings = [finding for each in names for finding in _findings(body, each)]
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
         if secrets is not None:
@@ -147,6 +150,15 @@ def read_by_name(name: str) -> bool:
     the name a text is given under, so such a text is checked alone under its own: a batch and a tool result go
     under one name for several files."""
     return _engine().by_name(name.replace("\\", "/"))
+
+
+def _read_alike(name: str, other: str) -> bool:
+    """Whether the rules read a text the same under both names, so that one scan does for both. The engine reads a name
+    through the rules that read a file for its name (`read_by_name`) and through the file name's ending (the checks of
+    the rule `npm`): two names of one file name that no such rule reads, a path through `..` or a linked folder, are
+    read alike."""
+    return name == other or (name.rsplit("/", 1)[-1] == other.rsplit("/", 1)[-1]
+                             and not read_by_name(name) and not read_by_name(other))
 
 
 UNAVAILABLE = "Project content withheld: the secret check could not verify the response."

@@ -146,6 +146,32 @@ class ReviewGuardTest(unittest.TestCase):
                      "cwd": str(self.root)}
             self.assertIsNone(review_guard.evaluate(plain, env=self.env()))  # the rule reads only an `.env`
 
+    def test_a_path_through_dot_dot_or_a_linked_folder_is_scanned_once(self):
+        """The live check reads a file under its own name and the name it is read by, since a rule can read a file for
+        its name. A path through `..` or through a linked folder differs only in its folders: when no rule reads either
+        name for itself, the rules read the file alike under both, and one scan does. A name a rule reads (an `.env`
+        reached through a linked folder) is still read under each."""
+        real = self.tree / "real" / "src"
+        real.mkdir(parents=True)
+        (real / "big.py").write_text("def handler(request):\n    return request.args\n" * 2000, encoding="utf-8")
+        value = "".join(["chosen", "Passw0rd", "ForTheTestDb"])  # 26 characters, built at run time
+        (real / ".env").write_text(f"DB_PASSWORD={value}\n", encoding="utf-8")
+        (self.tree / "linked").symlink_to(self.tree / "real", target_is_directory=True)
+        named = engine.Engine([engine.Rule("daodan:test-env-setting", r"PASSWORD=(\w{20,})", take=1,
+                                           path=r"(^|/)\.env$")])
+        for label, path in (("plain", real / "big.py"), ("..", real / ".." / "src" / "big.py"),
+                            ("linked folder", self.tree / "linked" / "src" / "big.py")):
+            with self.subTest(path=label), mock.patch.object(secret_mask, "_findings",
+                                                             wraps=secret_mask._findings) as scans:
+                self.assertIsNone(review_guard._scan_read_live(str(path), path))
+                self.assertEqual(scans.call_count, 1)
+        with mock.patch.object(secret_mask, "_engine", return_value=named), \
+                mock.patch.object(secret_mask, "_findings", wraps=secret_mask._findings) as scans:
+            env = self.tree / "linked" / "src" / ".env"
+            self.assertIsNotNone(review_guard._scan_read_live(str(env), env))
+            self.assertEqual([call.args[1] for call in scans.call_args_list],
+                             [(real / ".env").resolve().as_posix(), env.as_posix()])
+
     def test_secretlint_gap_fails_closed_on_read_and_grep(self):
         with mock.patch.object(secret_mask, "masked", side_effect=Gap("secret rules missing", "run `daodan secrets build`")):
             payload = self.activate()
