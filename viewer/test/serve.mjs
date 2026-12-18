@@ -504,6 +504,9 @@ export const respond = async route => {
       ...(released ? [{ rev: 3, kind: 'manual', author: 'ada', created_at: '2026-12-02T09:06:00+00:00', summary: "/name torna all'analisi", opened: 1, closed: 1,
         edits: [{ ...setEdit, action: 'release', base_rev: 2, value: { present: false } }] }] : []),
     ];
+    if (url.searchParams.has('ref')) return route.fulfill({ json: {
+      head: released ? 3 : 2, object_id: 'o1', versions: revisions.map(item => item.rev), fields: ['/name'], steps: [],
+    } });
     return route.fulfill({ json: { head: released ? 3 : 2, revisions } });
   }
   if (mode.renamedNode && path === '/api/app/project/conflicts') {

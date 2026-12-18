@@ -32,7 +32,7 @@ from daodan.core.snapshot_store import _plain
 __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "add_command", "adopt", "analyse",
            "answer_log", "answers", "applied", "changes", "choice_kept", "command_log", "commands_kept", "commit",
            "confirm", "confirm_field", "conflicts", "copy", "create", "edit", "edit_details", "ensure",
-           "field_history", "find", "fingerprint", "head", "history", "incoming", "keep_answer", "keep_choice",
+           "field_history", "find", "fingerprint", "head", "history", "object_history", "field_target", "incoming", "keep_answer", "keep_choice",
            "key_of", "open_project", "pair", "path_of", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
@@ -770,7 +770,10 @@ def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
     the confirmed value is the analysis's. `confirmed_by` is the author of a `confirm`, else None: a confirmation
     never takes the place of who wrote the value."""
     query = ("SELECT e.edit_id, e.rev, e.object_id, e.field_path, e.action, e.base_json, e.value_json, e.value_of,"
-             " r.author, (SELECT author FROM revisions JOIN manual_edits AS s USING (rev) WHERE s.edit_id = e.value_of)"
+             " r.author, (SELECT author FROM revisions JOIN manual_edits AS s USING (rev) WHERE s.edit_id = e.value_of),"
+             # The incoming producer of an open conflict describes a different value. Use the last uncontested version.
+             " coalesce((SELECT min(c.detected_rev) - 1 FROM conflicts AS c WHERE c.edit_id = e.edit_id"
+             " AND c.detected_rev <= :rev AND (c.resolved_rev IS NULL OR :rev < c.resolved_rev)), :rev)"
              " FROM manual_edits AS e JOIN revisions AS r USING (rev)"
              " WHERE e.action IN ('set', 'confirm') AND e.rev = (SELECT max(rev) FROM manual_edits"
              " WHERE object_id = e.object_id AND field_path = e.field_path AND rev <= :rev)")
@@ -781,9 +784,9 @@ def _edits(db: sqlite3.Connection, rev: int, object_ids=None) -> list[dict]:
     return [{"edit_id": edit, "rev": number, "object_id": object_id, "field_path": path, "action": action,
              "base": json.loads(base), "value": json.loads(value),
              "set_id": edit if action == "set" else value_of,
-             "author": author if action == "set" else writer,
+             "author": author if action == "set" else writer, "producer_rev": producer_rev,
              "confirmed_by": author if action == "confirm" else None}
-             for edit, number, object_id, path, action, base, value, value_of, author, writer
+            for edit, number, object_id, path, action, base, value, value_of, author, writer, producer_rev
              in db.execute(query + " ORDER BY e.edit_id", values)]
 
 
@@ -1017,34 +1020,86 @@ FIELDS = {"name": "/name", "description": "/attributes/description"}  # what the
 
 
 def key_of(row: dict) -> str | None:
-    """The identity key of a row: the envelope's `ref` of a node or a flow, the key of a record (`project_records`)."""
+    """The graph or record key. A step has no stored key: address it by its stable object id, never its order."""
+    if row["kind"] == "step":
+        return "step-id:" + row["id"]
     held = row["fields"].get("attributes") or row["fields"].get("payload")
     return ((held if isinstance(held, dict) else {}).get("identity") or {}).get("key")
 
 
 def find(db: sqlite3.Connection, key: str) -> str:
-    """The object id of the node, flow or record active at the head whose identity key is `key`."""
-    rev = head(db)
-    sql = (
-        "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
-        " UNION ALL "
-        "SELECT v.object_id FROM versions AS v JOIN flows AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
-        " UNION ALL "
-        "SELECT v.object_id FROM versions AS v JOIN technical_records AS t USING (version_id)"
-        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
-        " AND json_type(t.payload_json, '$.identity.key') = 'text'"
-        " AND json_extract(t.payload_json, '$.identity.key') = ?"
-    )
-    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key) * 3)]
-    if len(found) != 1:
-        raise ProjectError(f"nessun nodo, flusso o record attivo con la chiave {key}")
-    return found[0]
+    """Resolve an active object's ref, including the individual relations behind a graph arrow."""
+    if key.startswith("step-id:"):
+        step = key.removeprefix("step-id:")
+        if db.execute("SELECT 1 FROM versions JOIN steps USING (version_id)"
+                      " WHERE object_id = ? AND until_rev IS NULL", (step,)).fetchone():
+            return step
+    else:
+        tables = (("nodes", "attributes_json"), ("flows", "attributes_json"),
+                  ("technical_records", "payload_json"), ("edges", "attributes_json"))
+        sql = " UNION ALL ".join(
+            f"SELECT v.object_id FROM versions AS v JOIN {table} AS t USING (version_id)"
+            f" WHERE v.until_rev IS NULL AND json_extract(t.{column}, '$.identity.key') = :key"
+            for table, column in tables)
+        found = db.execute(sql, {"key": key}).fetchmany(2)
+        if len(found) == 1:
+            return found[0][0]
+    raise ProjectError(f"nessun oggetto attivo univoco con la chiave {key}")
+
+
+def _version_revisions(db: sqlite3.Connection, object_id: str) -> set[int]:
+    """The boundaries of this object's versions, counting a replacement once."""
+    return {rev for span in db.execute("SELECT from_rev, until_rev FROM versions WHERE object_id = ?", (object_id,))
+            for rev in span if rev is not None}
+
+
+def _columns(kind: str) -> list[str]:
+    """Whole data columns. Never let a choice pin a foreign key or replace an entire JSON document."""
+    return ["/" + name for name in COLUMNS[kind]
+            if name not in JSON_COLUMNS and name not in REFERENCES[kind] and kind != "record"]
+
+
+def field_target(db: sqlite3.Connection, key: str, field: str, *, edit: bool = False) -> tuple[str, str]:
+    """The object and canonical field for history, confirmation or release. Writing a new value stays narrower."""
+    object_id = find(db, key)
+    kind, = db.execute("SELECT kind FROM objects WHERE object_id = ?", (object_id,)).fetchone()
+    if kind in ("node", "flow") and field in FIELDS:
+        return object_id, FIELDS[field]
+    if not edit and field in _columns(kind):
+        return object_id, field
+    try:
+        parts = JsonPointer(field).parts
+    except JsonPointerException as error:
+        raise ProjectError(f"campo non valido: {field}") from error
+    if len(parts) == 2 and parts[1] and parts[1] != "identity":
+        if kind == "record" and parts[0] == "payload":
+            return object_id, field
+        if not edit and "attributes" in COLUMNS[kind] and parts[0] == "attributes":
+            return object_id, field
+    raise ProjectError(f"campo non disponibile per {kind}: {field}")
+
+
+def object_history(db: sqlite3.Connection, key: str) -> dict:
+    """Only the revision numbers for this object. The App already has the project revisions, including the edits.
+    Offer fields that disappeared too, and address the steps of a flow through their own ids."""
+    object_id = find(db, key)
+    kind, = db.execute("SELECT kind FROM objects WHERE object_id = ?", (object_id,)).fetchone()
+    versions = _version_revisions(db, object_id)
+    fields = _columns(kind)
+    if "attributes" in COLUMNS[kind]:
+        names = db.execute(f"SELECT DISTINCT a.key FROM versions JOIN {TABLES[kind]} AS t USING (version_id),"
+                           " json_each(t.attributes_json) AS a WHERE versions.object_id = ? ORDER BY a.key", (object_id,))
+        fields.extend(JsonPointer.from_parts(["attributes", name]).path for name, in names if name and name != "identity")
+    steps = []
+    if kind == "flow":
+        steps = [{"ref": "step-id:" + step, "profile": profile, "order": order, "label": label}
+                 for step, profile, order, label in db.execute(
+                     "SELECT sv.object_id, v.profile, s.display_order, s.label FROM variants AS v"
+                     " JOIN versions AS vv ON vv.version_id = v.version_id JOIN steps AS s ON s.variant_id = vv.object_id"
+                     " JOIN versions AS sv ON sv.version_id = s.version_id"
+                     " WHERE v.flow_id = ? AND vv.until_rev IS NULL AND sv.until_rev IS NULL"
+                     " ORDER BY v.profile, s.display_order, sv.object_id", (object_id,))]
+    return {"object_id": object_id, "versions": sorted(versions), "fields": fields, "steps": steps}
 
 
 def _field_producer(row: dict | None, field_path: str) -> dict:
@@ -1059,14 +1114,15 @@ def _field_producer(row: dict | None, field_path: str) -> dict:
 def edit_details(db: sqlite3.Connection, rev: int) -> dict[str, dict]:
     """Who wrote and who confirmed each field a choice holds on at `rev`, by object: a value set by hand says
     `manual` and its author, from the revision of its `set` even after a reanalysis; a confirmed value of the
-    analysis keeps the producer its version named when it was confirmed; a confirmation adds `confirmed_by` and
-    replaces neither."""
+    analysis follows the producer of the same value at `rev`. A conflicting proposal has its own producer.
+    A confirmation adds `confirmed_by` and replaces neither."""
     details: dict[str, dict] = {}
-    confirmed: dict[int, list[dict]] = {}  # the confirmations of a value of the analysis, by their revision
+    confirmed: dict[int, list[dict]] = {}  # confirmed analysis values grouped by the version to read
     for edit in _edits(db, rev):
-        item = details.setdefault(edit["object_id"], {"field_provenance": {}})
+        item = details.setdefault(edit["object_id"], {"field_provenance": {}, "values": {}})
+        item["values"][edit["field_path"]] = edit["value"]
         if edit["set_id"] is None:
-            confirmed.setdefault(edit["rev"], []).append(edit)
+            confirmed.setdefault(edit["producer_rev"], []).append(edit)
             continue
         by = {"confirmed_by": edit["confirmed_by"]} if edit["confirmed_by"] else {}
         item["field_provenance"][_field_key(edit["field_path"])] = {"origin": "manual", "author": edit["author"], **by}
@@ -1089,7 +1145,6 @@ def field_history(db: sqlite3.Connection, object_id: str, field_path: str) -> li
     settled (`conflicts`: `{conflict_id, incoming, provenance, state}`). Only what the file records is told."""
     if db.execute("SELECT 1 FROM objects WHERE object_id = ?", (object_id,)).fetchone() is None:
         raise ProjectError(f"nessun oggetto {object_id}")
-    spans = db.execute("SELECT from_rev, until_rev FROM versions WHERE object_id = ? ORDER BY from_rev", (object_id,)).fetchall()
     actions = dict(db.execute("SELECT rev, action FROM manual_edits WHERE object_id = ? AND field_path = ?",
                               (object_id, field_path)))
     raised: dict[int, list[dict]] = {}
@@ -1101,7 +1156,7 @@ def field_history(db: sqlite3.Connection, object_id: str, field_path: str) -> li
             if at is not None:
                 raised.setdefault(at, []).append({"conflict_id": conflict, "incoming": json.loads(incoming_json),
                                                   "provenance": json.loads(provenance), "state": what})
-    revs = sorted({start for start, _ in spans} | {end for _, end in spans if end is not None} | set(actions) | set(raised))
+    revs = sorted(_version_revisions(db, object_id) | set(actions) | set(raised))
     revisions = {rev: {"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary}
                  for chunk in (revs[start:start + 500] for start in range(0, len(revs), 500))
                  for rev, kind, author, created, summary in db.execute(
@@ -1114,8 +1169,8 @@ def field_history(db: sqlite3.Connection, object_id: str, field_path: str) -> li
         now = {"active": row is not None, "value": _lookup(row["fields"], field_path) if row else _ABSENT}
         if choice is not None and choice["set_id"] is not None:
             now["producer"] = {"origin": "manual", "author": choice["author"]}
-        elif choice is not None:  # a confirmed value of the analysis: the producer it had when it was confirmed
-            now["producer"] = _field_producer(state(db, choice["rev"], [object_id]).get(object_id), field_path)
+        elif choice is not None and choice["producer_rev"] != rev:
+            now["producer"] = _field_producer(state(db, choice["producer_rev"], [object_id]).get(object_id), field_path)
         else:
             now["producer"] = _field_producer(row, field_path)
         if choice is not None and choice["confirmed_by"]:
@@ -1142,39 +1197,59 @@ def mark_edits(item: dict, details: dict, label: str) -> None:
 
 
 def applied(envelope: dict, db: sqlite3.Connection) -> dict:
-    """A copy of `envelope` with the names and descriptions chosen by hand at the head: an entity or a flow whose
-    object holds a choice takes its name and description and says `manual`, carries `analysis_name` when `/name` was
-    edited to another value, and says `conflict` too when one of its choices has an open conflict. The analysis stays
-    as it is: only what the person chose is carried."""
+    """Overlay choices on the live envelope in its vocabulary, just as a reopened file shows them."""
+    from daodan.core import project_rows
     rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
     edits = edit_details(db, rev)
-    chosen: dict[str, tuple[str, str, dict]] = {}
+    chosen: dict[str, str] = {}
     held = sorted(edits)  # the objects a choice holds on: read alone, never the whole state
     for chunk in (held[start:start + 500] for start in range(0, len(held), 500)):
-        for table in ("nodes", "flows"):
-            for object_id, name, attrs_json in db.execute(
-                    f"SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN {table} AS t USING (version_id)"
+        for table in ("nodes", "flows", "edges"):
+            for object_id, key in db.execute(
+                    f"SELECT v.object_id, json_extract(t.attributes_json, '$.identity.key')"
+                    f" FROM versions AS v JOIN {table} AS t USING (version_id)"
                     f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
                     f" AND v.object_id IN ({', '.join('?' * len(chunk))})", (rev, rev, *chunk)):
-                attrs = json.loads(attrs_json)
-                key = (attrs.get("identity") or {}).get("key")
                 if key is not None:
-                    chosen[key] = (object_id, name, attrs)
+                    chosen[key] = object_id
 
     def marked(item: dict, label: str) -> dict:
-        row = chosen.get(item["ref"])
-        if row is None:
+        object_id = chosen.get(item["ref"])
+        if object_id is None:
             return item
-        object_id, name, attrs = row
-        description = attrs.get("description")
-        result = {**item, label: name,
-                  **({"description": description or ""} if "description" in item or description else {}),
-                  **({"conflict": True} if object_id in opened else {})}
-        mark_edits(result, edits.get(object_id, {}), label)
+        result = dict(item)
+        details = edits[object_id]
+        for path, held_value in details["values"].items():
+            value = held_value.get("value")
+            if path == "/name":
+                result[label] = value
+            elif path == "/status":
+                result["status"] = project_rows.STATUS_BACK.get(value, value)
+            elif path == "/grade":
+                result["status"] = project_rows.GRADE_BACK.get(value, value)
+            elif path == "/position":
+                result["location"] = project_rows.POSITION_BACK.get(value, value)
+            elif path == "/abstraction":
+                result["concrete"] = value == "concreto"
+            elif path in ("/species", "/kind", "/profile"):
+                result[_field_key(path)] = value
+            elif path.startswith("/attributes/"):
+                field = _field_key(path)
+                if field in ("description", *project_rows.DESCRIPTIVE, *project_rows.MODULE_CLASSIFICATION,
+                             *project_rows.FLOW_FIELDS, *project_rows.RELATION_ATTRS):
+                    if held_value["present"]:
+                        result[field] = value
+                    else:
+                        result.pop(field, None)
+        if object_id in opened and label != "kind":  # a relation's conflict is a fact of the graph
+            result["conflict"] = True
+        mark_edits(result, details, label)
         return result
+
     return {**envelope, "entities": [marked(item, "name") for item in envelope["entities"]],
-            "flows": [marked(item, "label") for item in envelope["flows"]]}
+            "flows": [marked(item, "label") for item in envelope["flows"]],
+            **({"relations": [marked(item, "kind") for item in envelope["relations"]]} if "relations" in envelope else {})}
 
 
 def history(db: sqlite3.Connection) -> list[dict]:
@@ -1183,11 +1258,12 @@ def history(db: sqlite3.Connection) -> list[dict]:
     what, from which revision; `value_of` is the `set` a `confirm` names)."""
     opened = dict(db.execute("SELECT from_rev, count(*) FROM versions GROUP BY from_rev"))
     closed = dict(db.execute("SELECT until_rev, count(*) FROM versions WHERE until_rev IS NOT NULL GROUP BY until_rev"))
-    keys = {object_id: json.loads(attributes).get("identity", {}).get("key") for object_id, attributes in db.execute(
-        "SELECT v.object_id, t.attributes_json FROM versions AS v JOIN (SELECT version_id, attributes_json FROM nodes"
-        " UNION ALL SELECT version_id, attributes_json FROM flows"
-        " UNION ALL SELECT version_id, payload_json FROM technical_records) AS t USING (version_id)"
-        " WHERE v.object_id IN (SELECT object_id FROM manual_edits) ORDER BY v.version_id")}
+    keys = dict(db.execute(
+        "SELECT v.object_id, CASE WHEN o.kind = 'step' THEN 'step-id:' || v.object_id ELSE"
+        " json_extract(coalesce(n.attributes_json, f.attributes_json, e.attributes_json, r.payload_json), '$.identity.key') END"
+        " FROM (SELECT DISTINCT object_id FROM manual_edits) JOIN versions AS v USING (object_id)"
+        " JOIN objects AS o USING (object_id) LEFT JOIN nodes AS n USING (version_id) LEFT JOIN flows AS f USING (version_id)"
+        " LEFT JOIN edges AS e USING (version_id) LEFT JOIN technical_records AS r USING (version_id) ORDER BY v.version_id"))
     edits: dict[int, list] = {}
     for edit, rev, object_id, path, action, base_rev, base, value, value_of in db.execute(
             "SELECT edit_id, rev, object_id, field_path, action, base_rev, base_json, value_json, value_of"

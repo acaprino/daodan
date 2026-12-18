@@ -47,8 +47,21 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },
 ];
 
-export const fieldLabel = (path: string) =>
-  Object.values(FIELDS).find(field => field.path === path)?.label ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
+const GRAPH_FIELDS: Record<string, string> = {
+  status: 'Stato', species: 'Specie', position: 'Posizione', abstraction: 'Astrazione', catalog_id: 'Voce di catalogo',
+  module_category: 'Categoria del modulo', module_kind: 'Tipo di modulo', surfaces: 'Superfici', runnable: 'Avviabile',
+  entry_kind: 'Tipo di ingresso', complete: 'Completo', kind: 'Tipo di relazione', grade: 'Grado di certezza',
+  profile: 'Profilo', label: 'Etichetta', display_order: 'Ordine', generators: 'Generatori', site: 'Punto nel codice',
+  languages: 'Linguaggi', technologies: 'Tecnologie', libraries: 'Librerie', event: 'Evento', condition: 'Condizione',
+};
+
+export function fieldLabel(path: string): string {
+  const known = Object.values(FIELDS).find(field => field.path === path);
+  if (known) return known.label;
+  if (path.startsWith('/payload/')) return fieldName(path.slice('/payload/'.length));
+  const name = path.startsWith('/attributes/') ? path.slice('/attributes/'.length) : path.slice(1);
+  return Object.hasOwn(GRAPH_FIELDS, name) ? GRAPH_FIELDS[name] : path;
+}
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -180,9 +193,29 @@ export function recordMatches(record: ProjectRecord, search: string): boolean {
   return texts.some(text => typeof text === 'string' && text.toLocaleLowerCase('it').includes(wanted));
 }
 
-// The revisions that changed a node or a flow of the graph (its id is the file's key), the newest first; all of them without one.
-export const historyOf = (project: Project | null, key?: string): Revision[] =>
-  [...(project?.revisions ?? [])].reverse().filter(revision => key === undefined || revision.edits.some(edit => edit.key === key));
+// The file supplies only the version boundaries of the selected object. A confirmation may open no version,
+// and a conflict may be the only trace of an analysis which left the chosen value unchanged.
+export type ObjectHistory = {
+  head: number; object_id: string; versions: number[]; fields: string[];
+  steps: { ref: string; profile: string | null; order: number; label: string }[];
+};
+export const objectQuery = (ref: string) => `/api/app/project/history?${new URLSearchParams({ ref })}`;
+
+export function historyOf(project: Project | null, key?: string, object?: ObjectHistory): Revision[] {
+  if (!project) return [];
+  const revisions = [...project.revisions].reverse();
+  if (key === undefined) return revisions;
+  const versions = new Set(object?.versions);
+  if (object) for (const conflict of project.conflicts) {
+    if (conflict.object_id !== object.object_id) continue;
+    versions.add(conflict.detected_rev);
+    if (conflict.resolved_rev !== null) versions.add(conflict.resolved_rev);
+  }
+  return revisions.flatMap(revision => {
+    const edits = revision.edits.filter(edit => object ? edit.object_id === object.object_id : edit.key === key);
+    return edits.length || versions.has(revision.rev) ? [{ ...revision, edits }] : [];
+  });
+}
 
 export const openConflicts = (project: Project | null, key?: string): Conflict[] =>
   (project?.conflicts ?? []).filter(conflict => conflict.open && (key === undefined || conflict.key === key));

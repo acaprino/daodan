@@ -687,6 +687,8 @@ def to_envelope(db) -> dict:
             if extra in attrs and extra not in SOURCES:
                 rel[extra] = attrs[extra]
         rel.update(_sources(row))
+        if oid in edits:
+            project_file.mark_edits(rel, edits[oid], "kind")
         relations.append(rel)
 
     variants_by_flow: dict[str, list[dict]] = {}

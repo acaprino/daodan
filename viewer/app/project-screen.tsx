@@ -14,7 +14,7 @@ import {
   analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText,
   RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
-import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
+import type { Conflict, Field, ObjectHistory, ProjectRecord, RecordKind } from './project.ts';
 import { recordedStep } from './plan.ts';
 import { RunName } from './provenance.tsx';
 import { ctx, isOpenedFile } from './snapshot.ts';
@@ -61,13 +61,73 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
 
 // The history of one field, read when its row is opened: each revision with the value, who wrote it and who confirmed it.
 // `field`: `name` or `description` of a node, or the pointer of a card's field; `label`: its name.
-function FieldHistory({ id, field, label }: { id: string; field: string; label: string }) {
-  const head = useModelSlice(s => s.project?.head);
+function FieldHistory({ id, field, label, actions = false }: { id: string; field: string; label: string; actions?: boolean }) {
+  const project = useModelSlice(s => s.project), busy = useModelSlice(s => s.projectBusy), head = project?.head;
   const entries = useModelSlice(s => (head === undefined ? undefined : s.fieldHistories[fieldKey(head, id, field)]));
   useEffect(() => { model.loadFieldHistory(id, field); }, [id, field, head]);
   if (!entries) return muted('Leggo la cronologia…');
   if (!entries.length) return muted('Il file non registra nulla su questo campo.');
-  return <Listed label={`Cronologia: ${label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
+  const latest = entries.at(-1), blocked = openConflicts(project, id).some(conflict => conflict.field_path === field);
+  const ready = busy === '' && !blocked && latest?.active && latest.value.present && latest.value.value != null;
+  return <>
+    {actions && <Cluster>
+      <Button size="sm" variant="ghost" loading={busy === `confirm ${field}`} disabled={!ready}
+        onClick={() => { model.confirmNode(id, field); }}>Conferma il valore</Button>
+      {latest?.confirmed_by && <Button size="sm" variant="ghost" loading={busy === 'release'} disabled={busy !== '' || blocked}
+        onClick={() => { model.releaseNode(id, field); }}>Torna all’analisi</Button>}
+    </Cluster>}
+    <Listed label={`Cronologia: ${label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />
+  </>;
+}
+
+// Read one object on demand. A late answer from another selection or project must never enable a confirmation.
+function ObjectProject({ id, label, node = false }: { id: string; label: string; node?: boolean }) {
+  const project = useModelSlice(s => s.project), head = project?.head;
+  const [result, setResult] = useState<{ id: string; head: number; info?: ObjectHistory; error?: string }>();
+  const [selected, setSelected] = useState('');
+  useEffect(() => {
+    if (head === undefined) return;
+    let current = true;
+    model.objectHistory(id).then(info => {
+      if (!current) return;
+      if (info.head !== head) setResult({ id, head, error: 'Il file è cambiato. Riapri i dettagli.' });
+      else setResult({ id, head, info });
+    }).catch(error => { if (current) setResult({ id, head, error: causeOf(error) }); });
+    return () => { current = false; };
+  }, [id, head]);
+  if (!project) return null;
+  if (result?.id !== id || result.head !== head) return muted('Leggo la cronologia…');
+  if (!result.info) return muted(result.error || 'Cronologia non disponibile.');
+  const info = result.info, history = historyOf(project, id, info);
+  const fields = info.fields.filter(path => !node || (path !== FIELDS.name.path && path !== FIELDS.description.path));
+  const field = fields.includes(selected) ? selected : fields[0];
+  return <Column gap="sm">
+    {!node && openConflicts(project, id).map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
+    <Listed label={label} items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
+    {field && <Fold label={node ? 'Altri campi del nodo' : 'Cronologia e conferma dei campi'}>
+      <FormField label="Campo">
+        <Select size="sm" value={field} options={fields.map(value => ({ value, label: fieldLabel(value) }))} onValueChange={setSelected} />
+      </FormField>
+      <FieldHistory id={id} field={field} label={fieldLabel(field)} actions />
+    </Fold>}
+    {info.steps.length > 0 && <Fold label="Cronologia dei passi">
+      <RelatedProject items={info.steps.map(step => ({ value: step.ref,
+        label: [step.profile, `${step.order + 1}. ${step.label}`].filter(Boolean).join(' · ') }))} label="Passo" />
+    </Fold>}
+  </Column>;
+}
+
+// A displayed arrow can stand for several relations. Choose one before reading or confirming any field.
+export function RelatedProject({ items, label }: { items: { value: string; label: string }[]; label: string }) {
+  const [selected, setSelected] = useState('');
+  const item = items.find(option => option.value === selected) ?? items[0];
+  if (!item) return null;
+  return <Column gap="sm">
+    {items.length > 1 && <FormField label={label}>
+      <Select size="sm" value={item.value} options={items} onValueChange={setSelected} />
+    </FormField>}
+    <ObjectProject id={item.value} label={`Cronologia · ${label}`} />
+  </Column>;
 }
 
 // In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
@@ -76,7 +136,7 @@ export function NodeProject({ id, name, description, analysisName }: {
 }) {
   const s = useModel();
   const [editing, setEditing] = useState<Field | null>(null);
-  const project = s.project, conflicts = openConflicts(project, id), history = historyOf(project, id);
+  const project = s.project, conflicts = openConflicts(project, id);
   const originalName = analysisNameOf(project, id, name, analysisName);
   const releasable = canReleaseName(project, id, originalName);
   const ready = project !== null && s.projectBusy === '';
@@ -96,9 +156,7 @@ export function NodeProject({ id, name, description, analysisName }: {
     </Cluster>
     {!project && muted(s.projectError || recordedText(s.server?.project))}
     {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
-    {project && (history.length > 0
-      ? <Listed label="Cronologia del nodo" items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
-      : muted('Nessuna modifica a mano su questo nodo.'))}
+    {project && <ObjectProject id={id} label="Cronologia del nodo" node />}
     {project && (Object.keys(FIELDS) as Field[]).map(field =>
       <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} label={FIELDS[field].label} /></Fold>)}
     {editing && <EditDialog id={id} field={editing} now={editing === 'name' ? name : description} onClose={() => setEditing(null)} />}

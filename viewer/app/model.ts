@@ -19,8 +19,8 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
-import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, ObjectHistory, Project, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -392,17 +392,18 @@ export function createModel(host: Host) {
     if (ok) reread();
     return ok;
   }
-  async function releaseNode(ref: string, field: Field): Promise<boolean> {
+  async function releaseNode(ref: string, field: string): Promise<boolean> {
     const done = field === 'name'
       ? 'Nome ripristinato a quello dell’analisi.'
-      : 'Descrizione ripristinata a quella dell’analisi.';
+      : field === 'description' ? 'Descrizione ripristinata a quella dell’analisi.' : 'Il campo torna a seguire l’analisi.';
     const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
   }
   // The value a field has, confirmed by the person: who wrote it stays (`project_file.confirm_field`).
-  async function confirmNode(ref: string, field: Field): Promise<boolean> {
-    const done = field === 'name' ? 'Nome confermato: chi l’ha scritto resta.' : 'Descrizione confermata: chi l’ha scritta resta.';
+  async function confirmNode(ref: string, field: string): Promise<boolean> {
+    const done = field === 'name' ? 'Nome confermato: chi l’ha scritto resta.'
+      : field === 'description' ? 'Descrizione confermata: chi l’ha scritta resta.' : 'Valore confermato.';
     const ok = await projectWork(`confirm ${field}`, '/api/app/project/confirm', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
@@ -448,11 +449,13 @@ export function createModel(host: Host) {
   }
   // The history of one field at the head in view, read once: a refusal is said and can be asked again.
   async function loadFieldHistory(ref: string, field: string): Promise<void> {
-    const head = now.project?.head;
+    const head = now.project?.head, run = ctx(now)?.run_id;
     if (head === undefined || fieldKey(head, ref, field) in now.fieldHistories) return;
     try {
       const found = await get<{ head: number; history: FieldEntry[] }>(fieldQuery(ref, field));
-      set({ fieldHistories: { ...now.fieldHistories, [fieldKey(found.head, ref, field)]: found.history } });
+      if (run === ctx(now)?.run_id && now.project?.head === head && found.head === head) {
+        set({ fieldHistories: { ...now.fieldHistories, [fieldKey(head, ref, field)]: found.history } });
+      }
     } catch (error) {
       say(causeOf(error), 'error');
     }
@@ -1010,6 +1013,7 @@ export function createModel(host: Host) {
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
+    objectHistory: (ref: string) => get<ObjectHistory>(objectQuery(ref)),
     changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, loadRecords, pickRecordKind, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

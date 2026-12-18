@@ -572,9 +572,17 @@ Who wrote and who confirmed, by example (`module_kind` of one module):
 revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
 the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 
-In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
-has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
-confirmed its name and its description beside who wrote them.
+The App asks for one object's version boundaries with `/api/app/project/history?ref=…`. It combines these with
+edits and conflicts by object id, newest first. An analysis that changes another object alone adds no entry.
+A confirmation holds the value. A later analysis producing the same value with a new producer changes the attribution
+and keeps the confirmer. The producer of a conflicting proposal belongs to that proposal.
+
+A graph field is a data column (`/status`, `/grade`, `/label`) or a whole attribute (`/attributes/module_kind`,
+`/attributes/entry_kind`). The App lists past attributes too. It addresses a relation by its individual ref even in a
+grouped arrow, and a flow step by `step-id:<object_id>`, independent of its position. The same ref and field work
+for history, confirmation and release. Identity, foreign keys and individual list elements are excluded.
+Only `name` and `description` of a node or flow can be rewritten by hand. A confirmation includes the head
+the person saw as `base_rev`.
 
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
 `project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it

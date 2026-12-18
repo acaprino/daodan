@@ -24,7 +24,7 @@ export type GraphNode = NodeSources & {
 };
 export type GraphEdge = {
   id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
-  through?: string[]; steps?: GraphEdge[];
+  relations?: string[]; through?: string[]; steps?: GraphEdge[];
   profile?: string; condition?: string;
 };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
