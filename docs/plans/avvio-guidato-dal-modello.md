@@ -226,7 +226,9 @@ ancora le misure di Kiri previste sopra.
 
 **Le schede, 56 (il proprietario, 18 dicembre).** Il proprietario ha poi chiesto altre tecnologie: 11 schede
 per Make, Meson, Bazel, just, Task, tox, mise, Android, PySide, PyQt e tkinter. Make, Meson, Bazel, just, Task, tox
-e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando.
+e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando. Una
+seconda lettura delle pagine, frase per frase, ha portato sei di queste schede alla revisione 2 (il
+[registro](../reference/planner-cards.md#register) dice che cosa è cambiato).
 
 **Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
 Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack

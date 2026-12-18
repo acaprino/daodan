@@ -23,10 +23,12 @@ PLANNING = {
     # https://docs.gradle.org/current/userguide/application_plugin.html
     "gradle": "Use the project's gradlew when present. run exists only with the application plugin. test runs "
               "unit tests and check the other verification tasks too. Name a task by its project path.",
-    # https://developer.android.com/studio/test/command-line and https://developer.android.com/tools/sdkmanager
-    "android": "./gradlew test runs local unit tests. connectedAndroidTest needs a device or emulator: it is "
-               "no test this run can make. assembleDebug builds the debug APK. The SDK needs its licenses "
-               "accepted (sdkmanager --licenses).",
+    # https://developer.android.com/studio/test/command-line,
+    # https://developer.android.com/training/testing/instrumented-tests,
+    # https://developer.android.com/build/building-cmdline and https://developer.android.com/tools/sdkmanager
+    "android": "./gradlew test runs local unit tests. connectedAndroidTest runs instrumented tests, which run "
+               "on a physical or emulated device: no test this run can make. assembleDebug builds the debug "
+               "APK. The SDK needs its licenses accepted (sdkmanager --licenses).",
     # https://docs.spring.io/spring-boot/maven-plugin/run.html
     "spring-boot": "Start: spring-boot:run with Maven, bootRun with Gradle, or java -jar on the packaged "
                    "archive. Port 8080 unless server.port is set. Startup fails when a configured datasource "

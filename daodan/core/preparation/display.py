@@ -16,15 +16,18 @@ from .python import VENVS
 from .system_packages import ARCHIVES
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
-# https://doc.qt.io/qt-6/qguiapplication.html and https://doc.qt.io/qt-6/linux-requirements.html
-QT = ("Start: a Qt window needs a display. On Linux Qt uses its xcb plugin, which needs the libxcb libraries "
-      "such as libxcb-cursor0. QT_QPA_PLATFORM=offscreen runs with no display and shows no window to observe.")
+# https://doc.qt.io/qt-6/linux-requirements.html, https://doc.qt.io/qt-6/qguiapplication.html and
+# https://doc.qt.io/qt-6/qtest-overview.html
+QT = ("Start: on Linux Qt uses its xcb plugin, which runs against X11 (DISPLAY) and needs libxcb libraries such "
+      "as libxcb-cursor0. QT_QPA_PLATFORM=offscreen runs widgets and windows without showing anything on the "
+      "screen, fully supported only on X11: there is no window to observe.")
 PLANNING = {
     "pyside": QT,
     "pyqt": QT,
-    # https://docs.python.org/3/library/tkinter.html
-    "tkinter": "Start: tkinter needs Tcl/Tk with the interpreter and a display. python -m tkinter opens a test "
-               "window when both are there. mainloop() keeps the program running until its window closes.",
+    # https://docs.python.org/3/library/tkinter.html and https://docs.python.org/3/using/configure.html
+    "tkinter": "Start: tkinter needs an interpreter built with Tcl/Tk and, on Linux, an X server. python -m "
+               "tkinter opens a test window when tkinter is properly installed. mainloop() processes events "
+               "until all windows are destroyed.",
 }
 
 NEED = None

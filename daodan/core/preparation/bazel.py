@@ -10,10 +10,10 @@ from .base import GITHUB, HOME, IN, T, failure_marker, guarded, invocations, run
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
 PLANNING = {
-    # https://bazel.build/run/build and https://bazel.build/docs/user-manual
-    "bazel": "bazel build and bazel test take target patterns such as //path:target or //... for every "
-             "target. bazel run builds one target and runs it, arguments after --. Use targets the BUILD "
-             "files and CI name. External dependencies come from MODULE.bazel.",
+    # https://bazel.build/run/build, https://bazel.build/docs/user-manual and https://bazel.build/external/overview
+    "bazel": "bazel build and bazel test take target patterns: //path:target, or //... for every rule target of "
+             "the main repository except those tagged manual. bazel run builds and runs one target, arguments "
+             "after --. Use targets the BUILD files and CI name. MODULE.bazel declares direct dependencies.",
 }
 
 VERSION = "9.3.1"
