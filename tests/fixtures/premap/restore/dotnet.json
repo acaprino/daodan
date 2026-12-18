@@ -7,6 +7,6 @@
  "result": {
   "returncode": 0,
   "stdout": "",
-  "stderr": "DAODAN-RESTORE-FAILED dotnet bad\n/work/bad/bad.csproj : error NU1101: Unable to find package Example.Missing.Nothing. No packages exist with this id in source(s): nuget.org\nDAODAN-RESTORE-END\n"
+  "stderr": "DAODAN-RESTORE-FAILED dotnet bad\n/repo/tests/fixtures/premap/restore/dotnet/bad/bad.csproj : error NU1101: Unable to find package Example.Missing.Nothing. No packages exist with this id in source(s): nuget.org\nDAODAN-RESTORE-END\n"
  }
 }

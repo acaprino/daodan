@@ -1637,6 +1637,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
+    # yarn with the image's Node first on PATH (`env PATH=/opt/node-v24.22.3-linux-x64/bin:...`, Corepack is there);
+    # dotnet with the SDK of builds.dotnet.microsoft.com unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT. The
+    # entry writes uv's version: their answers keep the Node and the SDK they ran on.
     import subprocess
     _, word, manager = sys.argv
     assert word == "record"
