@@ -774,6 +774,24 @@ def test_a_dotnet_solution_that_does_not_restore_restores_each_of_its_projects_a
     assert "maui-tizen" in gap["detail"] and "src/Maui/Maui.csproj : error NETSDK1147" in gap["detail"]
 
 
+def test_a_dotnet_solution_whose_name_has_a_space_is_restored_as_one_argument(tmp_path, monkeypatch):
+    """`dotnet restore` gets the solution's name as one word, and no word when the folder has no solution."""
+    import os
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools, calls = tmp_path / "bin", tmp_path / "calls.txt"
+    tools.mkdir()
+    (tools / "dotnet").write_text('#!/bin/sh\necho "$#:$*" >> "$CALLS"\n', encoding="utf-8", newline="\n")
+    (tools / "dotnet").chmod(0o755)
+    for folder, solution in (("named", "My App.sln"), ("plain", None)):
+        (tmp_path / folder).mkdir()
+        if solution:
+            (tmp_path / folder / solution).write_text("", encoding="utf-8")
+    subprocess.run(["sh", "-c", preparation.restore("dotnet", ["named", "plain"])], cwd=tmp_path, check=True,
+                   env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "CALLS": str(calls)})
+    assert calls.read_text(encoding="utf-8").splitlines() == ["2:restore My App.sln", "1:restore"]
+
+
 # What Google's sdkmanager does here: it accepts the licences it is answered `y` to, and installs a package only
 # then, into its folder under the SDK (two folders above its own `bin`), its progress redrawn on one line.
 FAKE_SDKMANAGER = """#!/bin/sh
