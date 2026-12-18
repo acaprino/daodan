@@ -5,7 +5,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch, WebSearch
 ---
 
 Follow the root `AGENTS.md` and the [card register](../../docs/reference/planner-cards.md), which holds the
-rules a card obeys and one row per card. This file is the brief of both the Claude and the Codex profile.
+rules a card obeys and one row per card. The playbook's
+[steps for a card](../../docs/architecture/analysis-playbook.md#give-the-planner-guidance-for-a-technology) apply too. This file is the brief of both the Claude and the Codex profile.
 Start from the request: one technology, one tool release, or a recheck of every row.
 
 1. Read the card in `PLANNING` of its expert (`daodan/core/preparation/`), its register row and every page the

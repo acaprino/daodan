@@ -51,7 +51,7 @@ to see which implementations the project needs. A plan alone grants no permissio
 | Parse and walk source | [`LanguageAdapter`](../../daodan/core/languages/base.py) | Implement `parse_source(content, file_path) -> ParseResult`, `strip_comments_and_blanks` and `extract_comments`. The base class checks file and language in `parse`. |
 | Read facts statically | [`StaticSource`](../../daodan/core/analysis_services.py) | Add to `premap.SOURCES` or `entry_points.SOURCES`. Implement `run(context: FactContext) -> FactResult \| None`. Use `None` for inapplicable sources. |
 | Ask a native tool | [`NativeSource` and `CommandRunner`](../../daodan/core/analysis_services.py) | `commands(context)` describes work. The runner returns one result per command in order. `read(context, commands, results)` converts it to the same facts. |
-| Prepare a runtime | [`Technology`](../../daodan/core/preparation/base.py) | Register in `preparation.TECHNOLOGIES`. Supply `used`. Shared defaults or the specialist's `plan` produce a `PreparationPlan` for the container. |
+| Prepare a runtime | [`Technology`](../../daodan/core/preparation/base.py) | Register in `preparation.TECHNOLOGIES`. Supply `used`. Shared defaults or the specialist's `plan` produce a `PreparationPlan` for the container. An optional `PLANNING` table holds its [planner cards](#give-the-planner-guidance-for-a-technology). |
 | Resolve calls or stylesheet edges | [`CodeGraphStrategy`](../../daodan/core/analyzer_strategy.py) | `indexers.analyzers()` discovers installed modules. `ModuleIndexerAdapter` supplies the common strategy. `build` returns a `GraphBatch` for the shared writer. |
 | Infer targets from execution | [`Observer`](../../daodan/core/analysis_services.py) | `dynamic.observers()` discovers recorders. `plan` selects commands, `observe` returns sites and coverage, `external` describes outside callees. |
 | Join server calls to a UI action | [`ControlObserver`](../../daodan/core/analysis_services.py) | Declare a unique `CONTROL_FAMILY` and implement `control_sites(control)` to validate and normalize the recorded sites before the shared join. |
@@ -94,6 +94,23 @@ to see which implementations the project needs. A plan alone grants no permissio
   contributes `not_planned` to the requested work. Only languages with observed evidence count in
   `observed.languages`. Control calls share a lookup per language and keep each press's destinations
   separate. Exploration reuse depends on the control recorder, its implementation and the graph producers.
+
+### Give the planner guidance for a technology
+
+A planner card is a short text on how a technology is built, tested or started. The experimental
+`module_commands` planner adds a module's cards to its input as `GUIDANCE` lines. Cards are off by default.
+
+1. **Check entry.** The key is a Stack Analyzer technology ID and the technology has a specialist in
+   `preparation.TECHNOLOGIES`. Otherwise record it under «Left out» in the [register](../reference/planner-cards.md).
+2. **Write from the source.** Add the card to the specialist's `PLANNING` with its official pages in the
+   comment above. State only what no project file gives. A fact Daodan reads with the official tool goes to the
+   model as a fact. A difference between releases is a `VERSION_RULES` row.
+3. **Register.** Add the row with revision 1, the pages, the release and the date. Raise the revision whenever
+   the text changes.
+4. **Measure before adopting.** `tests/test_planner_context.py` checks key, uniqueness and size. Only the
+   [benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills) keeps a card.
+
+Use the [`planner-cards` agent](../../.claude/agents/planner-cards.md) to add, recheck or retire a card.
 
 ### Add a language
 
@@ -196,7 +213,8 @@ the graph. References expire with the session.
 **Daodan asking AI.** The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
 Each task declares its version, local input schema and expected answer per provider call. The commands task
 also declares the auxiliary file selection answer. Use `tasks.commands.variants.module_commands` for
-module-level inference with its own inputs and answer schema. Validate evidence before building prompts, mask project
+module-level inference with its own inputs and answer schema. Its optional guidance is registered, reviewed text only:
+the method and the [planner cards](../reference/planner-cards.md), never a file of the project. Validate evidence before building prompts, mask project
 text, validate each answer, then run `Task.check` against the supplied facts. A host review requires verified
 sites. Command suggestions still need the existing approvals. A model answer alone cannot establish an edge.
 

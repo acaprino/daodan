@@ -190,7 +190,8 @@ The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`cat
 `runnable`, `description`). In `daodan/` only the command line asks it (`daodan delegate runnable <manifest>`, which
 calls `runnable.ensure`); no pipeline step does. `visual.py` overlays a record that ran and reports an unreadable or
 incompatible file as a gap. `module_commands.py` is a variant of command discovery that only
-`benchmarks/box-context` and tests call; it is not in `delegated_tasks.TASKS`.
+`benchmarks/box-context` and tests call; it is not in `delegated_tasks.TASKS`. With `skills` it adds registered
+guidance to a module's input: the method and the [planner cards](../../reference/planner-cards.md) of its technologies.
 
 ### Link rules and entry shapes
 
