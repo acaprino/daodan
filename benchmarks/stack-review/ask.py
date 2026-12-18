@@ -30,11 +30,14 @@ USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_toke
 
 
 def _ending(engines, state: str, payload: dict) -> dict:
-    """How a call ended, by fixed codes only: the reason Daodan retries on (`engines._remote_retry_cause`) or Mukade's
-    error kind, and its cut answer."""
+    """How a call ended, by fixed codes only: the reason Daodan retries on (`engines._remote_retry_cause`), else the
+    HTTP status in Mukade's fixed words (`engines.HTTP_ANSWER`, one Daodan does not retry, such as 400 or 402), else
+    Mukade's error kind; and its cut answer."""
     error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
-    kind = error.get("kind")
+    kind, message = error.get("kind"), error.get("message")
+    status = message.removeprefix(engines.HTTP_ANSWER) if isinstance(message, str) else ""
     failure = engines._remote_retry_cause(state, payload, True) or (
+        f"http_{status}" if len(status) == 3 and status.isascii() and status.isdigit() else None) or (
         kind if isinstance(kind, str) and kind.isidentifier() and len(kind) <= 32 else None)
     return {**({"failure": failure} if failure else {}), **({"truncated": True} if payload.get("truncated") else {})}
 
@@ -101,6 +104,10 @@ def test_a_call_keeps_how_it_ended_by_codes_only():
     failed = {"schema": "mukade.ask/1", "ok": False}
     assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "429"}}) == {
         "failure": "http_429"}
+    assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "402"}}) == {
+        "failure": "http_402"}
+    assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "40x"}}) == {
+        "failure": "failed"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "auth", "message": "key sk-123 refused"}}) == {
         "failure": "auth"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "see https://gw/v1", "message": "x"}}) == {}
