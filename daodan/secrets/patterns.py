@@ -114,10 +114,15 @@ def load(path: Path | None = None) -> dict:
 # The YAML forms of a named setting (rule 47 of the benchmark), each a variant `<id>#<form>` of its `dotenv` pattern:
 # `yaml` is a map entry (`KEY: value`: Compose's `environment`, GitHub Actions's `env`, GitLab CI's `variables`) or an
 # entry whose `value:` is on the next line (Kubernetes's `EnvVar`, `- name: KEY`; GitLab CI's `KEY:`), `yaml-item`
-# Compose's list item (`- KEY=value`). Any YAML file: Kubernetes, Compose (`-f`) and CI files take any name. A YAML
-# parser (PyYAML, tree-sitter-yaml) was weighed: the engine reads every catalogue as RE2 rules over a text, decoded
-# base64 too, and masks ranges of it, so a parser would be a second reader beside it; the forms are rules, as the
-# environment file's is, and their limits (a block scalar, JSON, TOML) are known gaps with tests.
+# Compose's list item (`- KEY=value`). Any YAML file: Kubernetes, Compose (`-f`) and CI files take any name. These
+# expressions read YAML, a text with a grammar: an exception to AGENTS.md's rule on regular expressions, open for the
+# owner's decision (fix-all review, 18 December 2026). PyYAML's composer, already a dependency, gives the range of each
+# scalar's node (from its anchor, tag or block indicator on) and reads the forms they miss (a scalar on the next line
+# or over several lines, flow collections, block scalars, anchors and tags); so does tree-sitter's YAML grammar, which
+# Daodan reads source with. The engine reads every catalogue as RE2 rules over a text, decoded base64 too, and masks
+# ranges of it, so either would be a second reader whose ranges go to the masker. Until the owner chooses, the forms
+# are rules, as the environment file's is, and what they miss (a block scalar, JSON, TOML) is a known gap with tests
+# (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`).
 FORMS = ("yaml", "yaml-item")
 YAML = r"(?i)\.ya?ml\z"
 
