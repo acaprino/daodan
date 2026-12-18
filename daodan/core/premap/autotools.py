@@ -55,24 +55,26 @@ def _inside(rel: str, folder: str) -> bool:
     return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
-def configures(context) -> dict[str, str]:
-    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path."""
+def configures(context, gaps: list[dict]) -> dict[str, str]:
+    """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. One that cannot be
+    read is a gap of `gaps` (`disk_text`): `run` reports them, the model and make, which run beside it, drop them."""
     found = {}
     for folder in sorted(context.inventory.directories):
         for name in CONFIGURES:
             rel = name if folder == "." else f"{folder}/{name}"
-            if folder not in found and disk_text(context, rel) is not None:
+            if folder not in found and disk_text(context, rel, gaps) is not None:
                 found[folder] = rel
     return found
 
 
 def run(context: FactContext) -> FactResult | None:
-    found = configures(context)
-    gaps = [{"kind": "not_executed", "path": rel,
-             "detail": "Makefile.am has no enclosing configure.ac or configure.in",
-             "remedy": "Include the Autoconf input in the snapshot and run Autotools in the container."}
-            for rel in sorted(context.inventory.files) if PurePosixPath(rel).name == "Makefile.am"
-            and not any(_inside(_folder(rel), folder) for folder in found)]
+    gaps = []
+    found = configures(context, gaps)
+    gaps += [{"kind": "not_executed", "path": rel,
+              "detail": "Makefile.am has no enclosing configure.ac or configure.in",
+              "remedy": "Include the Autoconf input in the snapshot and run Autotools in the container."}
+             for rel in sorted(context.inventory.files) if PurePosixPath(rel).name == "Makefile.am"
+             and not any(_inside(_folder(rel), folder) for folder in found)]
     return {"facts": {}, "gaps": gaps} if gaps else None
 
 
@@ -106,7 +108,7 @@ class _Model:
 
     @staticmethod
     def commands(context: FactContext) -> list[NativeCommand] | None:
-        found = configures(context)
+        found = configures(context, [])
         tops = [f for f in sorted(found) if not any(o != f and _inside(f, o) for o in found)]
         if not tops:
             return None
@@ -117,7 +119,7 @@ class _Model:
 
     @staticmethod
     def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
-        found = configures(context)
+        found = configures(context, [])
         units, starts, builds, tests, listings, gaps = [], [], [], [], [], []
         for query, answer in zip(commands, results):
             top = query["cwd"]

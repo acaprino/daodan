@@ -14,7 +14,8 @@ Autotools' (zlib's), runs that configure first, with its defaults (`CONFIGURE`):
 writes, the units' manifest is the Makefile.in and their `configure` the script. A makefile of another dialect
 (nmake, Watcom, Borland, MMS) or one that only a configure script turns into a makefile (`Makefile.in`,
 `Makefile.am`) is never read. Autotools reports orphan `Makefile.am` files. Other unconfigured templates and
-unsupported dialects have a `not_executed` gap here.
+unsupported dialects have a `not_executed` gap here; a file of such a name that a dry run read (an included fragment,
+a `$(MAKE) -f` file: the database's `MAKEFILE_LIST`) has none.
 
 The same database records command nodes for goals whose declaration or recipe lies in the inventory. The command
 uses the original invocation folder even when Make found its recipe in an included file. In a folder whose configure
@@ -35,11 +36,11 @@ from daodan.core import graph_algorithms, manifest_syntax
 from daodan.core.premap import shell
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
-CACHE_KEYS = ("make-command-files-v5",)
+CACHE_KEYS = ("make-command-files-v6",)
 COMMAND_NODES = True
 DOWNLOAD = ()  # the image's own
 MAKEFILES = ("GNUmakefile", "makefile", "Makefile")  # what GNU Make reads in a folder, in that order
-# Only file names distinguish these dialects. The pattern never reads a makefile.
+# Only file names distinguish these dialects, among the files no dry run read. The pattern never reads a makefile.
 OTHERS = re.compile(r"(?i)^(makefile\..+|.+\.(mak|mms)|descrip\.mms)$")  # makefiles GNU Make does not read
 OBJECTS = (".o", ".obj", ".lo")
 STANDARD = frozenset({  # the goals the GNU Coding Standards name (7.2.6), and `test`: actions, never a unit
@@ -67,16 +68,17 @@ def own_configure(has) -> bool:
     return has("Makefile.in") and has("configure") and not any(has(name) for name in autotools.CONFIGURES)
 
 
-def configured(context) -> set[str]:
-    """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`)."""
+def configured(context, gaps: list[dict]) -> set[str]:
+    """The folders of the snapshot whose Makefile a configure of the project's own writes (`own_configure`); a file
+    of theirs that cannot be read is a gap of `gaps` (`origins.disk_text`), which `read` reports."""
     from daodan.core.premap.origins import disk_text
     folders = {_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.in"}
-    return {folder for folder in folders if own_configure(
-        lambda name, folder=folder: disk_text(context, name if folder == "." else f"{folder}/{name}") is not None)}
+    return {folder for folder in folders if own_configure(lambda name, folder=folder: disk_text(
+        context, name if folder == "." else f"{folder}/{name}", gaps) is not None)}
 
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
-    own = configured(context)
+    own = configured(context, [])
     folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name in MAKEFILES} | own,
                      key=lambda f: (f.count("/"), f))
     configure = (f"{{ {CONFIGURE} ; }} > /tmp/daodan-configure.log 2>&1"
@@ -112,6 +114,23 @@ def database(stdout: str) -> dict[str, dict]:
         if source and entry["from"] is None:
             entry["from"], entry["line"] = source[1], int(source[2])
     return out
+
+
+def makefiles(stdout: str, root: str) -> set[str]:
+    """The files of the copy at `root` that a database of `stdout` names in `MAKEFILE_LIST`: every makefile GNU Make
+    read, included ones too (a recipe's origin among them), each database against its own folder (`CURDIR`)."""
+    found = set()
+    for text in stdout.split(START)[1:]:
+        values: dict[str, str] = {}
+        for line in text.splitlines():  # the variables come first, as `<name> := <value>` for a simple one
+            name, said, value = line.partition(" := ")
+            if said and name in ("CURDIR", "MAKEFILE_LIST"):
+                values.setdefault(name, value)
+        for name in values.get("MAKEFILE_LIST", "").split():
+            path = PurePosixPath(posixpath.normpath(posixpath.join(values.get("CURDIR", root), name)))
+            if path.is_relative_to(root):
+                found.add(path.relative_to(root).as_posix())
+    return found
 
 
 def _command_file(context, entry: str, rules: dict[str, dict], result: dict, files: set[str],
@@ -215,8 +234,9 @@ def _writes(name: str, entry: dict) -> bool:
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
-    files, own = set(context.inventory.files), configured(context)
-    units, command_files, gaps, places = [], [], [], {}
+    from daodan.core.container import WORKDIR
+    units, command_files, gaps, places, read_files = [], [], [], {}, set()
+    files, own = set(context.inventory.files), configured(context, gaps)
     for command, result in zip(commands, results):
         folder, stdout = command["cwd"], result["stdout"] or ""
         ran = "./configure, then make -pn" if folder in own else "make -pn"
@@ -227,6 +247,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if result["returncode"] != 0:
             gaps.append({"kind": "model_partial", "path": folder,
                          "detail": f"{ran}: {(result['stderr'] or '').strip()[-300:]}"})
+        read_files |= makefiles(stdout, result.get("root") or WORKDIR)
         rules = database(stdout)
         chosen = set()
         for name, entry in rules.items():
@@ -273,7 +294,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                           "config": {"sources": sorted(sources),
                                      **({"configure": path("configure")} if folder in own else {})}})
     from daodan.core.premap import autotools
-    built = autotools.configures(context)  # an Autotools build reads its folders' Makefile.am
+    built = autotools.configures(context, [])  # an Autotools build reads its folders' Makefile.am
     for rel in sorted(context.inventory.files):
         if PurePosixPath(rel).name == "Makefile.am":  # autotools.run also reports orphan templates
             continue
@@ -282,7 +303,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         if PurePosixPath(rel).name == "Makefile.in" and _folder(rel) in own:
             continue
-        if OTHERS.match(PurePosixPath(rel).name):
+        if OTHERS.match(PurePosixPath(rel).name) and rel not in read_files:
             gaps.append({"kind": "not_executed", "path": rel,
                          "detail": "a makefile GNU Make does not read (another make's dialect, or a template a "
                                    "configure script fills): its targets are unknown"})

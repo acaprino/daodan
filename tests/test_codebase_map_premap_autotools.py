@@ -74,6 +74,25 @@ def test_a_makefile_am_beside_a_configure_ac_is_no_gap_and_another_dialect_still
         "examples/Makefile.am", "win32/Makefile.msc"]
 
 
+def test_a_linked_configure_ac_is_one_gap_and_make_and_autotools_still_read_the_rest(tmp_path):
+    """Daodan follows no symbolic link: a `configure.ac` pointing elsewhere is the reader's gap, once, and Make, the
+    reader and the model read every other folder."""
+    (tmp_path / "elsewhere.ac").write_text("AC_INIT([x], [1])\n", encoding="utf-8")
+    lib = tmp_path / "proj" / "libs/x"
+    lib.mkdir(parents=True)
+    (lib / "x.c").write_text("int x(void) { return 0; }\n", encoding="utf-8")
+    (lib / "configure.ac").symlink_to(tmp_path / "elsewhere.ac")
+    rec = record(tmp_path, (make, autotools, autotools.MODEL), lambda commands: [
+        {"returncode": 2, "stdout": "", "stderr": "no"} for _ in commands])
+    assert not any(g["kind"] == "source_failed" for g in rec["gaps"])
+    [gap] = [g for g in rec["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert (gap["path"], gap["source"]) == ("libs/x/configure.ac", premap.label(autotools))
+    assert "symbolic link" in gap["detail"] and gap["remedy"]
+    assert sorted(g["path"] for g in rec["gaps"] if g["kind"] == "not_executed") == [
+        "examples/Makefile.am", "win32/Makefile.msc"]
+    assert any(g["kind"] == "model_failed" and g["source"] == premap.label(autotools.MODEL) for g in rec["gaps"])
+
+
 def test_autotools_model_parses_autoconf_trace_and_expanded_make_lists(tmp_path):
     stdout = (
         "===DAODAN-INIT===\nminizip|1.3.1\n"

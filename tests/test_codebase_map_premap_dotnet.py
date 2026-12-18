@@ -113,6 +113,48 @@ def test_a_nuget_config_xml_cannot_read_is_one_gap_and_its_sources_are_unknown(t
     assert not any(u.get("registries") for u in record["units"] if u["kind"] == "dotnet-project")
 
 
+def test_a_linked_nuget_config_is_one_gap_and_the_projects_are_still_read(tmp_path):
+    """Daodan follows no symbolic link: `src/App/nuget.config` pointing at a shared file is a gap of its own, and the
+    projects, the start and the sources of the other files stay."""
+    project = tmp_path / "proj"
+    shutil.copytree(ANSWERS / "property-reference", project)
+    (tmp_path / "shared.config").write_text(
+        '<configuration><packageSources><add key="corp" value="https://nuget.corp.example/v3/index.json" />'
+        '</packageSources></configuration>\n', encoding="utf-8")
+    (project / "src/App/nuget.config").symlink_to(tmp_path / "shared.config")
+    (project / "nuget.config").write_text(
+        '<configuration><packageSources><add key="all" value="https://all.example/nuget" />'
+        '</packageSources></configuration>\n', encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(dotnet,), runner=replay("property-reference"))
+    units = {u["name"]: u for u in record["units"] if u["kind"] == "dotnet-project"}
+    assert set(units) == {"App", "Lib"} and record["starts"]
+    assert units["App"]["registries"] == units["Lib"]["registries"] == ["https://all.example"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert (gap["path"], gap["source"]) == ("src/App/nuget.config", LABEL) and "symbolic link" in gap["detail"]
+    assert gap["remedy"] and not any(g["kind"] == "source_failed" for g in record["gaps"])
+
+
+def test_a_package_source_an_environment_variable_names_is_a_gap_that_never_writes_it(tmp_path):
+    """NuGet expands `%NAME%` at the restore, from an environment the container does not have: the source is no
+    registry, and its gap names the source and the file, never the value."""
+    project = tmp_path / "proj"
+    shutil.copytree(ANSWERS / "property-reference", project)
+    (project / "nuget.config").write_text(
+        '<configuration><packageSources><add key="internal" value="%PRIVATE_FEED%" />'
+        '<add key="local" value="./packages" /><add key="corp" value="https://nuget.corp.example/v3/index.json" />'
+        '</packageSources></configuration>\n', encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=(dotnet,), runner=replay("property-reference"))
+    assert {tuple(u["registries"]) for u in record["units"] if u["kind"] == "dotnet-project"} == {
+        ("https://nuget.corp.example",)}
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert gap["path"] == "nuget.config" and "internal" in gap["detail"] and gap["remedy"]
+    assert "PRIVATE_FEED" not in json.dumps(record["gaps"])
+
+
 def test_a_package_directory_packages_props_versions_is_one_entry_used_by_each_project(tmp_path):
     """Central package management: MSBuild's evaluation of each project holds the `PackageVersion` its reference takes and
     the file that defines it; Serilog is one package, declared where its version is written and used by both projects.

@@ -9,7 +9,8 @@ its folder, with the project file as manifest, the projects its `ProjectReferenc
 through a property only the evaluation expands), its `Compile` items' folders as source roots, its
 `OutputType` and target frameworks in `config`, and as registries the origins of the package sources NuGet restores
 it from: those of the nuget.config of each folder from the root down to the project's, read from the file, a
-`<clear />` dropping the ones above, a disabled source left out. With central package management
+`<clear />` dropping the ones above, a disabled source left out, one whose value names an environment variable a
+`manifest_partial` gap (NuGet expands it at the restore). With central package management
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. An
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 import json
 import posixpath
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import xml.etree.ElementTree as ET
 
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
@@ -36,7 +37,7 @@ from daodan.core.premap.origins import disk_text, origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v3",)
+CACHE_KEYS = ("dotnet-solutions-v4",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -163,13 +164,19 @@ CONFIGS = ("nuget.config", "NuGet.config", "NuGet.Config")  # the names NuGet lo
 
 
 def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
-    """The package sources of the nuget.config files from the root down to `folder`; one XML cannot read is a gap."""
+    """The package sources of the nuget.config files from the root down to `folder`. A file Daodan cannot read or whose
+    XML does not parse is a gap, and so is a source whose value names an environment variable (`%NAME%`), which only
+    NuGet expands, at the restore: its host is not known."""
+    # `dotnet nuget list source` (evaluated) would merge them in the container, but with the container's own user
+    # NuGet.Config (nuget.org) merged in, and one more container command per folder: NuGet's documented merge is here.
     sources, disabled = {}, set()
     parts = [] if folder == "." else folder.split("/")
     for depth in range(len(parts) + 1):
         here = "/".join(parts[:depth]) or "."
-        path, text = next(((rel, t) for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
-                           for t in [disk_text(context, rel)] if t is not None), (None, None))
+        # the first of the names that exists, as NuGet takes it (one file, where the file system ignores case)
+        path = next((rel for name in CONFIGS for rel in [name if here == "." else f"{here}/{name}"]
+                     if (Path(context.root) / rel).is_file()), None)
+        text = disk_text(context, path, gaps) if path else None
         try:
             tree = ET.fromstring(text) if text else None
         except ET.ParseError as error:
@@ -184,7 +191,20 @@ def _feeds(context, folder: str, gaps: list[dict]) -> list[str]:
             if node.tag == "clear":
                 sources.clear()
             elif node.tag == "add" and node.get("key"):
-                sources[node.get("key")] = node.get("value")
+                sources[node.get("key")] = (node.get("value") or "", path)
         disabled |= {node.get("key") for node in tree.iterfind("disabledPackageSources/add")
                      if (node.get("value") or "").lower() == "true"}
-    return sorted({o for key, value in sources.items() if key not in disabled for o in [origin(value)] if o})
+    feeds = set()
+    for key, (value, where) in sources.items():
+        if key in disabled:
+            continue
+        if found := origin(value):
+            feeds.add(found)
+        elif "%" in value:  # a folder source has no host and is no gap; the value is never written
+            gap = {"kind": "manifest_partial", "path": where, "cause": "package source not read",
+                   "detail": f"The package source {key} names an environment variable, which only NuGet expands, at "
+                             "the restore: its host is not known.",
+                   "remedy": "Write the source's URL in the nuget.config: the container has no variable of yours."}
+            if gap not in gaps:
+                gaps.append(gap)
+    return sorted(feeds)

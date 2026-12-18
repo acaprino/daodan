@@ -134,7 +134,10 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - NuGet packages are read from `api.nuget.org`; another feed opens only after the person approves it
   ([Open only package registries and toolchain hosts without asking](../../adr/2026-11-27-open-only-package-registries-and-toolchain-hosts-without-asking.md)).
 - A failed restore is `restore_failed`; an SDK that mise cannot install is `toolchain_unavailable`.
-- A `nuget.config` whose XML cannot be read is a `manifest_unreadable` gap: its package sources are not known.
+- A `nuget.config` whose XML cannot be read, or that is a symbolic link (Daodan follows none), is a
+  `manifest_unreadable` gap: its package sources are not known, and the projects are read all the same.
+- A package source whose value names an environment variable (`%NAME%`) is no registry: NuGet expands it only at the
+  restore. It is a `manifest_partial` gap that names the source and its `nuget.config`, never the value.
 
 ## Tests
 

@@ -27,7 +27,8 @@ Family: [C and C++](families/c-cpp.md).
 
 A `configure.ac` below another one makes no unit: the outer configure configures it (`AC_CONFIG_SUBDIRS`). The
 snapshot does not hold `configure.ac`, so it is read from disk, in a folder the snapshot holds, after the check
-against symbolic links (`origins.disk_text`, `confinement.reject_link_chain`). A `Makefile.am` or `Makefile.in` of an
+against symbolic links (`origins.disk_text`, `confinement.reject_link_chain`): a linked one is the reader's
+`manifest_unreadable` gap, and the other folders are read. A `Makefile.am` or `Makefile.in` of an
 Autotools build belongs to this source, not to [GNU Make](make.md).
 
 ## Commands Daodan runs
