@@ -30,15 +30,16 @@ REPO = HERE.parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tests")]
 
 from daodan.core import app as launcher  # noqa: E402
+from daodan.core import container  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import flows  # noqa: E402
 from daodan.core import mcp_service  # noqa: E402
 from daodan.core import pipeline  # noqa: E402
 from daodan.core import system_map  # noqa: E402
+import llm_gateway  # noqa: E402
 
 RUN_ID = "sysmap"
 WORK = Path("/work")
-ENDPOINTS = REPO / ".mukade" / "endpoints.json"
 CLOSING = 120  # seconds a closed App's engine work gets to end before its state is read as it is
 
 
@@ -58,6 +59,10 @@ def prepare(work: Path, run_commands: str = "preselected", commit: str = "") -> 
     from real_build_tools import checkout_source
 
     started = time.monotonic()
+    # The pipeline turns a Kiri that cannot start into gaps and goes on: a Gap here ends the step before any session.
+    engine = container.find_engine()
+    engine.stop()  # the pipeline starts its own Kiri, which needs the lock this one holds
+    print(f"PREP engine={engine.name}", flush=True)
     at = _paths(work)
     source = json.loads(at["source"].read_text(encoding="utf-8"))
     if commit:
@@ -74,6 +79,7 @@ def prepare(work: Path, run_commands: str = "preselected", commit: str = "") -> 
     prepared = {
         "source": source,
         "run_commands": run_commands,
+        "engine": engine.name,
         "seconds": round(time.monotonic() - started, 1),
         "files": sorted(system_map._headers(manifest)),
         "pipeline": steps,
@@ -135,17 +141,15 @@ def _settled(app: launcher.App, held: str, seconds: float) -> dict[str, Any]:
 def _environment(work: Path, endpoint: str) -> dict[str, str]:
     """The environment of the App for `endpoint`: Daodan's remote engine on that profile of `.mukade/endpoints.json`,
     whose key the `daodan-llm` secret holds; no other engine setting of Daodan's reaches it."""
-    profiles = json.loads(ENDPOINTS.read_text(encoding="utf-8"))["endpoints"]
-    if endpoint not in profiles:
-        raise SystemExit(f"{endpoint} is not a profile of {ENDPOINTS}")
-    key = profiles[endpoint]["key_env"]
+    try:
+        key = llm_gateway.profile_config(endpoint)["key_env"]
+    except KeyError as missing:
+        raise SystemExit(str(missing)) from None
     if not os.environ.get(key):
         raise SystemExit(f"{key} is not set: the daodan-llm secret must hold it for {endpoint}")
-    data = work / "mukade" / endpoint
-    data.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ENDPOINTS, data / "endpoints.json")
     environment = {name: value for name, value in os.environ.items() if not name.startswith("DAODAN_API_")}
-    return {**environment, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": endpoint, "MUKADE_DATA_DIR": str(data)}
+    staged = llm_gateway.mukade_env(environment=environment, data_dir=work / "mukade" / endpoint)
+    return {**staged, "DAODAN_ENGINE": "remote", "DAODAN_API_ENDPOINT": endpoint}
 
 
 def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str, Any]:
@@ -164,7 +168,8 @@ def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str,
     try:
         app.link({})
         links = {**_settled(app, "linked", seconds), "tools": dict(counts)}
-        if links["state"] == "done":
+        # a closed App starts nothing (`App._follow`): links closed at their time leave the map unstarted
+        if links["state"] == "done" and not links["timed_out"]:
             before = Counter(counts)
             app.map({})
             mapped = {**_settled(app, "mapped", seconds), "tools": dict(counts - before)}
@@ -272,7 +277,8 @@ def test_the_engine_is_the_profile_s_and_a_missing_key_stops_before_any_session(
     environment = _environment(tmp_path, "openrouter-qwen4-35b")
     chosen = engines.setting(environment)
     assert chosen["engine"] == "remote" and chosen["endpoint"] == "openrouter-qwen4-35b" and not chosen["base_url"]
-    assert (Path(environment["MUKADE_DATA_DIR"]) / "endpoints.json").read_bytes() == ENDPOINTS.read_bytes()
+    staged = Path(environment["MUKADE_DATA_DIR"]) / "endpoints.json"
+    assert staged.read_bytes() == llm_gateway.ENDPOINTS_FILE.read_bytes()
 
 
 def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_the_run(tmp_path, monkeypatch):
@@ -296,10 +302,43 @@ def test_prepare_runs_the_pipeline_with_the_flag_s_answers_and_keeps_a_copy_of_t
 
     real = pipeline.run
     monkeypatch.setattr(pipeline, "run", run)
+    stopped = []
+    monkeypatch.setattr(container, "find_engine", lambda: container.Engine("kiri", ("k",), lambda: stopped.append(1)))
     prepared = prepare(tmp_path)
     assert asked == {"run_commands": "preselected", "allow_all_hosts": True}
+    assert stopped == [1] and prepared["engine"] == "kiri"  # released before the pipeline starts its own
     assert prepared["network"] == [{"host": "pypi.org", "answer": "once", "by": "flag"}]
     assert prepared["files"] == ["main.py"] and (tmp_path / "prepared-run" / "snapshot" / "manifest.sqlite").is_file()
+
+    def no_kiri():
+        raise container.Gap("cgroup v2 is not mounted", "run on a kernel with cgroup v2")
+
+    asked.clear()
+    monkeypatch.setattr(container, "find_engine", no_kiri)
+    try:
+        prepare(tmp_path)
+    except container.Gap:
+        assert asked == {}  # the step ends before the pipeline, so no session is paid for
+    else:
+        raise AssertionError("a Kiri that cannot start must end the preparation")
+
+
+def test_links_closed_at_their_time_leave_the_map_unstarted(tmp_path, monkeypatch):
+    started = []
+    prepared = tmp_path / "prepared-run" / "snapshot"
+    prepared.mkdir(parents=True)
+    (prepared / "manifest.sqlite").write_bytes(b"")
+    (tmp_path / "analysis").mkdir()
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(launcher.App, "link", lambda self, data: None)
+    monkeypatch.setattr(launcher.App, "map", lambda self, data: started.append("map"))
+    monkeypatch.setattr(launcher.App, "close", lambda self: None)
+    monkeypatch.setattr(system_map, "load", lambda manifest, rules: None)
+    told = {"state": "done", "timed_out": True}
+    monkeypatch.setitem(globals(), "_settled", lambda app, held, seconds: told)
+    monkeypatch.setattr(engines, "configured", engines.configured)  # `_session` wraps it; undone after the test
+    done = _session(tmp_path, "openrouter-qwen4-35b", 1, engines.configured)
+    assert done["links"]["timed_out"] and done["mapped"] is None and started == []
 
 
 if __name__ == "__main__":

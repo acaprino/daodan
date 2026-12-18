@@ -19,18 +19,20 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 
 - **Corpus.** One project of `examples/`, at the commit of its `source.json`. Only `source.json` enters the sandbox;
   `system.json`, `graph.json`, `commands.json` and the `.daodan` file stay on the launching machine.
-- **Preparation.** `blind_driver.py prepare`, as root in the VM: the checkout (`real_build_tools.checkout_source`), the
-  run beside it as the App keeps it, and the pipeline in Daodan's container on its Kiri
-  (`container.find_engine()` -> `kiri_linux.start()`). The network questions get the answers of
+- **Preparation.** `blind_driver.py prepare`, as root in the VM: Kiri started once and stopped
+  (`container.find_engine()` -> `kiri_linux.start()`), so that a Kiri that cannot start ends the step, where the
+  pipeline would turn it into gaps and go on; then the checkout (`real_build_tools.checkout_source`), the run beside it
+  as the App keeps it, and the pipeline in Daodan's container on its Kiri. The network questions get the answers of
   `--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
   user's own network, for this analysis only; they are recorded in the result (`prep.network`). No host is preapproved.
 - **Sessions.** `blind_driver.py sessions`, for each endpoint profile on a fresh copy of the prepared run: the App finds
   the links (`App.link`) and, when they are done, maps the system (`App.map`), with the remote engine on that profile.
-  Each phase is closed after `--session-timeout` seconds, as when the person closes the App. The App sends these two
-  tasks with no system prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the
-  only one with the `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run
-  there from the VM, which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them
-  apart), and checks that the secret holds the profile's key before the VM starts.
+  Each phase is closed after `--session-timeout` seconds, as when the person closes the App, and a closed App starts no
+  map (`App._follow`): links closed at their time leave `mapped` empty. The App sends these two tasks with no system
+  prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the only one with the
+  `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run there from the VM,
+  which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them apart). A short sandbox checks that the secret holds the profile's key before the VM starts, and the sessions'
+  sandbox starts only once the run is prepared.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
@@ -39,9 +41,11 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
   reference nodes.
 - **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `openrouter-qwen4-35b`; the
   owner allows tests only on Qwen 4 and Sonnet), `--commit`, `--run-commands` (default `preselected`),
-  `--session-timeout` (seconds of each phase, default 3600), `--out`.
+  `--session-timeout` (seconds of each phase, default 3600), `--out`, `--handoff` (where the prepared run is kept on
+  the launching machine, by default `daodan-blind-<case>.tgz` in its temporary folder; named with `--handoff` and
+  present, it starts no VM and runs only the sessions again).
 - **Rerun.** From a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md, «Modal si lancia da
-  qui»), and only on the owner's request: a run pays one VM.
+  qui»), and only on the owner's request: a run pays one VM, and sessions run again on a kept handoff pay no VM.
 
   ```sh
   uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \
@@ -89,6 +93,9 @@ Provenance: `bank-of-anthos` at `db35fea9`, model `gemini-4-hydrogen`, Docker 29
 ## Limits
 
 - One case and one model: no figure says how the score varies across projects or models.
-- Mukade gives no token counts to Daodan, so a run records the engine's tasks and tool calls but not its tokens.
+- Mukade reports the tokens of each task (`usage`), and on a failed task its tool calls too, but `MukadeRemote`
+  (`engines._ask_outcome`) passes on only the tool calls of a task that ends `ok`: a run records no tokens, and a task
+  that fails (past `--max-tool-rounds 24`, for one), runs out of time or is cancelled adds no calls to `tools`. The
+  counts are therefore a floor, not comparable with the Docker run's, which gemini-cli counted.
 - The reference map is hand-written; a node the model cuts differently (a few files of a service in place of its
   folder) scores as not found.
