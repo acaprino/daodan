@@ -780,10 +780,11 @@ shared:
   the 98,177 tracked files of the 80 projects (the 79,773 text files, and the binary ones as the review hook reads them)
   and 35,776 oracle texts (each of the 4,472 pairs of a format and a context, alone, after an astral character, after
   an `é`, with a lone surrogate, after a BOM, and in base64, base64url and base64 twice).
-- (b) `measure_rules.py --times`: 113.6 and 109.5 s before, 90.3 and 88.3 s after, 20 % less. Of the 4.3 million
-  runs of base64 the corpus holds, those whose first digit cannot begin text are no longer matched, and those of a
-  length one more than a multiple of four are not decoded; the 2 million left are still decoded one by one: 92.8 s
-  with the decoding, 81.0 s without, run one after the other. The first match of each rule, searched once
+- (b) `measure_rules.py --times`: 113.6 and 109.5 s before, 90.3 and 88.3 s after, 20 % less. Of the 4,294,229
+  runs of base64 the 79,773 files hold, the 2,296,209 whose first digit cannot begin text are no longer matched, and
+  529,569 of the 1,998,020 left are not decoded, their length one more than a multiple of four; the other 1,468,451
+  are still decoded one by one, and 300 of them are text (in those 300 texts, 334 runs more are decoded, none of them
+  text): 92.8 s with the decoding, 81.0 s without, run one after the other. The first match of each rule, searched once
   (`spans_of`), saves 0.9 s of 56.4 on the 1.1 million rule runs, paired file by file. The review's 86,267 decodable
   runs in 3.6 MB take 1.61 s instead of 2.04, 19 µs a run, as each decoded text is read again by the rules; its one run
   of 4.7 MB 1.04 s instead of 1.20.
@@ -797,8 +798,8 @@ shared:
   104. Rule 29: on the log with an `é`, 104 MB before it and 28 after (120 before all three); the others no higher
   (16 and 16, 55 and 50, 20 and 20, 7.7 and 6.0, 10 and 6.0).
 
-A text that holds `Σ` is still lowered whole, 14 times its size; the 2 million runs that can begin text are still
-decoded one by one.
+A text that holds `Σ` is still lowered whole, 14 times its size; the 1,468,451 runs that can begin text and have a
+length base64 can have are still decoded one by one.
 
 ### Tokens closed by `:`, `(`, `[`, `{`, `#` or `@`, 17 December 2026
 
