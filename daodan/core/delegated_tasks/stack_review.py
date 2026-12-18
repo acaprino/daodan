@@ -392,10 +392,12 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     # The records' gaps on a module's files or folders, or on a folder above them (the repository's root above all),
     # and those of no place, which bear on every module and count one by one: what Daodan could not read (kind and
     # place only, never a detail). A folder above two modules reaches both: the coverage says more, never less.
-    # A place is read as the file of a fragment (`pyproject.toml#tool.uv`) and as it is (a `C#` folder); one no fact can
-    # carry is no place. A gap of no place counts once however many records repeat it.
+    # A place is read as it is (a `C#` folder), then as the file of a fragment (`pyproject.toml#tool.uv`): the longest
+    # reading that is a module's file or root, else one above a module's files. One no fact can carry, or a fragment of
+    # no file, is no place; a gap of no place counts once however many records repeat it.
     holes: dict[str, set[tuple[str, str | int]]] = {ident: set() for ident in owned}
     roots = {m["id"]: set(m.get("paths") or ()) for m in physical if m["id"] in owned}
+    anywhere = set().union(*owned.values(), *roots.values())
     placeless: dict[str, int] = {}
     for gap in [*(facts.get("gaps") or ()), *(record.get("gaps") or ())]:
         kind = _value(str(gap.get("kind") or ""))
@@ -403,18 +405,20 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
             continue
         wheres = [gap["path"]] if isinstance(gap.get("path"), str) else [w for w in gap.get("paths") or ()
                                                                          if isinstance(w, str)]
-        readings = [[posixpath.normpath(text) for text in dict.fromkeys((where.partition("#")[0], where))
-                     if _value(text)] if where.partition("#")[0] else [] for where in wheres]
+        readings = [[posixpath.normpath(text) for text in dict.fromkeys(
+            (where, where.rpartition("#")[0], where.partition("#")[0])) if text and _value(text)]
+            if where.partition("#")[0] else [] for where in wheres]
         if not any(readings):
             mark = placeless.setdefault(json.dumps(gap, sort_keys=True, default=str), len(placeless))
             for held in holes.values():
                 held.add((kind, mark))
         for places in readings:
+            place = next((one for one in places if one in anywhere), None) or next(
+                (one for one in places if one == "." or any(rel.startswith(one + "/") for rel in anywhere)), None)
             for ident, files in owned.items():
-                where = next((place for place in places if place == "." or place in files or place in roots[ident]
-                              or any(rel.startswith(place + "/") for rel in files)), None)
-                if where:
-                    holes[ident].add((kind, where))
+                if place and (place == "." or place in files or place in roots[ident]
+                              or any(rel.startswith(place + "/") for rel in files)):
+                    holes[ident].add((kind, place))
     shared: dict[tuple, set[str]] = {}  # (technology, file, line) -> the modules whose assignment rests on that site
     for ident, unit in units.items():
         for tech, site in (unit.get("technology_evidence") or {}).items():

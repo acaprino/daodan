@@ -117,16 +117,19 @@ def baseline(case: dict, labels: list[dict]) -> dict:
 
 
 def asked(case: dict, labels: list[dict], rows: list[dict], questions=None) -> int:
-    """The labelled errors a question of the review answers (`_row`): what any arm can at most correct. `questions`,
-    (module, candidate) pairs, default the ones sent (`given`)."""
+    """The labelled errors a question of the review answers (`_row`) with a decision it allows: an omission only a
+    `suggest` corrects, a wrong assignment only a `challenge` of an assigned candidate. What any arm can at most
+    correct. `questions`, (module, candidate, issue), default the ones sent (`given`)."""
     if questions is None:
-        questions = {(call["module"], q["candidate"]) for call in case["given"]["calls"] for q in call["questions"]}
+        questions = [(call["module"], q["candidate"], q["issue"]) for call in case["given"]["calls"]
+                     for q in call["questions"]]
     by_module, aliases = {}, _aliases(case)
     for row in rows:
         by_module.setdefault(row["module"], []).append(row)
-    answered = (_row(by_module.get(module, ()), labels, case["modules"][module], candidate, aliases)
-                for module, candidate in set(questions) if module in case["modules"])
-    return len({(row["module"], row["label"]) for row in answered if row and row["error"]})
+    answered = ((issue, _row(by_module.get(module, ()), labels, case["modules"][module], candidate, aliases))
+                for module, candidate, issue in set(questions) if module in case["modules"])
+    return len({(row["module"], row["label"]) for issue, row in answered
+                if row and row["error"] and (issue == "omission") == (row["error"] == "omission")})
 
 
 def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
@@ -134,7 +137,9 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
     by_module, aliases = {}, _aliases(case)
     for row in base["rows"]:
         by_module.setdefault(row["module"], []).append(row)
-    corrected, counts, unlabelled = set(), dict.fromkeys(
+    # Corrections are rows (a label in one module), as A's errors and credit are; true moves count per proposal for
+    # precision, the rows they reach for recall.
+    recovered, challenged, counts, unlabelled = set(), set(), dict.fromkeys(
         ("suggest", "suggest_true", "challenge", "challenge_true", "false_addition", "false_challenge",
          "support_of_error", "scoped", "scope_right"), 0), 0
     for proposal in (run.get("output") or {}).get("proposals") or ():
@@ -149,14 +154,14 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
             counts["suggest"] += 1
             if row["error"] == "omission":
                 counts["suggest_true"] += 1
-                corrected.add(row["label"])
+                recovered.add((row["module"], row["label"]))
             elif not label["present"]:
                 counts["false_addition"] += 1
         elif decision == "challenge":
             counts["challenge"] += 1
             if row["error"] == "wrong":
                 counts["challenge_true"] += 1
-                corrected.add(row["label"])
+                challenged.add((row["module"], row["label"]))
             elif label["present"]:
                 counts["false_challenge"] += 1
         elif decision == "support" and row["error"] == "wrong":
@@ -164,9 +169,10 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
         if proposal["scope"] != "unknown" and label.get("scope"):
             counts["scoped"] += 1
             counts["scope_right"] += proposal["scope"] == label["scope"]
-    calls = run.get("calls") or []
-    return {**counts, "corrected": len(corrected), "unlabelled_proposals": unlabelled,
-            "components_corrected": sum(_component(labels[index], aliases) for index in corrected),
+    calls, corrected = run.get("calls") or [], recovered | challenged
+    return {**counts, "corrected": len(corrected), "suggest_rows": len(recovered), "challenge_rows": len(challenged),
+            "unlabelled_proposals": unlabelled,
+            "components_corrected": sum(_component(labels[index], aliases) for _, index in corrected),
             "tokens_in": sum(c.get("input_tokens", 0) for c in calls),
             "tokens_out": sum(c.get("output_tokens", 0) for c in calls),
             "cost_usd": round(sum(c.get("cost_usd", 0) for c in calls), 6), "ms": run.get("ms"),
@@ -187,7 +193,8 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
         for arm in ARMS:
             scored = [run_score(case, wanted, base, run) for run in runs if run["case"] == name and run["arm"] == arm]
             totals = {key: sum(s[key] for s in scored) for key in
-                      ("suggest", "suggest_true", "challenge", "challenge_true", "scoped", "scope_right")}
+                      ("suggest", "suggest_true", "suggest_rows", "challenge", "challenge_true", "challenge_rows",
+                       "scoped", "scope_right")}
             omissions = sum(row["error"] == "omission" for row in errors) * len(scored)
             wrong = sum(row["error"] == "wrong" for row in errors) * len(scored)
             arms[arm] = {"runs": len(scored), "corrected": [s["corrected"] for s in scored],
@@ -195,9 +202,9 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                          "median": median(s["corrected"] for s in scored) if scored else None,
                          "false_on_controls": sum(s["false_addition"] + s["false_challenge"] for s in scored),
                          "suggest_precision": _ratio(totals["suggest_true"], totals["suggest"]),
-                         "suggest_recall": _ratio(totals["suggest_true"], omissions),
+                         "suggest_recall": _ratio(totals["suggest_rows"], omissions),
                          "challenge_precision": _ratio(totals["challenge_true"], totals["challenge"]),
-                         "challenge_recall": _ratio(totals["challenge_true"], wrong),
+                         "challenge_recall": _ratio(totals["challenge_rows"], wrong),
                          "scope_accuracy": _ratio(totals["scope_right"], totals["scoped"]),
                          "unlabelled_proposals": sum(s["unlabelled_proposals"] for s in scored),
                          "failed_runs": sum(s["failed"] for s in scored),
@@ -209,7 +216,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                      "omissions": sum(row["error"] == "omission" for row in errors),
                      "wrong": sum(row["error"] == "wrong" for row in errors), "asked_errors": asked(case, wanted, base["rows"]),
                      # with no budget (`open`, discover): the rest are blind spots, errors no question reaches
-                     "askable_errors": asked(case, wanted, base["rows"], [(q["module"], q["candidate"])
+                     "askable_errors": asked(case, wanted, base["rows"], [(q["module"], q["candidate"], q["issue"])
                                                                            for q in case["open"]]) if "open" in case else None,
                      "A": base["credit"], **arms}
     return out
@@ -274,7 +281,8 @@ def _run(case, arm, *proposals, repeat=1):
 
 def test_errors_corrections_and_false_moves_are_counted_once_each():
     case = _case(["fastapi", "celery"], [["redis", "pypi", "redis"]],
-                 [{"module": "api", "questions": [{"candidate": "redis"}, {"candidate": "celery"}]}])
+                 [{"module": "api", "questions": [{"candidate": "redis", "issue": "omission"},
+                                                  {"candidate": "celery", "issue": "scope"}]}])
     labels = [_label(["redis", "pypi:redis"], True, "test"), _label(["celery"], False), _label(["fastapi"], True, "application"),
               _label(["docker:postgres"], True, "test"), _label(["x"], True, module="elsewhere")]
     base = baseline(case, labels)
@@ -340,7 +348,7 @@ def test_identities_are_spelled_as_daodan_spells_them():
 def test_a_package_the_catalogue_maps_is_its_id_across_the_case():
     """The worker declares mysqlclient with the id mysql; the API's copy has none, so the review asks `mysql` there."""
     case = _case(["django", "postgresql"], [["", "pypi", "mysqlclient"], ["", "pypi", "markdown"]],
-                 [{"module": "api", "questions": [{"candidate": "mysql"}]}])
+                 [{"module": "api", "questions": [{"candidate": "mysql", "issue": "omission"}]}])
     case["modules"]["worker"] = {"paths": ["worker"], "technologies": ["mysql"],
                                  "libraries": [["mysql", "pypi", "mysqlclient"], ["postgresql", "pypi", "psycopg"]]}
     labels = [_label(["pypi:mysqlclient"], True, "application"), _label(["pypi:markdown"], True, "application"),
@@ -358,7 +366,8 @@ def test_a_candidate_answers_the_label_it_names_most_closely_whatever_their_orde
     """pytest-qt is pyqt for the catalogue, and pyqt is labelled absent: a challenge of pyqt answers the pyqt label,
     in either order of the labels; a question counts once; an absent package is only itself."""
     for order in (1, -1):
-        case = _case(["pyqt"], [["", "pypi", "pytest-qt"]], [{"module": "api", "questions": [{"candidate": "pyqt"}]}])
+        case = _case(["pyqt"], [["", "pypi", "pytest-qt"]],
+                     [{"module": "api", "questions": [{"candidate": "pyqt", "issue": "scope"}]}])
         case["modules"]["worker"] = {"paths": ["worker"], "technologies": [], "libraries": [["pyqt", "pypi", "pytest-qt"]]}
         labels = [_label(["pypi:pytest-qt"], True, "test"), _label(["pyqt", "pypi:pyqt6"], False)][::order]
         base = baseline(case, labels)
@@ -374,13 +383,37 @@ def test_a_candidate_answers_the_label_it_names_most_closely_whatever_their_orde
         assert [r["error"] for r in base["rows"]] == [None, None]
         run = run_score(case, labels, base, _run("p", "B", ("postgresql", "challenge", "application")))
         assert (run["false_challenge"], run["challenge_true"]) == (1, 0)
-    case = _case([], [["", "pypi", "mysqlclient"]], [{"module": "api", "questions": [{"candidate": "mysql"}]}])
+    case = _case([], [["", "pypi", "mysqlclient"]], [{"module": "api", "questions": [{"candidate": "mysql", "issue": "omission"}]}])
     case["modules"]["worker"] = {"paths": ["worker"], "technologies": [], "libraries": [["mysql", "pypi", "mysqlclient"]]}
-    case["open"] = [{"module": "api", "candidate": "mysql"}, {"module": "api", "candidate": "pypi:markdown"}]
+    case["open"] = [{"module": "api", "candidate": "mysql", "issue": "omission"},
+                    {"module": "api", "candidate": "pypi:markdown", "issue": "omission"}]
     labels = [_label(["pypi:mysqlclient"], True, "application"), _label(["mysql"], True, "application"),
               _label(["pypi:markdown"], True, "build"), _label(["twilio"], True, "application")]
     per_case = summary({"p": case}, {"p": {"labels": labels}}, [])["p"]
     assert (per_case["errors"], per_case["asked_errors"], per_case["askable_errors"]) == (4, 1, 2)
+
+
+def test_corrections_are_rows_and_a_question_counts_only_what_its_decisions_can_correct():
+    """Two modules at one root: a label is an error in each, corrected in each. An omission question can only be
+    suggested, so a wrong assignment it reaches is no error asked. Two proposals on one row recall it once."""
+    case = _case(["firebase"], [["", "maven", "com.google.gms:google-services"]],
+                 [{"module": "api", "questions": [{"candidate": "maven:com.google.gms:google-services",
+                                                   "issue": "omission"}]}])
+    case["modules"]["web"] = {"paths": ["api"], "technologies": [], "libraries": [["", "pypi", "markdown"]]}
+    case["modules"]["api"]["libraries"].append(["", "pypi", "markdown"])
+    labels = [_label(["firebase", "maven:com.google.gms:google-services"], False), _label(["pypi:markdown"], True)]
+    base = baseline(case, labels)
+    assert [(r["module"], labels[r["label"]]["ids"][0], r["error"]) for r in base["rows"]] == [
+        ("api", "firebase", "wrong"), ("web", "firebase", None), ("api", "pypi:markdown", "omission"),
+        ("web", "pypi:markdown", "omission")]
+    assert asked(case, labels, base["rows"]) == 0
+    run = _run("p", "B", ("pypi:markdown", "suggest", "build"), ("pypi:Markdown", "suggest", "build"))
+    run["output"]["proposals"].append({"module": "web", "candidate": "pypi:markdown", "decision": "suggest",
+                                       "scope": "build"})
+    scored = run_score(case, labels, base, run)
+    assert (scored["corrected"], scored["suggest_true"], scored["suggest_rows"]) == (2, 3, 2)
+    per_case = summary({"p": case}, {"p": {"labels": labels}}, [{**run, "repeat": k} for k in (1, 2, 3)])["p"]
+    assert per_case["B"]["median"] == 2 and per_case["B"]["suggest_recall"] == 1
 
 
 if __name__ == "__main__":

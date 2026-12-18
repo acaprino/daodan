@@ -384,8 +384,13 @@ def test_the_records_gaps_reach_the_calls_of_the_modules_they_bear_on():
     assert sent["coverage"] == found["api"]["coverage"] and "ignored" not in stack_review._text(found["api"])
     # A `#` in a file's name is no fragment; a place no fact can carry, or a fragment of no file, is no place; one gap
     # of no place repeated by both records counts once.
-    graph["modules"][0]["files"].append("api/samples/C#/Program.cs")
+    graph["modules"][0]["files"] += ["api/samples/C#/Program.cs", "api/C#/web/package.json"]
+    graph["modules"].append(module("csib", "api/samples/C", "api/samples/C/pyproject.toml"))
+    record["units"].append(unit("csib", [library("flask", "api/samples/C/pyproject.toml", 1, "project.dependencies")],
+                                {"flask": {"path": "api/samples/C/pyproject.toml", "line": 1}}))
+    record["technologies"].append({"id": "flask", "signs": [sign("flask", "api/samples/C/pyproject.toml", 1)]})
     facts["gaps"] = [{"kind": "host_values_unreadable", "path": "api/samples/C#/Program.cs"},
+                     {"kind": "test_script_placeholder", "path": "api/C#/web/package.json#scripts.test"},
                      {"kind": "manifest_unreadable", "path": "api/we\tird.toml"}, {"kind": "model_partial", "path": "#x"},
                      {"kind": "model_partial", "paths": [""]}, {"kind": "model_not_run", "path": None, "source": "npm"}]
     record["gaps"] = [{"kind": "model_not_run", "path": None, "source": "npm"}]
@@ -393,9 +398,11 @@ def test_the_records_gaps_reach_the_calls_of_the_modules_they_bear_on():
     assert found["api"]["coverage"] == [
         {"kind": "host_values_unreadable", "count": 1, "paths": ["api/samples/C#/Program.cs"]},
         {"kind": "manifest_unreadable", "count": 1, "paths": []}, {"kind": "model_not_run", "count": 1, "paths": []},
-        {"kind": "model_partial", "count": 2, "paths": []}]
+        {"kind": "model_partial", "count": 2, "paths": []},
+        {"kind": "test_script_placeholder", "count": 1, "paths": ["api/C#/web/package.json"]}]
     assert [row["kind"] for row in found["worker"]["coverage"]] == ["manifest_unreadable", "model_not_run",
                                                                    "model_partial"]
+    assert found["csib"]["coverage"] == found["worker"]["coverage"]  # a `C#` folder is no sibling `C`'s
 
 
 def test_one_package_in_two_groups_is_two_sites_and_a_projection_joins_them():

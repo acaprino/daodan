@@ -75,11 +75,13 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    present (a package's absence does not say no other brings its technology). A proposal answers the one label it names
    most closely (its own identity, then what it is, then what a present label's package is; the first label among
    equals), whatever the labels' order. A `suggest` on an omission recovers it, a `challenge` on a wrong assignment
-   corrects it, each label once per run. A `suggest` on a label of absence is a false addition, a `challenge` on a
+   corrects it, each label once per module and run, as A's errors are counted; recall counts what is corrected, not
+   how many proposals said so. A `suggest` on a label of absence is a false addition, a `challenge` on a
    label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
    recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about (`asked_errors`) and
-   would ask with no budget (`askable_errors`; the rest are blind spots, errors no question reaches), unscored labels
+   would ask with no budget (`askable_errors`), each with a question whose decisions can correct it (an omission
+   question only suggests); the rest are blind spots, errors no question reaches, unscored labels
    and proposals, failed runs, tokens, cost and time. An arm is scored only with its three repetitions in every case, and a
    repetition logged twice (two logs of one case) is refused: pass one log per case.
    `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs

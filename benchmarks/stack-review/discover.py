@@ -7,8 +7,9 @@ On the VM worker with Daodan's own Kiri: the workspace members of a monorepo com
 (`npm`, `cargo`, `gradle`), which run only in Daodan's container; without it a monorepo is one virtual module and the
 labels on its members go unscored. One case per invocation keeps within the VM's hour. The project is fetched at its
 pin and analysed up to `find_modules`; nothing of the project runs outside that container. Each host Kiri asks for is
-allowed once, for this analysis only, and kept in `network` (AGENTS.md, «Approvazioni di rete nei test Kiri»); a host
-of the user's own network is refused. `open` keeps every question the review would ask with no budget, in rank order,
+allowed once, for this analysis only, and kept in `network` (AGENTS.md, «Approvazioni di rete nei test Kiri»); one Kiri
+marks as the user's own network (a non-public address, localhost) is refused, and its proxy reaches public addresses
+only (`egress_proxy.connect_public`). `open` keeps every question the review would ask with no budget, in rank order,
 so that the score tells a blind spot from a question the budget left out. The arms then read only the frozen file: the
 same snapshots, questions and evidence for B and C and every repetition.
 """
@@ -28,7 +29,7 @@ from corpus import CASES, source  # noqa: E402
 
 
 def _answering(key: str, asked: list, stop: threading.Event) -> None:
-    """Kiri's requests of this analysis as the app gets them: «once» for a public host, «no» for the user's network."""
+    """Kiri's requests of this analysis as the app gets them: «once», «no» for one it marks as the user's network."""
     from daodan.core import egress
     while not stop.is_set():
         try:
@@ -101,7 +102,7 @@ def main(argv: list[str]) -> int:
 def test_kiri_s_requests_are_answered_once_and_kept(monkeypatch):
     from daodan.core import egress
     waiting = [{"host": "repo.yarnpkg.com", "port": 443, "tool": "npm", "network": False},
-               {"host": "intranet.local", "port": 443, "network": True}]
+               {"host": "192.168.1.10", "port": 443, "network": True}]
     said, asked, stop = [], [], threading.Event()
 
     def reply(key, hosts, answer):
@@ -113,9 +114,9 @@ def test_kiri_s_requests_are_answered_once_and_kept(monkeypatch):
     monkeypatch.setattr(egress, "pending", lambda key: list(waiting))
     monkeypatch.setattr(egress, "reply", reply)
     _answering("p", asked, stop)
-    assert said == [("p", ["repo.yarnpkg.com"], "once"), ("p", ["intranet.local"], "no")]
+    assert said == [("p", ["repo.yarnpkg.com"], "once"), ("p", ["192.168.1.10"], "no")]
     assert [(row["host"], row["tool"], row["reply"]) for row in asked] == [
-        ("repo.yarnpkg.com", "npm", "once"), ("intranet.local", "", "no")]
+        ("repo.yarnpkg.com", "npm", "once"), ("192.168.1.10", "", "no")]
 
 
 if __name__ == "__main__":
