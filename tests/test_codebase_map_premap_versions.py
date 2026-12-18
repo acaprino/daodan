@@ -185,7 +185,7 @@ def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_res
 def test_a_build_that_a_failed_run_configured_runs_gradle_in_its_own_folder(tmp_path):
     """The root build configures `tooling`, which it includes, then fails in `help`: that run answers for neither
     build, so Gradle runs again in `tooling`, whose own run configures it and answers for its Java version."""
-    runs = {run["command"]["cwd"]: run["result"] for run in recorded("gradle/gradle-root-fails-after-configure")["runs"]}
+    runs = {r["command"]["cwd"]: r["result"] for r in recorded("gradle/gradle-root-fails-after-configure")["runs"]}
     printed = [json.loads(line[1:]) for line in runs["."]["stdout"].split("\n") if line.startswith(gradle.SEPARATOR)]
     assert any(r["kind"] == "project" and r["build"] == "tooling" for r in printed)  # the failed run configured it
     assert (runs["."]["returncode"], runs["tooling"]["returncode"], bool(runs["tooling"]["stdout"])) == (1, 0, True)

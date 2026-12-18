@@ -82,7 +82,9 @@ $SBT update compile
 ## Tests
 
 - `tests/test_codebase_map_premap_sbt.py` replays sbt's recorded answers. When the invocation changes, run
-  `tests/fixtures/premap/sbt/record.py <case> ...` on Modal for each case beside it.
+  `tests/fixtures/premap/sbt/record.py <case> ...` in a container (Modal, or `tests/modal_pytest.py`'s image
+  locally) for each case beside it. The script also keeps sbt's answer to each `{<folder>}<id>/` node prefix
+  (`show {<folder>}<id>/baseDirectory`), which the test checks names that project's folder.
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)
