@@ -184,3 +184,31 @@ def test_meson_read_emits_tests_starts_builds_and_command_files():
     assert [b["argv"] for b in facts["builds"]] == [["meson", "compile", "-C", meson.build_folder(".")]]
     names = {n["name"] for cf in facts["command_files"] for n in cf["nodes"]}
     assert names == {"demo", "t_demo", "test:unit"}
+
+
+def test_a_meson_build_no_configure_read_is_a_partial_model_of_its_own():
+    """`subdir('examples')` behind an option that is off: Meson's list of the build files it read (`--buildsystem-files`)
+    leaves `examples/meson.build` out, so its targets are unknown and a gap names it; `firmware/meson.build`, read by the
+    cross configure alone, is read."""
+    texts = {"meson.build": "", "examples/meson.build": "", "firmware/meson.build": "",
+             "cross/arm.txt": "[host_machine]\nsystem = 'none'\n"}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts, {})
+        text = staticmethod(texts.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    def answer(*files):
+        return {"returncode": 0, "stderr": "", "root": "/work", "stdout": json.dumps(
+            {"targets": [], "projectinfo": {}, "tests": [], "buildsystem_files": [f"/work/{f}" for f in files]})}
+    commands = meson.commands(Context())
+    assert [c["argv"][-1] for c in commands][-1] == "cross/arm.txt"
+    read = meson.read(Context(), commands, [answer("meson.build"), {**answer(), "stdout": '{"targets": []}'},
+                                            answer("meson.build", "firmware/meson.build")])
+    [gap] = [g for g in read["gaps"] if g["kind"] == "model_partial"]
+    assert (gap["path"], gap["detail"]) == ("examples/meson.build",
+                                            "no configure read this meson.build: its targets are unknown")
+    assert "subdir()" in gap["remedy"]
