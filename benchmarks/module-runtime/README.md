@@ -428,11 +428,14 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   - For this pilot the owner authorized OpenRouter. The small model is `qwen/qwen3.5-9b` and the large one
     `qwen/qwen3.5-27b`, each with a 262144-token context and a 16384-token output limit. The paid schema check
     is `modal run tests/modal_live_llm.py --args "tests/live_pilot.py -m live_llm -v"`.
-    Dispatch `modal.yml` with `run=pilot` for all 45 cases at the dispatched commit and the five revisions in
-    `examples/*/source.json`. Three repetitions each run the base plan and both planners with verification
+    Launch `pilot.py` from a cloud session or the owner's computer, never from GitHub Actions, for all 45 cases at
+    the checked-out commit and the five revisions in `examples/*/source.json`:
+    `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder>`.
+    Three repetitions each run the base plan and both planners with verification
     enabled. Guidance (`skills=both`) and three correction rounds are the defaults. The nine groups run at once, each with
     its five project VMs and one reader per project (`KIRI_READERS`); a run lasts about as long as its slowest project.
-    Each `kiri-pilot-<profile>-<repetition>` artifact holds the raw shard and its own report. The shard records
+    `--groups 27b-2 --only alacritty,healthchecks` repeats only the cases a run lost.
+    Each `<profile>-<repetition>` folder holds the raw shard, its own report and the launcher's log. The shard records
     the base revision, goals before selection (base and added starts and suites by content ID) and
     `kiri_seconds` spent running the project VM commands, excluding queue and model time.
   - For a repeat with planner v11, keep the same goals, thresholds, profiles, projects and repetitions. First check
@@ -469,8 +472,9 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 
 ## Result
 
-The measures are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in this
-folder. Each figure below carries its run and the Daodan commit.
+The measures below are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in
+this folder. Each figure carries its run and the Daodan commit. Since 18 December 2026 the pilot is launched by
+`pilot.py`, outside GitHub Actions, and writes its results in the folder given to it.
 
 - **Pilot P, planner v11 with Kiri feedback.** [Run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220)
   at [`005c91094`](https://github.com/acaprino/daodan/commit/005c910945859d77b92065418b980070cc69bc7d)

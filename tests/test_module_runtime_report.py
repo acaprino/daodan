@@ -257,3 +257,15 @@ def test_a_catalogue_of_two_folders_reads_each_case_where_it_is_and_refuses_a_na
     (tmp_path / "benchmarks/gui-python/cases/alpha/source.json").write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="alpha is in two folders"):
         SUMMARY(tmp_path, first, tmp_path / "report")
+
+
+def test_a_pilot_group_asks_the_model_only_outside_the_base_plan_and_a_wrong_name_stops_the_launch():
+    environment = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot.py"))["environment"]
+    base = environment("base-2", "both", "3", 5)
+    assert (base["KIRI_CORPUS_LLM"], base["KIRI_PLANNER"], base["KIRI_SKILLS"], base["KIRI_CORRECT"]) == ("0", "0", "off", "0")
+    assert (base["KIRI_PILOT_REPEAT"], base["KIRI_CORPUS_ENDPOINT"], base["KIRI_READERS"]) == ("2", "base", "1")
+    large = environment("27b-3", "both", "3", 5)
+    assert large["KIRI_CORPUS_ENDPOINT"] == "openrouter-qwen-27b" and large["KIRI_READERS"] == "5"
+    assert (large["KIRI_CORPUS_LLM"], large["KIRI_PLANNER"], large["KIRI_SKILLS"], large["KIRI_CORRECT"]) == ("1", "1", "both", "3")
+    with pytest.raises(ValueError, match="a group is one of"):
+        environment("27b-4", "both", "3", 5)

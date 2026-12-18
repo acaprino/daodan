@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: "Select a Modal run. pilot launches 45 Kiri cases with paid OpenRouter inference."
+        description: "Select a Modal run."
         type: choice
-        options: [suite, proof, measure, vision, tests, corpus, pilot, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
+        options: [suite, proof, measure, vision, tests, corpus, report, secrets, client-events, compare-effort, retry-sample, compare-free-slot, iced-free-slot, verified-report]
         required: true
       allow_openrouter:
         description: "vision only: authorize a separate paid openrouter-sonnet attempt if janura-fast fails"
@@ -75,7 +75,7 @@ on:
         options: [both, repository, "off", method, technology]
         default: both
       correct:
-        description: "pilot or corpus with planner: correction rounds using Kiri's report (additional paid calls)"
+        description: "corpus with planner: correction rounds using Kiri's report (additional paid calls)"
         type: choice
         options: ["3", "2", "1", "0"]
         default: "3"
@@ -108,7 +108,7 @@ env:
 
 jobs:
   modal:
-    if: inputs.run != 'corpus' && inputs.run != 'pilot' && inputs.run != 'report' && inputs.run != 'verified-report'
+    if: inputs.run != 'corpus' && inputs.run != 'report' && inputs.run != 'verified-report'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -300,48 +300,6 @@ jobs:
         with:
           name: daodan-kiri-238-progetti
           path: report/
-          if-no-files-found: error
-
-  pilot:
-    if: inputs.run == 'pilot'
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false # the nine groups run together: each has its own VMs, and its readers call a hosted endpoint
-      matrix:
-        repetition: [1, 2, 3]
-        profile: [base, openrouter-qwen-9b, openrouter-qwen-27b]
-    env:
-      ONLY: normcap,healthchecks,paperless-ngx,alacritty,lldap
-      KIRI_PILOT_REPEAT: ${{ matrix.repetition }}
-      KIRI_CORPUS_ENDPOINT: ${{ matrix.profile }}
-      KIRI_CORPUS_LLM: ${{ matrix.profile != 'base' && '1' || '0' }}
-      KIRI_PLANNER: ${{ matrix.profile != 'base' && '1' || '0' }}
-      KIRI_SKILLS: ${{ matrix.profile != 'base' && inputs.skills || 'off' }}
-      KIRI_CORRECT: ${{ matrix.profile != 'base' && inputs.correct || '0' }}
-      KIRI_VERIFY: "1"
-      KIRI_AUTO_APPROVE: "1"
-      KIRI_READERS: "5" # one reader per project: OpenRouter has no single model slot to wait for
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.13"
-      - name: Run five pinned projects in Kiri
-        run: |
-          python -m pip install -q modal
-          modal run benchmarks/module-runtime/modal_corpus.py --only "$ONLY" --parallel 5 --out pilot/kiri-corpus-0.json
-      - name: Check coverage and the per-module budget for this repetition
-        if: "!cancelled()"
-        run: |
-          python benchmarks/module-runtime/summarize.py --inputs pilot --out pilot --only "$ONLY" --run-id "$GITHUB_RUN_ID"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: kiri-pilot-${{ matrix.profile }}-${{ matrix.repetition }}
-          path: pilot/
           if-no-files-found: error
 
   corpus-plan:
