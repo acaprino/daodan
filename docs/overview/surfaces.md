@@ -103,6 +103,10 @@ The App records the graph when the selected analysis finishes. For a local proje
 `project.rev` gives the new revision. In the App, choose **Apri un file .daodan…** and open the file at
 `project.path`. The App opens a copy, so reopen the file to see later publications.
 
+In **Cronologia del file di progetto**, each new analysis names the interface and, when available, the account
+that started it. A file can carry labels from another computer. Treat them as claims. Under **Schede**, a
+Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
+
 1. Select a node and open **Cronologia del nodo** to see changes from analyses and people.
 2. Open **Chi ha scritto e confermato un campo** and choose a field. If a new tool version returns the same
    confirmed value, the producer changes and the person who confirmed it stays on record.

@@ -20,7 +20,8 @@ def _version() -> str:
     except importlib.metadata.PackageNotFoundError:
         pass
     try:
-        return tomllib.loads((Path(__file__).resolve().parents[2] / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+        metadata = Path(__file__).resolve().parents[2] / "pyproject.toml"
+        return tomllib.loads(metadata.read_text(encoding="utf-8"))["project"]["version"]
     except (OSError, KeyError, tomllib.TOMLDecodeError):
         return "unknown"
 
@@ -63,7 +64,7 @@ def _destination(project: Path, root: Path, target: Path) -> Path:
     """Only a checkout in the App's own workspace shares its repository's file. A local target has its own history."""
     from daodan.core import egress
     work = repository.default_work()
-    if project == target.parent and target.is_relative_to(work / "repositories"):
+    if root == target and project == target.parent and target.is_relative_to(work / "repositories"):
         path = egress.project_file_of(str(target))
         if path is not None and path.parents[3] == work:
             return path

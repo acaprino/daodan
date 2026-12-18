@@ -855,7 +855,7 @@ def test_publication_records_one_history_for_cli_and_mcp(tmp_path, monkeypatch, 
         capsys.readouterr()
         monkeypatch.setattr(egress, "person", lambda: "publisher#other")
         assert snapshot.publish_run(run)["published"] is False
-        for file in ("knowledge/navigation.md", "knowledge/documentation-leads.md", *snapshot.PHASE_FILES):
+        for file in ("knowledge/navigation.md", "knowledge/documentation-leads.md", *snapshot.PHASE_FILES[:7]):
             (run / file).parent.mkdir(exist_ok=True)
             (run / file).write_text("delivered", encoding="utf-8")
         cards = card_store.default_cards_path(manifest)
