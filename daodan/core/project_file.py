@@ -930,8 +930,8 @@ def release(db: sqlite3.Connection, *, object_id: str, field_path: str, author: 
 def _settle(db, current, object_id, field_path, value, action, base, author, summary, *, kind, resolved=(),
             value_of=None, producer=None) -> int:
     """A revision with the field at `value` and the edit `action`: a `confirm` of that value (of the `set`
-    `value_of`, or of the analysis), or a `release`. `producer`, where given, is who brought `value` (a conflict's
-    incoming provenance): the field takes it, since the version held another value's."""
+    `value_of`, or of the analysis), or a `release`. The edit always goes into the history. Only a change of value
+    or producer needs a new version, just as at re-analysis."""
     now = state(db, current, [object_id]).get(object_id)
     if now is None:
         raise ProjectError(f"nessun oggetto attivo {object_id}")
@@ -939,10 +939,13 @@ def _settle(db, current, object_id, field_path, value, action, base, author, sum
               "value": _ABSENT if action == "release" else value, "value_of": value_of}
     fields, sources = _put(now["fields"], field_path, value), dict(now["sources"])
     if producer is not None:
-        sources[_field_key(field_path)] = {column: producer[column] for column in PRODUCER_FIELDS if producer.get(column)}
+        # A field can already have this producer through its payload or the object's origin.
+        previous, previous_producer = incoming(record, now)
+        if previous != value or any(previous_producer.get(key) != producer.get(key) for key in PRODUCER_FIELDS):
+            sources[_field_key(field_path)] = {key: producer[key] for key in PRODUCER_FIELDS if producer.get(key)}
+    opened, closed = _delta({object_id: now}, [{**now, "fields": fields, "sources": sources}])
     return commit(db, expected_head=current, kind=kind, author=author, summary=summary,
-                  opened=[{**now, "fields": fields, "sources": sources}], closed=[object_id],
-                  edits=[record], resolved=resolved)
+                  opened=opened, closed=closed, edits=[record], resolved=resolved)
 
 
 def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str) -> int:

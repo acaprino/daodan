@@ -113,6 +113,10 @@ Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
 3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
    **Torna all’analisi** releases a choice so the field follows the next analysis.
 
+When an analysis disagrees with a choice, **Tieni la modifica** confirms the current value and **Usa il valore
+in arrivo** confirms the proposal. **Segui l’analisi** releases the choice. Each decision appears in the history.
+If the value and producer stay the same, the decision keeps the current object version.
+
 See [Recording a published run](../specs/project-file.md#recording-a-published-run) for file locations and failures.
 
 ## MCP server
