@@ -916,14 +916,15 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
                 self.assertEqual(result["state"], "unavailable")
                 self.assertEqual(result["reason"], cause)
                 self.assertEqual(result["install"], remedy)
-                self.assertEqual((result["indexes"], Recorder.calls, self.asked), ([], [], []))
+                ran = [argv for argv in Recorder.calls if Path(argv[0]).stem.lower() != "git"]  # git: what the copy holds
+                self.assertEqual((result["indexes"], ran, self.asked), ([], [], []))
 
     def test_memory_below_the_container_limit_is_unavailable(self):
         with mock.patch.object(container, "free_memory", return_value=2**30), mock.patch("subprocess.Popen", Recorder):
             result = java.index(self.project, self.work, roots={""}, engine=self.engine)
         self.assertEqual(result["state"], "unavailable")
         self.assertIn("1.0 GB of memory free", result["reason"])
-        self.assertEqual(Recorder.calls, [])
+        self.assertEqual([argv for argv in Recorder.calls if Path(argv[0]).stem.lower() != "git"], [])
 
     def test_a_build_failure_is_failed_with_the_output_tail(self):
         tail = "[ERROR] COMPILATION ERROR : fx/Use.java:[3,1] cannot find symbol\n12:00 ERROR scip-java: no index"

@@ -10,7 +10,8 @@ import shlex
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
-from .base import PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
+from .base import (PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, perimeter_files,
+                   restore_line, restores_for)
 from .mise import TOOL_VERSIONS
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
@@ -613,15 +614,9 @@ def build_tools(record: dict) -> dict[str, list[str]]:
 
 
 def restore_lines(project_dir: Path) -> str:
+    """The Gradle and Maven restores of the build files the container's copy holds (`perimeter_files`)."""
     marks = {mark for manager in ("gradle", "maven") for mark in RESTORES[manager]["marks"]}
-    skipped = {"build", "target", "node_modules"}
-    files = [
-        path.relative_to(project_dir).as_posix()
-        for path in Path(project_dir).rglob("*")
-        if path.name in marks
-        and path.is_file()
-        and not any(part.startswith(".") or part in skipped for part in path.relative_to(project_dir).parts[:-1])
-    ]
+    files = [rel for rel in perimeter_files(project_dir) if posixpath.basename(rel) in marks]
     return "".join(
         restore_line(RESTORES, manager, folders) + "\n"
         for manager, folders in restores_for(RESTORES, files).items()
