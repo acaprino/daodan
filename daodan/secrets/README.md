@@ -93,8 +93,9 @@ The default `configured_literal` check requires letters and digits, paired quote
 rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64
 ([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-4)) writes 63 as `/`, so one `openssl rand -base64` value
 in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. A random value
-without a digit stays readable (one 20-character base64url key in 30): an entropy floor also masked references
-such as `settings.DB_PASSWORD` (rule 31 of [the benchmark](../../benchmarks/secret-detection/README.md)). The
+without a digit stays readable (one 20-character base64url key in 30): an entropy floor masks it, but also the
+reference `settings.DB_PASSWORD` and two placeholders the tests keep readable, so taking it is the owner's
+decision (rule 31 of [the benchmark](../../benchmarks/secret-detection/README.md)). The
 expression sets the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.

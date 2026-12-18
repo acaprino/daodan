@@ -851,17 +851,22 @@ without masking words?
     secrets of another shape (rule 22); `false_positives.py --check-settings` and the Stack Analyzer probes pass as
     before. Otherwise the digit test stays, and a value without a digit stays a known gap with its test.
 
-**Result of rule 31**, not taken. With the floor, a random value without a digit is masked at the 132 generic named
-settings of `.env` (32 letters: 132 instead of 1; 20 characters of base64url's letters, `-` and `_`: 130 instead of
-0, the other two at or under the floor). The 589 findings of the 80 projects and the 366 of the extra corpus do not
-change, nor do the 291 negatives masked; the scoped settings pass 8,175 checks and the probes 387 of 387. The tests
-do not hold: `tests/test_secrets_adversarial.py` finds the reference `settings.DB_PASSWORD` masked at `DB_PASSWORD=`
-in `.env` and in a Maven `<password>`, a value a model reads (rule 22 sends it to the owner), and the own rules' tests
-two placeholders (`bb_live_lowercase_identifier_without_digits_or_caps`, `django-insecure-$(KEY)`). Telling a random value from a
+**Result of rule 31**: the conditions it writes hold, it is not taken on one it does not write, and taking it is the
+owner's decision. With the floor, a random value without a digit is masked at the 132 generic named settings of
+`.env` (32 letters: 132 instead of 1; 20 characters of base64url's letters, `-` and `_`: 130 instead of 0, the other
+two at or under the floor). The 589 findings of the 80 projects and the 366 of the extra corpus do not change, nor
+do the 291 negatives masked; the scoped settings pass 8,175 checks and the probes 387 of 387. Those negatives are the
+catalogues', as `false_positives.py` lists them: rule 22, which rule 31 cites, also writes the negatives of Daodan's
+own rules in their tests, and rule 31 did not name them. With it 8 tests fail: `tests/test_secrets_adversarial.py`
+finds the reference `settings.DB_PASSWORD` masked at `DB_PASSWORD=` in `.env` and in a Maven `<password>` (2 cases),
+a value a model reads; the own rules' tests find two placeholders masked,
+`bb_live_lowercase_identifier_without_digits_or_caps` (1 case) and `django-insecure-$(KEY)` (4), no harm by rule 10;
+and the gap's own strict xfail passes. A test's expectation is not changed to take a rule, and rule 22 sends the
+masked reference to the owner with what leaving the floor out loses (the values above). Telling a random value from a
 reference or a phrase takes Betterleaks's `failsTokenEfficiency` (`internal/exprruntime/bindings_filter.go`, the
-cl100k BPE vocabulary through `tiktoken-go`), which the engine does not run. The digit test stays; the value without a
-digit is a known gap (`test_a_random_value_without_a_digit_is_masked_at_every_named_setting`, strict xfail) and a row
-of the Known secret holes table.
+cl100k BPE vocabulary through `tiktoken-go`), which the engine does not run. Until the owner decides, the digit test
+stays; the value without a digit is a known gap (`test_a_random_value_without_a_digit_is_masked_at_every_named_setting`,
+strict xfail) and a row of the Known secret holes table.
 
 ### Placeholders, tails, extents and public values, 17 December 2026
 
