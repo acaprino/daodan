@@ -861,6 +861,10 @@ oracle, in 48 of 48 (1). On both corpora none of the five masks anything the cat
 results: 563 cases pass and 64 are known gaps (553 and 69 before, without the Dynatrace format). Titus's `np.azure.7`
 fails: it has no boundary of its own and masks part of the oracle's Azure client secret when characters of its
 alphabet follow it, so it stays under `except` and the URL-query case of `azure-ad-client-secret` stays in `KNOWN`.
+Dynatrace's token format gives every token a public part of 24 characters, and `np.dynatrace.1` reads only that length.
+Its [page on OAuth clients](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients)
+shows a client ID with a public part of 8 (`dt0s17.ABCDE123`, an example) and no client secret. If a client secret
+carries a public part of another length, no rule reads it: no Dynatrace token is in the 105 projects to settle it.
 
 **Result of rule 30**: not taken. Its measures hold: against Betterleaks's rule, the bounded one masks nothing that
 rule leaves on either corpus, drops one `not_secret` of the extra corpus (a 32-letter Vue identifier after `Inbox,`),
@@ -871,7 +875,10 @@ for a documented shape seen in at least 2 projects, and no Box token is in any o
 of the Box rule in the 13,401 files holding `box` of the 80). An override cannot add a boundary
 (`patterns._validate` lets one set only `take`, `path`, `behind` and `prefer_over`). Betterleaks's rule stays, by rule
 32, and the bounded expression is the proposal of its row in
-[the upstream register](../../docs/upstream-gaps.md#register-of-forks-and-gaps).
+[the upstream register](../../docs/upstream-gaps.md#register-of-forks-and-gaps). Rule 30 was refused on a condition
+its own text did not name: rule 11 binds every rule of Daodan's own before the decision rule that takes it, whether
+that rule names it or not, and rules 30, 31 and 33 do not. Rules 31 and 33 meet it: Microsoft documents the syntax
+they read, and a password in that syntax stands in 4 of the 80 projects.
 
 **Result of rule 31**: taken. Daodan's `connection-string-password` replaces Titus's `kingfisher.dotnet.connstring.1`
 under `dotnet.connection-string`. The other upstream readers stay out: Kingfisher's
@@ -906,6 +913,11 @@ the upstream register: Kingfisher's `connection-string.password.odbc-braced` mas
 `kingfisher.azurestorage.2` masks an npm `sha512-` integrity value (1), Titus's `kingfisher.recaptcha.1` a public
 reCAPTCHA site key (1), and Betterleaks's `brave-search-api-key` (6) and Titus's `np.wpengine.1` (2) runs inside the
 base64 of images and sounds in notebook outputs. 12 `not_secret` stay masked there, none on the 80 projects.
+Rule 32 waits for the owner's confirmation. CORP-05 left the choice to the owner: apply rule 9, which puts each of the
+7 rules under `except`, or amend it for a corpus extension. Rule 32 is such an amendment, written by the stage, so its
+two exceptions to rule 9 (a rule its identity needs for a probe, and a `not_secret` that hides no text a reader uses)
+and the 12 masks they keep stand only once the owner confirms them. If the owner holds rule 9 as written, the 6 rules
+that still mask a `not_secret` go under `except`, and what they alone read becomes a gap.
 
 **Decision rule**, written on 18 December 2026 after the stage's review and before its measure. The review found two
 defects of rule 31's reader on synthetic connection strings, which rule 31's measures did not hold. It read each pair
