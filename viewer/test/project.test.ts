@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, objectQuery, objectRow, openConflicts, pathError,
+  analysisNameOf, answerLogRow, answerRow, commandLogRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, objectQuery, objectRow, openConflicts, pathError,
   confirmable, fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
   recordValue, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
 import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, ObjectEntry, Project, Revision } from '../app/project.ts';
+import { openedRevision } from '../app/snapshot.ts';
 import { STORAGE } from '../app/storage.ts';
 
 const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
@@ -170,10 +171,31 @@ test('a renamed node derives its original analysis name from base_json across re
   assert.deepEqual(releaseBody(null, 'component:server', 'name'), { ref: 'component:server', field: 'name' });
 });
 
+test('edit reasons are optional for a node and a card, and appear in the field and the object history', () => {
+  const summary = 'Nome usato nel manuale';
+  assert.deepEqual(editBody(null, 'm', 'name', ' Uno ', '  '), { ref: 'm', field: 'name', value: 'Uno' });
+  assert.equal(recordEditBody(null, 'card:s1', '/payload/notes', 'x', '  spiegazione ').summary, 'spiegazione');
+  assert.ok(fieldRow({ ...steps[2], summary }).about.includes(summary));
+  assert.ok(objectRow({ ...changes[2], summary, edits: [{ field_path: '/name', action: 'set' }] }).about.includes(summary));
+  assert.ok(revisionRow({ ...renamed, summary }).about.includes(summary));
+});
+
+test('the logs keep removed answers and commands readable apart from pending approvals', () => {
+  assert.deepEqual(answerLogRow({ ...received[0], answer: 'forget' }), {
+    name: 'git.example.com', about: 'Risposta rimossa · bob · 2026-11-28 09:00:00 UTC',
+  });
+  const command = { kind: 'tests' as const, root: 'api', runner: 'pytest', argv: ['pytest', '-q'], by: 'user' as const,
+    author: 'ada', stated_at: '2026-12-01T10:00:00+00:00' };
+  assert.deepEqual(commandLogRow({ ...command, action: 'remove' }), {
+    name: 'Esecuzione dei test in api · pytest', about: '2026-12-01 10:00:00 UTC · Comando rimosso · ada · pytest -q',
+  });
+  assert.ok(commandLogRow({ ...command, action: 'confirm', proposed_by: 'assistant' }).about.includes('proposto dall’assistente'));
+});
+
 test('the network answers of a received file say host, answer, author and date, and are confirmed all or none', () => {
   assert.deepEqual(received.map(answerRow), [
-    { name: 'git.example.com', about: 'Consenti sempre per il progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
-    { name: 'bad.example.com', about: 'Blocca sempre · bob · 2026-11-27 18:30:00 UTC' },
+    { name: 'git.example.com', about: 'Consenti sempre per il progetto · bob · 2026-11-28 09:00:00 UTC · autore non verificato' },  // the words of the answer
+    { name: 'bad.example.com', about: 'Blocca sempre · bob · 2026-11-27 18:30:00 UTC · autore non verificato' },
   ]);
   assert.deepEqual(confirmAnswersBody(received, true), { hosts: ['git.example.com', 'bad.example.com'] });
   assert.deepEqual(confirmAnswersBody(received, false), { hosts: [] });
@@ -219,6 +241,7 @@ test('the project is read with the graph, and a change made by hand is sent with
   const answers: Record<string, unknown> = {
     '/api/app/graph': { grouping: 'modules', nodes: [], open: [], edges: [], files: 0, unassigned: { count: 0 } },
     '/api/app/project/history': { head: 3, revisions: project.revisions },
+    '/api/app/project/logs': { commands: [], answers: received },
     '/api/app/project/conflicts': { head: 3, conflicts: project.conflicts },
     '/api/app/project/network': { answers: project.answers },
     '/api/app/project/edit': { rev: 4 },
@@ -245,11 +268,15 @@ test('the project is read with the graph, and a change made by hand is sent with
   for (let i = 0; i < 5; i++) await turn();
   assert.deepEqual(model.snapshot().project, project);
   const asked = (path: string) => calls.filter(call => call.path === path).length;
+  assert.equal(openedRevision(model.snapshot()), null);
+  assert.equal(asked('/api/app/project/logs'), 0);
+  assert.deepEqual(await model.loadProjectLogs(), { commands: [], answers: received });
+  assert.equal(asked('/api/app/project/logs'), 1);
   const before = [asked('/api/app/graph'), asked('/api/app/project/history')];
-  assert.equal(await model.changeNode('component:server', 'name', 'Il backend'), true);
+  assert.equal(await model.changeNode('component:server', 'name', 'Il backend', '  Come nel manuale  '), true);
   for (let i = 0; i < 5; i++) await turn();
   assert.deepEqual(calls.find(call => call.path === '/api/app/project/edit')?.body,
-    { ref: 'component:server', field: 'name', value: 'Il backend', base_rev: 3 });
+    { ref: 'component:server', field: 'name', value: 'Il backend', base_rev: 3, summary: 'Come nel manuale' });
   assert.deepEqual([asked('/api/app/graph'), asked('/api/app/project/history')], [before[0] + 1, before[1] + 1]);
   assert.ok(notices.includes('Modifica salvata nel file di progetto.'));
   assert.equal(model.snapshot().projectBusy, '');
@@ -294,10 +321,10 @@ test('the project is read with the graph, and a change made by hand is sent with
   model.pickRecordKind('card');
   await Promise.all([model.loadRecords(), model.loadRecords()]);
   assert.equal(asked('/api/app/project/records'), 3);
-  assert.equal(await model.editRecord('card:s1', '/payload/side_effects', ['writes the ledger']), true);
+  assert.equal(await model.editRecord('card:s1', '/payload/side_effects', ['writes the ledger'], 'Registro contabile'), true);
   for (let i = 0; i < 5; i++) await turn();
   assert.deepEqual(calls.filter(call => call.path === '/api/app/project/edit').at(-1)?.body,
-    { ref: 'card:s1', field: '/payload/side_effects', value: ['writes the ledger'], base_rev: 3 });
+    { ref: 'card:s1', field: '/payload/side_effects', value: ['writes the ledger'], base_rev: 3, summary: 'Registro contabile' });
   assert.ok(notices.includes('Campo salvato nel file di progetto.'));
   assert.equal(await model.releaseRecord('card:s1', '/payload/side_effects'), true);
   for (let i = 0; i < 5; i++) await turn();
@@ -351,6 +378,9 @@ test('uploading a .daodan file activates its context, switches to the graph and 
   assert.deepEqual(uploaded, { path: '/api/app/project/upload', search: '?name=shop.daodan', contentType: 'application/octet-stream' });
   assert.equal(model.snapshot().kept.screen, 'overview');
   assert.equal(model.snapshot().server?.context?.opened_file, 'shop.daodan');
+  assert.equal(openedRevision(model.snapshot()), 1);
+  const edited = { ...model.snapshot(), project: { ...project, head: 4 } };
+  assert.equal(openedRevision(edited), 1);
   const graphsBefore = calls.filter(call => call.path === '/api/app/graph').length;
   const historiesBefore = calls.filter(call => call.path === '/api/app/project/history').length;
   assert.equal(graphsBefore, 1);

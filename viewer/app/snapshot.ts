@@ -103,6 +103,8 @@ type Run = Pick<Snapshot, 'server'>;
 const FINAL: readonly unknown[] = ['fresh', 'unavailable', 'failed', 'off'];
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
 export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
+// The server remembers the head at opening. The working copy's project.head advances with local edits.
+export const openedRevision = (s: Run) => isOpenedFile(s) ? s.server?.project?.rev ?? null : null;
 export const slug = (c: Context | null) =>
   (!c ? '' : c.repository.owner ? `${c.repository.owner}/${c.repository.name}` : c.name || c.repository.name);
 export const pass = (s: Run): Pass => s.server?.run?.pass ?? {};

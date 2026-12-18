@@ -491,6 +491,19 @@ def test_exact_sites_match_first_and_a_line_shift_must_be_unambiguous(tmp_path, 
         assert {place: prior for place, oid in after.items() for prior, prev in before.items() if oid == prev} == kept
 
 
+def test_the_reason_for_an_edit_survives_in_all_three_histories(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        project_file.edit(db, object_id=module, field_path="/name", value="Core", author="ada", base_rev=1,
+                          summary="As in the manual")
+    with closing(project_file.open_project(path)) as db:
+        for entries in (project_file.history(db), project_file.object_history(db, module),
+                        project_file.field_history(db, module, "/name")):
+            assert entries[-1]["summary"] == "As in the manual"
+
+
+
 def test_edits_name_the_person_without_claiming_the_proposal_or_its_classification(tmp_path):
     env = _envelope()
     core = next(item for item in env["entities"] if item["ref"] == "module:core")

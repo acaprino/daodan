@@ -107,11 +107,26 @@ In **Cronologia del file di progetto**, each new analysis names the interface an
 that started it. A file can carry labels from another computer. Treat them as claims. Under **Schede**, a
 Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
 
+When you open a file from disk, **File aperto · autori non verificati** gives the last revision already
+in that file. A later edit to your working copy has a higher revision number. Opening another copy resets
+that boundary, even if the labels in it match your own.
+
+When changing a name, description or editable card field, use **Motivo della modifica (facoltativo)** to
+explain the choice in one line. The reason travels with every copy. Leave out secrets and personal details.
+
 1. Select a node and open **Cronologia del nodo** to see changes from analyses and people.
 2. Open **Chi ha scritto e confermato un campo** and choose a field. If a new tool version returns the same
    confirmed value, the producer changes and the person who confirmed it stays on record.
 3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
    **Torna all’analisi** releases a choice so the field follows the next analysis.
+
+For the system map, open **Schede** and choose **Mappa di sistema: nodi**, **Mappa di sistema: flussi**
+or **Mappa di sistema: aree**. Open a record, choose **Campo** and read its history. **Conferma** keeps
+the current value and its producer.
+
+Under **Cronologia del file di progetto**, open **Registri dei comandi e delle risposte di rete**.
+Both lists show the latest action first. They include commands that were removed and network answers
+that were forgotten. Reading a list gives no permission to run a command or contact a host.
 
 If a call moves to another line in the same file, check **Cronologia dei passi**. The App keeps the history
 and confirmations when the call can be identified uniquely after matching unchanged locations. If several

@@ -33,6 +33,10 @@ It also owns the engine adapters: the one code path through which Daodan itself 
   project. What fails is dropped with a gap.
 - **Proposals only.** A command from a model is `proposto` (proposed): `dynamic.preselected` never picks it, and it
   runs only when a person does. A module proposal stays `proposed` and `inferred`.
+- **Attribution.** The [project file](../../specs/project-file.md#technical_records) versions the system map,
+  flow cards and Meta-Code cards. It records the tool that wrote the payload, manual edits and confirmations.
+  A model name is available only when the producer supplied it. The account that started an analysis is
+  recorded separately. Names arriving in a file are unverified.
 - **Limits.** One task lasts at most `engines.SECONDS = 900` s; `remote` makes at most `engines.TURNS = 24` tool
   rounds; an engine probe lasts 120 s.
 
@@ -43,8 +47,6 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Route union.** The contract takes [connection points](../../concepts/flows-and-links.md) from tools alone, and the
   module docstring of `daodan/core/pipeline/__init__.py` says the routes are counted "with no rule of the model";
   the code does [otherwise](#recorded-link-rules-in-the-route-union).
-- **Lost provenance.** System-map records, flow cards and Meta-Code cards lack a general author field.
-  The flow inventory keeps the source of each entry classification when supplied.
 - **Scope of the `commands` task.** `commands.ASKED` covers starts, tests and installations. The model can validate
   CI prerequisites and propose missing packages and their installer. `_module` gives no module edges. The
   file-pick call runs only when a unit's files exceed `READ = 24_000` characters.

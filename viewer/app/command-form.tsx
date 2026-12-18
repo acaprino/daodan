@@ -42,7 +42,7 @@ export function CommandDialog() {
   return <Dialog open={draft !== null} onOpenChange={open => { if (!open) model.hideCommand(); }} drawer
     title="Comandi del progetto"
     description={opened
-      ? 'La conferma vale solo per la copia aperta. Per eseguire i comandi servono i sorgenti del progetto.'
+      ? 'Gli autori indicati nel file non sono verificati. La conferma vale solo per la copia aperta. Per eseguire i comandi servono i sorgenti del progetto.'
       : 'Il comando che imposti entra nell’elenco dei comandi da eseguire, già scelto davanti a quelli della CI e del progetto, e gira quando lo avvii, solo nel container. Quello proposto dall’assistente, o impostato da un altro autore, aspetta la tua conferma.'}
     footer={<>
       <Button variant="ghost" disabled={busy !== ''} onClick={model.hideCommand}>Chiudi</Button>
