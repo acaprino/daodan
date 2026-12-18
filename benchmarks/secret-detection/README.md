@@ -993,7 +993,8 @@ the intake report lists the other five with their flags (`SEC101/102` `HighEntro
 - The Stack Analyzer probes pass 387 of 387 (69 masked as opaque) and the scoped settings 9,920 checks, with the
   source and without it; the per-ID CSV is the same. The time on the corpus (`measure_rules.py --times`, interleaved):
   78.9 and 78.5 s without the source (908 rules), 79.7 and 79.2 s with it (974), 158.9 s against 157.4 s, 1.0 % more,
-  with other measures running on the machine's four CPUs.
+  with other measures running on the machine's four CPUs; the verification's own interleaved measure gave 78.1 and
+  78.1 s without it and 78.9 and 81.0 s with it, 159.9 s against 156.2 s, 2.4 % more.
 
 So 72 of the 74 patterns enter, in 66 variants (one for each distinct expression) under 26 identities: they join
 `nuget.api-key`, `azure.storage-account-key`, `azure.ad-client-secret`, `azure.search-query-key`,
