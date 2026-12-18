@@ -292,7 +292,7 @@ def test_a_unit_s_calls_hold_its_header_the_files_chosen_within_the_count_and_on
     assert [rel for text in reads for rel in ("a.yml", "b.yml", "huge.md", "c.yml") if f"=== {rel} ===" in text] == ["b.yml", "a.yml"]
     assert "40| run: make b\n" in reads[0] and "LAST" not in reads[0]
     assert reads[-1].endswith("SO FAR: starts make b\nLAST")  # only the unit's last call may propose, knowing what was found
-    assert [one["argv"] for one in output["commands"]] == [["make", "b"], ["make", "a"]]  # joined, each once
+    assert [one["argv"] for one in output["commands"]] == [["make", "b"], ["make", "a"]]  # each call's, in order
     assert box.asked(asked, lambda *_: None, there) is None  # calls made, none answered
     assert box.asked(asked, ask, None)["commands"] == []  # without a project no file is read
 
@@ -332,6 +332,11 @@ def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(
         ("box_modules_unanswered", "no answer: api")]
     assert delegated_tasks.state(box.TASK, path, "sources", {}) == "stale"
     assert record["version"] == box.VERSION == 9  # a record of 8, which may have left a unit with no gap, is not read
+    names = [f"unit-{index}-{'x' * 40}" for index in range(10)]  # more than one gap's text holds
+    gaps = box.check(asked, {**answer(), "unanswered": names}, None)[1]
+    details = [gap["detail"] for gap in gaps if gap["kind"] == "box_modules_unanswered"]
+    assert len(details) > 1 and all(len(detail) <= delegated_tasks.GAP_TEXT for detail in details)
+    assert [name for detail in details for name in detail.removeprefix("no answer: ").split(", ")] == names  # whole
 
 
 def test_a_long_found_command_is_whole_or_its_first_word_partial_and_never_offered_cut(tmp_path):

@@ -712,9 +712,8 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     for unit_name in output.get("unread") or ():
         gaps.append(delegated_tasks.gap("box_evidence_partial",
                                         f"{unit_name}: none of its chosen evidence files could be read"))
-    if unanswered := output.get("unanswered"):
-        gaps.append(delegated_tasks.gap("box_modules_unanswered",
-                                        f"no answer: {', '.join(unanswered)}"[:delegated_tasks.GAP_TEXT]))
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail)
+             for detail in delegated_tasks.named("no answer: ", output.get("unanswered") or [])]
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
     installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))

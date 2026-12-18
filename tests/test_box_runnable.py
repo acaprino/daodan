@@ -270,7 +270,7 @@ def test_the_input_comes_from_the_analysis_s_records_and_the_record_is_fresh_whi
     assert runnable.state(manifest, environment=setting) == "stale"  # another engine answers another record
 
 
-def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
+def test_a_row_s_starts_skip_image_plans_and_show_a_start_too_long_for_the_text_cut(monkeypatch, tmp_path):
     from daodan.core import technologies
     from daodan.core.dynamic import app
 
@@ -285,9 +285,10 @@ def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
         {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.shop"},
         {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "start"],
          "declared_in": "package.json#scripts.start"},
+        {"root": ".", "argv": ["sh", "-c", "x" * commands.FOUND_CHARS], "declared_in": "Makefile:4"},
     ]}
     [shop] = runnable.given(tmp_path / "manifest.sqlite", graph=graph, premap_record=found)["modules"]
-    assert shop["starts"] == ["npm start"]
+    assert shop["starts"] == ["npm start", "sh …"]  # its first word alone (`partial`) is never a whole start
 
 
 def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp_path):
