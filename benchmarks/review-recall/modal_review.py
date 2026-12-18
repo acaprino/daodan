@@ -22,7 +22,10 @@ cut links and the share of them its workers Read (`map_use`), and the reasons a 
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
-serves the checkout alone and never reaches a session.
+serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a janura profile of
+`.mukade/endpoints.json`, with `--llm-secret daodan-llm`) sends both sessions to that gateway's `/v1/messages` with
+its model for every alias; `--model` is then the profile's, and `--max-usd` caps nothing, since Claude Code prices
+only its own models.
 """
 from __future__ import annotations
 
@@ -253,13 +256,28 @@ def as_claimed(configuration: str, use: dict) -> list[str]:
     return units + [f"{job['job_id']} carries no map" for job in use["jobs"] if not job["documents"]]
 
 
+def gateway(environ: dict) -> list[str]:
+    """The `env` words that send Claude Code to an Anthropic-compatible gateway (`--endpoint`, a profile of
+    `.mukade/endpoints.json`): every model alias, subagents' included, names the gateway's model, and compaction and
+    output follow its window. None without an endpoint, so Claude Code reads its own key from the secret."""
+    url = environ.get("REVIEW_GATEWAY_URL")
+    if not url:
+        return []
+    model = environ["REVIEW_GATEWAY_MODEL"]
+    return [f"ANTHROPIC_BASE_URL={url}", f"ANTHROPIC_AUTH_TOKEN={environ[environ['REVIEW_GATEWAY_KEY_ENV']]}",
+            *(f"ANTHROPIC_DEFAULT_{size}_MODEL={model}" for size in ("OPUS", "SONNET", "HAIKU")),
+            f"CLAUDE_CODE_SUBAGENT_MODEL={model}",
+            f"CLAUDE_CODE_AUTO_COMPACT_WINDOW={environ['REVIEW_GATEWAY_WINDOW']}",
+            f"CLAUDE_CODE_MAX_OUTPUT_TOKENS={environ['REVIEW_GATEWAY_OUTPUT']}"]
+
+
 def session(project: Path, label: str, prompt: str, model: str, limit: int, max_usd: float) -> dict:
     """One `claude -p` session as `runner`, its stream in WORK. `timeout` ends claude through runuser; whatever of
     runner's is left (a server, a hook's refresh) is ended before the next session starts."""
     started = time.monotonic()
     stream, errors = WORK / f"{label}.jsonl", WORK / f"{label}.stderr"
     command = ["timeout", "-k", "60", str(limit), "runuser", "-u", "runner", "--",
-               "env", "-u", "CASE_GIT_TOKEN", "HOME=/home/runner", "DISABLE_AUTOUPDATER=1",
+               "env", "-u", "CASE_GIT_TOKEN", "HOME=/home/runner", "DISABLE_AUTOUPDATER=1", *gateway(os.environ),
                # The fork subagent is on by default only in `-p`: off, as in an interactive session.
                "CLAUDE_CODE_FORK_SUBAGENT=0",
                # `-p` stops background subagents after 10 idle minutes: a review wave can be quieter than that.
@@ -385,7 +403,7 @@ else:
 
     @app.local_entrypoint()
     def main(case: str, configuration: str, model: str, out: str, max_usd: float = 30.0,
-             llm_secret: str = "claude-code", git_secret: str = ""):
+             llm_secret: str = "claude-code", git_secret: str = "", endpoint: str = ""):
         if configuration not in FLAGS:
             raise SystemExit(f"configuration must be one of {', '.join(FLAGS)}")
         if _git("status", "--porcelain", "--", "daodan", "plugins", "benchmarks/review-recall"):
@@ -399,11 +417,21 @@ else:
         target.mkdir(parents=True, exist_ok=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
         secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
+        routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the janura profiles
+        if endpoint:
+            profile = json.loads((REPO / ".mukade/endpoints.json").read_text(encoding="utf-8"))["endpoints"][endpoint]
+            if profile.get("protocol") != "openai-chat" or "janura" not in profile["base_url"]:
+                raise SystemExit("only a janura profile is known to answer Anthropic's /v1/messages")
+            routed = [f"REVIEW_GATEWAY_URL={profile['base_url'].rstrip('/').removesuffix('/v1')}",
+                      f"REVIEW_GATEWAY_MODEL={profile['model']}", f"REVIEW_GATEWAY_KEY_ENV={profile['key_env']}",
+                      f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
+                      f"REVIEW_GATEWAY_OUTPUT={profile['max_output']}"]
+            model = profile["model"]
         box = modal.Sandbox.create(app=boxes, image=image, runtime="vm", cpu=4, memory=16384, timeout=LIMIT + 900,
                                    secrets=secrets)
         print("sandbox", box.object_id, flush=True)
         try:
-            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", "python", "-B", DRIVER,
+            process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1", *routed, "python", "-B", DRIVER,
                                json.dumps(source), configuration, model, str(max_usd), where, workdir="/repo",
                                timeout=LIMIT)
             code = process.wait()  # first: a read held open for hours fails on a short network outage
