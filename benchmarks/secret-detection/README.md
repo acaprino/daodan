@@ -900,6 +900,30 @@ the upstream register: Kingfisher's `connection-string.password.odbc-braced` mas
 reCAPTCHA site key (1), and Betterleaks's `brave-search-api-key` (6) and Titus's `np.wpengine.1` (2) runs inside the
 base64 of images and sounds in notebook outputs. 12 `not_secret` stay masked there, none on the 80 projects.
 
+**Decision rule**, written on 18 December 2026 after the stage's review and before its measure. The review found two
+defects of rule 31's reader on synthetic connection strings, which rule 31's measures did not hold. It read each pair
+up to 100 characters and at most 10 pairs between the server and the password, so a password Titus's rule had masked
+was left whole after 11 pairs, an option of 120 characters, a long file path or an Oracle descriptor written with
+spaces. It also masked a value that opens a template and that Titus's rule left, because a `$`, `%`, `*` or `{` stands
+among its first four characters: `#{pw}` (Ruby, one of rule 27's code forms), `<%=pw%>` (ERB), `[[${pw}]]`
+(Thymeleaf). The expression below was tried on those synthetic forms before this rule was written, so for them rule 33
+is no blind test. The corpora, the negatives, the settings and the probes are measured after it.
+
+33. (D2-providers) Rule 31's reader, again. `connection-string-password` keeps rule 31's syntax (a `Password` or `Pwd`
+    pair after a `;`, behind `Data Source` or `Server`) and takes the value whole. It changes two things. Between the
+    server's value and that `;` it reads what Titus's rule reads: up to 200 characters outside quotes and line breaks,
+    with any number of pairs. A value that starts with a letter or a digit is taken whole, as rule 31 takes it. A value
+    that starts with another character is taken only when its first four characters hold none of `$`, `%`, `*` and `{`,
+    the start Titus's rule requires of every value: there a reference or a template opens (`${…}`, `$(…)`, `%…%`,
+    `{…}`, `#{…}`, `<%=…%>`, `<?=$…?>`, `[[${…}]]`, `@{…}`). It is taken when three conditions hold. First, on synthetic
+    connection strings (`tests/test_secrets_own_rules.py`), every password Titus's rule masked, in whole or in part, in
+    pairs ended by `;`, is masked whole. Second, no code or reference that Titus's rule left is masked, the code forms
+    of rule 27 among them. Third, against the catalog of rule 31: on both corpora it loses no labelled `provider_token`
+    or `chosen_secret`, and what it adds is labelled and holds no `not_secret`; it masks no negative example the
+    shipped catalog leaves; the scoped settings and the probes pass as before. Some forms Titus's rule read outside the
+    syntax, which rule 31 left: pairs separated by a comma or a space, and a keyword that only ends in `Server` or
+    `Password`. They stay left, and are written in the register and among the known holes.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
