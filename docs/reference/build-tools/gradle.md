@@ -20,7 +20,7 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
-| 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each folder with a settings script (each is a build's root) and each top folder with only a build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`); a build an earlier command configured keeps that answer | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
+| 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each folder with a settings script (each is a build's root) and each top folder with only a build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`); a build an earlier command configured, and a project of a build it printed, keep that answer | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
 | 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
 
@@ -93,7 +93,8 @@ gradle <path>:run
 ## Limits and known gaps
 
 - A build whose settings did not evaluate is `model_failed`. One that failed while configuring keeps its projects
-  and is `model_partial`: its edges, targets and starts are unknown.
+  and is `model_partial`: its edges, targets and starts are unknown. An included build whose own run stops before its
+  settings, after an earlier run printed them, keeps that run's projects and is `model_partial` too.
 - Step 4 always runs Gradle `9.9.1`; the wrapper's version applies from step 5, as the
   [family](families/jvm.md#official-distributions-and-wrappers) says.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
@@ -107,7 +108,8 @@ gradle <path>:run
   in the background run closes that gap: Gradle's model states the targets the build sets, or the build sets none.
   The model runs with configure on demand off, so every project of the root build is configured; an included build
   that no project record shows configured (one the root build does not need) is configured in its own folder by its
-  own settings, and keeps its gap only when that run fails too.
+  own settings, and keeps its gap only when that run fails too. A project of the root build with settings of its own
+  is the root build's project: the root's run answers for its folder, and its own run is not read.
 - Step 5: a build that stops without `google-services.json` is `build_input_missing`. A build that gives no index and
   states a Java under 17 is built once more with its levels and toolchain raised: `build_edited`; a toolchain under 17
   where the plugin does not load is `jdk_unsupported`.

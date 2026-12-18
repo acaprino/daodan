@@ -170,10 +170,12 @@ def test_gradle_runs_in_each_build_s_root_with_the_registries_open():
 def test_a_build_with_its_own_settings_is_configured_in_its_folder_unless_a_build_above_configured_it(tmp_path):
     """`samples/demo` has its own settings and the root build does not include it: Gradle configures it in its own
     folder, so its project is a unit, its start is stated and the Java gap at its root is answered. `tooling`, which
-    the root includes and configured, keeps the root's answer: its own run (which fails alone) is not read."""
-    files = {"settings.gradle.kts": 'rootProject.name = "shop"\nincludeBuild("tooling")\n',
+    the root includes and configured, keeps the root's answer: its own run (which fails alone) is not read. `sub`,
+    a project of the root build with settings of its own, is the root's project: its own run is not a second unit."""
+    files = {"settings.gradle.kts": 'rootProject.name = "shop"\ninclude("sub")\nincludeBuild("tooling")\n',
              "build.gradle.kts": "plugins { java }\n", "tooling/settings.gradle.kts": 'rootProject.name = "tooling"\n',
-             "tooling/build.gradle.kts": "plugins { java }\n",
+             "tooling/build.gradle.kts": "plugins { java }\n", "sub/settings.gradle.kts": 'rootProject.name = "sub"\n',
+             "sub/build.gradle.kts": "plugins { application }\n",
              "samples/demo/settings.gradle.kts": 'rootProject.name = "demo"\n',
              "samples/demo/build.gradle.kts": "plugins { application }\n"}
     project = tmp_path / "proj"
@@ -183,29 +185,52 @@ def test_a_build_with_its_own_settings_is_configured_in_its_folder_unless_a_buil
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
 
-    def build(folder, name, nested):
+    def build(folder, name, nested, *subprojects):
         return {"kind": "build", "root": f"/work{folder}", "name": name, "nested": nested, "gradle": "9.9.1",
-                "projects": [{"path": ":", "dir": f"/work{folder}", "buildFile": f"/work{folder}/build.gradle.kts",
-                              "buildFileExists": True}]}
+                "projects": [{"path": path, "dir": f"/work{folder}{sub}", "buildFileExists": True,
+                              "buildFile": f"/work{folder}{sub}/build.gradle.kts"}
+                             for path, sub in ((":", ""), *subprojects)]}
 
-    def configured(folder, name, *applies):
-        return {"kind": "project", "build": name, "path": ":", "buildFile": f"/work{folder}/build.gradle.kts",
+    def configured(folder, name, *applies, path=":"):
+        return {"kind": "project", "build": name, "path": path, "buildFile": f"/work{folder}/build.gradle.kts",
                 "uses": [], "facts": {}, "applies": list(applies)}
 
     def answer(returncode, *records):
         return {"returncode": returncode, "root": "/work", "stderr": "alone it fails" if returncode else "",
                 "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
-    answers = {".": answer(0, build("", "shop", False), build("/tooling", "tooling", True), configured("", None),
+    answers = {".": answer(0, build("", "shop", False, (":sub", "/sub")), build("/tooling", "tooling", True),
+                           configured("", None), configured("/sub", None, "application", path=":sub"),
                            configured("/tooling", "tooling")),
+               "sub": answer(0, build("/sub", "sub", False), configured("/sub", None, "application")),
                "tooling": answer(1), "samples/demo": answer(0, build("/samples/demo", "demo", False),
                                                             configured("/samples/demo", None, "application"))}
     record = premap.write(manifest, sources=(jvm_files, gradle),
                           runner=lambda commands: [answers[command["cwd"]] for command in commands])
     assert sorted((u["root"], u["name"], u.get("display_name")) for u in record["units"]
                   if u["kind"] == "gradle-project") == [
-        (".", ":", "shop"), ("samples/demo", ":", "demo"), ("tooling", ":tooling", "tooling")]
-    assert [(s["root"], s["argv"]) for s in record["starts"]] == [("samples/demo", ["gradle", ":run"])]
+        (".", ":", "shop"), ("samples/demo", ":", "demo"), ("sub", ":sub", None), ("tooling", ":tooling", "tooling")]
+    assert [(s["root"], s["argv"]) for s in record["starts"]] == [("sub", ["gradle", ":sub:run"]),
+                                                                  ("samples/demo", ["gradle", ":run"])]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared"]
+
+
+def test_an_included_build_that_fails_alone_keeps_what_the_build_including_it_printed():
+    """The root build fails while configuring and has printed its settings, `tooling` among its builds; `tooling`'s own
+    run stops before its settings. Its unit stands, and its gap says what is unknown of it, not that its settings did
+    not evaluate."""
+    def build(folder, name, nested):
+        return {"kind": "build", "root": f"/w{folder}", "name": name, "nested": nested, "gradle": "9.9.1",
+                "projects": [{"path": ":", "dir": f"/w{folder}", "buildFile": f"/w{folder}/build.gradle.kts",
+                              "buildFileExists": True}]}
+
+    def answer(*records):
+        return {"root": "/w", "returncode": 1, "stderr": "Could not resolve a plugin",
+                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
+    read = gradle.read(None, [{"cwd": "."}, {"cwd": "tooling"}],
+                       [answer(build("", "app", False), build("/tooling", "tooling", True)), answer()])
+    assert sorted(unit["name"] for unit in read["facts"]["units"]) == [":", ":tooling"]
+    assert [(gap["kind"], gap["path"]) for gap in read["gaps"]] == [("model_partial", "."),
+                                                                    ("model_partial", "tooling")]
 
 
 def test_an_included_build_read_in_its_own_folder_names_its_edges_as_its_units_are():
