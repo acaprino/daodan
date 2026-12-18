@@ -243,6 +243,8 @@ decisione le tiene o le toglie una per una.
   `configure`, Micronaut perché la sua documentazione non era leggibile al momento della scrittura.
 - Ogni scheda porta accanto la pagina ufficiale da cui viene e sta in un sesto del bilancio (333 caratteri con il suo
   prefisso), così in un modulo ne entrano almeno sei (`tests/test_planner_context.py`).
+- Il [registro](../reference/planner-cards.md) tiene per ogni scheda la revisione, le pagine ufficiali, la versione
+  dello strumento e la data dell'ultimo controllo. Lo mantiene l'agente `planner-cards`.
 - Skill pubbliche già pronte, valutate il 18 dicembre: le raccolte di `SKILL.md` per framework insegnano a scrivere
   codice, e quelle che avviano un progetto portano i comandi di un progetto solo o danno al modello una shell. Qui solo
   Kiri esegue, quindi non se ne riusa nessuna.

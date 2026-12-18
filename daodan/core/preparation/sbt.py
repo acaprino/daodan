@@ -8,7 +8,7 @@ from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, fail
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
-    # https://www.scala-sbt.org/1.x/docs/Running.html and .../Multi-Project.html
+    # https://www.scala-sbt.org/1.x/docs/Running.html and https://www.scala-sbt.org/1.x/docs/Multi-Project.html
     "sbt": "Pass commands as arguments (sbt test) so sbt runs in batch mode and exits. With none it opens a "
            "shell and waits. In a multi-project build address a subproject as <id>/<task>.",
 }

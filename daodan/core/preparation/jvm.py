@@ -19,7 +19,8 @@ PLANNING = {
     # https://maven.apache.org/surefire/maven-failsafe-plugin/
     "maven": "Use the project's mvnw when present. test runs unit tests. Integration tests bound to Failsafe "
              "run only up to verify. In a multi-module build select the module from the root.",
-    # https://docs.gradle.org/current/userguide/gradle_wrapper.html and .../application_plugin.html
+    # https://docs.gradle.org/current/userguide/gradle_wrapper.html and
+    # https://docs.gradle.org/current/userguide/application_plugin.html
     "gradle": "Use the project's gradlew when present. run exists only with the application plugin. test runs "
               "unit tests and check the other verification tasks too. Name a task by its project path.",
     # https://docs.spring.io/spring-boot/maven-plugin/run.html

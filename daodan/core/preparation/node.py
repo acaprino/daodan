@@ -41,7 +41,7 @@ PLANNING = {
     # https://angular.dev/guide/testing and https://angular.dev/cli/test
     "angular": "Tests: check the workspace project, target and builder. Use the project's single-run CI "
                "invocation. A dev server is not a test. Keep named serve configurations distinct.",
-    # https://docs.npmjs.com/cli/v11/commands/npm-ci
+    # https://docs.npmjs.com/cli/commands/npm-ci
     "npm": "Restore: npm ci installs exactly the lockfile and fails when package.json and the lock disagree. "
            "It never updates the lock. Run a declared script with npm run in its own package or workspace.",
     # https://yarnpkg.com/cli/install
@@ -50,7 +50,8 @@ PLANNING = {
     # https://bun.sh/docs/cli/install and https://bun.sh/docs/cli/test
     "bunsh": "Restore: bun install --frozen-lockfile installs bun.lock without updating it. bun test is Bun's "
              "own runner. bun run test runs the package's test script. Use the one the project declares.",
-    # https://nextjs.org/docs/app/api-reference/cli/next and .../config/next-config-js/output
+    # https://nextjs.org/docs/app/api-reference/cli/next and
+    # https://nextjs.org/docs/app/api-reference/config/next-config-js/output
     "nextjs": "Start: next dev serves development on port 3000. next start serves only after next build. With "
               "output standalone the server is node .next/standalone/server.js. A build that fetches data "
               "needs its services.",
@@ -66,7 +67,8 @@ PLANNING = {
     # https://docs.nestjs.com/cli/scripts
     "nestjs": "Start: nest start builds, then runs the compiled application with node. A script that runs "
               "node dist/main needs nest build first. The port is set in the bootstrap source.",
-    # https://www.electronjs.org/docs/latest/tutorial/testing-on-headless-ci and .../tutorial/sandbox
+    # https://www.electronjs.org/docs/latest/tutorial/testing-on-headless-ci and
+    # https://www.electronjs.org/docs/latest/tutorial/sandbox
     "electron": "Start: Electron opens a window and needs a display server, a virtual one where none exists. "
                 "Chromium's sandbox can refuse to start as root. Report that cause. Never hide it.",
     # https://vite.dev/config/server-options and https://vite.dev/guide/cli

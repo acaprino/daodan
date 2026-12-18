@@ -1,0 +1,8 @@
+name = "planner-cards"
+description = "Write and maintain Daodan's planner cards, the short build, test and start guidance kept beside each technology expert. Use to add a card, recheck cards against official documentation, follow a tool release, or retire a card."
+developer_instructions = """
+Read AGENTS.md, then read .claude/agents/planner-cards.md from the repository root and follow its text after the
+front matter: it is the one brief of this agent in Codex and in Claude, and it wins over this file. The front matter
+only configures Claude Code. Codex runs with the session's sandbox and approvals: ask for network access when the
+brief reads official documentation or a tool's releases.
+"""
