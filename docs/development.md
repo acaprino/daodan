@@ -7,6 +7,25 @@ For a new language, native tool, recorder or graph service, follow the
 [analysis service playbook](architecture/analysis-playbook.md). It covers adapter selection, data contracts,
 the Python API, AI calls and conformance tests.
 
+## Local agents
+
+Choose a profile by the source you want to maintain. Name it in your request and say whether you
+want a report or an update. These profiles run on request. They do not schedule upstream checks.
+
+| Profile | Example request |
+| --- | --- |
+| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with our Stack Analyzer fork and flag changes to [service IDs](reference/service-registry.md). |
+| [secret-catalog](../.claude/agents/secret-catalog.md) | Check new Gitleaks rules against the [secret catalog](../daodan/secrets/README.md#maintenance) and report duplicates. |
+| [startup-skills](../.claude/agents/startup-skills.md) | Compare `run-this-repo` and `repo-runner` with the revisions in the [startup skill register](reference/startup-skills.md). Report changes without editing files. |
+| [planner-cards](../.claude/agents/planner-cards.md) | Recheck Daodan's [pytest card](reference/planner-cards.md) against the official pytest documentation. |
+| [reference-intake](../.claude/agents/reference-intake.md) | Review a [reference case](reference/reference-corpus.md) against its pinned project commit. |
+
+The first four have profiles in both Claude Code and Codex. The instructions live in
+[.claude/agents](../.claude/agents). Each [Codex profile](../.codex/agents) points to the same brief
+and inherits the session's permissions in a trusted project. `reference-intake` has a Claude profile only.
+For direct maintenance, follow the relevant [catalog brief](../AGENTS.md#agenti-locali-per-i-cataloghi).
+For corpus work, follow the [reference intake rules](../AGENTS.md#corpus-di-riferimento-examples).
+
 ## Nothing is built on the developer's machine
 
 No build, lint or test that needs a build runs locally: no `cargo`, `tsc`, bundler, `npm run build` or `npm test`.

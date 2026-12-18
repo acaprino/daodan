@@ -142,7 +142,8 @@ Omitted names and blocks that exceed the input budget are recorded as evidence g
 
 The planner uses two local adaptations by default when enabled. `run-this-repo`
 guides the review of commands, services, variables and ports. `repo-runner` guides checks of
-versions and setup, with diagnosis by phase on correction. See [sources and licenses](NOTICE.txt).
+versions and setup, with diagnosis by phase on correction. See [sources and licenses](NOTICE.txt)
+and the [startup-skills agent's review log](../../../docs/reference/startup-skills.md).
 The planner never loads skills from the project. Daodan checks proposals and Kiri alone runs the
 project and verifies readiness. The [benchmark](../../../benchmarks/module-runtime/README.md)
 can switch off both adaptations while keeping the same evidence.

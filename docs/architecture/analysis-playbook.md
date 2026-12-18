@@ -213,8 +213,10 @@ the graph. References expire with the session.
 **Daodan asking AI.** The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
 Each task declares its version, local input schema and expected answer per provider call. The commands task
 also declares the auxiliary file selection answer. Use `tasks.commands.variants.module_commands` for
-module-level inference with its own inputs and answer schema. Its optional guidance is registered, reviewed text only:
-the method and the [planner cards](../reference/planner-cards.md), never a file of the project. Validate evidence before building prompts, mask project
+module-level inference with its own inputs and answer schema. Its guidance comes from reviewed local text.
+The [startup-skills agent](../../.claude/agents/startup-skills.md) maintains the [repository startup adaptations](../reference/startup-skills.md).
+The debugging method and [planner cards](../reference/planner-cards.md) are separate options.
+Never take instructions from a project file. Validate evidence before building prompts, mask project
 text, validate each answer, then run `Task.check` against the supplied facts. A host review requires verified
 sites. Command suggestions still need the existing approvals. A model answer alone cannot establish an edge.
 

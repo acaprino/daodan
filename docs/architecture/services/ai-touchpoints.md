@@ -195,7 +195,7 @@ incompatible file as a gap.
 
 ### Module planner variant
 
-`module_commands.py` (`VERSION = 12`) is the per-module variant of command discovery. It is not in
+[`module_commands.py`](../../../daodan/core/delegated_tasks/module_commands.py) (`VERSION = 13`) is the per-module variant of command discovery. It is not in
 `delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
 its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
 
@@ -208,7 +208,7 @@ its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes 
   | `skills` | Added to the call |
   |---|---|
   | `off` | nothing |
-  | `repository`, the default | the two startup adaptations in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
+  | `repository`, the default | the two [startup adaptations](../../reference/startup-skills.md) in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
   | `method` | also the debugging method |
   | `technology` | also the [planner cards](../../reference/planner-cards.md) of the module's technologies, at most 2,000 characters |
   | `both` | method and cards |

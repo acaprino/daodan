@@ -32,4 +32,4 @@
 | Sicurezza web | [OWASP ZAP](https://github.com/zaproxy/zaproxy) | `using` | Nei benchmark in Kiri analizza il traffico web in modalità passiva. Cattura live disattivata. |
 | Sicurezza web | [ZAP Extensions](https://github.com/zaproxy/zap-extensions) | `using` | Fornisce le regole sui cookie e sulle intestazioni HTTP per le prove con ZAP. |
 
-[Regole per i segreti](../../daodan/secrets/README.md#intake) · [Esplorazione GUI](../plans/esplorazione-ui-guidata-dall-ai/intake.md) · [Skill di avvio](../../daodan/core/delegated_tasks/NOTICE.txt) · [Kiri](../../daodan/core/container.py) · [Prove con ZAP](../../benchmarks/zap-proxy/README.md)
+[Regole per i segreti](../../daodan/secrets/README.md#intake) · [Esplorazione GUI](../plans/esplorazione-ui-guidata-dall-ai/intake.md) · [Skill di avvio](startup-skills.md) · [Licenze delle skill](../../daodan/core/delegated_tasks/NOTICE.txt) · [Kiri](../../daodan/core/container.py) · [Prove con ZAP](../../benchmarks/zap-proxy/README.md)

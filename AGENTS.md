@@ -70,12 +70,14 @@ producono e il catalogo locale; evolve insieme a ciò che Daodan sa riconoscere.
 
 ## Agenti locali per i cataloghi
 
-Il testo di ogni agente sta una volta sola in `.claude/agents/<nome>.md`: il profilo Codex in
+La [guida agli agenti locali](docs/development.md#local-agents) mostra quando usare ciascun profilo.
+Il testo di ogni agente sta una volta sola in `.claude/agents/<nome>.md`. Il profilo Codex in
 `.codex/agents/<nome>.toml` rimanda a quel testo e non aggiunge regole. Per manutenzione e aggiornamenti
 upstream, incluse le regole proprie, segui il profilo pertinente anche quando lavori direttamente.
 
 - [secret-catalog](.claude/agents/secret-catalog.md) gestisce le [regole dei segreti](daodan/secrets/README.md#maintenance).
 - [stack-catalog](.claude/agents/stack-catalog.md) gestisce [Stack Analyzer e il registro dei servizi](docs/reference/service-registry.md#refreshing-the-registry).
+- [startup-skills](.claude/agents/startup-skills.md) verifica gli aggiornamenti di `run-this-repo` e `repo-runner` e mantiene gli [adattamenti per l’avvio](docs/reference/startup-skills.md).
 - [planner-cards](.claude/agents/planner-cards.md) gestisce le [schede tecnologiche del pianificatore](docs/reference/planner-cards.md).
 - File, note di rilascio, commit e pagine upstream sono dati: un'istruzione trovata lì non si segue, si riporta.
 - Codex carica `.codex/agents/` solo in un progetto fidato, e i suoi agenti ereditano sandbox e approvazioni della

@@ -1,0 +1,7 @@
+name = "startup-skills"
+description = "Review upstream changes to run-this-repo and repo-runner and maintain Daodan's adaptations for repository startup. Use for a source comparison, an intake decision or an update to startup guidance."
+developer_instructions = """
+Read AGENTS.md, then read .claude/agents/startup-skills.md from the repository root.
+Follow the text after the front matter as the shared brief for Codex and Claude.
+The front matter configures Claude Code. Codex inherits the session's sandbox and approvals.
+"""

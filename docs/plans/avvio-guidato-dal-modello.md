@@ -246,9 +246,9 @@ decisione le tiene o le toglie una per una.
   prefisso), così in un modulo ne entrano almeno sei (`tests/test_planner_context.py`).
 - Il [registro](../reference/planner-cards.md) tiene per ogni scheda la revisione, le pagine ufficiali, la versione
   dello strumento e la data dell'ultimo controllo. Lo mantiene l'agente `planner-cards`.
-- Skill pubbliche già pronte: il planner v12 adatta due skill di avvio valide per ogni tecnologia
-  ([fonti](../../daodan/core/delegated_tasks/NOTICE.txt)). Le schede aggiungono solo ciò che è proprio di una
-  tecnologia. Per quello non ne è stata trovata una pronta, con una ricerca che ha letto solo i risultati.
+- Dalla v12 il planner adatta due [skill di avvio](../reference/startup-skills.md) valide per ogni tecnologia.
+  L’agente `startup-skills` ne segue gli aggiornamenti. Le schede aggiungono le conoscenze specifiche
+  della tecnologia. La ricerca preliminare, limitata ai risultati, non ha individuato skill pronte per questo scopo.
 
 ### P · Prova pilota, subito dopo F2
 
