@@ -77,11 +77,12 @@ documents, the ones its workers did not read and `map_read_rate`, then the files
 links, the ones its workers did not read and `cut_read_rate`, the share read, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
-`CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint janura-bench` with
-`--llm-secret daodan-llm` runs both sessions on the internal gateway's model instead (`/v1/messages`, every alias and
-subagent on the profile's model, compaction at its window). Claude Code prices that model at a price of its own, so
-`cost_usd` is no spending, but `--max-usd` still stops a session on it: the first run on `typer` stopped its review
-at 30 such dollars, so give a high one (`--max-usd 500`).
+`CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint PROFILE` with
+`--llm-secret daodan-llm` runs both sessions on the model of a profile of `.mukade/endpoints.json` instead
+(`/v1/messages`, every alias and subagent on the profile's model, compaction at its window); `janura-bench`,
+`openrouter-sonnet` and `openrouter-qwen-27b` answered it on 18 December 2026. Claude Code prices a model it does not
+know at Opus's price, so `cost_usd` is not what the gateway bills, and `--max-usd` stops a session on that price: the
+first run on `typer` stopped its review at 30 such dollars.
 
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a

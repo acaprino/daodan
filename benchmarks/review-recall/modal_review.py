@@ -22,10 +22,10 @@ cut links and the share of them its workers Read (`map_use`), and the reasons a 
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
-serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a janura profile of
+serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a profile of
 `.mukade/endpoints.json`, with `--llm-secret daodan-llm`) sends both sessions to that gateway's `/v1/messages` with
-its model for every alias; `--model` is then the profile's. Claude Code prices that model it does not know at a
-price of its own, so `cost_usd` is no spending and `--max-usd` still stops a session on it: give a high one.
+its model for every alias; `--model` is then the profile's. Claude Code prices a model it does not know at Opus's
+price, so `cost_usd` is not what the gateway bills and `--max-usd` stops a session on that price.
 """
 from __future__ import annotations
 
@@ -417,11 +417,9 @@ else:
         target.mkdir(parents=True, exist_ok=True)
         boxes = modal.App.lookup("daodan-review-recall-vms", create_if_missing=True)
         secrets = [modal.Secret.from_name(name) for name in (llm_secret, git_secret) if name]
-        routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the janura profiles
+        routed = []  # an endpoint's key comes from the secret: `--llm-secret daodan-llm` for the profiles of the file
         if endpoint:
             profile = json.loads((REPO / ".mukade/endpoints.json").read_text(encoding="utf-8"))["endpoints"][endpoint]
-            if profile.get("protocol") != "openai-chat" or "janura" not in profile["base_url"]:
-                raise SystemExit("only a janura profile is known to answer Anthropic's /v1/messages")
             routed = [f"REVIEW_GATEWAY_URL={profile['base_url'].rstrip('/').removesuffix('/v1')}",
                       f"REVIEW_GATEWAY_MODEL={profile['model']}", f"REVIEW_GATEWAY_KEY_ENV={profile['key_env']}",
                       f"REVIEW_GATEWAY_WINDOW={profile['context_window']}",
