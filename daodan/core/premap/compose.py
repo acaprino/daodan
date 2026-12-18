@@ -180,9 +180,9 @@ def env_examples(context) -> tuple[list[dict], list[dict]]:
              "declared_in": rel} for path, (rel, example) in sorted(pairs.items())], list(withheld.values())
 
 
-def prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
-    """The commands of a source that reads Compose files and their results without the copies of `env_examples`,
-    and a `model_partial` gap for each copy made: the model reads the example's values."""
+def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
+    """The commands of `compose` and their results without the copies of `env_examples`, and a `model_partial` gap
+    for each copy made: the model reads the example's values."""
     gaps = [{"kind": "model_partial", "path": command["declared_in"],
              "detail": f"{command['declared_in']}: {command['argv'][2]} is not in the project: Compose reads the "
                        f"example {command['argv'][1]} beside it, which the project publishes, in its place"}
@@ -894,7 +894,7 @@ def _image_lines(context, files: list[str]) -> dict[str, str]:
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     from daodan.core.premap.module_graph import declared_image  # module_graph reads Compose files with this module
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
-    commands, results, gaps = prepared(commands, results)
+    commands, results, gaps = _prepared(commands, results)
     gaps += env_examples(context)[1]  # the examples the secret check withholds: why Compose finds no file there
     facts, starts, profile_facts, command_files, seen_starts = [], [], [], [], set()
     packages: dict[tuple[str, str], dict] = {}
