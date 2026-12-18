@@ -16,13 +16,16 @@ class Talk:
     """A conversation in memory: what the session said, and the answers it gets in order."""
 
     def __init__(self, *answers):
-        self.said, self.asked, self.answers = [], [], list(answers)
+        self.said, self.asked, self.answers, self.written = [], [], list(answers), []
 
     def say(self, text):
         self.said.append(text)
 
     def show(self, png, caption):
         self.said.append(("picture", caption))
+
+    def told(self, after=0):
+        return [item for item in self.written if item["n"] > after]
 
     def ask(self, need, *, stop=None):
         self.asked.append(need)
@@ -75,3 +78,14 @@ def test_a_secret_is_not_a_request_the_model_can_make():
         return await session.call("ui_need", snapshot_id="s1", kind="secret", question="Password?")
 
     assert asyncio.run(run())[0]["status"] == "denied"
+
+
+def test_what_the_person_wrote_reaches_the_model_once_as_a_hint():
+    talk = Talk()
+    talk.written.append({"n": 4, "text": "Guarda anche Report"})
+    session = ui_agent.Session(AsyncMock(side_effect=[HOME, {"status": "executed", "hit": "Open", "view": HOME}]), dialogue=talk)
+    view, _ = asyncio.run(session.call("ui_snapshot"))
+    assert view["person"] == ["Guarda anche Report"]
+    ref = next(ref for ref, label in view["buttons"].items() if label == "Open")
+    again, _ = asyncio.run(session.call("ui_click", snapshot_id=view["snapshot_id"], ref=ref))
+    assert "person" not in again

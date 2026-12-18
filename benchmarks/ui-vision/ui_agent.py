@@ -187,6 +187,7 @@ class Session:
         self.adapter = adapter
         # `ui_dialogue.Conversation`, or None: what the session says, shows and asks the person.
         self.dialogue = dialogue
+        self.heard = 0  # the last message of the person the model was given
         self.needs = 0
         self.goal = goal
         commands = [SNAPSHOT, CLICK]
@@ -732,6 +733,11 @@ class Session:
             "remaining": remaining,
             **(frame or {}),
         }
+        # What the person wrote since the last view, once: a hint, never a command (the session validates every move).
+        said = self.dialogue.told(self.heard) if self.dialogue is not None else []
+        if said:
+            self.heard = said[-1]["n"]
+            view["person"] = [item["text"] for item in said]
         if self.steps:
             view["history"] = list(self.steps)
             view["previous"] = self.steps[-1]
