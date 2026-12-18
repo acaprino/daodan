@@ -3,6 +3,14 @@ from __future__ import annotations
 
 from .base import IN, T, runs
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://github.com/casey/just/blob/master/README.md
+    "just": "just with no argument runs the first recipe of the justfile, otherwise the recipes named. "
+            "just --list shows them with their comments. A recipe can load a .env file through the dotenv "
+            "settings: take variable names from there. Use only recipes the justfile defines.",
+}
+
 VERSION = "1.59.0"
 ARCHIVE = (
     f"https://github.com/casey/just/releases/download/{VERSION}/just-{VERSION}-x86_64-unknown-linux-musl.tar.gz",

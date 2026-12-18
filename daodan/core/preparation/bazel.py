@@ -8,6 +8,14 @@ import shlex
 
 from .base import GITHUB, HOME, IN, T, failure_marker, guarded, invocations, runs
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://bazel.build/run/build and https://bazel.build/docs/user-manual
+    "bazel": "bazel build and bazel test take target patterns such as //path:target or //... for every "
+             "target. bazel run builds one target and runs it, arguments after --. Use targets the BUILD "
+             "files and CI name. External dependencies come from MODULE.bazel.",
+}
+
 VERSION = "9.3.1"
 BINARY = (f"https://github.com/bazelbuild/bazel/releases/download/{VERSION}/bazel-{VERSION}-linux-x86_64",
           "7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c", "bazel")

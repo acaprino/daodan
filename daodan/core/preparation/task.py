@@ -3,6 +3,14 @@ from __future__ import annotations
 
 from .base import IN, T, runs
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://taskfile.dev/docs/reference/cli and https://taskfile.dev/docs/getting-started
+    "task": "task <name> runs the tasks of Taskfile.yml by name. task --list shows those with a description, "
+            "--list-all every one. --dir runs in another folder. Exit 100 means no Taskfile was found. "
+            "Use only task names the Taskfile defines.",
+}
+
 VERSION = "3.55.0"
 ARCHIVE = (
     f"https://github.com/go-task/task/releases/download/v{VERSION}/task_linux_amd64.tar.gz",

@@ -8,6 +8,14 @@ from pathlib import Path
 
 from .base import STATE, T, TAR, UNPACK_UV, UV, failure_marker, guarded, invocations
 
+# Guidance for the experimental planner, keyed by the program its commands start with.
+PLANNING = {
+    # https://tox.wiki/en/latest/reference/cli.html and https://tox.wiki/en/latest/reference/config.html
+    "tox": "tox run -e <env> runs one environment, and with no -e the env_list of the configuration. "
+           "--notest builds the environments without running their commands. An environment whose "
+           "interpreter is missing fails unless skip_missing_interpreters is set. Use the project's names.",
+}
+
 VERSION = "4.67.21"  # tox 4: offline `tox list`/`tox config` and `--notest`/`--skip-pkg-install`
 NEED = {"files": [UV], "setup": [
     f"{UNPACK_UV} && UV_PYTHON_DOWNLOADS=never uv venv -q --python python3 {T}/tox"
