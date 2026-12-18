@@ -111,8 +111,9 @@ setting (`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub; wit
   uses) and the tests runs that install a group it declares. One declaration read by the pre-map and the scanner is
   one site; the same package in two groups is two; a service is at its own image line, and the scanner's sign joins
   the service whose image it read.
-- **Coverage**: each call also lists, as `kind` and `path`, the pre-map's and the technologies record's gaps on the
-  module's files and folders, so that no site there reads as no evidence.
+- **Coverage**: each call also counts, one row per gap kind with at most `SHOWN` (3) of its paths, the pre-map's and
+  the technologies record's gaps on the module's files (a fragment aside) and folders, and those of no place, which
+  bear on every module: no site there reads as no evidence. A service's image line is the pre-map's.
 - **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
   instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
   not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These

@@ -28,6 +28,7 @@ NAME, FILE = "stack_review", "stack-review-box.json"
 INPUT = "daodan/box/stack-review-input/v1"
 CALLS, CHARS = 4, 12_000  # the pilot's budget per snapshot and per call, instructions included
 FIELD = 120  # the characters of one value in a rendered fact
+SHOWN = 3  # the places of one gap kind a call names; the rest are counted
 ISSUES = ("conflict", "omission", "scope")  # in the order questions are ranked
 DECISIONS = ("support", "challenge", "suggest", "unclear")
 SCOPES = ("application", "build", "test", "example", "mixed", "unknown")
@@ -48,8 +49,8 @@ SYSTEM = (
     "component: cite sites in two different files, at least one of kind declaration or configuration. unclear "
     "abstains with scope unknown. A mention, a lockfile entry or a file name alone never shows direct use. Test "
     "evidence alone cannot rule out application use. scope says what the cited sites cover: application, build, test, "
-    "example, mixed or unknown. coverage lists the module's files or folders Daodan could not read in full: no site "
-    "there is no evidence of absence. Return only the requested JSON."
+    "example, mixed or unknown. coverage counts, by kind, what Daodan could not read in full for this module, with "
+    "some of the paths: no site there is no evidence of absence. Return only the requested JSON."
 )
 # Locally reviewed adaptations of three MIT sources, in Daodan's words (docs/specs/proposed/stack-review.md, «Three
 # candidate sources»; the revisions are in docs/reference/upstream-repositories.md under `intake`). Off by default:
@@ -308,6 +309,15 @@ def _call(module: str, questions: list[dict], coverage=()) -> dict:
     return {"module": module, "sites": sites, "questions": asked, "coverage": list(coverage)}
 
 
+def _coverage(holes) -> list[dict]:
+    """One row per gap kind: how many places, the first `SHOWN` of them; a gap of no place counts with none."""
+    rows: dict[str, list] = {}
+    for kind, where in holes:
+        rows.setdefault(kind, []).append(where)
+    return [{"kind": kind, "count": len(places), "paths": sorted(p for p in places if p)[:SHOWN]}
+            for kind, places in sorted(rows.items())]
+
+
 def _sent(call: dict) -> dict:
     """What the model reads of a call: allowlisted fields only; the provenance stays here."""
     return {"module": call["module"],
@@ -373,15 +383,25 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
             if library.get("id"):
                 ids.setdefault(_package(library), set()).add(library["id"])
     known = {package: next(iter(found)) for package, found in ids.items() if len(found) == 1}
-    # The records' gaps on a module's files or folders: what Daodan could not read there (kind and place only).
-    holes: dict[str, set[tuple[str, str]]] = {}
-    places = {m["id"]: {*owned.get(m["id"], ()), *(m.get("paths") or ())} for m in physical if m["id"] in owned}
+    # The records' gaps on a module's files or folders, and those of no place, which bear on every module: what
+    # Daodan could not read (kind and place only, never a detail).
+    holes: dict[str, set[tuple[str, str | None]]] = {ident: set() for ident in owned}
+    roots = {m["id"]: set(m.get("paths") or ()) for m in physical if m["id"] in owned}
     for gap in [*(facts.get("gaps") or ()), *(record.get("gaps") or ())]:
-        where, kind = gap.get("path"), _value(str(gap.get("kind") or ""))
-        if isinstance(where, str) and kind and _value(where):
-            for ident, held in places.items():
-                if posixpath.normpath(where) in held:
-                    holes.setdefault(ident, set()).add((kind, posixpath.normpath(where)))
+        kind = _value(str(gap.get("kind") or ""))
+        wheres = [gap["path"]] if isinstance(gap.get("path"), str) else [w for w in gap.get("paths") or ()
+                                                                         if isinstance(w, str)]
+        if not kind:
+            continue
+        if not wheres:
+            for held in holes.values():
+                held.add((kind, None))
+        for where in wheres:
+            where = posixpath.normpath(where.partition("#")[0]) if _value(where) else None
+            for ident, files in owned.items():
+                if where and (where in files or where in roots[ident]
+                              or any(rel.startswith(where + "/") for rel in files)):
+                    holes[ident].add((kind, where))
     shared: dict[tuple, set[str]] = {}  # (technology, file, line) -> the modules whose assignment rests on that site
     for ident, unit in units.items():
         for tech, site in (unit.get("technology_evidence") or {}).items():
@@ -390,6 +410,9 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     for service in facts.get("services") or ():
         if service.get("declared_in"):
             configured.setdefault(service["declared_in"], service)
+    # The line of each service's image, as the pre-map reads it: technologies.json keeps the service, not that line.
+    image_lines = {s["declared_in"]: s["image_line"] for s in facts.get("configured_services") or ()
+                   if s.get("declared_in") and _line(s.get("image_line"))}
     stale, ranked = [], []
     for ident in sorted(owned):
         unit = units[ident]
@@ -397,6 +420,8 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
         services = [s for s in configured.values() if jobs and dynamic._job_prefix(s["declared_in"]) in jobs]
         services += [s for s in unit.get("configured_services") or ()
                      if s.get("declared_in") not in {one["declared_in"] for one in services}]
+        services = [{**s, "image_line": image_lines[s["declared_in"]]} if s.get("declared_in") in image_lines else s
+                    for s in services]
         tests = [t for t in facts.get("tests") or ()
                  if ident in modules.owners_of(graph, posixpath.normpath(t.get("root") or "."))]
         sites = _module_sites(unit, current.get(ident, []), services, tests, images, known)
@@ -406,7 +431,7 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
             ranked.append((_rank(questions[0], ident), ident, questions))
     calls, skipped, left = [], 0, 0
     for _, ident, questions in sorted(ranked, key=lambda item: item[0]):
-        chosen, coverage = [], [{"kind": kind, "path": where} for kind, where in sorted(holes.get(ident, ()))]
+        chosen, coverage = [], _coverage(holes.get(ident, ()))
         if len(calls) < CALLS:
             for question in questions:  # whole questions, with every site they cite, in rank order
                 if RESERVED + len(_text(_call(ident, [*chosen, question], coverage))) <= CHARS:
@@ -525,7 +550,9 @@ INPUT_SCHEMA = commands._object(
     calls={"type": "array", "maxItems": CALLS, "items": commands._object(
         module={"type": "string"}, sites={"type": "array", "items": _SITE},
         questions={"type": "array", "items": _QUESTION, "minItems": 1},
-        coverage={"type": "array", "items": commands._object(kind={"type": "string"}, path={"type": "string"})})},
+        coverage={"type": "array", "items": commands._object(
+            kind={"type": "string"}, count={"type": "integer", "minimum": 1},
+            paths={"type": "array", "items": {"type": "string"}, "maxItems": SHOWN})})},
     gaps={"type": "array", "items": _GAP})
 TASK = delegated_tasks.Task(NAME, 1, OUTPUT, asked, check, private=True, input_schema=INPUT_SCHEMA, settled=SETTLED)
 

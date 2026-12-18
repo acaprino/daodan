@@ -288,14 +288,16 @@ def test_a_compose_image_is_reviewed_where_the_assignment_rests_and_only_by_its_
 
 
 def test_two_services_with_one_image_each_keep_their_own_line():
-    """The scanner reads the image once, at the first service's line: it joins that service only."""
+    """The scanner reads the image once, at the first service's line: it joins that service only. The image's line is
+    the pre-map's: technologies.json keeps the service without it."""
     graph = {"modules": [module("app", ".", "pyproject.toml", "compose.yml")]}
-    services = [{"name": name, "image": "redis:7", "path": "compose.yml", "line": line, "image_line": line + 1,
+    services = [{"name": name, "image": "redis:7", "path": "compose.yml", "line": line,
                  "declared_in": f"compose.yml#L{line}"} for name, line in (("cache", 2), ("sessions", 4))]
     record = {"units": [{**unit("app", [], {"redis": {"path": "compose.yml", "line": 3}}),
                          "configured_services": services}],
               "technologies": [{"id": "redis", "signs": [sign("redis:7", "compose.yml", 3)]}], "mentioned": []}
-    app = calls(stack_review.build(record, {"inputs_digest": SCAN}, graph))["app"]
+    facts = {"inputs_digest": SCAN, "configured_services": [{**s, "image_line": s["line"] + 1} for s in services]}
+    app = calls(stack_review.build(record, facts, graph))["app"]
     sites = cited(app, question(app, "redis"))
     assert [(s["line"], s["sources"], s["fact"].split(" image")[0]) for s in sites] == [
         (3, ["premap", "stack"], "service cache"), (5, ["premap"], "service sessions")]
@@ -336,15 +338,28 @@ def test_a_package_the_catalogue_maps_elsewhere_is_asked_under_its_id():
     assert not any(q["candidate"].startswith("pypi:") for q in api["questions"])
 
 
-def test_the_records_gaps_on_a_module_s_files_reach_its_call_only():
+def test_the_records_gaps_reach_the_calls_of_the_modules_they_bear_on():
+    """A gap on a module's file (its fragment aside), folder or a folder inside it is that module's; one of no place
+    is every module's; many places of one kind are counted, not listed."""
     record, facts, graph = project()
     facts["gaps"] = [{"kind": "manifest_unreadable", "path": "api/pyproject.toml", "detail": "ignored"},
-                     {"kind": "manifest_partial", "path": "worker/pyproject.toml"}, {"kind": "choice", "path": None}]
-    record["gaps"] = [{"kind": "code_outside_units", "path": "api"}]
+                     {"kind": "model_partial", "path": "api/pyproject.toml#tool.uv.sources"},
+                     {"kind": "code_outside_units", "path": "api/src"},
+                     {"kind": "manifest_partial", "path": "worker/pyproject.toml"},
+                     {"kind": "model_not_run", "path": None, "detail": "renovate not run"}]
+    record["gaps"] = [{"kind": "host_values_unreadable", "path": f"api/src/api/v{i}.js"} for i in range(40)]
+    graph["modules"][0]["files"] += [f"api/src/api/v{i}.js" for i in range(40)]
     found = calls(stack_review.build(record, facts, graph))
-    assert found["api"]["coverage"] == [{"kind": "code_outside_units", "path": "api"},
-                                        {"kind": "manifest_unreadable", "path": "api/pyproject.toml"}]
-    assert found["worker"]["coverage"] == [{"kind": "manifest_partial", "path": "worker/pyproject.toml"}]
+    assert found["api"]["coverage"] == [
+        {"kind": "code_outside_units", "count": 1, "paths": ["api/src"]},
+        {"kind": "host_values_unreadable", "count": 40, "paths": ["api/src/api/v0.js", "api/src/api/v1.js",
+                                                                   "api/src/api/v10.js"]},
+        {"kind": "manifest_unreadable", "count": 1, "paths": ["api/pyproject.toml"]},
+        {"kind": "model_not_run", "count": 1, "paths": []},
+        {"kind": "model_partial", "count": 1, "paths": ["api/pyproject.toml"]}]
+    assert found["worker"]["coverage"] == [{"kind": "manifest_partial", "count": 1, "paths": ["worker/pyproject.toml"]},
+                                           {"kind": "model_not_run", "count": 1, "paths": []}]
+    assert {q["candidate"] for q in found["api"]["questions"]} == {"fastapi", "redis"}  # the count leaves them room
     sent = json.loads(stack_review._text(found["api"]))
     assert sent["coverage"] == found["api"]["coverage"] and "ignored" not in stack_review._text(found["api"])
 

@@ -51,12 +51,15 @@ def _matches(label: dict, module: dict, candidate: str) -> bool:
 
 
 def _assigned(label: dict, module: dict) -> bool:
-    """Whether A assigns the label's candidate to the module: a technology (a label with a registry id) among the
-    module's technologies; a component (only `ecosystem:name` ids, no registry entry) among the libraries the module
-    declares, the source identity the spec keeps it under. A missing catalogue entry is no assignment error."""
-    if all(_source(i) for i in label["ids"]):
-        return any(_matches(label, module, f"{eco}:{name}") for _, eco, name in module.get("libraries") or ())
+    """Whether A assigns the label's candidate to the module: it is among the module's technologies, as the review
+    reads an assignment (`stack_review._questions`). A declared package with no registry entry is no assignment: the
+    review asks it as an omission, and a `suggest` flags the catalogue gap."""
     return any(_matches(label, module, tech) for tech in module["technologies"])
+
+
+def _component(label: dict) -> bool:
+    """A label with only `ecosystem:name` ids: a package the catalogue has no entry for."""
+    return all(_source(i) for i in label["ids"])
 
 
 def _modules_of(root: str, modules: dict) -> list[str]:
@@ -130,6 +133,7 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
             counts["scope_right"] += proposal["scope"] == label["scope"]
     calls = run.get("calls") or []
     return {**counts, "corrected": len(corrected), "unlabelled_proposals": unlabelled,
+            "components_corrected": sum(_component(labels[index]) for index in corrected),
             "tokens_in": sum(c.get("input_tokens", 0) for c in calls),
             "tokens_out": sum(c.get("output_tokens", 0) for c in calls),
             "cost_usd": round(sum(c.get("cost_usd", 0) for c in calls), 6), "ms": run.get("ms"),
@@ -154,6 +158,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
             omissions = sum(row["error"] == "omission" for row in errors) * len(scored)
             wrong = sum(row["error"] == "wrong" for row in errors) * len(scored)
             arms[arm] = {"runs": len(scored), "corrected": [s["corrected"] for s in scored],
+                         "components_corrected": [s["components_corrected"] for s in scored],
                          "median": median(s["corrected"] for s in scored) if scored else None,
                          "false_on_controls": sum(s["false_addition"] + s["false_challenge"] for s in scored),
                          "suggest_precision": _ratio(totals["suggest_true"], totals["suggest"]),
@@ -167,6 +172,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                          "cost_usd": round(sum(s["cost_usd"] for s in scored), 6),
                          "ms": [s["ms"] for s in scored]}
         out[name] = {"labels": len(wanted), "unscored_labels": base["unscored_labels"], "errors": len(errors),
+                     "component_errors": sum(_component(wanted[row["label"]]) for row in errors),
                      "omissions": sum(row["error"] == "omission" for row in errors),
                      "wrong": sum(row["error"] == "wrong" for row in errors), "asked_errors": asked(case, wanted, base["rows"]),
                      "A": base["credit"], **arms}
@@ -281,16 +287,18 @@ def test_a_repetition_logged_twice_is_refused(tmp_path):
 
 
 def test_identities_are_spelled_as_daodan_spells_them():
-    # A component is A's when the module declares it; a technology only when it is among the module's technologies.
-    case = _case([], [["", "crates", "serde"], ["", "pypi", "Django_Redis"], ["", "npm", "@svgr/cli"],
-                      ["vitest", "npm", "vitest"]])
-    labels = [_label(["cargo:serde"], True, "application"), _label(["pypi:django-redis"], False),
+    # Only a technology is an assignment, as the review reads one: a declared package is not, with or without an id.
+    case = _case(["serde"], [["serde", "crates", "serde"], ["", "pypi", "Django_Redis"], ["", "npm", "@svgr/cli"],
+                             ["vitest", "npm", "vitest"]])
+    labels = [_label(["serde", "cargo:serde"], True, "application"), _label(["pypi:django-redis"], False),
               _label(["npm:@svgr/cli"], True, "build"), _label(["crates.io:tokio"], True, "application"),
               _label(["vitest", "npm:vitest"], True, "test")]
-    assert [r["error"] for r in baseline(case, labels)["rows"]] == [None, "wrong", None, "omission", "omission"]
-    run = run_score(case, labels, baseline(case, labels), _run("p", "B", ("pypi:Django-Redis", "challenge", "test"),
-                                                                ("crates:tokio", "suggest", "application")))
-    assert (run["corrected"], run["unlabelled_proposals"], run["scope_right"]) == (2, 0, 1)
+    base = baseline(case, labels)
+    assert [r["error"] for r in base["rows"]] == [None, None, "omission", "omission", "omission"]
+    run = run_score(case, labels, base, _run("p", "B", ("pypi:Django-Redis", "suggest", "test"),
+                                             ("crates:tokio", "suggest", "application"), ("npm:@svgr/cli", "suggest", "build")))
+    assert (run["corrected"], run["components_corrected"], run["false_addition"]) == (2, 2, 1)
+    assert (run["unlabelled_proposals"], run["scoped"], run["scope_right"]) == (0, 2, 2)
 
 
 if __name__ == "__main__":

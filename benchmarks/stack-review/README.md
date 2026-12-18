@@ -59,10 +59,11 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
      | tee benchmarks/stack-review/results/<date>-normcap.log
    ```
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
-   Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. A
-   technology is A's when it is among the module's technologies; a component when the module declares it among its
-   libraries, the source identity the spec keeps it under, so a missing catalogue entry is no error of A. Identities are
-   compared as Daodan spells them (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised). A
+   Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
+   assignment is a technology among the module's technologies, as the review reads one: a declared package with no
+   registry entry is not, the review asks it as an omission and a `suggest` flags the catalogue gap. Those errors are
+   also counted apart (`component_errors`, `components_corrected`). Identities are compared as Daodan spells them
+   (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised). A
    `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
    `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
@@ -90,6 +91,8 @@ None yet: no arm has run.
 
 - The labels are a sample of each project, not its whole stack: a technology no label names is not scored, and the
   counts above say how many labels and proposals are unscored.
+- Step 4 rests every compose service of one image on the first image line of the file, so in a module per service the
+  review asks the later services' image as a `conflict`.
 - A system tool with no registry entry and no package (a binary installed by apt or Homebrew, a build tool such as
   make) has no identity a detector could emit, so it has no label: neither arm can be scored on it.
 - The labels were written and checked by two model readers working from the pinned sources, each told to verify every
