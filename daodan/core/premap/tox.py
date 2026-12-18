@@ -16,6 +16,7 @@ Neither creates virtual environments, installs packages, or runs project code.
 from __future__ import annotations
 
 import configparser
+import string
 import tomllib
 from pathlib import PurePosixPath
 
@@ -99,34 +100,34 @@ def _env_lines(rel: str, text: str) -> dict[str, dict]:
     return {node["name"]: node for node in nodes}
 
 
-def _py_factor(token: str) -> tuple[int, int] | None:
-    """`(major, minor)` of a tox factor or `base_python` spec: `py313`, `python312`, `py311-django`, `python3.11`,
-    `py3.12`. tox prints `base_python` as written; its parser, virtualenv's `PythonSpec.from_string_spec`, is in tox's
-    container and not on the host, so the two forms it gives a version in, undotted and dotted, are read here."""
-    for part in token.lower().split("-"):
-        digits = part.removeprefix("python") if part.startswith("python") else part.removeprefix("py") if part.startswith("py") else ""
-        major, dot, minor = digits.partition(".")
-        minor = minor.partition(".")[0]  # a micro version (`python3.12.1`) changes nothing here
-        if dot and major.isdigit() and minor.isdigit():
-            return int(major), int(minor)
-        if digits.isdigit() and 2 <= len(digits) <= 3:
-            return int(digits[0]), int(digits[1:])
+def _python(base_python: str) -> tuple[int, int] | None:
+    """`(major, minor)` of the `base_python` tox resolved, which it takes from the environment name's factor (`py313`,
+    `3.11`, `cpython-3.11`, `pypy-3.10`) or as set. The spec is read in the form virtualenv's
+    `PythonSpec.from_string_spec` reads it, letters then the version, dotted or not (`python3.11`, `pypy3.10`, `3.11`,
+    `cpython3.12-64`): that parser is in tox's environment in the container, not on the host. A spec without a minor
+    (`py3`) gives None.
+    shortcut: a path (`/usr/bin/python3.11`) gives None, its version known only once tox finds the interpreter; ask tox
+    for it when a project names its Python by a path."""
+    spec = next(iter(base_python.split()), "").lower().lstrip(string.ascii_lowercase)
+    parts = spec[:len(spec) - len(spec.lstrip(string.digits + "."))].split(".")
+    if 2 <= len(parts) <= 3 and parts[0].isdigit() and parts[1].isdigit():
+        return int(parts[0]), int(parts[1])
+    if len(parts) == 1 and parts[0].isdigit() and int(parts[0]) > 9:
+        return int(parts[0][0]), int(parts[0][1:])
     return None
 
 
 def _env_rank(name: str, base_python: str) -> tuple[int, int, str] | None:
     """Preference tuple for picking a recorder-compatible (`>= 3.12`) test environment; None if explicitly `< 3.12`."""
-    for token in (name, base_python):
-        found = _py_factor(token)
-        if found is not None:
-            major, minor = found
-            if (major, minor) < (3, 12):
-                return None
-            if (major, minor) == (3, 13):
-                return (0, 0, name)
-            if (major, minor) == (3, 12):
-                return (0, 1, name)
-            return (1, minor, name)
+    found = _python(base_python)
+    if found is not None:
+        if found < (3, 12):
+            return None
+        if found == (3, 13):
+            return (0, 0, name)
+        if found == (3, 12):
+            return (0, 1, name)
+        return (1, found[1], name)
     low = name.lower()
     if low in ("py3", "py", "test", "tests", "unit"):
         return (0, 2, name)

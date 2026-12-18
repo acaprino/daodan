@@ -31,8 +31,10 @@ Quoted text stays in its argument. Nested commands, compound commands and invali
 
 The `tox` entry of a folder selects one environment whose commands run pytest or unittest. The selection
 prefers Python 3.13, then 3.12, then an environment named `py3`, `py`, `test`, `tests` or `unit`, then one for a later Python
-(the lowest first), then any other. The Python is the environment name's factor, else the `base_python` tox resolves,
-undotted or dotted (`py311`, `python3.11`, `py3.11`). An environment for a Python below 3.12 is never chosen.
+(the lowest first), then any other. The Python is the `base_python` tox resolves, from the environment name's factor
+or as set, read as virtualenv reads a spec, undotted or dotted, with or without an interpreter (`py311`, `python3.11`,
+`pypy3.10`, `3.11`). An environment for a Python below 3.12 is never chosen. A `base_python` given as a path has no
+version before tox finds that interpreter: the environment is ranked by its name.
 
 When a folder has both a tox entry and a pytest or unittest entry, the observer runs one of them: the direct entry
 when its `deps` hold no tox substitution or factor condition, unless the person chose tox; the tox entry otherwise.

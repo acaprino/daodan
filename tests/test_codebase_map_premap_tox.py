@@ -105,6 +105,12 @@ def test_tox_never_picks_an_environment_whose_dotted_python_is_below_3_12(tmp_pa
                                       {"returncode": 0, "stdout": cfg_stdout, "stderr": ""}])
     [test] = out["facts"]["tests"]
     assert test["argv"] == ["tox", "run", "-e", "modern"]
+    # the `base_python` tox 4.67 prints for these names: no 3.12 or later beside them, so no tox test at all
+    for env, spec in (("3.11", "3.11"), ("cpython-3.11", "3.11"), ("pypy-3.10", "pypy3.10"), ("pypy310", "pypy310")):
+        out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": f"{env}\n", "stderr": ""},
+                                          {"returncode": 0, "stdout": f"[testenv:{env}]\ncommands = pytest\n"
+                                                                      f"base_python = {spec}\n", "stderr": ""}])
+        assert "tests" not in out["facts"], env
 
 
 def test_tox_output_that_is_no_ini_is_a_gap_by_its_line_never_its_text(tmp_path):
