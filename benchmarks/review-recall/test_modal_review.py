@@ -163,3 +163,13 @@ def test_the_prepared_review_is_the_newest_file_of_its_schema_written_after_the_
     write("rv/ROSTER.json", {"schema": "daodan/review-roster/v1"}, 500)
     assert launcher.prepared_review((tmp_path,), 200)["jobs"] == "second"
     assert launcher.prepared_review((tmp_path,), 600) is None
+
+
+def test_an_endpoint_sends_every_model_alias_to_the_gateway_with_the_secrets_key_and_none_leaves_claude_alone():
+    assert launcher.gateway({}) == []
+    words = launcher.gateway({"REVIEW_GATEWAY_URL": "https://llm.example", "REVIEW_GATEWAY_MODEL": "m",
+                              "REVIEW_GATEWAY_KEY_ENV": "K", "K": "secret", "REVIEW_GATEWAY_WINDOW": "131072",
+                              "REVIEW_GATEWAY_OUTPUT": "16384"})
+    assert "ANTHROPIC_BASE_URL=https://llm.example" in words and "ANTHROPIC_AUTH_TOKEN=secret" in words
+    assert {f"ANTHROPIC_DEFAULT_{size}_MODEL=m" for size in ("OPUS", "SONNET", "HAIKU")} <= set(words)
+    assert "CLAUDE_CODE_SUBAGENT_MODEL=m" in words and "CLAUDE_CODE_AUTO_COMPACT_WINDOW=131072" in words
