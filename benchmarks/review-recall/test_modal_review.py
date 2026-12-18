@@ -135,7 +135,7 @@ def test_d_needs_the_run_on_the_jobs_and_the_worker_with_the_queries_and_the_oth
     del record["coverage"]["flow_units"]  # both reasons stand: the queries given and the units missing
     assert launcher.as_claimed("C", run(with_map, [])) == ["the bind gave the jobs the map's run to query",
                                                            "the bind bound no flow units"]
-    assert "D" in launcher.FLAGS and launcher.FLAGS["D"].split() == ["--flow-units", "--map-tools"]
+    assert [launcher.FLAGS[name].split() for name in "BCD"] == [["--no-flow-units", "--no-map-tools"], ["--no-map-tools"], []]
 
 
 def test_a_refuses_a_bound_map_and_a_discovery_workers_read_of_the_mirror_but_not_a_verifiers(tmp_path):

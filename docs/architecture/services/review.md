@@ -49,7 +49,7 @@ freshness gate, the map run's code-review documents and its current flow links (
 - A learned fact is never stored: it is computed from the ledger each time (`review_experience.evaluate`).
 
 Decisions: [light review as one job](../../adr/2026-10-19-run-the-light-review-as-one-job-with-folded-specialists.md),
-[waves on an isolated worker without a shell, with the gated map documents and, on request, its read-only queries](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md),
+[waves on an isolated worker without a shell, with the gated map documents and its read-only queries](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md),
 [findings anchored to file and line](../../adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [one adversarial verifier under a dynamic budget](../../adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md),
 [attack classes as standalone roles](../../adr/2026-11-28-import-security-attack-classes-as-standalone-review-roles.md).
@@ -132,9 +132,9 @@ jobs, or the critic when the roster has none.
    `bound`, or `unbound` when an identity is absent from the catalog or its role file is missing.
 5. `coverage_scope` (a branch review on content basis only) gives every file of the resolved perimeter one cell per
    planned reviewer; `pack` and `coverage_groups` put each job's files into groups under a byte budget
-   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone. On request
-   (`--flow-units`) the groups follow the map's flows and each job carries the links its group cuts
-   ([ADR](../../adr/2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-on-request.md)).
+   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone. With a bound map,
+   unless `--no-flow-units`, the groups follow the map's flows and each job carries the links its group cuts
+   ([ADR](../../adr/2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-by-default.md)).
 6. `stack_skip` and `reviewer_cells` mark `not-applicable` the files with no sign of a stack-only reviewer's stack;
    a file named by an obligation's evidence keeps the check.
 7. `estimate_tokens` answers the token estimate, with no prices.
@@ -217,9 +217,9 @@ No document text enters the prepared review. `estimate_tokens` adds each job's d
 initial context, which every turn reads again. `account` keeps every cell of a job open, noted
 `map changed: <path>` while a listed document no longer matches its SHA-256, and `map not read: <path>` while it is in
 neither `read` nor `partial` of the job's result. The worker reads
-the documents with `Read`, as hypotheses. With `map_tools` in the bindings, each of those jobs also carries
+the documents with `Read`, as hypotheses. Unless the bindings set `map_tools` to `false`, each of those jobs also carries
 `map_run` and runs on `isolated-worker-map`, which may query that run
-([ADR](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md)).
+([ADR](../../adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md)).
 
 The same discovery jobs carry `passive`: the alerts the map run's links gave a handler (`passive.bind`), each with
 its `handler`, for the job whose `paths` hold the handler's file (`passive.held`). The flow card and the MCP answer

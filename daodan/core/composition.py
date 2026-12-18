@@ -483,7 +483,7 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs; "
                          "without coverage bind map null")
     review_map = map_scope(bindings["map"], cover) if cover is not None and bindings["map"] is not None else None
-    map_tools = bindings.get("map_tools", False)
+    map_tools = bindings.get("map_tools", review_map is not None)  # on with a bound map; false withholds them
     if not isinstance(map_tools, bool) or map_tools and review_map is None:
         raise ValueError("bindings.map_tools is true or false, and true needs a bound map: its queries answer on that run")
     common_path = plugin_root / COMMON

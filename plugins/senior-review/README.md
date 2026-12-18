@@ -13,7 +13,7 @@ The design choices are recorded in
 [Anchor review findings to file and line and verify them in isolation](../../docs/adr/2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md),
 [Verify each review finding with one adversarial verifier under a dynamic budget](../../docs/adr/2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
 and
-[Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries](../../docs/adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md).
+[Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](../../docs/adr/2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md).
 
 
 ## Prerequisite
@@ -36,8 +36,8 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
 | `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
-| `--flow-units` | Groups the files of a whole-content review by the map's flows instead of by path, and gives each job the links its group cuts |
-| `--map-tools` | Lets each discovery job of a whole-content review query the bound map run, read only: the static links around files and one flow from a symbol or a store |
+| `--no-flow-units` | Groups the files of a whole-content review by path. By default, with a bound map, they are grouped by the map's flows and each job gets the links its group cuts |
+| `--no-map-tools` | Withholds the map's queries. By default, with a bound map, each discovery job of a whole-content review may query that run, read only: the static links around files and one flow from a symbol or a store |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
 
@@ -182,7 +182,7 @@ discovery jobs, and only them, the premises that earlier reviews refuted on the 
 
 **One worker.** Discovery jobs, the verifier and the critic all run on `senior-review:isolated-worker`
 ([roles/isolated-worker.md](roles/isolated-worker.md)). It has four tools
-(`Read`, `Write`, `Glob`, `Grep`) and no `Bash`, so it cannot execute code. With `--map-tools`, a discovery job runs
+(`Read`, `Write`, `Glob`, `Grep`) and no `Bash`, so it cannot execute code. With a bound map, unless `--no-map-tools`, a discovery job runs
 instead on `senior-review:isolated-worker-map` ([roles/isolated-worker-map.md](roles/isolated-worker-map.md)): the
 same worker, plus the map's read-only `codebase_map_graph` and `codebase_map_trace` on the run its job names. Its
 answers are leads the worker checks in the source. The plugin registers no other agent. Actions that need a shell or a container

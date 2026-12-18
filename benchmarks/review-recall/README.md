@@ -38,9 +38,9 @@ are the same in all of them.
 | Configuration | What differs |
 | --- | --- |
 | A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
-| B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
-| C | `--flow-units`: B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
-| D | `--flow-units --map-tools`: C, with each discovery job on the worker that may query the map's run (`codebase_map_graph`, `codebase_map_trace`) |
+| B | `--no-flow-units --no-map-tools`: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
+| C | `--no-map-tools`: B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
+| D | No flag, the review as it is: C, with each discovery job on the worker that may query the map's run (`codebase_map_graph`, `codebase_map_trace`) |
 
 Each configuration is run three times on each case, each run
 started by hand, because a run costs the VM and the model's tokens:
@@ -103,14 +103,17 @@ workers.
 
 Written before any measure; the third condition was changed from tokens to dollars on 12 December 2026, after the
 trial on `typer` and before any measure of the review: of its 11.8 million tokens most were cache reads, which cost
-a tenth of the others, so tokens do not say what a step costs. A step from one configuration to the next (B to C, C to D) is adopted when, on at
-least two cases from different projects, all three hold on each of them:
+a tenth of the others, so tokens do not say what a step costs. On 18 December 2026 the owner decided that the review
+binds the flow units and the map's queries by default with a bound map, before any measure of C or D: the
+conditions are unchanged and now decide whether each stays. A step from one configuration to the next (B to C, C to
+D) stays the default when, on at least two cases from different projects, all three hold on each of them:
 
 1. the lowest recall of the three runs after the step is above the highest recall of the three runs before it;
 2. median precision falls by no more than 10 points;
 3. median cost in dollars grows to no more than 1.5 times.
 
-A step that passes on one case only is not adopted: it stays a gap with its cause. A is the reference for what the
+A step measured on two cases that does not pass goes back to a request, off unless a flag asks for it, and stays a
+gap with its cause. Until two cases are measured the default stands. A is the reference for what the
 shared context is worth and decides no step from B onward. A defect found in no run of any configuration is a gap of
 the reviewers or of the map, named with the defect, and never a reason for a rule about that defect.
 
