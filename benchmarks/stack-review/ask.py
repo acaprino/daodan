@@ -119,7 +119,7 @@ def test_live_arms(case, repeat, tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(Path(__file__).resolve().parents[2] / "tests")
     import llm_gateway
 
-    if not llm_gateway.live_enabled():
+    if not llm_gateway.live_enabled(key_env=llm_gateway.profile_config(PROFILE)["key_env"]):
         pytest.skip("requires the isolated live LLM worker")
     given = frozen(case)["given"]
     for name in ARMS:
