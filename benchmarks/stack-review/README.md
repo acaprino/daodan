@@ -26,7 +26,21 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    pinned sources only, never Daodan's output, and checked again line by line by a second reader that tried to refute
    each one; a label it refuted was corrected from the source or dropped. They include declarations whose scope is not
    obvious, services a module's manifest does not declare, cross-module confusions, and controls for a correct presence
-   and a correct absence. A label is not exhaustive: what has none is unscored.
+   and a correct absence. A label is not exhaustive: what has none is unscored. Each case's `limits` says how its source
+   was fetched and what was left out.
+
+   | Case | Labels | Absent | Components | Corrected | Dropped |
+   | --- | ---: | ---: | ---: | ---: | ---: |
+   | actual | 60 | 10 | 19 | 1 | 0 |
+   | healthchecks | 46 | 9 | 19 | 0 | 0 |
+   | paperless-ngx | 59 | 12 | 18 | 2 | 0 |
+   | normcap | 38 | 12 | 20 | 4 | 5 |
+   | atuin | 58 | 10 | 28 | 1 | 1 |
+   | alacritty | 48 | 11 | 34 | 2 | 7 |
+
+   *Components* are labels with only `ecosystem:name` ids (no registry entry). Of the 13 dropped, 12 named a system tool or service
+   with neither a registry entry nor a package (tesseract, xclip, wl-clipboard, dylibbundler, flatpak, builds.sr.ht,
+   scdoc, terminfo twice, make, snapcraft, nix), and one gave cargo-deny a test scope its CI step does not show.
 2. **Frozen inputs** (`discover.py`, on Modal, no model): each project fetched at its pin and analysed up to
    `find_modules` with the worker's tools; `inputs/<case>.json` keeps the physical modules (paths, assigned
    technologies, libraries), the records' gaps, the sources' states and the review's input (`stack_review.build`).
@@ -46,6 +60,9 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    ```
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. A
+   technology is A's when it is among the module's technologies; a component when the module declares it among its
+   libraries, the source identity the spec keeps it under, so a missing catalogue entry is no error of A. Identities are
+   compared as Daodan spells them (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised). A
    `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
    `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
@@ -72,6 +89,11 @@ None yet: no arm has run.
 
 - The labels are a sample of each project, not its whole stack: a technology no label names is not scored, and the
   counts above say how many labels and proposals are unscored.
+- A system tool with no registry entry and no package (a binary installed by apt or Homebrew, a build tool such as
+  make) has no identity a detector could emit, so it has no label: neither arm can be scored on it.
+- The labels were written and checked by two model readers working from the pinned sources, each told to verify every
+  `path:line`; the sites, modules and ids were then checked again mechanically. A wrong label left after that moves A
+  and the arms alike.
 - A label's module is a root of the reference graph; a label whose root is no physical module of Daodan's record is
   unscored.
 - The frozen inputs are made with the tools of the offline worker. A source that did not run there (a model source

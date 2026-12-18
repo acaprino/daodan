@@ -12,22 +12,51 @@ from pathlib import Path
 from statistics import median
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 from corpus import ARMS, CASES  # noqa: E402
+from daodan.core import ecosystems  # noqa: E402
+
+
+def _source(text: str) -> bool:
+    """An `ecosystem:name` identity, with an ecosystem of Daodan's registry; anything else is a registry id."""
+    eco, sep, name = text.partition(":")
+    return bool(sep and name) and ecosystems.canonical(eco) in ecosystems.REGISTRY
+
+
+def _ident(text: str) -> str:
+    """One spelling per identity: an `ecosystem:name` by Daodan's ecosystem registry (`cargo` is `crates`, a PyPI name
+    is normalised), a registry id as written."""
+    if not _source(text):
+        return text.casefold()
+    eco, _, name = text.partition(":")
+    eco = ecosystems.canonical(eco)
+    return f"{eco}:{ecosystems.key(eco, name)}".casefold()
 
 
 def _names(module: dict, candidate: str) -> set[str]:
     """What a Daodan candidate is called: itself, and the `ecosystem:name` of each library of the module it identifies."""
-    names = {candidate.casefold()}
+    wanted = _ident(candidate)
+    names = {wanted}
     for ident, ecosystem, name in module.get("libraries") or ():
-        if ident == candidate or f"{ecosystem}:{name}".casefold() == candidate.casefold():
-            names |= {ident.casefold(), f"{ecosystem}:{name}".casefold()} - {""}
+        spelled = _ident(f"{ecosystem}:{name}")
+        if spelled == wanted or (ident and _ident(ident) == wanted):
+            names |= {_ident(ident), spelled} - {""}
     return names
 
 
 def _matches(label: dict, module: dict, candidate: str) -> bool:
-    return bool(_names(module, candidate) & {i.casefold() for i in label["ids"]})
+    return bool(_names(module, candidate) & {_ident(i) for i in label["ids"]})
+
+
+def _assigned(label: dict, module: dict) -> bool:
+    """Whether A assigns the label's candidate to the module: a technology (a label with a registry id) among the
+    module's technologies; a component (only `ecosystem:name` ids, no registry entry) among the libraries the module
+    declares, the source identity the spec keeps it under. A missing catalogue entry is no assignment error."""
+    if all(_source(i) for i in label["ids"]):
+        return any(_matches(label, module, f"{eco}:{name}") for _, eco, name in module.get("libraries") or ())
+    return any(_matches(label, module, tech) for tech in module["technologies"])
 
 
 def _modules_of(root: str, modules: dict) -> list[str]:
@@ -44,13 +73,13 @@ def baseline(case: dict, labels: list[dict]) -> dict:
             continue
         for ident in idents:
             module = case["modules"][ident]
-            assigned = any(_matches(label, module, tech) for tech in module["technologies"])
+            assigned = _assigned(label, module)
             error = ("omission" if label["present"] and not assigned else
                      "wrong" if assigned and not label["present"] else None)
             rows.append({"label": index, "module": ident, "assigned": assigned, "error": error})
     # A gets credit for an error its own gaps name: a structured gap with the candidate's id (none is free text).
-    named = {str(g.get(field)).casefold() for g in case.get("gaps") or () for field in ("id", "technology") if g.get(field)}
-    credit = sum(1 for row in rows if row["error"] and {i.casefold() for i in labels[row["label"]]["ids"]} & named)
+    named = {_ident(str(g.get(field))) for g in case.get("gaps") or () for field in ("id", "technology") if g.get(field)}
+    credit = sum(1 for row in rows if row["error"] and {_ident(i) for i in labels[row["label"]]["ids"]} & named)
     return {"rows": rows, "unscored_labels": unscored, "credit": credit}
 
 
@@ -197,7 +226,7 @@ def _run(case, arm, *proposals, repeat=1):
 def test_errors_corrections_and_false_moves_are_counted_once_each():
     case = _case(["fastapi", "celery"], [["redis", "pypi", "redis"]],
                  [{"module": "api", "questions": [{"candidate": "redis"}, {"candidate": "celery"}]}])
-    labels = [_label(["pypi:redis"], True, "test"), _label(["celery"], False), _label(["fastapi"], True, "application"),
+    labels = [_label(["redis", "pypi:redis"], True, "test"), _label(["celery"], False), _label(["fastapi"], True, "application"),
               _label(["docker:postgres"], True, "test"), _label(["x"], True, module="elsewhere")]
     base = baseline(case, labels)
     assert [r["error"] for r in base["rows"]] == ["omission", "wrong", None, "omission"]
@@ -226,6 +255,19 @@ def test_the_decision_rule():
     wrong = [*right, *idle[:-1], _run("r", "C", ("fastapi", "challenge", "test"), repeat=3)]
     assert advances(summary(cases, labels, wrong), "C", "A") == "rejected: a false addition or challenge on a control"
     assert advances(summary({"p": cases["p"]}, labels, right), "B", "A") == "insufficient evidence"
+
+
+def test_identities_are_spelled_as_daodan_spells_them():
+    # A component is A's when the module declares it; a technology only when it is among the module's technologies.
+    case = _case([], [["", "crates", "serde"], ["", "pypi", "Django_Redis"], ["", "npm", "@svgr/cli"],
+                      ["vitest", "npm", "vitest"]])
+    labels = [_label(["cargo:serde"], True, "application"), _label(["pypi:django-redis"], False),
+              _label(["npm:@svgr/cli"], True, "build"), _label(["crates.io:tokio"], True, "application"),
+              _label(["vitest", "npm:vitest"], True, "test")]
+    assert [r["error"] for r in baseline(case, labels)["rows"]] == [None, "wrong", None, "omission", "omission"]
+    run = run_score(case, labels, baseline(case, labels), _run("p", "B", ("pypi:Django-Redis", "challenge", "test"),
+                                                                ("crates:tokio", "suggest", "application")))
+    assert (run["corrected"], run["unlabelled_proposals"], run["scope_right"]) == (2, 0, 1)
 
 
 if __name__ == "__main__":
