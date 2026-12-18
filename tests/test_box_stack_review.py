@@ -493,7 +493,9 @@ def test_the_review_reads_step_4_and_changes_none_of_its_records(real_stack, tmp
     for key in ("DAODAN_TASK", "DAODAN_TASK_HOSTS", "DAODAN_TASK_STACK_REVIEW"):
         monkeypatch.delenv(key, raising=False)
     pipeline.run(manifest, stop="find_modules", fast_scan=True)
-    assert not stack_review.path(manifest).exists()  # never asked by a pipeline step
+    assert delegated_tasks.recorded(stack_review.path(manifest), stack_review.TASK)["state"] == "stub"  # no engine set
+    assert stack_review.state(manifest, environment={}) == "fresh"  # find_modules stays fresh: nothing to ask again
+    assert stack_review.state(manifest, environment={}, guidance=()) == "stale"  # asked with the guidance on
     before = {name: (manifest.parent / name).read_bytes() for name in ("stack.json", "technologies.json",
                                                                        "premap.json", "modules.json")}
     monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)

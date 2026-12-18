@@ -41,12 +41,17 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    *Components* are labels with only `ecosystem:name` ids (no registry entry). Of the 13 dropped, 12 named a system tool or service
    with neither a registry entry nor a package (tesseract, xclip, wl-clipboard, dylibbundler, flatpak, builds.sr.ht,
    scdoc, terminfo twice, make, snapcraft, nix), and one gave cargo-deny a test scope its CI step does not show.
-2. **Frozen inputs** (`discover.py`, on Modal, no model): each project fetched at its pin and analysed up to
-   `find_modules` with the worker's tools; `inputs/<case>.json` keeps the physical modules (paths, assigned
-   technologies, libraries), the records' gaps, the sources' states and the review's input (`stack_review.build`).
+2. **Frozen inputs** (`discover.py`, on Modal's VM worker with Daodan's own Kiri, no model): each project fetched at
+   its pin and analysed up to `find_modules`; `inputs/<case>.json` keeps the physical modules (paths, assigned
+   technologies, libraries), the records' gaps, the sources' states, the container engine and the review's input
+   (`stack_review.build`). The members of a monorepo come from the build tools' own models, which run only in Daodan's
+   container: without it `discover.py` stops (measured on `actual`: one virtual module instead of its workspace). One
+   case per invocation:
    ```sh
-   modal run tests/modal_pytest.py --command "python benchmarks/stack-review/discover.py" \
-     --fetch benchmarks/stack-review/inputs/actual.json,benchmarks/stack-review/inputs/healthchecks.json,benchmarks/stack-review/inputs/paperless-ngx.json,benchmarks/stack-review/inputs/normcap.json,benchmarks/stack-review/inputs/atuin.json,benchmarks/stack-review/inputs/alacritty.json
+   for case in actual healthchecks paperless-ngx normcap atuin alacritty; do
+     modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py $case" \
+       --fetch benchmarks/stack-review/inputs/$case.json
+   done
    ```
 3. **Arms** (`ask.py`, on Modal's live worker with `janura-bench`): A is the records themselves and asks nothing. B asks
    the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls,
@@ -81,7 +86,8 @@ candidate's id). C keeps the guidance only if it also beats B by the same rule; 
 kept only if removing it reduces the gain. Fewer than two repositories with a labelled error is insufficient evidence.
 No result here says anything about builds, tests or starts.
 
-Step 4 integration is considered only for an arm that advances.
+The review runs in `find_modules` by default with the guidance on (the owner, 2026-12-18); the benchmark says whether
+it and the guidance earn their place.
 
 ## Result
 
@@ -100,5 +106,4 @@ None yet: no arm has run.
   and the arms alike.
 - A label's module is a root of the reference graph; a label whose root is no physical module of Daodan's record is
   unscored.
-- The frozen inputs are made with the tools of the offline worker. A source that did not run there (a model source
-  without a container engine, for one) is in `sources`, and its facts are missing from every arm alike.
+- A source that did not run on the VM worker is in `sources`, and its facts are missing from every arm alike.

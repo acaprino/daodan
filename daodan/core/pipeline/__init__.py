@@ -164,7 +164,7 @@ class FindModules(Step[Context]):
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts
+        from daodan.core.delegated_tasks import hosts, stack_review
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         from daodan.core.snapshot_store import open_snapshot
@@ -201,6 +201,14 @@ class FindModules(Step[Context]):
             except Exception as error:  # A provider exception can include its entire input.
                 gap = {"kind": "box_hosts_failed", "detail": f"host review unavailable ({type(error).__name__})"}
                 bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+            try:  # proposals beside the records, never a change to them; a stub with no engine set
+                review = stack_review.ensure(manifest, records=(found, record, synced))
+                if review["state"] != "stub":
+                    for gap in review["gaps"]:
+                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+            except Exception as error:  # noqa: BLE001 - the same: only the exception's type is said
+                gap = {"kind": "box_stack_review_failed", "detail": f"stack review unavailable ({type(error).__name__})"}
+                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
             ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None)
             ui_ready = True
@@ -220,7 +228,7 @@ class FindModules(Step[Context]):
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts
+        from daodan.core.delegated_tasks import hosts, stack_review
         manifest = context.manifest
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
@@ -230,7 +238,8 @@ class FindModules(Step[Context]):
         if not record.get("inputs_digest") or synced.get("premap_digest") != modules.premap_digest(record):
             return None
         tech = technologies.fresh(manifest, facts=record)
-        if not tech or hosts.state(manifest, record=tech) != "fresh":
+        if (not tech or hosts.state(manifest, record=tech) != "fresh"
+                or stack_review.state(manifest, records=(tech, record, synced)) != "fresh"):
             return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh":
             return None

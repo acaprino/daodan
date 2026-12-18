@@ -10,8 +10,9 @@ joins them). A historical sign, a host hint or a model answer
 is no site. `asked` sends one call per module, at most `CALLS` a snapshot, each within `CHARS` characters with the
 longest instructions counted. `check` keeps an answer only where its decision cites the sites it needs, and the record
 beside the snapshot holds proposals. Nothing here changes `stack.json`, `technologies.json`, a plan, a tool, an
-approval or a graph, and nothing of the project runs. The review is asked only on request (`daodan delegate
-stack_review`), never by a pipeline step.
+approval or a graph, and nothing of the project runs. `find_modules` asks it after the host review, on by default with
+the guidance (`ON`); with no engine set it writes a stub and calls nothing. `daodan delegate stack_review` asks it
+too.
 """
 from __future__ import annotations
 
@@ -85,6 +86,7 @@ def _system(guidance) -> str:
 # What a call can spend on its rows: the longest instructions (every guidance) and the schema are reserved first, so the
 # arms with and without guidance select the same questions and evidence.
 RESERVED = len(delegated_tasks.instruction(_system(GUIDANCE), OUTPUT, None))
+ON = tuple(sorted(GUIDANCE))  # the guidance an analysis asks with: on by default (the owner, 2026-12-18)
 
 
 def _value(text) -> str | None:
@@ -454,7 +456,7 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     return {"schema": INPUT, "guidance": sorted(guidance), "calls": calls, "gaps": gaps}
 
 
-def given(manifest: Path, *, guidance=()) -> dict:
+def given(manifest: Path, *, guidance=ON) -> dict:
     """The input from the verified records beside `manifest`; a ValueError when they are not current."""
     return build(*_verified(manifest), guidance=guidance)
 
@@ -568,7 +570,7 @@ def _sources(data: dict, record: dict) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def state(manifest: Path, *, environment=os.environ, guidance=(), records=None) -> str:
+def state(manifest: Path, *, environment=os.environ, guidance=ON, records=None) -> str:
     """fresh, stale or missing; `missing` too while the technologies are not current. A read: nothing is asked."""
     try:
         record, facts, graph = records or _verified(manifest)
@@ -578,7 +580,7 @@ def state(manifest: Path, *, environment=os.environ, guidance=(), records=None) 
     return delegated_tasks.state(TASK, path(manifest), _sources(data, record), environment)
 
 
-def recorded(manifest: Path, *, environment=os.environ, guidance=(), records=None) -> dict | None:
+def recorded(manifest: Path, *, environment=os.environ, guidance=ON, records=None) -> dict | None:
     """The review of these very records and setting, or None. A read never calls a model."""
     try:
         record, facts, graph = records or _verified(manifest)
@@ -590,7 +592,7 @@ def recorded(manifest: Path, *, environment=os.environ, guidance=(), records=Non
     return review if review.get("digest") == key else None
 
 
-def ensure(manifest: Path, *, environment=os.environ, engine=None, guidance=(), records=None) -> dict:
+def ensure(manifest: Path, *, environment=os.environ, engine=None, guidance=ON, records=None) -> dict:
     """The review of the current records, asked now unless the one beside `manifest` is fresh: an explicit request."""
     record, facts, graph = records or _verified(manifest)
     data = build(record, facts, graph, guidance)

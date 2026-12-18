@@ -92,10 +92,12 @@ No proposal selects a tool, configures a service, creates an edge or establishes
 
 ## The `stack_review` task
 
-A review of Step 4's technologies per physical module, asked only by `daodan delegate stack_review
-<manifest.sqlite>` ([spec](../../../docs/specs/proposed/stack-review.md)). No pipeline step asks it. It needs a fresh
-pre-map and the `technologies.json` derived from exactly it, and it accepts no raw JSON or project root. With no
-setting (`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub; with no question it makes no call.
+A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)), on by
+default: `find_modules` asks it after the host review, with the three guidance texts, and `daodan delegate
+stack_review <manifest.sqlite>` asks it on request. It needs a fresh pre-map and the `technologies.json` derived from
+exactly it, and it accepts no raw JSON or project root. With no setting (`DAODAN_TASK_STACK_REVIEW` or the shared
+setting) it writes a stub and calls nothing; with no question it makes no call. A failure is the gap
+`box_stack_review_failed` and never fails module discovery.
 
 - **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
   disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
@@ -128,8 +130,9 @@ setting (`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub; wit
 - **Output**: `proposals`, each the module, candidate, current assignment, issue, decision, scope and the `cited` and
   `uncited` rows, all joined locally. `stack-review-box.json` is the only file written: `stack.json`,
   `technologies.json`, plans, tools, approvals and graphs stay as they are.
-- **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, off by default. `given(..., guidance=...)`
-  adds them to the instructions and to the input; the selection does not change. The record's digest covers the
+- **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, on by default (`ON`); `guidance=()` turns
+  them off, as the benchmark's arm B does. They go into the instructions and the input; the selection does not
+  change. The record's digest covers the
   instructions' text, so an edit of `SYSTEM` or a guidance text asks again.
 
 ## The `commands` task
