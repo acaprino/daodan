@@ -23,6 +23,9 @@ from corpus import ARMS, CASES, REPEATS, frozen  # noqa: E402
 from daodan.core import delegated_tasks  # noqa: E402
 from daodan.core.delegated_tasks import stack_review  # noqa: E402
 
+# janura-bench was offline on 2026-12-18: the same Qwen family through OpenRouter.
+PROFILE = "openrouter-qwen-27b"
+
 USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_usd")
 
 
@@ -118,12 +121,12 @@ def test_live_arms(case, repeat, tmp_path, monkeypatch):
     for name in ARMS:
         calls = []
         guard(monkeypatch, given, calls)
-        engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, seconds=300,
+        engine = llm_gateway.remote_engine(PROFILE, seconds=300,
                                            data_dir=tmp_path / f"profiles-{name}-{repeat}")
         started = time.perf_counter()
         record = delegated_tasks.run(stack_review.TASK, arm(given, name), engine)
         print("STACK-REVIEW-RUN", json.dumps({
-            "case": case, "arm": name, "repeat": repeat, "profile": llm_gateway.BENCH_PROFILE,
+            "case": case, "arm": name, "repeat": repeat, "profile": PROFILE,
             "ms": round((time.perf_counter() - started) * 1000), "calls": calls,
             "state": record["state"], "output": record["output"], "gaps": record["gaps"]}, sort_keys=True),
             flush=True)

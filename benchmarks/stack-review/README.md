@@ -55,7 +55,7 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        --fetch benchmarks/stack-review/inputs/$case.json
    done
    ```
-3. **Arms** (`ask.py`, on Modal's live worker with `janura-bench`): A is the records themselves and asks nothing. B asks
+3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on 2026-12-18): A is the records themselves and asks nothing. B asks
    the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls,
    questions and evidence: `build` reserves room for the longest instructions before it selects. Three repetitions each.
    A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
