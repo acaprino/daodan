@@ -2,7 +2,10 @@
 
     modal run tests/modal_live_llm.py --args "benchmarks/stack-review/providers.py -m live_llm -s -q"
 
-OpenRouter sends each request to one of several providers of the model. In the first logs, five calls of six counted the
+`test_the_arms_route_reads_the_system_message` then asks three times through the profile's own model, as the arms do:
+its preset must reach one provider, and that provider must read the system message.
+
+OpenRouter sends each request to one of several providers of the model. In the first logs, seven calls of nine counted the
 same input tokens in B and C, whose system messages differ by the guidance, as if no system message had been read. For
 each provider this asks twice, pinned to it (`provider.only`, no fallback), with the response schema the arms use: once
 with a system message that holds a code word the user message does not, once without it. A provider reads the system
@@ -88,8 +91,8 @@ def test_a_provider_that_drops_the_system_message_is_told_apart():
     assert verdict({"error": {"code": 400, "message": "quotes the request"}}, answer("x", 10))["error"] == "http_400"
 
 
-@pytest.mark.live_llm
-def test_providers_read_the_system_message():
+def _live() -> tuple[str, str, str]:
+    """The profile's address, key and model (with its preset, if it names one), or a skip outside the live worker."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
     import llm_gateway
 
@@ -97,19 +100,40 @@ def test_providers_read_the_system_message():
     key = os.environ.get(config["key_env"], "")
     if not key or not llm_gateway.live_enabled(key_env=config["key_env"]):
         pytest.skip("requires the isolated live LLM worker")
-    base = config["base_url"].rstrip("/")
-    with urllib.request.urlopen(f"{base}/models/{config['model']}/endpoints", timeout=60) as response:
+    return config["base_url"].rstrip("/"), key, config["model"]
+
+
+def _asked(base: str, key: str, model: str, provider: dict | None = None) -> dict:
+    def ask(messages):
+        return _post(f"{base}/chat/completions", key, {
+            "model": model, "messages": messages, "max_tokens": 8192, **({"provider": provider} if provider else {}),
+            "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "strict": True,
+                                                                       "schema": SCHEMA}}})
+    return verdict(ask([{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER}]),
+                   ask([{"role": "user", "content": USER}]))
+
+
+@pytest.mark.live_llm
+def test_providers_read_the_system_message():
+    base, key, model = _live()
+    model = model.partition("@")[0]  # the model alone: each provider is pinned below
+    with urllib.request.urlopen(f"{base}/models/{model}/endpoints", timeout=60) as response:
         tags = sorted(endpoint["tag"] for endpoint in json.loads(response.read())["data"]["endpoints"])
     found = []
     for tag in tags:
-        def ask(messages):
-            return _post(f"{base}/chat/completions", key, {
-                "model": config["model"], "messages": messages, "max_tokens": 8192,
-                "provider": {"only": [tag], "allow_fallbacks": False, "require_parameters": True},
-                "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "strict": True,
-                                                                           "schema": SCHEMA}}})
-        found.append({"provider": tag, **verdict(ask([{"role": "system", "content": SYSTEM},
-                                                       {"role": "user", "content": USER}]),
-                                                  ask([{"role": "user", "content": USER}]))})
+        found.append({"provider": tag, **_asked(base, key, model, {
+            "only": [tag], "allow_fallbacks": False, "require_parameters": True})})
         print("STACK-REVIEW-PROVIDER", json.dumps(found[-1], sort_keys=True), flush=True)
     assert found and not any(row["error"] == "http_401" for row in found), "OpenRouter refused the key"
+
+
+@pytest.mark.live_llm
+def test_the_arms_route_reads_the_system_message():
+    """The profile's own model, as the arms send it (the preset chooses the provider): three times, one provider that
+    reads the system message every time."""
+    base, key, model = _live()
+    found = [_asked(base, key, model) for _ in range(3)]
+    for row in found:
+        print("STACK-REVIEW-ROUTE", json.dumps({"model": model, **row}, sort_keys=True), flush=True)
+    assert all(row["reads_system"] is True for row in found), "a call of the arms' route left the system message unread"
+    assert len({row["served_by"] for row in found}) == 1, "the arms' route reached more than one provider"

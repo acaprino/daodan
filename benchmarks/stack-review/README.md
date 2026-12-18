@@ -55,8 +55,8 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        --fetch benchmarks/stack-review/inputs/$case.json
    done
    ```
-3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on
-   2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
+3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b-deepinfra`, since `janura-bench` was
+   offline on 2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
    the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
    longest instructions before it selects. Three repetitions each.
    A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
@@ -72,9 +72,14 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    1. `providers.py` asks each provider of the model twice, pinned to it, with the arms' response schema: once with a
       system message that holds a code word, once without it (twelve short calls). A provider reads the system message
       when the code word comes back and the system message adds input tokens.
-   2. The profile pins one provider that does, through an OpenRouter preset in its model
-      (`qwen/qwen3.5-27b@preset/<slug>`: the provider alone, no fallback, no system prompt, no parameters), because
-      Mukade cannot add a provider to the request.
+      On 2026-12-18 (`results/providers/2026-12-18.log`) Alibaba's endpoint did not return the code word and its system
+      message added 7 input tokens; the five others (Chutes, DeepInfra's three, SiliconFlow) returned it and added 25.
+      Alibaba is the cheapest, so OpenRouter chose it for most calls.
+   2. The profile `openrouter-qwen-27b-deepinfra` pins one provider that does, DeepInfra's `deepinfra/fp8` (the
+      price the plan assumed), through the account's OpenRouter preset `daodan-stack-review` in its model
+      (`qwen/qwen3.5-27b@preset/daodan-stack-review`: that provider alone, no fallback, no system prompt, no
+      parameters), because Mukade cannot add a provider to the request. `providers.py` then asks three times through
+      that model, as the arms do: one provider, which reads the system message every time.
    3. `score.py` checks the counts again (step 4) and measures nothing when they show a system message left unread.
 
    A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs

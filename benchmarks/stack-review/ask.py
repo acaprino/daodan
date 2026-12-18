@@ -23,8 +23,9 @@ from corpus import ARMS, CASES, REPEATS, frozen  # noqa: E402
 from daodan.core import delegated_tasks  # noqa: E402
 from daodan.core.delegated_tasks import stack_review  # noqa: E402
 
-# janura-bench was offline on 2026-12-18: the same Qwen family through OpenRouter.
-PROFILE = "openrouter-qwen-27b"
+# janura-bench was offline on 2026-12-18: the same Qwen family through OpenRouter, pinned by the account's preset
+# `daodan-stack-review` to DeepInfra's fp8 endpoint, which reads the system message (providers.py; Alibaba's does not).
+PROFILE = "openrouter-qwen-27b-deepinfra"
 
 USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_usd")
 
