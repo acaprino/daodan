@@ -88,7 +88,27 @@ did not accept a TCP connection within 90 seconds, and Mukade reported that the 
 in time. Those rows say `missing_reply` because the probe then dropped Mukade's failure object; it now
 keeps its fixed kind (`engine_timeout`). The live `hybrid` row says `closure: complete`: that was a
 defect, since the only action left was the crop nobody read. A stopped session with nothing pending
-now closes with its stop cause (`blocked`). A live hybrid run with a real model remains to be measured.
+now closes with its stop cause (`blocked`). On 18 December the gateway still refused a TCP connection
+from Modal.
+
+The same three arms ran live on 18 December with `openrouter-sonnet`, a paid profile, at the owner's
+request: one fresh VM and Kiri container per arm, the session and Mukade in the second sandbox that
+holds the key. The seconds here count only that sandbox, from the first view of the app, so they do
+not compare with the table above, which includes preparation. No server recorder ran (`--server`
+off), so three intervals say `server_intervals_missing`.
+
+| Arm | Gestures by | Verified presses incl. setup | Routes | Browser functions | States, edges | Pending | Closure | Model calls | Tokens in, out | PNG bytes | Seconds |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- | ---: | --- | ---: | ---: |
+| `native` | Model 3 | 4 | 3 | 4 | 4, 3 | 0 | `complete` | 4 | 7,981, 342 | 0 | 12 |
+| `fallback` | Model 3 | 4 | 3 | 4 | 4, 3 | 0 | `complete` | 5 | 12,487, 516 | 1,788 | 13 |
+| `hybrid` | Planner 2, model 1 | 4 | 3 | 4 | 4, 3 | 0 | `complete` | 3 | 6,891, 309 | 1,788 | 11 |
+
+All three were `confirmed` on the app's own log and reached the same four functions as the offline
+arms. The real model pressed one control fewer than the scripted endpoint and chose no gesture without
+a new state. The hybrid session leased it once, as offline (`visual_gap`, three calls, `handed_back`):
+the model read the crop, pressed the header link by point and gave the session back. It spent 0.55 of
+the input tokens of `fallback` and 0.86 of `native`. One run per arm on one app: the order holds for
+this case only, and a run on `janura-fast` remains to be measured.
 
 ## Earlier directed runs
 
@@ -212,6 +232,7 @@ modal run benchmarks/ui-vision/modal_kiri.py --arms script,frontier,hybrid
 modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback
 modal run benchmarks/ui-vision/modal_kiri.py --arms frontier,native,fallback,hybrid --server
 modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback,hybrid --live janura-fast
+modal run benchmarks/ui-vision/modal_kiri.py --arms native,fallback,hybrid --live openrouter-sonnet
 ```
 
 [Negative controls](../../tests/test_ui_convertx.py) cover missing observations and false
