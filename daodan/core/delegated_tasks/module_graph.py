@@ -19,6 +19,8 @@ SKELETON_ITEMS = 12  # the declarations of a file, then a count of the others
 SKELETON_KINDS = ("function", "method", "class")
 NEAR_LINES = 4  # the lines of a node that names the unit; of another node of the folders above, one
 LINE_CHARS = 160  # of a line of a file above the unit; a node of the unit's own files is whole, within the call
+SCRIPT_LINES = 40  # the lines of a launch file of the unit's own (a node that is the file itself); past it a count
+LAUNCH_ITEMS = 20  # the launch files named without their lines, then a count of the others
 
 
 def available(connection) -> bool:
@@ -134,8 +136,9 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
 
 def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: Mapping[str, str]) -> dict:
     """The nodes a unit is shown, in reading order: its own (`in`: `owners_of` their file; of the unit "", a file no
-    module holds), those that name it (`_names`), those of a file directly in a folder above it. An explicit ownership
-    file limits a node to its owners.
+    module holds), those that name it (`_names`), those of a file directly in a folder above it, but a launch file
+    (`script`), which is another unit's unless it names this one. An explicit ownership file limits a node to its
+    owners.
     Breadth-first search from the first two over the
     reversed edges of `links` (`limit=2`) puts possible callers next, including mentions for discovery only.
     The rest go nearest folder first, by file and line. `named` includes possible callers within those steps (a
@@ -154,7 +157,7 @@ def subgraph(nodes: list[dict], linked: dict, module: dict, graph: dict, units: 
             continue
         elif _names(node, linked[node["id"]][0], called, root):
             named.add(node["id"])
-        elif node["root"] not in above:
+        elif node.get("script") or node["root"] not in above:
             continue
         pool[node["id"]] = node
     edges = {ident: {target: kind for target, kind in linked[ident][1].items() if target in pool} for ident in pool}
@@ -222,7 +225,9 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     node's folder and call is that node (`premap`, and its mark in the node's head); an entry at a node's place is
     the node. A node of the unit's own files has every line, whole, while the text's `room` characters hold it (what
     the other sections take set aside), laid out first; one of a folder above is cut (`NEAR_LINES`, `LINE_CHARS`)
-    and has what the own nodes leave, `NODE_CHARS` at most. A node past either is a name under `also:`. Sections:
+    and has what the own nodes leave, `NODE_CHARS` at most. A launch file (`script`: a node that is the file itself)
+    has `SCRIPT_LINES` lines at most and the room the declared commands leave. A node past either is a name under
+    `also:`, a launch file's under the last header, `LAUNCH_ITEMS` at most. Sections:
     UNIT, `meta`, `evidence`, ENTRY, FOUND (`base`, a fact the base plan preselects), BASE (`planned`, the lines of
     the base plan's other items), NODES, VARS, SKELETON (`declared`)."""
     nodes, edges = pool["nodes"], pool["edges"]
@@ -267,7 +272,8 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
         invocation = entry_file(node)
         head = heads[invocation]
         expected = [*head["call"][:-1], node["name"]] if head["call"][-1] == head["name"] else head["call"]
-        kept = len(node["runs"]) if own else NEAR_LINES if ident in pool["named"] else 1
+        kept = (min(len(node["runs"]), SCRIPT_LINES) if node.get("script") else len(node["runs"])) if own else (
+            NEAR_LINES if ident in pool["named"] else 1)
         relations = defaultdict(list)
         for target, kind in edges[ident].items():
             relations[kind].append(target.removeprefix(invocation + ":"))
@@ -292,27 +298,33 @@ def text(name: str, meta: str, evidence: list[str], entries: list[str], found: M
     # Mentions help discover callers above the module, but cannot pull nodes into that closure.
     focus = breadth_first_search(sorted(goals), lambda key: sorted(
         target for target, relation in edges[key].items() if relation in ("needs", "calls")))
-    for node in sorted(nodes, key=lambda n: (n["id"] not in pool["own"], focus.get(n["id"], (len(nodes),))[0])):
+    for node in sorted(nodes, key=lambda n: (bool(n.get("script")), n["id"] not in pool["own"],
+                                             focus.get(n["id"], (len(nodes),))[0])):
         size, own = sum(len(line) + 1 for line in written[node["id"]]), node["id"] in pool["own"]
         if size <= room and (own or size <= above):
             room -= size
             above -= 0 if own else size
             fits.add(node["id"])
-    blocks, shown = {}, []
+    blocks, shown, launch = {}, [], []
     for node in nodes:
+        if node.get("script") and node["id"] not in fits:
+            launch.append(node["file"])  # one line for them all: a header each would cost what the cut saves
+            continue
         full, also = blocks.setdefault(entry_file(node), ([], []))
         if node["id"] in fits:
             full += written[node["id"]]
             shown.append(node)
         else:
             also.append(node["name"])
-    lines += ["NODES:"] if blocks else []
+    lines += ["NODES:"] if blocks or launch else []
     for file, (full, also) in blocks.items():
         head = heads[file]
         call = " ".join([*head["call"][:-1], "<name>"] if head["call"][-1] == head["name"] else head["call"])
         lines += [f"== {file} | {call} | root {head['root']} | {head['by']}"
                   f"{' | in UNIT' if head['id'] in pool['own'] else ''}",
                   *full, *([" also: " + " ".join(also)] if also else [])]
+    more = [f"+{len(launch) - LAUNCH_ITEMS}"] if len(launch) > LAUNCH_ITEMS else []
+    lines += ["== launch files", " also: " + " ".join([*launch[:LAUNCH_ITEMS], *more])] if launch else []
     said = _variables(shown, variables, VAR_CHARS)
     lines += ["VARS:", *said] if said else []
     lines += ["SKELETON:", *declared] if declared else []

@@ -360,6 +360,38 @@ def test_tight_node_budget_follows_calls_from_the_test_declaration_but_not_menti
     assert shown == ["package.json:browser", "package.json:e2e"]
 
 
+def test_launch_files_follow_the_declared_commands_and_take_words_as_args():
+    """A launch file (a shell script, a Python program) is a node of its own unit alone, after the declared commands
+    in the node budget, cut at `SCRIPT_LINES`; one with no room is named once. An item that names it takes words."""
+    graph = {"modules": [{"id": "m", "paths": ["."], "excluded": [], "provenance": "build"},
+                         {"id": "w", "paths": ["web"], "excluded": [], "provenance": "build"}]}
+    long = "".join(f"echo {number}\n" for number in range(module_graph.SCRIPT_LINES + 5))
+    nodes = [*command_nodes.read("manage.py", 'if __name__ == "__main__":\n    main()\n')[0],
+             *command_nodes.read("docker/run.sh", "./manage.py migrate\ngunicorn hc.wsgi:application\n")[0],
+             *command_nodes.read("long.sh", long)[0],
+             _command("package.json", 3, "lint", ["npm", "run", "lint"], [[3, "eslint ."]])]
+    units = {"m": "app", "w": "web"}
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, units)
+    text, citable, shown = module_graph.text("app", "{}", [], [], {}, pool, {}, [], 60_000)
+    assert ("== docker/run.sh | bash docker/run.sh | root . | static | in UNIT\n run.sh(args) @1\n"
+            "   1| ./manage.py migrate\n   2| gunicorn hc.wsgi:application\n") in text
+    assert "== manage.py | python <name> | root . | static | in UNIT\n manage.py(args) @1\n   2| main()\n" in text
+    assert f"   {module_graph.SCRIPT_LINES}| echo {module_graph.SCRIPT_LINES - 1}\n   +5\n" in text
+    # the project's folder is above every unit, yet another unit's launch file is none of this one's
+    other = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][1], graph, units)
+    assert [node["id"] for node in other["nodes"]] == ["package.json:lint"]
+    # a tight budget keeps the declared command and names the launch files in one line
+    head = len(text.partition("NODES:")[0]) + module_graph.VAR_CHARS
+    tight, _, kept = module_graph.text("app", "{}", [], [], {}, pool, {}, [], head + len(" lint @3\n   3| eslint .\n") + 1)
+    assert kept == ["package.json:lint"]
+    assert tight.endswith("== launch files\n also: docker/run.sh long.sh manage.py")
+    unit = {"nodes": citable, "found": {}}
+    item = {**dict.fromkeys(module_commands.ITEM), "type": "test", "node": "manage.py:manage.py", "args": ["test"],
+            "names": None}
+    resolved, why = module_commands._resolved(unit, item)
+    assert why is None and (resolved["root"], resolved["argv"]) == (".", ["python", "manage.py", "test"])
+
+
 def test_explicit_script_source_is_only_available_to_the_owning_module():
     node = _command("ui/package.json", 7, "backend", ["pnpm", "run", "backend"],
                     [[7, "uv run --project .. --no-sync python e2e/backend.py ../api/server.py .env.py"]])

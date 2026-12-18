@@ -65,6 +65,15 @@ and Paperless to its own Dockerfile. This measures selection and input only. No 
 To repeat with the extracted artifacts, set `DAODAN_PLANNER_PILOT` to the directory containing the
 `kiri-pilot-openrouter-qwen-*` folders and run `tests/test_planner_context.py -k saved_pilot` with pytest.
 
+**Launch files and unread CI tests, planner v14. Not measured yet.** The planner's text now holds each shell script
+and Python program of a unit as a command node, and marks `untested` a CI job in which the pre-map read no test
+([ADR](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md)). Decision rule, written before
+the measure: with the same commits, models, three repetitions and limits of M, an item that names a launch-file node
+runs its command (no exit code 127) in at least two of the five projects, each in at least two of three repetitions
+of the larger model, and no project loses a start that was ready or a suite that passed on the commit before the
+change. Count the text the nodes add. Offline, the readers give 3 nodes on Healthchecks, 5 on NormCap, 11 on
+Paperless-ngx, 9 on LLDAP and 6 on Alacritty, with no gap.
+
 All guidance is on by default (`skills=both`, the owner's rule of 18 December 2026). To attribute an effect,
 compare `skills=off` with `repository` first. Both read the same native plan,
 restore roots, locks, service declarations and CI evidence. The latter adds the reviewed

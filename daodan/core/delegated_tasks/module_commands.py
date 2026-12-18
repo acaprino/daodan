@@ -34,7 +34,7 @@ from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 13  # Link native image starts to their own build and Compose dependencies.
+VERSION = 14  # Launch files and Python programs are nodes; a CI job with no FOUND test is marked.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
@@ -331,8 +331,9 @@ CONTROL = (
     "and read.\n"
     "Evidence: files under === path === with numbered lines. Root README and CI come first. CI lists jobs "
     "(file#jobs.<id>, or file#<id> for GitLab) and steps in order. yes runs on Ubuntu, no runs elsewhere, "
-    "? is uncertain. SERVICES lists declared services. Next come parent and module READMEs and example environment "
-    "files. ENV names files withheld. PROSE lists other documents by path and size.\n"
+    "? is uncertain. untested: no FOUND test, read its steps. SERVICES lists declared services. Next come parent "
+    "and module READMEs and example environment files. ENV names files withheld. PROSE lists other documents by "
+    "path and size.\n"
     "UNIT gives module facts and manifest lines (path:line| text). ENTRY lists processes. FOUND lists known "
     "commands (id | words | root | place), marked base when preselected. BASE lists the remaining preselected "
     "items (base:<i> type | words | root | place). Keep each by id or name it in set_aside with a reason, "
@@ -341,7 +342,8 @@ CONTROL = (
     "NODES: each == header gives the file, invocation, folder and provenance. in UNIT marks the module's own file. "
     "name(params) @line: needs = declared prerequisite, calls = invokes, mentions = name match only. "
     "Do not repeat managed calls. [starts:N] marks a FOUND id, * a possible module match. Then description and "
-    "script lines (+N omitted). call: gives the invocation, also: lists more nodes. VARS gives static definitions. "
+    "script lines (+N omitted). call: gives the invocation, also: lists more nodes. A script file is one node: add "
+    "words as args. VARS gives static definitions. "
     "SKELETON lists entries. MANIFESTS lists build files. Check each test’s CI links and config? before adding services.\n"
     "plan: ordered items, each with root (project-relative folder), action and exactly one source. "
     "For action choose only its type's fields. toolchain names tool@version for mise, packages names APT packages, "
@@ -587,7 +589,8 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
 
 def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     """The CI files whole, each line after its number, then `CI`: Daodan's verdict on each job and its steps
-    (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions), each file not given whole by path
+    (`ci_jobs`: GitHub's evaluator in the container, a GitLab job's conditions; `untested` on a job Daodan runs
+    that runs no test the pre-map reads, which may test with a command no reader knows), each file not given whole by path
     and size and one with no verdict; all of it within `room` characters, the lines past it a count (`+N`). The same
     for every unit: no rule says which jobs serve which module, the model reads them. The files are those Renovate
     reads (`renovate.ci_file`) and those the jobs cite; `listed` those an answer may ask for, `left` the files and
@@ -615,7 +618,8 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
             lines.append((rel, f" {rel} {listed[rel]}"))
         lines += [] if rel in judged else [(rel, f" {rel} no verdict")]
     lines += [(job["declared_in"], f" {job['declared_in']} {VERDICTS.get(job.get('ubuntu'), '?')}"
-               + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else ""))
+               + (" steps " + " ".join(VERDICTS.get(step, "?") for step in job["steps"]) if job.get("steps") else "")
+               + (" untested" if job.get("tests") is False else ""))
               for job in jobs]
     said = []
     for _, line in lines:
