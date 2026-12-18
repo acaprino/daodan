@@ -38,6 +38,7 @@ usa la stessa sessione senza aprire il server MCP.
 | `ui_click` | `snapshot_id`, `ref` | Il riferimento deve comparire in `buttons` per quella vista. |
 | `ui_screenshot` | `snapshot_id` | La sessione permette cattura e invio dei pixel. Il lettore offre un ritaglio. |
 | `ui_click_point` | `snapshot_id`, `image_id`, `x`, `y` | La sessione e il lettore permettono il clic. Vista e ritaglio sono correnti. |
+| `ui_need` | `snapshot_id`, `kind` (`input` o `choice`), `question`, `options` | La sessione ha una [conversazione](conversazione.md) e restano richieste. La vista non scade. |
 
 Gli ID e `ref` sono stringhe. Le coordinate sono interi in pixel del ritaglio, con origine in
 alto a sinistra, `0 ≤ x < width` e `0 ≤ y < height`. Un valore booleano o decimale è invalido.

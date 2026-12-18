@@ -45,7 +45,8 @@ Dove nessuno risponde (MCP, riga di comando) torna subito `unanswerable` e resta
 | Stato | Cosa |
 | --- | --- |
 | **Nel prodotto** | Canale, rotte dell’App e chat. |
-| **Da collegare** | La [sessione del benchmark](../../../../benchmarks/ui-vision/ui_agent.py) non chiama ancora il canale: verbo `ui_need`, aggiornamenti e ritagli. Il passo 7 ordinario usa il giro scritto e non chiede nulla. |
-| **Lacune** | Caricamento di un file, pausa del giro scritto al muro di login (`login_not_passed`), valori di prova nel keyring. Il campo riservato di `Inquiry` manca in Sigrid: il segreto ha un riquadro proprio sopra la chat. |
+| **Nel benchmark** | La [sessione](../../../../benchmarks/ui-vision/ui_agent.py) con `dialogue=` dice ogni gesto e la fine, mostra i ritagli e offre al modello `ui_need` (`input` o `choice`, al massimo tre per sessione). La vista resta valida e l’attesa non consuma l’orologio della sessione. Chi la avvia usa `with ui_dialogue.conversation(project) as talk`. |
+| **Da collegare** | Nessuna sonda del benchmark passa ancora `dialogue=`. Il passo 7 ordinario usa il giro scritto e non chiede nulla. |
+| **Lacune** | `ui_need` non chiede segreti: il modello leggerebbe la risposta e manca un verbo che scriva in un campo (`ui_fill`). Caricamento di un file, pausa del giro scritto al muro di login (`login_not_passed`), valori di prova nel keyring. Il campo riservato di `Inquiry` manca in Sigrid: il segreto ha un riquadro proprio sopra la chat. |
 
 [← Risultati e diagnosi](verifica.md) · [↑ Agente UI](README.md)

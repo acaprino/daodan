@@ -121,3 +121,4 @@ def test_a_request_is_checked_before_it_is_asked():
                  {"kind": "choice", "question": "?", "options": ["a", "a"]}):
         with pytest.raises(ValueError):
             ui_dialogue.ask(P, need)
+

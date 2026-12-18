@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import replace
 import json
+import threading
 from time import monotonic
 from typing import Annotated, Literal
 
@@ -85,6 +86,18 @@ POINT = _command(
 )
 
 Label = Annotated[str, Field(min_length=1, max_length=160)]
+# Offered only to a session with a conversation (`ui_dialogue`): the person answers in the App. No secret is asked
+# here: the model would read the answer, and no verb types into a field yet.
+NEED = _command(
+    "ui_need",
+    "Ask the person for one datum you cannot go on without. Never ask for a password, a token or a code. "
+    "The view stays current: its snapshot_id and refs remain valid after the answer.",
+    snapshot_id=str,
+    kind=Literal["input", "choice"],
+    question=Annotated[str, Field(min_length=1, max_length=300)],
+    options=(list[Label], Field(default_factory=list, max_length=12)),
+)
+NEEDS = 3  # requests to the person in one session
 
 
 class Control(BaseModel, strict=True, extra="forbid"):
@@ -169,14 +182,20 @@ class Session:
         seconds: int = 120,
         code_tracker: CodeTracker | None = None,
         identity: IdentityConfig | None = None,
+        dialogue=None,
     ):
         self.adapter = adapter
+        # `ui_dialogue.Conversation`, or None: what the session says, shows and asks the person.
+        self.dialogue = dialogue
+        self.needs = 0
         self.goal = goal
         commands = [SNAPSHOT, CLICK]
         if capture and share_pixels:
             commands.append(SCREENSHOT)
             if point:
                 commands.append(POINT)
+        if dialogue is not None:
+            commands.append(NEED)
         self.commands = {command.__name__: command for command in commands}
         self.limit = min(turns, TURNS)
         # With `actions` the budget is shared: the gestures of the planner and of the model count
@@ -270,6 +289,7 @@ class Session:
         if self.status == "active":
             self.status = reason
             self.memory.finalize_pending(reason, self._near())
+            self._say(f"Esplorazione terminata: {reason}.")
         if self.lease is not None:
             self.lease["end"] = self.lease["end"] or self.status
             self.lease = None
@@ -307,6 +327,37 @@ class Session:
             if not (isinstance(x, int) and isinstance(y, int) and 0 <= x < width and 0 <= y < height):
                 return "denied"
         return None
+
+    def _say(self, text: str) -> None:
+        if self.dialogue is not None:
+            self.dialogue.say(text)
+
+    async def _need(self, args: dict[str, object]) -> tuple[dict[str, object], None]:
+        """Ask the person and wait. The view is not consumed, and the wait is not the session's time."""
+        assert self.view is not None and self.public is not None
+        self.needs += 1
+        need = {"kind": args["kind"], "question": args["question"],
+                **({"options": args["options"]} if args["kind"] == "choice" else {})}
+        stop, began = threading.Event(), monotonic()
+        try:
+            answer = await asyncio.to_thread(self.dialogue.ask, need, stop=stop)
+        except asyncio.CancelledError:
+            stop.set()
+            self.cancel()
+            raise
+        except ValueError:  # A request the channel refuses: a choice without two distinct options.
+            answer = {"state": "not_passable"}
+        self.end += monotonic() - began
+        told: dict[str, object] = {"status": answer["state"] if answer["state"] in ("answered", "declined") else "not_passable"}
+        if told["status"] == "answered":
+            try:
+                told["answer"] = mask_prompt(str(answer["value"]))
+            except ValueError:
+                told = {"status": "not_passable"}
+        if self.needs >= NEEDS:
+            for view in (self.view, self.public):
+                view["actions"] = [action for action in view["actions"] if action != "ui_need"]
+        return {**self.public, "need": told}, None
 
     async def call(self, tool: str, /, **args: object) -> tuple[dict[str, object], bytes | None]:
         return await self._dispatch("model", tool, args)
@@ -425,6 +476,9 @@ class Session:
                     return self._leased((dict(self.public), None))
             if reason := self._refusal(tool, args):
                 return self._end_lease(reason) if leased else self.stop(reason)
+            if tool == "ui_need":
+                out = await self._need(args)
+                return self._leased(out) if leased and self.status == "active" else out
             expected = self.targets[str(args["ref"])] if tool == "ui_click" else None
             self.view = None
             self.targets = {}
@@ -490,6 +544,7 @@ class Session:
             "button": hit, "via": "ref" if expected is not None else "point",
             **({"by": author} if self.action_limit else {}),
         })
+        self._say(f"Ho premuto «{hit}»" + (" su indicazione del modello." if author == "model" else "."))
         raw_code = reply.get("code") if isinstance(reply.get("code"), Mapping) else None
         return self._observe(
             reply.get("view"),
@@ -513,6 +568,11 @@ class Session:
         ):
             return self.stop("observation_failed")
         frame = {k: reply[k] for k in ("image_id", "width", "height")}
+        if self.dialogue is not None:
+            try:
+                self.dialogue.show(png, "Ritaglio della schermata corrente.")
+            except ValueError:  # Not a PNG, or over the conversation's size.
+                self._say("Ho letto un ritaglio che la conversazione non può mostrare.")
         return self._observe(reply.get("view"), frame=frame, png=png)
 
     @staticmethod
@@ -638,6 +698,8 @@ class Session:
                 actions.append("ui_screenshot")
             elif "ui_click_point" in self.commands and observation.point:
                 actions.append("ui_click_point")
+        if self.dialogue is not None and actions and self.needs < NEEDS:
+            actions.append("ui_need")
 
         remaining = self.action_limit - self.gestures if self.action_limit else self.limit - len(self.calls)
         if monotonic() >= self.end:
@@ -682,6 +744,7 @@ class Session:
             return self.stop("mask_unavailable")
         if ended:
             self.status = ended
+            self._say(f"Esplorazione terminata: {ended}.")
             self.spent = ended == "budget"
             self.memory.finalize_pending(ended, self._near())
             if self.lease is not None:

@@ -22,6 +22,7 @@ nothing.
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import secrets
 import shutil
@@ -227,6 +228,36 @@ def reply(project: str, ask_id: str, value: str | None) -> None:
             row["answers"][ask_id] = value
         shared[project] = row
         egress._write(FILE, shared)
+
+
+class Conversation:
+    """The conversation of one project, for the session that explores it: `say`, `show`, `ask` and `told` without
+    the project's name."""
+
+    def __init__(self, project: str):
+        self.project = project
+
+    def say(self, text: str) -> dict:
+        return say(self.project, text)
+
+    def show(self, png: bytes, caption: str) -> dict:
+        return show(self.project, png, caption)
+
+    def ask(self, need: dict, **options) -> dict:
+        return ask(self.project, need, **options)
+
+    def told(self, after: int = 0) -> list[dict]:
+        return told(self.project, after)
+
+
+@contextlib.contextmanager
+def conversation(project: str):
+    """A new conversation for the length of one exploration: its open requests expire when it ends."""
+    begin(project)
+    try:
+        yield Conversation(project)
+    finally:
+        end(project)
 
 
 def summary(project: str) -> dict:
