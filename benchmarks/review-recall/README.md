@@ -17,7 +17,7 @@ the map's read-only queries each add?
 | Part | Code |
 | --- | --- |
 | The review procedure | `plugins/senior-review/skills/` (`review-method`, `review-preparation`, `review-quality-gates`, `review-consolidation`) |
-| The worker of every job | `plugins/senior-review/roles/isolated-worker.md` |
+| The worker of every job | `plugins/senior-review/roles/isolated-worker.md`; in D, for discovery jobs, `isolated-worker-map.md` |
 | The reviewers | `daodan/review/catalog.toml`, `daodan/review/roles/`, `daodan/review/reviewer-common.md` |
 | Jobs, groups and coverage | `daodan/core/composition.py` (`coverage_groups`, `account`) |
 | Flow units and cut links | `daodan/core/flows.py` (`units`) |
@@ -40,9 +40,9 @@ are the same in all of them.
 | A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
 | B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
 | C | `--flow-units`: B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
-| D | C, with the map's read-only queries among the worker's tools |
+| D | `--flow-units --map-tools`: C, with each discovery job on the worker that may query the map's run (`codebase_map_graph`, `codebase_map_trace`) |
 
-D is measured when the product can run it. Each configuration is run three times on each case, each run
+Each configuration is run three times on each case, each run
 started by hand, because a run costs the VM and the model's tokens:
 
 ```bash
@@ -68,13 +68,13 @@ cause; none of these is scored. A run that is not what its configuration claims 
 reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
 stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). A is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
-mirror). B, C, and D when it runs, are invalid when no prepared review was written, its `map` is `null`, or a
-discovery job carries no map. A and B are invalid when the bind bound the units of `flows units`, C when it did not. Whether the workers then read the map is the review's outcome, not its configuration,
+mirror). B, C and D are invalid when no prepared review was written, its `map` is `null`, or a
+discovery job carries no map. A and B are invalid when the bind bound the units of `flows units`, C and D when it did not. D is invalid when the bind gave no job the map's run to query (`map_run`) or a worker of such a job ran on another agent than `isolated-worker-map`; A, B and C are invalid when the bind gave it or a discovery worker called a map tool. Whether the workers then read the map, or asked it anything, is the review's outcome, not its configuration,
 and is scored: `map_read_rate` is the share of the workers of the jobs that carry the map that Read each of their
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
 documents, the ones its workers did not read and `map_read_rate`, then the files at the other end of each job's cut
-links, the ones its workers did not read and `cut_read_rate`, the share read (`map_use`), and the reasons (`not_as_claimed`);
+links, the ones its workers did not read and `cut_read_rate`, the share read, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
@@ -95,7 +95,7 @@ It refuses a run whose `state` is not `reported`. It prints, for each run, the d
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
 defect, the findings for each `premise_provenance` (all `independent` in A), how many cite a line of a map
-document in their evidence (`05-risks.md:42`), `map_read_rate` and `cut_read_rate`; and for each configuration, in how many runs each
+document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `map_queries` and `uncertain_queries`; and for each configuration, in how many runs each
 defect was found, the medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
 workers.
 
@@ -177,3 +177,6 @@ calls, none of a map document.
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is
   not measured by this benchmark.
 - Two cases decide a step; they do not say how the review does on other stacks.
+- C and D have never run. For D the first trial shows whether a worker registered by one plugin gets the two
+  tools of the other plugin's server: `run.json` keeps the agent each discovery worker ran on and its calls of a
+  map tool. A worker that could not call them leaves `map_queries` at 0 and tool errors in the review's stream.
