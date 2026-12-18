@@ -57,6 +57,12 @@ class CommandResult(TypedDict):
     gaps: NotRequired[list[dict]]
 
 
+def memory_gb(result: CommandResult, least: int) -> str:
+    """The GB of memory the run of `result` had (`memory`, `container.run_commands`), `least` (the tool's own, in GB)
+    where it does not say."""
+    return f"{(result.get('memory') or least * 2**30) / 2**30:g}"
+
+
 def check_commands(commands: list[NativeCommand] | None) -> None:
     if commands is None:
         return

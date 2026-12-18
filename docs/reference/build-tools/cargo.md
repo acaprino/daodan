@@ -89,7 +89,8 @@ cargo run --bin <name>                   # the start
   Cargo has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
-  - Step 4: the killed command is a `model_failed` gap with the end of its error output.
+  - Step 4: the killed command is a `model_failed` gap with the end of its error output, and a second one on its
+    folder whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 8 GB free, and says the free and the needed memory. A check
     that ends with an exit code and no message is a `build_scripts_not_run` gap with that code; a root with no index
     is a failed run with its exit code. An analyzer that runs out of memory stops the heavier ones after it

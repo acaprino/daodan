@@ -98,7 +98,8 @@ Kinds are defined in [Gap kinds](../../gap-kinds.md).
 
 - **Step 4.** A listing runs no recipe and gets no jobs flag. Its container has no CPU limit and a memory limit of at
   least 2 GB, raised to what the host's free memory gives (`container.granted`). A listing the kernel kills is a
-  `model_failed` gap that carries its exit status; the cause is not named as memory.
+  `model_failed` gap that carries its exit status, and a second one on its folder whose cause names the memory
+  limit of its run in GB.
 - **Step 7.** The container takes the run's shape (`dynamic/runner.py`, `shape`): the memory the person set for the
   project with 4 CPUs, else `container.shape` of the host's free memory (up to 4 CPUs and 16 GB, 2.5 GB per CPU). The
   shape reaches the script as `DAODAN_CPUS`, and the script pins itself to that many CPUs with `taskset`. Daodan adds

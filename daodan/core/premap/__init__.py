@@ -8,7 +8,8 @@ A model source is a build system's own command: `commands(context)` describes it
 supplies executes it in Daodan's container, and `read(context, commands, results)` reads its output; without a
 runner it is `not_run`. The readers run first: the toolchains they state go to a runner that takes `toolchains`,
 which prepares them, so a model command runs on the version the project declares; the gaps of that preparation
-ride on the answers (`gaps`) and are the source's. The model sources run in `SOURCES`' order, each reading what
+ride on the answers (`gaps`) and are the source's, as is a `model_failed` gap for each command the memory limit of its
+run killed (`memory`, on each answer). The model sources run in `SOURCES`' order, each reading what
 those before it state (`Context.stated`). The join keeps one entry per fact with the sources that state it
 (`tool@version`).
 Where two sources give a field different values, the value of the source with precedence stays (`RANKS`: a
@@ -34,7 +35,8 @@ SCRIPT_DIR = Path(__file__).resolve().parents[1]
 
 from daodan.core import confinement  # noqa: E402
 from daodan.core.analysis_services import (CommandRunner, FactContext as Context, NativeSource, StaticSource,
-                                           check_commands, check_facts, check_results, fact_sources, source_inputs)
+                                           check_commands, check_facts, check_results, fact_sources, memory_gb,
+                                           source_inputs)
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
@@ -611,6 +613,24 @@ def _check_rows(facts: dict) -> None:
                 raise TypeError("command_files: invalid node")
 
 
+def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
+    """A gap for each command the memory limit of its run killed: exit 137, or no exit status where the kill ended the
+    run's shell before the command wrote one. The run's time limit ends the whole run, which raises (`container_runner`):
+    no answer reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
+    (`entry_points.frameworks.stopped`)."""
+    from daodan.core.container import LEAST  # what a run has, where the runner does not say its memory
+    out = []
+    for command, result in zip(commands, results):
+        if result["returncode"] is None or (result["returncode"] == 137 and command["argv"][0] != "timeout"):
+            cause = f"killed at the memory limit of its run ({memory_gb(result, LEAST // 2**30)} GB)"
+            said = "exited with 137" if result["returncode"] else "gave no exit status"
+            out.append({"kind": "model_failed", "path": command.get("cwd") or ".", "cause": cause,
+                        "detail": f"{command['tool']} {said}: {cause}",
+                        "remedy": "Free memory on this machine, then analyze again: a run takes the memory that is "
+                                  "free over its tool's least."})
+    return out
+
+
 def _run(source: NativeSource | StaticSource, context: Context, runner: CommandRunner | None, toolchains=(), refused=(),
          identity: dict = IDENTITY) -> tuple[dict, dict | None, list[dict]]:
     started = time.monotonic()
@@ -646,7 +666,7 @@ def _run(source: NativeSource | StaticSource, context: Context, runner: CommandR
                                            "remedy": error.remedy},
                                           *({**gap, "source": status["source"]} for gap in getattr(error, "gaps", ()))]
                 check_results(results, len(commands))
-                prepared = [g for r in results for g in r.get("gaps") or ()]
+                prepared = [g for r in results for g in r.get("gaps") or ()] + _killed(commands, results)
                 result = source.read(context, commands, [{k: v for k, v in r.items() if k != "gaps"} for r in results])
                 if prepared:
                     result = {**(result or {"facts": {}}), "gaps": [*prepared, *((result or {}).get("gaps") or ())]}
@@ -714,9 +734,9 @@ def _explain(gap: dict) -> dict:
 
 def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None, *, stack=None, inventory=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
-    `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
-    `root` the project's absolute path where it ran; `tools`, the build tools the stack found, chooses the sources
-    (`_chosen`)."""
+    `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root, memory}` with
+    `root` the project's absolute path where it ran and `memory` the limit of its run; `tools`, the build tools the
+    stack found, chooses the sources (`_chosen`)."""
     sources = _chosen(sources, tools)
     context = Context(manifest, store, inventory)
     digest = context.inventory.digest

@@ -1487,6 +1487,26 @@ def test_the_gaps_the_runner_hands_back_are_the_sources_gaps(tmp_path):
     assert [g for g in record["gaps"] if g["kind"] == "toolchain_unavailable"] == [{**gap, "source": "built@1"}]
 
 
+def test_a_model_command_the_memory_limit_of_its_run_killed_is_a_gap_that_names_the_limit(tmp_path):
+    """The runner puts the memory of its run on each answer (`container_runner`). A command the kernel killed there exits
+    with 137, or gives no status where the kill ended the run's shell first: a gap of the source names the limit, beside
+    what the source read. A 137 under the source's own `timeout` is the source's to read, a failure with its words."""
+    commands = [{"tool": "gradle", "argv": argv, "cwd": cwd, "env": {}} for argv, cwd in (
+        (["sh", "-c", "gradle projects"], "app"), (["gradle", "tasks"], "lib"), (["timeout", "9", "gradle"], "web"),
+        (["gradle", "help"], "."))]
+    answers = [{"returncode": code, "stdout": "", "stderr": "", "root": "/p", "memory": 3 * 2**30}
+               for code in (137, None, 137, 1)]
+    built = model("built", lambda context: commands, lambda context, commands, results: {"facts": {}})
+    _, _, record = build(tmp_path, "mixed", sources=(built,), runner=lambda commands: answers)
+    remedy = "Free memory on this machine, then analyze again: a run takes the memory that is free over its tool's least."
+    assert [g for g in record["gaps"] if g["source"] == "built@1"] == [
+        {"kind": "model_failed", "path": "app", "cause": "killed at the memory limit of its run (3 GB)",
+         "detail": "gradle exited with 137: killed at the memory limit of its run (3 GB)", "remedy": remedy,
+         "source": "built@1"},
+        {"kind": "model_failed", "path": "lib", "cause": "killed at the memory limit of its run (3 GB)",
+         "detail": "gradle gave no exit status: killed at the memory limit of its run (3 GB)", "remedy": remedy,
+         "source": "built@1"}]
+
 
 # ------------------------------------------------------------------ analyzers
 

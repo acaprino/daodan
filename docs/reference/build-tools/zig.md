@@ -58,7 +58,7 @@ zig build <step>             # execution, offline
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: a killed `zig build --list-steps` is a `model_failed` gap on its `build.zig`, with the end of its error
-    output or its exit status.
+    output or its exit status, and a second one on its folder whose cause names the memory limit of its run in GB.
   - Step 7: the kernel's kill count of the container rises during the step, and the gap is `memory_limit_reached`,
     with the limit and the remedy (give the project's containers more memory, or free some).
 
