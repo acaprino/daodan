@@ -8,7 +8,8 @@ definition (build.sbt, `project/*.scala`, its plugins) and loads it; it reaches 
 the build's plugins). `read` turns each project into an `sbt-project` unit named by its id, rooted at its base
 folder, with the folder's build.sbt as manifest when it holds one, and the projects of the build it depends on as
 edges; the build is an `sbt` workspace whose members are its projects' folders other than its root. A build that
-did not load is a `model_failed` gap.
+did not load is a `model_failed` gap. sbt stops at the first `show` that fails: the projects it showed before stay
+units, and the ones `sbt projects` listed that it did not show are a `model_partial` gap.
 """
 from __future__ import annotations
 
@@ -28,6 +29,9 @@ DOWNLOAD = (("https://github.com/sbt/sbt/releases/download/v1.13.1/sbt-1.13.1.tg
 MARKS = ("build.sbt", "project/build.properties")
 CLI = ("sbt", "-batch", "-no-colors")
 SBT = "sbt -batch -no-colors -Dsbt.server.forcestart=false -Dsbt.supershell=false"
+# shortcut: an id listed under another build's `In <uri>` header (a `ProjectRef` to another folder) is shown bare, which
+# sbt resolves in the root build only, so it fails and ends the batch (`read`: `model_partial`); qualify it with its
+# build URI (`show {<uri>}<id>/thisProject`) once the container records an answer of that form for the sbt fixtures.
 SCRIPT = (f'{SBT} projects > /tmp/sbt-projects.txt; r=$?; cat /tmp/sbt-projects.txt; [ $r -eq 0 ] || exit $r;'
           r' set --; for i in $(sed -n "s/^\[info\] \t[ *]*\([^ ]*\)$/\1/p" /tmp/sbt-projects.txt);'
           f' do set -- "$@" "show $i/thisProject"; done; exec {SBT} "$@"')
@@ -60,24 +64,30 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     headers = getattr(getattr(context, "inventory", None), "headers", {})
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
-        found = {}
+        found, listed = {}, []
         selected = display = None
         for line in (result["stdout"] or "").splitlines():
-            # `projects` marks the selected project id with a star. The load message gives its display name.
+            # `projects` lists each project id, the selected one with a star. The load message gives its display name.
             if line.startswith("[info] set current project to "):
                 display = line.removeprefix("[info] set current project to ").rpartition(" (in build ")[0]
-            if line.startswith("[info] \t") and line.removeprefix("[info] ").strip().startswith("* "):
-                selected = line.partition("* ")[2].strip()
+            row = line.removeprefix("[info] \t").lstrip(" *") if line.startswith("[info] \t") else ""
+            if row and " " not in row:  # a row of `projects`, as SCRIPT's sed reads it
+                listed.append(row)
+                selected = row if "* " in line else selected
             match = PROJECT.search(line)
             if match:
                 base = posixpath.relpath(posixpath.normpath(match.group(2)), root)
                 if not base.startswith(".."):
                     dependencies = match.group(3).split("dependencies: List(", 1)
                     found[match.group(1)] = (base, DEPENDENCY.findall(dependencies[1]) if len(dependencies) > 1 else [])
-        if result["returncode"] != 0 or not found:
-            gaps.append({"kind": "model_failed", "path": command["cwd"],
-                         "detail": f"sbt: {(result['stderr'] or result['stdout'] or '').strip()[-300:]}"})
+        said = (result["stderr"] or result["stdout"] or "").strip()[-300:]
+        if not found:
+            gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": f"sbt: {said}"})
             continue
+        if result["returncode"] != 0:
+            unseen = ", ".join(name for name in listed if name not in found)
+            gaps.append({"kind": "model_partial", "path": command["cwd"],
+                         "detail": f"sbt showed no thisProject of {unseen}: {said}" if unseen else f"sbt: {said}"})
         top = posixpath.normpath(command["cwd"])
         top_manifest = next((posixpath.join(top, m).removeprefix("./") for m in MARKS
                              if posixpath.join(top, m).removeprefix("./") in headers),
