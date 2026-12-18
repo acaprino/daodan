@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 2 that
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 4 that
 Daodan recognises by its identity, its version and its schema, and refuses with the cause otherwise.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_file.py -q"
@@ -820,6 +820,95 @@ def test_an_edited_object_the_analysis_removes_stays_with_a_conflict_and_comes_b
                              analysis=ANALYSIS, author="daodan")
         assert project_file.read(db, module) is None and _reanalyse(db) == 7 and _object(db, "module:core") == module
         assert db.execute("SELECT count(*) FROM versions WHERE object_id = ?", (module,)).fetchone()[0] >= 4
+
+
+def test_publication_records_one_history_for_cli_and_mcp(tmp_path, monkeypatch, capsys):
+    """Use a prepared snapshot and a fixed graph. Exercise the delivery gate, mirror and real SQLite revisions."""
+    from types import SimpleNamespace
+    from daodan.core import card_store, egress, mcp_service, project_records, repository, snapshot, visual
+    from daodan.core.pipeline import plan
+    from daodan.core.snapshot_store import SnapshotWriter
+
+    project = tmp_path / "repo"
+    target = project / "src"
+    target.mkdir(parents=True)
+    service = mcp_service.MapService(project)
+    work = tmp_path / "work"
+    monkeypatch.setattr(repository, "default_work", lambda: work)
+    monkeypatch.setattr(snapshot, "parser_fingerprint", lambda: "fixture")
+    monkeypatch.setattr(plan, "current", lambda manifest, history: {"steps": []})
+    monkeypatch.setattr(visual, "build_envelope", lambda run, *, symbols: {**_envelope(), "meta": {}})
+
+    def prepare(name, stamp):
+        run = service.root / "runs" / name
+        manifest = run / "snapshot/manifest.sqlite"
+        with SnapshotWriter(manifest) as writer:
+            for file, digest in HASHES.items():
+                writer.put_inventory(file, {"raw_hash": digest})
+            writer.finish({"schema": 1, "root": str(target), "target": ".", "parser_fingerprint": "fixture"})
+        state = {"run_id": name, "target": "src", "mode": "classic", "status": "in_progress", "flags": {},
+                 "snapshot": {"path": "snapshot/manifest.sqlite", "format": "sqlite", "storage_version": 1}}
+        (run / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        monkeypatch.setattr(egress, "person", lambda: "starter#local")
+        args = SimpleNamespace(run_dir=run, mode=None, flags=None, resume_from=None, phase=None, stop_after=None)
+        assert snapshot.cmd_prepare(args) == 0
+        capsys.readouterr()
+        monkeypatch.setattr(egress, "person", lambda: "publisher#other")
+        assert snapshot.publish_run(run)["published"] is False
+        for file in ("knowledge/navigation.md", "knowledge/documentation-leads.md", *snapshot.PHASE_FILES[:7]):
+            (run / file).parent.mkdir(exist_ok=True)
+            (run / file).write_text("delivered", encoding="utf-8")
+        cards = card_store.default_cards_path(manifest)
+        card_store.write_cards(cards, str(target), [{
+            "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+            "interface_hash": "i", "effects_hash": "e", "callee_digest": "c", "payload": {"purpose": "Runs"}}])
+        with closing(sqlite3.connect(cards)) as db, db:
+            db.execute("UPDATE cards SET updated_at = ?", (stamp,))
+        manifest.with_name(project_records.SYSTEM_MAP).write_text(
+            json.dumps({"nodes": [{"id": "n1", "name": "Jobs", "type": "funzionalità"}]}), encoding="utf-8")
+        return args
+
+    first, second = "2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z"
+    args = prepare("one", first)
+    assert not work.exists()
+    assert snapshot.cmd_publish(args) == 0
+    saved = json.loads(capsys.readouterr().out)["project"]
+    assert saved["state"] == "done" and saved["rev"] == 1, saved
+    path = Path(saved["path"])
+    assert path.is_relative_to(work) and not path.is_relative_to(project)
+    with pytest.raises(snapshot.RunControlError, match="in-progress"):
+        snapshot.publish_run(args.run_dir)
+
+    prepare("two", second)
+    assert service.publish("two")["project"] == {**saved, "rev": 2}
+    with closing(project_file.open_project(path)) as db:
+        history = project_file.history(db)
+        assert [(r["via"], r["author"], r["initiated_by"]) for r in history] == [
+            ("cli", "daodan", "starter#local"), ("mcp", "daodan", "starter#local")]
+        assert history[1]["opened"] == history[1]["closed"] == 0
+        assert [project_records.kept(db, rev, "card")[0]["updated_at"] for rev in (1, 2)] == [first, second]
+        assert project_records.kept(db, kind="map_node")[0]["key"] == "map_node:n1"
+
+    args = prepare("three", second)
+    monkeypatch.setattr(repository, "default_work", lambda: project)
+    result = snapshot.publish_run(args.run_dir)
+    assert result["published"] and result["project"]["state"] == "failed"
+    assert result["project"]["rev"] is None and "inside" in result["project"]["cause"]
+    assert json.loads((service.root / "state.json").read_text())["status"] == "complete"
+    assert not (project / "local").exists()
+    with closing(project_file.open_project(path)) as db:
+        assert project_file.head(db) == 2
+
+
+def test_project_publications_share_only_the_app_checkout_and_isolate_partial_targets(tmp_path, monkeypatch):
+    from daodan.core import project_recording, repository
+    monkeypatch.setattr(repository, "default_work", lambda: tmp_path)
+    checkout = tmp_path / "repositories" / "owner" / "name" / ("a" * 40) / "source"
+    destination = project_recording._destination
+    assert destination(checkout.parent, checkout, checkout) == repository.project_path(checkout)
+    other = tmp_path / "another" / checkout.relative_to(tmp_path)
+    assert destination(other.parent, other, other) != repository.project_path(other)
+    assert destination(other, other, other / "a") != destination(other, other, other / "b")
 
 
 def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):

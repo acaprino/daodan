@@ -30,6 +30,27 @@ The App keeps one file per repository, `project.daodan`, beside the folders of t
 inside a checkout (`repository.project_path`). See [Keep each repository's map and its history in one SQLite `.daodan`
 file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
 
+## Recording a published run
+
+The App records a revision after its analysis pass. A local run reaches the same writer when
+[`daodan snapshot publish RUN_DIR`](../reference/cli.md) or
+[`codebase_map_publish`](../reference/mcp-tools.md) replaces the phase files in the analysis store.
+Each successful publication attempts one revision. Preparing, resuming, refreshing, writing a card and a refused
+publication leave the file alone. The result distinguishes the two writes.
+
+| Result | What to do |
+|---|---|
+| `published: false` on the CLI or a refusal from MCP | Read the delivery check and finish the run. |
+| `published: true`, `project.state: "done"` | Open `project.path` in the App. The new revision is `project.rev` and `project.cause` is null. |
+| `published: true`, `project.state: "failed"` | The run is complete. Read `project.cause` and correct the problem before the next run. The path and revision are null. Publishing the same run again is refused. |
+
+For a local target the file is `~/.daodan/app/local/<key>/project.daodan`. The key hashes the resolved target
+path after platform case normalization (SHA-256). Publishing a subfolder therefore cannot remove the rest of a
+project from its history. Moving the target starts a separate history. A complete App checkout under the default
+`~/.daodan/app/repositories` uses that repository's file when the store is beside the checkout. For a custom
+`--work` directory, a CLI or MCP publication uses the local target rule. The writer refuses links and a local
+destination inside the analysed project. A run cannot supply an output file name.
+
 ## Recognising and opening the file
 
 | Pragma | Value | Meaning |
@@ -153,9 +174,9 @@ row.
 for each file concatenate the path's length in bytes (unsigned 64-bit, big endian), the path, and the binary SHA-256
 of the bytes read; the value is the lowercase hexadecimal SHA-256 of the whole.
 
-The App always writes `tree_sha256`, with `inventory_policy` set to the JSON object
-`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when the checkout has them
-(`project_rows.source`).
+The writer always supplies `tree_sha256`, with `inventory_policy` set to the JSON object
+`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when available. Local runs can
+supply a short commit id (`project_rows.source`).
 
 ### `analyses`
 
@@ -169,7 +190,11 @@ Which Daodan, with which configuration.
 | `config_json` | TEXT, a JSON object | how the analysis was made |
 | `started_at` | TEXT | UTC instant |
 
-The App writes `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+The writer records `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+The analysis revision in `/api/app/project/history` also reports `via` (`app`, `mcp` or `cli`) and, when available,
+`initiated_by`. The latter is the local account label at the start of the App pass or the initial preparation of
+the delivery. A resume or a different publisher leaves that label alone. These labels travel with the file and
+cannot authenticate a sender. Earlier revisions can lack both fields.
 Each analysis freezes the nine steps and their actions from the [pipeline](pipeline-contract.md#freshness-and-skipping).
 The history returns this record on the analysis revision. Manual edits refer to that analysis. The head's
 envelope exposes `meta.pipeline` when recorded. A revision without a record supplies no inferred results.
@@ -185,7 +210,7 @@ The history, one row per change.
 | `parent_rev` | INTEGER → `revisions` | empty for revision 1, otherwise always `rev - 1`: the history is linear |
 | `analysis_id` | INTEGER → `analyses` | the analysis the revision stands on; a revision that brings no analysis takes its parent's |
 | `kind` | TEXT | `analysis`, `manual`, `resolution` or `import` |
-| `author` | TEXT | who made it: `daodan` for an analysis recorded by the App; for a revision made by hand in the App, the person's label (`egress.person`: the user name and a suffix of this computer), the same that signs a command and a network answer |
+| `author` | TEXT | `daodan` for an analysis. Manual revisions use the same local account label as commands and network answers (`egress.person`). |
 | `created_at` | TEXT | UTC instant |
 | `summary` | TEXT | the reason, in one line |
 
@@ -450,13 +475,17 @@ counts or a malformed pointer shows no alert. Writing applies the same check.
 Reading leaves the stored revisions untouched.
 
 The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
-The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:
+The writer adds these rows to the graph at each recording. A record is an object like any other, with
 versions, revisions, a producer (for model records `version_fields` names it for the field `payload`: origin `model` and the MCP tool
 that keeps the store, with no model, which Daodan is not told), evidence, edits and confirmations by hand on a
 pointer such as `/payload/purpose`, conflicts, and the history of each field. `project_records.kept` reads them back.
 
-A store that is not there gives no record; one that cannot be read gives no record and a gap with the cause. An item
-written to its store after the App recorded the analysis enters the file at the next recording.
+For symbol cards, `analyses.config_json.card_updated_at` maps each `card:<symbol id>` to the store's UTC timestamp
+at that analysis. `project_records.kept` and `/api/app/project/records` return it as `updated_at` beside `payload`
+when present. A later write of the same text can change this date without opening a new card version.
+
+An absent store gives no record. An unreadable one also gives a gap with the cause. Items written after a
+recording enter the file at the next recording.
 
 ## Recognising the same node at re-analysis
 

@@ -41,7 +41,6 @@ each slot's preselection); only the person turns that off, before it starts (`_o
 from __future__ import annotations
 
 import argparse
-import importlib.metadata
 import json
 import os
 import secrets
@@ -50,7 +49,6 @@ import sys
 import tempfile
 import threading
 import time
-import tomllib
 from contextlib import closing
 from pathlib import Path
 
@@ -64,7 +62,7 @@ from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import project_file  # noqa: E402
-from daodan.core import project_rows  # noqa: E402
+from daodan.core import project_recording  # noqa: E402
 from daodan.core import repository  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
@@ -83,18 +81,6 @@ WRITING = "the engine is writing the link rules or the system map: wait for it" 
 FINAL = ("fresh", "unavailable", "failed", "off")  # the pass's states that change no more by themselves
 LEVELS = view_cache.LEVELS
 TURN, RECHECK = 0.5, 1.5  # seconds between two reads of the stream, and between two reads of a running pass's state
-
-
-def _version() -> str:
-    """The version of Daodan an analysis records: the installed package's, else `pyproject.toml`'s, else `unknown`."""
-    try:
-        return importlib.metadata.version("daodan")
-    except importlib.metadata.PackageNotFoundError:
-        pass
-    try:
-        return tomllib.loads((PACKAGE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
-    except (OSError, KeyError, tomllib.TOMLDecodeError):
-        return "unknown"
 
 
 _listed = view_cache.listed
@@ -203,6 +189,7 @@ class App:
                 service.index(run_id, **(off or {}))  # a run already there: a pass that failed starts again
             with self._lock:
                 self.service, self.context = service, {**checked, "run_id": run_id,
+                                                       "initiated_by": egress.person(),
                                                        "project": str(repository.project_path(checkout))}
                 self.job = {"state": "ready", "step": None, "detail": ""}
         except Exception as error:  # noqa: BLE001 - the page reads why the preparation failed
@@ -234,6 +221,7 @@ class App:
         if engine.get("action") != "started":
             raise ValueError(f"the analysis did not start ({engine.get('state')}: {engine.get('reason') or ''}){kept}")
         with self._lock:
+            self.context["initiated_by"] = egress.person()
             self._followed = None  # this pass's end is followed again
         threading.Thread(target=self._follow, daemon=True).start()
 
@@ -653,41 +641,16 @@ class App:
         return None if found is None else Path(found)
 
     def _record(self, context: dict) -> None:
-        """Record the selected run's graph in the repository's project file: a revision `analysis`
-        (`project_file.analyse`: the same objects keep their ids, the choices made by hand stay, a value changed under
-        one is a conflict), or the file with its first revision. Its sources are the snapshot's inventory with the
-        checkout's commit and date (`project_rows.source`), its analysis the version of Daodan and the run with the
-        digests of the envelope's `meta`. How it went is the state's `project`."""
+        """Append the graph at the end of the selected pass, preserving choices made by hand."""
         try:
             service, run = self._active()
             run_dir = service.root / "runs" / run
-            envelope = self._views.envelope(run_dir)
-            from daodan.core.snapshot_store import resolve_run_snapshot
-            manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
-            hashes = project_rows.inventory(manifest)
             found = context.get("repository") or {}
-            source = project_rows.source(manifest, context.get("commit"), context.get("committed_at"), found.get("url"))
-            analysis = {"daodan_version": _version(),
-                        "config": {"run_id": run, **{key: envelope["meta"].get(key)
-                                                     for key in ("snapshot_digest", "modules_digest", "cards_digest")}}}
-            from daodan.core import project_records
-            from daodan.core.pipeline import plan
-            from daodan.core.snapshot_store import open_snapshot
-            with open_snapshot(manifest) as store:
-                root = store["root"]
-            analysis["config"]["pipeline"] = plan.current(manifest, history=True)
-            # the map, and what the run keeps beside it: cards, the system map and the decisions on the entries
-            rows = project_rows.from_envelope(envelope, hashes) + project_records.rows(manifest, root)
-            path = Path(context["project"])
-            if project_file.started(path):
-                with self._opened(path, write=True) as db:
-                    rev = project_file.analyse(db, rows=rows, hashes=hashes, source=source, analysis=analysis,
-                                               author="daodan", summary=f"analisi di {run}")
-            else:
-                name = f"{found['owner']}/{found['name']}" if found.get("owner") else Path(context["path"]).name
-                project_file.create(path, name=name, source=source, analysis=analysis,
-                                    rows=project_rows.assign(rows, {}), author="daodan")
-                rev = 1
+            name = f"{found['owner']}/{found['name']}" if found.get("owner") else Path(context["path"]).name
+            rev = project_recording.record(
+                run_dir, self._views.envelope(run_dir), path=Path(context["project"]), name=name, via="app",
+                initiated_by=context.get("initiated_by"), commit=context.get("commit"),
+                committed_at=context.get("committed_at"), repository_uri=found.get("url"))
             with self._lock:
                 self.recorded = {"state": "done", "rev": rev, "cause": None}
         except Exception as error:  # noqa: BLE001 - the page reads why the graph was not recorded
@@ -737,7 +700,7 @@ class App:
         who confirmed the fields a choice holds on (`fields`, from `project_file.edit_details`, by pointer), and the
         fields of the kind a person changes by hand (`project_records.EDITABLE`), with the closed lists some are chosen
         from (`project_records.choices`): `{"head", "editable", "choices", "records": [{id, kind, key, payload,
-        provenance, sources, fields}]}`."""
+        provenance, sources, fields}]}`. Cards also give `updated_at` when the analysis recorded it."""
         from daodan.core import project_records
         kind = query.get("kind", "card")
         if kind not in project_records.KINDS:
@@ -1520,7 +1483,7 @@ def _when_ended(held: int, stop) -> None:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--work", type=Path, default=Path.home() / ".daodan" / "app",
+    parser.add_argument("--work", type=Path, default=repository.default_work(),
                         help="where checkouts and their analysis live; default: .daodan/app in the home folder")
     parser.add_argument("--port", type=int, default=0, help="the port on 127.0.0.1; default: a free one")
     parser.add_argument("--desktop", action="store_true",

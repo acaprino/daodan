@@ -13,6 +13,7 @@ export type Edit = {
 };
 export type Revision = {
   rev: number; kind: string; author: string; created_at: string; summary: string; opened: number; closed: number; edits: Edit[];
+  via?: 'app' | 'cli' | 'mcp'; initiated_by?: string;
   pipeline?: { steps: PlanStep[] };
 };
 // Where the value that disagrees with a choice comes from: the analysis that brought it, its producer, whether it is declared by the
@@ -76,9 +77,11 @@ export function provenanceText(provenance: Provenance): string {
 export function revisionRow(revision: Revision): { name: string; about: string } {
   const changed = revision.edits.map(edit => `${fieldLabel(edit.field_path)}${edit.action === 'release' ? ' torna all’analisi' : edit.action === 'confirm' ? ` confermato: ${valueText(edit.value)}` : ` → ${valueText(edit.value)}`}`
     + ` (da R${edit.base_rev})`);
+  const channel = revision.via && { app: 'App', cli: 'Riga di comando', mcp: 'MCP' }[revision.via];
   return {
     name: `R${revision.rev} · ${KIND[revision.kind] ?? revision.kind} · ${revision.author}`,
-    about: [dateText(revision.created_at), revision.summary, ...changed].join(' · '),
+    about: [dateText(revision.created_at), revision.summary, channel,
+      revision.initiated_by && `Avvio attribuito a ${revision.initiated_by}`, ...changed].filter(Boolean).join(' · '),
   };
 }
 
@@ -143,6 +146,7 @@ export const fieldQuery = (ref: string, field: string) => `/api/app/project/fiel
 // confirmed each field a choice holds on (`fields`, by pointer).
 export type ProjectRecord = {
   id: string; kind: string; key: string; payload: Record<string, unknown>; provenance: string;
+  updated_at?: string;
   sources: Record<string, Producer>; fields: Record<string, Producer & { confirmed_by?: string }>;
 };
 // The records of one kind at a head, with the fields of the kind a person writes by hand (`project_records.EDITABLE`).
@@ -213,6 +217,7 @@ export const recordEditBody = (project: Project | null, ref: string, field: stri
 export function recordFacts(record: ProjectRecord): { name: string; value: string }[] {
   const facts = recordFields(record).map(({ name, label }) => ({ name: label, value: recordValue(record.payload[name]) }));
   facts.push({ name: 'Scritto da', value: producerText(record.sources.payload ?? { origin: record.provenance }) });
+  if (record.updated_at) facts.push({ name: 'Scheda aggiornata il', value: dateText(record.updated_at) });
   for (const { name, label } of recordFields(record)) {
     const chosen = record.fields[recordPointer(name)];
     if (chosen?.origin === 'manual' && chosen.author) facts.push({ name: `${label}: scritto da`, value: chosen.author });

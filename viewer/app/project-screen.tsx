@@ -285,7 +285,7 @@ function Records() {
     {s.recordsError && <Note tone="warning" announce={false} title="Il file non si rilegge"
       actions={<Button size="sm" variant="outline" onClick={() => { model.loadRecords(); }}>Rileggi</Button>}>{s.recordsError}</Note>}
     {!records ? (!s.recordsError && muted('Leggo il file…'))
-      : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan: entrano nel file quando l’App registra l’analisi seguente.`)
+      : !records.records.length ? muted(`Il file non ha ${kind.label.toLowerCase()}. Le scrive un assistente con gli strumenti di Daodan. Entrano nel file alla prossima analisi dall’App o alla pubblicazione da MCP o da riga di comando.`)
       : !found.length ? muted(`Nessuna voce contiene «${search.trim()}».`)
       : <>
         <Text as="p" variant="note">{found.length === records.records.length ? plural(found.length, 'voce', 'voci') : `${found.length} di ${records.records.length}`}</Text>

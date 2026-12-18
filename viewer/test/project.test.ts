@@ -30,6 +30,9 @@ test('a revision says who made it, when, and which fields it changed from which 
   });
   assert.equal(revisionRow(revision(4, { kind: 'resolution', author: 'bob', edits: [{ ...renamed.edits[0], action: 'release' }] })).about,
     '2026-11-28 09:00:00 UTC · analisi · Nome torna all’analisi (da R1)');
+  assert.equal(revisionRow(revision(5, { via: 'mcp', initiated_by: 'ada#local' })).about,
+    '2026-11-28 09:00:00 UTC · analisi · MCP · Avvio attribuito a ada#local');
+  assert.equal(revisionRow(revision(6, { via: 'cli' })).about, '2026-11-28 09:00:00 UTC · analisi · Riga di comando');
 });
 
 // R1 the model proposes, R2 Alfio confirms, R3 Mario changes, R4 Alfio confirms: who wrote the value is never replaced.
@@ -88,6 +91,8 @@ test('a record says what the assistant wrote, who wrote it and who confirmed or 
     { name: 'Scritto da', value: 'proposta dell’IA · meta_code' },
     { name: 'Scopo: confermato da', value: 'alfio' }, { name: 'Note: scritto da', value: 'mario' },
   ]);
+  assert.deepEqual(recordFacts({ ...card, updated_at: '2026-12-01T10:00:00Z' })[4],
+    { name: 'Scheda aggiornata il', value: '2026-12-01 10:00:00Z' });
   assert.deepEqual(recordFacts(node).slice(0, 5).map(fact => fact.value), ['Pagamenti', 'funzionalità', '(nessuno)', '1 elemento', 'sì']);
   assert.deepEqual([recordValue({ a: 1, b: 2 }), recordValue(false), recordValue('')], ['2 voci', 'no', '(vuoto)']);
   assert.deepEqual(recordFacts(node).at(-1), { name: 'Scritto da', value: 'proposta dell’IA' });

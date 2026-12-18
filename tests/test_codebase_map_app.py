@@ -2749,6 +2749,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         levels, tmp_path):
     import tomllib
     app = recording(levels, tmp_path)
+    app.context["initiated_by"] = "operator#local"
     app._record(app.context)
     assert app.recorded == {"state": "done", "rev": 1, "cause": None}
     path, root = Path(app.context["project"]), Path(levels.project_root)
@@ -2758,6 +2759,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         source = project_file.source_of(db)
     pyproject = tomllib.loads((HERE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     assert version == pyproject and json.loads(config)["run_id"] == "levels"
+    assert json.loads(config)["via"] == "app" and json.loads(config)["initiated_by"] == "operator#local"
     # the sources: the commit whole with its date, and the perimeter's digest of the bytes the inventory read
     assert (source["repository_uri"], source["git_commit"], source["git_committed_at"]) == \
         ("https://github.com/o/n", app.context["commit"], app.context["committed_at"])

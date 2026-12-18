@@ -1326,9 +1326,12 @@ def history(db: sqlite3.Connection) -> list[dict]:
                                           "base": json.loads(base), "value": json.loads(value), "value_of": value_of})
     return [{"rev": rev, "kind": kind, "author": author, "created_at": created, "summary": summary,
              "opened": opened.get(rev, 0), "closed": closed.get(rev, 0), "edits": edits.get(rev, []),
+             **({"via": via} if kind == "analysis" and via in ("app", "mcp", "cli") else {}),
+             **({"initiated_by": person} if kind == "analysis" and isinstance(person, str) and person else {}),
              **({"pipeline": json.loads(pipeline)} if pipeline else {})}
-            for rev, kind, author, created, summary, pipeline in db.execute(
-                "SELECT rev, kind, author, created_at, summary,"
+            for rev, kind, author, created, summary, via, person, pipeline in db.execute(
+                "SELECT rev, kind, author, created_at, summary, json_extract(config_json, '$.via'),"
+                " CASE WHEN json_type(config_json, '$.initiated_by') = 'text' THEN json_extract(config_json, '$.initiated_by') END,"
                 " CASE WHEN kind = 'analysis' AND json_type(config_json, '$.pipeline.steps') = 'array'"
                 " THEN json_extract(config_json, '$.pipeline') END"
                 " FROM revisions JOIN analyses USING (analysis_id) ORDER BY rev")]

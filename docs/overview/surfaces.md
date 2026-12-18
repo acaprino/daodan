@@ -96,6 +96,25 @@ What it cannot do: analyze a local folder or a private repository, or have more 
 at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
 the system map; Daodan checks them against the snapshot before it stores them.
 
+### Read a project's history
+
+The App records the graph when the selected analysis finishes. For a local project, publish a completed run with
+`daodan snapshot publish .daodan/map/runs/<run-id>` or `codebase_map_publish`. When `project.state` is `done`,
+`project.rev` gives the new revision. In the App, choose **Apri un file .daodan…** and open the file at
+`project.path`. The App opens a copy, so reopen the file to see later publications.
+
+In **Cronologia del file di progetto**, each new analysis names the interface and, when available, the account
+that started it. A file can carry labels from another computer. Treat them as claims. Under **Schede**, a
+Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
+
+1. Select a node and open **Cronologia del nodo** to see changes from analyses and people.
+2. Open **Chi ha scritto e confermato un campo** and choose a field. If a new tool version returns the same
+   confirmed value, the producer changes and the person who confirmed it stays on record.
+3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
+   **Torna all’analisi** releases a choice so the field follows the next analysis.
+
+See [Recording a published run](../specs/project-file.md#recording-a-published-run) for file locations and failures.
+
 ## MCP server
 
 `daodan mcp --project DIR` serves the map of one local folder to a coding agent over stdio
