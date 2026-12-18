@@ -163,6 +163,14 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments --jq '.[].path' | sort -u
 
 6. **Codebase Map** -- with `coverage` (`references/composition.md`), bind `map` to the `changes.json` of the map-freshness gate (`references/candidate-grounding.md`): `composition bind` lists the run's code-review documents on each discovery job, and `account` keeps open every file of a job that lists them in neither `read` nor `partial`. Copy no map excerpt into a prompt and never narrow a worker's reads below its job record. Under `--no-context`, or without a usable run, bind `"map": null` and state why. Without `coverage`, no job carries map documents.
 
+7. **Flow units** (`--flow-units`, with a bound `map` only) -- group the files by the flows the map found:
+
+```bash
+daodan flows units <run-folder>/snapshot/manifest.sqlite --perimeter <target> --limit <coverage.budget> > UNITS.json
+```
+
+Repeat `--perimeter` for each folder of the perimeter, and bind `coverage.units` to the path of `UNITS.json`, without copying its content: `composition bind` groups each flow's files in one job and gives every job that holds one end of a cut link that link (`cut_links`) and the file of its other end (`context_paths`). A command that exits 1 printed the reason the run cannot be queried: bind without `units` and state it as a gap. Under `--no-context` no units are bound.
+
 ## Step 2b: Large Change Set Handling
 
 Before proceeding, check the total size of changed code:

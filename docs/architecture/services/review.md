@@ -130,7 +130,9 @@ jobs, or the critic when the roster has none.
    `bound`, or `unbound` when an identity is absent from the catalog or its role file is missing.
 5. `coverage_scope` (a branch review on content basis only) gives every file of the resolved perimeter one cell per
    planned reviewer; `pack` and `coverage_groups` put each job's files into groups under a byte budget
-   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone.
+   (`GROUP_BYTES`, 120 000, or the binding's own), one job per group, a larger file alone. On request
+   (`--flow-units`) the groups follow the map's flows and each job carries the links its group cuts
+   ([ADR](../../adr/2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-on-request.md)).
 6. `stack_skip` and `reviewer_cells` mark `not-applicable` the files with no sign of a stack-only reviewer's stack;
    a file named by an obligation's evidence keeps the check.
 7. `estimate_tokens` answers the token estimate, with no prices.

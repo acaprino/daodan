@@ -200,3 +200,4 @@ reasons live here.
 | 2026-12-11 | [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md) | Accepted |
 | 2026-12-11 | [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md) | Accepted |
 | 2026-12-12 | [Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md) | Accepted |
+| 2026-12-18 | [Group a review's files by the map's flows and give each job its cut links, on request](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-on-request.md) | Accepted |

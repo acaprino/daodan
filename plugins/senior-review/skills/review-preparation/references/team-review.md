@@ -51,6 +51,7 @@ no phase of this pipeline analyzes the project to establish the prerequisite.
    - `--base-branch`: base branch for diff comparison (default: `main`)
    - `--all`: record a request for all dimensions; reconcile it with the computed roster before dispatch
    - `--no-context`: withhold shared analytical context without removing required roles or gates
+   - `--flow-units`: group a coverage review's files by the map's flows instead of by path, and give each job the links its group cuts (`references/code-review.md`, step 7)
    - `--fast`: request reduced optional verification work; retain every gate required by the roster
    - `--rigorous`: lift the 25% dynamic cost guard and include `Low`, verifying every finding above the confidence floor
 3. Check for existing `.team-review/state.json`:

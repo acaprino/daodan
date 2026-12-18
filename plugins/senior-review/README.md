@@ -36,6 +36,7 @@ The entry is the `review-method` skill (`/senior-review:review-method`) with a t
 | `--reviewers` | Reviewers to use, or `auto` (default) |
 | `--base-branch` | Base of the comparison (default `main`) |
 | `--no-context` | Withholds the shared context from the workers (the bound map is `null`); roster and checks stay |
+| `--flow-units` | Groups the files of a whole-content review by the map's flows instead of by path, and gives each job the links its group cuts |
 | `--fast` | Skips optional work only (an optional critic, the follow-up round) |
 | `--rigorous` | Lifts the cost guard and verifies `Low` findings too |
 

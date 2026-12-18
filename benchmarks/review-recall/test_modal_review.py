@@ -73,6 +73,27 @@ def test_b_refuses_a_job_without_the_map_and_a_review_without_a_prepared_record(
         "no prepared review was written after the review started"]
 
 
+def test_c_needs_the_flow_units_a_and_b_refuse_them_and_the_ends_of_cut_links_read_are_counted(tmp_path):
+    root = tmp_path / "project"
+    record = prepared(root, bound=True)
+    assert launcher.as_claimed("C", launcher.map_use(stream(tmp_path / "review.jsonl", []), record)) == [
+        "the bind bound no flow units"]
+    record["coverage"]["flow_units"] = (root / "UNITS.json").as_posix()
+    record["jobs"][0]["cut_links"] = [
+        {"entry": "app/1.py::start", "edge": ["app/1.py::start", "app/2.py::handle"], "type": "chiama"},
+        {"type": "store", "store": "orders", "writer_file": "app/1.py", "reader_files": ["app/2.py", "app/3.py"]}]
+    calls = [("w1", "Read", str(root / "app/2.py")), ("w1", "Write", ".team-review/jobs/job-01.json"),
+             ("w2", "Write", ".team-review/jobs/job-02.json")]
+    use = launcher.map_use(stream(tmp_path / "review.jsonl", calls), record)
+    # job-01's own file is no other end; job-02 has no cut link, so its worker does not enter the rate.
+    assert [(job["cut_files"], job["cut_unread"]) for job in use["jobs"]] == [
+        (["app/2.py", "app/3.py"], {"w1": ["app/3.py"]}), ([], {})]
+    assert (use["cut_read_rate"], launcher.as_claimed("C", use)) == (0.5, [])
+    assert launcher.as_claimed("B", use) == ["the bind bound flow units"]
+    assert launcher.as_claimed("A", use)[0] == "the bind bound flow units"
+    assert launcher.map_use(stream(tmp_path / "review.jsonl", []), prepared(root, bound=True))["cut_read_rate"] is None
+
+
 def test_a_refuses_a_bound_map_and_a_discovery_workers_read_of_the_mirror_but_not_a_verifiers(tmp_path):
     root = tmp_path / "project"
     calls = [("v1", "Read", str(root / ".daodan/map/05-risks.md")), ("w1", "Write", ".team-review/jobs/job-01.json")]

@@ -64,7 +64,10 @@ Build one `BINDINGS.json` from verified values:
 - `coverage`, bound by every branch review on content basis and by no other:
   `{"files": "FILES.json", "root": ".", "budget": 120000}`. `budget` defaults
   to `GROUP_BYTES`; a budget the caller states replaces it. `units`, optional,
-  accepts the map's unit records (`files` and optional `context`) or path lists.
+  accepts the map's unit records (`files` and optional `context`) or path lists,
+  or the path of the file `daodan flows units` printed: then each link in its
+  `cuts` also reaches, as `cut_links`, the jobs that hold one of its ends and
+  not all of them, with the other ends' files in their `context_paths`.
   Each unit splits at the byte budget. An individually larger file has its own
   job with `over_budget_bytes`. Files outside the units are packed by path.
   Each reviewer owns a shared file once. Related jobs receive its path in
@@ -133,7 +136,7 @@ Dispatch every job in one wave on the isolated-worker binding,
 job body supplied once through the active host mechanism, plus the native variant's
 prepared inputs. If the host supplies no isolated binding, declare the job
 unavailable instead of running it in a shared context. Give each worker its own
-job record whole, `paths`, `context_paths` and `map` included, and never narrow its
+job record whole, `paths`, `context_paths`, `cut_links` and `map` included, and never narrow its
 reads below it. Supply body-free job metadata for accounting; do not make a worker
 reload a task body already injected in its initial prompt. Bind the worker role's
 verified provider/root separately from each member's provider/root. A job ID is a

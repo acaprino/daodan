@@ -30,7 +30,12 @@ these conventions in the brief. Reuse existing contracts and native report forma
   in its `stale` cite changed code and are not used. A premise confirmed from one
   is `shared-context` or `mixed`, with `<document>:<line>` in `evidence`; silence
   there proves nothing. The map is a start, not the scope: report what it does not
-  name.
+  name. A job with `cut_links` owns one end of each: a flow's `edge` (two
+  `file::symbol` ends) or a `store` with its `writer_file` and `reader_files`.
+  The other end is in `context_paths`: read it at that symbol and check the two
+  ends against each other (what one writes, sends or assumes, what the other
+  reads, receives or guarantees) before concluding on the end in `paths`. Such a
+  premise is `shared-context` or `mixed`.
 - Establish a reachable trigger, violated requirement and observable consequence.
   A pattern or missing preferred technique alone proves nothing. Where the
   project configures a linter or formatter, style and formatting are its job,

@@ -39,10 +39,10 @@ are the same in all of them.
 | --- | --- |
 | A | `--no-context`: the shared context is off, and `composition bind` binds `map: null` |
 | B | The review as it is: map and ordinary context, groups packed by path; `composition bind` binds `map` to the `changes.json` of the map's freshness gate, and every discovery job carries its documents |
-| C | B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
+| C | `--flow-units`: B, with `coverage.units` taken from `daodan flows units` and the cut links given to the jobs that hold an end |
 | D | C, with the map's read-only queries among the worker's tools |
 
-C and D are measured when the product can run them. Each configuration is run three times on each case, each run
+D is measured when the product can run it. Each configuration is run three times on each case, each run
 started by hand, because a run costs the VM and the model's tokens:
 
 ```bash
@@ -68,12 +68,13 @@ cause; none of these is scored. A run that is not what its configuration claims 
 reads the newest prepared review written during the review (the bind's `--out`, known by its schema) and the review's
 stream. A discovery worker is a subagent that wrote the result of a discovery job (its `output_path`). A is invalid
 when the bind bound a map or a discovery worker read a file under `.daodan/map/` (a run's folder or the published
-mirror). B, and C and D when they run, are invalid when no prepared review was written, its `map` is `null`, or a
-discovery job carries no map. Whether the workers then read the map is the review's outcome, not its configuration,
+mirror). B, C, and D when it runs, are invalid when no prepared review was written, its `map` is `null`, or a
+discovery job carries no map. A and B are invalid when the bind bound the units of `flows units`, C when it did not. Whether the workers then read the map is the review's outcome, not its configuration,
 and is scored: `map_read_rate` is the share of the workers of the jobs that carry the map that Read each of their
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
-documents, the ones its workers did not read and `map_read_rate` (`map_use`), and the reasons (`not_as_claimed`);
+documents, the ones its workers did not read and `map_read_rate`, then the files at the other end of each job's cut
+links, the ones its workers did not read and `cut_read_rate`, the share read (`map_use`), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone.
@@ -94,7 +95,7 @@ It refuses a run whose `state` is not `reported`. It prints, for each run, the d
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
 defect, the findings for each `premise_provenance` (all `independent` in A), how many cite a line of a map
-document in their evidence (`05-risks.md:42`) and `map_read_rate`; and for each configuration, in how many runs each
+document in their evidence (`05-risks.md:42`), `map_read_rate` and `cut_read_rate`; and for each configuration, in how many runs each
 defect was found, the medians and the range of recall. B finding fewer of the defects the map did not name than A is the map anchoring the
 workers.
 
