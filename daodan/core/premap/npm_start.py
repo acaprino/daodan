@@ -98,10 +98,11 @@ def _electron(root: str, rel: str, manifest: dict, runner: str, context) -> dict
 def _tauri(root: str, rel: str, scripts: dict, runner: str, context, gaps: list[dict]) -> dict | None:
     """The start of a Tauri app (see the module's docstring); None for a package that is none. npm alone takes the words of
     a script after `--`."""
-    held = {path.rpartition("/")[2] for path in context.inventory.headers
-            if path.rpartition("/")[0] == posixpath.normpath(posixpath.join(root, "src-tauri"))}
     script = scripts.get("tauri")
-    if not isinstance(script, str) or "Cargo.toml" not in held or not held & set(TAURI):
+    if not isinstance(script, str):
+        return None
+    folder, headers = posixpath.normpath(posixpath.join(root, "src-tauri")), context.inventory.headers
+    if f"{folder}/Cargo.toml" not in headers or not any(f"{folder}/{name}" in headers for name in TAURI):
         return None
     if [(name, words) for _, name, words in _commands(script, f"{rel}#scripts.tauri", gaps) or ()] != [("tauri", [])]:
         return None
