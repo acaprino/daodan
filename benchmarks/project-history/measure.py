@@ -52,7 +52,7 @@ def cards(folder):
                      "name": f"f{i}", "evidence": [{"path": f"src/m{i // 20}.py", "line": 10 * (i % 20 + 1) + offset},
                                                    *[{"path": f"shared/{j}.py", "line": i + 1} for j in range(3)]]}
                     for i in range(COUNT)]
-        return records + project_rows.from_envelope({"entities": entities, "flows": [], "memberships": [], "relations": []})
+        return records + project_rows.from_envelope({"entities": entities, "flows": [], "memberships": [], "relations": [], "gaps": []})
 
     return rows
 
