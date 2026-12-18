@@ -43,7 +43,9 @@ does a model recover when it can use nothing but Daodan's MCP server?
   when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
   reference nodes.
 - **Parameters.** `--case`, `--models`, `--engine` and `--endpoint` (default `remote`, `janura-bench`), `--commit`,
-  `--run-commands` (default `preselected`), `--session-timeout`, `--out`.
+  `--run-commands` (default `preselected`), `--session-timeout`, `--out`. On `remote` the system prompt (`SYSTEM`, the
+  role file) reaches the model as Mukade's own (`--system-file`), as the App sends it; `@google/gemini-cli`, which
+  Mukade does not run, gets it ahead of the prompt, as in the result below.
 - **Rerun.** Not possible while `STOPPED` stands. The command was:
 
   ```sh
