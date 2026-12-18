@@ -106,8 +106,9 @@ def _py_factor(token: str) -> tuple[int, int] | None:
     for part in token.lower().split("-"):
         digits = part.removeprefix("python") if part.startswith("python") else part.removeprefix("py") if part.startswith("py") else ""
         major, dot, minor = digits.partition(".")
-        if dot and major.isdigit() and minor.split(".")[0].isdigit():
-            return int(major), int(minor.split(".")[0])
+        minor = minor.partition(".")[0]  # a micro version (`python3.12.1`) changes nothing here
+        if dot and major.isdigit() and minor.isdigit():
+            return int(major), int(minor)
         if digits.isdigit() and 2 <= len(digits) <= 3:
             return int(digits[0]), int(digits[1:])
     return None
