@@ -176,11 +176,29 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
             "tokens_in": sum(c.get("input_tokens", 0) for c in calls),
             "tokens_out": sum(c.get("output_tokens", 0) for c in calls),
             "cost_usd": round(sum(c.get("cost_usd", 0) for c in calls), 6), "ms": run.get("ms"),
-            "failed": run.get("state") != "ran"}
+            "failed": run.get("state") != "ran", "failed_calls": sum("failure" in c for c in calls)}
 
 
 def _ratio(part: int, whole: int):
     return round(part / whole, 3) if whole else None
+
+
+def unread(runs: list[dict], name: str) -> dict:
+    """What the input counts of `name`'s calls say about the system message, which only the counts show: B and C send
+    the same text and C's system message is longer by the guidance. `guidance_unread` counts the C calls not above the
+    B call of their repetition; `input_varies` the calls of an arm whose count differs between repetitions of the same
+    text, another provider's (benchmarks README, step 3)."""
+    calls = {(run["arm"], run["repeat"]): run.get("calls") or [] for run in runs if run["case"] == name}
+    count = lambda call: call.get("input_tokens") if type(call.get("input_tokens")) is int else None
+    unread_calls = sum(1 for (arm, repeat), asked in calls.items() if arm == "C"
+                       for b, c in zip(calls.get(("B", repeat), []), asked)
+                       if None not in (count(b), count(c)) and count(c) <= count(b))
+    seen: dict[tuple[str, int], set[int]] = {}
+    for (arm, _repeat), asked in calls.items():
+        for index, call in enumerate(asked):
+            if count(call) is not None:
+                seen.setdefault((arm, index), set()).add(count(call))
+    return {"guidance_unread": unread_calls, "input_varies": sum(len(values) - 1 for values in seen.values())}
 
 
 def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
@@ -208,6 +226,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                          "scope_accuracy": _ratio(totals["scope_right"], totals["scoped"]),
                          "unlabelled_proposals": sum(s["unlabelled_proposals"] for s in scored),
                          "failed_runs": sum(s["failed"] for s in scored),
+                         "failed_calls": sum(s["failed_calls"] for s in scored),
                          "tokens_in": sum(s["tokens_in"] for s in scored), "tokens_out": sum(s["tokens_out"] for s in scored),
                          "cost_usd": round(sum(s["cost_usd"] for s in scored), 6),
                          "ms": [s["ms"] for s in scored]}
@@ -218,7 +237,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                      # with no budget (`open`, discover): the rest are blind spots, errors no question reaches
                      "askable_errors": asked(case, wanted, base["rows"], [(q["module"], q["candidate"], q["issue"])
                                                                            for q in case["open"]]) if "open" in case else None,
-                     "A": base["credit"], **arms}
+                     "A": base["credit"], **unread(runs, name), **arms}
     return out
 
 
@@ -231,6 +250,8 @@ def advances(per_case: dict, arm: str, than: str) -> str:
     if any(case[arm]["runs"] != REPEATS or than != "A" and case[than]["runs"] != REPEATS
            for case in per_case.values()):
         return "not measured"  # every repetition of every repository, no fewer and no more
+    if any(case.get("guidance_unread") or case.get("input_varies") for case in per_case.values()):
+        return "not measured: a call's input count shows a system message left unread"
     level = {name: case[than] if than == "A" else case[than]["median"] for name, case in per_case.items()}
     medians = {name: case[arm]["median"] for name, case in per_case.items()}
     if any(case[arm]["false_on_controls"] for case in per_case.values()):
@@ -275,7 +296,8 @@ def _label(ids, present, scope=None, module="api"):
 
 
 def _run(case, arm, *proposals, repeat=1):
-    return {"case": case, "arm": arm, "repeat": repeat, "state": "ran", "calls": [{"input_tokens": 10, "output_tokens": 2}],
+    return {"case": case, "arm": arm, "repeat": repeat, "state": "ran",  # C's system message is longer by the guidance
+            "calls": [{"input_tokens": 12 if arm == "C" else 10, "output_tokens": 2}],
             "output": {"proposals": [{"module": "api", "candidate": c, "decision": d, "scope": s} for c, d, s in proposals]}}
 
 
@@ -294,6 +316,8 @@ def test_errors_corrections_and_false_moves_are_counted_once_each():
     assert (good["scoped"], good["scope_right"], good["false_addition"], good["false_challenge"]) == (2, 2, 0, 0)
     bad = run_score(case, labels, base, _run("p", "B", ("fastapi", "challenge", "test"), ("celery", "support", "test")))
     assert (bad["corrected"], bad["false_challenge"], bad["support_of_error"], bad["scope_right"]) == (0, 1, 1, 0)
+    cut = run_score(case, labels, base, {**_run("p", "B"), "calls": [{"failure": "http_401"}, {"input_tokens": 1}]})
+    assert (good["failed_calls"], cut["failed_calls"], cut["failed"]) == (0, 1, False)
 
 
 def test_the_decision_rule():
@@ -315,6 +339,24 @@ def test_the_decision_rule():
     partial = [run for run in right + idle if run["repeat"] == 1]
     assert advances(summary(cases, labels, partial), "B", "A") == "not measured"
     assert advances(summary(cases, labels, [*right, *idle, right[0]]), "B", "A") == "not measured"
+
+
+def test_input_counts_that_leave_the_system_message_out_are_flagged():
+    def run(arm, repeat, *counts):
+        return {**_run("p", arm, repeat=repeat), "calls": [{"input_tokens": n} for n in counts]}
+
+    read = [run("B", 1, 2770, 460), run("C", 1, 2933, 623), run("B", 2, 2770, 460), run("C", 2, 2933, 623)]
+    assert unread(read, "p") == {"guidance_unread": 0, "input_varies": 0}
+    seen = [run("B", 1, 2712, 402), run("C", 1, 2712, 402), run("B", 2, 2770, 402), run("C", 2, 2933)]
+    seen[-1]["calls"].append({"failure": "failed"})  # the logs of 2026-12-18 on an unpinned route
+    assert unread(seen, "p") == {"guidance_unread": 2, "input_varies": 2}
+    cases = {name: _case(["celery"]) for name in ("p", "q")}
+    labels = {name: {"labels": [_label(["celery"], False)]} for name in cases}
+    right = [_run(name, arm, ("celery", "challenge", "test"), repeat=k) for name in cases for arm in ARMS for k in (1, 2, 3)]
+    assert advances(summary(cases, labels, right), "B", "A") == "advances"
+    for one in right:
+        one["calls"] = [{"input_tokens": 10}]
+    assert advances(summary(cases, labels, right), "B", "A").startswith("not measured: a call's input count")
 
 
 def test_a_repetition_logged_twice_is_refused(tmp_path):

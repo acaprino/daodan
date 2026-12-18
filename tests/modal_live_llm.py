@@ -121,7 +121,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
 @app.function(
     cpu=2,
     memory=4096,
-    timeout=900,
+    timeout=1800,  # a stack-review invocation: up to eight calls of about two minutes (benchmarks/stack-review/ask.py)
     secrets=[modal.Secret.from_name("daodan-llm")],
     single_use_containers=True,
 )

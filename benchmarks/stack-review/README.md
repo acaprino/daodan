@@ -55,20 +55,44 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        --fetch benchmarks/stack-review/inputs/$case.json
    done
    ```
-3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on 2026-12-18): A is the records themselves and asks nothing. B asks
-   the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls,
-   questions and evidence: `build` reserves room for the longest instructions before it selects. Three repetitions each.
+3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on
+   2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
+   the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
+   longest instructions before it selects. Three repetitions each.
    A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
    ended (the tool's state and exit code, Mukade's HTTP status, transport error, timeout or error kind, a cut answer;
-   never a message). A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens),
-   so one invocation runs one repetition of both arms of one case, within the worker's half hour:
+   never a message).
+
+   OpenRouter sends each request to one of the model's providers, and not every provider reads the system message,
+   where the task contract and the guidance are. On 2026-12-18, before any arm was pinned, seven calls of nine counted
+   the same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer
+   counts them): the user message plus a fixed 186 tokens, no system message. The other two counted it to the token.
+   Those three logs (`results/unpinned/`) measure no arm. So the arms run only on a provider that reads the system
+   message, and on that one provider for every call:
+   1. `providers.py` asks each provider of the model twice, pinned to it, with the arms' response schema: once with a
+      system message that holds a code word, once without it (twelve short calls). A provider reads the system message
+      when the code word comes back and the system message adds input tokens.
+   2. The profile pins one provider that does, through an OpenRouter preset in its model
+      (`qwen/qwen3.5-27b@preset/<slug>`: the provider alone, no fallback, no system prompt, no parameters), because
+      Mukade cannot add a provider to the request.
+   3. `score.py` checks the counts again (step 4) and measures nothing when they show a system message left unread.
+
+   A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs
+   one repetition of both arms of one case, within the worker's half hour (`run_live`):
    ```sh
-   mkdir -p benchmarks/stack-review/results
+   mkdir -p benchmarks/stack-review/results/providers
+   modal run tests/modal_live_llm.py --args "benchmarks/stack-review/providers.py -m live_llm -s -q" \
+     | tee benchmarks/stack-review/results/providers/<date>.log
    for case in actual healthchecks paperless-ngx normcap atuin alacritty; do for r in 1 2 3; do
      modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k $case-r$r" \
        | tee benchmarks/stack-review/results/<date>-$case-r$r.log
    done; done
    ```
+   An invocation is run again, and its log replaced, whatever the review answered, when a call failed for a cause outside
+   the review: the provider refused the key (`http_401`) or had no credit (`http_402`), the worker stopped before the log
+   ended, or the input counts show a system message left unread. A failure the request can cause (another status, a
+   malformed or cut answer) stays in the log. Written on 2026-12-18, after the key was refused in `actual-r3` and the
+   unread system messages were found, before any pinned invocation.
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
@@ -86,7 +110,9 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about (`asked_errors`) and
    would ask with no budget (`askable_errors`), each with a question whose decisions can correct it (an omission
    question only suggests); the rest are blind spots, errors no question reaches, unscored labels
-   and proposals, failed runs, tokens, cost and time. An arm is scored only with its three repetitions in every case, and a
+   and proposals, failed runs and failed calls, tokens, cost and time. Each case also says what its input counts show
+   (`guidance_unread`: C calls not above the B call of their repetition; `input_varies`: calls of an arm whose count
+   changes between repetitions of the same text, another provider's). Either above zero, no arm is measured. An arm is scored only with its three repetitions in every case, and a
    repetition logged twice (two logs of one case) is refused: pass one log per case.
    `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs
    their offline checks.
