@@ -1,0 +1,23 @@
+"""The six projects of the stack review benchmark, pinned as the reference corpus pins them, and the frozen files."""
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+CASES = ("actual", "healthchecks", "paperless-ngx", "normcap", "atuin", "alacritty")
+ARMS = ("B", "C")  # A is the records themselves: it asks nothing
+REPEATS = 3
+
+
+def source(case: str) -> dict:
+    return json.loads((REPO / "examples" / case / "source.json").read_text(encoding="utf-8"))
+
+
+def frozen(case: str) -> dict:
+    """The case's Step 4 facts and review input, as `discover.py` froze them."""
+    return json.loads((HERE / "inputs" / f"{case}.json").read_text(encoding="utf-8"))
+
+
+def labels() -> dict:
+    """The labels read from the pinned sources (`cases.json`): never from Daodan's output."""
+    return json.loads((HERE / "cases.json").read_text(encoding="utf-8"))

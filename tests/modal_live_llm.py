@@ -65,6 +65,10 @@ if LOCAL:
                  "examples/streamlit-uber-pickups/source.json", "examples/streamlit-uber-pickups/commands.json",
                  "examples/microblog/source.json", "examples/microblog/commands.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
+    # The stack review's arms read only their frozen inputs and labels: whatever of them is there.
+    review = REPO / "benchmarks/stack-review"
+    for file in sorted([*review.glob("*.py"), *review.glob("cases.json"), *review.glob("inputs/*.json")]):
+        image = image.add_local_file(file, f"{REMOTE}/{file.relative_to(REPO).as_posix()}")
 
 app = modal.App("daodan-live-llm", image=image)
 READER_SECONDS = 30 * 60

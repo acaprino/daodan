@@ -1,0 +1,232 @@
+"""Score the stack review offline: arm A from the frozen records, arms B and C from their logged runs, all against the
+labels read from the pinned sources. The decision rule is the spec's (docs/specs/proposed/stack-review.md).
+
+    python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log
+
+A label is one module (its root), one technology or component (`ids`), whether the module uses it and in which scope.
+A label whose module root is no physical module of the frozen record is unscored, and so is a proposal no label names;
+both are counted.
+"""
+import json
+from pathlib import Path
+from statistics import median
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from corpus import ARMS, CASES  # noqa: E402
+
+
+def _names(module: dict, candidate: str) -> set[str]:
+    """What a Daodan candidate is called: itself, and the `ecosystem:name` of each library of the module it identifies."""
+    names = {candidate.casefold()}
+    for ident, ecosystem, name in module.get("libraries") or ():
+        if ident == candidate or f"{ecosystem}:{name}".casefold() == candidate.casefold():
+            names |= {ident.casefold(), f"{ecosystem}:{name}".casefold()} - {""}
+    return names
+
+
+def _matches(label: dict, module: dict, candidate: str) -> bool:
+    return bool(_names(module, candidate) & {i.casefold() for i in label["ids"]})
+
+
+def _modules_of(root: str, modules: dict) -> list[str]:
+    return sorted(ident for ident, module in modules.items() if root in module["paths"])
+
+
+def baseline(case: dict, labels: list[dict]) -> dict:
+    """Arm A: each scored label an error of the records (an omission, a wrong assignment) or a control."""
+    rows, unscored = [], 0
+    for index, label in enumerate(labels):
+        idents = _modules_of(label["module"], case["modules"])
+        if not idents:
+            unscored += 1
+            continue
+        for ident in idents:
+            module = case["modules"][ident]
+            assigned = any(_matches(label, module, tech) for tech in module["technologies"])
+            error = ("omission" if label["present"] and not assigned else
+                     "wrong" if assigned and not label["present"] else None)
+            rows.append({"label": index, "module": ident, "assigned": assigned, "error": error})
+    # A gets credit for an error its own gaps name: a structured gap with the candidate's id (none is free text).
+    named = {str(g.get(field)).casefold() for g in case.get("gaps") or () for field in ("id", "technology") if g.get(field)}
+    credit = sum(1 for row in rows if row["error"] and {i.casefold() for i in labels[row["label"]]["ids"]} & named)
+    return {"rows": rows, "unscored_labels": unscored, "credit": credit}
+
+
+def asked(case: dict, labels: list[dict], rows: list[dict]) -> int:
+    """The labelled errors the review asked a question about: what any arm can at most correct."""
+    questions = {(call["module"], q["candidate"]) for call in case["given"]["calls"] for q in call["questions"]}
+    return sum(1 for row in rows if row["error"] and any(
+        module == row["module"] and _matches(labels[row["label"]], case["modules"][module], candidate)
+        for module, candidate in questions))
+
+
+def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
+    """One run of an arm: the errors it corrects, its false additions and challenges, its scopes."""
+    by_module = {}
+    for row in base["rows"]:
+        by_module.setdefault(row["module"], []).append(row)
+    corrected, counts, unlabelled = set(), dict.fromkeys(
+        ("suggest", "suggest_true", "challenge", "challenge_true", "false_addition", "false_challenge",
+         "support_of_error", "scoped", "scope_right"), 0), 0
+    for proposal in (run.get("output") or {}).get("proposals") or ():
+        module = case["modules"].get(proposal["module"])
+        found = [row for row in by_module.get(proposal["module"], ())
+                 if module and _matches(labels[row["label"]], module, proposal["candidate"])]
+        if not found:
+            unlabelled += 1
+            continue
+        row = found[0]
+        label = labels[row["label"]]
+        decision = proposal["decision"]
+        if decision == "suggest":
+            counts["suggest"] += 1
+            if row["error"] == "omission":
+                counts["suggest_true"] += 1
+                corrected.add(row["label"])
+            elif not label["present"]:
+                counts["false_addition"] += 1
+        elif decision == "challenge":
+            counts["challenge"] += 1
+            if row["error"] == "wrong":
+                counts["challenge_true"] += 1
+                corrected.add(row["label"])
+            elif label["present"]:
+                counts["false_challenge"] += 1
+        elif decision == "support" and row["error"] == "wrong":
+            counts["support_of_error"] += 1
+        if proposal["scope"] != "unknown" and label.get("scope"):
+            counts["scoped"] += 1
+            counts["scope_right"] += proposal["scope"] == label["scope"]
+    calls = run.get("calls") or []
+    return {**counts, "corrected": len(corrected), "unlabelled_proposals": unlabelled,
+            "tokens_in": sum(c.get("input_tokens", 0) for c in calls),
+            "tokens_out": sum(c.get("output_tokens", 0) for c in calls),
+            "cost_usd": round(sum(c.get("cost_usd", 0) for c in calls), 6), "ms": run.get("ms"),
+            "failed": run.get("state") != "ran"}
+
+
+def _ratio(part: int, whole: int):
+    return round(part / whole, 3) if whole else None
+
+
+def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
+    out = {}
+    for name in cases:
+        case, wanted = cases[name], labels.get(name, {}).get("labels", [])
+        base = baseline(case, wanted)
+        errors = [row for row in base["rows"] if row["error"]]
+        arms = {}
+        for arm in ARMS:
+            scored = [run_score(case, wanted, base, run) for run in runs if run["case"] == name and run["arm"] == arm]
+            totals = {key: sum(s[key] for s in scored) for key in
+                      ("suggest", "suggest_true", "challenge", "challenge_true", "scoped", "scope_right")}
+            omissions = sum(row["error"] == "omission" for row in errors) * len(scored)
+            wrong = sum(row["error"] == "wrong" for row in errors) * len(scored)
+            arms[arm] = {"runs": len(scored), "corrected": [s["corrected"] for s in scored],
+                         "median": median(s["corrected"] for s in scored) if scored else None,
+                         "false_on_controls": sum(s["false_addition"] + s["false_challenge"] for s in scored),
+                         "suggest_precision": _ratio(totals["suggest_true"], totals["suggest"]),
+                         "suggest_recall": _ratio(totals["suggest_true"], omissions),
+                         "challenge_precision": _ratio(totals["challenge_true"], totals["challenge"]),
+                         "challenge_recall": _ratio(totals["challenge_true"], wrong),
+                         "scope_accuracy": _ratio(totals["scope_right"], totals["scoped"]),
+                         "unlabelled_proposals": sum(s["unlabelled_proposals"] for s in scored),
+                         "failed_runs": sum(s["failed"] for s in scored),
+                         "tokens_in": sum(s["tokens_in"] for s in scored), "tokens_out": sum(s["tokens_out"] for s in scored),
+                         "cost_usd": round(sum(s["cost_usd"] for s in scored), 6),
+                         "ms": [s["ms"] for s in scored]}
+        out[name] = {"labels": len(wanted), "unscored_labels": base["unscored_labels"], "errors": len(errors),
+                     "omissions": sum(row["error"] == "omission" for row in errors),
+                     "wrong": sum(row["error"] == "wrong" for row in errors), "asked_errors": asked(case, wanted, base["rows"]),
+                     "A": base["credit"], **arms}
+    return out
+
+
+def advances(per_case: dict, arm: str, than: str) -> str:
+    """The spec's rule: `arm`'s median beats `than` in at least two repositories, never falls below it elsewhere, and no
+    repetition makes a false addition or challenge on a control. Fewer than two repositories with a labelled error
+    cannot meet it: insufficient evidence."""
+    if sum(1 for case in per_case.values() if case["errors"]) < 2:
+        return "insufficient evidence"
+    if any(case[arm]["runs"] == 0 for case in per_case.values()):
+        return "not measured"
+    level = {name: case[than] if than == "A" else case[than]["median"] for name, case in per_case.items()}
+    medians = {name: case[arm]["median"] for name, case in per_case.items()}
+    if any(case[arm]["false_on_controls"] for case in per_case.values()):
+        return "rejected: a false addition or challenge on a control"
+    if any(medians[name] < level[name] for name in per_case):
+        return f"rejected: below {than} in a repository"
+    beats = sum(1 for name in per_case if medians[name] > level[name])
+    return "advances" if beats >= 2 else f"rejected: beats {than} in {beats} repositories"
+
+
+def read_runs(paths) -> list[dict]:
+    runs = []
+    for path in paths:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if line.startswith("STACK-REVIEW-RUN "):
+                runs.append(json.loads(line.partition(" ")[2]))
+    return runs
+
+
+def main(argv: list[str]) -> int:
+    from corpus import frozen, labels
+    cases = {name: frozen(name) for name in CASES}
+    per_case = summary(cases, {c["case"]: c for c in labels()["cases"]}, read_runs(argv))
+    print(json.dumps({"cases": per_case, "B": advances(per_case, "B", "A"), "C": advances(per_case, "C", "A"),
+                      "C over B": advances(per_case, "C", "B")}, indent=1, sort_keys=True))
+    return 0
+
+
+def _case(technologies, libraries=(), calls=()):
+    return {"modules": {"api": {"paths": ["api"], "technologies": list(technologies), "libraries": list(libraries)}},
+            "gaps": [], "given": {"calls": list(calls)}}
+
+
+def _label(ids, present, scope=None, module="api"):
+    return {"module": module, "ids": list(ids), "present": present, "scope": scope, "sites": ["api/x:1"]}
+
+
+def _run(case, arm, *proposals, repeat=1):
+    return {"case": case, "arm": arm, "repeat": repeat, "state": "ran", "calls": [{"input_tokens": 10, "output_tokens": 2}],
+            "output": {"proposals": [{"module": "api", "candidate": c, "decision": d, "scope": s} for c, d, s in proposals]}}
+
+
+def test_errors_corrections_and_false_moves_are_counted_once_each():
+    case = _case(["fastapi", "celery"], [["redis", "pypi", "redis"]],
+                 [{"module": "api", "questions": [{"candidate": "redis"}, {"candidate": "celery"}]}])
+    labels = [_label(["pypi:redis"], True, "test"), _label(["celery"], False), _label(["fastapi"], True, "application"),
+              _label(["docker:postgres"], True, "test"), _label(["x"], True, module="elsewhere")]
+    base = baseline(case, labels)
+    assert [r["error"] for r in base["rows"]] == ["omission", "wrong", None, "omission"]
+    assert base["unscored_labels"] == 1 and asked(case, labels, base["rows"]) == 2
+    good = run_score(case, labels, base, _run("p", "B", ("redis", "suggest", "test"), ("celery", "challenge", "test"),
+                                              ("fastapi", "support", "application"), ("nope", "suggest", "build")))
+    assert (good["corrected"], good["suggest_true"], good["challenge_true"], good["unlabelled_proposals"]) == (2, 1, 1, 1)
+    assert (good["scoped"], good["scope_right"], good["false_addition"], good["false_challenge"]) == (2, 2, 0, 0)
+    bad = run_score(case, labels, base, _run("p", "B", ("fastapi", "challenge", "test"), ("celery", "support", "test")))
+    assert (bad["corrected"], bad["false_challenge"], bad["support_of_error"], bad["scope_right"]) == (0, 1, 1, 0)
+
+
+def test_the_decision_rule():
+    cases = {name: _case(["celery"]) for name in ("p", "q", "r")}
+    labels = {name: {"labels": [_label(["celery"], False)]} for name in cases}
+    right = [_run(name, arm, ("celery", "challenge", "test"), repeat=k)
+             for name in ("p", "q") for arm in ARMS for k in (1, 2, 3)]
+    idle = [_run("r", arm, repeat=k) for arm in ARMS for k in (1, 2, 3)]
+    per_case = summary(cases, labels, right + idle)
+    assert per_case["p"]["B"]["median"] == 1 and per_case["r"]["B"]["median"] == 0 and per_case["p"]["A"] == 0
+    assert per_case["p"]["B"]["challenge_precision"] == 1 and per_case["p"]["B"]["challenge_recall"] == 1
+    assert advances(per_case, "B", "A") == "advances"
+    assert advances(per_case, "C", "B") == "rejected: beats B in 0 repositories"
+    labels["r"]["labels"].append(_label(["fastapi"], True))
+    cases["r"]["modules"]["api"]["technologies"].append("fastapi")
+    wrong = [*right, *idle[:-1], _run("r", "C", ("fastapi", "challenge", "test"), repeat=3)]
+    assert advances(summary(cases, labels, wrong), "C", "A") == "rejected: a false addition or challenge on a control"
+    assert advances(summary({"p": cases["p"]}, labels, right), "B", "A") == "insufficient evidence"
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

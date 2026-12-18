@@ -1,0 +1,78 @@
+# Stack review
+
+**Status · not measured.** The labels, the frozen inputs' script, the arms and the scoring are published before any
+model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. No arm has run yet.
+
+## Question
+
+Does a model, asked the review's questions about each module's technologies with the evidence Daodan already holds,
+correct errors of Step 4's assignments (an omission, a wrong assignment) without adding or challenging what is right?
+And do the three guidance texts add to that?
+
+## Component
+
+- `daodan/core/delegated_tasks/stack_review.py`: the questions (`build`), the call (`asked`), the checks (`check`) and
+  `GUIDANCE`.
+- The records it reads: `technologies.json`, `premap.json` and `modules.json` of `find_modules`.
+
+## Method
+
+Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacritty` at the commits of their
+`examples/<case>/source.json` (`corpus.py`).
+
+1. **Labels** (`cases.json`): for one module (its root in `examples/<case>/graph.json`), one technology or component
+   (`ids`: the registry id where there is one, and `ecosystem:name`), whether the module uses it, the scope
+   (`application`, `build`, `test`, `example`, `mixed`) and the `path:line` sites that show it. Written by reading the
+   pinned sources only, never Daodan's output, and checked again line by line by a second reader that tried to refute
+   each one; a label it refuted was corrected from the source or dropped. They include declarations whose scope is not
+   obvious, services a module's manifest does not declare, cross-module confusions, and controls for a correct presence
+   and a correct absence. A label is not exhaustive: what has none is unscored.
+2. **Frozen inputs** (`discover.py`, on Modal, no model): each project fetched at its pin and analysed up to
+   `find_modules` with the worker's tools; `inputs/<case>.json` keeps the physical modules (paths, assigned
+   technologies, libraries), the records' gaps, the sources' states and the review's input (`stack_review.build`).
+   ```sh
+   modal run tests/modal_pytest.py --command "python benchmarks/stack-review/discover.py" \
+     --fetch benchmarks/stack-review/inputs/actual.json,benchmarks/stack-review/inputs/healthchecks.json,benchmarks/stack-review/inputs/paperless-ngx.json,benchmarks/stack-review/inputs/normcap.json,benchmarks/stack-review/inputs/atuin.json,benchmarks/stack-review/inputs/alacritty.json
+   ```
+3. **Arms** (`ask.py`, on Modal's live worker with `janura-bench`): A is the records themselves and asks nothing. B asks
+   the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls,
+   questions and evidence: `build` reserves room for the longest instructions before it selects. Three repetitions each.
+   A guard lets through only the frozen call texts, with no tools, and keeps tokens, cost and time per call. One
+   invocation per case keeps within the worker's 15 minutes:
+   ```sh
+   mkdir -p benchmarks/stack-review/results
+   modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k normcap" \
+     | tee benchmarks/stack-review/results/<date>-normcap.log
+   ```
+4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
+   Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. A
+   `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
+   `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
+   Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
+   recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about, unscored labels and
+   proposals, failed runs, tokens, cost and time. `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py`
+   runs their offline checks.
+
+## Decision rule
+
+Written before any run, as the spec gives it. An arm **advances** only if its median number of errors corrected per
+repository beats A in at least two repositories, never falls below A elsewhere, and no repetition makes a false
+addition or a false challenge on a control. A gets credit for an error a gap of its own record names (a gap with the
+candidate's id). C keeps the guidance only if it also beats B by the same rule; then each source is removed in turn and
+kept only if removing it reduces the gain. Fewer than two repositories with a labelled error is insufficient evidence.
+No result here says anything about builds, tests or starts.
+
+Step 4 integration is considered only for an arm that advances.
+
+## Result
+
+None yet: no arm has run.
+
+## Limits
+
+- The labels are a sample of each project, not its whole stack: a technology no label names is not scored, and the
+  counts above say how many labels and proposals are unscored.
+- A label's module is a root of the reference graph; a label whose root is no physical module of Daodan's record is
+  unscored.
+- The frozen inputs are made with the tools of the offline worker. A source that did not run there (a model source
+  without a container engine, for one) is in `sources`, and its facts are missing from every arm alike.
