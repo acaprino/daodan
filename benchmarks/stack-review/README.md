@@ -58,12 +58,16 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
 3. **Arms** (`ask.py`, on Modal's live worker with `janura-bench`): A is the records themselves and asks nothing. B asks
    the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls,
    questions and evidence: `build` reserves room for the longest instructions before it selects. Three repetitions each.
-   A guard lets through only the frozen call texts, with no tools, and keeps tokens, cost and time per call. One
-   invocation per case keeps within the worker's 15 minutes:
+   A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
+   ended (the tool's state and exit code, Mukade's HTTP status, transport error, timeout or error kind, a cut answer;
+   never a message). A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens),
+   so one invocation runs one repetition of both arms of one case, within the worker's half hour:
    ```sh
    mkdir -p benchmarks/stack-review/results
-   modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k normcap" \
-     | tee benchmarks/stack-review/results/<date>-normcap.log
+   for case in actual healthchecks paperless-ngx normcap atuin alacritty; do for r in 1 2 3; do
+     modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k $case-r$r" \
+       | tee benchmarks/stack-review/results/<date>-$case-r$r.log
+   done; done
    ```
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
