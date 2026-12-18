@@ -39,6 +39,7 @@ from __future__ import annotations
 import concurrent.futures
 import contextlib
 import hashlib
+import io
 import json
 import os
 import posixpath
@@ -486,9 +487,10 @@ def header(given: dict, name: str) -> str:
 
 
 def _pieces(text: str, size: int) -> list[str]:
-    """`text` in pieces of at most `size` characters, cut at line ends (a longer line is cut where it must be)."""
+    """`text` in pieces of at most `size` characters, cut at line ends, a '\\n' alone as in `_lines` (a longer line is
+    cut where it must be)."""
     out, piece = [], ""
-    for line in text.splitlines(keepends=True):
+    for line in io.StringIO(text, newline="\n"):
         while len(line) > size:
             out, piece, line = [*out, *([piece] if piece else []), line[:size]], "", line[size:]
         if len(piece) + len(line) > size:

@@ -375,6 +375,7 @@ def test_a_command_two_units_give_is_kept_once_from_the_copy_the_project_shows(t
 
 def test_a_line_ends_at_a_newline_alone_as_tree_sitter_and_the_pre_map_count_lines(tmp_path):
     assert box._numbered("a\n\fb\nc\u2028d\n") == "1| a\n2| \fb\n3| c\u2028d\n"
+    assert box._pieces(box._numbered("x\na\u2028b\n"), 10) == ["1| x\n", "2| a\u2028b\n"]  # a piece ends at a line's end
     write(tmp_path, {"package.json": '{\n  "description": "one\u2028two",\n  "scripts": {\n    "dev": "vite"\n  }\n}\n'})
     grounds = box._Grounds({}, box.project(tmp_path), exact_manifests=True)
     assert grounds.cited("package.json:4", '"dev": "vite"') and not grounds.cited("package.json:5", '"dev": "vite"')
