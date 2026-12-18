@@ -146,6 +146,10 @@ def test_lerna_major_takes_the_yarn_lock_entry_of_the_range_the_root_declares():
              '"lerna@npm:^7.1.0":\n  version: 7.4.2\n')
     root = {"devDependencies": {"lerna": "^7.1.0"}}
     assert [preparation.lerna_major(root, lock, "yarn.lock") for lock in (classic, berry)] == [7, 7]
+    # Berry's lockfile is YAML, read as YAML: any spelling of a key, its descriptors split at their commas
+    spelled = ("__metadata:\n  version: 8\n\n'lerna@npm:^6.0.0':\n  version: 6.6.2\n\n"
+               "'lerna@npm:7.4.2, lerna@npm:>=6.0.0': {version: 7.4.2}\n")
+    assert preparation.lerna_major({"devDependencies": {"lerna": ">=6.0.0"}}, spelled, "yarn.lock") == 7
 
 
 def test_npm_tests_detects_lerna_and_javascript_scripts_sets_nx_env(tmp_path):
