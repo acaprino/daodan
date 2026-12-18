@@ -210,7 +210,11 @@ def _make(file: str, text: str, npm: str, *, recipes: dict | None = None):
     variables: dict[str, list] = {}
 
     def define(under, said=said, line=None) -> None:
-        for one in picked(under, ["variable_assignment"]):  # anywhere, also in a conditional: every branch is read
+        # anywhere, also in a conditional: every branch is read; the value of `!=` and of `define … endef` is the
+        # shell's or many lines, never a recipe's literal
+        # shortcut: the grammar keeps a define's body as raw text, which refers to no name here; read it as a
+        # variable's value when a planner needs the definitions a body uses
+        for one in picked(under, ["variable_assignment", "shell_assignment", "define_directive"]):
             name, operator = one.child_by_field_name("name"), one.child_by_field_name("operator")
             if name is not None:
                 # `NAME?=` and `NAME+=`: the grammar leaves the operator's first sign in the name, GNU make does not
@@ -220,7 +224,8 @@ def _make(file: str, text: str, npm: str, *, recipes: dict | None = None):
                 if recipes is not None:
                     value = one.child_by_field_name("value")
                     literals.pop(key, None)
-                    if (len(variables[key]) == 1 and one.child_by_field_name("target_or_pattern") is None
+                    if (one.type == "variable_assignment" and len(variables[key]) == 1
+                            and one.child_by_field_name("target_or_pattern") is None
                             and value is not None and "$" not in said(value)):
                         literals[key] = said(value).replace("\\\n", " ")
     define(root)
