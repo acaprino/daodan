@@ -774,3 +774,9 @@ def probes():
     yield "redis", None, ".env", "REDISCLI_AUTH=", h[:24]
     yield "mongodb", None, "application.properties", "spring.mongodb.username=alice\nspring.mongodb.password=", h[:24]
     yield "redis", None, "application.properties", "spring.data.redis.host=cache.invalid\nspring.data.redis.password=", h[:24]
+    # The storage account's shared access signature
+    # (https://learn.microsoft.com/en-us/rest/api/storageservices/create-account-sas), which the queue, file, Data Lake
+    # and table clients accept as well as the blob client. The Azure CLI reads it from AZURE_STORAGE_SAS_TOKEN
+    # (--sas-token in src/azure-cli/azure/cli/command_modules/storage/__init__.py, azure-cli-2.94.1).
+    yield ("azure.storage", None, ".env", "AZURE_STORAGE_SAS_TOKEN=sv=2022-11-02&ss=bfqt&srt=sco&sp=rl"
+           "&se=2027-01-01T00:00:00Z&spr=https&sig=", sig)

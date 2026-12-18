@@ -180,6 +180,7 @@
   },
   "contexts": {
     "aws/AWS_SECRET_ACCESS_KEY": ["aws/AWS_SESSION_TOKEN", "aws/.aws/credentials/aws.secret-access-key", "aws/main.tf"],
+    "azure.storage/AZURE_STORAGE_ACCOUNT_KEY": ["azure.storage/AZURE_STORAGE_SAS_TOKEN"],
     "gcp/GOOGLE_OAUTH_ACCESS_TOKEN": ["gcp/application_default_credentials.json"],
     "mongodb/URL": ["mongodb/srv"],
     "mysql/URL": ["mysql/.my.cnf", "mysql/jdbc-query", "mysql/go-dsn"],
@@ -212,6 +213,7 @@
     "azure.functions/client.js": "secret-in-url",
     "azure.sql/application.properties": "password-not-in-userinfo",
     "azure.sql/jdbc": "password-not-in-userinfo",
+    "azure.storage/AZURE_STORAGE_SAS_TOKEN": "setting-not-named",
     "backendless/client.js": "secret-in-url",
     "blitzjs/SESSION_SECRET_KEY": "setting-not-named",
     "bundler/BUNDLE_GEMS__EXAMPLE__COM": "setting-not-named",

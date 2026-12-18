@@ -940,17 +940,17 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 ### Coverage claims and their proof (18 December 2026)
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
-other forms each publisher documents and the credentials that 76 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 152 new cases 19 pass. Each of the 133 failing cases is a known miss
+other forms each publisher documents and the credentials that 77 technologies issue or read themselves. The page
+for each form is beside its fixture. Of the 153 new cases 19 pass. Each of the 134 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group`, its `gap_causes` and, for a documented form the probes leave out, the reason in
 `outside_probes`. No rule changed, so Daodan masks exactly what it masked before.
 
 | Status | 17 December | 18 December |
 | --- | ---: | ---: |
-| `direct` | 193 | 191 |
+| `direct` | 193 | 190 |
 | `setting` | 155 | 152 |
-| `partial` | 0 | 255 |
+| `partial` | 0 | 256 |
 | `missed` | 0 | 31 |
 | `other_rule` | 0 | 3 |
 | `account` | 163 | 91 |
@@ -960,7 +960,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 
 | Cause | Failing cases | IDs |
 | --- | ---: | ---: |
-| `setting-not-named`: no rule names the setting or file | 61 | 109 |
+| `setting-not-named`: no rule names the setting or file | 62 | 111 |
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 115 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 13 | 35 |
 | `shape-not-known`: no rule reads the issuer's documented shape | 10 | 10 |
@@ -971,7 +971,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | `basic-in-code`: Basic credentials in code | 1 | 29 |
 | `url-empty-user`: `redis://:password@` | 1 | 9 |
 
-IDs counts the technologies a cause leaves `partial` or `missed`; 286 IDs have at least one gap.
+IDs counts the technologies a cause leaves `partial` or `missed`; 287 IDs have at least one gap.
 
 `curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
 or Python `requests` stays readable: the 114 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
@@ -998,7 +998,8 @@ AWS's shared credentials file is masked, and so is the whole of a user's Applica
 gcloud writes it, with the client ID, client secret and refresh token google-auth reads. `AWS_SESSION_TOKEN` and a
 Terraform provider block are not masked, so the 49 IDs of the AWS group are `partial`. So are Scaleway's 9 for its
 configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage
-SAS signature, a function key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys
+SAS signature, a function key, the GA4 `api_secret` or a Vercel Global Config token in a URL, nor the SAS token the
+Azure CLI reads from `AZURE_STORAGE_SAS_TOKEN`: Azure Storage and its blob client are `partial`. No rule reads the keys
 Cal.com, Ory, Mercado Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file,
 the `DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's secret under
 AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure Maps or Azure AI
