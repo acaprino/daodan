@@ -11,7 +11,8 @@ import { Fold, List, Listed } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import {
-  analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, openConflicts, provenanceText,
+  analysisNameOf, canReleaseName, confirmable, fieldKey, fieldRow, FIELDS, fieldLabel, historyOf, isListField, KEEPS, NODE_FACTS, objectRow, openConflicts,
+  provenanceText,
   RECORD_KINDS, recordDraft, recordedText, recordFacts, recordFields, recordMatches, recordName, recordPointer, revisionRow, sentValue, valueText,
 } from './project.ts';
 import type { Conflict, Field, ProjectRecord, RecordKind } from './project.ts';
@@ -60,7 +61,7 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
 }
 
 // The history of one field, read when its row is opened: each revision with the value, who wrote it and who confirmed it.
-// `field`: `name` or `description` of a node, or the pointer of a card's field; `label`: its name.
+// `field`: `name` or `description` of a node, or the pointer of any field (`project_file.fact`); `label`: its name.
 function FieldHistory({ id, field, label }: { id: string; field: string; label: string }) {
   const head = useModelSlice(s => s.project?.head);
   const entries = useModelSlice(s => (head === undefined ? undefined : s.fieldHistories[fieldKey(head, id, field)]));
@@ -70,13 +71,43 @@ function FieldHistory({ id, field, label }: { id: string; field: string; label: 
   return <Listed label={`Cronologia: ${label.toLowerCase()}`} items={[...entries].reverse().map(entry => line(fieldRow(entry)))} more={MORE} />;
 }
 
+// The history of a node, read when its details open: every revision that changed it, the analyses' as well as a person's.
+function ObjectHistory({ id }: { id: string }) {
+  const head = useModelSlice(s => s.project?.head);
+  const entries = useModelSlice(s => (head === undefined ? undefined : s.objectHistories[fieldKey(head, id, '')]));
+  useEffect(() => { model.loadObjectHistory(id); }, [id, head]);
+  if (!entries) return muted('Leggo la cronologia…');
+  if (!entries.length) return muted('Il file non registra nulla su questo nodo.');
+  return <Listed label="Cronologia del nodo" items={[...entries].reverse().map(entry => line(objectRow(entry)))} more={MORE} />;
+}
+
+// One field of a node at a time, chosen: who wrote it and who confirmed it, revision by revision. A field other than the name and the
+// description has its own confirmation here; the button stays in place and says why when it cannot be used (R14).
+function NodeField({ id, blocked }: { id: string; blocked: (path: string) => boolean }) {
+  const busy = useModelSlice(s => s.projectBusy), ready = useModelSlice(s => s.project !== null) && busy === '';
+  const fields = [...Object.values(FIELDS), ...NODE_FACTS];
+  const [path, setPath] = useState(fields[0].path);
+  const field = fields.find(item => item.path === path) ?? fields[0];
+  const own = NODE_FACTS.some(item => item.path === field.path);
+  return <Column gap="md">
+    <FormField label="Campo">
+      <Select size="sm" value={field.path} options={fields.map(item => ({ value: item.path, label: item.label }))} onValueChange={setPath} />
+    </FormField>
+    {own && <Cluster>
+      <Button size="sm" variant="ghost" loading={busy === `confirm ${id} ${field.path}`} disabled={!ready || blocked(field.path)}
+        onClick={() => { model.confirmFact(id, field.path); }}>Conferma</Button>
+    </Cluster>}
+    <FieldHistory key={field.path} id={id} field={field.path} label={field.label} />
+  </Column>;
+}
+
 // In a node's details: change its name or description, see its original analysis name and restore it, see conflicts and history.
 export function NodeProject({ id, name, description, analysisName }: {
   id: string; name: string; description: string; analysisName?: string | null;
 }) {
   const s = useModel();
   const [editing, setEditing] = useState<Field | null>(null);
-  const project = s.project, conflicts = openConflicts(project, id), history = historyOf(project, id);
+  const project = s.project, conflicts = openConflicts(project, id);
   const originalName = analysisNameOf(project, id, name, analysisName);
   const releasable = canReleaseName(project, id, originalName);
   const ready = project !== null && s.projectBusy === '';
@@ -96,11 +127,10 @@ export function NodeProject({ id, name, description, analysisName }: {
     </Cluster>
     {!project && muted(s.projectError || recordedText(s.server?.project))}
     {conflicts.map(conflict => <ConflictNote key={conflict.conflict_id} conflict={conflict} />)}
-    {project && (history.length > 0
-      ? <Listed label="Cronologia del nodo" items={history.map(revision => line(revisionRow(revision)))} more={MORE} />
-      : muted('Nessuna modifica a mano su questo nodo.'))}
-    {project && (Object.keys(FIELDS) as Field[]).map(field =>
-      <Fold key={field} label={`Chi ha scritto e confermato: ${FIELDS[field].label.toLowerCase()}`}><FieldHistory id={id} field={field} label={FIELDS[field].label} /></Fold>)}
+    {project && <ObjectHistory id={id} />}
+    {project && <Fold label="Chi ha scritto e confermato un campo">
+      <NodeField id={id} blocked={path => conflicts.some(conflict => conflict.field_path === path)} />
+    </Fold>}
     {editing && <EditDialog id={id} field={editing} now={editing === 'name' ? name : description} onClose={() => setEditing(null)} />}
   </Section>;
 }

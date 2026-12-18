@@ -47,8 +47,8 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },
 ];
 
-export const fieldLabel = (path: string) =>
-  Object.values(FIELDS).find(field => field.path === path)?.label ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
+export const fieldLabel = (path: string) => [...Object.values(FIELDS), ...NODE_FACTS].find(field => field.path === path)?.label
+  ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -85,6 +85,37 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
     ].filter(Boolean).join(' · '),
   };
 }
+// One revision that changed an object (`/api/app/project/object`), an analysis's as well as a person's: what happened to it, the
+// fields whose value changed, those whose producer alone changed, whether its origin or its evidence changed, and the edits on it.
+export type ObjectEntry = {
+  rev: number; kind: string; author: string; created_at: string; summary: string;
+  change: 'added' | 'changed' | 'removed' | 'returned' | null; fields: string[]; producers: string[]; origin: boolean; evidence: boolean;
+  edits: { field_path: string; action: Edit['action'] }[];
+};
+export const objectQuery = (ref: string) => `/api/app/project/object?${new URLSearchParams({ ref })}`;
+const CHANGE: Record<NonNullable<ObjectEntry['change']>, string> = {
+  added: 'compare', changed: 'cambia', removed: 'esce dalla mappa', returned: 'torna nella mappa',
+};
+// A revision of an object's history as a row: the revision and who made it, then what changed in it.
+export function objectRow(entry: ObjectEntry): { name: string; about: string } {
+  const label = (name: string) => [`/attributes/${name}`, `/${name}`].map(fieldLabel).find(found => !found.startsWith('/')) ?? fieldName(name);
+  const names = (fields: string[]) => fields.map(label).join(', ');
+  return {
+    name: `R${entry.rev} · ${KIND[entry.kind] ?? entry.kind} · ${entry.author}`,
+    about: [dateText(entry.created_at), entry.change && CHANGE[entry.change],
+      entry.fields.length > 0 && `valori: ${names(entry.fields)}`, entry.producers.length > 0 && `chi li dà: ${names(entry.producers)}`,
+      entry.origin && 'cambia l’origine', entry.evidence && 'cambiano le prove',
+      ...entry.edits.map(edit => `${fieldLabel(edit.field_path)}: ${ACTION[edit.action]}`),
+    ].filter(Boolean).join(' · '),
+  };
+}
+// The fields of a node that are followed and confirmed besides its name and description (`project_file.fact`), as pointers.
+export const NODE_FACTS: readonly { path: string; label: string }[] = [
+  { path: '/status', label: 'Stato' }, { path: '/attributes/module_kind', label: 'Tipo di modulo' },
+  { path: '/attributes/module_category', label: 'Categoria del modulo' }, { path: '/attributes/surfaces', label: 'Superfici' },
+  { path: '/attributes/runnable', label: 'Si avvia' },
+];
+
 // The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
 // `field`: `name` or `description` of a node, or the pointer of a record's field (`recordPointer`).
 export const fieldKey = (head: number, ref: string, field: string) => `${head} ${field} ${ref}`;
