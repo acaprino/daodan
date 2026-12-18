@@ -916,6 +916,68 @@ nothing changes.
   and 2 secret keys (8 key IDs), all `placeholder`. None is `not_secret`, and no client ID or publishable key is
   found: they stay masked; the text keeps their place and length, and `secret_mask.masked` names their kind.
 
+### Named settings beyond environment files, 18 December 2026
+
+**Question.** A named setting (`dotenv` in `secret-rules.json`: 28 patterns, each a list of names its publishers
+document and the shape of their value) is read only in an environment file (`ENV_PATTERNS`). The same names hold a
+literal in the forms their tools document outside it: the Compose file's `environment` map and list
+(`KEY: value`, `- KEY=value`), Kubernetes's `EnvVar` (`- name: KEY`, then `value: …`), GitHub Actions's `env` and
+GitLab CI's `variables` (a map, and GitLab's `KEY:` with `value:` under it). A value of 32 characters at 12 reviewed
+names is masked in `.env` (12 of 12) and in none of 7 YAML forms (0 of 84); the review found them in Compose,
+Kubernetes and GitHub Actions files (COV-04). It also left open database container names and connection forms
+(COV-07), names and a settings package without a rule (COV-13), URI and file forms (TC2-05) and wallet and registry
+forms (TC2-14). Which of them does Daodan read, and from which source?
+
+**Upstream first.** Every rule of the pinned catalogues and of Betterleaks 2.0.3, those under `except`, the noisy and
+the components too, ran alone in the engine on 112 synthetic forms of the six findings. No rule reads a named setting
+in a YAML form but the generic ones under `except` by rules 8 and 9 (Betterleaks's and Gitleaks's `generic-api-key`
+and `generic-password`, Titus's `np.generic.1` and `np.generic.17`); none reads a Kubernetes `EnvVar`. Titus's
+`kingfisher.jdbc.2` and `kingfisher.jdbc.3` read JDBC credentials in a query (`?password=`) and in `;` properties
+(SQL Server), and Betterleaks's `generic-credential-uri` reads a credential URI with an empty user
+(`redis://:…@`): all three are under `except` by rule 9 for a reference to a variable, which the placeholders of
+rule 22 keep when the rule takes the password alone. Titus's `np.redis.1` does not read its own example
+`redis://:…@`, since its user name needs a character. No rule of any catalogue reads `mssql://`, Prisma's
+`sqlserver://`, SQLAlchemy's `dialect+driver://` (but `mysql+pymysql`, Secretlint's), a NATS seed, a BIP-39 phrase
+outside an environment file, a Polkadot or Solana key, `.npmrc`'s `_auth` and `_password`, or containerd's registry
+credentials; Kingfisher's `connection-string.password.jdbc-query` is refused by RE2 (`invalid repetition size`).
+A Kubernetes Secret's base64 `.dockerconfigjson` is masked since the base64 decoding (After the review, above): the
+52 characters that encode the credential, in 5 synthetic secrets of 5; the review measured it before.
+
+**Decision rules**, written on 18 December 2026 before the measure. Each counts the findings of the catalog with and
+without the change on the 80 corpus projects and on the 25 of the extra corpus, every finding added listed with its
+label:
+
+36. (B2-settings) A named setting is read in its YAML forms too: in a `.yaml` or `.yml` file, the map entry
+    (`KEY: value`, the key quoted or not, in a list item or not), the entry whose `value:` is on the next line
+    (Kubernetes's `- name: KEY`, GitLab CI's `KEY:`), and the list item (`- KEY=value`, quoted whole or not). The
+    names, the value's expression and `configured_literal` stay as they are, so a value shorter than a pattern's
+    minimum still goes as written (the owner's rule of 10 December 2026). The forms are two more variants of each
+    `dotenv` pattern, `daodan:<id>#yaml` and `daodan:<id>#yaml-item`, in the pattern's identity and with its
+    overrides; the variant of environment files does not change. They are taken when: the corpora show no
+    `not_secret` among the findings added; the negatives masked do not change (291, rule 22);
+    `false_positives.py --check-settings`, with `compose.yaml` added to its paths, finds nothing; the Stack Analyzer
+    probes pass as before; the time on the corpus does not change measurably. A form that fails one stays out, a
+    known gap with its test.
+37. (B2-settings) Rule 24's second sentence, for three rules under `except` for a reference to a variable: Titus's
+    `kingfisher.jdbc.2` and `kingfisher.jdbc.3`, with `take: password` (their `token` is the whole URL, which Titus
+    keeps from references by a filter Daodan does not run), and Betterleaks's `generic-credential-uri`, whose secret
+    is the password. Each is taken alone under rule 23, in the identity of its kind (`jdbc.credentials`,
+    `uri.credentials`), when it masks on either corpus or on the catalogues' positive examples a value the catalog
+    leaves, no `not_secret` on either corpus and no negative example the catalog leaves. It goes to the owner when
+    what it masks there is a placeholder or a sample secret; otherwise it stays under `except`, its reason updated
+    with what it adds and its harm.
+38. (B2-settings) A name, a path scope or a shape that no catalogue reads (COV-07, COV-13, TC2-05, TC2-14) enters
+    Daodan's own rules only under rule 11 read across both corpora: its publisher documents it as a secret, and a
+    literal value (not a reference to a variable, not kept by the placeholders) of any length is seen at that name or
+    in that shape in at least 2 of the 105 projects: in an environment file or a form of rule 36 for a name, in a
+    module of a `settings` package for Django's `SECRET_KEY`, in any text file for a shape. A name joins the
+    `dotenv` pattern of its kind (a password, a key, a token) with that pattern's expression, under rule 36's
+    conditions. Otherwise it stays a known gap with its count, a row of the Known secret holes table and a strict
+    xfail.
+
+A short database password (COV-05: 6 to 17 characters in the corpus) needs no rule: it is a chosen value, which
+«still goes as the project wrote it» (the owner's rule of 10 December 2026); the minimum of 20 characters stays.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
