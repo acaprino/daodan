@@ -14,6 +14,5 @@ register({
     { type: 'php', name: 'datadome/fraud-sdk-laravel' },
     { type: 'ruby', name: 'datadome_fraud_sdk_ruby' },
     { type: 'golang', name: 'github.com/datadome/fraud-sdk-go-package' },
-    { type: 'php', name: 'DataDomeServiceProvider' },
   ],
 });

@@ -193,6 +193,7 @@ exports[`ruby (component) > should match everything 1`] = `
   "posthog",
   "postmark",
   "prometheus",
+  "qdrant",
   "rabbitmq",
   "rails",
   "redis",
@@ -1464,6 +1465,11 @@ exports[`ruby (component) > should match everything 2`] = `
   [
     "ruby",
     "prometheus_exporter",
+    "1.0.0",
+  ],
+  [
+    "ruby",
+    "qdrant-ruby",
     "1.0.0",
   ],
   [

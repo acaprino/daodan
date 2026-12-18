@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { PLATFORM_PACKAGE } from './spec/php/component.js';
 import { dependencies, rawList } from '../loader.js';
 import { registeredRules } from '../register.js';
 import '../autoload.js';
@@ -296,6 +297,29 @@ describe('dependency names', () => {
     }
 
     expect(scoped).toStrictEqual([]);
+  });
+
+  it('should give a Composer package a vendor/package name or a platform name', () => {
+    // Composer's own check of a name in `require` (ValidatingArrayLoader::hasPackageNamingError, composer/composer
+    // 2.11.4, src/Composer/Package/Loader/ValidatingArrayLoader.php), its possessive quantifiers written as in
+    // PLATFORM_PACKAGE: the same names. Composer warns on any other name and Packagist holds none: a class, a module
+    // or another ecosystem's package under php never matches composer.json.
+    const composerName = /^[a-z0-9]+(?:[_.-][a-z0-9]+)*\/[a-z0-9]+(?:(?:[_.]|-{1,2})[a-z0-9]+)*$/i;
+    const unnamed: string[] = [];
+    for (const rule of registeredRules) {
+      for (const dep of rule.dependencies ?? []) {
+        if (
+          dep.type === 'php' &&
+          typeof dep.name === 'string' &&
+          !composerName.test(dep.name) &&
+          !PLATFORM_PACKAGE.test(dep.name)
+        ) {
+          unnamed.push(`${rule.tech} php:${dep.name}`);
+        }
+      }
+    }
+
+    expect(unnamed).toStrictEqual([]);
   });
 });
 

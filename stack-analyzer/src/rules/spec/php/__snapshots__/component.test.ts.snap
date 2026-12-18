@@ -205,11 +205,6 @@ exports[`php > should match everything 2`] = `
 [
   [
     "php",
-    "DataDomeServiceProvider",
-    "0.0.0",
-  ],
-  [
-    "php",
     "adilbaig/pagerduty",
     "0.0.0",
   ],
@@ -1235,17 +1230,7 @@ exports[`php > should match everything 2`] = `
   ],
   [
     "php",
-    "prestashop_plausible",
-    "0.0.0",
-  ],
-  [
-    "php",
     "promphp/prometheus_client_php",
-    "0.0.0",
-  ],
-  [
-    "php",
-    "qdrant-ruby",
     "0.0.0",
   ],
   [
