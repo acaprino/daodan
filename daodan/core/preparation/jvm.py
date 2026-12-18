@@ -610,7 +610,9 @@ def build_tools(record: dict) -> dict[str, list[str]]:
 
 
 def restore_lines(project_dir: Path) -> str:
-    """The Gradle and Maven restores of the build files the container's copy holds (`perimeter_files`)."""
+    """The Gradle and Maven restores of the build files the snapshot perimeter walks (`perimeter_files`), the files the
+    snapshot's modules come from. The container's copy holds each of them, and also the files Git tracks where the walk
+    does not go (a dot folder, a vendored one), which get no restore."""
     marks = {mark for manager in ("gradle", "maven") for mark in RESTORES[manager]["marks"]}
     files = [rel for rel in perimeter_files(project_dir) if posixpath.basename(rel) in marks]
     return "".join(

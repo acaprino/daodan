@@ -47,7 +47,7 @@ def test_a_restore_runs_where_the_build_starts_and_its_hosts_are_declared_once()
     assert set(preparation.RESTORES["gradle"]["hosts"]) >= {"plugins.gradle.org", "services.gradle.org"}
 
 
-def test_the_jvm_restore_covers_the_build_files_the_container_copy_holds(tmp_path):
+def test_the_jvm_restore_covers_the_build_files_the_snapshot_perimeter_walks(tmp_path):
     """A Gradle build with a pom.xml in a folder Git ignores (`vendor/`, fetched by a script): the copy does not hold
     it, so no Maven restore runs there and fails as `restore_failed`."""
     import subprocess
