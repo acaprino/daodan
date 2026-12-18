@@ -55,21 +55,20 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
        --fetch benchmarks/stack-review/inputs/$case.json
    done
    ```
-3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen-27b`, since `janura-bench` was offline on
-   2026-12-18). A is the records themselves and asks nothing. B asks the frozen calls with the task contract only, C with
-   the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
+3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen4-35b`: `janura-bench` was offline on 2026-12-18,
+   and the models to test on are Qwen 4 and Sonnet, the owner's rule of the same day). A is the records themselves and
+   asks nothing. B asks the frozen calls with the task contract only, C with the three guidance texts as well. B and C send the same calls, questions and evidence: `build` reserves room for the
    longest instructions before it selects. Three repetitions each.
    A guard lets through only the frozen call texts, with no tools, and keeps per call its tokens, cost, time and how it
    ended (the tool's state and exit code, Mukade's HTTP status, transport error, timeout or error kind, a cut answer;
    never a message).
 
    OpenRouter sends each request to one of the model's providers, and not every provider reads the system message,
-   where the task contract and the guidance are. On 2026-12-18 seven calls of nine counted the same input tokens in B
-   and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer counts them): the user
+   where the task contract and the guidance are. On 2026-12-18, with `qwen/qwen3.5-27b`, seven calls of nine counted the
+   same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen 3.5's tokenizer counts them): the user
    message plus a fixed 186 tokens, no system message. The other two counted it to the token. Those three logs
-   (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is the Mukade
-   profile's, not Daodan's (the owner, 2026-12-18): the arms run again once the profile reaches only providers that
-   read the system message.
+   (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is not Daodan's to
+   choose (the owner, 2026-12-18): a log whose counts show a system message unread is run again (below).
 
    A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs
    one repetition of both arms of one case, within the worker's half hour (`run_live`):

@@ -23,9 +23,9 @@ from corpus import ARMS, CASES, REPEATS, frozen  # noqa: E402
 from daodan.core import delegated_tasks  # noqa: E402
 from daodan.core.delegated_tasks import stack_review  # noqa: E402
 
-# janura-bench was offline on 2026-12-18: the same Qwen family through OpenRouter. Which provider answers is Mukade's
-# profile's (the owner, 2026-12-18); score.py refuses calls whose counts show the system message unread.
-PROFILE = "openrouter-qwen-27b"
+# janura-bench was offline on 2026-12-18, and the models to test on are Qwen 4 and Sonnet (the owner, 2026-12-18).
+# Which provider answers is not Daodan's; score.py refuses calls whose counts show the system message unread.
+PROFILE = "openrouter-qwen4-35b"
 
 USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_usd")
 

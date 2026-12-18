@@ -40,6 +40,14 @@
       "context_window": 262144,
       "max_output": 16384
     },
+    "openrouter-qwen4-35b": {
+      "protocol": "openai-chat",
+      "base_url": "https://openrouter.ai/api/v1/",
+      "model": "qwen/qwen4-35b-a3b",
+      "key_env": "OPENROUTER_API_KEY",
+      "context_window": 1048576,
+      "max_output": 16384
+    },
     "openrouter-sonnet": {
       "protocol": "openai-chat",
       "base_url": "https://openrouter.ai/api/v1/",
