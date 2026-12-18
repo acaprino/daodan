@@ -26,6 +26,7 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import pom_version
 from daodan.core import confinement
 from daodan.core.manifest_syntax import xml
+from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
@@ -279,7 +280,7 @@ def run(context: FactContext) -> FactResult | None:
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
     for rel in scripts:
-        build = max((f for f in catalogs if f == "." or rel.startswith(f + "/")), key=len, default=None)
+        build = max((f for f in catalogs if inside(rel, f)), key=len, default=None)
         text = context.inventory.text(rel)
         try:
             _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)

@@ -18,7 +18,7 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core.premap import command_nodes
-from daodan.core.preparation.base import inside
+from daodan.core.paths import outermost
 from daodan.core.test_runners import BAZEL_RUNNER
 
 NAME, VERSION, RANK = "bazel", "9.3.1", "model"
@@ -40,7 +40,7 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = {rel for rel in context.inventory.files if PurePosixPath(rel).name in WORKSPACES}
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
-    tops = [f for f in folders if not any(o != f and inside(f, o) for o in folders)]
+    tops = outermost(folders)
     out = []
     for top in tops:
         out.append({"tool": "bazel", "argv": [*STARTUP, "query", QUERY, "--output=streamed_jsonproto",

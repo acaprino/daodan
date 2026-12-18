@@ -40,7 +40,7 @@ from daodan.core.analysis_services import (CommandRunner, FactContext as Context
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
-from daodan.core.preparation.base import inside  # noqa: E402
+from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
@@ -371,16 +371,6 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
 
 # ------------------------------------------------------- what the join derives
 
-def _holders(rel: str) -> set[str]:
-    """`rel` and every folder that holds it, '.' too: the roots `inside(rel, root)` is true of."""
-    return {rel, *(folder.as_posix() for folder in PurePosixPath(rel).parents)}
-
-
-def _outermost(folders: set[str]) -> set[str]:
-    """The folders of `folders` that no other of them holds (`_holders`)."""
-    return {folder for folder in folders if not (_holders(folder) - {folder}) & folders}
-
-
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
     """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
     pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`packages`, and
@@ -467,13 +457,13 @@ def _coverage(record: dict, context: Context) -> list[dict]:
     loose: dict[str, list[str]] = {}
     for rel, header in context.inventory.headers.items():
         language = suffix_table.NAMES.get(header.get("language"))
-        if language in claimed and not _holders(rel) & claimed[language]:
+        if language in claimed and not holders(rel) & claimed[language]:
             loose.setdefault(language, []).append(rel)
     gaps = []
     for language, files in sorted(loose.items()):
         folders = {PurePosixPath(rel).parent.as_posix() for rel in files}
-        outer = _outermost(folders)
-        held = Counter(next(iter(_holders(rel) & outer)) for rel in files)  # one outer folder holds each file
+        outer = set(outermost(folders))
+        held = Counter(next(iter(holders(rel) & outer)) for rel in files)  # one outer folder holds each file
         kinds = ", ".join(sorted(table[language]))
         gaps.extend({"kind": "code_outside_units", "path": folder, "language": language, "files": held[folder],
                      "detail": f"{held[folder]} {language} files that no unit of kind {kinds} holds", "source": RULE}
@@ -511,7 +501,7 @@ def python_runs(record: dict) -> list[dict]:
         gap["kind"] == "code_outside_units" and gap.get("language") == "Python" for gap in record.get("gaps", []))
     if loose:
         folded, roots = sorted(roots), roots | {"."}
-    outer = sorted(_outermost(roots))
+    outer = outermost(sorted(roots))
     runs = []
     for root in outer:
         held = [u for u in units if inside(u["root"], root)]

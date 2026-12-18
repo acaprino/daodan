@@ -12,7 +12,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
-from daodan.core.preparation.base import inside
+from daodan.core.paths import inside, outermost
 
 NAME, VERSION, RANK = "autotools", "daodan/premap/v3", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
@@ -104,7 +104,7 @@ class _Model:
     @staticmethod
     def commands(context: FactContext) -> list[NativeCommand] | None:
         found = configures(context)
-        tops = [f for f in sorted(found) if not any(o != f and inside(f, o) for o in found)]
+        tops = outermost(sorted(found))
         if not tops:
             return None
         folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.am"})
