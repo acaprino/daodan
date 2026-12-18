@@ -741,10 +741,10 @@ same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 p
 not hold on Titus's own examples (SEC-ADV-06) and a rule 17 that reads only those examples while rule 24 says it reads
 the corpus (CORP-02). Which of these rules does Daodan take?
 
-**Decision rules**, written on 17 December 2026 before their measures. For SEC-ADV-06's four rules, rule 28 came after
+**Decision rules**, written on 17 December 2026 before their measures. For SEC-ADV-06's four rules, rule 32 came after
 a diagnosis on Titus's examples, with and without the placeholders: for those four it is no blind test.
 
-27. (D1-exclusions) The owner's choice of 17 December 2026 (the review's proposal, «fix all»): rule 10 holds for the
+31. The owner's choice of 17 December 2026 (the review's proposal, «fix all»): rule 10 holds for the
     three rules rule 22 left to the owner, Kingfisher's `connection-string.password.double-quoted`, Titus's
     `np.generic.3` and Gitleaks's `flyio-access-token`, so a placeholder or a sample secret they mask among the negative
     examples is no harm. Each is taken when, alone with the catalog's placeholders and against the shipped catalog:
@@ -755,7 +755,7 @@ a diagnosis on Titus's examples, with and without the placeholders: for those fo
     interpolation, a format verb, a PowerShell variable), are judged as rule 9 judges the corpus, a mask of code being a
     `not_secret`; the scoped settings (`--check-settings`) and the Stack Analyzer probes pass as before. A rule that
     fails a condition stays out with that evidence.
-28. (D1-exclusions) Rules 17 and 24 read what the engine masks. `measure_rules.py --report` compares intervals, not
+32. Rules 17 and 24 read what the engine masks. `measure_rules.py --report` compares intervals, not
     values: a secret a Titus rule finds in one of its examples, or on the corpus, is masked by Daodan's configuration
     without Titus's rules when the union of that configuration's findings in the same file covers its interval; a
     value the catalog's placeholders take (rule 22) is masked by neither, as `Engine.findings` drops it. The report
@@ -764,10 +764,10 @@ a diagnosis on Titus's examples, with and without the placeholders: for those fo
     examples that the configuration leaves (rule 23); rule 9 comes first, and a value it alone masks that has no label
     waits for one. The register follows this measure for the rules rule 17 left out (the four of SEC-ADV-06 among
     them): one the report now takes enters when the negative examples it adds (`false_positives.py`) are listed and
-    judged as in rule 27. A rule the register takes and the report would leave out by rule 17 is listed here and
+    judged as in rule 31. A rule the register takes and the report would leave out by rule 17 is listed here and
     stays: rule 17 weighs a rule against what the examples and the corpus hold, not against what it masks beyond them.
 
-**Result of rule 27** (aggregates only: the 79,773 tracked text files of the 80 projects and the 50,652 of the 25 extra
+**Result of rule 31** (aggregates only: the 79,773 tracked text files of the 80 projects and the 50,652 of the 25 extra
 ones, each rule alone with the placeholders against the shipped catalog; no provider contacted, no project code run).
 Gitleaks's `flyio-access-token` is taken under `flyio.access-token`: it finds nothing on either corpus, adds no negative
 of `false_positives.py` and masks none of the code forms; of its own negatives (Gitleaks's `fps`, read from its module
@@ -789,7 +789,7 @@ a C# and a PHP concatenation (`" + password + "`, `" . $pw . "`), a Python and a
 291, the scoped settings pass 8,175 checks and the probes 387 of 387, as before; the catalog keeps its 693 identities,
 with 874 variants instead of 873.
 
-**Result of rule 28** (`measure_rules.py --source titus` and `--report` again on the 80 projects, `seeded` and the
+**Result of rule 32** (`measure_rules.py --source titus` and `--report` again on the 80 projects, `seeded` and the
 examples; the results stay out of the repository until the integration runs `run.sh`). Rule 17 leaves out 187 rules
 (180 before), 259 are taken (266), 19 are out by rule 9 and 2 by rule 8; no group is unlabelled. Rule 24 takes none:
 of the 187, 15 find 39 values on the corpus, in 9 projects; the configuration without Titus's rules masks 37 of them
@@ -799,12 +799,12 @@ example secret of each that the configuration leaves holds the alphabet, which t
 would not mask it either (`np.gitlab.4`, `kingfisher.mergify.1` and `kingfisher.readme.1`: 2 secrets, 1 placeholder,
 the other masked; `kingfisher.planetscale.1`: 1 secret, a placeholder). Read as values without the placeholders, as
 rule 17 was, the configuration masked 1 of 2, 1 of 2, 1 of 2 and 0 of 1: the review's finding. The register and the
-report differ on 11 rules: 10 the register takes stay (rule 28), `np.google.5`, `kingfisher.microsoftteamswebhook.1`
+report differ on 11 rules: 10 the register takes stay (rule 32), `np.google.5`, `kingfisher.microsoftteamswebhook.1`
 and `np.sourcegraph.1`, whose example secrets the configuration masks, and 7 whose only example secrets the
 configuration leaves are placeholders (`kingfisher.contentful.1`, `.discord.1`, `.discord.2`, `.kickbox.1`, `.lark.1`,
 `.optimizely.1`, `np.twitter.4`); `kingfisher.launchdarkly.2`, taken by the report, stays out by the owner's decision of
 16 December 2026. `np.generic.3` is out in both: by rule 9 in the report (its `not_secret`, harlequin's
-`${PGPASSWORD}`, is a reference the placeholders keep, as rule 24 foresaw) and by rule 27 in the register.
+`${PGPASSWORD}`, is a reference the placeholders keep, as rule 24 foresaw) and by rule 31 in the register.
 
 ### Provider formats of the review, 17 December 2026
 
@@ -814,10 +814,10 @@ reads (COV-12), ADO.NET and ODBC passwords masked only up to their first `$`, `%
 that takes any name ending in `box` (COV-09), and 14 `not_secret` values masked by 7 rules on the 25 projects of its
 extra corpus (CORP-05). Which of these does Daodan fix, and at what cost?
 
-**Decision rules**, written on 17 December 2026 before their measures. The candidates of rule 29 come from a sweep
-made first (each rule the register leaves out, alone against the oracle), so for them rule 29 is no blind test.
+**Decision rules**, written on 17 December 2026 before their measures. The candidates of rule 33 come from a sweep
+made first (each rule the register leaves out, alone against the oracle), so for them rule 33 is no blind test.
 
-29. (D2-providers) Rule 17 reads the oracle's documented formats too. A Titus rule left out by rule 17 is taken when,
+33. Rule 17 reads the oracle's documented formats too. A Titus rule left out by rule 17 is taken when,
     alone with the catalog's placeholders, it masks wholly a format of the adversarial oracle
     (`tests/secret_formats.py`, each format with its provider's page) in a context where the shipped catalog leaves
     it or leaves it in part, and: it masks no `not_secret` on the 80 projects or on the 25 of the review's extra
@@ -826,13 +826,13 @@ made first (each rule the register leaves out, alone against the oracle), so for
     and the probes pass as before. Dynatrace's token (a prefix such as `dt0s01`, a public part of 24 characters and a
     secret of 64, [Dynatrace's token format](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/access-tokens#token-format))
     enters the oracle first, so that Titus's `np.dynatrace.1` is weighed by the same rule.
-30. (D2-providers) Box: Betterleaks's `box-api-access-token` goes under `except` and Daodan's `box-api-access-token`
+34. Box: Betterleaks's `box-api-access-token` goes under `except` and Daodan's `box-api-access-token`
     takes its place under `box.api-access-token`. It is Betterleaks's expression with the boundary that Betterleaks
     2.0.3 writes before `dropbox` (`(?:\b|_)`) written before `box`, and nothing else changed. It is taken when,
     against the shipped catalog, on both corpora it masks nothing the upstream rule leaves and loses no labelled
     `provider_token`, the Box probe and the scoped settings pass, and it masks no negative example the upstream rule
     leaves. The deviation stays a row of `docs/upstream-gaps.md`.
-31. (D2-providers) Connection strings: Titus's `kingfisher.dotnet.connstring.1` goes under `except` and Daodan's
+35. Connection strings: Titus's `kingfisher.dotnet.connstring.1` goes under `except` and Daodan's
     `connection-string-password` takes its place under `dotnet.connection-string`. It reads a password where the
     [connection string syntax](https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/connection-string-syntax)
     puts one: a `Password` or `Pwd` keyword in a pair of its own, after `Data Source` or `Server`, the pairs ended by
@@ -840,16 +840,16 @@ made first (each rule the register leaves out, alone against the oracle), so for
     starts with one of those four characters (a reference: `$env:…`, `%…%`, `{…}`) is left, as Titus's rule leaves it.
     It is taken when, against the shipped catalog: on both corpora it loses no labelled `provider_token` or
     `chosen_secret` and what it adds is labelled and holds no `not_secret`; it masks no negative example the shipped
-    catalog leaves; the code forms of rule 27 stay unmasked; the scoped settings and the probes pass as before.
-32. (D2-providers) Rule 9 reads the 25 extra projects too, for the 7 rules that mask a `not_secret` there (CORP-05).
-    A rule whose `not_secret` is code (an identifier, a variable, an interpolation) is narrowed by rules 30 and 31,
+    catalog leaves; the code forms of rule 31 stay unmasked; the scoped settings and the probes pass as before.
+36. Rule 9 reads the 25 extra projects too, for the 7 rules that mask a `not_secret` there (CORP-05).
+    A rule whose `not_secret` is code (an identifier, a variable, an interpolation) is narrowed by rules 34 and 35,
     or goes under `except` when its identity keeps without it every labelled `provider_token` of both corpora, every
     oracle case and every probe; otherwise it stays, and its harm is a row of `docs/upstream-gaps.md`. A `not_secret`
     inside opaque data (a run of an image's base64, a package's integrity digest) or a public value written in a
     secret's own shape (a reCAPTCHA site key) hides no text that a reader of Daodan uses (rule 4): the rule stays, with
     that reason written here.
 
-**Result of rule 29** (aggregates only: every tracked text file of the 80 projects and of the 25 extra ones scanned
+**Result of rule 33** (aggregates only: every tracked text file of the 80 projects and of the 25 extra ones scanned
 with the catalog before and after, rule by rule; the oracle; `false_positives.py`; no provider contacted, no project
 code run). Five Titus rules are taken, each under its provider's identity: `kingfisher.plaid.4`,
 `kingfisher.airtable.1`, `kingfisher.algolia.1`, `np.mailchimp.1` and `np.dynatrace.1`. In the oracle Plaid's access
@@ -866,7 +866,7 @@ Its [page on OAuth clients](https://docs.dynatrace.com/docs/manage/identity-acce
 shows a client ID with a public part of 8 (`dt0s17.ABCDE123`, an example) and no client secret. If a client secret
 carries a public part of another length, no rule reads it: no Dynatrace token is in the 105 projects to settle it.
 
-**Result of rule 30**: not taken. Its measures hold: against Betterleaks's rule, the bounded one masks nothing that
+**Result of rule 34**: not taken. Its measures hold: against Betterleaks's rule, the bounded one masks nothing that
 rule leaves on either corpus, drops one `not_secret` of the extra corpus (a 32-letter Vue identifier after `Inbox,`),
 loses no labelled value (neither finds a Box token on either corpus), passes the Box probe and the settings, masks the
 same six negatives of Betterleaks's `box.go`, and in the probes' opaque experiment takes the Box label from 6 names
@@ -874,16 +874,16 @@ that only end in `box` (62 values protected instead of 68). But rule 11 comes fi
 for a documented shape seen in at least 2 projects, and no Box token is in any of the 105 (the review counted no hit
 of the Box rule in the 13,401 files holding `box` of the 80). An override cannot add a boundary
 (`patterns._validate` lets one set only `take`, `path`, `behind` and `prefer_over`). Betterleaks's rule stays, by rule
-32, and the bounded expression is the proposal of its row in
-[the upstream register](../../docs/upstream-gaps.md#register-of-forks-and-gaps). Rule 30 was refused on a condition
+36, and the bounded expression is the proposal of its row in
+[the upstream register](../../docs/upstream-gaps.md#register-of-forks-and-gaps). Rule 34 was refused on a condition
 its own text did not name: rule 11 binds every rule of Daodan's own before the decision rule that takes it, whether
-that rule names it or not, and rules 30, 31 and 33 do not. Rules 31 and 33 meet it: Microsoft documents the syntax
+that rule names it or not, and rules 34, 35 and 37 do not. Rules 35 and 37 meet it: Microsoft documents the syntax
 they read, and a password in that syntax stands in 4 of the 80 projects.
 
-**Result of rule 31**: taken. Daodan's `connection-string-password` replaces Titus's `kingfisher.dotnet.connstring.1`
+**Result of rule 35**: taken. Daodan's `connection-string-password` replaces Titus's `kingfisher.dotnet.connstring.1`
 under `dotnet.connection-string`. The other upstream readers stay out: Kingfisher's
 `connection-string.password.unquoted` also reads to the `;`, but without its filter it masks references (rule 9), and
-the quoted forms mask code (rules 9 and 27). On the 80 projects the rule masks the password of the same 9 places, in
+the quoted forms mask code (rules 9 and 31). On the 80 projects the rule masks the password of the same 9 places, in
 atuin, ardalis-cleanarchitecture, uptime-kuma and voting-app, now alone instead of the whole string, and in one (a
 design-time default connection string) whole for the first time: Titus's rule stopped at its `$` and left 11 of its
 15 characters readable. The counts stay those of the catalog before: `provider_token` 36 of 40 found, `chosen_secret`
@@ -896,75 +896,75 @@ by Titus's rule (`titus:kingfisher.dotnet.connstring.2#2`, `titus:np.generic.9#1
 `kingfisher:kingfisher.connection-string.password.unquoted#3`, a `ProxyServer=` pair Titus's rule took for `Server=`:
 290 masked instead of 291. `$env:…`, `%…%`, Python's keyword arguments, `NewPassword=` and a C# concatenation stay
 unmasked (`tests/test_secrets_own_rules.py`). The settings pass 8,175 checks and the probes 387 of 387. The catalog
-keeps 693 identities, with 879 variants instead of 874 (the five of rule 29).
+keeps 693 identities, with 879 variants instead of 874 (the five of rule 33).
 
-*Corrected on 18 December 2026.* This result first said that the code forms of rule 27 stay unmasked, and its measures
+*Corrected on 18 December 2026.* This result first said that the code forms of rule 31 stay unmasked, and its measures
 missed two defects of the reader, which the stage's review found on synthetic connection strings. The reader masked
-Ruby's `#{pw}`, one of rule 27's code forms, and other template openings that Titus's rule left (`<%=…%>`,
+Ruby's `#{pw}`, one of rule 31's code forms, and other template openings that Titus's rule left (`<%=…%>`,
 `[[${…}]]`). It also left whole a password that Titus's rule masked, when more than 10 pairs, or a pair longer than
 100 characters, stood between the server and the password. Neither form is in the 105 projects, so the counts above
-stand. Rule 33 corrects the reader.
+stand. Rule 37 corrects the reader.
 
-**Result of rule 32.** Of the 14 `not_secret` of the extra corpus, the 2 of Titus's `kingfisher.dotnet.connstring.1`
-go with rule 31. Two rules stay because their identity would lose its probe without them, and their harm is a row of
+**Result of rule 36.** Of the 14 `not_secret` of the extra corpus, the 2 of Titus's `kingfisher.dotnet.connstring.1`
+go with rule 35. Two rules stay because their identity would lose its probe without them, and their harm is a row of
 the upstream register: Kingfisher's `connection-string.password.odbc-braced` masks a C# interpolation
 (`Pwd={password}`, 1) but is the only reader of a braced ODBC password (`PWD={…}`), and Betterleaks's
-`box-api-access-token` (1, rule 30). The other 10 hide no text a reader of Daodan uses and their rules stay: Titus's
+`box-api-access-token` (1, rule 34). The other 10 hide no text a reader of Daodan uses and their rules stay: Titus's
 `kingfisher.azurestorage.2` masks an npm `sha512-` integrity value (1), Titus's `kingfisher.recaptcha.1` a public
 reCAPTCHA site key (1), and Betterleaks's `brave-search-api-key` (6) and Titus's `np.wpengine.1` (2) runs inside the
 base64 of images and sounds in notebook outputs. 12 `not_secret` stay masked there, none on the 80 projects.
-Rule 32 waits for the owner's confirmation. CORP-05 left the choice to the owner: apply rule 9, which puts each of the
-7 rules under `except`, or amend it for a corpus extension. Rule 32 is such an amendment, written by the stage, so its
+Rule 36 waits for the owner's confirmation. CORP-05 left the choice to the owner: apply rule 9, which puts each of the
+7 rules under `except`, or amend it for a corpus extension. Rule 36 is such an amendment, written by the stage, so its
 two exceptions to rule 9 (a rule its identity needs for a probe, and a `not_secret` that hides no text a reader uses)
 and the 12 masks they keep stand only once the owner confirms them. If the owner holds rule 9 as written, the 6 rules
 that still mask a `not_secret` go under `except`, and what they alone read becomes a gap.
 
 **Decision rule**, written on 18 December 2026 after the stage's review and before its measure. The review found two
-defects of rule 31's reader on synthetic connection strings, which rule 31's measures did not hold. It read each pair
+defects of rule 35's reader on synthetic connection strings, which rule 35's measures did not hold. It read each pair
 up to 100 characters and at most 10 pairs between the server and the password, so a password Titus's rule had masked
 was left whole after 11 pairs, an option of 120 characters, a long file path or an Oracle descriptor written with
 spaces. It also masked a value that opens a template and that Titus's rule left, because a `$`, `%`, `*` or `{` stands
-among its first four characters: `#{pw}` (Ruby, one of rule 27's code forms), `<%=pw%>` (ERB), `[[${pw}]]`
-(Thymeleaf). The expression below was tried on those synthetic forms before this rule was written, so for them rule 33
+among its first four characters: `#{pw}` (Ruby, one of rule 31's code forms), `<%=pw%>` (ERB), `[[${pw}]]`
+(Thymeleaf). The expression below was tried on those synthetic forms before this rule was written, so for them rule 37
 is no blind test. The corpora, the negatives, the settings and the probes are measured after it.
 
-33. (D2-providers) Rule 31's reader, again. `connection-string-password` keeps rule 31's syntax (a `Password` or `Pwd`
+37. Rule 35's reader, again. `connection-string-password` keeps rule 35's syntax (a `Password` or `Pwd`
     pair after a `;`, behind `Data Source` or `Server`) and takes the value whole. It changes two things. Between the
     server's value and that `;` it reads what Titus's rule reads: up to 200 characters outside quotes and line breaks,
-    with any number of pairs. A value that starts with a letter or a digit is taken whole, as rule 31 takes it. A value
+    with any number of pairs. A value that starts with a letter or a digit is taken whole, as rule 35 takes it. A value
     that starts with another character is taken only when its first four characters hold none of `$`, `%`, `*` and `{`,
     the start Titus's rule requires of every value: there a reference or a template opens (`${…}`, `$(…)`, `%…%`,
     `{…}`, `#{…}`, `<%=…%>`, `<?=$…?>`, `[[${…}]]`, `@{…}`). It is taken when three conditions hold. First, on synthetic
     connection strings (`tests/test_secrets_own_rules.py`), every password Titus's rule masked, in whole or in part, in
     pairs ended by `;`, is masked whole. Second, no code or reference that Titus's rule left is masked, the code forms
-    of rule 27 among them. Third, against the catalog of rule 31: on both corpora it loses no labelled `provider_token`
+    of rule 31 among them. Third, against the catalog of rule 35: on both corpora it loses no labelled `provider_token`
     or `chosen_secret`, and what it adds is labelled and holds no `not_secret`; it masks no negative example the
     shipped catalog leaves; the scoped settings and the probes pass as before. Some forms Titus's rule read outside the
-    syntax, which rule 31 left: pairs separated by a comma or a space, and a keyword that only ends in `Server` or
+    syntax, which rule 35 left: pairs separated by a comma or a space, and a keyword that only ends in `Server` or
     `Password`. They stay left, and are written in the register and among the known holes.
 
-**Result of rule 33**: taken. On synthetic connection strings (`tests/test_secrets_own_rules.py`, run at rule 31's
-commit and at this one) the reader masks whole, and alone, every password of the new cases that rule 31 left and
+**Result of rule 37**: taken. On synthetic connection strings (`tests/test_secrets_own_rules.py`, run at rule 35's
+commit and at this one) the reader masks whole, and alone, every password of the new cases that rule 35 left and
 Titus's rule masked with the string around it: after 11 pairs, after Npgsql's 11 options, after an `Application Name`
 of 120 characters, after an `AttachDbFilename` path and after an Oracle descriptor written with spaces. It leaves the
-12 template openings of the new cases, which rule 31 masked and Titus's rule left: Ruby's and Elixir's `#{…}`,
+12 template openings of the new cases, which rule 35 masked and Titus's rule left: Ruby's and Elixir's `#{…}`,
 Octopus's `#{…}` and `#{…}#`, ERB's `<%=…%>`, PHP's `<?=$…?>`, Thymeleaf's `[[${…}]]` and `[(${…})]`, and Razor's
-`@{…}`. Rule 31's cases pass unchanged: a password that starts with a letter or a digit is masked whole past `$`, `%`,
-`*` and `{`. On both corpora its masks are rule 31's, interval by interval, in each of the 130,425 tracked text files
+`@{…}`. Rule 35's cases pass unchanged: a password that starts with a letter or a digit is masked whole past `$`, `%`,
+`*` and `{`. On both corpora its masks are rule 35's, interval by interval, in each of the 130,425 tracked text files
 of the 105 projects, scanned with the three catalogs in turn. No connection string there has more than 100
 characters between the server's value and the password (23 places in 8 projects), and none has a template where
-its password stands. So the counts stay rule 31's: on the 80 projects `provider_token` 36 of 40, `chosen_secret` 43,
+its password stands. So the counts stay rule 35's: on the 80 projects `provider_token` 36 of 40, `chosen_secret` 43,
 `placeholder` 75, `not_secret` 0 and 588 findings; on the extra corpus a precision of 117 of 129 groups. The negative
-examples give rule 31's 290 masks, entry by entry. The settings pass 8,175 checks. The probes pass 387 of 388: the one
+examples give rule 35's 290 masks, entry by entry. The settings pass 8,175 checks. The probes pass 387 of 388: the one
 that fails is the known miss of Instagram's current token ([below](#instagrams-token-after-the-basic-display-api-18-december-2026)).
-On those files the catalog before rule 31 took 137.0 s, rule 31's 139.8 s and rule 33's 139.3 s, in a rotating order
+On those files the catalog before rule 35 took 137.0 s, rule 35's 139.8 s and rule 37's 139.3 s, in a rotating order
 on the same run. What the reader leaves is a strict `xfail` each, with its cause
 (`test_what_the_connection_string_reader_leaves`). Titus's rule left these too: more than 200 characters between the
 server and the password, a pair on a line of its own between them, a password before the server, Npgsql's `Host=` and
 a quoted value (the syntax's form for a password that holds `;`). It also left a value that starts with punctuation
-and holds `$`, `%`, `*` or `{` among its first four characters, which rule 31 masked. A value that holds a space is
+and holds `$`, `%`, `*` or `{` among its first four characters, which rule 35 masked. A value that holds a space is
 masked up to it, as Titus's rule masked it. Titus's rule masked the string around a password in pairs separated by a
-space or a comma, which rules 31 and 33 leave (Python's keyword arguments are written so). Both also leave, by their
+space or a comma, which rules 35 and 37 leave (Python's keyword arguments are written so). Both also leave, by their
 syntax and without an `xfail`, a keyword that only ends in `Server` or `Password`, which Titus's rule read:
 `ProxyServer=` (one of Kingfisher's negative examples) and `NewPassword=` (a case of what stays unmasked). The
 register's Titus row and the known secret holes list all of them.

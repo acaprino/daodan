@@ -121,7 +121,7 @@ agent only in a trusted project and with the session's sandbox.
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
    unsupported expressions; a rule that rule 17 left out is weighed against the corpus and the oracle's documented
-   formats too (rules 24 and 29 of the benchmark). An eligible unmapped rule or a missing mapped one stops the build.
+   formats too (rules 24 and 33 of the benchmark). An eligible unmapped rule or a missing mapped one stops the build.
    So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
    read what it does upstream, then take it in the reader or list it among the keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
@@ -129,7 +129,7 @@ agent only in a trusted project and with the session's sandbox.
    and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. A rule that replaces an upstream one (Titus's connection string
-   rule, rule 31 of the benchmark) puts that one under `except`, naming the replacement, and keeps its row in
+   rule, rule 35 of the benchmark) puts that one under `except`, naming the replacement, and keeps its row in
    `docs/upstream-gaps.md`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,
    similarly shaped public identifiers and paths. Construct synthetic values inside tests.

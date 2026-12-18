@@ -15,7 +15,7 @@ generator writes the whole key as that prefix and the base64 of the presigned UR
 Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
 read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
 
-ADO.NET and ODBC connection strings (rules 31 and 33 of the benchmark): Titus's rule stopped a password at `$`, `%`,
+ADO.NET and ODBC connection strings (rules 35 and 37 of the benchmark): Titus's rule stopped a password at `$`, `%`,
 `*` or `{`, which the connection string syntax allows in a value; the own rule takes it whole, to the `;`, quote or
 space that ends it, as far after the server as Titus's rule reads. It leaves a value that starts with punctuation and
 holds one of the four among its first four characters (a reference or a template), and Python's keyword arguments.
@@ -312,7 +312,7 @@ def test_a_django_secret_key_in_an_environment_file_is_masked_whole(quote):
         assert secret_mask.masked(text, ".env")["text"] == text
 
 
-# Connection strings (rule 31 of the benchmark): the connection string syntax ends a value at `;`, and a password may
+# Connection strings (rule 35 of the benchmark): the connection string syntax ends a value at `;`, and a password may
 # hold `$`, `%`, `*` and `{` (learn.microsoft.com/dotnet/framework/data/adonet/connection-string-syntax). Titus's
 # `kingfisher.dotnet.connstring.1` stopped at them, so the rest of such a password stayed readable.
 PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789$%*{}!@#^()-_=+[]?/.,:~"
@@ -355,8 +355,8 @@ def test_what_is_no_connection_string_password_is_left_alone(scanner, name, text
     assert [f for f in scanner.findings(text, name) if f.rule == "dotnet.connection-string"] == []
 
 
-# Rule 33 of the benchmark: between the server's value and the password the rule reads what Titus's rule read, up to
-# 200 characters outside quotes and line breaks, with any number of pairs. Rule 31's reader stopped at 10 pairs of at
+# Rule 37 of the benchmark: between the server's value and the password the rule reads what Titus's rule read, up to
+# 200 characters outside quotes and line breaks, with any number of pairs. Rule 35's reader stopped at 10 pairs of at
 # most 100 characters each, and left these passwords whole.
 ORACLE_DESCRIPTOR = ("(DESCRIPTION = (ADDRESS = (PROTOCOL = TCP)(HOST = db.internal.invalid)(PORT = 1521)) "
                      "(CONNECT_DATA = (SERVICE_NAME = ORCL) (FAILOVER_MODE = (TYPE = SELECT))))")
@@ -386,7 +386,7 @@ def test_a_connection_string_password_is_masked_whole_however_many_pairs_stand_b
 
 
 @pytest.mark.parametrize("name, text", [
-    ("db.rb", 'cs = "Server=db;Database=app;Password=#{pw};"\n'),  # Ruby: one of rule 27's code forms
+    ("db.rb", 'cs = "Server=db;Database=app;Password=#{pw};"\n'),  # Ruby: one of rule 31's code forms
     ("db.rb", "cs = \"Server=db;Database=app;Password=#{ENV['DB_PASSWORD']};\"\n"),
     ("database.rb", 'cs = "Data Source=db;User Id=app;Password=#{ENV.fetch("DB_PASSWORD")};"\n'),
     ("config.exs", 'cs = "Server=db;Database=app;Password=#{System.get_env("PW")};"\n'),  # Elixir
@@ -402,7 +402,7 @@ def test_a_connection_string_password_is_masked_whole_however_many_pairs_stand_b
 def test_a_template_in_a_connection_string_is_left_as_written(name, text):
     """A value that starts with neither a letter nor a digit and holds `$`, `%`, `*` or `{` among its first four
     characters is where a reference or a template opens. Titus's rule required four characters without them at the
-    start of every value, and rule 33 keeps that start; rule 31's reader masked these."""
+    start of every value, and rule 37 keeps that start; rule 35's reader masked these."""
     from daodan.core import secret_mask
 
     assert secret_mask.masked(text, name)["text"] == text
@@ -420,15 +420,15 @@ AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Secur
 @pytest.mark.parametrize("name, form, lead", [
     pytest.param("db.sh", "server=db.internal.invalid user=sa password={pw}\n", "", marks=_left(
         "pairs separated by a space are outside the connection string syntax, whose pairs end with `;`: "
-        "Titus's rule read them after `server=`, rules 31 and 33 do not")),
+        "Titus's rule read them after `server=`, rules 35 and 37 do not")),
     pytest.param("db.txt", "Server=db.internal.invalid, Password={pw}\n", "", marks=_left(
         "pairs separated by a comma are outside the syntax too, and Python's keyword arguments are written so "
-        "(`server=…, password=…`, code: rule 9): Titus's rule read them, rules 31 and 33 do not")),
+        "(`server=…, password=…`, code: rule 9): Titus's rule read them, rules 35 and 37 do not")),
     pytest.param("app.config", 'cs = "Server=db.internal.invalid;Password={pw};"\n', "!@#$", marks=_left(
         "a value that starts with punctuation and holds `$`, `%`, `*` or `{` among its first four characters is "
-        "read as a template's opening, as Titus's rule reads it (rule 33)")),
+        "read as a template's opening, as Titus's rule reads it (rule 37)")),
     pytest.param("appsettings.json", '{{"Db": "' + AZURE_OPTIONS + ';Password={pw};"}}\n', "", marks=_left(
-        "more than 200 characters between the server's value and the password: Titus's reach, kept by rule 33")),
+        "more than 200 characters between the server's value and the password: Titus's reach, kept by rule 37")),
     pytest.param("Db.cs", 'var cs = @"Server=db.internal.invalid;\n    Database=app;\n    Password={pw};";\n', "",
                  marks=_left("a pair on a line of its own between the server and the password: the reader does not "
                              "cross a line break before the last `;`, as Titus's rule did not")),
@@ -447,7 +447,7 @@ AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Secur
         "readable")),
 ])
 def test_what_the_connection_string_reader_leaves(name, form, lead):
-    """The limits of rule 33, each a known hole with its cause (docs/upstream-gaps.md, the Titus row)."""
+    """The limits of rule 37, each a known hole with its cause (docs/upstream-gaps.md, the Titus row)."""
     from daodan.core import secret_mask
 
     pw = lead + _password("connection string synthetic password left", 1)

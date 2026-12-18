@@ -345,7 +345,7 @@ def _fly_macaroon(seed: str) -> str:
                                    "fm2_" + _fly_macaroon("synthetic fly macaroon"),
                                    "fm1r_" + _fly_macaroon("synthetic fly read-only macaroon")])
 def test_a_bare_flyio_token_is_masked(scanner, token):
-    """Rule 27: Betterleaks's `flyio-access-token` reads a token only after `FlyV1 `; Gitleaks's, taken by the owner's
+    """Rule 31: Betterleaks's `flyio-access-token` reads a token only after `FlyV1 `; Gitleaks's, taken by the owner's
     choice of 17 December 2026 (rule 10), reads the bare `fo1_`, `fm1a_`, `fm1r_` and `fm2_` tokens too."""
     text = f'FLY_API_TOKEN="{token}"\n'
     start = text.index(token)
@@ -358,7 +358,7 @@ def test_a_bare_flyio_token_is_masked(scanner, token):
     ("form.ts", "At least 8 characters"), ("db.py", "${DB_PASSWORD}"),
 ])
 def test_code_and_text_after_a_quoted_user_name_are_left_alone(scanner, name, value):
-    """Rule 27: Titus's `np.generic.3` stays out. After a quoted user name it reads any 5 to 30 characters between
+    """Rule 31: Titus's `np.generic.3` stays out. After a quoted user name it reads any 5 to 30 characters between
     quotes as the password: an interpolation, a format verb, a command, a call or the text of a form, a mask of code
     being a `not_secret` (rule 9). The test passwords and the sample password it would add are no harm (rule 10)."""
     for text in (f'user = "admin"\npassword = "{value}"\n', f"username = 'admin'\npassword = '{value}'\n"):
@@ -372,7 +372,7 @@ def test_code_and_text_after_a_quoted_user_name_are_left_alone(scanner, name, va
     ("db.ps1", "$cs = 'Server=db;Database=app;Password=\"$Password\";'"),
 ])
 def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name, text):
-    """Rule 27: Kingfisher's `connection-string.password.double-quoted` stays out: without its filter it masks code
+    """Rule 31: Kingfisher's `connection-string.password.double-quoted` stays out: without its filter it masks code
     and references between double quotes, as `single-quoted` does between single ones."""
     assert scanner.findings(text, name) == []
 
@@ -466,7 +466,7 @@ def test_a_box_developer_token_is_masked(name, text):
 
 @pytest.mark.xfail(strict=True, reason="Betterleaks's `box-api-access-token` has no boundary before `box` (COV-09), and "
                    "an override cannot add one; a rule of Daodan's own needs a Box token seen in 2 projects (rule 11), "
-                   "and none of the 105 holds one (rule 30 of the benchmark, docs/upstream-gaps.md)")
+                   "and none of the 105 holds one (rule 34 of the benchmark, docs/upstream-gaps.md)")
 @pytest.mark.parametrize("name, text", [
     (".env", f"TYPEBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"CODESANDBOX_API_KEY={BOX_TOKEN}\n"),
     (".env", f"NETBOX_TOKEN={BOX_TOKEN}\n"), (".env", f"BRAINTREE_SANDBOX_PRIVATE_KEY={BOX_TOKEN}\n"),

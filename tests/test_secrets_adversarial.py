@@ -81,7 +81,7 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
     ("mapbox-secret-token", "context"): (CONTEXT_BOUND, (
         "bare", "bare-no-newline", "after-text-no-newline", "python-call", "k8s-data-base64", "url-query",
         "embedded-sentence", "concatenated", "html-attribute", "sql", "markdown-code")),
-    # Rule 29 of the benchmark took Titus's `np.mailchimp.1`, which reads the key within 20 characters of `mailchimp`
+    # Rule 33 of the benchmark took Titus's `np.mailchimp.1`, which reads the key within 20 characters of `mailchimp`
     # or `mc` in any form (XML, JSON with escaped quotes, a template, a verbatim string): far from the name it stays.
     ("mailchimp-api-key", "context"): (CONTEXT_BOUND, (
         "bare", "bare-no-newline", "after-text-no-newline", "plist", "plist-one-line", "python-call",

@@ -28,7 +28,7 @@ Report: the findings of each taken rule, grouped with the canary preset's findin
 that shares a place or a value with it, else of `labels.json` under its own key; of the examples, only what a rule
 finds in one the catalogue gives as no secret of that rule is labelled. `--queue` writes the unlabelled ones, with
 their lines, wherever it is pointed (never the repository). Then, rule by rule, rules 7 to 10, 13 to 15, 17, 19 and
-24 of the README, 17 and 24 as rule 28 reads them: on intervals, with the catalog's placeholders on both sides.
+24 of the README, 17 and 24 as rule 32 reads them: on intervals, with the catalog's placeholders on both sides.
 
 `--times` (rule 20): the engine with Daodan's configuration, timed on the corpus.
 """
@@ -327,7 +327,7 @@ def _placeholders() -> engine.Placeholders:
 @functools.cache
 def _configured(source: str) -> engine.Engine:
     """The engine with the rules Daodan's register takes from every catalogue but `source`, and the catalog's
-    placeholders (rules 17 and 24, as rule 28 reads them)."""
+    placeholders (rules 17 and 24, as rule 32 reads them)."""
     return engine.Engine((rule for rule in patterns.rules(by_origin=True) if not rule.name.startswith(source + ":")),
                          _placeholders())
 
@@ -477,14 +477,14 @@ def _spans(items: list[dict]) -> dict[str, list[tuple[int, int]]]:
 
 
 def _left(items: list[dict], spans: dict, placeholder) -> list[dict]:
-    """Rule 28: the findings of `items` that the intervals `spans` (of Daodan's configuration without the source's
+    """Rule 32: the findings of `items` that the intervals `spans` (of Daodan's configuration without the source's
     rules) leave or leave in part, in the same file; a value the catalog's placeholders take is masked by neither."""
     return [item for item in items if not placeholder(item["value"])
             and not _covered((item["start"], item["end"]), spans.get(item["file"], []))]
 
 
 def _needless(raw: dict | None, source: str) -> set[str]:
-    """Rule 17, as rule 28 reads it: the rules each of whose examples that hold a secret (`pos-*` of the rule's own
+    """Rule 17, as rule 32 reads it: the rules each of whose examples that hold a secret (`pos-*` of the rule's own
     folder) the configuration without the source's rules masks wherever the rule does (`_left`). A rule rule 8 does not
     keep out finds there the values the reference finds."""
     if raw is None:
@@ -520,7 +520,7 @@ def report_all(arguments) -> int:
     differs: dict[str, list] = collections.defaultdict(list)
     harms: dict[str, list] = collections.defaultdict(list)  # rule 9: where it masks a `not_secret`
     projects: dict[str, set] = collections.defaultdict(set)  # the projects of its tokens the canary misses
-    # rules 23 and 24 (28): by label, the places of the corpus where a rule masks what the configuration leaves, and
+    # rules 23 and 24 (32): by label, the places of the corpus where a rule masks what the configuration leaves, and
     # the negative examples where it does
     alone: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     negatives: collections.Counter = collections.Counter()

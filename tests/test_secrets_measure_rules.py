@@ -46,7 +46,7 @@ def _found(rule: str, file: str, value: str, start: int, line: int = 1, *, sourc
 
 
 def test_the_scan_keeps_each_findings_interval_and_drops_what_the_placeholders_take(tmp_path):
-    """Rule 28: the engine's findings carry their interval in the file's UTF-8, and a scanner with the catalog's
+    """Rule 32: the engine's findings carry their interval in the file's UTF-8, and a scanner with the catalog's
     placeholders drops a value they take, as `Engine.findings` does."""
     secret = _value("scan")
     (tmp_path / "notes.txt").write_text(f"é key={secret}\nkey={'x' * 32}\n", encoding="utf-8")
@@ -62,7 +62,7 @@ def test_the_scan_keeps_each_findings_interval_and_drops_what_the_placeholders_t
 
 
 def test_rule_17_asks_whether_the_configuration_masks_the_secrets_interval():
-    """Rule 17 as rule 28 reads it (SEC-ADV-06, CORP-02): a rule is left out when the configuration without Titus's
+    """Rule 17 as rule 32 reads it (SEC-ADV-06, CORP-02): a rule is left out when the configuration without Titus's
     rules masks each secret of its examples where the rule finds it, wholly; a value the placeholders take is masked by
     neither engine. The value alone is not enough: the same value elsewhere in the example is another place."""
     one, two, three, four = (_value(name) for name in ("one", "two", "three", "four"))
