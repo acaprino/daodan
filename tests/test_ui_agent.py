@@ -337,14 +337,16 @@ def test_configured_profile_and_only_its_key_reach_mukade(monkeypatch, tmp_path,
     monkeypatch.setenv("DAODAN_API_KEY", "synthetic_selected")
     monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic_other")
     monkeypatch.setattr(agent_probe.ui_vision, "local_settings", lambda p: (binary, p))
-    cli = Mock(return_value=("done", 0, {"ok": True}, ""))
+    system: list[str] = []
+    cli = Mock(side_effect=lambda argv, **_: system.append(
+        Path(argv[argv.index("--system-file") + 1]).read_text(encoding="utf-8")) or ("done", 0, {"ok": True}, ""))
     monkeypatch.setattr(agent_probe.engines, "_run_tool_json", cli)
     agent_probe.ask(session(share_pixels=vision), "http://127.0.0.1:1234/test", *agent_probe.settings("--configured"))
     argv, = cli.call_args.args
     env = cli.call_args.kwargs["env"]
     assert argv[:3] == [str(binary), "ask", "remote"]
     assert argv[argv.index("--endpoint") + 1] == profile and "--base-url" not in argv
-    assert argv[argv.index("--system") + 1] == ui_agent.SYSTEM
+    assert system == [ui_agent.SYSTEM] and "--system" not in argv
     assert cli.call_args.kwargs["stdin_text"] == ui_agent.GOAL
     assert "--mcp" in argv and ("--vision" in argv) == vision
     assert env["DAODAN_API_KEY"] == "synthetic_selected" and "OPENROUTER_API_KEY" not in env

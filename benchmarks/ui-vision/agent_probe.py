@@ -36,9 +36,11 @@ def ask(session: Session, url: str, profile: str | None, binary: Path | None, ca
             target = ["--base-url", url + "/v1", "--model", "scripted"]
         env = llm_gateway.mukade_env(environment=env, data_dir=Path(home) / "config", mukade_path=binary)
         server = {"name": "daodan", "url": url + "/mcp"}
+        system = Path(home) / "system.txt"  # Mukade's --system-file: never argv, which caps a command's length
+        system.write_text(SYSTEM, encoding="utf-8", newline="")
         argv = [
             env["DAODAN_MUKADE"], "ask", "remote", "-", "--json", "--ephemeral", *target,
-            "--system", SYSTEM, "--mcp", json.dumps(server), "--max-tool-rounds", str(session.limit),
+            "--system-file", str(system), "--mcp", json.dumps(server), "--max-tool-rounds", str(session.limit),
             "--timeout", str(ui_vision.SECONDS),
         ]
         if "ui_screenshot" in session.commands:

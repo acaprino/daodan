@@ -22,11 +22,11 @@ REPO = HERE.parent
 REMOTE = "/repo"
 PROXIES = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
 
-# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.8`).
+# Pin the same release as `MUKADE_VERSION` in `daodan/core/engines.py` (tag `v0.1.14`).
 # The default Linux build has the chat and the remote calls in `mukade` itself.
 # Built inside Modal's Linux cloud container image (cached layer; never compiled on the owner's machine).
 MUKADE_REPO = "https://github.com/acaprino/mukade.git"
-MUKADE_REF = "v0.1.8"
+MUKADE_REF = "v0.1.14"
 if __name__ == "__main__":
     environment = {key: value for key, value in os.environ.items() if key not in PROXIES}
     environment.update(PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
