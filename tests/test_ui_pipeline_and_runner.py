@@ -156,6 +156,7 @@ def test_ui_context_ensure_caches_stub_and_custom_model_and_reads_fast(tmp_path:
 
     ran_rec = ui_context.ensure(manifest, model=fake_model)
     assert ran_rec["state"] == "ran"
+    assert "model" not in ran_rec
     assert len(ran_rec["targets"]) == 1
     assert ran_rec["targets"][0]["name"] == "Demo Web"
     assert ui_context.state(manifest) == "fresh"
@@ -277,7 +278,8 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
             ui.UITarget(name="Ops TUI", technology="textual", kind="app", surface="tui", root="cli"),
         ), ()
 
-    ui_context.ensure(manifest, model=model)
+    model.model_name = "ui-detector"
+    assert ui_context.ensure(manifest, model=model)["model"] == "ui-detector"
     stamp_after = visual.inputs_stamp(run_dir)
     assert stamp_after != stamp_before
 
@@ -298,6 +300,7 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     apps = [e for e in env["entities"] if e["type"] == "applicazione"]
     assert {a["name"] for a in apps} == {"Shop Web", "Ops TUI"}
     for a in apps:
+        assert a["version_producer"] == {"producer": "daodan.ui", "model": "ui-detector"}
         assert a["species"] == "applicazione"
         assert a["concrete"] is True
         assert node_model.natures(a["species"], a["location"]) == ["persone"]
@@ -860,6 +863,7 @@ def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_pa
         )
         via_engine = ui_context.ensure(manifest)
         assert via_engine["state"] == "ran" and calls["count"] == 2
+        assert via_engine["model"] == "qwen3"
     finally:
         server.shutdown()
         server.server_close()

@@ -240,6 +240,12 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                  **({"version": str(runnable_rec["version"])} if type(runnable_rec.get("version")) in (int, str) else {}),
                  **({"model": runnable_rec["model"]} if isinstance(runnable_rec.get("model"), str) and runnable_rec["model"] else {})}
     by_id = {}
+    # Name the input that produced the module. Neither a toolchain it uses nor runnable's model wrote its name.
+    module_sources = {
+        "declared": {"producer": modules.DECLARED_FILE},
+        "proposed": {"producer": modules.LEDGER_FILE},
+        "build": {"producer": "module_derive"},
+    }
     for module in graph.get("modules", []):
         ref = _module_ref(module)
         by_id[module["id"]] = ref
@@ -261,6 +267,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 classification["field_provenance"] = {key: dict(judged_by) for key in classification}
         entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
                provenance=module.get("provenance"), status=module.get("status"),
+               version_producer=module_sources.get(module.get("provenance")),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
                location="external" if external else "internal",
@@ -321,12 +328,13 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     # registry proposes, with type, site and mark, linked only to declaring files.
     from daodan.core import service_registry
     marked = service_registry.marked()
+    registry = {"producer": "technologies", "version": str(technologies.MATCHER_VERSION)}
     for item in stack["technologies"]:
         if item["category"] != "service":
             continue
         ref = f"external:{item['id']}"
         proposed = {} if ref in entities else {  # a module the project declares keeps its own states and evidence
-            "provenance": "registry", "status": "inferred",
+            "provenance": "registry", "version_producer": registry, "status": "inferred",
             "evidence": [{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"]) if s["strength"] == "declared" and s["path"]][:20]}
         entity(ref, "external", item["name"], location="external", node_type=item["type"], site=item["site"],
                mark=item["id"] if item["id"] in marked else None, **proposed)
@@ -346,7 +354,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     for ident, item in built.items():
         ref = f"technology:{ident}"
         entity(ref, "technology", item["name"], location="external", node_type=item["type"], provenance="registry",
-               status="inferred", mark=ident if ident in marked else None,
+               status="inferred", version_producer=registry, mark=ident if ident in marked else None,
                evidence=[{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"])
                          if technologies.module_declaration(s)][:20])
         memberships.append({"member": ref, "group": TECHNOLOGIES, "view": "logical"})
@@ -875,6 +883,13 @@ def _ui_nodes(
     else:
         targets = [{"root": one.get("root")} for one in observed_apps]
     who = ["model"] if ui_record.get("state") == "ran" else ["run"]
+    observed = {"producer": "observed_entries"}
+    source = observed
+    if ui_record.get("state") == "ran":
+        source = {"producer": ui_context.PROPOSED_BY}
+        model = ui_record.get("model")
+        if isinstance(model, str) and model:
+            source["model"] = model
     if not targets:
         return
     try:
@@ -899,11 +914,12 @@ def _ui_nodes(
                                               f"{tech} ({surface})" if tech else
                                               entities[mod_ref]["name"] if mod_ref else "applicazione"))
         entity(app_ref, "applicazione", app_name, location="internal", node_type="applicazione",
-               provenance="ui", generators=who, status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
+               provenance="ui", generators=who, version_producer=source, status="inferred",
+               surface=surface, ui_kind=ui_kind, technology=tech, root=root)
         if surface:
             dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
             entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
-                   provenance="ui", generators=who, status="inferred")
+                   provenance="ui", generators=who, version_producer=source, status="inferred")
             memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
             relation("contains", dev_ref, app_ref, "inferred", generators=who)
             relation("on", app_ref, dev_ref, "inferred", generators=who)
@@ -911,7 +927,9 @@ def _ui_nodes(
             relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
         screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys)
-        if not screens:
+        # Only the fallback screen comes from the target. Real screens have their own route or browser evidence.
+        fallback = not screens
+        if fallback:
             screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred", "generators": who,
                                "evidence": [], "flows": set(), "handlers": set(), "moves": []}
         app_key = app_ref.split(":", 1)[1]
@@ -923,9 +941,10 @@ def _ui_nodes(
             while scr_ref in entities:
                 scr_ref = refs[scr_key] = f"schermata:{app_key}/{scr_slug}-{scr_n}"
                 scr_n += 1
+            screen_source = source if fallback else (observed if scr["generators"] == ["run"] else {"producer": "visual"})
             # a page the browser opened is there: `observed` is the grade of its relations, no state of a node
             entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
-                   provenance="ui", generators=scr["generators"],
+                   provenance="ui", version_producer=screen_source, generators=scr["generators"],
                    status="confirmed" if scr["status"] == "observed" else scr["status"], root=root,
                    evidence=scr["evidence"][:20], flows=sorted(scr["flows"]) if scr["flows"] else None)
             memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})

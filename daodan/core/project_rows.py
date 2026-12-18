@@ -106,6 +106,7 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
             raise ValueError(f"{ref}: stato sconosciuto {status!r}")
         catalog = entity.get("mark") or (ref.split(":", 1)[1] if entity["type"] in ("external", "technology") else None)
         rows.append({"key": ref, "kind": "node", "provenance": provenance, "evidence": _evidence(entity.get("evidence", ())),
+                     **({"version_producer": entity["version_producer"]} if entity.get("version_producer") else {}),
                      "sources": _field_sources(entity),
                      "fields": {"parent_id": parents.get(ref), "name": entity["name"], "species": entity["species"],
                                 "position": POSITION[entity.get("location")], "status": STATUS[status],
@@ -599,6 +600,8 @@ def to_envelope(db) -> dict:
             "evidence": _evidence_back(row.get("evidence", ()), records),
             "gaps": [],
         }
+        if "version_producer" in row:
+            entity["version_producer"] = dict(row["version_producer"])
         if node_type is not None:
             entity["node_type"] = node_type
         if f.get("catalog_id"):

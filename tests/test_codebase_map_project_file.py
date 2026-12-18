@@ -778,6 +778,46 @@ def test_accepting_a_proposal_already_entered_by_hand_only_versions_a_change_of_
         assert field["producer"].get("version") == version and field["producer"]["origin"] != "manual"
 
 
+def test_version_producer_survives_reopen_and_a_conflict_keeps_each_producer_with_its_value(tmp_path):
+    path = _analysed(tmp_path)
+    source = {"git_commit": "a" * 40}
+    first = {"producer": "detector", "version": "2", "model": "one"}
+    second = {**first, "model": "two"}
+    other = {"origin": "model", "producer": "runnable", "version": "10"}
+
+    def analyse(tool, name="core"):
+        env = _envelope(module=name)
+        core = next(node for node in env["entities"] if node["ref"] == "module:core")
+        core.update(version_producer=tool, runnable=True, field_provenance={"runnable": other})
+        return project_file.analyse(db, rows=project_rows.from_envelope(env, HASHES), hashes=HASHES,
+                                    source=source, analysis=ANALYSIS, author="daodan")
+
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        assert "version_producer" not in project_file.state(db)[module]  # an older file
+        assert analyse(first) == 2
+        project_file.confirm_field(db, object_id=module, field_path="/name", author="ada", base_rev=2)
+        assert analyse(second) == 4
+        changed = project_file.object_history(db, module)[-1]
+        assert changed["origin"] and not changed["fields"]
+        assert analyse(second) == 5
+        assert not project_file.changes(db, 4, 5)["changed"]
+    with closing(project_file.open_project(path, write=True)) as db:
+        shown = next(node for node in project_rows.to_envelope(db)["entities"] if node["ref"] == "module:core")
+        assert shown["version_producer"] == second
+        assert shown["field_provenance"]["name"] == {"origin": "analysis", **second, "confirmed_by": "ada"}
+        assert project_file.field_history(db, module, "/attributes/runnable")[-1]["producer"] == other
+        assert analyse(first, "kernel") == 6
+        conflict, = project_file.conflicts(db)
+        assert conflict["provenance"]["model"] == "one"
+        kept = project_file.field_history(db, module, "/name")[-1]
+        assert kept["producer"]["model"] == "two" and kept["confirmed_by"] == "ada"
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 7
+        assert project_file.field_history(db, module, "/name")[-1]["producer"]["model"] == "one"
+        assert analyse(first, "kernel") == 8
+        assert not project_file.changes(db, 7, 8)["changed"]
+
+
 def test_a_confirmed_value_tells_who_brings_it_now_and_a_kept_value_never_takes_the_incoming_producer(tmp_path):
     """R1 the model v10 says library; R2 alfio confirms; R3 v11 says library too: the history tells the new producer
     under alfio's confirmation. R4 v10 says tool: a conflict, and the value kept still names v11, never v10. R5 bob

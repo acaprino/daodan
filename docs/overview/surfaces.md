@@ -120,6 +120,11 @@ explain the choice in one line. The reason travels with every copy. Leave out se
 3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
    **Torna all’analisi** releases a choice so the field follows the next analysis.
 
+The field history names the tool or input file when available. A module can come from
+`codebase-modules.json` while its classification comes from `runnable`. A detected application can name
+the model that found it. A page observed by the browser has its own source. A missing model name means
+the analysis has no recorded id for it.
+
 For the system map, open **Schede** and choose **Mappa di sistema: nodi**, **Mappa di sistema: flussi**
 or **Mappa di sistema: aree**. Open a record, choose **Campo** and read its history. **Conferma** keeps
 the current value and its producer.
