@@ -250,3 +250,14 @@ def test_another_issuers_partial_mask_is_a_reviewed_diagnostic_never_coverage(au
     cases, direct, errors = audit.evaluate([fixture], plan)
     assert not errors and not cases["apollo-server/APOLLO_KEY"]["passed"]
     assert audit.classify({"apollo-server": {}}, cases, direct, plan)["apollo-server"]["status"] == "missed"
+
+
+def test_a_users_application_default_credentials_file_holds_what_google_auth_reads(audit):
+    """A declared gap needs the documented shape as much as a declared coverage: google-auth refuses an authorized_user
+    file without refresh_token, client_id and client_secret, and the shipped rule masks that whole file."""
+    fixture = next(row for row in audit.probes() if row[2].endswith("application_default_credentials.json"))
+    info = json.loads("".join(fixture[3:6]))
+    assert info["type"] == "authorized_user" and {"refresh_token", "client_id", "client_secret"} <= info.keys()
+    _, key, result = audit.run_case(*fixture)
+    assert (key, result["id"], result["passed"]) == (
+        "gcp/application_default_credentials.json", "gcp.application-default-credentials", True)

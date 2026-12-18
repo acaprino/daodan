@@ -579,8 +579,14 @@ def probes():
     # (https://docs.opsgenie.com/docs/authentication).
     yield "aws", "aws.secret-access-key", ".aws/credentials", "[default]\naws_secret_access_key = ", h[:40]
     yield "aws", None, "main.tf", 'provider "aws" {\n  region     = "eu-west-1"\n  secret_key = "', h[:40], '"\n}'
-    yield ("gcp", None, "application_default_credentials.json", '{\n  "type": "authorized_user",\n  "refresh_token": "',
-           "1//0" + long[:100], '"\n}')
+    # gcloud writes the user's file to ~/.config/gcloud; google-auth refuses one without refresh_token, client_id and
+    # client_secret (from_authorized_user_info in google/oauth2/credentials.py, google-auth v2.48.0, commit 6a982be0).
+    adc = json.dumps({"account": "", "client_id": "123456789012-" + h[:32] + ".apps.googleusercontent.com",
+                      "client_secret": "GOCSPX-" + h[32:60], "quota_project_id": "demo-project",
+                      "refresh_token": "1//0" + long[:100], "type": "authorized_user",
+                      "universe_domain": "googleapis.com"}, indent=2)
+    yield ("gcp", "gcp.application-default-credentials", ".config/gcloud/application_default_credentials.json", "", adc,
+           "", "application_default_credentials.json")
     yield "scaleway", None, ".config/scw/config.yaml", "secret_key: ", guid
     yield "opsgenie", None, "example.sh", 'curl -H "Authorization: GenieKey ', guid, '" https://api.opsgenie.com/v2/alerts'
     # Keys in a URL: a storage SAS signature (https://learn.microsoft.com/en-us/rest/api/storageservices/create-account-sas),

@@ -937,25 +937,25 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
 other forms each publisher documents and the credentials that 50 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 105 new cases 17 pass. Each of the 88 failing cases is a known miss
+for each form is beside its fixture. Of the 105 new cases 18 pass. Each of the 87 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group` and `gap_causes`. No rule changed, so Daodan masks exactly what it masked before.
 
 | Status | 17 December | 18 December |
 | --- | ---: | ---: |
-| `direct` | 193 | 190 |
+| `direct` | 193 | 191 |
 | `setting` | 155 | 153 |
-| `partial` | 0 | 296 |
+| `partial` | 0 | 247 |
 | `missed` | 0 | 13 |
 | `other_rule` | 0 | 4 |
-| `account` | 163 | 43 |
+| `account` | 163 | 91 |
 | `protocol` | 232 | 52 |
 | `consumer` | 585 | 577 |
 | `pending` | 2 | 2 |
 
 | Cause | Failing cases | IDs |
 | --- | ---: | ---: |
-| `setting-not-named`: no rule names the setting or file | 30 | 139 |
+| `setting-not-named`: no rule names the setting or file | 29 | 90 |
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 114 |
 | `shape-not-known`: no rule reads the issuer's documented shape | 9 | 9 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 7 | 29 |
@@ -966,7 +966,7 @@ each technology its `group` and `gap_causes`. No rule changed, so Daodan masks e
 | `basic-in-code`: Basic credentials in code | 1 | 29 |
 | `url-empty-user`: `redis://:password@` | 1 | 9 |
 
-IDs counts the technologies a cause leaves `partial` or `missed`; 309 IDs have at least one gap.
+IDs counts the technologies a cause leaves `partial` or `missed`; 260 IDs have at least one gap.
 
 `curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
 or Python `requests` stays readable: the 113 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
@@ -983,9 +983,10 @@ options, `redis://:password@`, the `valkey://`, `esdb://` and `postgresql+psycop
 `spring.rabbitmq.password`. PostgreSQL, MySQL and Spring Boot fall from `setting` to `partial`, with every member
 of the PostgreSQL, MySQL and Redis groups.
 
-AWS's shared credentials file is masked. `AWS_SESSION_TOKEN` and a Terraform provider block are not, so the 49 IDs
-of the AWS group are `partial`. So are Google's 49 for a user's Application Default Credentials file, Scaleway's 9
-for its configuration file and Opsgenie for its `GenieKey` scheme. No rule reads a storage SAS signature, a function
+AWS's shared credentials file is masked, and so is the whole of a user's Application Default Credentials file as
+gcloud writes it, with the client ID, client secret and refresh token google-auth reads. `AWS_SESSION_TOKEN` and a
+Terraform provider block are not masked, so the 49 IDs of the AWS group are `partial`. So are Scaleway's 9 for its
+configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage SAS signature, a function
 key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys Cal.com, Ory, Mercado
 Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file, Tigris's `tsec_` key or
 R2's secret under AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure
@@ -1008,7 +1009,9 @@ The publishers' documentation moved these IDs:
   have their own cases.
 
 Diagnostics stay diagnostics. Cursor's `cursor.integrations` masks `DOTENV_KEY`, Apollo.io's `apollo.api-key`
-masks part of an Apollo GraphOS key, and `http.basic-auth` adds its label to the Basic curl header. Four of the 15
+masks part of an Apollo GraphOS key, and `http.basic-auth` adds its label to the Basic curl header. Inside the
+Application Default Credentials file Google's own `google.oauth-client-secret` and `google.oauth-credentials` add
+theirs to the whole-file mask. Four of the 15
 earlier labels name another credential of the same issuer: `alibaba.sts-access-key-secret` on a long-term AccessKey
 secret, `amplitude.api-key` on the secret key, `contentful.delivery-api-token` inside a `CFPAT-` token and
 `new-relic.api-service-key` on an `NRAK` user key. Each of those masks is complete under the intended ID.
