@@ -40,8 +40,10 @@ hooks:
           command: >-
             echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
             "permissionDecisionReason": "A catalog agent does not push: it hands its commits to the owner or the session
-            that started it (AGENTS.md). A commit message that says push goes in a file (git commit -F). Commands with a
-            substitution or a variable are refused too: write them without."}}'
+            that started it (AGENTS.md). Any git command whose text holds push is refused, so that git -C dir push is
+            too: a commit message that says push goes in a file (git commit -F), and a file whose path holds push (the
+            rules of Pusher, Pushover or Pushbullet) is read with Read or Grep and named to git by its folder. Commands
+            with a substitution or a variable are refused too: write them without."}}'
         - type: command
           if: "Bash(gh pr create *)"
           onFailure: block
@@ -50,6 +52,14 @@ hooks:
             "permissionDecisionReason": "A catalog agent does not open a pull request: the owner or the session that
             started it opens it from the commits handed over (AGENTS.md). Commands with a substitution or a variable are
             refused too: write them without."}}'
+        - type: command
+          if: "Bash(gh pr new *)"
+          onFailure: block
+          command: >-
+            echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+            "permissionDecisionReason": "A catalog agent does not open a pull request (gh pr new is gh pr create): the
+            owner or the session that started it opens it from the commits handed over (AGENTS.md). Commands with a
+            substitution or a variable are refused too: write them without."}}'
         - type: command
           if: "Bash(gh workflow run *)"
           onFailure: block
@@ -126,7 +136,8 @@ with the owner. Never push, open a pull request, start a workflow, run Modal, me
 version: hand the commits and the commands to the owner or the session that started this agent. In Claude the front
 matter's hooks refuse the usual forms of these commands, and any command with a substitution or a variable, in every
 permission mode; another form is no way around them, and where the hooks do not run (`AGENTS.md`, «Agenti locali per
-i cataloghi») the rule holds as written.
+i cataloghi») the rule holds as written. The hook on `git` refuses any git command whose text holds `push`, a path such
+as `saas/pusher.ts` too: read and search those files with Read and Grep, and name their folder to git.
 
 Keep every shipped tech ID in the [credential review](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes).
 Choose a direct fixture, a precise shared case, the component's consumer role, or pending evidence.

@@ -13,6 +13,7 @@ a brief.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import tomllib
 from pathlib import Path
@@ -32,6 +33,7 @@ DECISIONS = {
     "Bash(node *release.mjs*)": "deny",
     "Bash(git *push*)": "deny",
     "Bash(gh pr create *)": "deny",
+    "Bash(gh pr new *)": "deny",  # gh's alias of `gh pr create` (`gh pr create --help`, ALIASES)
     "Bash(gh workflow run *)": "deny",
     "Bash(gh run rerun *)": "deny",
     "Bash(modal *)": "deny",
@@ -68,6 +70,46 @@ def test_claude_refuses_a_push_a_pull_request_a_workflow_modal_a_merge_a_tag_a_r
         decisions[hook["if"]] = output["permissionDecision"]
     assert len(groups[0]["hooks"]) == len(decisions)
     assert decisions == DECISIONS
+
+
+def matches(rule: str, command: str) -> bool:
+    """Claude Code's documented wildcard for a Bash rule (https://code.claude.com/docs/en/permissions.md, «Wildcard
+    patterns»): a `*` matches any text, spaces included, the rest is matched as written, and a trailing ` *` that is the
+    rule's only wildcard also matches the bare command. Not Claude Code's code, which no test here can run: the
+    documented rule, for one command (compound commands and wrappers aside). Claude Code's validator does not check
+    `if` (`claude plugin validate --strict` passes an unbalanced one), so the docs and this reading of them are the
+    only evidence of what each `if` matches."""
+    pattern = rule.removeprefix("Bash(").removesuffix(")")
+    if re.fullmatch(".*".join(re.escape(piece) for piece in pattern.split("*")), command, re.DOTALL):
+        return True
+    return pattern.endswith(" *") and pattern.count("*") == 1 and command == pattern[:-2]
+
+
+REFUSED = ("git push", "git push origin develop", "git push --force-with-lease origin develop",
+           "git -C . push origin main", "git -c push.default=current push origin main", "gh pr merge 12",
+           "gh pr create --base develop --title x --body y", "gh pr new --base develop --title x --body y",
+           "gh release create v1.2.3", "gh release new v1.2.3", "git tag v1.2.3", "node .github/scripts/release.mjs bump patch",
+           "gh workflow run release.yml --ref develop", "gh run rerun 123", "modal run tests/modal_pytest.py",
+           "python tests/modal_pytest.py --args x", "uv run modal run tests/modal_pytest.py")
+ALLOWED = ("git fetch https://github.com/specfy/stack-analyser main", "git log --oneline 14b97f27..FETCH_HEAD",
+           "git ls-remote --tags https://github.com/specfy/stack-analyser", "git commit -F /tmp/message.txt",
+           "git log --oneline -- stack-analyzer/src/rules/saas/", "git add stack-analyzer/src/rules/notification/",
+           "gh run view 123 --log-failed", "gh pr view 12")
+# The handler on git refuses every git command whose text holds `push` (`git -C . push` has `push` after an option):
+# a path to Pusher's, Pushover's or Pushbullet's rules too. Its reason, the briefs and AGENTS.md give the way around.
+OVER_MATCHED = ("git log --oneline -- stack-analyzer/src/rules/saas/pusher.ts",
+                "git diff FETCH_HEAD -- stack-analyzer/src/rules/notification/pushover.ts",
+                "git add stack-analyzer/src/rules/notification/pushbullet.ts", "git commit -m 'push the fix'")
+
+
+@pytest.mark.parametrize("name", AGENTS)
+def test_the_hooks_refuse_each_form_of_a_refused_command_and_no_allowed_one(name):
+    rules = [hook["if"] for hook in front_matter(name)["hooks"]["PreToolUse"][0]["hooks"]]
+    assert [command for command in REFUSED if not any(matches(rule, command) for rule in rules)] == []
+    assert {command: [rule for rule in rules if matches(rule, command)] for command in ALLOWED} == dict.fromkeys(
+        ALLOWED, [])
+    assert {command: [rule for rule in rules if matches(rule, command)] for command in OVER_MATCHED} == dict.fromkeys(
+        OVER_MATCHED, ["Bash(git *push*)"])
 
 
 @pytest.mark.parametrize("name", AGENTS)
