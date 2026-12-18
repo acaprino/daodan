@@ -104,7 +104,7 @@ limit.
 
 | Run | Memory limit | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
-| Step 4 model command | what the host gives (`container.granted`), never under 3 GiB (`TOOLS[...]["memory"]`) | no limit set; the command only lists and starts no task | the command's non-zero status: `model_failed`, with the status and the end of the output; for exit 137 or no status, a second one whose cause names the run's memory limit in GB |
+| Step 4 model command | what the host gives (`container.granted`), never under 3 GiB (`TOOLS[...]["memory"]`) | no limit set; the command only lists and starts no task | the command's non-zero status: `model_failed`, with the status and the end of the output; for exit 137, or the first command without a status where the kill ended the run's shell, a second one whose cause names the run's memory limit in GB |
 | Step 7 recorded tests | `container.shape` of the free memory: 16 GiB, or 2.5 GiB for each CPU that fits | 4, or as many as fit; each run is started with `taskset -c` on that many CPUs (`javascript.pinned`) | exit 137 of the run: `tests_killed`; a process that ended without its last write: `processes_killed` |
 | Step 7 builds, starts and verified suites | the memory the person set for the project with 4 CPUs, else `container.shape` (`runner.shape`) | `DAODAN_CPUS`: the script pins itself with `taskset -cp` before the first step | the kernel's `oom_kill` count read after each step: `memory_limit_reached`, with the limit and, where the machine shows more CPUs than the step had, both numbers |
 

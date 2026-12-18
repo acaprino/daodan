@@ -29,6 +29,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
+from daodan.core.preparation.base import inside
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
@@ -65,7 +66,7 @@ def _cross_files(context, top: str):
     """Meson reads each machine file as INI before evaluating its expressions. Preparation precedes
     `meson setup`, so only literal compiler names and argument arrays can select a toolchain here."""
     for rel in sorted(context.inventory.files):
-        if not rel.endswith(CROSS_SUFFIXES) or not _inside(rel, top):
+        if not rel.endswith(CROSS_SUFFIXES) or not inside(rel, top):
             continue
         data = configparser.ConfigParser(delimiters=("=",), interpolation=None, inline_comment_prefixes=("#",))
         data.optionxform = str
@@ -104,14 +105,10 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                     key=lambda f: (f.count("/"), f))
-    tops = [f for f in builds if not any(o != f and _inside(f, o) for o in builds)]
+    tops = [f for f in builds if not any(o != f and inside(f, o) for o in builds)]
     return [command for top in tops for command in (
         {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute"},
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
@@ -258,7 +255,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         gaps += [{"kind": "model_partial", "path": file, "detail": "no configure read this meson.build: its targets are "
                   "unknown", "remedy": "Check the subdir() that reads it and the build options that select it."}
                  for file in sorted(context.inventory.files) if read_files is not None
-                 and PurePosixPath(file).name == FILE and _inside(file, top) and file not in read_files]
+                 and PurePosixPath(file).name == FILE and inside(file, top) and file not in read_files]
     facts = {k: v for k, v in (("units", list(units.values())), ("starts", starts), ("builds", builds),
                                ("tests", tests), ("command_files", listings)) if v}
     return {"facts": facts, "gaps": gaps}

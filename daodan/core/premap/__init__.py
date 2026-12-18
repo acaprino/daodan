@@ -40,6 +40,7 @@ from daodan.core.analysis_services import (CommandRunner, FactContext as Context
 from daodan.core.build_units import normalize_pypi_name  # noqa: E402
 from daodan.core import modules  # noqa: E402
 from daodan.core import preparation  # noqa: E402
+from daodan.core.preparation.base import inside  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
@@ -370,13 +371,14 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
 
 # ------------------------------------------------------- what the join derives
 
-def _inside(rel: str, root: str) -> bool:
-    return root == "." or rel == root or rel.startswith(root + "/")
-
-
 def _holders(rel: str) -> set[str]:
-    """`rel` and every folder that holds it, '.' too: the roots `_inside(rel, root)` is true of."""
+    """`rel` and every folder that holds it, '.' too: the roots `inside(rel, root)` is true of."""
     return {rel, *(folder.as_posix() for folder in PurePosixPath(rel).parents)}
+
+
+def _outermost(folders: set[str]) -> set[str]:
+    """The folders of `folders` that no other of them holds (`_holders`)."""
+    return {folder for folder in folders if not (_holders(folder) - {folder}) & folders}
 
 
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
@@ -386,7 +388,7 @@ def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dic
     apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
     out = []
     for gap in gaps:
-        lacking = sorted({p["name"] for p in apt if _inside(gap.get("path") or ".", p["root"])}) if (
+        lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}) if (
             gap.get("kind") == "model_failed" and gap.get("source") in models) else []
         cause = gap["cause"] if gap.get("cause") not in (None, gap.get("detail")) else "system prerequisites not applied"
         out.append({**gap, "cause": cause, "packages": lacking,
@@ -470,7 +472,7 @@ def _coverage(record: dict, context: Context) -> list[dict]:
     gaps = []
     for language, files in sorted(loose.items()):
         folders = {PurePosixPath(rel).parent.as_posix() for rel in files}
-        outer = {folder for folder in folders if not (_holders(folder) - {folder}) & folders}
+        outer = _outermost(folders)
         held = Counter(next(iter(_holders(rel) & outer)) for rel in files)  # one outer folder holds each file
         kinds = ", ".join(sorted(table[language]))
         gaps.extend({"kind": "code_outside_units", "path": folder, "language": language, "files": held[folder],
@@ -509,18 +511,18 @@ def python_runs(record: dict) -> list[dict]:
         gap["kind"] == "code_outside_units" and gap.get("language") == "Python" for gap in record.get("gaps", []))
     if loose:
         folded, roots = sorted(roots), roots | {"."}
-    outer = sorted(r for r in roots if not any(other != r and _inside(r, other) for other in roots))
+    outer = sorted(_outermost(roots))
     runs = []
     for root in outer:
-        held = [u for u in units if _inside(u["root"], root)]
+        held = [u for u in units if inside(u["root"], root)]
         manifests = {u["manifest"] for u in held if u.get("manifest")}
         manifests |= {rel for u in held for rel in (u.get("config") or {}).get("requirements", [])}
         # the setup.cfg and setup.py whose requirements setuptools reads beside the unit's pyproject.toml (`python_build`)
         manifests |= {rel for u in held for rel in (u.get("config") or {}).get("setup_requirements", [])}
         wheels = {rel: lines for u in held for rel, lines in (u.get("config") or {}).get("wheel_requirements", {}).items()}
-        locked = [w["root"] for w in workspaces if _inside(w["root"], root)]
+        locked = [w["root"] for w in workspaces if inside(w["root"], root)]
         locked += [u["root"] for u in held if any(s.startswith(f"{uv.NAME}@") for s in u.get("sources", ()))
-                   and not any(_inside(u["root"], w) for w in locked)]
+                   and not any(inside(u["root"], w) for w in locked)]
         for folder in locked:  # the lock is read with the pyproject beside it
             manifests |= {name if folder == "." else f"{folder}/{name}" for name in ("pyproject.toml", "uv.lock")}
         top = next((u for u in held if u["root"] == root), None)
@@ -617,18 +619,26 @@ def _check_rows(facts: dict) -> None:
 
 def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
     """A gap for each command the memory limit of its run killed: exit 137, or no exit status where the kill ended the
-    run's shell before the command wrote one. The run's time limit ends the whole run, which raises (`container_runner`):
-    no answer reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
-    (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number."""
-    out = []
+    run's shell before the command wrote one; the commands after it in that shell never started, give no status either
+    and have no gap of their own. The run's time limit ends the whole run, which raises (`container_runner`): no answer
+    reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
+    (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number; a run that had
+    the most a pre-map run gets (`container.MEMORY`) gets no more from memory freed on the machine."""
+    from daodan.core.container import MEMORY
+    out, ended = [], False
     for command, result in zip(commands, results):
+        if result["returncode"] is None and ended:
+            continue
         if result["returncode"] is None or (result["returncode"] == 137 and command["argv"][0] != "timeout"):
+            ended |= result["returncode"] is None
             limit = f" ({memory_gb(result, 0)} GB)" if result.get("memory") else ""
             cause = f"killed at the memory limit of its run{limit}"
             said = "exited with 137" if result["returncode"] else "gave no exit status"
             out.append({"kind": "model_failed", "path": command.get("cwd") or ".", "cause": cause,
                         "detail": f"{command['tool']} {said}: {cause}",
-                        "remedy": "Free memory on this machine, then analyze again: a run takes the memory that is "
+                        "remedy": f"Nothing on this machine helps: the tool needs more than the {MEMORY / 2**30:g} GB a "
+                                  "pre-map run gets at most." if result.get("memory", 0) >= MEMORY else
+                                  "Free memory on this machine, then analyze again: a run takes the memory that is "
                                   "free over its tool's least."})
     return out
 

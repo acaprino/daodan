@@ -19,6 +19,7 @@ import re
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
 
 from daodan.core.premap import command_nodes
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "sbt", "1.13.1", "model"  # the launcher; the build's `sbt.version` is what loads it
 CACHE_KEYS = ("sbt-project-names-v2", "sbt-partial-show-v1")
@@ -48,13 +49,9 @@ def _top(rel: str) -> str:
     return ""
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     folders = sorted({f for f in map(_top, context.inventory.files) if f}, key=lambda f: (f.count("/"), f))
-    tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
+    tops = [f for f in folders if not any(o != f and inside(f, o) for o in folders)]
     return [{"tool": "sbt", "argv": ["sh", "-c", SCRIPT], "cwd": top,
              "env": {"SBT_OPTS": "-Xmx1g", "JAVA_OPTS": "-Xmx1g"}, "phase": "prepare"} for top in tops] or None
 

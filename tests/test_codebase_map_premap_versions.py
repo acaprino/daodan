@@ -29,14 +29,21 @@ def recorded(name: str) -> dict:
                       gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
 
 
-# A command no recording holds did not run, as `container.run_commands` says of one: no invented answer. Gradle's run
-# in the folder of an included build with its own settings is one (`gradle.read` leaves it to the including build's).
-NOT_RUN = {"returncode": None, "stdout": "", "stderr": "", "root": "/work"}
+# The folders of the commands a recording predates whose answer the source does not read: Gradle's own run in an
+# included build with settings of its own, which `gradle.read` leaves to the answer of the build including it. Such a
+# command gets `UNREAD`, a status that says no kill (`premap._killed`); any other command no recording holds fails.
+UNRECORDED = {"gradle/computed-include": {"tooling"}, "gradle/jvm-gradle-kts-catalog-composite": {"libs/money"}}
+UNREAD = {"returncode": 0, "stdout": "", "stderr": "", "root": "/work"}
 
 
 def replay(*names: str):
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for name in names for run in recorded(name)["runs"]}
-    return lambda commands: [table.get(json.dumps(command, sort_keys=True), NOT_RUN) for command in commands]
+    unread = {folder for name in names for folder in UNRECORDED.get(name, ())}
+
+    def answer(command: dict) -> dict:
+        key = json.dumps(command, sort_keys=True)
+        return UNREAD if key not in table and command["cwd"] in unread else table[key]
+    return lambda commands: [answer(command) for command in commands]
 
 
 def build(tmp_path, name: str, sources, files: dict | None = None, answers: str | None = None) -> dict:

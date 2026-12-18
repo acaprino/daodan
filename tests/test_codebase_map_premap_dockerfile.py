@@ -426,14 +426,15 @@ def test_a_ci_step_s_docker_commands_and_a_build_push_action_are_stated_for_buil
     """Renovate's reading of a workflow states each `docker` command a step runs (Compose's aside), past the variables
     it sets and `sudo` (`compose.programs`), and a `docker/build-push-action` step as the `docker buildx build` its
     inputs give; one with a word the shell or the CI computes has `computed`, and so does one in a folder the CI
-    computes, with that `folder`. Which builds, and what, is Buildx's to say."""
+    computes, with that `folder`. `command -v docker` looks Docker up and runs nothing. Which builds, and what, is
+    Buildx's to say."""
     from daodan.core.premap import renovate
     doc = {"jobs": {
         "test": {"steps": [
             {"uses": "actions/checkout@v4"},
             {"run": "docker build --target runtime .\nDOCKER_BUILDKIT=1 docker build --target test .\n"
                     "sudo docker build --target lint .", "working-directory": "app"},
-            {"run": "docker compose up -d\ndocker push $IMAGE"},
+            {"run": "command -v docker || exit 1\nsudo command -pV docker\ndocker compose up -d\ndocker push $IMAGE"},
             {"uses": "docker/build-push-action@v7", "with": {"context": ".", "target": "test",
                                                              "build-args": "A=1\nB=2"}},
             {"uses": "docker/build-push-action@v7", "with": {"tags": "${{ env.TAG }}", "file": "${{ env.F }}"}},

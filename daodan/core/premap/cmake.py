@@ -41,6 +41,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, meson
+from daodan.core.preparation.base import inside
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
@@ -113,10 +114,6 @@ STANDARDS = {"C": "c", "CXX": "c++"}  # a compile group's language, as a toolcha
 
 def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
-
-
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
 
 
 # Restore and configure emit unstructured diagnostics on stderr.
@@ -311,7 +308,7 @@ def _profiles(context, top: str, gaps: list):
     """Conan evaluates includes and templates in the container. Compiler preparation comes
     first and can use only the literal entries in [buildenv] and [conf]."""
     for rel in sorted(context.inventory.files):
-        if not _inside(rel, top) or PurePosixPath(rel).parent.name != PROFILES:
+        if not inside(rel, top) or PurePosixPath(rel).parent.name != PROFILES:
             continue
         data = configparser.ConfigParser(delimiters=("=",), interpolation=None, allow_no_value=True, strict=False)
         data.optionxform = str
@@ -346,7 +343,7 @@ def _profiles(context, top: str, gaps: list):
 def commands(context: FactContext) -> list[NativeCommand] | None:
     lists = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                    key=lambda f: (f.count("/"), f))
-    tops = [f for f in lists if not any(o != f and _inside(f, o) for o in lists)]
+    tops = [f for f in lists if not any(o != f and inside(f, o) for o in lists)]
     out, gaps = [], []
     for folder in lists:
         if folder in tops:

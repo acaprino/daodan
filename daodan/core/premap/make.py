@@ -34,6 +34,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import graph_algorithms, manifest_syntax
 from daodan.core.premap import shell
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "make", "4.3", "model"  # GNU Make of the container's image (Ubuntu 24.04)
 CACHE_KEYS = ("make-command-files-v6",)
@@ -298,7 +299,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if PurePosixPath(rel).name == "Makefile.am":  # autotools.run also reports orphan templates
             continue
         if PurePosixPath(rel).name == "Makefile.in" and any(
-                autotools._inside(_folder(rel), folder) for folder in built):
+                inside(_folder(rel), folder) for folder in built):
             continue
         if PurePosixPath(rel).name == "Makefile.in" and _folder(rel) in own:
             continue

@@ -234,10 +234,16 @@ def is_command(words: list[str]) -> bool:
 
 def programs(words: list[str]) -> tuple[int, ...]:
     """Where the program a simple command runs may stand among its words: past `WRAPPERS` and `env`, the options and
-    variables after one, and the one value after its last option (`sudo -u root make`), which no word says is one."""
-    at = 0
+    variables after one, and the one value after its last option (`sudo -u root make`), which no word says is one.
+    None of them where `command` has `-v` or `-V` among its options (`command -pv docker`): it looks the program up
+    and runs nothing."""
+    at, wrapper = 0, None
     while at < len(words) and (words[at] in (*WRAPPERS, "env") or at and (words[at].startswith("-")
                                                                         or _assignment(words[at]))):
+        if words[at] in (*WRAPPERS, "env"):
+            wrapper = words[at]
+        elif wrapper == "command" and words[at].startswith("-") and {"v", "V"} & set(words[at][1:]):
+            return ()
         at += 1
     return (at, at + 1) if at and words[at - 1].startswith("-") else (at,)
 
@@ -246,10 +252,8 @@ def _started(words: list[str]) -> list[str] | None:
     """A simple command's words from Docker Compose's own on (`docker compose …`, `docker-compose …`), where they
     start it: as their program (`programs`); or past Docker's own global options (`docker --context x compose`). None
     for any other command, `command -v docker-compose` among them."""
-    if words[:1] == ["command"] and words[1:2] in (["-v"], ["-V"]):
-        return None  # a lookup of the program, not a run
     starts = programs(words)
-    if words[starts[0]:starts[0] + 1] == ["docker"]:
+    if starts and words[starts[0]:starts[0] + 1] == ["docker"]:
         rest = words[starts[0] + 1:]
         if rest[:1] == ["compose"] or rest[:1] and rest[0].startswith("-") and "compose" in rest[1:]:
             return ["docker", *rest[rest.index("compose"):]]
@@ -958,16 +962,17 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         own = posixpath.normpath(posixpath.join(cwd, argv[argv.index("--profile") - 1])) if prof else None
         if own in layered and argv[1:argv.index("--profile")] != layered[own]:
             continue
-        declared = own if own in layered else compose_rel
+        owner = own if own in layered else compose_rel
         if result["returncode"] != 0:
             label_p = f" (--profile {prof})" if prof else ""
-            gaps.append({"kind": "model_failed", "path": declared,
-                         "detail": f"{declared}: docker compose config{label_p}: {said[-400:]}"})
+            gaps.append({"kind": "model_failed", "path": owner,
+                         "detail": f"{owner}: docker compose config{label_p}: {said[-400:]}"})
             continue
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         if prof is not None:
+            # the services of a run are its first file's stack, as a CI step's are: a layer's join its primary's
             remember(compose_rel, services)
-            profile_facts.append(_profile_fact(declared, prof, services))
+            profile_facts.append(_profile_fact(owner, prof, services))
             continue
         resolved.add(compose_rel)
         listing, missing = _command_listing(context, compose_rel, argv, services)

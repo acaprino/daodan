@@ -12,6 +12,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "autotools", "daodan/premap/v3", "reader"
 CONFIGURES = ("configure.ac", "configure.in")
@@ -50,10 +51,6 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def configures(context) -> dict[str, str]:
     """Each folder of the snapshot holding a `configure.ac` (or `configure.in`): the file's path. The snapshot does not
     hold it: it is looked for on disk, as the preparation looks (`make.own_configure`), and never read."""
@@ -72,7 +69,7 @@ def run(context: FactContext) -> FactResult | None:
              "detail": "Makefile.am has no enclosing configure.ac or configure.in",
              "remedy": "Include the Autoconf input in the snapshot and run Autotools in the container."}
             for rel in sorted(context.inventory.files) if PurePosixPath(rel).name == "Makefile.am"
-            and not any(_inside(_folder(rel), folder) for folder in found)]
+            and not any(inside(_folder(rel), folder) for folder in found)]
     return {"facts": {}, "gaps": gaps} if gaps else None
 
 
@@ -107,12 +104,12 @@ class _Model:
     @staticmethod
     def commands(context: FactContext) -> list[NativeCommand] | None:
         found = configures(context)
-        tops = [f for f in sorted(found) if not any(o != f and _inside(f, o) for o in found)]
+        tops = [f for f in sorted(found) if not any(o != f and inside(f, o) for o in found)]
         if not tops:
             return None
         folders = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.am"})
         return [{"tool": _Model.NAME, "argv": ["sh", "-c", PROBE_SCRIPT, NAME,
-                                                *(posixpath.relpath(f, top) for f in folders if _inside(f, top))],
+                                                *(posixpath.relpath(f, top) for f in folders if inside(f, top))],
                  "cwd": top, "env": {}, "phase": "execute"} for top in tops]
 
     @staticmethod

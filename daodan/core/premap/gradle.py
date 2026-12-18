@@ -59,6 +59,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
+from daodan.core.preparation.base import inside
 
 NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.py` GRADLE
 CACHE_KEYS = (
@@ -94,10 +95,6 @@ def _folder(rel: str) -> str:
     return PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = [rel for rel in context.inventory.files if PurePosixPath(rel).name in SETTINGS + BUILDS]
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
@@ -105,7 +102,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     # shortcut: a settings folder whose build another one configures (buildSrc, an included build, a subproject) runs
     # here too, within the source's one prepare budget, and `read` leaves its answer to that build's; skip that run in
     # the container (the init script listing the builds it configured) once the Gradle answers are recorded again.
-    tops = [f for f in folders if f in roots or not any(o != f and _inside(f, o) for o in folders)]
+    tops = [f for f in folders if f in roots or not any(o != f and inside(f, o) for o in folders)]
     return [{"tool": "gradle", "argv": ["sh", "-c", SCRIPT, "gradle", INIT], "cwd": top,
              "env": {"GRADLE_OPTS": "-Xmx512m", "LC_ALL": "C.UTF-8"}, "phase": "prepare"}
             for top in tops] or None
