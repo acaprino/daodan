@@ -468,6 +468,21 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
     }
 
 
+def test_a_package_an_sdk_brings_keeps_the_reference_the_project_writes():
+    """`dotnet new blazorwasm`: the project file writes the package its SDK names, with a version, at its line; the
+    Web SDK's framework, which the file does not write, is the Project line's."""
+    from types import SimpleNamespace
+
+    texts = {"Client/Client.csproj": '<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">\n  <ItemGroup>\n'
+                                     '    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" '
+                                     'Version="8.0.11" />\n  </ItemGroup>\n</Project>\n',
+             "Server/Server.csproj": '<Project Sdk="Microsoft.NET.Sdk.Web">\n</Project>\n'}
+    result = project_files.run(SimpleNamespace(inventory=SimpleNamespace(files=list(texts), text=texts.__getitem__)))
+    assert sorted((p["name"], p["declared_in"], p.get("version")) for p in result["facts"]["packages"]) == [
+        ("Microsoft.AspNetCore.App", "Server/Server.csproj#L1", None),
+        ("Microsoft.AspNetCore.Components.WebAssembly", "Client/Client.csproj#L3", "8.0.11")]
+
+
 def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_docker(tmp_path):
     project = tmp_path / "proj"
     files = {
