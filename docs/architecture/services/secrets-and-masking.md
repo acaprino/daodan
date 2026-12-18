@@ -154,11 +154,13 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
    a source is checked where it is recorded. What a pre-map or entry-point source says of them in its gaps is
    checked where the pre-map keeps it (`premap._run`), and what it quotes of an output is checked whole before it
    is cut (`analysis_services.quoted`), since a token cut in two is no longer read; the facts it states are not
-   (see [the holes](#known-secret-holes)). The log's check costs about 7 s for the 64 MiB a phase may print: on the
+   (see [the holes](#known-secret-holes)). The log's check costs about 4 s for the 64 MiB a phase may print: on the
    fake engine of `tests/test_codebase_map_container.py`, a run with no private value that prints 64 MiB took a
-   median 7.6 s instead of 0.70 s, one that prints 1 MiB 0.76 s instead of 0.66 s, and one that brings back a
-   64 MiB output 0.89 s, as before (three interleaved runs each on a shared 4-core machine, 17 December 2026).
-   The check runs in Daodan's process after the phase, so a real engine adds the same seconds to a longer run.
+   median 4.55 s instead of 0.50 s without the check, one that prints 1 MiB 0.54 s as before, and one that brings
+   back a 64 MiB output 0.75 s instead of 0.69 s (three interleaved runs each on a shared 4-core machine,
+   18 December 2026). Checking a 64 MiB log alone (`mask_row`) raises the peak memory of Daodan's process by
+   134 MiB when it finds nothing and by 454 MiB when it masks one token. The check runs in Daodan's process after
+   the phase, so a real engine adds the same seconds to a longer run.
 4. **Publish only checked content.** Daodan can rewrite logs, text, printed streams and JSON. A private run
    withholds files it cannot edit safely, including binary files containing a known value. A failed check leaves
    `output_withheld` and suppresses the unchecked content, including scanner diagnostics. If a network
