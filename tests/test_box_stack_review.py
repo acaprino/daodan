@@ -287,6 +287,68 @@ def test_a_compose_image_is_reviewed_where_the_assignment_rests_and_only_by_its_
     assert "rabbitmq" not in json.dumps(cache)  # a sibling's image is not a site of this service
 
 
+def test_two_services_with_one_image_each_keep_their_own_line():
+    """The scanner reads the image once, at the first service's line: it joins that service only."""
+    graph = {"modules": [module("app", ".", "pyproject.toml", "compose.yml")]}
+    services = [{"name": name, "image": "redis:7", "path": "compose.yml", "line": line, "image_line": line + 1,
+                 "declared_in": f"compose.yml#L{line}"} for name, line in (("cache", 2), ("sessions", 4))]
+    record = {"units": [{**unit("app", [], {"redis": {"path": "compose.yml", "line": 3}}),
+                         "configured_services": services}],
+              "technologies": [{"id": "redis", "signs": [sign("redis:7", "compose.yml", 3)]}], "mentioned": []}
+    app = calls(stack_review.build(record, {"inputs_digest": SCAN}, graph))["app"]
+    sites = cited(app, question(app, "redis"))
+    assert [(s["line"], s["sources"], s["fact"].split(" image")[0]) for s in sites] == [
+        (3, ["premap", "stack"], "service cache"), (5, ["premap"], "service sessions")]
+
+
+def test_a_declared_technology_resting_on_a_file_suffix_is_still_asked():
+    """Step 4 rests typescript on the first owned file it meets; whether it is a source file's name must not decide."""
+    graph = {"modules": [module("web", "web", "web/package.json", "web/main.ts")]}
+    typescript = {"ecosystem": "npm", "name": "typescript", "id": "typescript", "path": "web/package.json", "line": 8,
+                  "group": "devDependencies"}
+    record = {"units": [unit("web", [typescript], {"typescript": {"path": "web/main.ts"}})],
+              "technologies": [{"id": "typescript", "signs": [sign("typescript", "web/package.json", 8),
+                                                               sign(".ts", "web/main.ts", kind="extension")]}],
+              "mentioned": []}
+    data = stack_review.build(record, {"inputs_digest": SCAN}, graph)
+    web = calls(data)["web"]
+    asked = question(web, "typescript")
+    assert asked["issue"] == "scope" and not data["gaps"]
+    assert [(s["kind"], s["path"], s["line"]) for s in cited(web, asked)] == [
+        ("filename", "web/main.ts", None), ("declaration", "web/package.json", 8)]
+    alone = {**record, "units": [unit("web", [], {"typescript": {"path": "web/main.ts"}})],
+             "technologies": [record["technologies"][0] | {"signs": [sign(".ts", "web/main.ts", kind="extension")]}]}
+    assert stack_review.build(alone, {"inputs_digest": SCAN}, graph) == {**data, "calls": []}  # a file name alone
+
+
+def test_a_package_the_catalogue_maps_elsewhere_is_asked_under_its_id():
+    """The scanner does not read requirements.in, so Step 4 gives the API's redis no id; the worker's declaration has it."""
+    record, facts, graph = project()
+    graph["modules"][0]["files"] += ["api/requirements.in", "api/requirements-dev.in"]
+    record["units"][0]["libraries"][1:] = [
+        {**library("redis", rel, 1, None), "id": None} for rel in ("api/requirements.in", "api/requirements-dev.in")]
+    record["units"][0]["technologies"].remove("redis")
+    del record["units"][0]["technology_evidence"]["redis"]
+    record["units"][1]["libraries"].append(library("redis", "worker/pyproject.toml", 5, "project.dependencies"))
+    api = calls(stack_review.build(record, facts, graph))["api"]
+    redis = question(api, "redis")
+    assert (redis["assignment"], redis["issue"], redis["component"]) == (None, "omission", False)
+    assert not any(q["candidate"].startswith("pypi:") for q in api["questions"])
+
+
+def test_the_records_gaps_on_a_module_s_files_reach_its_call_only():
+    record, facts, graph = project()
+    facts["gaps"] = [{"kind": "manifest_unreadable", "path": "api/pyproject.toml", "detail": "ignored"},
+                     {"kind": "manifest_partial", "path": "worker/pyproject.toml"}, {"kind": "choice", "path": None}]
+    record["gaps"] = [{"kind": "code_outside_units", "path": "api"}]
+    found = calls(stack_review.build(record, facts, graph))
+    assert found["api"]["coverage"] == [{"kind": "code_outside_units", "path": "api"},
+                                        {"kind": "manifest_unreadable", "path": "api/pyproject.toml"}]
+    assert found["worker"]["coverage"] == [{"kind": "manifest_partial", "path": "worker/pyproject.toml"}]
+    sent = json.loads(stack_review._text(found["api"]))
+    assert sent["coverage"] == found["api"]["coverage"] and "ignored" not in stack_review._text(found["api"])
+
+
 def test_one_package_in_two_groups_is_two_sites_and_a_projection_joins_them():
     record, facts, graph = project()
     record["units"][0]["libraries"][1:] = [

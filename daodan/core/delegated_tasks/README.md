@@ -99,15 +99,20 @@ setting (`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub; wit
 
 - **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
   disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
-  and no assignment; an unmapped package keeps its `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the
-  role of an assignment). An assignment resting on a file name or suffix is no question. One resting only on a sign of
-  an earlier scan is counted as `box_stack_review_stale`.
+  and no assignment; a package keeps the registry id another module's declaration of it has, else its
+  `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the role of an assignment). An assignment resting
+  on a file name or suffix alone is no question; one whose file suffix is only the first file Step 4 met is asked with
+  that file name first and the module's other sites after it. One resting only on a sign of an earlier scan is counted
+  as `box_stack_review_stale`.
 - **Sites** of a module: its declarations (`unit.libraries`, with group, optional, marker, target, role and readers'
   conflicts), the stack signs of this scan in its files (one per site, `technologies.sites`; what Step 4 takes for no
   module's declaration, a version catalog's package, is none here), its configured services (a compose service only
   its own image), the CI services of the jobs that run its tests (`dynamic.test_jobs`, the join `module_commands`
   uses) and the tests runs that install a group it declares. One declaration read by the pre-map and the scanner is
-  one site; the same package in two groups is two.
+  one site; the same package in two groups is two; a service is at its own image line, and the scanner's sign joins
+  the service whose image it read.
+- **Coverage**: each call also lists, as `kind` and `path`, the pre-map's and the technologies record's gaps on the
+  module's files and folders, so that no site there reads as no evidence.
 - **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
   instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
   not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These

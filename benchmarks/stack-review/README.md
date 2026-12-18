@@ -67,8 +67,9 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
    recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about, unscored labels and
-   proposals, failed runs, tokens, cost and time. `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py`
-   runs their offline checks.
+   proposals, failed runs, tokens, cost and time. An arm is scored only with its three repetitions in every case, and a
+   repetition logged twice (two logs of one case) is refused: pass one log per case.
+   `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py` runs their offline checks.
 
 ## Decision rule
 

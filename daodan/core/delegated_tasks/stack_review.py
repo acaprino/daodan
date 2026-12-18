@@ -3,9 +3,10 @@
 The spec is docs/specs/proposed/stack-review.md. `build` reads the current scan of `technologies.json`, `premap.json`
 and `modules.json` and asks three kinds of question per physical module: a conflicting attribution, a possible
 omission, the unclear role of a declared technology. Each comes with the numbered sites of that module that bear on it,
-whose fact Daodan renders from allowlisted fields. The links are the records' own: the module's files, its libraries
-and package scopes, the stack signs of this scan in those files, and a CI service only through a job that runs the
-module's tests (`dynamic.ci_steps`, as `module_commands` joins them). A historical sign, a host hint or a model answer
+whose fact Daodan renders from allowlisted fields, and the records' gaps on the module's files and folders. The links
+are the records' own: the module's files, its libraries and package scopes, the stack signs of this scan in those
+files, and a CI service only through a job that runs the module's tests (`dynamic.ci_steps`, as `module_commands`
+joins them). A historical sign, a host hint or a model answer
 is no site. `asked` sends one call per module, at most `CALLS` a snapshot, each within `CHARS` characters with the
 longest instructions counted. `check` keeps an answer only where its decision cites the sites it needs, and the record
 beside the snapshot holds proposals. Nothing here changes `stack.json`, `technologies.json`, a plan, a tool, an
@@ -47,10 +48,11 @@ SYSTEM = (
     "component: cite sites in two different files, at least one of kind declaration or configuration. unclear "
     "abstains with scope unknown. A mention, a lockfile entry or a file name alone never shows direct use. Test "
     "evidence alone cannot rule out application use. scope says what the cited sites cover: application, build, test, "
-    "example, mixed or unknown. Return only the requested JSON."
+    "example, mixed or unknown. coverage lists the module's files or folders Daodan could not read in full: no site "
+    "there is no evidence of absence. Return only the requested JSON."
 )
 # Locally reviewed adaptations of three MIT sources, in Daodan's words (docs/specs/proposed/stack-review.md, «Three
-# candidate sources»; the revisions are in docs/reference/upstream-repositories.md under `studio`). Off by default:
+# candidate sources»; the revisions are in docs/reference/upstream-repositories.md under `intake`). Off by default:
 # only the benchmark's arm C turns them on. Nothing is fetched, installed or run.
 GUIDANCE = {
     # github/awesome-copilot@b90a917 skills/acquire-codebase-knowledge (SKILL.md, references/stack-detection.md)
@@ -165,11 +167,20 @@ def _line(line) -> int | None:
     return line if type(line) is int and line > 0 else None
 
 
+def _package(library: dict) -> tuple[str, str]:
+    """A declaration's package as the registry looks it up (`technologies.derive`): the alias's target, its key."""
+    from daodan.core import service_registry
+    name = library.get("package_name") or library["name"]
+    return library["ecosystem"], service_registry.package_key(library["ecosystem"], name)
+
+
 def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict], tests: list[dict],
-                  images: dict[tuple[str, str], dict[str, int | None]]) -> _Sites:
+                  images: dict[tuple[str, str], dict[str, set]], known: dict[tuple[str, str], str]) -> _Sites:
     """A module's sites: its declarations, the services of its CI jobs and configuration, the stack signs of this scan
-    in its files and the tests runs that install a group it declares. `images` gives the registry ids, with the line, of
-    an image the scanner read in a file, wherever the file is: a CI service's job, not its file, ties it to the module."""
+    in its files and the tests runs that install a group it declares. `images` gives the registry ids, with the lines,
+    of an image the scanner read in a file, wherever the file is: a CI service's job, not its file, ties it to the
+    module. `known` is the registry id another declaration of the same package has (`technologies.derive` gives it
+    only where a sign sits in the same file): a package the catalogue maps is asked under that id."""
     from daodan.core import service_registry
     sites = _Sites()
     # Each declaration with its reader's qualifiers is a site of its own, the same package in two groups two sites; a
@@ -177,7 +188,8 @@ def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict
     libraries = sorted(unit.get("libraries") or (), key=lambda lib: not any(lib.get(f) for f in QUALIFIERS))
     for library in libraries:
         name = _value(library["name"])
-        candidate = library.get("id") or (f"{library['ecosystem']}:{name}" if name else None)
+        candidate = (library.get("id") or known.get(_package(library))
+                     or (f"{library['ecosystem']}:{name}" if name else None))
         if candidate is None:  # a name no fact may carry is no question either
             continue
         path, line, qualifiers = library["path"], library.get("line"), tuple(library.get(f) for f in QUALIFIERS)
@@ -185,7 +197,7 @@ def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict
             continue
         sites.add(candidate, ("declaration", path, line, candidate, qualifiers), "declaration", "premap",
                   _declared(library), path, line, conflicted=bool(library.get("conflicts")), group=library.get("group"))
-    taken = {}  # a package sign that is a service's image -> that service's site: one declaration, read twice
+    taken = {}  # a package sign that is a service's image -> those services' sites, with each one's image line
     for service in services:
         path, line = service.get("path"), service.get("line")
         if not path:
@@ -194,19 +206,26 @@ def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict
         key = service_registry.package_key("docker", service["image"]) if image else None
         read = images.get((path, key), {}) if key else {}
         identity = ("service", service["declared_in"])
-        taken.update({(path, ident, key): identity for ident in read})
+        # The image's line: the service's own where the pre-map reads it, else the scanner's when it read one only.
+        lines = {n for found in read.values() for n in found if n}
+        at = _line(service.get("image_line")) or (next(iter(lines)) if len(lines) == 1 else _line(line))
+        for ident in read:
+            taken.setdefault((path, ident, key), []).append((identity, at))
         fact = (f"service {_value(service.get('name')) or '?'}" + (f" image {image}" if image else "")
                 + f" declared at {_value(str(service['declared_in']).partition('#')[2]) or path}")
-        at = min((n for n in read.values() if n), default=line)  # the image's line, where the scanner reads it
         for candidate in sorted(read) or ([f"docker:{key}"] if key else []):
             sites.add(candidate, identity, "configuration", "premap", fact, path, at)
     for ident, sign in signs:
         kind, word = SIGN_KINDS[sign["sign"]], SIGN_WORDS[sign["sign"]]
         if sign["sign"] == "package":
-            place = taken.get((sign["path"], ident, service_registry.package_key("docker", sign["value"])))
-            if place is not None:
+            places = taken.get((sign["path"], ident, service_registry.package_key("docker", sign["value"])), ())
+            at = _line(sign.get("line"))
+            # The sign reads the image of the service at its line; read without one, of each service with that image.
+            joined = [place for place, line in places if at is None or line == at]
+            for place in joined:
                 site = sites.known[place]
                 site["sources"] = sorted({*site["sources"], "stack"})
+            if joined:
                 continue
             if sites.merge(ident, sign["path"], sign.get("line"), "stack"):
                 continue
@@ -245,7 +264,14 @@ def _questions(module: str, unit: dict, sites: _Sites, named: set[tuple[str, str
             if original is None:
                 if (candidate, rests.get("path")) not in named:
                     stale.append((module, candidate))  # it rests on a sign of an earlier scan: no current site
-                continue
+                    continue
+                if not known:
+                    continue  # it rests on a file name alone, and nothing else of the module names it
+                # It rests on a file suffix, the first file Step 4 met; the module's other sites still bear on its role.
+                place = ("filename", rests["path"], None, candidate)
+                sites.add(candidate, place, "filename", "stack",
+                          f"file name {_value(posixpath.basename(rests['path'])) or '?'}", rests["path"], None)
+                original = sites.known[place]
             known = [original, *(s for s in known if s is not original)]
             if all(s["kind"] == "filename" for s in known):
                 continue  # a file name alone is no role to review, however many modules share it
@@ -265,8 +291,9 @@ def _rank(question: dict, module: str) -> tuple:
     return ISSUES.index(question["issue"]), module, first["path"], first["line"] or 0, question["candidate"]
 
 
-def _call(module: str, questions: list[dict]) -> dict:
-    """One module's call: its questions in rank order, numbered from 1, and the sites they cite, numbered in order."""
+def _call(module: str, questions: list[dict], coverage=()) -> dict:
+    """One module's call: its questions in rank order, numbered from 1, the sites they cite, numbered in order, and
+    the gaps of the records on the module's files and folders (`coverage`)."""
     numbers: dict[int, int] = {}
     sites = []
     for question in questions:
@@ -278,7 +305,7 @@ def _call(module: str, questions: list[dict]) -> dict:
     asked = [{"id": index, "candidate": q["candidate"], "assignment": q["assignment"], "issue": q["issue"],
               "evidence": [numbers[id(s)] for s in q["sites"]], "component": q["component"]}
              for index, q in enumerate(questions, 1)]
-    return {"module": module, "sites": sites, "questions": asked}
+    return {"module": module, "sites": sites, "questions": asked, "coverage": list(coverage)}
 
 
 def _sent(call: dict) -> dict:
@@ -286,7 +313,8 @@ def _sent(call: dict) -> dict:
     return {"module": call["module"],
             "sites": [{k: site[k] for k in ("id", "source", "kind", "fact", "path", "line")} for site in call["sites"]],
             "questions": [{k: q[k] for k in ("id", "candidate", "assignment", "issue", "evidence")}
-                          for q in call["questions"]]}
+                          for q in call["questions"]],
+            "coverage": call["coverage"]}
 
 
 def _text(call: dict) -> str:
@@ -333,12 +361,27 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     current: dict[str, list[tuple[str, dict]]] = {}
     for (ident, tech), signs in sorted(grouped.items()):
         current.setdefault(ident, []).extend((tech, sign) for sign in technologies.sites(signs))
-    images: dict[tuple[str, str], dict[str, int | None]] = {}  # (file, image key) -> {id: line} of its package sign
+    images: dict[tuple[str, str], dict[str, set]] = {}  # (file, image key) -> {id: lines} of its package signs
     for entry in record.get("technologies") or ():
         for sign in entry.get("signs") or ():
             if sign.get("scan") == scan and sign.get("sign") == "package" and sign.get("path"):
                 read = images.setdefault((sign["path"], service_registry.package_key("docker", sign["value"])), {})
-                read[entry["id"]] = read.get(entry["id"]) or _line(sign.get("line"))
+                read.setdefault(entry["id"], set()).add(_line(sign.get("line")))
+    ids: dict[tuple[str, str], set[str]] = {}  # (ecosystem, package) -> the registry ids its declarations have
+    for unit in units.values():
+        for library in unit.get("libraries") or ():
+            if library.get("id"):
+                ids.setdefault(_package(library), set()).add(library["id"])
+    known = {package: next(iter(found)) for package, found in ids.items() if len(found) == 1}
+    # The records' gaps on a module's files or folders: what Daodan could not read there (kind and place only).
+    holes: dict[str, set[tuple[str, str]]] = {}
+    places = {m["id"]: {*owned.get(m["id"], ()), *(m.get("paths") or ())} for m in physical if m["id"] in owned}
+    for gap in [*(facts.get("gaps") or ()), *(record.get("gaps") or ())]:
+        where, kind = gap.get("path"), _value(str(gap.get("kind") or ""))
+        if isinstance(where, str) and kind and _value(where):
+            for ident, held in places.items():
+                if posixpath.normpath(where) in held:
+                    holes.setdefault(ident, set()).add((kind, posixpath.normpath(where)))
     shared: dict[tuple, set[str]] = {}  # (technology, file, line) -> the modules whose assignment rests on that site
     for ident, unit in units.items():
         for tech, site in (unit.get("technology_evidence") or {}).items():
@@ -356,21 +399,21 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
                      if s.get("declared_in") not in {one["declared_in"] for one in services}]
         tests = [t for t in facts.get("tests") or ()
                  if ident in modules.owners_of(graph, posixpath.normpath(t.get("root") or "."))]
-        sites = _module_sites(unit, current.get(ident, []), services, tests, images)
+        sites = _module_sites(unit, current.get(ident, []), services, tests, images, known)
         questions = sorted(_questions(ident, unit, sites, named.get(ident, set()), shared, stale),
                            key=lambda q: _rank(q, ident))
         if questions:
             ranked.append((_rank(questions[0], ident), ident, questions))
     calls, skipped, left = [], 0, 0
     for _, ident, questions in sorted(ranked, key=lambda item: item[0]):
-        chosen = []
+        chosen, coverage = [], [{"kind": kind, "path": where} for kind, where in sorted(holes.get(ident, ()))]
         if len(calls) < CALLS:
             for question in questions:  # whole questions, with every site they cite, in rank order
-                if RESERVED + len(_text(_call(ident, [*chosen, question]))) <= CHARS:
+                if RESERVED + len(_text(_call(ident, [*chosen, question], coverage))) <= CHARS:
                     chosen.append(question)
         skipped += len(questions) - len(chosen)
         if chosen:
-            calls.append(_call(ident, chosen))
+            calls.append(_call(ident, chosen, coverage))
         else:
             left += 1
     gaps = []
@@ -481,7 +524,8 @@ INPUT_SCHEMA = commands._object(
     schema={"const": INPUT}, guidance={"type": "array", "items": {"type": "string", "enum": list(GUIDANCE)}},
     calls={"type": "array", "maxItems": CALLS, "items": commands._object(
         module={"type": "string"}, sites={"type": "array", "items": _SITE},
-        questions={"type": "array", "items": _QUESTION, "minItems": 1})},
+        questions={"type": "array", "items": _QUESTION, "minItems": 1},
+        coverage={"type": "array", "items": commands._object(kind={"type": "string"}, path={"type": "string"})})},
     gaps={"type": "array", "items": _GAP})
 TASK = delegated_tasks.Task(NAME, 1, OUTPUT, asked, check, private=True, input_schema=INPUT_SCHEMA, settled=SETTLED)
 

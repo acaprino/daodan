@@ -15,7 +15,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
-from corpus import ARMS, CASES  # noqa: E402
+from corpus import ARMS, CASES, REPEATS  # noqa: E402
 from daodan.core import ecosystems  # noqa: E402
 
 
@@ -179,8 +179,9 @@ def advances(per_case: dict, arm: str, than: str) -> str:
     cannot meet it: insufficient evidence."""
     if sum(1 for case in per_case.values() if case["errors"]) < 2:
         return "insufficient evidence"
-    if any(case[arm]["runs"] == 0 for case in per_case.values()):
-        return "not measured"
+    if any(case[arm]["runs"] != REPEATS or than != "A" and case[than]["runs"] != REPEATS
+           for case in per_case.values()):
+        return "not measured"  # every repetition of every repository, no fewer and no more
     level = {name: case[than] if than == "A" else case[than]["median"] for name, case in per_case.items()}
     medians = {name: case[arm]["median"] for name, case in per_case.items()}
     if any(case[arm]["false_on_controls"] for case in per_case.values()):
@@ -192,11 +193,17 @@ def advances(per_case: dict, arm: str, than: str) -> str:
 
 
 def read_runs(paths) -> list[dict]:
-    runs = []
+    """The logged runs; one repetition logged twice (two logs of one case) is refused: say which log counts."""
+    runs, seen = [], {}
     for path in paths:
         for line in Path(path).read_text(encoding="utf-8").splitlines():
             if line.startswith("STACK-REVIEW-RUN "):
-                runs.append(json.loads(line.partition(" ")[2]))
+                run = json.loads(line.partition(" ")[2])
+                key = (run["case"], run["arm"], run["repeat"])
+                if key in seen:
+                    raise ValueError(f"{key} is in {seen[key]} and {path}: pass one log per case")
+                seen[key] = path
+                runs.append(run)
     return runs
 
 
@@ -255,6 +262,22 @@ def test_the_decision_rule():
     wrong = [*right, *idle[:-1], _run("r", "C", ("fastapi", "challenge", "test"), repeat=3)]
     assert advances(summary(cases, labels, wrong), "C", "A") == "rejected: a false addition or challenge on a control"
     assert advances(summary({"p": cases["p"]}, labels, right), "B", "A") == "insufficient evidence"
+    partial = [run for run in right + idle if run["repeat"] == 1]
+    assert advances(summary(cases, labels, partial), "B", "A") == "not measured"
+    assert advances(summary(cases, labels, [*right, *idle, right[0]]), "B", "A") == "not measured"
+
+
+def test_a_repetition_logged_twice_is_refused(tmp_path):
+    line = "STACK-REVIEW-RUN " + json.dumps(_run("p", "B"))
+    (tmp_path / "a.log").write_text(line + "\n", encoding="utf-8")
+    (tmp_path / "b.log").write_text(line + "\n", encoding="utf-8")
+    assert len(read_runs([tmp_path / "a.log"])) == 1
+    try:
+        read_runs([tmp_path / "a.log", tmp_path / "b.log"])
+    except ValueError as error:
+        assert "pass one log per case" in str(error)
+    else:
+        raise AssertionError("a repetition logged twice was counted")
 
 
 def test_identities_are_spelled_as_daodan_spells_them():
