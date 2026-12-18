@@ -112,6 +112,9 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 7. A started program that ends at once is `app_not_started`, with its exit code.
 8. With vcpkg and Conan both declared and no preset naming either toolchain file, vcpkg prepares the configure and a
    `choice` gap says so.
+9. A `CMakePresets.json` that is no JSON is a `manifest_unreadable` gap: none of its presets is configured, the plain
+   configure runs. A preset's `condition` and the files `include` names are not read: a preset CMake disables on
+   Linux is that configure's `model_failed`, with its `preset`.
 
 ## Tests
 

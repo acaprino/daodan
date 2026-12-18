@@ -341,6 +341,32 @@ def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
     assert {c["phase"] for c in commands} == {"execute"} and {c["tool"] for c in commands} == {"cmake"}
 
 
+def test_a_presets_file_that_is_no_json_is_its_gap_and_the_plain_configure_still_runs():
+    """A trailing comma in CMakePresets.json: CMake would refuse its presets, never `cmake -S . -B`, which does not
+    read it. The top keeps its plain configure and its restore (vcpkg, both managers declared and no preset read), and
+    the file is a gap; the other top is configured as before."""
+    texts = {"CMakeLists.txt": "project(a)\n", "vcpkg.json": "{}", "conanfile.txt": "[requires]\n",
+             "CMakePresets.json": '{"configurePresets": [{"name": "dev"},]}', "tools/CMakeLists.txt": "project(t)\n",
+             "tools/CMakePresets.json": '{"configurePresets": [{"name": "dev"}]}'}
+
+    class Inventory:
+        files = list(texts)
+        headers = dict.fromkeys(texts)
+        text = staticmethod(texts.__getitem__)
+
+    class Context:
+        inventory = Inventory()
+
+    commands = cmake.commands(Context())
+    assert [(c["cwd"], c["phase"], c["argv"][4]) for c in commands] == [
+        (".", "prepare", cmake._key(".")), (".", "execute", ""), ("tools", "execute", ""), ("tools", "execute", "dev")]
+    assert commands[0]["needs"] == ["vcpkg"]
+    failed = {"returncode": 1, "stdout": "", "stderr": "unable to configure"}
+    result = cmake.read(Context(), commands, [failed] * len(commands))
+    [gap] = [g for g in result["gaps"] if g["kind"] == "manifest_unreadable"]
+    assert gap["path"] == "CMakePresets.json" and gap["detail"].startswith("CMakePresets.json: ") and gap["remedy"]
+
+
 def test_a_restore_that_fails_is_a_gap_naming_the_manager_and_the_reason():
     """The prepare command's answer is shaped by hand: a real vcpkg failure needs a port that does not build."""
     prepare = {"tool": "cmake", "argv": ["sh", "-c", "x", "prepare", "root"], "cwd": ".", "env": {},
