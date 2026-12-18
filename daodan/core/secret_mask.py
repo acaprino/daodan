@@ -46,8 +46,13 @@ def _engine() -> engine.Engine | _Unavailable:
         return _Unavailable(str(error))
 
 
+CHUNK = 1 << 20  # characters encoded at a time to count a text's UTF-16 units, without a copy of all of it
+
+
 def _units(text: str, offsets: set[int]) -> dict[int, int]:
     """Each character offset of `offsets` in `text` as an offset in UTF-16 code units, as `_mask` counts."""
+    if text.isascii():  # one character, one unit: no copy of the text before each offset (benchmark rule 39)
+        return {offset: offset for offset in offsets}
     found, units, last = {}, 0, 0
     for offset in sorted(offsets):
         units += len(text[last:offset].encode("utf-16-le", "surrogatepass")) // 2
@@ -56,7 +61,30 @@ def _units(text: str, offsets: set[int]) -> dict[int, int]:
 
 
 def _mask(text: str, ranges: list) -> str:
-    """`text` with every unit of each range a `*`, line breaks kept."""
+    """`text` with every unit of each range a `*`, line breaks kept. A text whose characters are each one unit is
+    masked in its own characters: a UTF-16 copy of it and the copy's edit held five times a large text."""
+    # Strict, as `_mask_units` encodes it: a lone surrogate raises, since no UTF-16 holds one.
+    size = sum(len(text[at:at + CHUNK].encode("utf-16-le")) for at in range(0, len(text), CHUNK)) // 2
+    if not ranges:
+        return text
+    if size != len(text):  # a character past U+FFFF takes two units
+        return _mask_units(text, ranges)
+    for start, end in ranges:
+        if not (type(start) is int and type(end) is int and 0 <= start < end <= size):
+            raise ValueError(f"range {start}..{end} is outside the text")
+    pieces, last = [], 0
+    for start, end in sorted(ranges):  # ranges that overlap: each character is masked once
+        if end > last:
+            start = max(start, last)
+            pieces += (text[last:start], "\n".join("\r".join("*" * len(part) for part in line.split("\r"))
+                                                   for line in text[start:end].split("\n")))
+            last = end
+    pieces.append(text[last:])
+    return "".join(pieces)
+
+
+def _mask_units(text: str, ranges: list) -> str:
+    """`_mask` in UTF-16 code units, for a text with characters past U+FFFF."""
     original = text.encode("utf-16-le")
     units = bytearray(original)
     for start, end in ranges:

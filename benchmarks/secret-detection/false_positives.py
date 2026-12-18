@@ -184,7 +184,7 @@ def measure(found: list[tuple[str, str, str, str]]) -> list[dict]:
 def check_settings(found: list[tuple[str, ...]]) -> None:
     """Replay the same texts (`(catalogue, rule, text, …)`) where the scoped rules actually apply. Keep all raw
     examples private."""
-    paths = (".env", "settings.py", "config.py", "build.gradle", "settings.xml")
+    paths = (".env", "settings.py", "config.py", "build.gradle", "settings.xml", "compose.yaml")
     scoped = {rule.name for rule in patterns.rules(by_origin=True) if rule.check in ("configured_literal", "mnemonic")}
     scanner = patterns.scanner(by_origin=True)
     if not scoped:

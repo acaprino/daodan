@@ -379,9 +379,9 @@ def test_code_between_double_quotes_after_a_password_is_left_alone(scanner, name
 
 
 def test_every_generated_token_ends_at_markup():
-    """Rule 26: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix widened
-    by `<>&,)]}`; its name-bound rules keep it. A pin whose generator writes another suffix leaves the tokens narrow and
-    fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
+    """Rules 26 and 41: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix
+    widened by `<>&,)]}` and `:[{#@`; its name-bound rules keep it. A pin whose generator writes another suffix leaves
+    the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
     from daodan.secrets import translate
 
     narrow = translate.re2("x" + patterns.SUFFIXES["betterleaks"][0])[1:]
@@ -394,7 +394,9 @@ def test_every_generated_token_ends_at_markup():
 
 
 @pytest.mark.parametrize("before, after", [("<key>", "</key>"), ("?token=", "&page=2"), ("[", ", 2]"), ("f(", ")"),
-                                           ("{k: ", "}"), ("<", ">")])
+                                           ("{k: ", "}"), ("<", ">"), ("curl -u ", ": https://api.example.com"),
+                                           ("", "@example.com"), ("?token=", "#top"), ("", "[1]"),
+                                           ("", "{}")])
 def test_a_generated_token_closed_by_markup_is_masked_exactly(scanner, before, after):
     from daodan.core import secret_mask
 
@@ -639,3 +641,91 @@ def test_a_box_developer_token_is_masked(name, text):
 ])
 def test_a_name_that_only_ends_in_box_is_not_box(scanner, name, text):
     assert [hit for hit in scanner.findings(text, name) if hit.rule == "box.api-access-token"] == []
+
+
+@pytest.mark.parametrize("url", [
+    "jdbc:sqlserver://sql.example.com:1433;databaseName=inventory;user=sa;password={password}",
+    "jdbc:jtds:sqlserver://db.example.com:1433/app;user=svc;password={password};ssl=require",
+])
+def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
+    """Rule 48 of the benchmark: Titus's `kingfisher.jdbc.3`, taking the password alone (`take: password`), so the
+    placeholders keep a reference where Titus keeps it by a filter the engine does not run."""
+    password = _hex("jdbc properties " + url, 16)
+    text = 'String url = "' + url.format(password=password) + '";'
+    start = text.index(password)
+    assert engine.Finding("jdbc.credentials", start, start + len(password)) in scanner.findings(text, "App.java")
+    assert not scanner.findings(text.replace(password, "${SQL_PASS}"), "App.java")
+
+
+@pytest.mark.parametrize("separator", ["", ";"])
+def test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels(separator):
+    """The SQL Server driver lets a value stand in braces (`password={…}`), `;` included. `kingfisher.jdbc.3` takes
+    the braces with the value, up to a `;`, and Kingfisher's `connection-string.password.odbc-braced` the value inside
+    them: two extents, so both labels stay (`prefer_over` drops only an identical interval, README.md of
+    `daodan/secrets`), and no character of the password stays readable."""
+    from daodan.core import secret_mask
+
+    first, second = _hex("braced jdbc first", 8), _hex("braced jdbc second", 8)
+    text = ('String url = "jdbc:sqlserver://sql.example.com:1433;databaseName=app;user=sa;password={'
+            + first + separator + second + '};encrypt=true";')
+    checked = secret_mask.masked(text, "App.java")
+    start = text.index(first)
+    assert set(checked["text"][start:start + len(first + separator + second)]) <= {"*"}
+    assert checked["kinds"] == ["connection-string.password.odbc-braced", "jdbc.credentials"]
+
+
+def test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential():
+    """TC2-14: a `kubernetes.io/dockerconfigjson` Secret's `data:` is base64 of Docker's `config.json`; the decoding
+    reads Kingfisher's `docker.1` in it and masks the characters that encode the credential."""
+    import base64
+
+    from daodan.core import secret_mask
+
+    auth = base64.b64encode(("ci:" + _hex("registry password", 32)).encode()).decode()
+    config = json.dumps({"auths": {"registry.example.com": {"auth": auth}}})
+    data = base64.b64encode(config.encode()).decode()
+    before = "apiVersion: v1\nkind: Secret\ntype: kubernetes.io/dockerconfigjson\ndata:\n  .dockerconfigjson: "
+    text = before + data + "\n"
+    first, last = config.index(auth), config.index(auth) + len(auth)
+    encoding = [index for index in range(len(data)) if 6 * index // 8 >= first and (6 * index + 5) // 8 < last]
+    masked = secret_mask.masked(text, "k8s/registry-secret.yaml")["text"]
+    assert len(encoding) >= 50 and all(masked[len(before) + index] == "*" for index in encoding)
+
+
+@pytest.mark.xfail(strict=True, reason="rule 48 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
+                   "sample password of Kingfisher's negatives (`?PASSWORD=` in capitals): the owner's choice; Betterleaks's "
+                   "`generic-credential-uri` reads `redis://:…@` but masks references split at `${VAR:-default}` "
+                   "(rule 9); Titus's `np.redis.1` needs a user name")
+@pytest.mark.parametrize("name, template", [
+    ("App.java", 'String url = "jdbc:postgresql://db:5432/app?user=app&password={value}";'),
+    ("App.java", 'String url = "jdbc:mysql://db:3306/app?useSSL=true&password={value}";'),
+    ("celery.py", 'broker_url = "redis://:{value}@cache:6379/0"'),
+    (".env", "REDIS_URL=rediss://:{value}@cache.example.com:6380/0"),
+])
+def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner, name, template):
+    value = _hex("owner " + template, 24)
+    text = template.format(value=value)
+    assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))
+
+
+@pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these forms (Prisma's "
+                   "URL, the Polkadot JSON seed, `.npmrc` and containerd only the generic rules under `except`), and "
+                   "none holds a literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
+@pytest.mark.parametrize("name, template, value", [
+    ("README.md", "mssql://sa:{value}@db:1433/app", _hex("mssql", 20)),
+    (".env", 'DATABASE_URL="sqlserver://db:1433;database=app;user=sa;password={value};encrypt=true"', _hex("prisma", 20)),
+    ("user.creds", "-----BEGIN USER NKEY SEED-----\n{value}\n------END USER NKEY SEED------\n",
+     "SU" + "".join("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[int(c, 16) * 2] for c in _hex("nats seed", 56))),
+    ("wallet.json", '{{"mnemonic": "{value}"}}', " ".join(["zexample"] * 12)),
+    ("hardhat.config.js", "accounts: {{ mnemonic: \"{value}\" }},", " ".join(["zexample"] * 24)),
+    ("chain.json", '{{"secretSeed": "{value}"}}', "0x" + _hex("polkadot seed", 64)),
+    ("id.json", "[{value}]", ",".join(str(int(_hex(f"solana keypair {i}", 2), 16)) for i in range(64))),
+    (".npmrc", "//registry.example.com/:_auth={value}", _hex("npm auth", 24) + "=="),
+    (".npmrc", "//registry.example.com/:_password={value}", _hex("npm password", 24) + "=="),
+    ("config.toml", '[plugins."io.containerd.grpc.v1.cri".registry.configs."registry.example.com".auth]\n'
+                    '  password = "{value}"', _hex("containerd", 24)),
+])
+def test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap(scanner, name, template, value):
+    text = template.format(value=value)
+    assert any(hit.start <= text.index(value) and text.index(value) + len(value) <= hit.end
+               for hit in scanner.findings(text, name))

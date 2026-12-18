@@ -68,6 +68,11 @@ A capture that holds only literal markers, or one inside a repetition (it keeps 
 credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` and `microsoft-teams-webhook` do
 (`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
 masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
+`kingfisher.jdbc.3` takes its `password` group, whose whole match is the JDBC URL: the placeholders then keep
+`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 48 of the benchmark). A SQL Server
+password in braces (`password={…}`) it takes with the braces, nested around Kingfisher's
+`connection-string.password.odbc-braced`, which takes the value inside: both labels stay
+(`test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels`).
 Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
 the target label only for an identical start and end. Adjacent values, nested matches and every
 masked position are preserved. Targets must exist and cannot themselves have a preference. The
@@ -75,7 +80,12 @@ masked position are preserved. Targets must exist and cannot themselves have a p
 both settings and record every remaining additional label in the credential review.
 The `placeholders` policy applies across sources. Expressions match complete values, including standalone
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
-suppression comments and network validators have no authority over masking.
+suppression comments and network validators have no authority over masking. An angle-bracket placeholder
+(`<db_password>`) is no form of Betterleaks's filter, so a rule that reads it masks it (rule 43 of
+[the benchmark](../../benchmarks/secret-detection/README.md)). Nor is a reference `$(NAME)` of Make, of Kubernetes's
+dependent variables or of Azure Pipelines' macros: a rule whose value takes `$`, `(` and `)` masks it
+(`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`); no finding of the benchmark's
+105 projects holds one.
 
 ### Named configuration settings
 
@@ -84,23 +94,45 @@ Use a value expression with no capturing groups and set `secretGroup` to 2. At b
 adds the file scope from `ENV_PATTERNS`, line boundaries, optional `export`, paired quotes and a
 trailing comment. It emits ordinary RE2 variants into the single runtime catalog. The quote groups
 keep delimiters out of the selected value. A file with several assignments is checked line by line.
+The same names are read in YAML (rule 47 of [the benchmark](../../benchmarks/secret-detection/README.md)): two more
+variants of each pattern, `daodan:<id>#yaml` and `daodan:<id>#yaml-item`, scoped to `.yaml` and `.yml` files, read the
+map entry (`KEY: value`, the key quoted or not, in a list item or not: Compose's `environment`, GitHub Actions's
+`env`, GitLab CI's `variables`), the entry whose `value:` is on the next line (Kubernetes's `- name: KEY`, GitLab's
+`KEY:`) and Compose's list item (`- KEY=value`, quoted whole or not), with the pattern's expression and check. List
+both in the pattern's identity and give them its overrides
+(`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). Not read: a Dockerfile's `ENV`,
+JSON, TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block scalars, explicit keys (`? KEY`),
+anchors and tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's `description:`
+before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML under another file name
+(`compose.yml.example`, `values.yaml.tpl`) (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`).
 
 Use the existing provider ID where the credential is identifiable. For an opaque setting use
 `dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.
 The spelling of a setting alone does not establish a provider or guarantee a particular value length.
 For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.docker.com/_/postgres)
-document different environment names for database passwords. Both use `dotenv.password`.
+document different environment names for database passwords. Both use `dotenv.password`, as do the
+[MariaDB image](https://mariadb.com/kb/en/mariadb-docker-environment-variables/)'s `MARIADB_ROOT_PASSWORD` and
+`MARIADB_PASSWORD`. A name enters with its publisher's documentation and a literal at it in 2 of the benchmark's 105
+projects (rule 49): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none. Microsoft
+[documents](https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables)
+`SA_PASSWORD` as the deprecated name of `MSSQL_SA_PASSWORD`: counted by setting, not by name, they have two, which
+is the owner's call.
 
 The default `configured_literal` check requires letters and digits, paired quotes when present, and
 rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64
 ([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648#section-4)) writes 63 as `/`, so one `openssl rand -base64` value
-in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. The expression sets
-the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
+in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. A random value
+without a digit stays readable (one 20-character base64url key in 30): an entropy floor masks it, but also the
+reference `settings.DB_PASSWORD` and two placeholders the tests keep readable, so taking it is the owner's
+decision (rule 42 of [the benchmark](../../benchmarks/secret-detection/README.md)). The
+expression sets the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
-Ordinary prose matching that shape in a seed setting can be masked. A short password, a multiline
-value, a value with unsupported punctuation or one outside the reviewed path and assignment can
-still be missed. Never rely on this check to classify an environment file as safe. Example files
+Ordinary prose matching that shape in a seed setting can be masked. A short password goes as written: a chosen
+value such as `POSTGRES_PASSWORD=changethis` «still goes as the project wrote it» (the owner's rule of 10 December
+2026), and at the database images' names it reads the benchmark's 105 projects hold 4 to 17 characters, under the
+pattern's 20. A multiline value, a value with unsupported punctuation or one outside the reviewed path and
+assignment can still be missed. Never rely on this check to classify an environment file as safe. Example files
 have the same credential checks as private ones.
 
 ## Maintenance
@@ -128,7 +160,7 @@ agent only in a trusted project and with the session's sandbox.
    keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
-   and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
+   and measure them again under rules 26 and 41 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. A rule that replaces an upstream one (Titus's connection string
    rule, rule 35 of the benchmark) puts that one under `except`, naming the replacement, and keeps its row in

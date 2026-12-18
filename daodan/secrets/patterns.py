@@ -80,14 +80,15 @@ FIXED_SIGNATURE = {"FixedSignature", "Identifiable"}
 
 # Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (Betterleaks 2.0's
 # `internal/rulebuilder/regex.go`, Gitleaks's `cmd/generate/config/utils/generate.go`): a quote, a space, `;` (and `)`
-# since Betterleaks 2.0), an escaped line break or the end. A unique token (`uniqueTokenRegex`: `\b(` and the secret
-# before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `]`, `}` or `>` is then lost: rule 26 of the
-# benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no prefix of its
-# own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix fails
-# `test_every_generated_token_ends_at_markup`.
+# since Betterleaks 2.0), an escaped line break or the end. A unique token (`uniqueTokenRegex`, Gitleaks's
+# `generateUniqueTokenRegex`: `\b(` and the secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`,
+# `)` (in Gitleaks), `]`, `}`, `>`, `:` (a URL's user, `curl -u`), `[`, `{`, `#` or `@` is then lost: rules 26 and 41
+# of the benchmark widen its suffix by those characters (`|` and `(` stay out: Vault's `s.` token then reads minified
+# code). The name-bound form keeps it, since its value has no prefix of its own (rule 25). `docs/upstream-gaps.md`
+# keeps the row; a pin whose generator writes another suffix fails `test_every_generated_token_ends_at_markup`.
 UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
-SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
-            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}:\[{#@]|\\[nr]|$)"""),
+            "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}:\[{#@]|\\[nr]|$)""")}
 
 
 def _reviewed_keys(source: str, rules: list[dict]) -> list[dict]:
@@ -110,12 +111,25 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
+# The YAML forms of a named setting (rule 47 of the benchmark), each a variant `<id>#<form>` of its `dotenv` pattern:
+# `yaml` is a map entry (`KEY: value`: Compose's `environment`, GitHub Actions's `env`, GitLab CI's `variables`) or an
+# entry whose `value:` is on the next line (Kubernetes's `EnvVar`, `- name: KEY`; GitLab CI's `KEY:`), `yaml-item`
+# Compose's list item (`- KEY=value`). Any YAML file: Kubernetes, Compose (`-f`) and CI files take any name. A YAML
+# parser (PyYAML, tree-sitter-yaml) was weighed: the engine reads every catalogue as RE2 rules over a text, decoded
+# base64 too, and masks ranges of it, so a parser would be a second reader beside it; the forms are rules, as the
+# environment file's is, and their limits (a block scalar, JSON, TOML) are known gaps with tests.
+FORMS = ("yaml", "yaml-item")
+YAML = r"(?i)\.ya?ml\z"
+
+
 def _dotenv_rule(rule: dict) -> dict:
     """Turn exact setting names and a value shape into an ordinary, path-scoped catalog variant.
 
     The masker needs original text ranges, including quotes and comments around the literal. A dotenv
     reader returns decoded values. Use the same filename globs as classification, restricted to literal
     segments and stars, so a change in glob syntax needs review before publishing the next catalog.
+    `dotenv` is `True` for an environment file, or one of `FORMS`; every form keeps the three groups (the quotes
+    and the value) that `configured_literal` and `mnemonic` read.
     """
     if any("?" in glob or "[" in glob for glob in ENV_PATTERNS):
         raise ValueError("review the dotenv path patterns")
@@ -127,12 +141,22 @@ def _dotenv_rule(rule: dict) -> dict:
     if rule.get("secretGroup") != 2 or not rule.get("regex"):
         raise ValueError("dotenv rules require a value expression and secretGroup 2")
     keys = "|".join(names)
-    expression = (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*"
-                  rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""")
+    value = rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$"""
+    key = rf"""["']?(?:{keys})["']?"""
+    forms = {True: (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*" + value,
+                    rf"(?i)(?:^|[/\\])(?:{paths})\z"),
+             "yaml": (rf"(?m)^[ \t]*(?:-[ \t]+)?(?:{key}[ \t]*:[ \t]+|(?:name:[ \t]*{key}|{key}[ \t]*:)"
+                      rf"[ \t]*(?:#[^\r\n]*)?\r?\n[ \t]*value:[ \t]+)" + value, YAML),
+             "yaml-item": (rf"""(?m)^[ \t]*-[ \t]+(["']?)(?:{keys})=({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""",
+                           YAML)}
+    form = rule.get("dotenv")
+    if form is not True and form not in FORMS:
+        raise ValueError("unsupported dotenv form")
+    expression, path = forms[form]
     check = rule.get("check", "configured_literal")
     if check not in ("configured_literal", "mnemonic"):
         raise ValueError("unsupported dotenv check")
-    return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": check}
+    return {**rule, "regex": expression, "path": path, "check": check}
 
 
 def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
@@ -290,8 +314,19 @@ def _secretlint(files: list[bytes]) -> list[dict]:
     return secretlint.read(load()["secretlint"], files[0])
 
 
+def _daodan(files: list[bytes]) -> list[dict]:
+    """The register's own `patterns`, each named setting (`dotenv`) followed by its YAML forms (`FORMS`), `<id>#<form>`:
+    the register gives each its identity and overrides, as it does the pattern's."""
+    read = []
+    for pattern in load()["patterns"]:
+        read.append(pattern)
+        if pattern.get("dotenv") is True:
+            read.extend({**pattern, "id": f"{pattern['id']}#{form}", "dotenv": form} for form in FORMS)
+    return read
+
+
 READERS = {"secretlint": _secretlint, "gitleaks": _gitleaks, "betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus,
-           "security-utilities": _security_utilities, "daodan": lambda files: load()["patterns"]}
+           "security-utilities": _security_utilities, "daodan": _daodan}
 
 
 def files(source: str, fetched: Iterable[Path] = ()) -> list[bytes]:
@@ -437,10 +472,11 @@ def _verify(data: dict, register: dict) -> None:
             or data["placeholders"] != register["placeholders"] or not actual
             or actual != {name: sorted(refs) for name, refs in expected.items()}):
         raise ValueError("source pins, register or identities differ")
-    # What the register writes by itself is written again here, offline: Daodan's own variants and every override. A
-    # variant read from a pinned catalogue needs its file: `build` rewrites it, and the catalog workflow compares.
+    # What the register writes by itself is written again here, offline: Daodan's own variants, read as `build` reads
+    # them (`READERS`, with each named setting's YAML forms), and every override. A variant read from a pinned
+    # catalogue needs its file: `build` rewrites it, and the catalog workflow compares.
     variants = {ref: variant for rows in data["rules"].values() for variant in rows for ref in variant["from"]}
-    for entry in entries(register, "daodan", register["patterns"]):
+    for entry in entries(register, "daodan", READERS["daodan"]([])):
         ref = entry.pop("name")
         if {key: value for key, value in variants[ref].items() if key != "from"} != {
                 **entry, **register["overrides"].get(ref, {})}:

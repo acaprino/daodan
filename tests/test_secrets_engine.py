@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from daodan.secrets import translate
+from daodan.secrets import engine as engine_module, translate
 from daodan.secrets.engine import Engine, Refused, Rule
 
 
@@ -126,6 +126,24 @@ def test_a_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     if rule.name == "t:look":
         with pytest.raises(translate.Refused, match="lookaround"):
             translate.re2(rule.expression)
+
+
+@pytest.mark.parametrize("text", [
+    "x" * 7 + "API_KEY" + "y" * 7,  # a keyword across pieces
+    "\u212aey=1 api_\u212aEY",  # the Kelvin sign lowers to `k`
+    "\u0130api_key \u0130",  # `İ` lowers to two characters
+    "\u03a3API_KEY \u03a3\u03a3 api_key\u03a3 token",  # `Σ` lowers by the characters around it: the text whole
+    "\u00e9" * 9 + "TOKEN" + "\U0001F600" * 9,
+    "",
+])
+def test_the_keywords_are_found_piece_by_piece_as_in_the_whole_text(monkeypatch, text):
+    """Rule 40 of the benchmark: the prefilter lowers and reads a text a piece at a time, and finds the rules that the
+    whole text lowered finds."""
+    scanner = Engine([Rule(f"t:{word}", word, keywords=(word,)) for word in ("api_key", "key", "token", "ey=1")])
+    whole = {scanner.rules[index].rule.name for _end, found in scanner._keywords.iter(text.lower()) for index in found}
+    for piece in (1, 2, 3, 5, 1 << 20):
+        monkeypatch.setattr(engine_module, "PIECE", piece)
+        assert {compiled.rule.name for compiled in scanner._candidates(text, "a.txt")} == whole
 
 
 def test_many_keywords_on_a_single_line_preserve_all_matches_and_next_line():

@@ -19,6 +19,14 @@ ADO.NET and ODBC connection strings (rules 35 and 37 of the benchmark): Titus's 
 `*` or `{`, which the connection string syntax allows in a value; the own rule takes it whole, to the `;`, quote or
 space that ends it, as far after the server as Titus's rule reads. It leaves a value that starts with punctuation and
 holds one of the four among its first four characters (a reference or a template), and Python's keyword arguments.
+
+Named settings in YAML (rule 47 of the benchmark): the names of an environment file hold a literal in the forms their
+tools write in YAML too, Compose's `environment` (a map, a list), Kubernetes's `EnvVar`, GitHub Actions's `env` and
+GitLab CI's `variables`; the names, the value's shape and its checks are those of the environment file.
+
+SQLAlchemy's URLs (rule 49): `dialect+driver://username:password@host/database`, whose password no catalogue reads
+after a driver. References in Python's formats (`{password}`, `%(password)s`) are left alone: the password holds no
+brace, and `%` only as URL encoding (`%40`), as SQLAlchemy asks for special characters.
 """
 from __future__ import annotations
 
@@ -121,6 +129,29 @@ def test_literal_settings_require_an_environment_file(scanner, name):
 ])
 def test_scoped_literal_negatives(scanner, value):
     assert not masked(scanner, "POSTGRES_PASSWORD=" + value, ".env.example")
+
+
+GENERIC_SHAPES = ("[A-Za-z0-9_+./~=-]{20,256}", "[A-Za-z0-9!%&*+./:=?@^_~-]{20,256}")
+BASE64URL_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+
+
+def _without_digit(seed: str, length: int = 32) -> str:
+    """A random value of base64url's letters, `-` and `_`: no digit, as one 20-character key in 30 is."""
+    digest = hashlib.sha256(seed.encode()).digest() * 2
+    return "".join(BASE64URL_LETTERS[byte % len(BASE64URL_LETTERS)] for byte in digest[:length])
+
+
+@pytest.mark.xfail(strict=True, reason="`configured_literal` keeps a value only with a digit, as Gitleaks's and "
+                   "Betterleaks's generic rules drop `^[a-zA-Z_.-]+$`; rule 42 of the benchmark (an entropy floor) "
+                   "also masked the reference `settings.DB_PASSWORD`, and telling the two apart takes Betterleaks's "
+                   "token-efficiency filter (a BPE vocabulary), which the engine does not run")
+def test_a_random_value_without_a_digit_is_masked_at_every_named_setting(scanner):
+    names = [key for rule in patterns.load()["patterns"] if rule.get("dotenv") and rule["regex"] in GENERIC_SHAPES
+             for key in rule["keywords"]]
+    assert len(names) >= 130
+    missed = [key for key in names if (value := _without_digit(key)) not in {
+        text for _, text in masked(scanner, f"{key}={value}\n", ".env")}]
+    assert missed == []
 
 
 @pytest.mark.parametrize("key", [
@@ -454,3 +485,186 @@ def test_what_the_connection_string_reader_leaves(name, form, lead):
     text = form.format(pw=pw)
     assert secret_mask.masked(text, name)["text"] == text.replace(pw, "*" * len(pw))
 
+
+# Rule 47 of the benchmark: each form as its tool's reference writes it, with the file names it takes.
+YAML_FORMS = {
+    "compose map": ("docker-compose.yml", "services:\n  db:\n    environment:\n      {key}: {value}\n"),
+    "compose map, quoted": ("compose.yaml", 'services:\n  db:\n    environment:\n      "{key}": "{value}"  # rotate\n'),
+    "compose list": ("compose.yml", "services:\n  db:\n    environment:\n      - {key}={value}\r\n"),
+    "compose list, quoted": ("deploy/docker-compose.prod.yaml", "    environment:\n      - '{key}={value}'\n"),
+    "kubernetes env": ("k8s/deployment.yaml",
+                       "      containers:\n      - name: db\n        env:\n        - name: {key}\n          value: \"{value}\"\n"),
+    "github actions env": (".github/workflows/ci.yml", "jobs:\n  test:\n    env:\n      {key}: {value}\n"),
+    "gitlab ci variables": (".gitlab-ci.yml", "variables:\n  {key}:\n    value: '{value}'\n    description: rotate\n"),
+}
+SETTINGS = [  # a name of each kind of value, with the identity it is masked as
+    ("POSTGRES_PASSWORD", _literal("yaml postgres"), "dotenv.password"),
+    ("MARIADB_PASSWORD", _literal("yaml mariadb"), "dotenv.password"),
+    ("JWT_SECRET", _literal("yaml jwt"), "dotenv.signing-secret"),
+    ("NX_CLOUD_ACCESS_TOKEN", _literal("yaml nx"), "dotenv.access-token"),
+    ("RAILS_MASTER_KEY", _literal("yaml rails"), "rails.master-key"),
+    ("SEED_PHRASE", " ".join(["zexample"] * 12), "wallet.mnemonic"),
+]
+
+
+@pytest.mark.parametrize("form", sorted(YAML_FORMS))
+@pytest.mark.parametrize("key, value, identity", SETTINGS)
+def test_a_named_setting_is_masked_in_its_yaml_forms(form, key, value, identity):
+    from daodan.core import secret_mask
+
+    name, template = YAML_FORMS[form]
+    text = template.format(key=key, value=value)
+    checked = secret_mask.masked(text, name)
+    assert checked["text"] == text.replace(value, "*" * len(value))
+    assert checked["kinds"] == [identity]
+
+
+@pytest.mark.parametrize("name, text", [
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: changethis\n"),  # short: it goes as written (owner, 10 December 2026)
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it}\n"),
+    ("docker-compose.yml", "      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}\n"),
+    (".github/workflows/ci.yml", "      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}\n"),
+    ("k8s/deployment.yaml", "        - name: POSTGRES_PASSWORD\n          valueFrom:\n            secretKeyRef: {name: db, key: pw}\n"),
+    ("docker-compose.yml", "      postgres_password: " + _literal("lower case") + "\n"),  # names are exact
+    ("docker-compose.yml", "      POSTGRES_USER: " + _literal("user") + "\n"),
+    ("docker-compose.yml", "      POSTGRES_PASSWORD_FILE: /run/secrets/" + _literal("file") + "\n"),
+    ("docker-compose.yml", "      # POSTGRES_PASSWORD: " + _literal("comment") + "\n"),
+    ("docker-compose.yml", "      - POSTGRES_PASSWORD=" + "a" * 32 + "\n"),  # `configured_literal`: a digit and a letter
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: '" + _literal("quotes") + '"\n'),
+    ("compose.json", '{"POSTGRES_PASSWORD": "' + _literal("json") + '"}\n'),  # not YAML
+    ("notes.md", "      POSTGRES_PASSWORD: " + _literal("prose") + "\n"),
+])
+def test_yaml_forms_leave_short_values_references_and_other_files_alone(scanner, name, text):
+    assert not masked(scanner, text, name)
+
+
+@pytest.mark.parametrize("length", [6, 8, 14, 17, 19])
+@pytest.mark.parametrize("name, template", [(".env", "POSTGRES_PASSWORD={value}\n"),
+                                            ("docker-compose.yml", "      POSTGRES_PASSWORD: {value}\n")])
+def test_a_short_chosen_database_password_goes_as_written(scanner, length, name, template):
+    """COV-05, closed by the owner's rule of 10 December 2026: «A short chosen value such as
+    POSTGRES_PASSWORD=changethis still goes as the project wrote it.» At the database images' password names
+    (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`) the 105
+    projects of the benchmark hold 220 literals of 4 to 17 characters, 219 in the forms Daodan reads; a named password
+    is read from 20."""
+    assert not masked(scanner, template.format(value=_literal(f"short {length}")[:length]), name)
+    value = _literal(f"twenty {length}")[:20]
+    assert masked(scanner, f"POSTGRES_PASSWORD={value}\n", ".env") == [("dotenv.password", value)]
+
+
+@pytest.mark.parametrize("key", ["MARIADB_ROOT_PASSWORD", "MARIADB_PASSWORD", "MYSQL_PASSWORD"])
+def test_the_mariadb_and_mysql_images_passwords_are_named_settings(scanner, key):
+    """Rule 49: the MariaDB image (its Knowledge Base, «MariaDB Docker Environment Variables») and the MySQL image
+    (Docker's official images) document them; a literal stands at each in 4 to 6 of the 105 projects."""
+    value = _literal(key)
+    assert masked(scanner, f"{key}={value}\n", ".env") == [("dotenv.password", value)]
+    assert masked(scanner, f"      - {key}={value}\n", "compose.yaml") == [("dotenv.password", value)]
+
+
+def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides():
+    register = patterns.load()
+    owner = {ref: name for name, refs in register["identities"].items() for ref in refs}
+    named = [rule for rule in register["patterns"] if rule.get("dotenv") is True]
+    assert len(patterns.READERS["daodan"]([])) == len(register["patterns"]) + len(patterns.FORMS) * len(named)
+    for rule in named:
+        ref = f"daodan:{rule['id']}"
+        for form in patterns.FORMS:
+            assert owner[f"{ref}#{form}"] == owner[ref]
+            assert register["overrides"].get(f"{ref}#{form}") == register["overrides"].get(ref)
+    with pytest.raises(ValueError, match="unsupported dotenv form"):
+        patterns.engine_rule(dict(named[0], dotenv="json"), "daodan")
+
+
+@pytest.mark.xfail(strict=True, reason="rule 47 of the benchmark reads a named setting in an environment file and in "
+                   "a `.yaml` or `.yml` file's block map entry, entry with `value:` on the next line and list item: a "
+                   "Dockerfile's `ENV`, JSON, TOML, YAML's flow collections, block scalars, explicit keys, anchors and "
+                   "tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's "
+                   "`description:` before `value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` and YAML under "
+                   "another file name stay a known gap, counted in the 105 projects in rule 47's results")
+@pytest.mark.parametrize("name, template", [
+    ("Dockerfile", "ENV POSTGRES_PASSWORD={value}\n"),
+    ("app.json", '{{"env": {{"POSTGRES_PASSWORD": "{value}"}}}}\n'),
+    ("config.toml", 'POSTGRES_PASSWORD = "{value}"\n'),
+    ("compose.yaml", "      POSTGRES_PASSWORD: >-\n        {value}\n"),
+    (".gitlab-ci.yml", "variables:\n  POSTGRES_PASSWORD:\n    description: rotate\n    value: '{value}'\n"),
+    ("compose.yaml", '      - POSTGRES_PASSWORD="{value}"\n'),
+    ("compose.yaml", "      - POSTGRES_PASSWORD='{value}'\n"),
+    ("compose.yaml", "    environment: {{POSTGRES_USER: app, POSTGRES_PASSWORD: {value}}}\n"),
+    ("compose.yaml", "    environment: [POSTGRES_USER=app, POSTGRES_PASSWORD={value}]\n"),
+    ("compose.yaml", "      POSTGRES_PASSWORD: &password {value}\n"),
+    ("compose.yaml", "      POSTGRES_PASSWORD: !!str {value}\n"),
+    ("compose.yaml", "    environment:\n      ? POSTGRES_PASSWORD\n      : {value}\n"),
+    ("k8s/deployment.yaml", '        - value: "{value}"\n          name: POSTGRES_PASSWORD\n'),
+    ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n          # rotate\n          value: "{value}"\n'),
+    ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n\n          value: "{value}"\n'),
+    ("docker-compose.yml.example", "      POSTGRES_PASSWORD: {value}\n"),
+    ("chart/values.yaml.tpl", "      POSTGRES_PASSWORD: {value}\n"),
+])
+def test_a_named_setting_outside_its_read_forms_is_a_known_gap(scanner, name, template):
+    value = _literal("gap " + name + template)
+    assert ("dotenv.password", value) in masked(scanner, template.format(value=value), name)
+
+
+@pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these names (all but "
+                   "ORACLE_PWD only the generic rules under `except`), and none holds a literal in 2 of the 105 "
+                   "projects (MSSQL_SA_PASSWORD, SA_PASSWORD and MONGO_INITDB_ROOT_PASSWORD 1 each, the others 0), "
+                   "nor a Django `SECRET_KEY` in a settings package")
+@pytest.mark.parametrize("name, text", [
+    ("compose.yaml", "      MSSQL_SA_PASSWORD: {value}\n"),
+    ("compose.yaml", "      - SA_PASSWORD={value}\n"),
+    ("compose.yaml", "      MONGO_INITDB_ROOT_PASSWORD: {value}\n"),
+    ("compose.yaml", "      ORACLE_PWD: {value}\n"),
+    ("compose.yaml", "      CLICKHOUSE_PASSWORD: {value}\n"),
+    (".env", "PGPASSWORD={value}\n"),
+    (".env", "FLASK_SECRET_KEY={value}\n"),
+    (".env", "HCAPTCHA_SECRET={value}\n"),
+    (".env", "SANITY_AUTH_TOKEN={value}\n"),
+    (".env", "X_BEARER_TOKEN={value}\n"),
+    ("mysite/settings/production.py", "SECRET_KEY = '{value}'\n"),
+])
+def test_names_and_scopes_without_two_projects_are_a_known_gap(scanner, name, text):
+    value = _literal("unread " + text)
+    assert value in {found for _, found in masked(scanner, text.format(value=value), name)}
+
+
+@pytest.mark.parametrize("scheme", ["postgresql+psycopg2", "postgresql+psycopg", "postgresql+asyncpg",
+                                    "mysql+mysqldb", "mariadb+mariadbconnector", "oracle+oracledb", "mssql+pyodbc"])
+def test_a_sqlalchemy_url_password_is_masked(scanner, scheme):
+    password = _literal(scheme)[:16]
+    text = f'engine = create_engine("{scheme}://scott:{password}@db.internal:5432/app")\n'
+    assert ("database.connection-string", password) in masked(scanner, text, "app/db.py")
+    encoded = "kx%40jj5%2F" + password[:6]
+    assert ("database.connection-string", encoded) in masked(scanner, text.replace(password, encoded), "app/db.py")
+
+
+@pytest.mark.parametrize("text", [
+    'url = f"postgresql+asyncpg://{user}:{password}@{host}/{database}"',
+    'url = "postgresql+psycopg2://%(user)s:%(password)s@%(host)s/app" % settings',
+    'url = "postgresql+psycopg2://scott:%s@db/app" % password',
+    'url = "postgresql+psycopg2://scott:${DB_PASSWORD}@db/app"',
+    'url = "postgresql+psycopg2://scott:$DB_PASSWORD@db/app"',
+    'url = "postgresql+psycopg2://scott@db/app"',
+    'url = "sqlite+pysqlite:///:memory:"',
+])
+def test_a_sqlalchemy_url_without_a_written_password_is_left_alone(scanner, text):
+    assert not masked(scanner, text + "\n", "app/db.py")
+
+
+@pytest.mark.parametrize("name, text, reference", [
+    ("Makefile", "DATABASE_URL = postgresql+psycopg2://app:$(DB_PASSWORD)@db.internal/app\n", "$(DB_PASSWORD)"),
+    ("Makefile", "URL = jdbc:sqlserver://db.internal:1433;user=sa;password=$(SQL_PASS);database=app\n", "$(SQL_PASS)"),
+    ("k8s/deployment.yaml", "        - name: DATABASE_URL\n          value: postgres://app:$(POSTGRES_PASSWORD)"
+                            "@db.internal:5432/app\n", "$(POSTGRES_PASSWORD)"),
+    ("k8s/deployment.yaml", "        - name: JWT_SECRET\n          value: $(JWT_SECRET_FROM_VAULT_V2)\n",
+     "$(JWT_SECRET_FROM_VAULT_V2)"),
+])
+def test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters(name, text, reference):
+    """The placeholders are Betterleaks's filter alone (the owner's choice «Solo i segnaposto»), which has no
+    `$(NAME)` form: a reference of Make, of Kubernetes's dependent variables or of Azure Pipelines' macros is masked
+    where a rule's value takes `$`, `(` and `)` (`sqlalchemy-url-password`, Titus's `kingfisher.jdbc.3` and
+    `np.postgres.1`, Django's alphabet in `dotenv-signing-secret-env`), as an angle-bracket placeholder is (rule 43 of
+    the benchmark): no harm (rule 10), the model loses the reference's name. No finding of the benchmark's 105
+    projects holds one."""
+    from daodan.core import secret_mask
+
+    assert reference not in secret_mask.masked(text, name)["text"]

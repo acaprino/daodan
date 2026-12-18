@@ -276,9 +276,9 @@ TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)"""  # Betterleaks 2.0's `secret
 # (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
     # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text, the suffix widened by
-    # `<>&,)]}` (rule 26 of the benchmark)
+    # `<>&,)]}` and `:[{#@` (rules 26 and 41 of the benchmark)
     (r"\b(AIza[\w-]{35})" + TOKEN_TAIL,
-     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}]|\\[nr]|\z)""",
+     r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}:\[{#@]|\\[nr]|\z)""",
      '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),
     # the name-bound form keeps the suffix: its value has no prefix of its own
     (r"(?i)(?:dropbox)[\s'\"]{0,3}(?:=|,)[\x60'\"\s=]{0,5}([a-z0-9]{15})" + TOKEN_TAIL,
@@ -624,6 +624,23 @@ def test_check_writes_daodans_own_variants_and_the_overrides_again_and_names_the
     ref, override = next((ref, held) for ref, held in register["overrides"].items() if not ref.startswith("daodan:"))
     for key in override:
         assert edited(ref, key, ["changed"]) == [f"{stale}: {ref} does not hold its override"], key
+
+
+def test_check_writes_the_yaml_forms_of_a_named_setting_again(tmp_path, monkeypatch):
+    """A named setting's YAML forms (`patterns.FORMS`, `daodan:<id>#<form>`) are Daodan's own variants too: `check`
+    writes them again as `build` reads them and refuses a hand edit of one, as it does the setting's own pattern."""
+    from daodan.secrets import catalog, patterns
+
+    shipped = catalog.read(patterns.RULES)
+    named = next(pattern["id"] for pattern in patterns.load()["patterns"] if pattern.get("dotenv") is True)
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    for form in patterns.FORMS:
+        ref = f"daodan:{named}#{form}"
+        variant = _variant(shipped, ref)
+        assert _check_edited(tmp_path, monkeypatch, shipped, ref, "take", variant["take"]) == [], form
+        for key, value in (("expression", variant["expression"] + "never"), ("keywords", ["never"])):
+            assert _check_edited(tmp_path, monkeypatch, shipped, ref, key, value) == [
+                f"{stale}: {ref} is not the variant the register writes"], (form, key)
 
 
 @pytest.mark.xfail(strict=True, reason="INTAKE-09's rest: offline, `check` cannot write again a variant read from a "

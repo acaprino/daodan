@@ -2093,7 +2093,22 @@
  "sharex:ShareX.UploadersLib/FileUploaders/FileSonic.cs:44:dcfaf1145c91fb96": {
   "label": "not_secret"
  },
+ "sqlmodel:.github/workflows/test.yml:39:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:43:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:47:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
  "sqlmodel:.github/workflows/test.yml:47:e4d73197b6894b7a": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:52:964cbf907554ac70": {
+  "label": "chosen_secret"
+ },
+ "sqlmodel:.github/workflows/test.yml:66:964cbf907554ac70": {
   "label": "chosen_secret"
  },
  "sqlmodel:.github/workflows/test.yml:66:c3d2271ff3f6739a": {
