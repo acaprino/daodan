@@ -19,9 +19,11 @@ from daodan.core.manifest_syntax import tree, xml
 NAME, VERSION, RANK = "project-files", "daodan/premap/v7", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
-# The package an SDK brings where the project file writes no reference of that name. MSBuild's evaluation would state
-# the implicit `FrameworkReference` (evaluated), but only in the container, where `dotnet.ITEMS` does not ask for it:
-# this reader runs nothing.
+# The package an SDK brings where the project file writes no reference of that name: this reader runs on the host,
+# where nothing is evaluated.
+# shortcut: MSBuild's evaluation states it as an implicit item (`IsImplicitlyDefined`; the Web SDK's is a
+# `FrameworkReference`); ask `dotnet.ITEMS` for `FrameworkReference`, state it from `dotnet.read` and keep this table as
+# the host's fallback, once the .NET cases are recorded again with it (`tests/fixtures/premap/dotnet/record.py`).
 SDK_PACKAGES = {
     "microsoft.net.sdk.web": "Microsoft.AspNetCore.App",
     "microsoft.net.sdk.blazorwebassembly": "Microsoft.AspNetCore.Components.WebAssembly",
