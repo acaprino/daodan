@@ -65,6 +65,25 @@ def test_the_jvm_restore_covers_the_build_files_the_container_copy_holds(tmp_pat
     assert jvm.restore_lines(tmp_path) == preparation.restore_line(jvm.RESTORES, "gradle", ["."]) + "\n"
 
 
+def test_a_wrapper_the_properties_grammar_reads_gives_its_own_build_tool(tmp_path):
+    """`distributionUrl https\\://...` (white space as the separator) and `https\\u003a//...` are what Gradle's wrapper
+    reads with `java.util.Properties`: the build tool is the wrapper's Gradle, not Daodan's default."""
+    from daodan.core.preparation import jvm
+
+    url = "https://services.gradle.org/distributions/gradle-7.6-bin.zip"
+    (tmp_path / "settings.gradle").write_text("rootProject.name = 'shop'\n", encoding="utf-8")
+    wrapper = tmp_path / "gradle/wrapper/gradle-wrapper.properties"
+    wrapper.parent.mkdir(parents=True)
+    for line in ("distributionUrl https\\://services.gradle.org/distributions/gradle-7.6-bin.zip\n",
+                 "distributionUrl=https\\u003a//services.gradle.org/distributions/gradle-7.6-bin.zip\n"):
+        wrapper.write_text(line, encoding="utf-8")
+        assert jvm.wanted(tmp_path) == [("gradle", url, None, "gradle/wrapper/gradle-wrapper.properties")]
+    from daodan.core import container
+    wrapper.write_text("distributionUrl=\\u12\x00\x01", encoding="utf-8")  # no Gradle default for a file not read
+    with pytest.raises(container.Gap, match=r"gradle wrapper \(gradle/wrapper/gradle-wrapper.properties\) could not"):
+        jvm.wanted(tmp_path)
+
+
 def test_a_nested_folder_with_npm_s_own_lockfile_is_a_restore_of_its_own():
     """A root with independent apps below, each with its own manifest and lockfile (no workspaces): every one is
     restored, whichever of npm's two lockfile names it has."""
@@ -1399,21 +1418,23 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
     assert runner.family({"runner": "uvicorn", "root": "other"}, record) is None
     assert runner.family({"runner": "npm", "root": "svc"}, record) == "node"
 
-    # JVM specialist: regex-free properties parser (including `\` continuations), URL guard, pin overrides, and providers.
+    # JVM specialist: the properties grammar read as `java.util.Properties.load` reads it, URL guard, pin overrides,
+    # and providers.
     props_file = tmp_path / "gradle-wrapper.properties"
     props_file.write_text(
         "# comment ending with \\\n"
         "distributionUrl=https\\://services.gradle.org/distributions/gradle-8.10.2-bin.zip\n"
         "wrappedUrl=https\\://services.gradle.org/\\\n"
         "  distributions/gradle-8.10.2-all.zip\n"
-        "custom\\=key : val\\=1 \nignored line without separator\n",
+        "custom\\=key : val\\=1 \nspaced value without separator\nescaped=https\\u003a//x\\tq\n",
         encoding="utf-8",
     )
     parsed_props = jvm.properties(props_file)
     assert parsed_props["distributionUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-bin.zip"
     assert parsed_props["wrappedUrl"] == "https://services.gradle.org/distributions/gradle-8.10.2-all.zip"
-    assert parsed_props["custom=key"] == "val=1"
-    assert "ignored line without separator" not in parsed_props
+    assert parsed_props["custom=key"] == "val=1 "  # `load` keeps a value's trailing white space
+    assert parsed_props["spaced"] == "value without separator"  # white space separates a key too
+    assert parsed_props["escaped"] == "https://x\tq"
     assert jvm.valid_distribution_url("gradle", parsed_props["distributionUrl"]) is True
     assert jvm.valid_distribution_url("gradle", parsed_props["wrappedUrl"]) is True
     assert jvm.valid_distribution_url("gradle", "https://evil.example/gradle-8.10.2-bin.zip") is False

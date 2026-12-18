@@ -7,6 +7,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
+from daodan.core.manifest_syntax import tree
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
@@ -335,67 +336,46 @@ def android(stated: list[dict]) -> dict:
     return {"files": tools["files"], "lines": lines, "hosts": tools["hosts"], "gaps": gaps}
 
 
-def _unescape_property(text: str) -> str:
-    chars: list[str] = []
-    escaped = False
-    for ch in text:
-        if escaped:
-            chars.append(ch)
-            escaped = False
-        elif ch == "\\":
-            escaped = True
-        else:
-            chars.append(ch)
-    if escaped:
-        chars.append("\\")
-    return "".join(chars)
+CONTROLS = {"t": "\t", "n": "\n", "r": "\r", "f": "\f"}  # `Properties.load`'s escapes; any other is the character
 
 
-def _has_odd_trailing_backslashes(line: str) -> bool:
-    return (len(line) - len(line.rstrip("\\"))) % 2 == 1
+def _decoded(node, said) -> str:
+    """A key or value as `java.util.Properties.load` decodes it: an escape is its character (`\\uXXXX`, the four
+    controls, any other character as itself), a line continuation (`\\` ending a line) joins the next line without
+    its line break and leading white space; the rest (a `${...}` the grammar marks) is kept as written."""
+    raw, out, at = said(node).encode("utf-8"), [], 0
+    for child in node.children:
+        start, end = child.start_byte - node.start_byte, child.end_byte - node.start_byte
+        if child.type == "escape":
+            escape = raw[start + 1:end].decode("utf-8")
+            out += [raw[at:start].decode("utf-8"), chr(int(escape[1:], 16)) if escape[0] == "u"
+                    else CONTROLS.get(escape, escape)]
+            at = end
+        elif child.type == "\\":
+            rest = raw[end:]
+            rest = rest[2:] if rest.startswith(b"\r\n") else rest[1:]
+            out.append(raw[at:start].decode("utf-8"))
+            at = len(raw) - len(rest.lstrip(b" \t\f"))
+    return "".join(out) + raw[at:].decode("utf-8")
 
 
-def parse_properties(text: str) -> dict[str, str]:
-    """Parse `key=value` / `key:value` entries of a Java `.properties` text, joining `\\` continuations."""
-    logical: list[str] = []
-    continuing = False
-    for raw in text.splitlines():
-        if continuing:
-            piece = raw.lstrip()
-            continuing = _has_odd_trailing_backslashes(piece)
-            logical[-1] += piece[:-1] if continuing else piece
-            continue
-        line = raw.lstrip()
-        if not line or line[0] in "#!":
-            continue
-        continuing = _has_odd_trailing_backslashes(line)
-        logical.append(line[:-1] if continuing else line)
-
-    out: dict[str, str] = {}
-    for line in logical:
-        sep = -1
-        escaped = False
-        for idx, ch in enumerate(line):
-            if escaped:
-                escaped = False
-            elif ch == "\\":
-                escaped = True
-            elif ch in "=:" or ch.isspace():
-                sep = idx
-                break
-        if sep <= 0:
-            continue
-        key = _unescape_property(line[:sep].strip())
-        rest = line[sep:].lstrip()
-        if not rest or rest[0] not in "=:":
-            continue
-        out[key] = _unescape_property(rest[1:].lstrip().rstrip())
-    return out
+def parse_properties(text: str) -> tuple[dict[str, str], dict[str, int]]:
+    """Each key of a Java `.properties` text -> its value, and -> its line: the properties grammar (tree-sitter) finds
+    each entry, its separator (`=`, `:` or white space), escapes and line continuations; `_decoded` reads them as
+    `Properties.load` does, the last of a repeated key winning. ValueError when the text does not parse, or an
+    escape `\\u` has no four hex digits (`load` refuses it too)."""
+    root, said, picked = tree("properties", text)
+    values, lines = {}, {}
+    for prop in picked(root, ("property",)):
+        key, *rest = (child for child in prop.named_children if child.type in ("key", "value"))
+        name = _decoded(key, said)
+        values[name], lines[name] = _decoded(rest[0], said) if rest else "", prop.start_point[0] + 1
+    return values, lines
 
 
 def properties(path: Path) -> dict[str, str]:
-    """Read `key=value` / `key:value` lines of a Java `.properties` file with `\\:` and `\\=` unescaped."""
-    return parse_properties(path.read_text(encoding="utf-8", errors="replace"))
+    """The keys and values of a Java `.properties` file (`parse_properties`)."""
+    return parse_properties(path.read_text(encoding="utf-8", errors="replace"))[0]
 
 
 def wanted(
@@ -419,7 +399,12 @@ def wanted(
         if not any((project_dir / name).is_file() for name in files):
             continue
         wrapper = project_dir / wrappers[tool]
-        values = properties(wrapper) if wrapper.is_file() else {}
+        try:
+            values = properties(wrapper) if wrapper.is_file() else {}
+        except ValueError as error:
+            from daodan.core import container
+            raise container.Gap(f"the {tool} wrapper ({wrappers[tool]}) could not be read: {error}",
+                                f"check the syntax of {wrappers[tool]}") from error
         if values.get("distributionUrl"):
             out.append((tool, values["distributionUrl"], values.get("distributionSha256Sum") or None, wrappers[tool]))
         else:
