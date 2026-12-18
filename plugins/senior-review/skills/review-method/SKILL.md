@@ -33,7 +33,7 @@ adversarial verifier and the completeness critic run on it, batching parallel
 `Read` calls in one turn so every read is verifiable. Operations that need shell
 or Daodan's container (`git` history/hygiene, container reproduction, fix/test
 runs) stay with the coordinator. A discovery job that carries `map_run`
-(`--map-tools`) runs on `senior-review:isolated-worker-map`, the same worker with
+(every one with a bound map, unless `--no-map-tools`) runs on `senior-review:isolated-worker-map`, the same worker with
 two read-only queries of that map run. The plugin registers no other agent. A catalog identity
 (`senior-review:<name>`) names a role of the Daodan application, not an agent:
 it runs on the isolated worker, whose brief gives the role file

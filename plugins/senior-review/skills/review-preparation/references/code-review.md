@@ -163,15 +163,15 @@ gh api repos/{owner}/{repo}/pulls/{number}/comments --jq '.[].path' | sort -u
 
 6. **Codebase Map** -- with `coverage` (`references/composition.md`), bind `map` to the `changes.json` of the map-freshness gate (`references/candidate-grounding.md`): `composition bind` lists the run's code-review documents on each discovery job, and `account` keeps open every file of a job that lists them in neither `read` nor `partial`. Copy no map excerpt into a prompt and never narrow a worker's reads below its job record. Under `--no-context`, or without a usable run, bind `"map": null` and state why. Without `coverage`, no job carries map documents.
 
-7. **Flow units** (`--flow-units`, with a bound `map` only) -- group the files by the flows the map found:
+7. **Flow units** (with a bound `map`, unless `--no-flow-units`) -- group the files by the flows the map found:
 
 ```bash
 daodan flows units <run-folder>/snapshot/manifest.sqlite --perimeter <target> --limit <coverage.budget> > UNITS.json
 ```
 
-Repeat `--perimeter` for each folder of the perimeter, and bind `coverage.units` to the path of `UNITS.json`, without copying its content: `composition bind` groups each flow's files in one job and gives every job that holds one end of a cut link that link (`cut_links`) and the file of its other end (`context_paths`). A command that exits 1 printed the reason the run cannot be queried: bind without `units` and state it as a gap. Under `--no-context` no units are bound.
+Repeat `--perimeter` for each folder of the perimeter, and bind `coverage.units` to the path of `UNITS.json`, without copying its content: `composition bind` groups each flow's files in one job and gives every job that holds one end of a cut link that link (`cut_links`) and the file of its other end (`context_paths`). A command that exits 1 printed the reason the run cannot be queried: bind without `units` and state it as a gap. Under `--no-context` or `--no-flow-units` no units are bound.
 
-8. **Map queries** (`--map-tools`, with a bound `map` only) -- bind `"map_tools": true`: `composition bind` writes the map's run on each discovery job that carries the map (`map_run`), and such a job is dispatched on `senior-review:isolated-worker-map`, the worker that may also call `codebase_map_graph` and `codebase_map_trace` on that run. Without the flag bind no `map_tools`: every job runs on `senior-review:isolated-worker`. Under `--no-context`, or with `"map": null`, the bind refuses `map_tools`: state the gap and bind without it.
+8. **Map queries** (with a bound `map`, unless `--no-map-tools`) -- `composition bind` writes the map's run on each discovery job that carries the map (`map_run`), and such a job is dispatched on `senior-review:isolated-worker-map`, the worker that may also call `codebase_map_graph` and `codebase_map_trace` on that run. Under `--no-map-tools` bind `"map_tools": false`: no job carries `map_run` and every job runs on `senior-review:isolated-worker`. Under `--no-context`, or with `"map": null`, there is no run to query: bind no `map_tools`.
 
 ## Step 2b: Large Change Set Handling
 

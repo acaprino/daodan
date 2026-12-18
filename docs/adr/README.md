@@ -142,6 +142,7 @@ reasons live here.
 | 2026-12-11 | [Run recorded monorepo tests live, never from the task runner's cache](2026-12-11-run-recorded-monorepo-tests-live-never-from-the-runners-cache.md) | Accepted |
 | 2026-12-11 | [Take Gradle and Maven only from verified official distributions, never through the project's wrapper](2026-12-11-take-gradle-and-maven-only-from-verified-official-distributions.md) | Accepted |
 | 2026-12-12 | [Install the most specific version of each declared toolchain, with mise, in the container](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) | Accepted |
+| 2026-12-18 | [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md) | Accepted |
 
 ### Models
 
@@ -199,5 +200,5 @@ reasons live here.
 | 2026-11-28 | [Import security attack classes as standalone review roles](2026-11-28-import-security-attack-classes-as-standalone-review-roles.md) | Accepted |
 | 2026-12-11 | [Anchor review findings to file and line and verify them in isolation](2026-12-11-anchor-review-findings-to-file-and-line-and-verify-them-in-isolation.md) | Accepted |
 | 2026-12-11 | [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md) | Accepted |
-| 2026-12-18 | [Group a review's files by the map's flows and give each job its cut links, on request](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-on-request.md) | Accepted |
-| 2026-12-18 | [Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md) | Accepted |
+| 2026-12-18 | [Group a review's files by the map's flows and give each job its cut links, by default with a bound map](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-by-default.md) | Accepted |
+| 2026-12-18 | [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md) | Accepted |

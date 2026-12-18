@@ -358,6 +358,79 @@ def test_mise_s_one_listing_of_a_folder_is_one_listing_per_configuration_that_de
                                       ["mise", "run", "serve"])]}
 
 
+RUN_SH = """#!/bin/bash
+set -e
+
+cleanup() {
+	kill -SIGTERM -$$
+}
+trap cleanup SIGINT SIGTERM
+
+# Run the database migrations
+./manage.py migrate
+if [ ! -z $SMTPD_PORT ]; then
+	./manage.py smtpd --port $SMTPD_PORT &
+fi
+gunicorn hc.wsgi:application \\
+  --workers $(nproc) &
+wait -n
+"""
+
+
+def test_a_shell_script_is_one_node_with_the_lines_that_run_when_it_starts():
+    """healthchecks' `docker/run.sh`: the launch file is a command, `bash <path>` in the project's folder, and its
+    lines are those outside a function, a command inside another's substitution left to the outer one."""
+    [node], variables, gaps = command_nodes.read("docker/run.sh", RUN_SH)
+    assert (variables, gaps) == ({}, [])
+    assert {key: node[key] for key in ("id", "by", "file", "line", "name", "params", "root", "call", "script")} == {
+        "id": "docker/run.sh:run.sh", "by": "static", "file": "docker/run.sh", "line": 1, "name": "run.sh",
+        "params": ["args"], "root": ".", "call": ["bash", "docker/run.sh"], "script": True}
+    assert node["runs"] == [[2, "set -e"], [7, "trap cleanup SIGINT SIGTERM"], [10, "./manage.py migrate"],
+                            [12, "./manage.py smtpd --port $SMTPD_PORT &"],
+                            [14, "gunicorn hc.wsgi:application --workers $(nproc) &"], [16, "wait -n"]]
+    assert command_nodes.reader("tools/build.bash") and command_nodes.reader("run.sh")
+    # not read, each with its cause in the module's docstring: Windows' launch files, a script with no suffix
+    assert not any(map(command_nodes.reader, ("start.bat", "run.cmd", "build.ps1", "docker/s6/run", "index.js")))
+    assert command_nodes.read("empty.sh", "# nothing\n")[0][0]["runs"] == []
+
+
+MANAGE_PY = """#!/usr/bin/env python
+import os
+import sys
+
+
+def main():
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "hc.settings")
+
+
+if __name__ == "__main__":
+    from django.core.management import execute_from_command_line
+
+    execute_from_command_line(sys.argv)
+"""
+
+
+def test_a_python_file_is_a_node_where_python_runs_it_as_a_program():
+    """healthchecks' `manage.py` and normcap's `normcap/__main__.py`: `python <file>` in its folder for a top-level
+    `if __name__ == "__main__":`, `python -m <package>` beside the package for a `__main__.py`."""
+    [node], _, gaps = command_nodes.read("src/manage.py", MANAGE_PY)
+    assert not gaps and (node["id"], node["root"], node["call"], node["params"], node["line"], node["script"]) == (
+        "src/manage.py:manage.py", "src", ["python", "manage.py"], ["args"], 10, True)
+    assert node["runs"] == [[11, "from django.core.management import execute_from_command_line"],
+                            [13, "execute_from_command_line(sys.argv)"]]
+    for text in ("if '__main__' == __name__: main()\n", 'import sys\nif __name__ == "__main__":\n    sys.exit(1)\n'):
+        assert command_nodes.read("tool.py", text)[0][0]["call"] == ["python", "tool.py"]
+    # no program: the name is not compared, the comparison is not at the top level, or it is another one
+    for text in ("x = 1\n", 'NAME = "__main__"\n', 'def f():\n    if __name__ == "__main__":\n        pass\n',
+                 'if __name__ != "__main__":\n    pass\n', 'if __name__ == "__mp_main__":\n    pass\n'):
+        assert command_nodes.read("lib.py", text) == ([], {}, []), text
+    package = {path: command_nodes.read(path, "from .app import run\nrun()\n")[0][0] for path in (
+        "normcap/__main__.py", "src/semver/__main__.py", "__main__.py")}
+    assert [(node["root"], node["call"], node["line"], node["runs"]) for node in package.values()] == [
+        (".", ["python", "-m", "normcap"], 1, []), ("src", ["python", "-m", "semver"], 1, []),
+        (".", ["python", "."], 1, [])]
+
+
 def test_a_file_of_no_format_has_no_reader_and_one_its_parser_refuses_is_a_gap():
     assert command_nodes.reader("docs/README.md") is None and command_nodes.read("README.md", "x") == ([], {}, [])
     assert command_nodes.reader("src/GNUmakefile") and command_nodes.reader(".justfile")

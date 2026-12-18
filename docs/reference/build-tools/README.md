@@ -33,7 +33,8 @@ differs from their family's, keep their own sizes under `Limits and known gaps`.
 
 Terms used on the cards: a *model source* is a module of `daodan/core/premap/` that asks a build tool for its own
 model in [step 4](../../architecture/steps/04-find-modules.md); a *command node* is one named command a file declares
-(`command_files` in `premap.json`); a *restore* downloads the project's dependencies in the preparation of a container
+(`command_files` in `premap.json`), or a launch file itself, a shell script or a Python program, which the command
+discovery task reads beside them; a *restore* downloads the project's dependencies in the preparation of a container
 run, the only phase that reaches the package registries; an *analyzer* is the indexer
 [step 5](../../architecture/steps/05-link-calls.md) runs for a language; an *observer* runs the project's tests in
 [step 7](../../architecture/steps/07-run-and-observe.md) under a *recorder*, which writes down the calls the tests

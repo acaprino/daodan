@@ -3,6 +3,19 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.0.4
+
+- Open a field's history to see which file, tool or model supplied its value. Record why you changed it and
+  review command and network activity separately from project revisions.
+- Publishing a snapshot through MCP or the command line now records a project revision. The result tells you
+  separately whether the snapshot was published and whether the project revision was saved.
+- Follow UI exploration in the App's Esplorazione view and answer requests for missing input as they appear.
+  Daodan can also trace Python desktop controls whose callbacks are written as lambdas.
+- Choose which private settings a command in Kiri receives through its environment and which it reads from a
+  private copy of a project file. MCP source reads hide the contents of private environment files.
+- Follow a missing order through the documentation to learn how to read a call path, check its evidence and
+  spot gaps. The research index links the notes to the components they inform.
+
 ## 0.0.3
 
 - Open the analysis plan and the code graph directly from Panoramica. Search the plan for an action, inspect its

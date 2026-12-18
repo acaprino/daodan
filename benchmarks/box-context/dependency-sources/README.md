@@ -6,7 +6,7 @@
 
 **Risultato sul codice integrato `867059ace`** · [32 gruppi su Modal](https://github.com/acaprino/daodan/actions/runs/49132602355) in 174 s, **6.093 superati, 0 falliti, 235 saltati, 1.613 sottotest superati, 9 avvisi**. La [selezione con Kiri](https://github.com/acaprino/daodan/actions/runs/49132605295) ha superato 84 test mirati e tutti e 6 i casi in VM, con 121 casi fuori dalla selezione. Le selezioni si sovrappongono. [Verify Linux e Windows](https://github.com/acaprino/daodan/actions/runs/49132950517) è passato con gli stessi sorgenti.
 
-### Seconda passata · fork .16
+### Seconda passata · Stack Analyzer .16
 
 **Codice `42577ff5` di [PR 38](https://github.com/acaprino/daodan/pull/38) contro `develop`**, nella stessa finestra su Modal: [develop](https://modal.com/apps/alfio-caprino/main/ap-pGX64h3tvQkMcInkDFVOhj) e [dopo](https://modal.com/apps/alfio-caprino/main/ap-Sufpc3Q1T4RuynCco9DaeI). Stesso metodo dello Step 4 a freddo qui sotto. Dettagli e verdetti nella [matrice](build-units-audit.md#seconda-passata-del-13-dicembre-2026).
 
@@ -19,9 +19,9 @@
 | sys-rust-workspace | 205 → 167 | 1.161 → 140 | 6 → 4 | 6 → 4 |
 
 - **Memoria**: python-semver torna sotto la baseline originale (1.606 KiB). Le fixture scendono di circa 1 MB: il picco era la stringa JSON dell'intero registro in `stack_recognition._inputs`.
-- **sys-rust-workspace 6 → 4 è una correzione.** Il vecchio lettore di Daodan dichiarava come crate esterni `ledger-core` e `ledger-macros`, ereditati da voci `path` del workspace. Il fork risolve l'eredità come Cargo: restano `cfg-if` e `itoa`, nella tabella condivisa e nell'uso di `crates/core`, come in `expected.json`.
-- **Confronto statico** ([prima](https://modal.com/apps/alfio-caprino/main/ap-9RtpcpRVPpi5UIDUD4P7nC), [dopo](https://modal.com/apps/alfio-caprino/main/ap-ushLEVvPBTwMOKJ6qEMmHb), 13 progetti con `--mode stack`): l'unica differenza oltre a sys-rust-workspace è la fonte. In ripgrep i 57 crate con riga e gruppo che venivano da `modules.py` ora vengono dal fork, con lo stesso sito e la stessa versione.
-- **Suite** [su `813b8bb4`, fork .17](https://github.com/acaprino/daodan/actions/runs/49155221893): 32 gruppi, **6.190 superati, 0 falliti, 240 saltati, 1.620 sottotest superati, 9 avvisi**. Prima, [su `b80eb944` con la .16](https://github.com/acaprino/daodan/actions/runs/49151992226): 6.169 superati, 0 falliti. [Verify](https://github.com/acaprino/daodan/actions/runs/49155215104) verde. Il [confronto statico con la .17](https://modal.com/apps/alfio-caprino/main/ap-JcHPY18dvZHqQAHcxEgYUE) è identico a quello con la .16 sui 13 progetti.
+- **sys-rust-workspace 6 → 4 è una correzione.** Il vecchio lettore di Daodan dichiarava come crate esterni `ledger-core` e `ledger-macros`, ereditati da voci `path` del workspace. Stack Analyzer risolve l'eredità come Cargo: restano `cfg-if` e `itoa`, nella tabella condivisa e nell'uso di `crates/core`, come in `expected.json`.
+- **Confronto statico** ([prima](https://modal.com/apps/alfio-caprino/main/ap-9RtpcpRVPpi5UIDUD4P7nC), [dopo](https://modal.com/apps/alfio-caprino/main/ap-ushLEVvPBTwMOKJ6qEMmHb), 13 progetti con `--mode stack`): l'unica differenza oltre a sys-rust-workspace è la fonte. In ripgrep i 57 crate con riga e gruppo che venivano da `modules.py` ora vengono da Stack Analyzer, con lo stesso sito e la stessa versione.
+- **Suite** [su `813b8bb4`, Stack Analyzer .17](https://github.com/acaprino/daodan/actions/runs/49155221893): 32 gruppi, **6.190 superati, 0 falliti, 240 saltati, 1.620 sottotest superati, 9 avvisi**. Prima, [su `b80eb944` con la .16](https://github.com/acaprino/daodan/actions/runs/49151992226): 6.169 superati, 0 falliti. [Verify](https://github.com/acaprino/daodan/actions/runs/49155215104) verde. Il [confronto statico con la .17](https://modal.com/apps/alfio-caprino/main/ap-JcHPY18dvZHqQAHcxEgYUE) è identico a quello con la .16 sui 13 progetti.
 - **Kiri**: i build reali di `test_real_compiled_build_tools.py` e `test_real_monorepo_build_tools.py` danno 22 superati, 2 saltati, 2 falliti. I due falliti sono `test_real_nx_resolves_inferred_targets` (nx-recipes, il modulo che possiede il bersaglio inferito manca nel grafo) e falliscono identici su `develop` `57bb46f0`: difetto preesistente, fuori da questo intervento. La [selezione Kiri del workflow](https://github.com/acaprino/daodan/actions/runs/49152549874) ha dato 91 superati e 9 prove in VM.
 - **Copertura** ([stessa selezione](https://modal.com/apps/alfio-caprino/main/ap-slxqkLkXq3k5Zg4TYRD6WU), con le variabili del launcher): 2.900 / 3.178 · 91,25% sui dodici file, **2.908 / 3.178 · 91,50%** con le regressioni (prima 91,46%). `build_units.py` 617 / 665 · 92,78%, invariato.
 
@@ -39,13 +39,13 @@ Prima della misura si fissa il criterio di accettazione. A parità di progetto i
 
 In ogni caso le letture passano da **3 a 1**. I cinque progetti hanno un solo modulo visibile e zero archi nel passaggio rapido. La verifica dei membri reali richiede i modelli descritti sotto. Le righe di libreria distinte per sito e condizione non sono nomi di pacchetto nuovi.
 
-La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa `eb8711e66` e il fork .12. La [prova integrata](https://modal.com/apps/alfio-caprino/main/ap-PSYACBkSLxBdMrYs6tjULW) usa `867059ace` e il fork .14. La mediana dei cinque tempi scende da 373 a 134 ms, quella dei picchi da 1.216 a 1.163 KiB. La durata dipende anche dal worker e dalle modifiche parallele. Il calo delle letture si ripete nelle prove intermedie con [.13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) e [.14](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP).
+La [baseline](https://modal.com/apps/alfio-caprino/main/ap-m45k3brLB1xIe05BcrO2xT) usa `eb8711e66` e Stack Analyzer .12. La [prova integrata](https://modal.com/apps/alfio-caprino/main/ap-PSYACBkSLxBdMrYs6tjULW) usa `867059ace` e Stack Analyzer .14. La mediana dei cinque tempi scende da 373 a 134 ms, quella dei picchi da 1.216 a 1.163 KiB. La durata dipende anche dal worker e dalle modifiche parallele. Il calo delle letture si ripete nelle prove intermedie con [.13](https://modal.com/apps/alfio-caprino/main/ap-1PfTw8T6gWcHFZt4lLwPvX) e [.14](https://modal.com/apps/alfio-caprino/main/ap-qzHgLLMSWQGstHwZknuHNP).
 
 **Eccezione di memoria** · Su python-semver la mediana dei picchi resta 376 KiB sopra la baseline. Era 2.055 KiB nella [prima misura](https://modal.com/apps/alfio-caprino/main/ap-yWxMarkST3whxcK5IjMUjI) e nella [ripetizione](https://modal.com/apps/alfio-caprino/main/ap-S1lkoPnuqASOP3xUUW2XwG) prima di eliminare la seconda serializzazione del registro. Il [profilo intermedio](https://modal.com/apps/alfio-caprino/main/ap-7UyxQfvBIScGBbEbWQdFYw) mostra picchi diversi nei tre snapshot. La verifica del registro nel passo 3 resta necessaria per rilevare modifiche in memoria. I campioni non isolano la causa di tutta la differenza. **Risolta nella seconda passata**: la causa era la stringa JSON del registro in `stack_recognition._inputs` (sezione sopra).
 
 ### Confronto statico su dieci progetti
 
-Con i lettori dello snapshot e il fork, i conteggi sono **338 prima e 338 dopo**. Sono uguali anche per progetto nelle tre prove con [.12](https://modal.com/apps/alfio-caprino/main/ap-OSPPBtmbgjXFJQHiznzFSl), [.13](https://modal.com/apps/alfio-caprino/main/ap-CupOOxB9FX0kKgE0fNPbfQ) e [.14](https://modal.com/apps/alfio-caprino/main/ap-Lybx1VAv5qi0jgIlM3nJR3).
+Con i lettori dello snapshot e Stack Analyzer, i conteggi sono **338 prima e 338 dopo**. Sono uguali anche per progetto nelle tre prove con [.12](https://modal.com/apps/alfio-caprino/main/ap-OSPPBtmbgjXFJQHiznzFSl), [.13](https://modal.com/apps/alfio-caprino/main/ap-CupOOxB9FX0kKgE0fNPbfQ) e [.14](https://modal.com/apps/alfio-caprino/main/ap-Lybx1VAv5qi0jgIlM3nJR3).
 
 | Casi nel campione | Siti per caso |
 |---|---|
@@ -53,7 +53,7 @@ Con i lettori dello snapshot e il fork, i conteggi sono **338 prima e 338 dopo**
 | ripgrep, Spring Petclinic, lazydocker | 65, 89, 38 |
 | js-npm-workspaces, py-uv-workspace, sys-rust-workspace | 4, 5, 6 |
 
-È una misura di quantità. Le regressioni sui campi controllano separatamente versione, origine, posizione, gruppi, condizioni e ciclo di vita. Resta indeterminata la versione Java statica delle impostazioni Gradle di Spring Petclinic. Le prove con il fork aggiornato sono state fatte nel checkout condiviso. La verifica del ramo Build Units isolato usa il pin del proprio commit.
+È una misura di quantità. Le regressioni sui campi controllano separatamente versione, origine, posizione, gruppi, condizioni e ciclo di vita. Resta indeterminata la versione Java statica delle impostazioni Gradle di Spring Petclinic. Le prove con Stack Analyzer aggiornato sono state fatte nel checkout condiviso. La verifica del ramo Build Units isolato usa il pin del proprio commit.
 
 ### Confronto con i tool in Kiri
 
@@ -77,7 +77,7 @@ Su `b440f397d` hanno superato la prova **17 casi di build reali** in Kiri. I tes
 | [Build native](https://modal.com/apps/alfio-caprino/main/ap-OAlcAjzOp2jlu66njaXErB) | 6/6 | Go, Cargo, CMake, Meson, Bazel, Autotools. In byteorder Cargo ha rifiutato la risoluzione bloccata senza lockfile. Il modello senza dipendenze ha restituito il crate e i test sono passati. Il grafo completo resta indisponibile |
 | [Workspace e pacchetti](https://modal.com/apps/alfio-caprino/main/ap-ZetXyGj2Ihin7kXJUO6aSO) | 6/6 | Tre membri e due archi per Lerna, due casi Turborepo, 77 pacchetti e 112 archi del lock di Poetry, tre requirements di Flask risolti con uv, script pnpm e TypeScript su Zustand |
 
-Il [test reale del fork e dei programmi host](https://github.com/acaprino/daodan/actions/runs/49131953347) ha chiuso con 52 superati e 4 avvisi. In Kiri la [prima esecuzione](https://github.com/acaprino/daodan/actions/runs/49129961065) ha rilevato che il test di Solid Hacker News ometteva la fonte npm. La [ripetizione](https://github.com/acaprino/daodan/actions/runs/49131300253) ha superato i 55 test mirati e le 6 prove Kiri. Spring Petclinic risponde. Il test di Solid verifica la radice e il fallimento di avvio atteso, con pnpm 8 e `RollupError`.
+Il [test reale di Stack Analyzer e dei programmi host](https://github.com/acaprino/daodan/actions/runs/49131953347) ha chiuso con 52 superati e 4 avvisi. In Kiri la [prima esecuzione](https://github.com/acaprino/daodan/actions/runs/49129961065) ha rilevato che il test di Solid Hacker News ometteva la fonte npm. La [ripetizione](https://github.com/acaprino/daodan/actions/runs/49131300253) ha superato i 55 test mirati e le 6 prove Kiri. Spring Petclinic risponde. Il test di Solid verifica la radice e il fallimento di avvio atteso, con pnpm 8 e `RollupError`.
 
 Il [contatore di decodifiche](https://modal.com/apps/alfio-caprino/main/ap-LcJCE570Tq1aopQQBraa3Y) ha riprodotto anche la lettura di un file esterno al progetto. Il [controllo esteso ai workflow](https://modal.com/apps/alfio-caprino/main/ap-QM6dSCnYhlMhstqs18ax1I) ha evidenziato altre tre decodifiche di un manifest valido. Dopo la correzione sono passati [170 test mirati](https://modal.com/apps/alfio-caprino/main/ap-LoB4DkQUPV23TGmfpUKlUB), con 14 saltati. La [verifica dell'impronta](https://modal.com/apps/alfio-caprino/main/ap-L3aieq8DKUg3V5esHT0L98) ha riprodotto la seconda apertura di stack.json.
 
@@ -121,13 +121,13 @@ Per confrontare il codice iniziale usare lo stesso misuratore sul checkout di `e
 
 ## Contributi precedenti
 
-Nessuno dei sette lettori dello snapshot soddisfa tutti i criteri per la rimozione integrale nella misura iniziale. Il fork di Stack Analyser è uno strumento riutilizzabile e conta **zero codice custom**.
+Nessuno dei sette lettori dello snapshot soddisfa tutti i criteri per la rimozione integrale nella misura iniziale. Stack Analyzer è uno strumento riutilizzabile e conta **zero codice custom**.
 
-## Contributo del fork alla lettura statica
+## Contributo di Stack Analyzer alla lettura statica
 
-La modalità `--mode stack` aggiunge ai sette lettori le dichiarazioni del fork, riusando la scansione già eseguita. Il confronto esclude Renovate e i comandi dei build tool. La chiave comprende ecosistema, nome, file e condizione Python o revisione dell’azione GitHub. Si tiene il contributo se recupera dichiarazioni esterne in almeno due progetti reali, conserva le informazioni più precise dei lettori e distingue entrambe le condizioni del caso `markers`. Si controllano anche le chiavi perse, i duplicati e le differenze di versione.
+La modalità `--mode stack` aggiunge ai sette lettori le dichiarazioni di Stack Analyzer, riusando la scansione già eseguita. Il confronto esclude Renovate e i comandi dei build tool. La chiave comprende ecosistema, nome, file e condizione Python o revisione dell’azione GitHub. Si tiene il contributo se recupera dichiarazioni esterne in almeno due progetti reali, conserva le informazioni più precise dei lettori e distingue entrambe le condizioni del caso `markers`. Si controllano anche le chiavi perse, i duplicati e le differenze di versione.
 
-Il 13 dicembre 2026, con [1.27.6-daodan.11](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.11), le dichiarazioni statiche sui 23 progetti passano da **1.356 a 1.742**. Il fork ne fornisce 1.466 e aggiunge 386 righe in 22 progetti. Il [dettaglio per progetto](stack.csv) riporta i commit e le lacune delle fonti. Le quattro prove su Modal sono [A](https://modal.com/apps/alfio-caprino/main/ap-oQX68fswUPwOdvptkLs1l3), [B](https://modal.com/apps/alfio-caprino/main/ap-yvd4e1TSJOwrZpNDD8j65Y), [C](https://modal.com/apps/alfio-caprino/main/ap-7WpvODP21eaKljFvTGEvHF) e [D](https://modal.com/apps/alfio-caprino/main/ap-XRIGSKlc3dtagmIRYsCskD).
+Il 13 dicembre 2026, con [1.27.6-daodan.11](https://github.com/acaprino/stack-analyzer-daodan/releases/tag/v1.27.6-daodan.11), le dichiarazioni statiche sui 23 progetti passano da **1.356 a 1.742**. Stack Analyzer ne fornisce 1.466 e aggiunge 386 righe in 22 progetti. Il [dettaglio per progetto](stack.csv) riporta i commit e le lacune delle fonti. Le quattro prove su Modal sono [A](https://modal.com/apps/alfio-caprino/main/ap-oQX68fswUPwOdvptkLs1l3), [B](https://modal.com/apps/alfio-caprino/main/ap-yvd4e1TSJOwrZpNDD8j65Y), [C](https://modal.com/apps/alfio-caprino/main/ap-7WpvODP21eaKljFvTGEvHF) e [D](https://modal.com/apps/alfio-caprino/main/ap-XRIGSKlc3dtagmIRYsCskD).
 
 | Dichiarazioni aggiuntive | Numero | Riscontro |
 |---|---:|---|
@@ -136,9 +136,9 @@ Il 13 dicembre 2026, con [1.27.6-daodan.11](https://github.com/acaprino/stack-an
 | Immagini Docker | 26 | I repository delle immagini sono disponibili già prima della risposta di BuildKit. |
 | Dipendenze Maven | 21 | Tra queste, 10 in `spring-petclinic`. |
 
-Il fork completa anche 13 versioni assenti. La sola chiave iniziale che cambia è [`fast-semver-rs-backend` in `python-semver`](https://modal.com/apps/alfio-caprino/main/ap-eRDtFSgCItXpxToMV582CK). Rimangono il file e `>=0.1.1`, si aggiunge la condizione su CPython. Nessun conflitto nel confronto statico. In 22 progetti il riconoscimento segnala a parte la cartella `.github`, perché lo snapshot registra i file. Le dichiarazioni dei workflow hanno il percorso del singolo file.
+Stack Analyzer completa anche 13 versioni assenti. La sola chiave iniziale che cambia è [`fast-semver-rs-backend` in `python-semver`](https://modal.com/apps/alfio-caprino/main/ap-eRDtFSgCItXpxToMV582CK). Rimangono il file e `>=0.1.1`, si aggiunge la condizione su CPython. Nessun conflitto nel confronto statico. In 22 progetti il riconoscimento segnala a parte la cartella `.github`, perché lo snapshot registra i file. Le dichiarazioni dei workflow hanno il percorso del singolo file.
 
-Nella [prova integrata in Kiri](https://modal.com/apps/alfio-caprino/main/ap-mFaRVEzdb5ZpPyAICRM5EN), `--mode integrated` aggiunge il fork alla prova `combined`. La vista mostra le due dichiarazioni di `packaging` alle righe 1 e 2, ciascuna con la versione risolta da uv e la propria condizione, rispettivamente 24.1 per Windows e 24.2 per le altre piattaforme. Nessuna richiesta di rete aggiuntiva. La prova verifica i dati della vista, senza installare quei pacchetti sui due sistemi.
+Nella [prova integrata in Kiri](https://modal.com/apps/alfio-caprino/main/ap-mFaRVEzdb5ZpPyAICRM5EN), `--mode integrated` aggiunge Stack Analyzer alla prova `combined`. La vista mostra le due dichiarazioni di `packaging` alle righe 1 e 2, ciascuna con la versione risolta da uv e la propria condizione, rispettivamente 24.1 per Windows e 24.2 per le altre piattaforme. Nessuna richiesta di rete aggiuntiva. La prova verifica i dati della vista, senza installare quei pacchetti sui due sistemi.
 
 ## Misura iniziale sui 23 progetti reali con 1.27.6-daodan.10
 
@@ -162,11 +162,11 @@ Renovate copre quindi il **94,6%** delle 1.356 chiavi dei lettori. Escludendo i 
 - Tutti i 23 progetti hanno prodotto un risultato da Renovate. Su cinque, l’adattatore segnala una condizione CI non risolta. Anche escludendo quei cinque restano 72 chiavi perse e 1.030 cambiate su 1.161. Le lacune dei singoli lettori, tra cui due errori di sintassi Groovy su `localsend`, sono parte dei limiti del campione.
 - La riga vcpkg non è valutabile sui progetti reali. Nel caso di prova dedicato, rimuovendo il lettore si perdono entrambe le porte. Il caso Swift mostra anche il limite del confronto esatto. `swift-argument-parser` e `apple/swift-argument-parser` hanno chiavi diverse pur potendo indicare la stessa libreria.
 
-[Misure per caso e revisione](cases.csv). Le righe `fixture` e `synthetic` sono sette controlli separati. Le colonne `fork_matching_name` e `fork_same_version` confrontano il fork con l’insieme dei lettori e di Renovate. `fork_matched_sites_readers` confronta i segnali localizzati con le sole chiavi dei lettori. Le lacune elencate sono quelle delle fonti, senza gli avvisi del riconoscimento dello stack.
+[Misure per caso e revisione](cases.csv). Le righe `fixture` e `synthetic` sono sette controlli separati. Le colonne `fork_matching_name` e `fork_same_version` confrontano Stack Analyzer con l’insieme dei lettori e di Renovate. `fork_matched_sites_readers` confronta i segnali localizzati con le sole chiavi dei lettori. Le lacune elencate sono quelle delle fonti, senza gli avvisi del riconoscimento dello stack.
 
 ### Perché le sovrapposizioni non bastano
 
-**JavaScript.** Su Express e Solid Hacker News, Renovate ritrova tutte le 59 dichiarazioni dei lettori. Disattivando il contributo di `npm_lock.py` restano gli stessi nomi e vincoli, ma 59 su 59 perdono la riga. I report grezzi del manager npm contengono nomi, valori e tipi di dipendenza. In questi due casi mancano le righe. Le restituisce già `command_nodes.json_lines` con Tree-sitter. Sui medesimi progetti il fork fornisce tutti i 59 nomi con l’identico testo di versione, da verificare per manifest nei workspace.
+**JavaScript.** Su Express e Solid Hacker News, Renovate ritrova tutte le 59 dichiarazioni dei lettori. Disattivando il contributo di `npm_lock.py` restano gli stessi nomi e vincoli, ma 59 su 59 perdono la riga. I report grezzi del manager npm contengono nomi, valori e tipi di dipendenza. In questi due casi mancano le righe. Le restituisce già `command_nodes.json_lines` con Tree-sitter. Sui medesimi progetti Stack Analyzer fornisce tutti i 59 nomi con l’identico testo di versione, da verificare per manifest nei workspace.
 
 **Prova con il comando npm.** La query ordinaria di npm corrisponde per file, nome e vincolo a 69 dichiarazioni su 69 fra Express, Solid Hacker News e Linkding. In `js-npm-workspaces` ritrova solo 1 su 3. Con `--package-lock-only` trova tutte e tre, ma sui due progetti Express e Solid Hacker News non restituisce alcun file utilizzabile. La scelta fra le due risposte è già in `npm.read`. Nel caso workspace le dichiarazioni esterne sono tre quando interviene il modello npm, contro quattro nel confronto senza npm, che non ha il legame al modulo interno.
 
@@ -176,19 +176,19 @@ Renovate copre quindi il **94,6%** delle 1.356 chiavi dei lettori. Escludendo i 
 
 **Go e Maven.** Nella prova combinata, tutte le 14 dichiarazioni di Go in `fiber-go-template` e le 6 di Maven in `javapoet` sono presenti anche con Renovate. Escludere solo quei contributi nativi non cambia il contenuto delle dichiarazioni oltre alla provenienza. Il risultato lascia intatte le unità e le loro relazioni. Non basta per togliere i comandi che le hanno costruite.
 
-### Quanto possiamo recuperare dal fork
+### Quanto possiamo recuperare da Stack Analyzer
 
-Sul gruppo iniziale di 15 progetti reali i sette lettori statici producono **652 dichiarazioni**. Sommando le triple distinte di ciascun progetto, il JSON del fork ne contiene 468 in totale. Anche quando il nome è lo stesso, il file e la riga restano da verificare.
+Sul gruppo iniziale di 15 progetti reali i sette lettori statici producono **652 dichiarazioni**. Sommando le triple distinte di ciascun progetto, il JSON di Stack Analyzer ne contiene 468 in totale. Anche quando il nome è lo stesso, il file e la riga restano da verificare.
 
-| Confronto col fork | Corrispondenze | Che cosa dimostra |
+| Confronto con Stack Analyzer | Corrispondenze | Che cosa dimostra |
 |---|---:|---|
 | Ecosistema e nome nel JSON grezzo | 582 / 652 | La maggioranza dei nomi è già disponibile. |
 | Anche identico testo del vincolo, tra le righe con versione | 443 / 571 | La normalizzazione può cambiare il testo. `24.1` e `==24.1` risultano diversi. |
 | Nome e file tra i segnali conservati | 132 / 652 | Solo parte dei pacchetti ha un segnale di tecnologia localizzato. |
 
-`ardalis-cleanarchitecture` pesa da solo 345 dichiarazioni. Il fork vi restituisce 69 triple distinte e trova lo stesso nome per 300 dichiarazioni. Senza questo progetto la corrispondenza sul nome è 282 su 307 e quella sui segnali con file è 88 su 307. Le percentuali non stimano righe di codice eliminabili.
+`ardalis-cleanarchitecture` pesa da solo 345 dichiarazioni. Stack Analyzer vi restituisce 69 triple distinte e trova lo stesso nome per 300 dichiarazioni. Senza questo progetto la corrispondenza sul nome è 282 su 307 e quella sui segnali con file è 88 su 307. Le percentuali non stimano righe di codice eliminabili.
 
-Allargando il confronto alle 2.167 dichiarazioni unite dei 23 progetti, 1.634 hanno nome ed ecosistema presenti nel fork. Tra le 1.395 con versione scritta, 1.065 hanno anche lo stesso testo della versione. Tra le 1.356 dichiarazioni dei soli lettori, 245 hanno il medesimo nome e file nei segnali conservati. Il perimetro conta. Per esempio su Express il riconoscimento segnala evidenze di `.github` fuori dallo snapshot. Una mancata corrispondenza non implica che il fork non sappia leggere il formato.
+Allargando il confronto alle 2.167 dichiarazioni unite dei 23 progetti, 1.634 hanno nome ed ecosistema presenti in Stack Analyzer. Tra le 1.395 con versione scritta, 1.065 hanno anche lo stesso testo della versione. Tra le 1.356 dichiarazioni dei soli lettori, 245 hanno il medesimo nome e file nei segnali conservati. Il perimetro conta. Per esempio su Express il riconoscimento segnala evidenze di `.github` fuori dallo snapshot. Una mancata corrispondenza non implica che Stack Analyzer non sappia leggere il formato.
 
 La versione iniziale raccoglieva `evidence` dei componenti e dei figli. Le triple `dependencies` del componente non identificano il file di origine. La versione successiva espone `declarations` per file prima della fusione dei componenti.
 
@@ -201,7 +201,7 @@ packaging==24.1 ; sys_platform == "win32"
 packaging==24.2 ; sys_platform != "win32"
 ```
 
-- Il fork restituisce entrambe le versioni nelle triple. Le due stringhe di versione sono `24.1` e `24.2`, senza le condizioni.
+- Stack Analyzer restituisce entrambe le versioni nelle triple. Le due stringhe di versione sono `24.1` e `24.2`, senza le condizioni.
 - In `premap/requirements.py:293–308` il primo elemento per nome normalizzato e file vince. L’unico fatto è `==24.1` alla riga 1 senza marker. Lo stesso parser fornisce già i marker a `wheel_requirements`. La prova riguarda l’inventario e non dimostra un’installazione sbagliata.
 - Renovate restituisce i due valori `==24.1` e `==24.2` senza un campo marker nel report di questo caso. La pre-mappa unita espone una sola dichiarazione `==24.1` con entrambe le fonti. Attribuirla a entrambe non rende completo il dato.
 - Il grafo di `uv pip compile --universal` contiene tre nodi, il file e le due varianti con i rispettivi marker. È un riscontro indipendente sulla risoluzione.
@@ -226,7 +226,7 @@ La perdita proseguiva nella fusione fra fonti e nella vista per modulo. Con la c
 ### Ridurre la manutenzione
 
 1. Conservare entrambe le dichiarazioni condizionali già interpretate da pip e `packaging`. Verificare anche la provenienza del vincolo e i conflitti nel modulo e nella vista. Per una dichiarazione `service_registry.step1_packages` trasferisce nome, ecosistema, file, riga e versione. L’elenco `sources` e i conflitti della pre-mappa si fermano lì. `app_view._dependencies` conserva invece `sources` e marker per la risoluzione.
-2. Evitare di decodificare più volte `package.json` per lo stesso snapshot. `npm_lock.run` legge il documento e gestisce gli errori. `npm_start._manifests` lo rilegge per gli avvii ed è richiamato anche da `npm.commands` e `npm.read`. Condividere il risultato della lettura e mantenere una sola segnalazione per file malformato. Valutare poi quali campi recuperare dal fork o da npm.
+2. Evitare di decodificare più volte `package.json` per lo stesso snapshot. `npm_lock.run` legge il documento e gestisce gli errori. `npm_start._manifests` lo rilegge per gli avvii ed è richiamato anche da `npm.commands` e `npm.read`. Condividere il risultato della lettura e mantenere una sola segnalazione per file malformato. Valutare poi quali campi recuperare da Stack Analyzer o da npm.
 3. Eliminare l’elenco parallelo dei sei lettori se i chiamanti senza pre-mappa non servono più. Se resta un requisito, derivarlo dalla stessa selezione della pre-mappa e provare esplicitamente vcpkg e collegamenti interni.
 4. Tenere separati fatti dichiarati e risolti. La risoluzione entra anche nelle chiavi di riuso dell’indice in `engine_pass._model_options` e dell’esplorazione in `observed_entries.exploration_digest`. L’elenco dei pacchetti installati interviene nella cache dinamica tramite `dynamic/execution_cache.py`. Una semplificazione deve mantenere l’invalidazione quando cambia solo il grafo.
 
@@ -234,9 +234,9 @@ La lettura di `poetry.lock` per le wheel è già condivisa da `engine_tools._dec
 
 ## Cosa ho misurato
 
-Base di Daodan `d9891888eb3066768a4d76f0305c53f5533d1703`. La versione effettivamente caricata del fork è `1.27.6-daodan.10`. Renovate è `44.239.1`. I commit dei progetti sono in `examples/<nome>/source.json`. Le prove usano il checkout fissato, lo snapshot di Daodan e la copia verificata che Daodan invia a Stack Analyser. Su Modal, Stack Analyser legge la copia statica. I comandi della pre-mappa girano in Kiri.
+Base di Daodan `d9891888eb3066768a4d76f0305c53f5533d1703`. La versione effettivamente caricata di Stack Analyzer è `1.27.6-daodan.10`. Renovate è `44.239.1`. I commit dei progetti sono in `examples/<nome>/source.json`. Le prove usano il checkout fissato, lo snapshot di Daodan e la copia verificata che Daodan invia a Stack Analyser. Su Modal, Stack Analyser legge la copia statica. I comandi della pre-mappa girano in Kiri.
 
-Per «custom» intendo la logica di Daodan che interpreta la semantica di un manifest, di un lock o di una toolchain. Il fork di Stack Analyser conta **zero**. Anche con un parser standard o Tree-sitter può restare semantica custom, per esempio stabilire quale versione centrale eredita un progetto. La conversione di un risultato nel formato della mappa e la conservazione della provenienza vanno valutate separatamente.
+Per «custom» intendo la logica di Daodan che interpreta la semantica di un manifest, di un lock o di una toolchain. Stack Analyzer conta **zero**. Anche con un parser standard o Tree-sitter può restare semantica custom, per esempio stabilire quale versione centrale eredita un progetto. La conversione di un risultato nel formato della mappa e la conservazione della provenienza vanno valutate separatamente.
 
 ### Criterio fissato prima delle prove
 
@@ -247,7 +247,7 @@ Per ogni progetto il benchmark usa `premap.derive` con gruppi espliciti di fonti
 - L’unità è una dichiarazione per progetto, ecosistema, nome senza distinzione di maiuscole e file senza il frammento `#`, come in `premap._same`. Una libreria in tre file può contare tre volte. La fusione delle versioni centrali può trasformare più righe in una dichiarazione con `used_in`.
 - «In comune» confronta le chiavi delle fonti prese separatamente. «Perse» e «cambiate» confrontano il record unito prima e dopo l’esclusione. Una chiave ancora presente può cambiare per riga, versione, ruolo, usi o conflitti. Escludo solo `sources` dal conteggio dei cambiamenti per evitare di contare come differenza la rimozione stessa della fonte. La provenienza rimane un requisito di sostituzione.
 - Il confronto con Renovate comprende il suo adattatore Daodan, che aggiunge dati dai workflow e legge anche Yarn. Le azioni CI e le immagini rientrano in `packages`. I risultati non sono una misura di tutte le capacità di Renovate preso da solo.
-- Per il fork confronto le triple grezze per ecosistema e nome normalizzato con `service_registry.package_key`, senza localizzazione. Una tripla può coprire più file. Per i segnali conservati confronto nome e file, perché il segnale non ha un campo ecosistema. Sono due verifiche diverse. Nessuna delle due prova da sola la sostituibilità.
+- Per Stack Analyzer confronto le triple grezze per ecosistema e nome normalizzato con `service_registry.package_key`, senza localizzazione. Una tripla può coprire più file. Per i segnali conservati confronto nome e file, perché il segnale non ha un campo ecosistema. Sono due verifiche diverse. Nessuna delle due prova da sola la sostituibilità.
 - I confronti sono relativi alle fonti disponibili. La somma delle fonti può ancora omettere dati. Per questo la prova con due marker parte da un input di cui conosciamo entrambe le dichiarazioni.
 
 ## Le 19 fonti del passo 4
@@ -256,10 +256,10 @@ Il perimetro comprende le fonti di `premap.SOURCES` che emettono `packages` o `p
 
 | File | Che cosa fornisce oggi | Decisione e possibile riuso |
 |---|---|---|
-| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Compose e filtra dipendenze interne. Le tabelle Cargo vengono dal fork dalla .16 | Conservare il grafo e il filtro. Confrontare separatamente le regole per Ruby, Mix e Swift con manifest del fork e strumenti nativi. |
+| `module_graph.py` | Riusa le unità di `../build_units.py`, recupera posizioni, legge anche Compose e filtra dipendenze interne. Le tabelle Cargo vengono da Stack Analyzer dalla .16 | Conservare il grafo e il filtro. Confrontare separatamente le regole per Ruby, Mix e Swift con manifest di Stack Analyzer e strumenti nativi. |
 | `python_build.py` | Dichiarazioni nei progetti gestiti da uv, cartelle sorgenti, registri e comandi di avvio | Riusa già `build_units.python_dependencies`. Prima di accorpare verificare la divisione di lavoro su `uv.lock`, i gruppi opzionali e i progetti senza lock. |
 | `requirements.py` | `pip-requirements-parser`, inclusioni, vincoli, percorsi locali, indici, righe e input per uv | Conservare il parser mantenuto. Ridurre la trasformazione che scarta informazioni già lette da pip. |
-| `npm_lock.py` | Manifest npm, righe JSON via Tree-sitter, registri, link locali e avvisi sugli script | Primo candidato al riuso dei nomi e delle versioni del fork. Tenere le posizioni e i controlli finché manca una fonte equivalente. Anche `npm.py` usa il lettore. |
+| `npm_lock.py` | Manifest npm, righe JSON via Tree-sitter, registri, link locali e avvisi sugli script | Primo candidato al riuso dei nomi e delle versioni di Stack Analyzer. Tenere le posizioni e i controlli finché manca una fonte equivalente. Anche `npm.py` usa il lettore. |
 | `jvm_files.py` | POM, wrapper, cataloghi Gradle, versioni, riferimenti ai file d’uso e toolchain | Conservare le posizioni e i vincoli originali. Delegare le espressioni calcolate al modello Maven o Gradle. Il solo albero sintattico non valuta la build. |
 | `project_files.py` | XML MSBuild, versioni centrali, riferimenti a framework, target e versione di Swift | Confrontare l’ereditarietà con gli elementi valutati da MSBuild. Conservare posizione e disponibilità senza esecuzione. |
 | `vcpkg.py` | Porte, override e vincoli da `vcpkg.json` | Conservare per le dichiarazioni. Il grafo delle porte installate arriva da CMake. |

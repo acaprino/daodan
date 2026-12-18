@@ -14,7 +14,7 @@ want a report or an update. These profiles run on request. They do not schedule 
 
 | Profile | Example request |
 | --- | --- |
-| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with our Stack Analyzer fork and flag changes to [service IDs](reference/service-registry.md). |
+| [stack-catalog](../.claude/agents/stack-catalog.md) | Compare Specfy with Daodan's Stack Analyzer and flag changes to [service IDs](reference/service-registry.md). |
 | [secret-catalog](../.claude/agents/secret-catalog.md) | Check new Gitleaks rules against the [secret catalog](../daodan/secrets/README.md#maintenance) and report duplicates. |
 | [startup-skills](../.claude/agents/startup-skills.md) | Compare `run-this-repo` and `repo-runner` with the revisions in the [startup skill register](reference/startup-skills.md). Report changes without editing files. |
 | [planner-cards](../.claude/agents/planner-cards.md) | Recheck Daodan's [pytest card](reference/planner-cards.md) against the official pytest documentation. |
