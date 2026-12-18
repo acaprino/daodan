@@ -5,8 +5,9 @@ tests/modal_pytest.py's image locally):
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 A case is a project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the corpus,
-whose recording is its archive in `results/premap-runs/`, written again compressed. The tool is set up as
-`container_runner.plan` sets it up, the case is copied to `/work`, and each command of the tool's source
+whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone
+(`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The tool is
+set up as `container_runner.plan` sets it up, the case is copied to `/work`, and each command of the tool's source
 (`premap.<tool>`) runs in its folder there with the container's environment, those of the preparation first. The
 tool's runs in the recording are replaced by these, where the old ones were.
 """
