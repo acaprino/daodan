@@ -18,9 +18,11 @@ same name the evaluation holds: one `packages` fact per package and file that de
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. Each
 `FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
 base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
-defines it, the project file where that is the SDK's own; a project with several target frameworks is evaluated
-outside them (the outer build), where its SDK references none. An evaluation that failed is a `model_failed` gap. A
-project whose evaluated `OutputType` is `Exe` is a start,
+defines it, the project file where that is the SDK's own. A project that sets `TargetFrameworks` (one value included)
+is evaluated outside them, MSBuild's outer build (`IsCrossTargetingBuild`), where its SDK references none and globs
+no `Compile` item: the same command evaluates the `FrameworkReference` items of each inner build, with that
+`TargetFramework`, as MSBuild dispatches them (`EVALUATE`). An evaluation that failed is a `model_failed` gap, the
+inner build's naming its target framework. A project whose evaluated `OutputType` is `Exe` is a start,
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
 (`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
 none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
@@ -47,10 +49,20 @@ DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
-PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
+PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally",
+              "IsCrossTargetingBuild")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
+INNER = "\x1d"  # starts the answer of each inner build in `EVALUATE`'s output
+EVALUATE = ('o=$(dotnet msbuild "$0" -nologo "$@"); s=$?; printf "%s\\n" "$o"; [ "$s" = 0 ] || exit "$s"; for f in'
+            ' $(printf "%s" "$o" | python3 -c \'import json, sys; p = json.load(sys.stdin)["Properties"];'
+            ' p["IsCrossTargetingBuild"] == "true" and print(*p["TargetFrameworks"].split(";"))\');'
+            ' do printf "\\035%s\\n" "$f"; dotnet msbuild "$0" -nologo -property:TargetFramework="$f"'
+            ' -getItem:FrameworkReference || exit; done')
+# $0: the project file, then the properties and items asked. Its evaluation; where that is MSBuild's outer build, for
+# each of its `TargetFrameworks` an `INNER` line naming it, then the `FrameworkReference` items of that inner build. The
+# first evaluation that fails ends the command with its status (a memory kill's 137 is the one `premap._killed` reads).
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1", "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
        "MSBUILDDISABLENODEREUSE": "1"}
@@ -63,7 +75,7 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     projects = sorted((rel for rel in context.inventory.files if PurePosixPath(rel).suffix.lower() in PROJECTS),
                       key=lambda r: (r.count("/"), r))
-    queries = [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
+    queries = [{"tool": "dotnet", "argv": ["sh", "-c", EVALUATE, PurePosixPath(rel).name,
                                         *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in ITEMS)],
              "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects]
     queries.extend({"tool": NAME, "argv": ["dotnet", "sln", PurePosixPath(path).name, "list"],
@@ -86,9 +98,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if command["argv"][1] == "nuget":
             registries[command["cwd"]] = _feeds(command["cwd"], result, gaps)
             continue
-        manifest = posixpath.join(command["cwd"], command["argv"][2]).removeprefix("./")
-        text = (result["stdout"] or "").strip()
+        file = command["argv"][2] if command["argv"][1] == "sln" else command["argv"][3]  # `EVALUATE`'s $0
+        manifest = posixpath.join(command["cwd"], file).removeprefix("./")
         if command["argv"][1] == "sln":
+            text = (result["stdout"] or "").strip()
             # The SDK prints a localized heading, a dashed rule and one solution-relative path per row.
             lines = text.splitlines()
             start = next((i + 1 for i, line in enumerate(lines) if line and set(line.strip()) == {"-"}), None)
@@ -102,7 +115,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             workspaces.append({"tool": NAME, "root": command["cwd"], "manifest": manifest,
                                "projects": projects, "members": sorted({_folder(p) for p in projects})})
             continue
-        if result["returncode"] != 0 or not text.startswith("{"):
+        outer, *inner = (result["stdout"] or "").split(INNER)
+        text = outer.strip()
+        if (result["returncode"] and not inner) or not text.startswith("{"):
             gaps.append({"kind": "model_failed", "path": manifest,
                          "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}",
                          "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
@@ -112,6 +127,18 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except ValueError as error:
             gaps.append({"kind": "model_failed", "path": manifest, "detail": f"MSBuild JSON: {error}",
                          "remedy": "Check the MSBuild output for this project."})
+            continue
+        for answer in inner:
+            framework, _, said = answer.partition("\n")
+            try:
+                found = json.loads(said)["Items"]["FrameworkReference"]
+            except ValueError:  # MSBuild wrote its error to stderr, and the command ended there
+                gaps.append({"kind": "model_failed", "path": manifest,
+                             "detail": f"dotnet msbuild -property:TargetFramework={framework}: "
+                                       f"{(said.strip() or result['stderr'] or '').strip()[-300:]}",
+                             "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
+                continue
+            evaluated[manifest].setdefault("Items", {}).setdefault("FrameworkReference", []).extend(found)
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
     solutions: dict[str, list[str]] = {}
     for file in sorted(context.inventory.files):

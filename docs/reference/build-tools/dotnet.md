@@ -22,7 +22,7 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
@@ -49,9 +49,11 @@ MSBUILDDISABLENODEREUSE=1`:
 ```sh
 dotnet msbuild <project file> -nologo \
   -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
-  -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally \
+  -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally -getProperty:IsCrossTargetingBuild \
   -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion \
   -getItem:FrameworkReference
+# in the same command, where IsCrossTargetingBuild is true (MSBuild's outer build), for each of TargetFrameworks:
+dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> -getItem:FrameworkReference
 dotnet sln <solution> list                    # in the folder of each solution
 dotnet nuget list source --format short       # once per project folder
 ```
@@ -130,9 +132,10 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
   `.csproj` test projects. An F# project is modelled at step 4 only.
 - An evaluation that fails is a `model_failed` gap. A project in the format of Visual Studio .NET 2002 or 2003 is not
   indexed (`unavailable`); a project the workspace cannot load is a `workspace_failure` gap.
-- A project with several target frameworks (`TargetFrameworks`) is evaluated once, outside them (MSBuild's outer
-  build): the shared frameworks its SDK references for each target framework (`Microsoft.NETCore.App`,
-  `Microsoft.AspNetCore.App`) are not in that answer, and no package states them.
+- A project that sets `TargetFrameworks` (one value included) is evaluated outside them, as MSBuild's outer build. Its
+  unit, references and packages are that evaluation's, which holds no `Compile` item (the outer build globs none): the
+  unit has no source roots. Its shared frameworks come from each inner build, evaluated with that `TargetFramework`. An
+  inner build that fails is a `model_failed` gap naming its target framework, and the ones after it are not evaluated.
 - A test project that is an Aspire app host, or tests one with `Aspire.Hosting.Testing`, does not run:
   `tests_need_container_engine`. The execution gives the tests no container engine.
 - A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.

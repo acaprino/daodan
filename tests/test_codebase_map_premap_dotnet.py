@@ -75,9 +75,10 @@ def test_commands_evaluate_each_project_file_offline():
         inventory = Inventory()
 
     commands = dotnet.commands(Context())
-    assert [(c["cwd"], c["argv"][1:3]) for c in commands] == [
-        ("src/App", ["msbuild", "App.csproj"]), ("src/Fs", ["msbuild", "Fs.fsproj"]), (".", ["sln", "Shop.sln"]),
-        ("src/App", ["nuget", "list"]), ("src/Fs", ["nuget", "list"])]
+    assert [(c["cwd"], c["argv"][1:4]) for c in commands] == [
+        ("src/App", ["-c", dotnet.EVALUATE, "App.csproj"]), ("src/Fs", ["-c", dotnet.EVALUATE, "Fs.fsproj"]),
+        (".", ["sln", "Shop.sln", "list"]), ("src/App", ["nuget", "list", "source"]),
+        ("src/Fs", ["nuget", "list", "source"])]
     assert commands[2]["argv"] == ["dotnet", "sln", "Shop.sln", "list"]
     assert commands[-1]["argv"] == ["dotnet", "nuget", "list", "source", "--format", "short"]
     assert {c["phase"] for c in commands} == {"execute"}
@@ -173,23 +174,51 @@ def test_a_central_package_the_registry_knows_is_used_by_each_project_that_names
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
-    `Lib` writes keeps its line. The Blazor WebAssembly SDK references nothing of its own: `Client`'s packages are those
-    its file writes, with their versions and lines."""
+    `Lib` writes keeps its line. `Api`, of the Web SDK with one value in `TargetFrameworks`, is evaluated as MSBuild's
+    outer build, which holds none: its inner build's are its own. The Blazor WebAssembly SDK references nothing of its
+    own: `Client`'s packages are those its file writes, with their versions and lines."""
     record = build(tmp_path, "sdk-frameworks")
     assert sorted((p["name"], p["declared_in"]) for p in record["packages"]) == [
-        ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj"), ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"),
+        ("Microsoft.AspNetCore.App", "src/Api/Api.csproj"), ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj"),
+        ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"), ("Microsoft.NETCore.App", "src/Api/Api.csproj"),
         ("Microsoft.NETCore.App", "src/Client/Client.csproj"), ("Microsoft.NETCore.App", "src/Lib/Lib.csproj"),
         ("Microsoft.NETCore.App", "src/Web/Web.csproj")]
+    [api] = [u for u in record["units"] if u["name"] == "Api"]
+    assert api["config"] == {"type": "Exe", "target_frameworks": ["net8.0"]}
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
     assert all(p["sources"] == [LABEL] and "version" not in p for p in record["packages"])
     readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
     joined = build(tmp_path / "joined", "sdk-frameworks", sources=(*readers, dotnet))
     found = {(p["name"], p["declared_in"]): p.get("version") for p in joined["packages"] if "Client" in p["declared_in"]
              or p["name"] == "Microsoft.AspNetCore.App"}
-    assert found == {("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj#L6"): None,
+    assert found == {("Microsoft.AspNetCore.App", "src/Api/Api.csproj"): None,
+                     ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj#L6"): None,
                      ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"): None,
                      ("Microsoft.NETCore.App", "src/Client/Client.csproj"): None,
                      ("Microsoft.AspNetCore.Components.WebAssembly", "src/Client/Client.csproj#L7"): "8.0.11",
                      ("Microsoft.AspNetCore.Components.WebAssembly.DevServer", "src/Client/Client.csproj#L8"): "8.0.11"}
+
+
+def test_an_inner_build_msbuild_cannot_evaluate_is_a_gap_and_the_project_keeps_the_others():
+    """The command ends at the first inner build that fails, with its status, MSBuild's error in stderr: the project is
+    the outer build's, the shared frameworks of the inner builds before it are kept, and the failed one is a gap that
+    names its target framework."""
+    from types import SimpleNamespace
+
+    stored = json.loads((ANSWERS / "sdk-frameworks.json").read_text(encoding="utf-8"))
+    [api] = [run for run in stored["runs"] if run["command"]["argv"][3:4] == ["Api.csproj"]]
+    error = ('/work/src/Api/Api.csproj(5,3): error MSB4019: The imported project "/work/src/Api/net9.props" was not'
+             ' found.')
+    failed = {**api["result"], "returncode": 1, "stdout": api["result"]["stdout"] + f"{dotnet.INNER}net9.0\n",
+              "stderr": error}
+    context = SimpleNamespace(inventory=SimpleNamespace(files=["src/Api/Api.csproj"]))
+    result = dotnet.read(context, [api["command"]], [failed])
+    assert [u["name"] for u in result["facts"]["units"]] == ["Api"]
+    assert sorted(p["name"] for p in result["facts"]["packages"]) == [
+        "Microsoft.AspNetCore.App", "Microsoft.NETCore.App"]
+    [gap] = result["gaps"]
+    assert (gap["kind"], gap["path"]) == ("model_failed", "src/Api/Api.csproj") and gap["remedy"]
+    assert gap["detail"].startswith("dotnet msbuild -property:TargetFramework=net9.0: ") and "MSB4019" in gap["detail"]
 
 
 def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_path):
@@ -207,7 +236,7 @@ def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_p
              "tools/check/check.tests.csproj", "two/a.sln", "two/b.sln", "two/t/t.csproj"]
     context = SimpleNamespace(root=tmp_path, inventory=SimpleNamespace(files=files, directories=set()))
     commands = [c for c in dotnet.commands(context) if c["argv"][1] != "nuget"]  # no package source matters here
-    projects = [f"{c['cwd']}/{c['argv'][2]}" for c in commands]
+    projects = [f"{c['cwd']}/{c['argv'][2 if c['argv'][1] == 'sln' else 3]}" for c in commands]
     listing = {"returncode": 0, "stdout": "Project(s)\n----------\nt/t.csproj\n", "stderr": ""}
     cart = {"returncode": 0, "stdout": "Project(s)\n----------\nsrc/cart.csproj\ntests/cart.tests.csproj\n", "stderr": ""}
     answers = {"two/a.sln": listing, "two/b.sln": listing, "src/cart/cart.slnx": cart, "src/cart/src/cart.csproj": evaluated("Grpc.AspNetCore"),
