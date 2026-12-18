@@ -439,6 +439,58 @@ def test_history_fields_include_past_attributes_and_choices_on_edges_and_steps(t
             assert relation["status"] == "confirmed" and relation["field_provenance"]["grade"]["confirmed_by"] == "ada"
 
 
+def test_a_moved_call_keeps_the_edge_step_and_confirmations_but_updates_the_citation(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        step, = [row for row in project_file.state(db).values() if row["kind"] == "step"]
+        edge, = step["edges"]
+        project_file.confirm_field(db, object_id=edge, field_path="/grade", author="ada", base_rev=1)
+        project_file.confirm_field(db, object_id=step["id"], field_path="/label", author="bob", base_rev=2)
+        env = _envelope()
+        env["flows"][0]["steps"][0].update(site="src/a.py:12")
+        hashes = {**HASHES, "src/a.py": "9" * 64}
+        project_file.analyse(db, rows=project_rows.from_envelope(env, hashes), hashes=hashes,
+                             source={"git_commit": "b" * 40}, analysis=ANALYSIS, author="daodan")
+    with closing(project_file.open_project(path)) as db:
+        assert not project_file.conflicts(db)
+        assert [project_file.state(db, rev)[edge]["evidence"][0]["start_line"] for rev in (3, 4)] == [2, 12]
+        assert project_rows.to_envelope(db)["flows"][0]["steps"][0]["site"] == "src/a.py:12"
+        assert project_file.state(db)[step["id"]]["edges"] == [edge]
+        change = project_file.object_history(db, edge)[-1]
+        assert change["change"] == "changed" and change["evidence"] and "site" in change["fields"]
+        assert project_file.field_history(db, edge, "/grade")[-1]["confirmed_by"] == "ada"
+        assert project_file.field_history(db, step["id"], "/label")[-1]["confirmed_by"] == "bob"
+        assert project_file.changes(db, 3, 4)["added"] == project_file.changes(db, 3, 4)["removed"] == []
+
+
+@pytest.mark.parametrize("old,new,kept", [
+    (["a:1", "a:5"], ["a:8", "a:5"], {"a:5": "a:5", "a:8": "a:1"}),
+    (["a:1", "a:5"], ["a:8", "a:9"], {}),
+    (["a:1"], ["a:8", "a:9"], {}),
+    (["a:1", "a:5"], ["a:8"], {}),
+    (["a:1"], ["b:1"], {}),
+    (["a"], ["a:1"], {}),
+])
+def test_exact_sites_match_first_and_a_line_shift_must_be_unambiguous(tmp_path, old, new, kept):
+    def rows(sites):
+        env = _envelope()
+        flow = env["flows"][0]
+        flow["steps"] = [{**flow["steps"][0], "site": site} for site in sites]
+        return project_rows.from_envelope(env, HASHES)
+
+    def sites(rows):
+        return {row["fields"]["attributes"]["site"]: row["id"] for row in rows
+                if row["kind"] == "edge" and "site" in row["fields"]["attributes"]}
+
+    path = tmp_path / "sites.daodan"
+    project_file.create(path, name="demo", source={"git_commit": "a" * 40}, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows(old), {}))
+    with closing(project_file.open_project(path)) as db:
+        before = sites(project_file.state(db).values())
+        after = sites(project_rows.reconcile(db, 1, rows(new), HASHES))
+        assert {place: prior for place, oid in after.items() for prior, prev in before.items() if oid == prev} == kept
+
+
 def test_edits_name_the_person_without_claiming_the_proposal_or_its_classification(tmp_path):
     env = _envelope()
     core = next(item for item in env["entities"] if item["ref"] == "module:core")

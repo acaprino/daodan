@@ -514,6 +514,13 @@ ids:
 | step | variant, first edge, and its occurrence among the steps of that variant on that edge |
 | gap | subject, description and cause |
 
+Exact sites match first. For the remaining flow edges with a `path:line` site, the writer compares the same
+signature using the path alone, also requiring equal route and condition. Only one old and one new candidate
+may share that signature. A match keeps the edge id and lets its steps keep theirs. The new version records
+the new line, and the previous version keeps the old citation. A confirmation on the grade still holds.
+Confirming the location itself can produce a conflict when the line moves. Several unmatched calls between
+the same endpoints in the same file get separate new ids when their other attributes cannot distinguish them.
+
 Open identity proposals are carried to the next revision until a person settles them:
 
 - `project_file.confirm(match, same)` writes a `resolution` revision. With `same` (one of the candidates) the new node
