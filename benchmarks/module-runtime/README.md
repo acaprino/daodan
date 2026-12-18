@@ -422,6 +422,50 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 The measures are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in this
 folder. Each figure below carries its run and the Daodan commit.
 
+- **Pilot P, planner v11 with Kiri feedback.** [Run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220)
+  at [`005c91094`](https://github.com/acaprino/daodan/commit/005c910945859d77b92065418b980070cc69bc7d)
+  used `correct=3` and `skills=off`. The [preflight](https://modal.com/apps/alfio-caprino/main/ap-Zblehht0xnKKNqWSS6wqc7)
+  passed for 9B. The 27B model cited a word absent from the source and passed on an
+  [unchanged repeat](https://modal.com/apps/alfio-caprino/main/ap-OCBfNOo54FvM2vZnKRNcUk).
+  **P failed. Keep F3 and F4 on hold.** Of 45 cases, 42 were complete. Healthchecks was the only module that reached readiness.
+
+  Each cell with three values follows repetition order. A module counts once per project and folder.
+  Suite goals include the additions frozen before selection. Parentheses count goals assessed by exit code
+  alone. The table counts a failed suite as run under the benchmark convention. The last column counts
+  lost base goals. Round 0 and the final outcome share the same VM.
+
+  | Plan | Ready modules | Suites in run 1 | Run 2 | Run 3 | Passed suites | Lost goals |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Base | 1/9, 1/9, 1/9 | 6/6 (5) | 6/6 (5) | 6/6 (5) | 2, 2, 2 | 0, 0, 0 |
+  | 9B round 0 | 1/9, 1/10, 0/9 | 6/7 (6) | 6/7 (6) | 8/9 (8) | 2, 2, 2 | 0, 0, 1 |
+  | 9B final | 1/9, 1/10, 1/9 | 6/7 (6) | 6/7 (6) | 6/9 (8) | 2, 2, 2 | 0, 0, 0 |
+  | 27B round 0 | 1/10, 1/9, 0/7 | 6/7 (6) | 7/8 (6) | 3/4 (3) | 2, 2, 1 | 0, 0, 1 |
+  | 27B final | 1/10, 1/9, 0/7 | 5/7 (6) | 7/8 (6) | 3/4 (3) | 1, 2, 1 | 1, 0, 1 |
+
+  The [second 27B group](https://github.com/acaprino/daodan/actions/runs/50270699220/job/155052046751)
+  includes two incomplete cases. The provider returned no text for healthchecks and exhausted the output
+  limit for normcap. Kiri ran the base plan for both. The table records the observed fallback outcomes.
+  Neither counts as a model success. The [third group](https://github.com/acaprino/daodan/actions/runs/50270699220/job/155052047327)
+  was stopped during Paperless. Run 3 for 27B reports only the other four projects. Healthchecks lost
+  its verified start. There is no three-run 27B estimate on the full sample.
+
+  The 9B planner returned no usable items in 8 of 15 cases. In run 3 its two added healthchecks commands
+  exited 127, so neither demonstrates that a test actually ran. The correction dropped both and restored
+  the base Docker Compose start. The median gain from correction across paired runs was zero on both metrics.
+
+  In 27B run 1, Alacritty passed `cargo test --release` in round 0. The revision retained the suite but
+  removed its root start. The rerun returned only the child folder. `correction.laid` discarded the old
+  root result and `modal_corpus.measure` skipped standalone tests during correction. This lost a goal in
+  the final report. The suite itself had passed. Track every frozen goal across corrections, including
+  folders that disappear. An empty set of reports alone cannot establish recovery.
+
+  Median Kiri time was 43.8 minutes for the base and 49.6 for 9B after corrections. The first two 27B
+  runs took 53.4 and 50.9 minutes including fallbacks. Recorded peaks were 94,874 (9B) and 107,658 (27B)
+  characters per module and round, within 135,000. The recurring failures included missing display variables
+  for Alacritty, a missing desktop portal for NormCap and a denied pnpm ownership change for Paperless.
+  This run measured the updated planner with guidance off. It cannot isolate the graph's contribution or
+  establish the effect of technology cards.
+
 - **Model-planned environment and start, pilot P.** [Run 50140705977](https://github.com/acaprino/daodan/actions/runs/50140705977)
   at `6a9e575f2` (v9) completed 44 of 45 cases. Only healthchecks was ready in each repetition. The table counts
   suites that ran, including those that returned failures. The count in parentheses gives the goals whose runner
