@@ -631,11 +631,10 @@ def modules(record: dict) -> list[list]:
 def modules_line(modules, root: str) -> str:
     """The script line that hands `MAVEN_KOTLIN` the modules of the build in `root` ('' the project's), their
     folders relative to the build's."""
-    inside = [(module, folders) for module, folders in modules
-              if not root or module == root or module.startswith(f"{root}/")]
+    held = [(module, folders) for module, folders in modules if inside(module, root)]
     rows = "\n".join(f"{posixpath.relpath(module or '.', root or '.')}\t"
                      + ":".join(posixpath.relpath(folder, root or ".") for folder in folders)
-                     for module, folders in inside)
+                     for module, folders in held)
     return f"DAODAN_MODULES={shlex.quote(rows)}\n"
 
 

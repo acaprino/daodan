@@ -9,7 +9,7 @@ import shlex
 
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.paths import inside
+from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS
 from daodan.core.versions import jdk_major, tool_request
 
@@ -604,9 +604,8 @@ def build_tools(record: dict) -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
     for kinds, tool in zip(BUILDS, BUILD_TOOLS):
         roots = premap.roots(record, kinds)
-        for root in sorted(roots):
-            if not any(other != root and (other == "" or root.startswith(f"{other}/")) for other in roots):
-                found.setdefault(root, []).append(tool)
+        for root in outermost(sorted(roots)):
+            found.setdefault(root, []).append(tool)
     return found
 
 

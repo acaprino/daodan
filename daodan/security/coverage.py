@@ -1,6 +1,7 @@
 """Which producer gaps can hide a dependency. Unrelated gaps in the graph have no bearing on coverage."""
 
 from daodan.core.ecosystems import REGISTRY
+from daodan.core.paths import inside
 from daodan.core.premap import renovate
 
 PACKAGE_READERS = {"modules.py", "renovate", "stack-analyser"} | {
@@ -17,7 +18,7 @@ def _ci_partial(reader: str, kind: str, path: str) -> bool:
     installation): what the jobs run, never a dependency it hides."""
     file = path.partition("#")[0]
     return reader == renovate.NAME and kind == "model_partial" and (
-        file == renovate.GITLAB or file == renovate.WORKFLOWS or file.startswith(renovate.WORKFLOWS + "/"))
+        file == renovate.GITLAB or inside(file, renovate.WORKFLOWS))
 
 
 def coverage_gaps(stack, facts):

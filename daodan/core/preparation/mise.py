@@ -4,6 +4,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 import posixpath
 
+from daodan.core.paths import inside
+
 from .base import IN, T, invocations, runs
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
@@ -44,7 +46,7 @@ def toolchains_at(stated: Sequence[dict], root: str) -> list[dict]:
         held = command_nodes.folder(path)
         if held == ".":
             return 0
-        return held.count("/") + 1 if root == held or root.startswith(held + "/") else None
+        return held.count("/") + 1 if inside(root, held) else None
 
     found = [(depth, item) for item in stated if (depth := above(item)) is not None]
     nearest: dict[str | None, int] = {}

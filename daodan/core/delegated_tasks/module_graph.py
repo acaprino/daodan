@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from pathlib import PurePosixPath
 
 from daodan.core.graph_algorithms import breadth_first_search, reachable
+from daodan.core.paths import inside
 from daodan.core.premap.command_nodes import declaration, entry_file, ownership_file
 
 NODE_CHARS = 6_000  # the nodes of the folders above shown with their lines; past it one is a name under `also:`
@@ -130,8 +131,7 @@ def _names(node: dict, words: list[str], called: set[str], root: str) -> bool:
     base = posixpath.join(node["root"], node.get("dir") or "")
     said = (node["name"], *words, *(word.partition("=")[2] for word in words if word.startswith("-") and "=" in word))
     return root != "." and any(
-        word in called or ("/" in word or word == root) and (
-            (path := posixpath.normpath(posixpath.join(base, word))) == root or path.startswith(root + "/"))
+        word in called or ("/" in word or word == root) and inside(posixpath.normpath(posixpath.join(base, word)), root)
         for word in said)
 
 

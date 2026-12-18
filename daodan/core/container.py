@@ -90,6 +90,7 @@ from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
 from daodan.core import run_store  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.paths import inside  # noqa: E402
 from daodan.core import engine_pass  # noqa: E402
 from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
@@ -2060,7 +2061,7 @@ def bound(copy: Path, files: list[list[str]], readable: bool = False, *, binary:
             prefix, root = posixpath.normpath(posixpath.join("work", origin)), destination.strip("/")
             one = by_name.get(prefix)
             held = [one] if one is not None and not one.isdir() else [
-                member for member in members if member.name == prefix or member.name.startswith(prefix + "/")]
+                member for member in members if inside(member.name, prefix)]
             for member in held:
                 mode = member.mode | (0o555 if member.isdir() else 0o444) if readable else member.mode
                 entry = member.replace(name=root + member.name[len(prefix):], mode=mode, deep=False)

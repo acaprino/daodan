@@ -5,6 +5,7 @@ import json
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import memory_gb
+from daodan.core.paths import inside
 
 
 def folders(context, names) -> list[str]:
@@ -31,7 +32,7 @@ def nearest_first(folders: list[str]) -> list[str]:
 
 def folder_of(folders: list[str], file: str) -> str | None:
     """The first of `folders` that holds `file` (the nearest, when they are `nearest_first`)."""
-    return next((folder for folder in folders if folder == "." or file.startswith(folder + "/")), None)
+    return next((folder for folder in folders if inside(file, folder)), None)
 
 
 def excerpt(result: dict) -> str:

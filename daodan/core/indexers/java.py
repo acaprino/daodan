@@ -281,9 +281,6 @@ def missing(index, rels: list[str], configs: dict | None = None) -> dict:
     reactor of Maven's default build, the build that holds it wrote no index, or no source set holds it."""
     configs = configs or {}
 
-    def inside(rel: str, root: str) -> bool:
-        return root in ("", ".") or rel.startswith(root.rstrip("/") + "/")
-
     reasons = {}
     for rel in rels:
         for folder, (pom, patterns) in (configs.get("excluded") or {}).items():

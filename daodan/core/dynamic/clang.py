@@ -52,6 +52,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.dynamic import callgrind
+from daodan.core.paths import inside, outermost
 from daodan.core.indexers import clang as index
 from daodan.core.premap import autotools as premap_autotools
 from daodan.core.premap import bazel as premap_bazel
@@ -97,10 +98,6 @@ MADE = "/tmp/daodan-make"
 UNSTARTED = "DAODAN-NOT-STARTED"
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def _has_c_sources(unit: dict) -> bool:
     config = unit.get("config") or {}
     return any(callgrind.LANGUAGE.get(posixpath.splitext(rel)[1]) in LANGUAGES for rel in config.get("sources") or ())
@@ -126,8 +123,7 @@ def _meson_tops(record: dict, files: list[str]) -> list[str]:
         return []
     builds = sorted({posixpath.dirname(rel) or "." for rel in files if posixpath.basename(rel) == premap_meson.FILE},
                     key=lambda f: (f.count("/"), f))
-    tops = [top for top in builds if not any(o != top and _inside(top, o) for o in builds)]
-    return [top for top in tops if any(_inside(root, top) for root in c_roots)] or sorted(c_roots)
+    return [top for top in outermost(builds) if any(inside(root, top) for root in c_roots)] or sorted(c_roots)
 
 
 def _autotools_tops(record: dict) -> dict[str, str]:
@@ -150,8 +146,7 @@ def _bazel_tops(record: dict, files: list[str]) -> list[str]:
     marks = sorted({posixpath.dirname(rel) or "." for rel in files
                     if posixpath.basename(rel) in premap_bazel.WORKSPACES},
                    key=lambda f: (f.count("/"), f))
-    tops = [top for top in marks if not any(o != top and _inside(top, o) for o in marks)]
-    return [top for top in tops if any(_inside(root, top) for root in c_roots)] or sorted(c_roots)
+    return [top for top in outermost(marks) if any(inside(root, top) for root in c_roots)] or sorted(c_roots)
 
 
 def _goals(record: dict, root: str) -> dict[str, dict]:
@@ -190,10 +185,10 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     units, states = index.configure_roots(record.get("units"), record.get("workspace"))
     lists = sorted({posixpath.dirname(rel) or "." for rel in files if posixpath.basename(rel) == premap_cmake.FILE},
                    key=lambda folder: (folder.count("/"), folder))
-    roots = [top for top in lists if not any(other != top and _inside(top, other) for other in lists)
-             and any(_inside(unit, top) for unit in units)]  # a top configure reaches what it adds below it
+    roots = [top for top in outermost(lists)
+             if any(inside(unit, top) for unit in units)]  # a top configure reaches what it adds below it
     made = {root: configure for root, configure in _made(record).items()
-            if not (root in lists and any(_inside(root, top) for top in roots))}  # a folder CMake builds is CMake's
+            if not (root in lists and any(inside(root, top) for top in roots))}  # a folder CMake builds is CMake's
     meson_tops = _meson_tops(record, files)
     autotools_tops = _autotools_tops(record)
     bazel_tops = _bazel_tops(record, files)
@@ -202,11 +197,11 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
         root, cause = posixpath.normpath(state["root"]), state["cause"]
         if cause.startswith(f"built with {MAKE}:") and root in made:
             return True
-        if cause.startswith("built with meson:") and any(_inside(root, top) for top in meson_tops):
+        if cause.startswith("built with meson:") and any(inside(root, top) for top in meson_tops):
             return True
-        if cause.startswith("built with autotools:") and any(_inside(root, top) for top in autotools_tops):
+        if cause.startswith("built with autotools:") and any(inside(root, top) for top in autotools_tops):
             return True
-        if cause.startswith("built with bazel:") and any(_inside(root, top) for top in bazel_tops):
+        if cause.startswith("built with bazel:") and any(inside(root, top) for top in bazel_tops):
             return True
         return False
 
@@ -514,4 +509,4 @@ def _unobserved(runs: list[dict], entries: list[dict], sites: list[dict]) -> lis
                        "its recipes ran no C or C++ program of the project that Callgrind traces"}
             for run, entry in zip(runs, entries)
             if run["runner"] == MAKE and entry.get("state") == "ran" and entry.get("exit_code") == 0
-            and not any(_inside(posixpath.dirname(site["file"]) or ".", run["root"]) for site in sites)]
+            and not any(inside(posixpath.dirname(site["file"]) or ".", run["root"]) for site in sites)]

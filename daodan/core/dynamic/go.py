@@ -37,6 +37,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 from daodan.core import dynamic
 from daodan.core import preparation
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
+from daodan.core.paths import inside
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
@@ -58,10 +59,6 @@ def external(callee: dict) -> dict:
     return {"manager": "go", "package": callee.get("module"), "version": None}
 
 
-def _inside(rel: str, folder: str) -> bool:
-    return folder == "." or rel == folder or rel.startswith(folder + "/")
-
-
 def plan(record: dict, files: list[str], read) -> ObservationPlan:
     """`{runs, gaps, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root, runner,
     argv}`, the command a `tests` entry declares for the module (`dynamic.declared`, with its `declared_in`) else
@@ -74,9 +71,9 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
             "kind": "no_tests", "detail": "the pre-map names no Go module (a go.mod): no `go test` to run"}]}
     runs, gaps = [], []
     for root in roots:
-        nested = [other for other in roots if other != root and _inside(other, root)]
-        tested = any(rel.endswith("_test.go") and _inside(rel, root) and "testdata" not in rel.split("/")
-                     and not any(_inside(rel, other) for other in nested) for rel in files)
+        nested = [other for other in roots if other != root and inside(other, root)]
+        tested = any(rel.endswith("_test.go") and inside(rel, root) and "testdata" not in rel.split("/")
+                     and not any(inside(rel, other) for other in nested) for rel in files)
         chosen = dynamic.declared(record, RUNNER, root)
         if tested:
             runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
