@@ -1,11 +1,13 @@
 """Freeze, per project, Step 4's assignments and the stack review's input in inputs/<case>.json. No model is asked.
 
-    modal run tests/modal_pytest.py --command "python benchmarks/stack-review/discover.py" \
-        --fetch benchmarks/stack-review/inputs/actual.json,...,benchmarks/stack-review/inputs/alacritty.json
+    modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py atuin" \
+        --fetch benchmarks/stack-review/inputs/atuin.json
 
-The project is fetched at its pin and analysed up to `find_modules` with the worker's tools; nothing of the project
-runs here (Daodan runs a build tool only in its container, and a missing container is a gap of the record). The arms
-then read only the frozen file: the same snapshots, questions and evidence for B and C and every repetition.
+On the VM worker with Daodan's own Kiri: the workspace members of a monorepo come from the build tools' own models
+(`npm`, `cargo`, `gradle`), which run only in Daodan's container; without it a monorepo is one virtual module and the
+labels on its members go unscored. One case per invocation keeps within the VM's hour. The project is fetched at its
+pin and analysed up to `find_modules`; nothing of the project runs outside that container. The arms then read only the
+frozen file: the same snapshots, questions and evidence for B and C and every repetition.
 """
 import json
 import sys
@@ -20,11 +22,12 @@ from corpus import CASES, source  # noqa: E402
 
 
 def frozen(case: str) -> dict:
-    from daodan.core import modules, pipeline, snapshot
+    from daodan.core import container, modules, pipeline, snapshot
     from daodan.core.delegated_tasks import stack_review
     from real_build_tools import checkout_source
 
     pin = source(case)
+    engine = container.find_engine().name  # a Gap here: without Daodan's container the inputs would miss the members
     with tempfile.TemporaryDirectory() as folder:
         project = Path(folder) / "project"
         checkout_source(project, pin)
@@ -37,7 +40,11 @@ def frozen(case: str) -> dict:
             "paths": physical[unit["id"]], "technologies": sorted(unit.get("technologies") or ()),
             "libraries": sorted({(lib.get("id") or "", lib["ecosystem"], lib["name"]) for lib in unit.get("libraries") or ()}),
         } for unit in record.get("units") or () if unit["id"] in physical}
+        if not any(s["source"].partition("@")[0] == "stack-analyser" and s["state"] == "ran"
+                   for s in facts.get("sources") or ()):
+            raise RuntimeError(f"{case}: the scanner did not run")
         return {"case": case, "repo": pin["repo"], "commit": pin["commit"], "made": date.today().isoformat(),
+                "container": engine,
                 "sources": {s["source"].partition("@")[0]: s["state"] for s in facts.get("sources") or ()},
                 "checkers": record.get("checkers") or [], "gaps": record.get("gaps") or [],
                 "modules": units, "given": stack_review.build(record, facts, graph)}
