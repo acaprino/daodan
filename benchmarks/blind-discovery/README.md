@@ -27,9 +27,10 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 - **Sessions.** `blind_driver.py sessions`, for each endpoint profile on a fresh copy of the prepared run: the App finds
   the links (`App.link`) and, when they are done, maps the system (`App.map`), with the remote engine on that profile.
   Each phase is closed after `--session-timeout` seconds, as when the person closes the App. The App sends these two
-  tasks with no system prompt (only `App.ask` has one), and so does the benchmark. Only this process gets the
-  `daodan-llm` secret (`Sandbox.exec(..., secrets=...)`), after the project's commands have ended; the launcher checks
-  that the secret holds the profile's key before the pipeline starts.
+  tasks with no system prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the
+  only one with the `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run
+  there from the VM, which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them
+  apart), and checks that the secret holds the profile's key before the VM starts.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two

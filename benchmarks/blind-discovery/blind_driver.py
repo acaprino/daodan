@@ -1,4 +1,4 @@
-"""Runs INSIDE the Modal VM Sandbox of `modal_blind.py`, in two steps that the launcher starts one after the other.
+"""Runs inside the Modal sandboxes of `modal_blind.py`, in two steps that the launcher starts one after the other.
 
 `prepare`, with no key in its environment: the project of `/work/real/source.json` at its pinned commit, the run and
 Daodan's pipeline with the project's commands (`run_commands="preselected"`), in Daodan's container on its Kiri
@@ -6,12 +6,13 @@ Daodan's pipeline with the project's commands (`run_commands="preselected"`), in
 `--dangerously-allow-all-hosts` (`pipeline.run(..., allow_all_hosts=True)`): «once» for each public host, «no» for the
 user's own network, for this analysis only, recorded in the journal (AGENTS.md, «Approvazioni di rete nei test Kiri»).
 
-`sessions`, the only step the `daodan-llm` secret reaches, after the pipeline has ended: for each endpoint profile, on
-a fresh copy of the run, Daodan's App (`daodan.core.app.App`) finds the links and then maps the system, as `App._follow`
-chains them after a pass, through the remote engine (`MukadeRemote`) and Daodan's MCP server.
+`sessions`, in the sandbox that holds the `daodan-llm` secret and never runs the project's code, on the prepared run
+the launcher carried there: for each endpoint profile, on a fresh copy of the run, Daodan's App (`daodan.core.app.App`)
+finds the links and then maps the system, as `App._follow` chains them after a pass, through the remote engine
+(`MukadeRemote`) and Daodan's MCP server.
 
 Both write under `/work`; the launcher scores `/work/blind-output.json` on its own machine against
-`examples/<case>/system.json`, which never enters the sandbox.
+`examples/<case>/system.json`, which never enters a sandbox.
 """
 from __future__ import annotations
 

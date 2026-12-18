@@ -1,24 +1,26 @@
 """Blind system-map discovery on Modal: Daodan's pipeline on its Kiri in a VM, then Daodan's App asks the model.
 
-Copies ONLY `examples/<case>/source.json` into the Modal VM Sandbox (never `system.json`, `graph.json`,
-`commands.json`, or `<case>.daodan`). In the VM, as root, `blind_driver.py prepare` runs the pipeline in Daodan's
-container on its Kiri (`container.find_engine()` -> `kiri_linux.start()`; no Docker or Podman is installed), then
-`blind_driver.py sessions` lets the App find the links and map the system through each endpoint profile. Only that
-second process gets the `daodan-llm` secret (`Sandbox.exec(..., secrets=...)`), once the project's commands have
-ended: the key is never in the environment of the analysis that runs the project's code. The recorded map comes back
-and is scored here against `examples/<case>/system.json`.
+Copies ONLY `examples/<case>/source.json` into the sandboxes (never `system.json`, `graph.json`, `commands.json`, or
+`<case>.daodan`). In a VM, as root, `blind_driver.py prepare` runs the pipeline in Daodan's container on its Kiri
+(`container.find_engine()` -> `kiri_linux.start()`; no Docker or Podman is installed). The prepared run comes through
+this client to a second sandbox, the only one with the `daodan-llm` secret, which never runs the project's code (as in
+`tests/modal_live_llm.py` and `benchmarks/ui-vision/modal_kiri.py`): there `blind_driver.py sessions` lets the App find
+the links and map the system through each endpoint profile. The recorded map is scored here against
+`examples/<case>/system.json`.
 
     uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \\
         --case bank-of-anthos --endpoints openrouter-qwen4-35b \\
         --out benchmarks/blind-discovery/results/bank-of-anthos-qwen4.json
 
-A run costs one VM (4 CPU, 16 GiB) for the pipeline and the sessions; Kiri needs cgroup v2, which a cloud session lacks.
+A run costs one VM (4 CPU, 16 GiB) for the pipeline and a smaller sandbox for the sessions; Kiri needs cgroup v2,
+which a cloud session lacks.
 """
 from __future__ import annotations
 
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import modal
@@ -30,6 +32,7 @@ DRIVER = f"{REMOTE}/benchmarks/blind-discovery/blind_driver.py"
 ENV = ("env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root", f"PYTHONPATH={REMOTE}",
        "DAODAN_MUKADE=/opt/mukade/mukade")
 PREPARE_SECONDS = 3600  # the checkout, the pipeline and the project's commands, Kiri's first start included
+HANDOFF = Path("/work/handoff.tgz")  # the prepared run, carried from the VM to the model's side through this client
 
 image = None
 if modal.is_local():
@@ -64,10 +67,9 @@ def _score_locally(case_dir: Path, raw_result: dict) -> dict:
     return scored
 
 
-def _driven(box, step: str, payload: dict, seconds: int, secrets=()) -> int:
+def _driven(box, step: str, payload: dict, seconds: int) -> int:
     """One step of the driver in the VM, its output streamed here; its exit code."""
-    process = box.exec(*ENV, "python", "-B", DRIVER, step, json.dumps(payload), workdir=REMOTE, timeout=seconds,
-                       secrets=list(secrets))
+    process = box.exec(*ENV, "python", "-B", DRIVER, step, json.dumps(payload), workdir=REMOTE, timeout=seconds)
     for chunk in process.stdout:
         print(chunk, end="", flush=True)
     code = process.wait()
@@ -100,28 +102,45 @@ def main(
 
     secret = modal.Secret.from_name("daodan-llm")
     sessions_seconds = 2 * len(chosen) * (session_timeout + 300)  # the links and the map, each closed in time
-    total = min(PREPARE_SECONDS + sessions_seconds + 600, 24 * 3600)
-    # Strictly blind: ONLY source.json enters the sandbox; never system.json, graph.json, or .daodan.
+    # Strictly blind: ONLY source.json enters the sandboxes; never system.json, graph.json, or .daodan.
     sandbox_image = image.add_local_file(source_file, "/work/real/source.json", copy=True)
     boxes = modal.App.lookup("daodan-blind-discovery-boxes", create_if_missing=True)
-    box = modal.Sandbox.create(image=sandbox_image, app=boxes, cpu=4, memory=16384, timeout=total, runtime="vm")
+    # The model's side holds the key and never runs the project's code; the VM that runs it never holds the key.
+    brain = modal.Sandbox.create(image=sandbox_image, app=boxes, cpu=2, memory=8192, secrets=[secret],
+                                 timeout=min(PREPARE_SECONDS + sessions_seconds + 1800, 24 * 3600))
+    vm = None
     raw_output = None
     try:
-        keys = [profiles[name]["key_env"] for name in chosen]
-        check = box.exec("sh", "-c", " && ".join(f'test -n "${key}"' for key in dict.fromkeys(keys)),
-                         secrets=[secret], timeout=60)
-        if check.wait() != 0:  # before the pipeline is paid for
-            raise SystemExit(f"the daodan-llm secret lacks one of {', '.join(dict.fromkeys(keys))}")
-        if _driven(box, "prepare", {"run_commands": run_commands, "commit": commit}, PREPARE_SECONDS):
+        keys = list(dict.fromkeys(profiles[name]["key_env"] for name in chosen))
+        if brain.exec("sh", "-c", " && ".join(f'test -n "${key}"' for key in keys), timeout=60).wait():
+            raise SystemExit(f"the daodan-llm secret lacks one of {', '.join(keys)}")  # before the VM is paid for
+        vm = modal.Sandbox.create(image=sandbox_image, app=boxes, cpu=4, memory=16384, runtime="vm",
+                                  timeout=PREPARE_SECONDS + 1200)
+        if _driven(vm, "prepare", {"run_commands": run_commands, "commit": commit}, PREPARE_SECONDS):
             raise SystemExit("the preparation failed: its output is above")
-        _driven(box, "sessions", {"endpoints": chosen, "session_timeout": session_timeout}, sessions_seconds,
-                secrets=[secret])
-        reader = box.exec("cat", "/work/blind-output.json", timeout=60)
+        with tempfile.TemporaryDirectory(prefix="blind-") as folder:
+            handoff = Path(folder) / HANDOFF.name
+            packed = vm.exec("tar", "-C", "/work", "--exclude=analysis/source/.git", "-czf", str(HANDOFF),
+                             "analysis", "prepared-run", "prepared.json", timeout=1200)
+            if packed.wait():
+                raise SystemExit(f"the prepared run was not packed: {packed.stderr.read()[-1000:]}")
+            vm.filesystem.copy_to_local(str(HANDOFF), handoff)
+            vm.terminate()
+            vm = None
+            print(f"HANDOFF {handoff.stat().st_size} bytes", flush=True)
+            brain.filesystem.copy_from_local(handoff, str(HANDOFF))
+        unpacked = brain.exec("tar", "-C", "/work", "-xzf", str(HANDOFF), timeout=1200)
+        if unpacked.wait():
+            raise SystemExit(f"the prepared run was not unpacked: {unpacked.stderr.read()[-1000:]}")
+        _driven(brain, "sessions", {"endpoints": chosen, "session_timeout": session_timeout}, sessions_seconds)
+        reader = brain.exec("cat", "/work/blind-output.json", timeout=60)
         raw_text = reader.stdout.read()
         if reader.wait() == 0 and raw_text.strip():
             raw_output = json.loads(raw_text)
     finally:
-        box.terminate()
+        if vm is not None:
+            vm.terminate()
+        brain.terminate()
 
     if raw_output is None:
         raise SystemExit(1)
@@ -131,7 +150,7 @@ def main(
     report = {
         "case": case,
         "daodan": daodan.strip(),
-        "sandbox": box.object_id,
+        "sandbox": brain.object_id,
         "endpoints": {name: profiles[name]["model"] for name in chosen},
         "source": raw_output["source"],
         "run_commands": raw_output["run_commands"],
