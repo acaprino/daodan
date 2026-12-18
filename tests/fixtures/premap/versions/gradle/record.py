@@ -1,4 +1,5 @@
-"""Record Gradle's answers for a case into `<case>.json` beside this file, on Modal only:
+"""Record Gradle's answers for a case into `<case>.json` beside this file, in a container
+only (Modal, or tests/modal_pytest.py's image locally):
 
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/versions/gradle/record.py <case>" \
         --fetch tests/fixtures/premap/versions/gradle/<case>.json

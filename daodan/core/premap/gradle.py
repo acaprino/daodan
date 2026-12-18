@@ -34,9 +34,13 @@ command exited 0 and printed a project record for each of its build files) answe
 `toolchain_undeclared` at its root): what `jvm_files` could not read there is closed by the targets stated, or by none
 set. The command turns configure on demand off, so Gradle configures every project of the root build; an included
 build whose projects print no record in a command was not configured there. The answer of a folder whose build an
-earlier command configured (an included build with its own settings), or that holds a project of a build an earlier
-command printed (a subproject with settings of its own, whose folder that build answers for once configured), is that
-command's, and its own is not read; a build an earlier command printed whose own command stops before its settings is
+earlier command configured in a run that exited 0 (an included build with its own settings, buildSrc), or that holds
+a project of a build an earlier command printed (a subproject with settings of its own, whose folder that build
+answers for once configured), is that command's: the init script lists those folders and SCRIPT runs no Gradle there.
+So is a folder with a settings file among the resources of a project an earlier command configured (a TestKit
+fixture: data that project's build copies, not a build it loads): it has no unit, and Gradle's model answers for its
+Java version. A folder with settings that no earlier command lists (a sample no build includes) is a build of its
+own, configured in its folder. A build an earlier command printed whose own command stops before its settings is
 `model_partial` there, not `model_failed`.
 
 A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
@@ -59,7 +63,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
-from daodan.core.preparation.base import inside
+from daodan.core.paths import outermost
 
 NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.py` GRADLE
 CACHE_KEYS = (
@@ -70,6 +74,7 @@ CACHE_KEYS = (
     "gradle-android-remedy-v1",
     "gradle-build-owners-v1",
     "gradle-build-roots-v1",
+    "gradle-answered-folders-v1",
 )
 DOWNLOAD = (("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
              "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"),)  # what the runner carries
@@ -83,9 +88,12 @@ ANDROID = {"android.compileSdk": ("android-sdk", "platforms;android-"),
            "android.buildToolsVersion": ("android-build-tools", "build-tools;")}
 INIT = Path(__file__).with_name("gradle_model.gradle").read_text(encoding="utf-8")
 # Configure on demand off, Gradle's own switch over a build's `org.gradle.configureondemand`: every project is
-# configured, so a build whose command exits 0 has stated each project's edges, targets and starts.
-SCRIPT = ('i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --no-configure-on-demand'
-          ' --init-script "$i" help')
+# configured, so a build whose command exits 0 has stated each project's edges, targets and starts. A folder an earlier
+# command answers for (the init script's lists) does not run Gradle again: exit 0, no output.
+SCRIPT = ('grep -qsxF "$PWD" /tmp/gradle-answered.txt && exit 0; rm -f /tmp/gradle-configured.txt;'
+          ' i=$(mktemp) && printf %s "$1" > "$i" && gradle --no-daemon --console=plain -q --no-configure-on-demand'
+          ' --init-script "$i" help; r=$?;'
+          ' [ $r -eq 0 ] && cat /tmp/gradle-configured.txt >> /tmp/gradle-answered.txt 2>/dev/null; exit $r')
 # The plugins that give a project the task that starts it, with the task; the first one applied wins. The init script
 # asks the model for these ids (`applies`).
 STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"))
@@ -99,10 +107,9 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
     marks = [rel for rel in context.inventory.files if PurePosixPath(rel).name in SETTINGS + BUILDS]
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
     roots = {_folder(rel) for rel in marks if PurePosixPath(rel).name in SETTINGS}
-    # shortcut: a settings folder whose build another one configures (buildSrc, an included build, a subproject) runs
-    # here too, within the source's one prepare budget, and `read` leaves its answer to that build's; skip that run in
-    # the container (the init script listing the builds it configured) once the Gradle answers are recorded again.
-    tops = [f for f in folders if f in roots or not any(o != f and inside(f, o) for o in folders)]
+    # a settings folder whose build an earlier command configured or printed runs no Gradle in the container (SCRIPT)
+    outer = set(outermost(folders))
+    tops = [f for f in folders if f in roots or f in outer]
     return [{"tool": "gradle", "argv": ["sh", "-c", SCRIPT, "gradle", INIT], "cwd": top,
              "env": {"GRADLE_OPTS": "-Xmx512m", "LC_ALL": "C.UTF-8"}, "phase": "prepare"}
             for top in tops] or None
@@ -141,8 +148,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}
     headers = getattr(getattr(context, "inventory", None), "headers", {})
-    starts, uses, answered, subprojects = [], {}, set(), {}
+    starts, uses, answered, subprojects, resources = [], {}, set(), {}, set()
     for command, result in zip(commands, results):
+        if command["cwd"] in resources:  # a build among a configured project's resources: data of that project
+            answered.add(command["cwd"])
+            continue
         if command["cwd"] in subprojects:  # a project of a build an earlier command printed: that build's answer
             if subprojects[command["cwd"]] in answered:
                 answered.add(command["cwd"])
@@ -206,6 +216,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         answered |= {build_root for build_root, files in scripted
                      if result["returncode"] == 0 and all(file in configured for file in files)}
         for project in (r for r in records if r["kind"] == "project"):
+            resources |= {rel(folder) for folder in project.get("resourceBuilds") or ()} - {None}
             key = owners.get(project["buildFile"])
             unit, build_file = units.get(key), rel(project["buildFile"])
             if unit is not None and result["returncode"] == 0:
