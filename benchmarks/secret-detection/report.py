@@ -11,8 +11,9 @@ Two counts answer two questions. `found_by_<scanner>` is detection: the scanner 
 little of the value it spans. `masked_whole_by_daodan` is masking: every place each member's value is written in its
 file comes out of `secret_mask.masked` masked, a line break aside (a mask keeps it), with or without a finding of
 Daodan's in the group. A group none of whose values is written in a text file (a binary file, a value a scanner
-decoded) is `not_in_text`, measured by neither. `found_not_masked_whole` names each secret Daodan finds and does not
-mask whole: the scanner whose value keeps the most units in the clear at one place, those units and its length.
+decoded) is `not_in_text`: it still counts in `found_by_<scanner>`, and `masked_whole_by_daodan` leaves it out.
+`found_not_masked_whole` names each secret Daodan finds and does not mask whole: the scanner whose value keeps the most
+units in the clear at one place, those units and its length.
 """
 from __future__ import annotations
 

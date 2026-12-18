@@ -50,7 +50,8 @@ It is strict: a second opinion's value that takes a setting name or a key block'
 masked whole when Daodan masks the secret alone. `found_not_masked_whole` lists each `provider_token` and
 `chosen_secret` Daodan finds and does not mask whole, with the units its worst value keeps in the clear and its length,
 for a reader to check. A group none of whose values is written in a text file (a binary key store, a value a scanner
-decoded) is `not_in_text`, and neither count measures it. The tables up to 17 December 2026 count detection only.
+decoded) is `not_in_text`: it still counts in `found_by_<scanner>`, and `masked_whole_by_daodan` leaves it out. The
+tables up to 17 December 2026 count detection only.
 
 **Labels.** Every finding of `daodan` and `canary`, and every finding of a second opinion that `daodan` lacks, gets
 one label, read in the project at its line (`labels.json`):

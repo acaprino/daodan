@@ -102,11 +102,15 @@ def test_second_opinion_intake_counts_missing_providers_by_project_without_value
 
 def test_the_corpus_report_counts_a_secret_masked_whole_apart_from_one_found(tmp_path, monkeypatch):
     """ENG-9: a group with a finding of Daodan's is found (detection); it is masked whole only when every place each
-    member's value is written comes out of `secret_mask.masked` masked. A value in a binary file is neither."""
+    member's value is written comes out of `secret_mask.masked` masked, line breaks aside. A value masked at its
+    setting and written again in the clear is found, not masked whole; a key block masked across its line breaks is
+    masked whole. A value in a binary file is `not_in_text`: found by its scanner, never masked whole."""
     import hashlib
     import importlib.util
     import sys
     from pathlib import Path
+
+    from secret_formats import ALNUM, BY_NAME, Draw
 
     path = Path(__file__).resolve().parents[1] / "benchmarks" / "secret-detection" / "report.py"
     spec = importlib.util.spec_from_file_location("secret_report_masking", path)
@@ -115,32 +119,45 @@ def test_the_corpus_report_counts_a_secret_masked_whole_apart_from_one_found(tmp
     monkeypatch.setattr(report, "HERE", tmp_path)
     found, other, apart = ("ghp" + "_" + chars * 9 for chars in ("a1B2", "c3D4", "e5F6"))
     word = "abcdefghijklmnopqrst"  # no rule masks it: Daodan's finding below spans part of it and masks nothing
+    chosen = Draw("report-masking").chars(ALNUM, 23) + "7"  # values built at run time, never operative
+    block = BY_NAME["pkcs8-private-key"].value("report-masking").replace("\n", "\r\n")
     project = tmp_path / "synthetic" / "project"
     project.mkdir(parents=True)
-    (project / "app.env").write_text(f"GITHUB_TOKEN={found}\ncolour = \"{word}\"\nDEPLOY_TOKEN={other}\n",
-                                     encoding="utf-8")
+    # The setting comes first: a count that stopped at the first place `chosen` is written would call it masked.
+    (project / "app.env").write_text(f"GITHUB_TOKEN={found}\ncolour = \"{word}\"\nDEPLOY_TOKEN={other}\n"
+                                     f"SECRET_KEY={chosen}\n# rotated from {chosen}\n", encoding="utf-8")
+    (project / "id.pem").write_bytes(block.encode() + b"\r\n")
     (project / "blob.bin").write_bytes(b"\0" + apart.encode())
+    texts = {name: report.mask_of(project, name)[1].decode("utf-16-le") for name in ("app.env", "id.pem")}
+    assert f"SECRET_KEY={'*' * 24}\n# rotated from {chosen}\n" in texts["app.env"]  # the setting alone is masked
+    assert set(texts["id.pem"]) == {"*", "\r", "\n"}  # the whole block is masked, its line breaks kept
 
     def item(file, line, value):
         return {"file": file, "line": line, "rule": "synthetic", "value": value,
                 "sha256": hashlib.sha256(value.encode()).hexdigest()[:16]}
 
-    raw = {"daodan": [item("app.env", 1, found), item("app.env", 2, word[:8])],
+    raw = {"daodan": [item("app.env", 1, found), item("app.env", 2, word[:8]), item("app.env", 4, chosen),
+                      item("id.pem", 1, block)],
            "gitleaks": [item("app.env", 2, word), item("blob.bin", 1, apart)],
            "trufflehog": [item("app.env", 1, found), item("app.env", 3, other)]}
     (tmp_path / "synthetic" / "secrets.json").write_text(json.dumps(raw), encoding="utf-8")
-    keys = [f"synthetic:{one['file']}:{one['line']}:{one['sha256']}"
-            for one in (raw["daodan"][0], raw["daodan"][1], raw["trufflehog"][1], raw["gitleaks"][1])]
-    labels = {key: {"label": "provider_token"} for key in keys}
+    keys = {name: f"synthetic:{one['file']}:{one['line']}:{one['sha256']}" for name, one in (
+        ("found", raw["daodan"][0]), ("word", raw["daodan"][1]), ("chosen", raw["daodan"][2]),
+        ("block", raw["daodan"][3]), ("other", raw["trufflehog"][1]), ("apart", raw["gitleaks"][1]))}
+    labels = {key: {"label": "chosen_secret" if name == "chosen" else "provider_token"} for name, key in keys.items()}
     (tmp_path / "labels.json").write_text(json.dumps(labels), encoding="utf-8")
     summary = tmp_path / "summary.json"
     monkeypatch.setattr(sys, "argv", ["report.py", str(tmp_path), "--out", str(summary)])
     assert report.main() == 0
     result = json.loads(summary.read_text())
-    counts = result["by_label"]["provider_token"]
-    assert counts["found_by_daodan"] == 2 and counts["missed_by_daodan"] == 2
-    assert counts["masked_whole_by_daodan"] == 2 and counts["not_in_text"] == 1
-    assert result["found_not_masked_whole"] == {"provider_token": [[keys[1], "gitleaks", 20, 20]], "chosen_secret": []}
+    tokens, chosen_secrets = result["by_label"]["provider_token"], result["by_label"]["chosen_secret"]
+    assert tokens["found_by_daodan"] == 3 and tokens["missed_by_daodan"] == 2
+    assert tokens["found_by_gitleaks"] == 2  # `word`, and `apart`, which is in no text but still found
+    assert tokens["masked_whole_by_daodan"] == 3 and tokens["not_in_text"] == 1  # found, other, block; apart
+    assert chosen_secrets["found_by_daodan"] == 1 and chosen_secrets["masked_whole_by_daodan"] == 0
+    assert chosen_secrets["not_in_text"] == 0
+    assert result["found_not_masked_whole"] == {"provider_token": [[keys["word"], "gitleaks", 20, 20]],
+                                                "chosen_secret": [[keys["chosen"], "daodan", 24, 24]]}
 
 
 def test_failed_intake_preserves_the_shipped_file(tmp_path, monkeypatch):
