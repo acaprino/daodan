@@ -578,6 +578,21 @@ class MarkJoinTests(unittest.TestCase):
             self.assertEqual(entries["doctrinephp"]["from"], ["additions", "simple-icons", "stack-analyser"])
             self.assertEqual(sorted(p.name for p in (data / "marks").iterdir()), ["doctrinephp.svg", "stripe.svg"])
 
+    def test_simple_icon_false_keeps_another_brand_s_icon_of_the_same_name_off_the_entry(self):
+        """GNU Make's id is `make`, and Simple Icons' `make` is Make.com's: a record's `simple_icon: false` says so."""
+        icons = [*self.ICONS, {"title": "Make", "slug": "make", "hex": "6D00CC"}]
+        raw = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1h22z"/></svg>'
+        entries = {"make": {"id": "make", "name": "GNU Make", "mark": None, "from": ["additions", "stack-analyser"]}}
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            official = registry_build._mark_records([{"id": "make", "simple_icon": False, "by": "daodan"}])
+            self.assertEqual(official, {"make": {"simple_icon": False}})
+            self.assertEqual(registry_build.apply_marks(entries, icons, lambda slug: raw, data, official), [])
+            self.assertEqual((entries["make"]["mark"], entries["make"]["from"]), (None, ["additions", "stack-analyser"]))
+            self.assertEqual(list((data / "marks").iterdir()), [])
+            registry_build.apply_marks(entries, icons, lambda slug: raw, data, {})
+            self.assertEqual(entries["make"]["mark"], "marks/make.svg")  # without the record the id joins it
+
 
 class TileTests(unittest.TestCase):
     def test_a_mark_is_centred_whole_in_the_tile_without_its_title_and_with_its_root_s_drawing(self):
@@ -718,6 +733,10 @@ class RuneMarkTests(unittest.TestCase):
         for rune in ("", None, True, 3):
             self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "rune": rune, "by": "catalog"}]),
                              ["additions: e0: rune is the slug of a brand, or false for none"])
+        for slug in ("doctrine", False):
+            self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "simple_icon": slug, "by": "catalog"}]), [])
+        self.assertEqual(registry_build.check(value, additions=[{"id": "e0", "simple_icon": True, "by": "catalog"}]),
+                         ["additions: e0: simple_icon is the slug of a brand, or false for none"])
 
 
 class DistributedMarkTests(unittest.TestCase):

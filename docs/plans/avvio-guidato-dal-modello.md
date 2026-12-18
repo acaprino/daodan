@@ -230,8 +230,8 @@ e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il pro
 seconda lettura delle pagine, frase per frase, ha portato sei di queste schede alla revisione 2 (il
 [registro](../reference/planner-cards.md#register) dice che cosa è cambiato). Su richiesta del proprietario l'anagrafica delle
 tecnologie (`service-registry.json`) collega le schede: la voce della tecnologia porta `card`, il file
-dell'esperto che la tiene. Le 49 schede con un ID di Stack Analyzer hanno il collegamento; i sette programmi non
-hanno una voce nell'anagrafica.
+dell'esperto che la tiene. Tutte le 56 schede hanno il collegamento: dalla versione `1.27.6-daodan.19` Stack Analyzer
+riconosce anche i sette programmi (make, Meson, Bazel, just, Task, tox e mise), che quindi hanno una voce.
 
 **Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
 Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack

@@ -24,7 +24,7 @@ from daodan.core.container import Gap
 
 VERSION = "1.27.6-daodan.19"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
-SHA256 = "0cbd6601de4ca9c6a16905a901930b5d3248eb57f8037b5bde0913c84bc5b5a7"  # of the `.tgz` above
+SHA256 = "adc069a66bbdde2ca5c93ceae55a543710ad4edcded1fc655ac2941f7e873c3f"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",

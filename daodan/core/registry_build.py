@@ -179,9 +179,9 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: mark_source is {', '.join(PACKAGE_KEYS)}: https URLs, the sha256 and a safe member")
     problems += [f"additions: {record.get('id')} has {field}, the rules are Stack Analyzer's"
                  for record in additions or () for field in ("signs", "wrong_signs") if field in record]
-    problems += [f"additions: {record.get('id')}: rune is the slug of a brand, or false for none"
-                 for record in additions or () if "rune" in record
-                 and not (record["rune"] is False or isinstance(record["rune"], str) and record["rune"])]
+    problems += [f"additions: {record.get('id')}: {field} is the slug of a brand, or false for none"
+                 for record in additions or () for field in ("rune", "simple_icon") if field in record
+                 and not (record[field] is False or isinstance(record[field], str) and record[field])]
     if data is not None:
         named = {e.get("mark") for e in value["entries"]}
         problems += [f"{MARKS}/{f.name}: no entry names this file" for f in sorted((data / MARKS).glob("*"))
@@ -305,10 +305,12 @@ def _low_contrast(colour: str) -> bool:
 
 
 def _mark_records(records: list[dict]) -> dict[str, dict]:
-    """Per-entry mark metadata from `registry-additions.json` (`mark`, `mark_source`, `simple_icon`)."""
+    """Per-entry mark metadata from `registry-additions.json` (`mark`, `mark_source`, `simple_icon`, which may be
+    false)."""
     merged: dict[str, dict] = {}
     for record in records:
-        fields = {k: record[k] for k in ("mark", "mark_source", "simple_icon") if record.get(k)}
+        fields = {k: record[k] for k in ("mark", "mark_source", "simple_icon")
+                  if record.get(k) or k == "simple_icon" and record.get(k) is False}
         if fields:
             merged.setdefault(record["id"], {}).update(fields)
     return merged
@@ -318,7 +320,8 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
     """Give each entry its mark: the Simple Icons one, written clean into `data/marks` in Daodan's tile (dark under 3:1
     on white), else its official one (`official`: id to a record with `mark`, a file kept as it is,
     `mark_source`, a package it is downloaded from, or `simple_icon`, an explicit Simple Icons slug when the curated
-    name differs). Files nobody names are removed. Returns what it refused, one line each."""
+    name differs, or false when the icon of the entry's name or id is another brand's). Files nobody names are removed.
+    Returns what it refused, one line each."""
     index, by_slug, refused, keep = mark_index(icons), {icon["slug"]: icon for icon in icons}, [], set()
     folder = data / MARKS
     folder.mkdir(parents=True, exist_ok=True)
@@ -326,7 +329,7 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
         record = official.get(ident) or {}
         sources, mark, package = set(entry["from"]) - {"simple-icons"}, record.get("mark"), record.get("mark_source")
         slug = record.get("simple_icon")
-        icon = by_slug.get(slug) if slug else simple_icon(entry, index)
+        icon = None if slug is False else by_slug.get(slug) if slug else simple_icon(entry, index)
         if slug and icon is None:
             refused.append(f"{ident}: unknown simple_icon slug {slug}")
         if icon:

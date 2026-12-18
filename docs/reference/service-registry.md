@@ -14,7 +14,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.18` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.19` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |
@@ -28,7 +28,8 @@ The licences and attributions of the sources are in
 A record of `registry-additions.json` names an entry by `id`. With a `name` it makes the entry; without one it adds
 to an entry that exists. Any of `name`, `kind`, `type`, `site`, `category` and `surface` it carries replaces the
 entry's (`registry_build.apply_additions`); its `mark` or `mark_source` stands where Simple Icons gives no mark
-(`registry_build.apply_marks`). A person or a model writes a record; `by` notes
+(`registry_build.apply_marks`). `simple_icon` names the Simple Icons slug where the names differ, or is false where the
+icon of the entry's name or id is another brand's (`make` is GNU Make, Simple Icons' `make` is Make.com). A person or a model writes a record; `by` notes
 which, for whoever maintains the file, and the built registry does not carry it.
 
 ## Fields Daodan's code decides

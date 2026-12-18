@@ -142,7 +142,7 @@ def tree(decl: dict) -> dict:
     row("s2", "p2", "collegamenti lessicali", "resolution.py", "regola", "host", "Codice nostro", "Lega una chiamata solo quando il nome ha un unico candidato. Nessun tipo inferito.", all=True)
 
     # 3 tecnologie (recognize_stack)
-    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Stack Analyzer, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Un URL è solo una menzione del servizio.", all=True)
+    row("s3", "p3", "stack-analyser", "stack_analyser.py, stack_recognition.py", "strumento", "host", "Il nostro modulo, con il Node di Daodan", "Riconosce le tecnologie e le dipendenze dichiarate senza eseguire il progetto. Un URL è solo una menzione del servizio.", all=True)
 
     # 4 moduli (find_modules)
     row("s4", "p4", "dipendenze dello stack", "premap/stack_packages.py", "dato", "host", "Risultato del passo 3", "Unisce le dichiarazioni già raccolte alle altre fonti e conserva file, vincoli e condizioni.", all=True, declared="stack-analyser")

@@ -25,9 +25,9 @@ decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds th
 `tests/test_planner_context.py` checks the key, the uniqueness and the size.
 
 The [service registry](service-registry.md#fields-daodans-code-decides) links each card: the technology's entry
-holds `card`, the file of the expert whose `PLANNING` has it, from `daodan/core/` (`preparation/node.py`). The
-seven cards keyed by a program (`make`, `meson`, `bazel`, `just`, `task`, `tox`, `mise`) have no entry, because
-Stack Analyzer does not recognize those programs. `tests/test_codebase_map_service_registry.py` checks that the
+holds `card`, the file of the expert whose `PLANNING` has it, from `daodan/core/` (`preparation/node.py`). Every card
+has an entry: since `1.27.6-daodan.19` Stack Analyzer also recognizes the seven programs that key a card (`make`,
+`meson`, `bazel`, `just`, `task`, `tox`, `mise`). `tests/test_codebase_map_service_registry.py` checks that the
 links match the cards.
 
 ## Maintaining the cards
