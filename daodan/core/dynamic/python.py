@@ -61,6 +61,11 @@ PYTHON, PYTHON3 = (3, 12, 3), "/usr/bin/python3"  # CPython in the pinned Ubuntu
 MONITORING = (3, 12)  # sys.monitoring, which the recorder is built on
 VERIFIED = ((3, 12), (3, 13))  # the releases the recorder's placing of a `with` block's exit is verified on
 PYTEST = "9.1.1"  # brought where the project declares pytest and its environment does not hold it
+# CPUs: the tests count them as their Python does (`os.cpu_count()`, the machine's before 3.13); the run is pinned to
+# the shape's CPUs with `taskset` and gets their number in DAODAN_CPUS and Python's caps (`preparation.resources`,
+# `preparation.python.WORKERS`), which a tox run hands its commands (`preparation.tox.PASS_ENV`). Memory: the
+# container's limit, what the host gives and at least `MEMORY`, or the person's setting (`container.granted`). A run
+# the kernel kills for memory before `LIMIT` is `tests_killed`, with that limit in GB and its log's tail (`_outcome`).
 MEMORY = 3 * 2**30
 LIMIT = 3600  # the seconds one run of the tests may take: the recorder costs 6 to 10 times the suite's time
 OUT, SITE = "/daodan/out", "/daodan/site"
