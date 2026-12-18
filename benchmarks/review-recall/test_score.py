@@ -148,3 +148,22 @@ def test_the_matrix_counts_the_causes_of_each_missed_defect_over_the_runs():
                                                                      (["srv/orders.py", "web/api.ts"], 1.0))]
     table = score.matrix(NEEDS, rows)["flow-groups"]
     assert table["causes"] == {"D1": {"use": 2, "interpretation": 1}} and table["brief_rate"] == 1.0
+
+
+def test_a_link_and_a_flow_count_as_seen_when_one_worker_read_both_ends_of_each_link():
+    jobs = [job(["srv/orders.py", "srv/report.py"], read=["srv/orders.py", "srv/report.py", "docs/api.md"]),
+            job(["web/api.ts"], read=["web/api.ts"])]
+    record = {**run("flow-groups"), "map_use": {"jobs": jobs},
+              # The link to a file outside the jobs' paths is no link of the review.
+              "linked": [["srv/orders.py", "srv/report.py"], ["srv/orders.py", "web/api.ts"], ["docs/api.md", "srv/orders.py"]],
+              "flows": {"web/api.ts::save": [["srv/orders.py", "web/api.ts"], ["srv/orders.py", "srv/report.py"]],
+                        "srv/report.py::total": [["srv/orders.py", "srv/report.py"]],
+                        "docs/build.py::main": [["docs/api.md", "docs/build.py"]]}}
+    row = score.score(CASE, record, {})
+    assert (row["link_read_rate"], row["flow_read_rate"]) == (0.5, 0.5)
+    assert score.matrix(CASE, [row])["flow-groups"]["link_read_rate"] == 0.5
+    jobs[1]["read"]["w"].append("srv/orders.py")
+    assert score.seen(record) == (1.0, 1.0)
+    assert score.seen({**record, "linked": []}) == (None, 1.0) and score.seen({**record, "flows": None})[1] is None
+    assert score.seen({**record, "linked": None}) == (None, None)
+    assert score.seen(run("flow-groups")) == (None, None)  # a run from before the record

@@ -18,8 +18,8 @@ A run that is not the configuration it claims is `invalid` (README, `## Method`)
 and the review's stream say what it was: `run.json` keeps the bound map, each discovery job's map documents, the ones
 its workers did not Read and the share of workers that read them all, then the files at the other end of each job's
 cut links and the share of them its workers Read, the files of each job's record its workers' briefs do not name
-and the files each worker Read (`map_use`), the pairs of files a link of the map joins (`linked`), and the reasons a
-run is not what it claims (`not_as_claimed`).
+and the files each worker Read (`map_use`), the pairs of files a link of the map joins (`linked`) and, for each entry
+point, those the links of its flow join (`flows`), and the reasons a run is not what it claims (`not_as_claimed`).
 
 Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, which Claude
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
@@ -285,11 +285,16 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
             "map_reads": sum(path.startswith(tree) for worker in discovery for path in reads.get(worker, ()))}
 
 
-def linked(manifest: Path) -> list[list[str]]:
-    """The pairs of files the run's links join, with the link rules the map session recorded or none."""
+def linked(manifest: Path) -> tuple[list[list[str]], dict[str, list[list[str]]]]:
+    """The pairs of files the run's links join, with the link rules the map session recorded or none; and for each
+    entry point the pairs the links of its flow join (`flows.trace`, `from`), left out when the flow stays in one
+    file."""
     from daodan.core import flows
     rules = manifest.with_name("flow-rules.json")
-    return file_pairs(flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else []))
+    links = flows.cached_links(manifest, flows.load_rules(rules) if rules.is_file() else [])
+    traced = {symbol: file_pairs({"edges": flows.trace(links, symbol, "from")["edges"]})
+              for symbol in dict.fromkeys(entry["symbol"] for entry in links["entries"])}
+    return file_pairs(links), {symbol: pairs for symbol, pairs in traced.items() if pairs}
 
 
 def as_claimed(configuration: str, use: dict) -> list[str]:
@@ -421,10 +426,10 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
     prepared = prepared_review((project, Path("/tmp")), started) if len(sessions) == 2 else None
     use = map_use(WORK / "review.jsonl", prepared) if len(sessions) == 2 else None
     mismatch = as_claimed(configuration, use) if use else []
-    pairs = unlinked = None
+    pairs = flow_pairs = unlinked = None
     if use:
         try:
-            pairs = linked(manifest)
+            pairs, flow_pairs = linked(manifest)
         except Exception as error:  # noqa: BLE001 - a paid review is not lost to an account of the map's links
             unlinked = repr(error)
     return {"configuration": configuration, "model": model, "claude_code": CLAUDE_CODE,
@@ -432,7 +437,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
             else "invalid" if mismatch else "reported" if report and len(sessions) == 2 else "no_report",
             "cause": failed and (failed["answer"] or failed["subtype"] or f"exit {failed['exit']}")
             or "; ".join(mismatch) or None,
-            "map_use": use, "not_as_claimed": mismatch, "linked": pairs, "linked_error": unlinked,
+            "map_use": use, "not_as_claimed": mismatch, "linked": pairs, "flows": flow_pairs, "linked_error": unlinked,
             "findings": findings,
             "tokens": sum(one["tokens"] for one in sessions) if sessions and known("tokens") else None,
             "cost_usd": round(sum(one["cost_usd"] for one in sessions), 4) if sessions and known("cost_usd") else None,
