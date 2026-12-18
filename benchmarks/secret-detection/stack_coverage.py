@@ -130,7 +130,8 @@ def status(keys: list[str], own: list[str], cases: dict, settings: set[str], sha
     if passed == 0:
         return "missed"
     if passed < len(keys):
-        return "partial"
+        # A pass with no intended ID is another issuer's rule, a diagnostic: beside a miss it covers nothing.
+        return "partial" if any(cases[k]["passed"] and cases[k]["id"] for k in keys) else "missed"
     if any(not cases[k]["id"] for k in keys):
         return "other_rule"
     if any(k not in settings and cases[k]["id"] not in shared for k in own):

@@ -253,6 +253,23 @@ def test_another_issuers_partial_mask_is_a_reviewed_diagnostic_never_coverage(au
     assert audit.classify({"apollo-server": {}}, cases, direct, plan)["apollo-server"]["status"] == "missed"
 
 
+def test_a_pass_by_another_issuers_rule_beside_a_miss_is_missed_never_partial(audit):
+    """dotenv's `DOTENV_KEY` is masked whole by Cursor's `cursor.integrations`, a reviewed diagnostic, and no rule reads
+    the key dotenvx writes to `.env.keys`: no case passes with an intended ID, so dotenv is `missed`, its diagnostic
+    still in the case. One pass with its intended ID beside the same miss is `partial`."""
+    fixtures = [row for row in audit.probes() if row[0] == "dotenv"]
+    plan = review()
+    miss(plan, ["dotenv/.env.keys"], "shape-not-known")
+    plan["known_other_rules"]["dotenv/DOTENV_KEY"] = ["cursor.integrations"]
+    cases, direct, errors = audit.evaluate(fixtures, plan)
+    diagnostic = cases["dotenv/DOTENV_KEY"]
+    assert not errors and len(cases) == 2 and not cases["dotenv/.env.keys"]["passed"]
+    assert diagnostic["passed"] and not diagnostic["id"] and diagnostic["hits"] == ["cursor.integrations"]
+    assert audit.classify({"dotenv": {}}, cases, direct, plan)["dotenv"]["status"] == "missed"
+    covered = {**cases, "dotenv/DOTENV_KEY": {**diagnostic, "id": "cursor.integrations"}}
+    assert audit.classify({"dotenv": {}}, covered, direct, plan)["dotenv"]["status"] == "partial"
+
+
 def test_a_users_application_default_credentials_file_holds_what_google_auth_reads(audit):
     """A declared gap needs the documented shape as much as a declared coverage: google-auth refuses an authorized_user
     file without refresh_token, client_id and client_secret, and the shipped rule masks that whole file."""

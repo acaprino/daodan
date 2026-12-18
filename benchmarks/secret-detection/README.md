@@ -1803,8 +1803,8 @@ deployment frequency or exhaustive support.
 | --- | --- |
 | `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. A case under an ID in `shared_ids` of [stack-review.json](stack-review.json) is never technology-specific. |
 | `setting` | All cases passed only as explicit settings, possibly with a shared protocol case: a `dotenv.*` ID, or an ID whose every catalog variant reads only named files (`rails.master-key` at `RAILS_MASTER_KEY`, `maven.server-password` in `settings.xml`). No issuer-specific token shape is established. |
-| `partial` | Both passing and failing examples exist. For a group member they include the shared credential's other documented forms (`contexts`). Each failing case names its cause. |
-| `missed` | Every assigned example failed. Each failing case names its cause. |
+| `partial` | Both passing and failing examples exist, at least one passing with its intended rule. For a group member they include the shared credential's other documented forms (`contexts`). Each failing case names its cause. |
+| `missed` | Every assigned example failed, or passed only by a rule written for another credential, a diagnostic that covers nothing. Each failing case names its cause. |
 | `other_rule` | The value was protected only by a rule written for another credential. This is a diagnostic, never coverage. |
 | `account` | A reviewed shared credential or parent framework setting passed in every reviewed form. |
 | `protocol` | Only the specified protocol example passed, in every reviewed form, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
@@ -2011,8 +2011,8 @@ section above: 414 of the 541 cases pass.
 | --- | ---: | ---: |
 | `direct` | 193 | 189 |
 | `setting` | 155 | 152 |
-| `partial` | 0 | 257 |
-| `missed` | 0 | 30 |
+| `partial` | 0 | 256 |
+| `missed` | 0 | 31 |
 | `other_rule` | 0 | 3 |
 | `account` | 163 | 91 |
 | `protocol` | 232 | 48 |
@@ -2074,8 +2074,8 @@ The publishers' documentation moved these IDs:
   (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords, and Liquibase's `LIQUIBASE_LICENSE_KEY`), JHipster (its
   JWT secret) and Apollo Server (`APOLLO_KEY`) are `missed`, SQLAlchemy (`DATABASE_URL`) `protocol`. Nx
   (`NX_CLOUD_ACCESS_TOKEN` and `nx.json`) is `partial` and LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct`. dotenv is
-  `partial`: Cursor's `cursor.integrations` masks the `DOTENV_KEY` of dotenv 16.1 to 17 (18.0 removed `.env.vault`),
-  and no rule reads the key of dotenvx, to which dotenv's README now sends encryption.
+  `missed`: Cursor's `cursor.integrations` masks the `DOTENV_KEY` of dotenv 16.1 to 17 (18.0 removed `.env.vault`), a
+  diagnostic that covers nothing, and no rule reads the key of dotenvx, to which dotenv's README now sends encryption.
 - Out of `consumer`, from the review's matrix: RedwoodJS (`SESSION_SECRET`), Blitz (`SESSION_SECRET_KEY`), Yii 2
   (`cookieValidationKey`), Micronaut (`JWT_GENERATOR_SIGNATURE_SECRET` and `application.properties`), Checkov
   (`BC_API_KEY`), Artillery (`ARTILLERY_CLOUD_API_KEY`), Maestro (`maestro cloud --api-key`), Oban
