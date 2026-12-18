@@ -1,7 +1,7 @@
 """Modal VM Sandbox runner for `T3.B.18` (OpenTelemetry auto-instrumentation vs static links and recorders).
 
 Runs real Docker 29.10.0 in a Modal VM Sandbox and executes `driver.py` through Daodan's container code. Stopped
-until Daodan's Kiri runs on Linux (`STOPPED`): that Docker is not Daodan's engine, and the results it holds were
+until it moves onto Daodan's Kiri (`STOPPED`): that Docker is not Daodan's engine, and the results it holds were
 measured on it.
 
     PYTHONUTF8=1 PYTHONIOENCODING=utf-8 modal run benchmarks/frontiers/modal_frontiers.py
@@ -18,9 +18,10 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"
 PM_FIXTURES = REPO / "tests" / "fixtures" / "benchmarks" / "project-model" / "fixtures"
-# Daodan's engine is only its own Kiri, which does not run on Linux yet (docs/backlog.md, «Kiri di Daodan su ogni
-# sistema operativo»): a Docker started here would not be Daodan's engine, so no sandbox starts until it does.
-STOPPED = "Daodan's Kiri does not run on Linux yet, and Daodan never uses Docker: no sandbox is started"
+# Daodan's engine is only its own Kiri, which runs on Linux as root (`daodan/core/kiri_linux.py`). This launcher still
+# starts Docker (docs/backlog.md, «Kiri di Daodan su ogni sistema operativo», B3), so no sandbox starts until it
+# moves onto Kiri.
+STOPPED = "This launcher still starts Docker, which Daodan never uses, and is not on Kiri yet: no sandbox is started"
 
 image = (
     modal.Image.debian_slim(python_version="3.13")

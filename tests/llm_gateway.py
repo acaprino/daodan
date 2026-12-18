@@ -41,7 +41,7 @@ KEY_ENV = "JANURA_LLM_API_KEY"
 LIVE_FLAG_ENV = "DAODAN_LIVE_LLM"
 MODAL_SECRET_NAME = "daodan-llm"
 MUKADE_REPO = "acaprino/mukade"
-MUKADE_TAG = "v0.1.8"  # `MUKADE_VERSION` of `daodan/core/engines.py`
+MUKADE_TAG = "v0.1.14"  # `MUKADE_VERSION` of `daodan/core/engines.py`
 
 _MIN_CONTEXT_WINDOW = 1024
 _MAX_CONTEXT_WINDOW = 100_000_000
@@ -63,6 +63,7 @@ def _validate_endpoint_entry(name: str, entry: Any) -> dict[str, Any]:
         raise ValueError(f"endpoint {name!r} must be a JSON object")
     unknown = set(entry) - _ALLOWED_ENDPOINT_FIELDS
     if unknown:
+        # a subset of the fields Mukade's profiles take (it refuses the rest): only what Daodan's profiles use
         raise ValueError(f"endpoint {name!r} has unknown fields (Mukade deny_unknown_fields): {sorted(unknown)}")
 
     protocol = entry.get("protocol")
@@ -191,16 +192,24 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
     """Ensure a verified `mukade` CLI binary exists, with the `mukade-chat` beside it that runs `ask remote` and
     `models remote` for it, downloading the release asset on demand on Windows.
 
-    Never compiles locally and never extracts `mukade-ui.exe`.
+    Never compiles locally and never extracts `mukade-ui.exe`. A `mukade` already found is kept only at the pinned
+    release (`MUKADE_TAG`): an older one refuses the `--system-file` every Daodan call sends.
     """
+    found = None
     if tag is None:
         existing = find_mukade()
-        if existing:
+        try:
+            found = _verify_mukade_binary(Path(existing)) if existing else None
+        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
+            found = "unknown"
+        if found == MUKADE_TAG.removeprefix("v"):
             return Path(existing)
     if sys.platform != "win32":
         raise RuntimeError(
-            "mukade CLI is not installed on PATH/DAODAN_MUKADE; acaprino/mukade releases publish Windows "
-            "binaries only. On Linux use `python tests/modal_pytest.py --live-llm` or set DAODAN_MUKADE."
+            f"mukade {MUKADE_TAG.removeprefix('v')} is not installed on PATH/DAODAN_MUKADE"
+            + (f" (found {found} at {existing})" if found else "")
+            + "; acaprino/mukade releases publish Windows binaries only. On Linux use "
+            "`python tests/modal_pytest.py --live-llm` or set DAODAN_MUKADE."
         )
 
     release_url = f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag or MUKADE_TAG, safe='')}"
@@ -233,7 +242,9 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
         zip_path = Path(scratch) / str(asset["name"])
         zip_path.write_bytes(data)
         with zipfile.ZipFile(zip_path) as archive:
-            lic_member = next((m for m in archive.namelist() if Path(m).name.lower() == "license"), None)
+            # Mukade's own LICENSE is the shallowest: the release also carries its vendored libraries' licences
+            lic_member = min((m for m in archive.namelist() if Path(m).name.lower() == "license"),
+                             key=lambda m: m.count("/"), default=None)
             # `mukade-chat.exe` first: `mukade.exe` in place means the pair is complete.
             for name in ("mukade-chat.exe", "mukade.exe"):
                 member = next((m for m in archive.namelist() if Path(m).name.lower() == name), None)

@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable` and `hosts`.
+([ADR](../../../docs/adr/2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
 
 ## The record
 
@@ -13,7 +13,7 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | `commands`, `runnable` or `hosts` |
+| `box` | `commands`, `runnable`, `hosts` or `stack_review` |
 | `version` | the task's `VERSION`; a record of another version is read as `missing` |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
@@ -89,6 +89,53 @@ Only `hosts-box.json` holds the review. Its receipt, attribution digest, task ve
 setting govern reuse. A failed or partial review is retried on the next pass. Provider errors
 and events cannot supply free text. Read `host_review.output.proposals` on the global stack.
 No proposal selects a tool, configures a service, creates an edge or establishes use.
+
+## The `stack_review` task
+
+A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)), on by
+default: `find_modules` asks it after the host review, with the three guidance texts, and `daodan delegate
+stack_review <manifest.sqlite>` asks it on request. It needs a fresh pre-map and the `technologies.json` derived from
+exactly it, and it accepts no raw JSON or project root. With no setting (`DAODAN_TASK_STACK_REVIEW` or the shared
+setting) it writes a stub and calls nothing; with no question it makes no call. A failure is the gap
+`box_stack_review_failed` and never fails module discovery.
+
+- **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
+  disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
+  and no assignment; a package keeps the registry id another module's declaration of it has, else its
+  `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the role of an assignment); the omissions of such
+  unmapped packages and images come last, since they can at most flag a catalogue gap. An assignment resting
+  on a file name or suffix alone is no question; one whose file suffix is only the first file Step 4 met is asked with
+  that file name first and the module's other sites after it. One resting only on a sign of an earlier scan is counted
+  as `box_stack_review_stale`.
+- **Sites** of a module: its declarations (`unit.libraries`, with group, optional, marker, target, role and readers'
+  conflicts), the stack signs of this scan in its files (one per site, `technologies.sites`; what Step 4 takes for no
+  module's declaration, a version catalog's package, is none here), its configured services (a compose service only
+  its own image), the CI services of the jobs that run its tests (`dynamic.test_jobs`, the join `module_commands`
+  uses) and the tests runs that install a group it declares. One declaration read by the pre-map and the scanner is
+  one site; the same package in two groups is two; a service is at its own image line, and the scanner's sign joins
+  the service whose image it read.
+- **Coverage**: each call also counts, one row per gap kind with at most `SHOWN` (3) of its paths, the pre-map's and
+  the technologies record's gaps on the module's files (a fragment aside), on its folders or a folder above them (the
+  root `.` above every module, so a folder above two modules reaches both), and those of no place, which bear on every
+  module and count one by one: no site there reads as no evidence. A service's image line is the pre-map's.
+- **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
+  instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
+  not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These
+  budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run removes them, so they do not make
+  a record stale.
+- **Answer**: per question a `decision` (`support`, `challenge`, `suggest`, `unclear`), a `scope` (`application`,
+  `build`, `test`, `example`, `mixed`, `unknown`) and the site numbers it rests on. `check` keeps an answer only when its
+  citations are the question's own and the decision has what it needs: `support` a site beyond a mention or a file
+  name, `challenge` the original site and another, `suggest` sites in two files with one declaration or
+  configuration, `unclear` the scope `unknown`. Each rejected answer is a `box_stack_review_dropped` gap; the questions
+  with no answer are counted in `box_stack_review_unanswered`.
+- **Output**: `proposals`, each the module, candidate, current assignment, issue, decision, scope and the `cited` and
+  `uncited` rows, all joined locally. `stack-review-box.json` is the only file written: `stack.json`,
+  `technologies.json`, plans, tools, approvals and graphs stay as they are.
+- **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, on by default (`ON`); `guidance=()` turns
+  them off, as the benchmark's arm B does. They go into the instructions and the input; the selection does not
+  change. The record's digest covers the
+  instructions' text, so an edit of `SYSTEM` or a guidance text asks again.
 
 ## The `commands` task
 
@@ -184,6 +231,7 @@ daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first c
 daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
 daodan delegate runnable <manifest.sqlite> --prompt
 daodan delegate hosts <manifest.sqlite> --input
+daodan delegate stack_review <manifest.sqlite> --prompt
 ```
 
 For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
@@ -204,6 +252,7 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
   references and checks the evidence before an item can be offered. The same checks apply after a read or a correction.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_module_commands.py` (`module_commands`).
+  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_box_stack_review.py` (`stack_review`),
+  `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).

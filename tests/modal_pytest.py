@@ -209,6 +209,7 @@ def main(args: str = "", command: str = "", fetch: str = ""):
         wanted = [name for name in fetch.split(",") if name]
         code, texts = run.remote(shlex.split(command), wanted)
         for name, text in texts.items():
+            (REPO / name).parent.mkdir(parents=True, exist_ok=True)
             (REPO / name).write_text(text, encoding="utf-8", newline="\n")
             print(f"{name} written")
         if code or len(texts) < len(wanted):

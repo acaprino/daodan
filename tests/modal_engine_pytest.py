@@ -5,11 +5,14 @@ kernel/engine, and those tests skip there.
     modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q"
     modal run tests/modal_engine_pytest.py --smoke CLANG --args "tests/test_codebase_map_indexers_clang.py -k smoke -q"
     modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7 --out report.json" --fetch report.json
+    modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py atuin" \
+        --fetch benchmarks/stack-review/inputs/atuin.json
 
 Daodan's runs go through `container.find_engine()` -> `kiri_linux.start()` (no Docker or Podman is installed): the
 preparation behind Daodan's proxy on its internal network, the execution with no network. The output is streamed and
-the process exit code is preserved. `--keep-sandbox` leaves a successful benchmark's VM available for replay until it
-is terminated.
+the process exit code is preserved. A `--command` gets `examples/` and the folder of each benchmark it names (box-context
+when it names none); `--fetch` takes paths separated by commas. `--keep-sandbox` leaves a successful benchmark's VM
+available for replay until it is terminated.
 """
 from __future__ import annotations
 
@@ -54,8 +57,11 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
         source = f"examples/{case}/source.json"
         mounted = mounted.add_local_file(REPO / source, f"{REMOTE}/{source}", copy=True)
     if command:
-        folders = (("benchmarks/zap-proxy",) if "benchmarks/zap-proxy/" in command
-                   else ("benchmarks/box-context", "examples"))
+        # The benchmarks a command names: its words are paths, no grammar to parse (a word split, not a reader).
+        named = sorted({"/".join(word.split("/")[:2]) for word in shlex.split(command)
+                        if word.startswith("benchmarks/") and (REPO / "/".join(word.split("/")[:2])).is_dir()})
+        folders = (("benchmarks/zap-proxy",) if "benchmarks/zap-proxy" in named
+                   else (*(named or ["benchmarks/box-context"]), "examples"))
         for folder in folders:
             mounted = mounted.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", copy=True,
                                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
@@ -84,8 +90,7 @@ def main(args: str = "", smoke: str = "", report: str = "", command: str = "", f
         err = process.stderr.read()[-3000:]
         if err:
             print(err, flush=True)
-        if fetch:
-            target = Path(fetch)
+        for target in (Path(one) for one in fetch.split(",") if one):
             target.parent.mkdir(parents=True, exist_ok=True)
             box.filesystem.copy_to_local(f"{REMOTE}/{target.as_posix()}", str(target))
         if keep_sandbox and code == 0:

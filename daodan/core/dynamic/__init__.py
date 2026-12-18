@@ -1013,6 +1013,19 @@ def _step_order(item: dict) -> tuple:
     return where, int(number) if number.isdigit() else 0
 
 
+def test_jobs(record: dict, fact: dict) -> set[str]:
+    """The CI jobs that run the tests of `fact`: the jobs of the steps run before them (`ci_steps`) and of their own
+    test steps. A service belongs to one of these jobs where its `_job_prefix` is one."""
+    from daodan.core.preparation import system_packages
+    site = fact.get("declared_in")
+    if not site:
+        return set()
+    jobs = {system_packages.job_of(step["declared_in"]) for step in ci_steps(record, [fact])["steps"]}
+    jobs.update(system_packages.job_of(step["declared_in"]) for step in record.get("ci_steps") or ()
+                if step.get("tests") == site and step.get("test") and not step.get("optional"))
+    return jobs
+
+
 def _job_prefix(declared_in: str) -> str:
     from daodan.core.preparation import system_packages
     if ".services." in declared_in:

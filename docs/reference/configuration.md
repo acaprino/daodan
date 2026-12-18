@@ -78,7 +78,7 @@ on request (`daodan delegate runnable`)
 
 | Variable | Meaning | Values and default |
 | --- | --- | --- |
-| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
+| `DAODAN_TASK_<NAME>` | The engine of one task: `DAODAN_TASK_COMMANDS`, `DAODAN_TASK_RUNNABLE`, `DAODAN_TASK_HOSTS`, `DAODAN_TASK_STACK_REVIEW` | A JSON object with `engine` and the fields of an engine setting (`base_url`, `model`, `endpoint`, `protocol`, `effort`). `api_key_env` names the variable that holds the key: the key itself is never in the object |
 | `DAODAN_TASK` | The engine of every task that has no setting of its own | The same JSON object |
 | `DAODAN_BOX_<NAME>`, `DAODAN_BOX` | Accepted alternative names of the two above | The same JSON object |
 
