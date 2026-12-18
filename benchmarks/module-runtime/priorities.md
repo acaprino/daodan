@@ -17,12 +17,12 @@ it. The figures are measured again with a full run at `develop`.
 | A start held by a test, with no gap | 18 | `13fbb8ac` |
 | System libraries of a Python desktop start | 1 | `6e421450` |
 | An image built from a Dockerfile no one builds, in a context that lacks a `COPY` source (P1 no. 1) | 25 (40 builds) | `c41ef009` |
+| System packages of a build: a gap names the `-dev` package of each module pkg-config lacks; installing them in a run again did not pass its rule (P1 no. 2, README «Result») | 12 | this change |
 
 ## P1, open, in working order
 
 | # | Class | Projects | Side | Official source to use |
 | --- | --- | --- | --- | --- |
-| 2 | System packages of a build (`gpg-error.pc`, `dbus-1.pc`, `webkit2gtk-4.1.pc`): a Rust or Tauri build stops at pkg-config | 10 | Daodan | The same Ubuntu `Contents` indexes as the library table: the `.pc` file gives the `-dev` package. |
 | 3 | Hosts refused at port 80: DigiCert and Symantec CRL and OCSP (NuGet signatures), Ubuntu archives in Node runs | 31 | to verify | |
 | 4 | Toolchain: two versions of one tool in one run (Go `1.19.3` against `1.25.0`), an image tag read as a version (`go alpine`) | 9 + 3 | Daodan | `go.mod` (`go`, `toolchain`) as Go reads it; mise. |
 | 5 | A workspace member not installed («no workspace above names this folder») | 8 | Daodan | The workspace's manager (pnpm, yarn, npm). |
