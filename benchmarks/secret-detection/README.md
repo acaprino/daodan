@@ -1105,6 +1105,20 @@ holds the whole alphabet, and a case drawn from it pins the result. The `.env` r
 deployment checklist reads the key from (`dotenv-signing-secret-env`), lacked `!@#$%^&*()` as well and masked none
 of them; its class now holds them. On the 80 pinned projects neither change adds or removes a finding. All 387 cases pass.
 
+### Instagram's token after the Basic Display API (18 December 2026)
+
+The Instagram case holds `IGQVJ` and base64url at `INSTAGRAM_ACCESS_TOKEN`, the shape Titus's `np.instagram.1` reads.
+It is the token of Instagram's Basic Display API, which Meta ended on 4 December 2024
+([Meta's notice](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api/)), so the
+case stays as a legacy shape. The API that replaced it, the Instagram API with Instagram Login, documents no token
+format, and the review's coverage matrix probes its tokens as `IGAA` and base64url. No pinned catalogue reads that
+shape, nor do Betterleaks 2.0.3 or Gitleaks's master branch, and no project of the 105 holds one (`IGAA` stands there
+only inside longer base64 runs). A second case puts it at the same setting as a known miss
+(`instagram/instagram-login` in `known_misses` of [stack-review.json](stack-review.json)). Instagram is now `partial`
+instead of `direct`: `direct` falls from 193 to 192, and 387 of the 388 cases pass. A rule waits for a documented
+format or a token in 2 projects (rule 11); the hole is among the
+[known secret holes](../../docs/architecture/services/secrets-and-masking.md#known-secret-holes).
+
 ### Labels of another issuer (17 December 2026)
 
 The review's coverage matrix masked 46 values whole under another issuer's label. The mask is right; the label names

@@ -168,7 +168,7 @@
       "superstruct", "typebox", "valibot", "zod"
     ]
   },
-  "known_misses": [],
+  "known_misses": ["instagram/instagram-login"],
   "shared_ids": [
     "connection-string.password.odbc-braced", "curl.auth-header", "database.connection-string",
     "docker.registry-credentials", "http.basic-auth", "jdbc.credentials", "jwt.token", "netrc.credentials",
