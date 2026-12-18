@@ -775,17 +775,19 @@ deployment frequency or exhaustive support.
 | --- | --- |
 | `direct` | All assigned contexts passed with their intended rule, including at least one technology-specific case. A case under an ID in `shared_ids` of [stack-review.json](stack-review.json) is never technology-specific. |
 | `setting` | All cases passed only as explicit settings, possibly with a shared protocol case: a `dotenv.*` ID, or an ID whose every catalog variant reads only named files (`rails.master-key` at `RAILS_MASTER_KEY`, `maven.server-password` in `settings.xml`). No issuer-specific token shape is established. |
-| `partial` | Both passing and failing examples exist. |
-| `missed` | Every assigned example failed. |
-| `other_rule` | The value was protected, with attribution still open. |
-| `account` | A reviewed shared credential or parent framework setting passed. |
-| `protocol` | Only the specified protocol example passed, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
+| `partial` | Both passing and failing examples exist. For a group member they include the shared credential's other documented forms (`contexts`). Each failing case names its cause. |
+| `missed` | Every assigned example failed. Each failing case names its cause. |
+| `other_rule` | The value was protected only by a rule written for another credential. This is a diagnostic, never coverage. |
+| `account` | A reviewed shared credential or parent framework setting passed in every reviewed form. |
+| `protocol` | Only the specified protocol example passed, in every reviewed form, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
 | `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
 | `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
-The scopes are disjoint. Each shared reference points to a single passing case. Count distinct cases
-once, even if several clients consume them. A cloud control-plane credential says nothing about
-data-plane credentials. A curl example says nothing about the same token in a plain header or a file.
+A technology belongs to one group at most. Each group points to one passing case. Its `contexts` are the
+other forms the publisher documents for the same credential, such as the header in a request file or in code,
+an option file or a URL query. A member's own cases add to the group's, and one missed form makes it `partial`.
+Count distinct cases once, even if several clients consume them. A cloud control-plane credential says nothing
+about data-plane credentials. A curl example proves only the curl form.
 A consumer can still handle an application secret.
 
 ### Maintain the mapping
@@ -800,7 +802,11 @@ A consumer can still handle an application secret.
    [Azure service principals](https://learn.microsoft.com/en-us/azure/developer/python/sdk/authentication/service-principal),
    [PostgreSQL URIs](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
    and [HTTP Basic](https://www.rfc-editor.org/rfc/rfc7617). Group `consumer` and `pending` by CLI type.
-3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`.
+   Add a technology to a group only when its publisher documents that credential, never because of a name.
+   List the credential's other documented forms under `contexts`, with the page in the fixture.
+3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`, mapped to
+   a cause that `causes` describes. A miss with no intended ID may still carry another rule's hits: list
+   them under `known_other_rules` as a diagnostic. A miss with an intended ID must have no hit.
    List every additional label under `known_other_rules`, including nested matches. A label appearing
    or disappearing requires review even when the expected ID still masks the full value. A partial mask,
    a masked placeholder or a newly passing gap requires review. Remove a resolved gap and pin the
@@ -926,6 +932,94 @@ value class of `django-secret-key-literal` stopped at `#`, `$`, `(` and `)` and 
 holds the whole alphabet, and a case drawn from it pins the result. The `.env` rule for `SECRET_KEY`, where Django's
 deployment checklist reads the key from (`dotenv-signing-secret-env`), lacked `!@#$%^&*()` as well and masked none
 of them; its class now holds them. On the 80 pinned projects neither change adds or removes a finding. All 387 cases pass.
+
+### Coverage claims and their proof (18 December 2026)
+
+A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
+other forms each publisher documents and the credentials that 50 technologies issue or read themselves. The page
+for each form is beside its fixture. Of the 105 new cases 17 pass. Each of the 88 failing cases is a known miss
+with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
+each technology its `group` and `gap_causes`. No rule changed, so Daodan masks exactly what it masked before.
+
+| Status | 17 December | 18 December |
+| --- | ---: | ---: |
+| `direct` | 193 | 190 |
+| `setting` | 155 | 153 |
+| `partial` | 0 | 296 |
+| `missed` | 0 | 13 |
+| `other_rule` | 0 | 4 |
+| `account` | 163 | 43 |
+| `protocol` | 232 | 52 |
+| `consumer` | 585 | 577 |
+| `pending` | 2 | 2 |
+
+| Cause | Failing cases | IDs |
+| --- | ---: | ---: |
+| `setting-not-named`: no rule names the setting or file | 30 | 139 |
+| `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 114 |
+| `shape-not-known`: no rule reads the issuer's documented shape | 9 | 9 |
+| `password-not-in-userinfo`: a password outside a URL's `user:password@` | 7 | 29 |
+| `secret-in-url`: a key in a URL's query or path | 4 | 4 |
+| `url-scheme-not-read`: a scheme or DSN the URL rules do not read | 4 | 11 |
+| `scheme-not-read`: an authorization scheme `curl.auth-header` does not read | 3 | 4 |
+| `curl-user-option`: `curl -u user:password` | 1 | 29 |
+| `basic-in-code`: Basic credentials in code | 1 | 29 |
+| `url-empty-user`: `redis://:password@` | 1 | 9 |
+
+IDs counts the technologies a cause leaves `partial` or `missed`; 309 IDs have at least one gap.
+
+`curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
+or Python `requests` stays readable: the 113 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
+header in a README's curl block is masked. Basic credentials are masked in a curl header and a curl URL, not after
+`curl -u` or in code. Titus `np.http.2` and Betterleaks `curl-auth-user` and `generic-credential-uri` read these
+forms. Rule 9 excludes them because they masked a comment's words and `$VAR` or `${VAR}` references. Each can come
+back only with a path scope, under a new decision rule and its measure.
+
+Database URLs are masked, including `rediss://`, `mongodb+srv://`, an ADO.NET string and Oracle's thin JDBC URL.
+These forms are not: libpq keywords, `.pgpass`, JDBC query parameters, `.my.cnf`, a Go DSN, StackExchange.Redis
+options, `redis://:password@`, the `valkey://`, `esdb://` and `postgresql+psycopg2://` schemes, the official images'
+`PGPASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `MSSQL_SA_PASSWORD`, `ORACLE_PWD` and
+`MARIADB_ROOT_PASSWORD`, Redis's `requirepass`, and Spring's `spring.datasource.password` and
+`spring.rabbitmq.password`. PostgreSQL, MySQL and Spring Boot fall from `setting` to `partial`, with every member
+of the PostgreSQL, MySQL and Redis groups.
+
+AWS's shared credentials file is masked. `AWS_SESSION_TOKEN` and a Terraform provider block are not, so the 49 IDs
+of the AWS group are `partial`. So are Google's 49 for a user's Application Default Credentials file, Scaleway's 9
+for its configuration file and Opsgenie for its `GenieKey` scheme. No rule reads a storage SAS signature, a function
+key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys Cal.com, Ory, Mercado
+Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file, Tigris's `tsec_` key or
+R2's secret under AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure
+Maps or Azure AI services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
+
+The publishers' documentation moved these IDs:
+
+- Out of `consumer`: Tauri (the updater's signing key and its password), Turborepo (`TURBO_TOKEN`), Testcontainers
+  (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords), JHipster (its JWT secret), Apollo Server
+  (`APOLLO_KEY`) and SQLAlchemy (`DATABASE_URL`) are `missed`. Nx (`NX_CLOUD_ACCESS_TOKEN` and `nx.json`) is
+  `partial`, LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct` and dotenv (`DOTENV_KEY`) `other_rule`.
+- Out of a group whose credential they do not hold: Tigris left AWS, since it issues its own keys, and Bundler left
+  Sidekiq's setting, since it reads a setting for any gem host. Both are `missed`. Atuin Sync moved from PostgreSQL to
+  the mnemonic its login reads at `ATUIN_ENCRYPTION_KEY` (`setting`). LangChain4j (from LangSmith's group) and
+  TruffleHog (from GitHub's PAT) became consumers, and so did Traefik, whose BasicAuth users are password hashes and
+  whose TLS page states no key file format.
+- Apple, the App Store and Sign in with Apple sign with a `.p8` key, and nginx, httpd, Caddy and HAProxy read PEM
+  key files: all seven moved to the PEM group. Firebase Analytics, Novu and Unsplash left the Bearer group for their
+  own forms. Simple Analytics and Read the Docs moved to the `Api-Key` and `Token` groups. thirdweb and PocketBase
+  have their own cases.
+
+Diagnostics stay diagnostics. Cursor's `cursor.integrations` masks `DOTENV_KEY`, Apollo.io's `apollo.api-key`
+masks part of an Apollo GraphOS key, and `http.basic-auth` adds its label to the Basic curl header. Four of the 15
+earlier labels name another credential of the same issuer: `alibaba.sts-access-key-secret` on a long-term AccessKey
+secret, `amplitude.api-key` on the secret key, `contentful.delivery-api-token` inside a `CFPAT-` token and
+`new-relic.api-service-key` on an `NRAK` user key. Each of those masks is complete under the intended ID.
+
+Still unprobed: Static Web Apps deployment tokens, Supabase's S3 keys, GitHub OAuth client secrets, whose format
+GitHub does not document, and a Google Ads developer token, which the example `google-ads.yaml` on the library's main
+branch no longer holds. The review also found documented credentials for these consumers, which have no case yet:
+RedwoodJS, Blitz, Yii 2, Micronaut, Checkov, Artillery, Maestro, Oban, Android, Capacitor, Cordova, Fluentd, sbt,
+OpenTelemetry, Ecto, Sequelize, TypeORM, Hibernate, Knex, Hypertune, OpenZeppelin, Gravatar and Backendless. Each
+moves out of `consumer` only with its own documented case. The opaque experiment still protects 68 values, and
+Fabric and Vialink stay `pending`.
 
 ### Local corpus comparison on 17 December 2026
 

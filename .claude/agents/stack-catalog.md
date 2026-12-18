@@ -130,5 +130,7 @@ i cataloghi») the rule holds as written.
 
 Keep every shipped tech ID in the [credential review](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes).
 Choose a direct fixture, a precise shared case, the component's consumer role, or pending evidence.
+A shared case proves one form: probe each other form the publisher documents for that credential under
+`contexts`, and give every miss its cause in `causes`.
 Check renamed and deleted IDs in both directions. Never transfer coverage on the strength of a name.
 A new or renamed ID enters `stack-review.json` in the pull request that ships the archive with it.

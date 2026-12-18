@@ -15,8 +15,13 @@ def audit(monkeypatch):
 
 
 def review():
-    return {"known_misses": [], "known_other_rules": {}, "account": {}, "protocol": {}, "consumer": {}, "pending": {},
-            "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
+    return {"known_misses": {}, "causes": {}, "contexts": {}, "known_other_rules": {}, "account": {}, "protocol": {},
+            "consumer": {}, "pending": {}, "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
+
+
+def miss(plan, keys, cause="gap"):
+    plan["known_misses"] = dict.fromkeys(keys, cause)
+    plan["causes"] = {cause: "a reviewed gap"}
 
 
 def test_one_exact_case_can_serve_several_ids_without_leaking_its_contents(audit, tmp_path):
@@ -50,7 +55,7 @@ def test_wrong_rule_or_partial_mask_cannot_be_accepted_as_a_known_miss(audit):
         plan = review()
         cases, _, errors = audit.evaluate([fixture], plan)
         assert errors
-        plan["known_misses"] = list(cases)
+        miss(plan, cases)
         assert audit.evaluate([fixture], plan)[2]
 
 
@@ -59,7 +64,7 @@ def test_misses_are_pinned_to_the_context_and_improvements_require_review(audit)
     sample = ("demo", None, ".env", "DEMO_KEY=", "value-for-testing")
     cases, _, errors = audit.evaluate([sample], plan)
     assert errors
-    plan["known_misses"] = list(cases)
+    miss(plan, cases)
     assert not audit.evaluate([sample], plan)[2]
     assert audit.evaluate([], plan)[2]
     token = next(row[4] for row in audit.probes() if row[1] == "github.pat")
@@ -150,3 +155,98 @@ def test_a_named_setting_under_a_technology_id_is_a_setting_not_direct(audit):
     rules = audit.catalog.read()["rules"]
     assert audit.setting("dotenv.password", rules) and audit.setting("rails.master-key", rules)
     assert not audit.setting("github.pat", rules) and not audit.setting("npm.token", rules)  # npm: a shape and .npmrc
+
+
+def test_a_known_miss_names_a_reviewed_cause(audit):
+    """A gap stays visible with its cause: a known miss without one, or a cause no miss uses, is refused."""
+    sample = ("demo", None, ".env", "DEMO_KEY=", "value-for-testing")
+    plan = review()
+    plan["known_misses"] = {"demo/DEMO_KEY": "gap"}
+    with pytest.raises(ValueError, match="cause"):
+        audit.evaluate([sample], plan)
+    plan["known_misses"] = ["demo/DEMO_KEY"]
+    with pytest.raises(ValueError, match="cause"):
+        audit.evaluate([sample], plan)
+    plan["known_misses"], plan["causes"] = {}, {"gap": "a reviewed gap"}
+    with pytest.raises(ValueError, match="causes without a known miss"):
+        audit.evaluate([sample], plan)
+    miss(plan, ["demo/DEMO_KEY"])
+    cases, _, errors = audit.evaluate([sample], plan)
+    assert not errors and cases["demo/DEMO_KEY"]["cause"] == "gap"
+
+
+def test_a_form_the_mask_misses_makes_every_client_of_the_shared_credential_partial(audit, tmp_path):
+    """A curl command proves one context: the same header in a request file is another case of the same credential,
+    and its miss makes every technology of the group `partial`, with the cause in the matrix."""
+    token = hashlib.sha256(b"synthetic header value").hexdigest()
+    curl = (None, "curl.auth-header", "example.sh", 'curl -H "Authorization: Bearer ', token, '" https://api.invalid/')
+    http = (None, None, "request.http", "GET https://api.invalid/\nAuthorization: Bearer ", token, "", "bearer/request.http")
+    group, context = "protocol/example.sh/curl.auth-header", "protocol/bearer/request.http"
+    plan = review()
+    assert audit.evaluate([curl, http], plan)[2]
+    miss(plan, [context], "header-outside-curl")
+    cases, direct, errors = audit.evaluate([curl, http], plan)
+    assert not errors
+    plan["protocol"][group] = ["client"]
+    plan["contexts"][group] = [context]
+    rows = audit.classify({"client": {}}, cases, direct, plan)
+    assert rows["client"] == {"status": "partial", "cases": [group, context], "group": group}
+    rows["client"].update(type="saas", controls=audit.controls("client", {"name": "Client"}))
+    path = tmp_path / "matrix.csv"
+    audit.write_matrix({"cases": cases, "technologies": rows}, path)
+    row, = csv.DictReader(path.read_text(encoding="utf-8").splitlines())
+    assert (row["status"], row["group"], row["gap_causes"]) == ("partial", group, "header-outside-curl")
+    assert token not in path.read_text(encoding="utf-8")
+    plan["contexts"].clear()
+    with pytest.raises(ValueError, match="unassigned"):
+        audit.classify({"client": {}}, cases, direct, plan)
+
+
+def test_a_group_member_keeps_its_group_and_its_own_missed_form(audit):
+    """MariaDB holds the MySQL URL and its own image's root password: both count, and the miss stays visible. A
+    technology with cases of its own is still never a consumer or pending."""
+    url = next(row for row in audit.probes() if row[:2] == ("mysql", "database.connection-string"))
+    own = ("client", None, ".env", "DEMO_KEY=", "value-for-testing")
+    plan = review()
+    miss(plan, ["client/DEMO_KEY"])
+    cases, direct, errors = audit.evaluate([url, own], plan)
+    assert not errors
+    plan["protocol"]["mysql/URL"] = ["client"]
+    rows = audit.classify({"mysql": {}, "client": {}}, cases, direct, plan)
+    assert rows["client"] == {"status": "partial", "cases": ["client/DEMO_KEY", "mysql/URL"], "group": "mysql/URL"}
+    assert rows["mysql"] == {"status": "protocol", "cases": ["mysql/URL"]}
+    plan["protocol"].clear()
+    plan["consumer"]["saas"] = ["client"]
+    with pytest.raises(ValueError, match="multiple"):
+        audit.classify({"mysql": {}, "client": {"type": "saas"}}, cases, direct, plan)
+
+
+def test_a_context_belongs_to_the_shared_credential_it_extends(audit):
+    """Another technology's case is never lent to a group as one more form of the group's credential."""
+    url = next(row for row in audit.probes() if row[:2] == ("mysql", "database.connection-string"))
+    pat = next(row for row in audit.probes() if row[1] == "github.pat")
+    plan = review()
+    cases, direct, errors = audit.evaluate([url, pat], plan)
+    assert not errors
+    inventory = {"mysql": {}, "github": {}, "client": {}}
+    plan["protocol"]["mysql/URL"] = ["client"]
+    plan["contexts"]["mysql/URL"] = ["github/TOKEN/github.pat"]
+    with pytest.raises(ValueError, match="not a case of the shared credential"):
+        audit.classify(inventory, cases, direct, plan)
+    plan["contexts"] = {"github/TOKEN/github.pat": ["mysql/URL"]}
+    with pytest.raises(ValueError, match="contexts of no shared credential"):
+        audit.classify(inventory, cases, direct, plan)
+
+
+def test_another_issuers_partial_mask_is_a_reviewed_diagnostic_never_coverage(audit):
+    """Apollo.io's rule masks part of an Apollo GraphOS key: the label is reviewed, and the case stays a gap."""
+    key = "service:shop-graph:" + hashlib.sha256(b"synthetic graph key").hexdigest()[:22]
+    fixture = ("apollo-server", None, ".env", "APOLLO_KEY=", key)
+    plan = review()
+    miss(plan, ["apollo-server/APOLLO_KEY"], "shape-not-known")
+    cases, direct, errors = audit.evaluate([fixture], plan)
+    assert errors == ["review changed additional rules for apollo-server/APOLLO_KEY"]
+    plan["known_other_rules"]["apollo-server/APOLLO_KEY"] = ["apollo.api-key"]
+    cases, direct, errors = audit.evaluate([fixture], plan)
+    assert not errors and not cases["apollo-server/APOLLO_KEY"]["passed"]
+    assert audit.classify({"apollo-server": {}}, cases, direct, plan)["apollo-server"]["status"] == "missed"
