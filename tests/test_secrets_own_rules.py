@@ -576,11 +576,13 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
 
 
 @pytest.mark.xfail(strict=True, reason="rule 47 of the benchmark reads a named setting in an environment file and in "
-                   "a `.yaml` or `.yml` file's block map entry, entry with `value:` on the next line and list item: a "
-                   "Dockerfile's `ENV`, JSON, TOML, YAML's flow collections, block scalars, explicit keys, anchors and "
-                   "tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's "
-                   "`description:` before `value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` and YAML under "
-                   "another file name stay a known gap, counted in the 105 projects in rule 47's results")
+                   "a `.yaml` or `.yml` file's block map entry, entry with `value:` on the next line and list item, "
+                   "each with its scalar on the line of its key or of its `value:`: a Dockerfile's `ENV`, JSON, TOML, "
+                   "YAML's flow collections, block scalars, explicit keys, anchors and tags, a scalar on the line "
+                   "after its key or its `value:`, Kubernetes's `value:` before `name:` or after a comment or blank "
+                   "line, GitLab's `description:` before `value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` "
+                   "and YAML under another file name stay a known gap, counted in the 105 projects in rule 47's "
+                   "results")
 @pytest.mark.parametrize("name, template", [
     ("Dockerfile", "ENV POSTGRES_PASSWORD={value}\n"),
     ("app.json", '{{"env": {{"POSTGRES_PASSWORD": "{value}"}}}}\n'),
@@ -597,12 +599,35 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
     ("k8s/deployment.yaml", '        - value: "{value}"\n          name: POSTGRES_PASSWORD\n'),
     ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n          # rotate\n          value: "{value}"\n'),
     ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n\n          value: "{value}"\n'),
+    ("compose.yaml", "      POSTGRES_PASSWORD:\n        {value}\n"),
+    ("compose.yaml", '      POSTGRES_PASSWORD:\n        "{value}"\n'),
+    ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n          value:\n            "{value}"\n'),
+    (".gitlab-ci.yml", "variables:\n  POSTGRES_PASSWORD:\n    value:\n      '{value}'\n"),
     ("docker-compose.yml.example", "      POSTGRES_PASSWORD: {value}\n"),
     ("chart/values.yaml.tpl", "      POSTGRES_PASSWORD: {value}\n"),
 ])
 def test_a_named_setting_outside_its_read_forms_is_a_known_gap(scanner, name, template):
     value = _literal("gap " + name + template)
     assert ("dotenv.password", value) in masked(scanner, template.format(value=value), name)
+
+
+def _over_two_lines(scanner):
+    value = _literal("gap plain scalar over two lines")
+    text = f"      POSTGRES_PASSWORD: {value[:20]}\n        {value[20:]}\n"
+    return value, masked(scanner, text, "compose.yaml")
+
+
+def test_a_named_setting_s_plain_scalar_over_two_lines_is_masked_on_its_first_line(scanner):
+    value, found = _over_two_lines(scanner)
+    assert ("dotenv.password", value[:20]) in found
+
+
+@pytest.mark.xfail(strict=True, reason="rule 47 of the benchmark reads a scalar on the line of its key: a plain scalar "
+                   "that goes on over the next lines is masked on its first line only, a known gap (none in the 105 "
+                   "projects, nor a scalar on the line after its key)")
+def test_a_named_setting_s_plain_scalar_over_two_lines_is_a_known_gap(scanner):
+    value, found = _over_two_lines(scanner)
+    assert any(value[20:] in secret for _, secret in found)
 
 
 @pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these names (all but "

@@ -1537,10 +1537,16 @@ of the 80 projects and the 366 of the extra corpus.
   scalars, explicit keys (`? KEY`), anchors and tags, Kubernetes's `value:` before `name:` or after a comment or
   blank line, GitLab's `description:` before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML
   under another file name (`docker-compose.yml.example`, `values.yaml.tpl`); `- "KEY"=value` is no YAML (PyYAML
-  refuses it). Read with PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals
-  at a named setting's name in them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:`
-  (extra corpus) and 5 in a Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a
-  label at `SECRET_KEY` and `APP_SECRET` (one project's locale files), TOML none.
+  refuses it). Added by the fix-all review of 18 December 2026, each a strict xfail too: a scalar on the line after
+  its key or its `value:` (Compose, Kubernetes, GitLab), and a plain scalar that goes on over several lines, which
+  is masked on its first line only (`test_a_named_setting_s_plain_scalar_over_two_lines_is_a_known_gap`). Of the
+  249 literals PyYAML's composer reads at a named setting's name in the YAML files of the 105 projects (229 in a
+  map entry or at a `value:`, 20 in Compose's list items), none is on the line after its key or its `value:` and
+  none goes over several lines. Read with PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105
+  projects hold 2 literals at a named setting's name in the forms rule 47 does not read: 12 characters in a
+  Kubernetes `EnvVar` with a comment line before `value:` (extra corpus) and 5 in a Dockerfile's `ENV`, both under
+  their pattern's 20. JSON holds only 168 translations of a label at `SECRET_KEY` and `APP_SECRET` (one project's
+  locale files), TOML none.
 - Rule 48 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
   `generic-credential-uri`, each measured alone. `jdbc.3` (`take: password`, in `jdbc.credentials`) masks its 3
   examples, which the catalog leaves, adds no finding on either corpus and masks no negative. `jdbc.2` does the same,
@@ -1733,7 +1739,7 @@ What stays open, each with where it is recorded (rule numbers as merged; holes a
 | TC2-03, TC2-09 | The settings of the missed IDs are not masked: `setting-not-named` (59 cases, 110 IDs), `secret-in-url` (5) | The coverage claims, `stack-review.json`, `stack_fixtures.py` |
 | TC2-10 | Nine documented token shapes no rule reads, and Instagram's `IGAA` token (`shape-not-known`, 10 cases) | The coverage claims, `stack-review.json`, the holes |
 | TC2-13 | The shipped Stack Analyzer CLI (1.27.6-daodan.18) keeps the `php` entries until the owner refreshes the archive; until then the workflow's packed-CLI comparison fails | The register's Specfy row |
-| COV-04 | A Dockerfile's `ENV`, JSON, TOML and the YAML forms rule 47 does not read (2 literals in the 105 projects, both under 20 characters) | Rule 47's result, `daodan/secrets/README.md`, the holes, `test_a_named_setting_outside_its_read_forms_is_a_known_gap` |
+| COV-04 | A Dockerfile's `ENV`, JSON, TOML and the YAML forms rule 47 does not read, among them a scalar on the line after its key or its `value:` and a plain scalar over several lines (2 literals in the 105 projects, both under 20 characters) | Rule 47's result, `daodan/secrets/README.md`, the holes, `test_a_named_setting_outside_its_read_forms_is_a_known_gap`, `test_a_named_setting_s_plain_scalar_over_two_lines_is_a_known_gap` |
 | COV-05 | The owner's rule: a short chosen password at a named setting goes as written (220 literals of 4 to 17 characters) | The results of rules 47 to 49 (COV-05), the holes |
 | COV-07 | A JDBC password in a query (`kingfisher.jdbc.2` waits for the owner), `mssql://`, Prisma's `sqlserver://`, `SA_PASSWORD` and `MSSQL_SA_PASSWORD` (one setting: the owner's call), `ORACLE_PWD` and the other database names without two projects | Rules 48 and 49, the holes, the register |
 | COV-13 | `FLASK_SECRET_KEY`, `HCAPTCHA_SECRET`, `SANITY_AUTH_TOKEN`, `X_BEARER_TOKEN` and Django's `SECRET_KEY` in a settings package wait for a second project | Rule 49's result, the holes, `test_names_and_scopes_without_two_projects_are_a_known_gap` |
