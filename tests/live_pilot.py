@@ -5,7 +5,19 @@ import pytest
 
 import llm_gateway
 from daodan.core import delegated_tasks
-from daodan.core.delegated_tasks import commands, module_commands
+from daodan.core.delegated_tasks import commands, module_commands, module_graph
+
+
+def _reason(gap):
+    """Keep the checker's reason on this synthetic project, without logging raw gateway responses."""
+    detail = gap.get("detail") or ""
+    if gap["kind"] == "box_commands_dropped":
+        return detail
+    if gap["kind"] == "box_engine_failed":
+        for marker in ("--schema root type", "output limit", "timed out", "rate limit"):
+            if marker in detail:
+                return f"box_engine_failed ({marker})"
+    return gap["kind"]
 
 
 @pytest.mark.live_llm
@@ -18,20 +30,26 @@ def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
                                        mukade_path=os.environ["DAODAN_MUKADE"])
     root = tmp_path / "sample"
     root.mkdir()
-    (root / "README.md").write_text("Run the required test suite with pytest -q\n", encoding="utf-8")
+    readme = "Run the required test suite with pytest -q\n"
+    (root / "README.md").write_text(readme, encoding="utf-8")
     (root / "pyproject.toml").write_text('[tool.pytest.ini_options]\naddopts = "-q"\n', encoding="utf-8")
+    project = commands.project(root)
     found = module_commands._found({"tests": [{"root": ".", "runner": "pytest", "args": ["-q"],
                                                "declared_in": "pyproject.toml:1"}]})
-    unit = {
-        "module": {"root": "."}, "prefix": 0, "roots": ["."], "found": found, "readable": {},
-        "nodes": {"tests:0": {"root": ".", "call": ["pytest", "-q"], "premap": "tests:0",
-                              "declared_in": "pyproject.toml:1"}},
-        "text": ('=== README.md ===\n1| Run the required test suite with pytest -q\n'
-                 'UNIT: {"name":"sample","root":"."}\npyproject.toml:1| [tool.pytest.ini_options]\n'
-                 'FOUND:\ntests:0 | pytest -q | . | pyproject.toml:1 | base\n'),
-    }
-    record = delegated_tasks.run(module_commands.TASK, {"modules": {"sample": unit}}, engine, commands.project(root))
-    gaps = [gap["kind"] for gap in record["gaps"]]
-    assert record["state"] == "ran" and not gaps, gaps
+    suite = module_commands.item("test", ".", runner="pytest", argv=["pytest", "-q"], declared_in="pyproject.toml:1")
+    marked, other = module_commands._placed({"base:0": suite}, found)
+    assert not other
+    module = {"name": "sample", "root": "."}
+    evidence = module_commands._evidence({"evidence": [{"path": "pyproject.toml", "line": 1}]}, project.text)
+    prefix = f"=== README.md ===\n1| {readme}"
+    text, nodes, _ = module_graph.text("sample", module_commands._meta(module, [], {}), evidence, [], marked,
+                                       {"nodes": [], "edges": []}, {}, [], module_commands.CALL_CHARS - len(prefix))
+    unit = {"module": module, "prefix": len(prefix), "roots": ["."], "found": found, "readable": {},
+            "nodes": nodes, "text": prefix + text}
+    record = delegated_tasks.run(module_commands.TASK, {"modules": {"sample": unit}}, engine, project)
+    gaps = [_reason(gap) for gap in record["gaps"]]
+    assert record["state"] == "ran", gaps
     plan = record["output"]["modules"]["sample"]["plan"]
-    assert any(item["type"] == "test" and item["argv"] == ["pytest", "-q"] for item in plan)
+    suites = sum(item["type"] == "test" and item["argv"] == ["pytest", "-q"] for item in plan)
+    print(f"{profile}: declared suites kept={suites}, gaps={gaps}")
+    assert suites and not gaps, gaps
