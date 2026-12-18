@@ -654,7 +654,10 @@ def test_check_refuses_a_hand_edit_of_a_variant_read_from_a_pinned_catalogue(tmp
     upstream = next(ref for rows in shipped["rules"].values() for row in rows for ref in row["from"]
                     if not ref.startswith("daodan:") and ref not in register["overrides"])
     value = _variant(shipped, upstream)["expression"] + "never" if key == "expression" else ["never"]
-    assert _check_edited(tmp_path, monkeypatch, shipped, upstream, key, value) != []
+    stale = "secret-patterns.json is not what `daodan secrets build` writes from secret-rules.json and its catalogues"
+    # the message that names the edited variant, so that another complaint of `check` cannot pass for this one
+    assert f"{stale}: {upstream} is not the variant the register writes" in _check_edited(
+        tmp_path, monkeypatch, shipped, upstream, key, value)
 
 
 def _variant(data: dict, ref: str) -> dict:
