@@ -81,7 +81,7 @@ from urllib.parse import urlsplit
 
 from jsonpointer import JsonPointer, resolve_pointer
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import build_units, python_manifests
 from daodan.core.preparation import system_packages
@@ -1119,8 +1119,8 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
     verdict on it (`ci_jobs`), as facets, and a gap for a workflow the library could not read."""
     if answer["returncode"] != 0:
-        return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
-    lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
+        return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
+    lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
     runners, docs = _runners(), []
     for rel, text in zip(lines[::2], lines[1::2]):
@@ -1254,7 +1254,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     if result["returncode"] != 0:
         return {"facts": declared, "gaps": [*gaps, {
             "kind": "model_failed", "path": ".",
-            "detail": f"renovate: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]}
+            "detail": f"renovate: {quoted(result['stderr'] or result['stdout'])[-400:]}"}]}
     report = json.loads(result["stdout"])
     repository = (report.get("repositories") or {}).get("local") or {}
     if _closed(report):  # ended by Renovate's error handling, nothing read
@@ -1389,7 +1389,7 @@ def _ended(repository: dict) -> dict:
             if isinstance(problem, dict)]
     return {"kind": "model_failed", "path": ".",
             "detail": f"renovate ended the repository ({repository['status']}) before reading its files: "
-                      f"{'; '.join(said) or 'no problem said'}"[:600]}
+                      f"{quoted('; '.join(said)) or 'no problem said'}"[:600]}
 
 
 def _central(manager: str, dep: dict) -> tuple[str | None, bool]:

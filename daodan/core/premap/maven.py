@@ -31,7 +31,7 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap.origins import origin
 
@@ -107,7 +107,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         text = result["stdout"] or ""
         if result["returncode"] != 0 or "<project" not in text:
             gaps.append({"kind": "model_failed", "path": command["cwd"],
-                         "detail": f"mvn help:effective-pom: {(result['stderr'] or text).strip()[-300:]}"})
+                         "detail": f"mvn help:effective-pom: {quoted(result['stderr'] or text)[-300:]}"})
             continue
         tree = ET.fromstring(text[text.index("<"):], ET.XMLParser(target=ET.TreeBuilder(insert_comments=True)))
         projects = [tree] if tree.tag == f"{NS}project" else tree.findall(f"{NS}project")

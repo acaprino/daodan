@@ -21,7 +21,7 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import Any
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 NAME, VERSION, RANK = "profiles", "daodan/premap/v2", "model"
 
@@ -422,7 +422,7 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
         prof = cmd_meta["_profile"]
         declared_in = cmd_meta["_declared_in"]
         if res.get("returncode", 1) != 0:
-            detail = (res.get("stderr") or "").strip()[-400:] or f"exit {res.get('returncode')}"
+            detail = quoted(res.get("stderr"))[-400:] or f"exit {res.get('returncode')}"
             gaps.append({
                 "kind": "model_failed",
                 "path": declared_in,

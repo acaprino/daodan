@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
 
@@ -181,7 +181,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 continue
             if item.get("errors"):
                 gaps.append({"kind": "model_partial", "path": path, "detail": f"parse reported {len(item['errors'])} errors in {path}, "
-                                                                             f"so events may be missing: {item['errors'][0][:200]}"})
+                                                                             f"so events may be missing: {quoted(item['errors'][0])[:200]}"})
             gaps += [{"kind": "model_partial", "path": path, "detail": f"{reason} ({path})"} for reason in item.get("unread", ())]
             for event in item["events"]:
                 if event["name"] in declared:

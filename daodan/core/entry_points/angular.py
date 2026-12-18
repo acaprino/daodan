@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.entry_points import frameworks
 
@@ -234,7 +234,7 @@ def _declarations(store, file: str) -> list[dict]:
 
 
 def _tail(result: dict) -> str:
-    return (result["stderr"] or result["stdout"]).strip()[-400:]
+    return quoted(result["stderr"] or result["stdout"])[-400:]
 
 
 def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> tuple[dict, str | None]:
@@ -382,7 +382,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 continue
             if template.get("errors"):
                 gaps.append({"kind": "model_partial", "path": path, "detail": f"parseTemplate reported {len(template['errors'])} errors in "
-                                                                             f"{path}, so events may be missing: {template['errors'][0][:200]}"})
+                                                                             f"{path}, so events may be missing: {quoted(template['errors'][0])[:200]}"})
             for component in members:
                 for event in template["events"]:
                     rows += _rows(context, folder, job, component, event, types)

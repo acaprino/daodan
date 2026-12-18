@@ -35,7 +35,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
@@ -125,7 +125,7 @@ RESTORE_ERROR = re.compile(r"(?mi)^error:")  # vcpkg's and Conan's error lines
 
 def _error(stderr: str | None, first=CMAKE_ERROR) -> str:
     """The tool's first error, from its error line on, whitespace folded; else the output's tail."""
-    text = stderr or ""
+    text = quoted(stderr)
     found = first.search(text)
     return " ".join((text[found.start():] if found else text[-300:]).split())[:600]
 

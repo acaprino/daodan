@@ -50,7 +50,7 @@ from collections import Counter
 import re
 from pathlib import Path, PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap.origins import origin
@@ -148,7 +148,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 
         records = [json.loads(line[1:]) for line in (result["stdout"] or "").split("\n") if line.startswith(SEPARATOR)]
         builds, scripted = [r for r in records if r["kind"] == "build"], []
-        detail = (result["stderr"] or "").strip()[-400:]
+        detail = quoted(result["stderr"])[-400:]
         if not builds:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": f"gradle settings: {detail}"})
             continue

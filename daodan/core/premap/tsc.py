@@ -18,7 +18,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes
 
@@ -108,7 +108,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             shown[rel] = data
         else:
             gaps.append({"kind": "model_failed", "path": rel,
-                         "detail": f"tsc --showConfig: {(result['stderr'] or result['stdout']).strip()[-400:]}"})
+                         "detail": f"tsc --showConfig: {quoted(result['stderr'] or result['stdout'])[-400:]}"})
     units: dict[tuple, dict] = {}
     for rel in sorted({_join(c["cwd"], c["argv"][-1]) for c in commands}):
         owner = _owner(context, rel)

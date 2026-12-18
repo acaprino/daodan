@@ -30,7 +30,7 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap.origins import disk_text, origin
 from daodan.core.test_runners import DOTNET_RUNNER
@@ -83,7 +83,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             start = next((i + 1 for i, line in enumerate(lines) if line and set(line.strip()) == {"-"}), None)
             if result["returncode"] or start is None:
                 gaps.append({"kind": "model_failed", "path": manifest,
-                             "detail": f"dotnet sln list: {(result['stderr'] or text or 'no project list')[-300:]}",
+                             "detail": f"dotnet sln list: {quoted(result['stderr'] or text or 'no project list')[-300:]}",
                              "remedy": "Check the solution with dotnet sln list in the container."})
                 continue
             projects = [posixpath.normpath(posixpath.join(command["cwd"], line.strip().replace("\\", "/")))
@@ -93,7 +93,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         if result["returncode"] != 0 or not text.startswith("{"):
             gaps.append({"kind": "model_failed", "path": manifest,
-                         "detail": f"dotnet msbuild: {(text or result['stderr'] or '').strip()[-300:]}",
+                         "detail": f"dotnet msbuild: {quoted(text or result['stderr'])[-300:]}",
                          "remedy": "Check the .NET SDK, project imports and MSBuild diagnostics."})
             continue
         try:

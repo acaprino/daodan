@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import npm_lock, npm_start
@@ -139,7 +139,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             if nodes and _local(nodes):
                 break
         if not nodes or not _local(nodes):
-            stderr = "; ".join((answers[folder][m]["stderr"] or "").strip()[-200:] for m in ("lock", "tree"))
+            stderr = "; ".join(quoted(answers[folder][m]["stderr"])[-200:] for m in ("lock", "tree"))
             gaps.append({"kind": "model_failed", "path": folder,
                          "detail": f"npm query returned no local package. Check package.json and retry. {stderr}"})
             continue

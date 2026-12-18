@@ -15,7 +15,7 @@ from __future__ import annotations
 import posixpath
 import re
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes
 
@@ -76,7 +76,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     found[match.group(1)] = (base, DEPENDENCY.findall(dependencies[1]) if len(dependencies) > 1 else [])
         if result["returncode"] != 0 or not found:
             gaps.append({"kind": "model_failed", "path": command["cwd"],
-                         "detail": f"sbt: {(result['stderr'] or result['stdout'] or '').strip()[-300:]}"})
+                         "detail": f"sbt: {quoted(result['stderr'] or result['stdout'])[-300:]}"})
             continue
         top = posixpath.normpath(command["cwd"])
         top_manifest = next((posixpath.join(top, m).removeprefix("./") for m in MARKS

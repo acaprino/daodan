@@ -8,7 +8,7 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -123,7 +123,7 @@ class _Model:
             top = query["cwd"]
             manifest = found.get(top) or posixpath.join(top, "configure.ac").removeprefix("./")
             if answer["returncode"] != 0:
-                said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+                said = quoted(answer["stderr"] or answer["stdout"])[-400:]
                 gaps.append({"kind": "model_failed", "path": manifest,
                              "detail": f"autotools configure/make model failed (status {answer['returncode']}): {said}",
                              "remedy": "Resolve the configure or Make error and rerun Autotools in the container."})

@@ -11,7 +11,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath, PureWindowsPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes
@@ -68,7 +68,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except ValueError:
             document = None
         if not isinstance(document, dict) or not isinstance(document.get("projects"), list):
-            said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+            said = quoted(answer["stderr"] or answer["stdout"])[-400:]
             gaps.append({"kind": "model_failed", "path": marker,
                          "detail": f"Nx did not return its projects (status {answer['returncode']}): {said}. "
                                    "Check nx.json and restore the local Nx CLI in the container."})

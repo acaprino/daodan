@@ -13,7 +13,7 @@ from functools import cache
 import posixpath
 import xml.etree.ElementTree as ET
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.premap import command_nodes, task_commands
@@ -69,7 +69,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         cwd = command["cwd"]
         entry = posixpath.normpath(posixpath.join(cwd, MANIFEST))
         if result["returncode"] != 0:
-            message = next((line.strip()[:300] for line in (result.get("stderr") or "").splitlines()
+            message = next((line.strip()[:300] for line in quoted(result.get("stderr")).splitlines()
                             if line.strip() and not line.startswith("Picked up JAVA_TOOL_OPTIONS:")), "")
             detail = f"ant listing exited with status {result['returncode']}"
             gaps.append({"kind": "model_failed", "path": entry,

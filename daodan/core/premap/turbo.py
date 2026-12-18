@@ -15,7 +15,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes, npm_start
 
@@ -91,7 +91,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except ValueError:
             document = None
         if not isinstance(document, dict) or not isinstance(document.get("tasks"), list):
-            said = (answer["stderr"] or answer["stdout"] or "").strip()[-400:]
+            said = quoted(answer["stderr"] or answer["stdout"])[-400:]
             gaps.append({"kind": "model_failed", "path": marker,
                          "detail": f"turbo run --dry=json failed (status {answer['returncode']}): {said}"})
             continue

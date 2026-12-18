@@ -149,8 +149,9 @@ inputs, so it stops the affected module with a cause. BuildKit test stages rejec
    result and its gaps. A run with no private value brings its files back as printed, its commands' streams among
    them: Daodan's readers parse them (a CI workflow as a line of JSON, whose `DATABASE_URL` the project's tests then
    get), and a mask would change what they read. What a pre-map or entry-point source says of them in its gaps is
-   checked where the pre-map keeps it (`premap._run`); the facts it states are not (see
-   [the holes](#known-secret-holes)). The log's check costs about 7 s for the 64 MiB a phase may print: on the
+   checked where the pre-map keeps it (`premap._run`), and what it quotes of an output is checked whole before it
+   is cut (`analysis_services.quoted`), since a token cut in two is no longer read; the facts it states are not
+   (see [the holes](#known-secret-holes)). The log's check costs about 7 s for the 64 MiB a phase may print: on the
    fake engine of `tests/test_codebase_map_container.py`, a run with no private value that prints 64 MiB took a
    median 7.6 s instead of 0.70 s, one that prints 1 MiB 0.76 s instead of 0.66 s, and one that brings back a
    64 MiB output 0.89 s, as before (three interleaved runs each on a shared 4-core machine, 17 December 2026).
@@ -208,7 +209,7 @@ input are withheld on failure. A configparser or PyYAML error about a manifest, 
 | Text given to the local embedding encoder | unmasked, stays on the machine | `embedding_worker.py` |
 | `daodan delegate --input`/`--prompt`, `daodan snapshot edit-impact`, `daodan modules brief` | unmasked | command-line output |
 | What every Kiri run and image build says (phase records, phase, build and service logs, result and gaps), a private run's outputs and refused requests, and the graph, `.daodan` and exports that take them | masked; a private run replaces its known values first. Another run's outputs come back as printed, for the readers that parse them | `container.RunOutput`, `phase`, `scrubbed`, `mask_row` |
-| The gaps of a pre-map or entry-point source, and why it failed | masked before the record keeps them; what the check cannot read is withheld | `premap._run` |
+| The gaps of a pre-map or entry-point source, and why it failed | masked before the record keeps them, and an output they quote checked whole before it is cut; what the check cannot read is withheld | `premap._run`, `analysis_services.quoted` |
 | Other event and project data | no general scan on storage or export | `pipeline-events.jsonl`, `project_file.copy` |
 | The assistant's own Read, Grep and Bash tools | outside Daodan | host session |
 

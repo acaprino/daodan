@@ -38,7 +38,7 @@ import re
 import shlex
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
 from daodan.core.premap import command_nodes, compose
@@ -146,7 +146,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             # each Dockerfile's
             primary = posixpath.basename(rel) in COMPOSE_FILES
             if result["returncode"] != 0:
-                said = compose._named(result["stderr"] or "", {})  # a tracked .env's placeholder: its name
+                said = compose._named(quoted(result["stderr"]), {})  # a tracked .env's placeholder: its name
                 errors = " ".join(line.strip() for line in said.splitlines() if line.strip() and not WARNING.search(line))
                 unset = sorted(set(UNSET.findall(said)))
                 gaps.append({"kind": "model_failed", "path": rel,
@@ -197,13 +197,13 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     continue
                 built.add(dockerfile)
                 gaps.append({"kind": "model_failed", "path": dockerfile,
-                             "detail": f"{NAME}: {rel}#services.{error['service']}.build: {error['error'][-400:]}"})
+                             "detail": f"{NAME}: {rel}#services.{error['service']}.build: {quoted(error['error'])[-400:]}"})
             continue
         if command["argv"][1] == "--cli":  # a CI step's `docker` command, as Buildx reads it
             step, line = command["declared_in"], shlex.join(command["argv"][2:])
             if result["returncode"] != 0:
                 gaps.append({"kind": "model_failed", "path": step,
-                             "detail": f"{NAME}: `{line}`: {(result['stderr'] or '').strip()[-400:]}"})
+                             "detail": f"{NAME}: `{line}`: {quoted(result['stderr'])[-400:]}"})
                 continue
             answer = json.loads(result["stdout"])
             if not answer:  # no build
@@ -223,7 +223,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": rel,
-                         "detail": f"{NAME}: {(result['stderr'] or '').strip()[-400:]}"})
+                         "detail": f"{NAME}: {quoted(result['stderr'])[-400:]}"})
             continue
         answer = json.loads(result["stdout"])
         ctx = posixpath.dirname(rel) or "."

@@ -39,7 +39,7 @@ import posixpath
 import re
 import shlex
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
@@ -816,7 +816,7 @@ def _layer(context, commands: list[dict], results: list[dict]) -> tuple[list[dic
     for rel, tried in sorted(runs.items()):
         argv, result = next(((argv, result) for argv, result in tried if result["returncode"] == 0), tried[-1])
         if result["returncode"] != 0:
-            said = _named((result.get("stderr") or "").strip(), {})
+            said = _named(quoted(result.get("stderr")), {})
             gaps.append({"kind": "model_failed", "path": rel, "detail": f"{rel}: docker compose config: {said[-400:]}"})
             continue
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
@@ -865,7 +865,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     **({"origin": {"path": site["file"], "line": site["line"]}} if site else {})}
 
     for step, result in zip(steps, results[:len(steps)]):
-        path, said = step["declared_in"], (result.get("stderr") or "").strip()
+        path, said = step["declared_in"], quoted(result.get("stderr"))
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": path,
                          "detail": f"{path}: docker compose config in {step['cwd']}: {said[-400:]}"})
@@ -908,7 +908,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     command_files.append(listing)
                 gaps.extend(missing)
             continue
-        said = _named((result.get("stderr") or "").strip(), {})
+        said = _named(quoted(result.get("stderr")), {})
         prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
         if result["returncode"] != 0:
             label_p = f" (--profile {prof})" if prof else ""

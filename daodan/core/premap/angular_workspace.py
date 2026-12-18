@@ -26,7 +26,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.premap import command_nodes
 
@@ -59,7 +59,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         except (ValueError, KeyError, TypeError):
             projects = None
         if not isinstance(projects, list):
-            said = (result["stderr"] or result["stdout"] or "").strip()[-400:]
+            said = quoted(result["stderr"] or result["stdout"])[-400:]
             gaps.append({"kind": "model_failed", "path": file,
                          "detail": f"{SCRIPT} exited with {result['returncode']}: {said}. "
                                    "Check the Angular workspace and restore its CLI in the container."})

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import posixpath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import requirements
@@ -103,7 +103,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for command, result in zip(commands, results):
         if result["returncode"] != 0:
             gaps.append({"kind": "model_failed", "path": command["cwd"], "detail": "uv pip compile: "
-                         + (result.get("stderr") or "").strip()[-400:]})
+                         + quoted(result.get("stderr"))[-400:]})
             continue
         rel = posixpath.normpath(posixpath.join(command["cwd"], command["argv"][-1]))
         nodes = _graph(result["stdout"], rel, cwd=command["cwd"], root=result.get("root"),

@@ -17,7 +17,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import python_manifests
 from daodan.core.premap.origins import origin
@@ -65,7 +65,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for folder in sorted({c["cwd"] for c in commands}, key=lambda f: (f.count("/"), f)):
         if folder in covered:
             continue
-        failed = [f"uv {verb}: {(answers[(folder, verb)]['stderr'] or '').strip()[-300:]}" for verb in ("export", "tree")
+        failed = [f"uv {verb}: {quoted(answers[(folder, verb)]['stderr'])[-300:]}" for verb in ("export", "tree")
                   if answers[(folder, verb)]["returncode"] != 0]
         if failed:
             gaps.append({"kind": "model_failed", "path": folder, "cause": "uv command failed",

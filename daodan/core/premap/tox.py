@@ -19,7 +19,7 @@ import configparser
 import tomllib
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
 from daodan.core.build_units import parse_error
@@ -149,7 +149,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         answers = by_cwd.get(folder) or {}
         cfg_res = answers.get("config")
         if not cfg_res or cfg_res["returncode"] != 0:
-            said = ((cfg_res or {}).get("stderr") or (cfg_res or {}).get("stdout") or "").strip()[-400:]
+            said = quoted((cfg_res or {}).get("stderr") or (cfg_res or {}).get("stdout"))[-400:]
             rc = (cfg_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": rel,
                          "cause": "tox config failed", "detail": f"tox config failed (status {rc}): {said}",

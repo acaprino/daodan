@@ -16,7 +16,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand
+from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 NAME, VERSION, RANK = "go", "1.27.3", "model"  # the Go release Daodan pins (`resolve_edges.GO_VERSION`)
 CACHE_KEYS = ("go-starts-and-requirements-v2",)
@@ -77,7 +77,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if result is None or result["returncode"] != 0:
             if report and result is not None:
                 gaps.append({"kind": "model_failed", "path": cwd,
-                             "detail": f"{argv}: {(result['stderr'] or result['stdout']).strip()[-400:]}"})
+                             "detail": f"{argv}: {quoted(result['stderr'] or result['stdout'])[-400:]}"})
             return None
         return result["stdout"]
 
@@ -136,7 +136,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if (written or {}).get("Replace"):
             config["replace"] = {r["Old"]["Path"]: r["New"]["Path"] + (f"@{r['New']['Version']}" if r["New"].get("Version") else "")
                                  for r in written["Replace"]}
-        broken = [f"{p['ImportPath']}: {(p.get('Error') or {}).get('Err', '')[:160]}" for p in packages if p.get("Error")]
+        broken = [f"{p['ImportPath']}: {quoted((p.get('Error') or {}).get('Err'))[:160]}" for p in packages if p.get("Error")]
         if broken:
             gaps.append({"kind": "model_failed", "path": mod, "detail": "go list: " + "; ".join(broken[:5])})
         requires = (written or {}).get("Require") or []

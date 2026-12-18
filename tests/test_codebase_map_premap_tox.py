@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from daodan.core import premap, snapshot
 from daodan.core.dynamic import app, python as dynamic_python, runner
 from daodan.core.snapshot_store import open_snapshot
@@ -155,6 +157,27 @@ def test_a_failed_tox_config_s_words_are_checked_where_the_pre_map_keeps_them(tm
     assert token not in repr((status, gap))
     assert (status["state"], gap["kind"]) == ("failed", "source_failed")
     assert status["reason"].startswith("RuntimeError: the tox setup failed: ERROR: set_env TOKEN=")
+
+
+@pytest.mark.parametrize("cut", [1, 4, 20])
+def test_a_token_that_the_gap_s_cut_falls_in_is_masked_whole(tmp_path, cut):
+    """The gap keeps the last 400 characters of what `tox config` printed. A cut inside a token leaves a part of it that
+    no rule reads, so the source checks the whole output before it cuts it (`analysis_services.quoted`)."""
+    from secret_formats import BY_NAME
+
+    token = BY_NAME["github-classic-pat"].value(f"tox-cut/{cut}")
+    tail = " could not be resolved"
+    said = "ERROR: " + "w" * 600 + " TOKEN=" + token + tail + "." * (400 - len(token) + cut - len(tail)) + "\n"
+    assert said.strip()[-400:].startswith(token[cut:])
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\ncommands = pytest\n"})
+
+    def runner(commands):
+        return [{"returncode": 0, "stdout": "py313\n", "stderr": "", "root": str(tmp_path)},
+                {"returncode": 1, "stdout": "", "stderr": said, "root": str(tmp_path)}]
+
+    status, _, [gap] = premap._run(premap.tox, ctx, runner)
+    assert token[cut:][:24] not in repr((status, gap)) and token[-12:] not in repr((status, gap))
+    assert gap["detail"].startswith("tox config failed (status 1): " + "*" * (len(token) - cut) + tail)
 
 
 def test_dynamic_python_plans_and_scripts_tox_runs():
