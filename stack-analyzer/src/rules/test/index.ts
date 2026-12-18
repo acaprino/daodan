@@ -44,6 +44,7 @@ import './testcontainers.js';
 import './testify.js';
 import './testinglibrary.js';
 import './testng.js';
+import './tox.js';
 import './vitest.js';
 import './wiremockJava.js';
 import './wiremockRs.js';

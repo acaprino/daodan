@@ -22,7 +22,7 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.container import Gap
 
-VERSION = "1.27.6-daodan.18"
+VERSION = "1.27.6-daodan.19"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "stack-analyzer.tgz"
 SHA256 = "0cbd6601de4ca9c6a16905a901930b5d3248eb57f8037b5bde0913c84bc5b5a7"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
