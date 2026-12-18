@@ -7,6 +7,10 @@ La sessione espone al modello nomi temporanei come `r1`. Il [driver comune](../.
 chiede all’adattatore di leggere (`observe`), premere un riferimento (`press`), catturare
 un’area (`capture`) o premere un punto (`point`). Consuma la vista a ogni richiesta.
 
+Il [registro dei lettori](lettori.md) riporta per ogni interfaccia le capacità native e visive.
+Se manca il controllo desiderato, la sessione può valutare il percorso visivo anche quando
+altri controlli hanno un riferimento. Su finestre reali la prova attuale richiede zero controlli.
+
 ## Dalla scheda alla sessione
 
 Il [lettore di pulsanti](../../../../daodan/core/dynamic/ui_buttons.cjs) usa lo stesso

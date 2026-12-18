@@ -8,8 +8,8 @@ Nel benchmark, dopo questa prima osservazione, l’agente può chiedere una moss
 
 | Domanda | Risposta breve |
 | --- | --- |
-| Chi legge e preme? | Playwright sul web, Tk per Tkinter, AT-SPI per GTK quando espone i controlli. |
-| Se manca un pulsante? | L’agente può chiedere un ritaglio autorizzato. Su desktop Midscene fornisce la cattura e il clic per punto. Alla vista successiva il driver riprova la lettura nativa, se abilitata. |
+| Chi legge e preme? | Playwright sul web, Tk e AT-SPI sul desktop Linux. Il [registro dei lettori](lettori.md) distingue copertura nativa e visiva per toolkit. |
+| Se manca un pulsante? | Il percorso alternativo è visivo, anche se altri pulsanti sono leggibili. Nel benchmark desktop Midscene opera sulle finestre sintetiche e X11 su ritagli autorizzati di app reali. Nel passo 7 ordinario il percorso visivo è disattivato. |
 | Cambia il modello? | Il prompt e l’obiettivo restano gli stessi. Testo e immagini passano da Mukade al motore selezionato. |
 | È attivo nelle analisi? | La guida tramite modello funziona nel [benchmark](../../../../benchmarks/ui-vision/agent.md). Il passo 7 ordinario usa il giro scritto. Il codice dei progetti analizzati gira soltanto in Kiri. |
 
@@ -21,11 +21,12 @@ Nel benchmark, dopo questa prima osservazione, l’agente può chiedere una moss
 | Midscene | Mantenere la stessa sessione tra le mosse. | Daodan conserva la storia. Nel [benchmark desktop](adattatore.md) usa anche `ComputerDevice` per cattura e clic. |
 | Agent TARS | Alternare riferimenti nativi e punti su un’immagine. | [Ciclo MCP di Daodan](sessione.md) provato su web e Tkinter. |
 | Playwright | Leggere la pagina e interagire con il browser. | [Passo 7 ordinario](../../steps/07-run-and-observe.md) e benchmark. Il server MCP del benchmark è di Daodan. |
-| **FlowState** | **Memoria, grafo degli stati ed esplorazione autonoma.** | Nel benchmark [la memoria](../../../../benchmarks/ui-vision/ui_memory.py) riconosce le viste e campiona le righe. [Il pianificatore](../../../../benchmarks/ui-vision/ui_planner.py) ordina le azioni. La modalità `frontier` esegue i riferimenti nativi senza IA. |
+| **FlowState** | **Codice per riconoscere una vista e logica per esplorare il grafo.** | Il benchmark usa [funzioni adattate dal sorgente MIT](../../../../benchmarks/ui-vision/flowstate_identity.py). [La memoria](../../../../benchmarks/ui-vision/ui_memory.py) conserva le prove e [il pianificatore](../../../../benchmarks/ui-vision/ui_planner.py) ordina le azioni senza IA. |
 | Daodan | Collegare i gesti al codice e verificare la copertura. | [Prova Python](../../../../benchmarks/ui-vision/step7.md) e [confronto per clic su ConvertX](../../../../benchmarks/ui-vision/convertx.md#open-exploration). Le chiamate del server Bun restano da verificare. |
 
-Alumnium, Agent TARS e [FlowState](../../../research/prompt-ui-tools.md#flowstate) sono riferimenti di progetto.
-Il codice che gestisce memoria e decisioni è di Daodan. L’IA passa sempre dal motore selezionato tramite Mukade.
+Alumnium e Agent TARS restano riferimenti di progetto. Il [confronto con FlowState originale](../../../../benchmarks/ui-vision/upstream-reuse.md)
+mostra quali parti riusiamo e perché la sessione mantiene il controllo dei gesti.
+L’IA passa sempre dal motore selezionato tramite Mukade.
 La [scheda di ciascun progetto](../../../plans/esplorazione-ui-guidata-dall-ai/intake.md#l2--scelte-per-progetto)
 rimanda alle fonti e alle prove.
 
@@ -69,6 +70,7 @@ approfondisci anche il contratto MCP e l’adattatore.
 | --- | --- |
 | Quando interviene l’agente e chi possiede la scheda | [1 · La sessione, dal form alla conferma](sessione.md) |
 | Che cosa riceve il modello e quali richieste può fare | [2 · Contratto MCP e permessi](contratto-mcp.md) |
+| Quali toolkit hanno un lettore nativo e dove è provato il fallback visivo | [Registro dei lettori UI](lettori.md#copertura-per-interfaccia) |
 | Come verificare il destinatario del gesto sul web e sul desktop | [3 · Adattatori e controlli prima del clic](adattatore.md) |
 | Quando una prova passa e come indagare un arresto | [4 · Risultati e diagnosi](verifica.md) |
 | Come si passa da «Salva» alla funzione eseguita | [Il clic e il codice in Kiri](verifica.md#dal-clic-al-codice-in-kiri) |

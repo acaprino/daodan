@@ -2,8 +2,8 @@
 
 [← L2 · Scelte per progetto](intake.md#l2--scelte-per-progetto) · [L0 · Piano UI](../esplorazione-ui-guidata-dall-ai.md) · [Sessione attuale nel benchmark](../../architecture/services/ui-agent/sessione.md#che-cosa-ricorda-la-sessione) · [L4 · Fonti →](../../research/prompt-ui-tools.md#flowstate)
 
-Daodan ha implementato nel benchmark le idee del motore deterministico di
-[FlowState (`AnujanKopu/wsm-browser-agent`, `9fe9ea5`, MIT)](../../research/prompt-ui-tools.md#flowstate).
+Per riconoscere una schermata, il benchmark usa [codice adattato](../../../benchmarks/ui-vision/flowstate_identity.py)
+da [FlowState (`AnujanKopu/wsm-browser-agent`, `9fe9ea5`, MIT)](../../research/prompt-ui-tools.md#flowstate).
 La sessione conserva il grafo in memoria e può esplorare i controlli nativi senza chiamare un modello.
 
 ## Cosa funziona nel benchmark
@@ -110,8 +110,10 @@ Home
 
 ## 2 · Riconoscimento locale degli stati già visitati
 
-Ispirato a [`engine/identity.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/identity.py)
-di FlowState, il riconoscimento confronta i segnali dal più economico al più flessibile, **interamente in locale e senza consumare token IA**:
+Come `IdentityIndex` di FlowState, la sessione restringe il confronto a un gruppo di candidati.
+La chiave è la coppia **contenitore e tipo di vista**. Ogni gruppo punta agli stessi nodi del grafo,
+così un ritaglio arrivato dopo la prima lettura aggiorna anche le ricerche successive.
+Il [confronto in Kiri](../../../benchmarks/ui-vision/upstream-reuse.md) spiega gli adattamenti.
 
 | Segnale | Utilità per Daodan | Ruolo nell’identità dello stato |
 | --- | --- | --- |
@@ -120,13 +122,17 @@ di FlowState, il riconoscimento confronta i segnali dal più economico al più f
 | Stato dei controlli (`checked`, `expanded`, `selected`, `disabled`) | **Alta** | Separa stati sulla stessa struttura (per esempio `Nessuna selezione` ed `Elementi selezionati`). |
 | Somiglianza del testo visibile (SimHash a 64 bit su testo normalizzato senza orari o contatori) | **Media** | Ripiego fuzzy a parità di firma dei controlli, per assorbire rumore testuale dinamico senza moltiplicare i nodi. |
 | Somiglianza degli screenshot (dHash a 64 bit sul ritaglio locale) | **Alta per GUI senza lettori nativi** | Segnale strutturale primario quando l’albero nativo è vuoto o parziale (canvas, Dear PyGui, controlli disegnati) e secondo vincolo del ripiego fuzzy. |
-| URL normalizzato (senza parametri di tracking e con segmenti ID canonici) | **Solo web** | Partizione iniziale per il solo adattatore web; assente sulle finestre desktop. |
+| Percorso web o titolo della finestra | **Alta** | Il percorso perde query e frammento. I segmenti numerici, UUID o esadecimali lunghi diventano `:id`. |
 
-Due osservazioni nello stesso contenitore e contesto modale coincidono in modo **esatto** quando hanno stessa impronta
-strutturale, stessa firma dei controlli e stesso vettore di stato dei controlli; coincidono in modo **fuzzy** quando la
-firma e lo stato dei controlli restano uguali e sia SimHash del testo sia dHash dell’immagine rientrano nelle rispettive
-distanze di Hamming. Per le viste puramente grafiche senza controlli nativi fa fede la coppia `(finestra, dHash)` verificata
-sullo schermo privato.
+**Con controlli nativi**, firma e stato dei controlli devono coincidere. Una corrispondenza esatta
+richiede anche struttura e SimHash uguali e, se entrambe le letture hanno un ritaglio, lo stesso dHash.
+Per la somiglianza bastano distanze entro 6 bit sul testo e 8 bit sui ritagli disponibili in entrambe.
+La sessione cerca sempre un’identità esatta prima di accettare la prima somiglianza.
+
+**Su un canvas senza controlli**, con due immagini prevale il dHash. Se coincide anche il SimHash
+la corrispondenza è esatta, altrimenti vale la soglia visiva. Se manca un’immagine, solo la stessa
+struttura con lo stesso SimHash conferma lo stato. Il controllo prima del clic richiede comunque
+un ritaglio identico e un riferimento valido.
 
 ## 3 · Doppia novità: dove Daodan va oltre FlowState
 
@@ -230,7 +236,7 @@ sia le prove raccolte sia i confini dell’analisi:
    codice raggiungibile non ancora osservato. Anche il gestore risolto per un controllo già premuto ordina
    lo stesso controllo su un’altra schermata. Il simbolo `file::nome` coincide con il grafo statico solo
    per le funzioni di primo livello.
-5. **Limiti noti dell’identità.** SimHash ignora le cifre: «Passo 1» e «Passo 2» con gli stessi controlli
+5. **Limiti noti dell’identità.** SimHash ignora i numeri isolati. «Passo 1» e «Passo 2» con gli stessi controlli
    possono fondersi. Una famiglia richiede la stessa struttura di destinazione, nomi compresi: pagine di
    entità con nomi diversi restano `family_diverged`, mai duplicati presunti. Lasciati così finché un
    secondo progetto non li misura.

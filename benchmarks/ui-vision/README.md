@@ -1,5 +1,11 @@
 # Reading a synthetic canvas through Mukade
 
+The [source reuse comparison](upstream-reuse.md) tests the original FlowState identity
+module in Kiri and an MIT extraction in this benchmark. It covers Unicode labels, noisy
+crops, exact-match precedence and replay. All 212 original checks, five new regressions
+and 86 additional UI checks passed on Modal. The two benchmark host images install
+[Pillow](requirements.txt) separately from the product.
+
 The [three-project comparison](generalization.md) runs the script and the shared planner
 after steps 1–6 on Django, CustomTkinter and Dear PyGui. Both planner arms have eight
 gestures. The ordinary script retains its own limits. Coverage comes from the Python

@@ -8,7 +8,7 @@ e la proposta per il [passo 7](../architecture/steps/07-run-and-observe.md). L�
 
 **Come leggere le schede.** «Fonte» descrive il progetto alla revisione indicata. «Intake» indica la parte utile
 e chi se ne occuperebbe. «Verifica» indica come accettarla o scartarla. Le misure di Daodan sono in fondo.
-Questa nota introduce solo documentazione. Nessun prompt o sorgente di terzi è stato copiato nel prodotto.
+L’aggiornamento del **18 dicembre 2026** distingue gli estratti MIT di FlowState nel benchmark dai riferimenti di progetto.
 
 [Alumnium](#alumnium) · [Midscene](#midscene) · [Agent TARS](#agent-tars) · [Playwright](#playwright-e-playwright-mcp) · [FlowState](#flowstate) · [Cua Driver](#cua-driver) · [Mukade](#mukade) · [Misure](#misure-di-daodan) · [Confronto](#confronto-proposto)
 
@@ -86,9 +86,20 @@ del traffico rimangano associati alla visita.
 
 ## FlowState
 
-**Fonte ·** [9fe9ea5 · MIT](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/LICENSE) ([`AnujanKopu/wsm-browser-agent`](https://github.com/AnujanKopu/wsm-browser-agent)), sorgenti analizzati staticamente senza eseguirli. Il motore deterministico rappresenta l’interfaccia come grafo di stati e azioni riproducibili anziché come elenco di URL. [`engine/identity.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/identity.py) riconosce localmente uno stato già visitato senza chiamate al modello, combinando URL normalizzato, flag di modale aperta, hash dello scheletro strutturale e firma delle azioni disponibili, con ripiego fuzzy su SimHash del testo visibile e dHash dello screenshot. [`Frontier`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L224-L268) distribuisce le mosse tra percorsi radice distinti dando precedenza alla chiusura di modali, menu a tendina e passi di form aperti. [`engine/families.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/families.py) campiona elementi e rotte parametriche ripetitive prima di collassare i fratelli equivalenti; ogni controllo conserva un esito esplicito. Lo strato LLM è dichiarato ancora in sviluppo. Quando un’azione riconduce allo stesso stato della GUI, l’esploratore [scarta la transizione come `noop`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L1859-L1873).
+**Fonte ·** [FlowState 9fe9ea5 · MIT](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/LICENSE).
+Abbiamo eseguito [`engine/identity.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/identity.py) con i suoi schemi in Kiri.
+L’indice separa URL, modale e contesto di autenticazione. Confronta scheletro e azioni, poi SimHash e dHash.
+Il [confronto con Daodan](../../benchmarks/ui-vision/upstream-reuse.md) documenta anche le collisioni osservate.
 
-**Intake nel benchmark.** Daodan implementa [memoria e pianificazione](../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md)
+Il resto del motore è stato esaminato sul sorgente.
+[`Frontier`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L224-L268)
+distribuisce le mosse fra percorsi e dà precedenza a modali, menu e passi di form aperti.
+[`engine/families.py`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/families.py#L700-L738)
+confronta campioni di URL parametrici. Se un gesto lascia invariata la schermata, l’esploratore
+[scarta la transizione come `noop`](https://github.com/AnujanKopu/wsm-browser-agent/blob/9fe9ea5b3e034807689f430628a46c70f08eca8c/engine/explorer.py#L1859-L1873).
+
+**Intake nel benchmark.** Daodan [riusa gli algoritmi di identità](../../benchmarks/ui-vision/flowstate_identity.py)
+e implementa [memoria e pianificazione](../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md)
 con un grafo di stati, riconoscimento locale, ripartizione delle azioni tra percorsi,
 campionamento delle righe ripetute e registro per controllo. La modalità `frontier`
 esegue i gesti nativi senza IA. Il server FastAPI, l’interfaccia web e l’integrazione

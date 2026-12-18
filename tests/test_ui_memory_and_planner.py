@@ -377,6 +377,32 @@ def test_native_planner_stops_on_lost_receipt():
     assert agent.memory.ledger_summary()["failed"] == 1
 
 
+def test_recommendations_do_not_spend_a_turn_and_replay_preserves_the_verified_prefix():
+    def page(number):
+        return {
+            "snapshot_id": f"s{number}", "location": f"/step-{number}", "heading": "Wizard",
+            "buttons": [{"name": label, "role": "link", "target": f"/step-{number + 1}", "idempotent": True}
+                        for label in ("Next", "Continue")],
+        }
+
+    agent = ui_agent.Session(AsyncMock(side_effect=[
+        page(0), {"status": "executed", "hit": "Next", "view": page(1)},
+        {"status": "executed", "hit": "Next", "view": page(2)},
+    ]))
+    _call(agent, "ui_snapshot")
+    for _ in range(2):
+        candidate = agent.next_candidate()
+        assert candidate is not None and candidate.control.name == "Next"
+    assert not agent.frontier.journey_pops
+    for number in range(2):
+        _call(agent, "ui_click", snapshot_id=f"s{number}", ref="r0")
+    paths = ui_planner.verified_idempotent_paths(agent.memory, "st0")
+    assert paths["st2"] == (
+        ui_planner.ReplayStep("st0", "st1", ("link", "Next", "/step-1", "")),
+        ui_planner.ReplayStep("st1", "st2", ("link", "Next", "/step-2", "")),
+    )
+
+
 def test_frontier_balances_journey_pops_across_sibling_routes():
     home = {
         "snapshot_id": "s1",
@@ -810,6 +836,73 @@ def test_fuzzy_simhash_absorbs_dynamic_counters_without_merging_distinct_control
         controls=disabled_controls,
     )
     assert ui_memory.match_signatures(sig_a, sig_disabled, ui_memory.IdentityConfig()) is None
+
+
+def test_identity_keeps_unicode_labels_and_ignores_only_standalone_counters():
+    save = ui_memory.simhash64("保存 1")
+    assert save == ui_memory.simhash64("保存 200")
+    assert ui_memory.hamming64(save, ui_memory.simhash64("削除 1")) > ui_memory.SIMHASH_THRESHOLD
+    assert ui_memory.simhash64("A12") != ui_memory.simhash64("A13")
+
+
+def test_index_compares_only_the_current_route_and_context(monkeypatch):
+    memory = ui_memory.SessionMemory()
+    view = dict(structure="list", heading="Items", message="", controls=[(1, ui_memory.ControlSpec("Open"))])
+    for location in ("/other", "/account", "/search"):
+        memory.observe_state(location=location, context="page", **view)
+    memory.observe_state(location="/items/12", context="modal", **view)
+    page, _ = memory.observe_state(location="/items/12", context="page", **view)
+    compared = []
+    match = ui_memory.match_signatures
+
+    def trace(left, right, config):
+        compared.append(left)
+        return match(left, right, config)
+
+    monkeypatch.setattr(ui_memory, "match_signatures", trace)
+    node, kind = memory.observe_state(location="/items/34?ref=ignored", context="page", **view)
+    assert compared == [page.signature]
+    assert node is page and kind == "exact"
+
+
+def test_live_index_prefers_an_exact_late_crop_to_an_earlier_fuzzy_match():
+    memory = ui_memory.SessionMemory()
+    view = dict(location="", heading="Canvas", context="window", message="", controls=[])
+    first, _ = memory.observe_state(structure="first", **view)
+    second, _ = memory.observe_state(structure="second", **view)
+    assert first is not second
+    rows = [list(range(9)) for _ in range(8)]
+    exact = _make_gray_png(rows)
+    rows[0][0] = 8
+    near = _make_gray_png(rows)
+    assert memory.attach_crop_hash(first.state_id, near) is not None
+    assert memory.attach_crop_hash(second.state_id, exact) is not None
+    node, kind = memory.observe_state(structure="second", png=exact, **view)
+    assert ui_memory.match_signatures(first.signature, node.signature, memory.identity) == "fuzzy"
+    assert node is second and kind == "exact"
+    opposite = _make_gray_png([list(reversed(range(9))) for _ in range(8)])
+    _, kind = memory.observe_state(structure="second", png=opposite, **view)
+    assert kind == "new"
+
+
+def test_png_decoder_bounds_metadata_palette_and_compressed_payload():
+    gray = _make_gray_png([list(range(9)) for _ in range(8)])
+    signature, body = gray[:8], gray[33:]
+    header = _png_chunk(b"IHDR", struct.pack(">IIBBBBB", 9, 8, 8, 3, 0, 0, 0))
+    palette = _png_chunk(b"PLTE", b"".join(bytes([n]) * 3 for n in range(9)))
+    assert ui_memory.dhash64_png(signature + header + palette + body) == ui_memory.dhash64_png(gray)
+    assert ui_memory.dhash64_png(signature + header + body) is None
+    assert ui_memory.dhash64_png(signature + header + _png_chunk(b"PLTE", b"oops") + body) is None
+    # Untrusted compressed text must never reach the decoder.
+    extra = _png_chunk(b"zTXt", b"label\0\0" + zlib.compress(bytes(2**21)))
+    assert ui_memory.dhash64_png(gray[:33] + extra + body) == ui_memory.dhash64_png(gray)
+    assert ui_memory.dhash64_png(gray[:33] + gray[8:]) is None
+    assert ui_memory.dhash64_png(gray + b"extra") is None
+    for w, h in ((8193, 1), (1, 8193), (2048, 1025)):
+        ihdr = _png_chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
+        assert ui_memory.dhash64_png(signature + ihdr + body) is None
+    for raw in (bytes([5]) + bytes(79), bytes(79), bytes(81)):
+        assert ui_memory.dhash64_png(gray[:33] + _png_chunk(b"IDAT", zlib.compress(raw)) + gray[-12:]) is None
 
 
 def test_corrupt_or_overlong_png_does_not_contribute_a_hash():

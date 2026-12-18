@@ -16,7 +16,10 @@ The [live runs](#live-results) give the model the goal and only the permitted ob
 2. [The session](ui_agent.py) coordinates MCP validation while delegating the in-memory state
    graph, local exact/fuzzy fingerprints, incremental code-novelty tracking and sibling-family
    sampling to [`ui_memory.py`](ui_memory.py) and deterministic `Frontier` scheduling and
-   verified idempotent replay to [`ui_planner.py`](ui_planner.py). Every run receives the same
+   verified idempotent replay to [`ui_planner.py`](ui_planner.py). The fingerprints reuse
+   [FlowState code](flowstate_identity.py) and [Pillow](requirements.txt) on the benchmark host.
+   The [comparison](upstream-reuse.md) covers the original index and the changes for desktop views.
+   Every run receives the same
    generic goal (`Explore the application, discover new features, and avoid repeating actions
    already taken.`). It exposes operable controls on the active screen without a predetermined
    button whitelist or external goal-completion flag, tracks `state_id`, `visited` screens,

@@ -91,7 +91,7 @@ BABEL = (re.search(r'^BABEL = "([^"]+)"', OBSERVER.read_text(encoding="utf-8"), 
 image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands("mkdir -p /usr/share/man/man1")
          .apt_install("git", "ca-certificates", "xz-utils", "openjdk-17-jdk-headless",
-                      "xvfb", "xauth", "python3-xlib", "python3-tk", "python3-pyqt5",
+                      "xvfb", "xauth", "python3-xlib", "python3-pil", "python3-tk", "python3-pyqt5",
                       "dbus-daemon", "at-spi2-core", "python3-gi", "gir1.2-atspi-2.0")
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        "ln -s /opt/node-v24.22.3-linux-x64/bin/node /usr/local/bin/node",
@@ -115,6 +115,7 @@ image = (modal.Image.debian_slim(python_version="3.13")
                       # is for its own python3, before the 3.12 the call recorder needs
                       "PyQt5==5.15.11"))
 if LOCAL:
+    image = image.pip_install_from_requirements(str(REPO / "benchmarks/ui-vision/requirements.txt"))
     skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "**/.cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.

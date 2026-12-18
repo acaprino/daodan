@@ -35,22 +35,13 @@ class FrontierCandidate:
     control: ControlSpec
     journey_key: str
     tier: int
-    abort_rank: int
     unexplored_code: int
     journey_pops: int
-    distance: int
-    order_index: int
     replay_path: tuple[ReplayStep, ...] = ()
 
-    def sort_key(self) -> tuple[int, int, int, int, int, int]:
-        return (
-            self.tier,
-            self.abort_rank,
-            -self.unexplored_code,
-            self.journey_pops,
-            self.distance,
-            self.order_index,
-        )
+    def sort_key(self) -> tuple[int, int, int, int]:
+        # Aborts already have their own tier. Python's stable sort preserves discovery order.
+        return self.tier, -self.unexplored_code, self.journey_pops, len(self.replay_path)
 
     def immediate_control(self) -> ControlKey:
         """The control to press right now in `current_state` (either direct or first replay hop)."""
@@ -68,33 +59,20 @@ def verified_idempotent_paths(
     """
     if current_state_id not in memory.nodes:
         return {}
-    hop_by_states: dict[tuple[str, str], ReplayStep] = {}
-    neighbors: dict[str, list[str]] = {}
+    hops: dict[str, dict[str, ReplayStep]] = {}
     for (src, ctrl_key), dst in memory.replay_targets().items():
-        if (src, dst) not in hop_by_states:
-            hop_by_states[(src, dst)] = ReplayStep(from_state=src, to_state=dst, control=ctrl_key)
-            neighbors.setdefault(src, []).append(dst)
+        hops.setdefault(src, {}).setdefault(dst, ReplayStep(src, dst, ctrl_key))
 
+    # The shared BFS yields every parent before its children. Extend its
+    # verified prefix once instead of walking back to the root for each path.
     bfs_tree = graph_algorithms.breadth_first_search(
         [current_state_id],
-        lambda state: neighbors.get(str(state), ()),
+        lambda state: hops.get(str(state), ()),
     )
-    paths: dict[str, tuple[ReplayStep, ...]] = {}
+    paths: dict[str, tuple[ReplayStep, ...]] = {current_state_id: ()}
     for target_state, (_, parent) in bfs_tree.items():
-        target = str(target_state)
-        if target == current_state_id:
-            paths[target] = ()
-            continue
-        chain: list[ReplayStep] = []
-        cursor: str | None = target
-        while cursor is not None and cursor != current_state_id:
-            prev = bfs_tree[cursor][1]
-            if prev is None:
-                break
-            chain.append(hop_by_states[(str(prev), cursor)])
-            cursor = str(prev)
-        chain.reverse()
-        paths[target] = tuple(chain)
+        if parent is not None:
+            paths[target_state] = (*paths[parent], hops[parent][target_state])
     return paths
 
 
@@ -144,7 +122,9 @@ def _route_useful(memory: SessionMemory, current_node: StateNode, control: Contr
 
 
 class Frontier:
-    """Balances and ranks open UI actions across journeys, code coverage, and replay safety."""
+    """FlowState's Frontier.pop charges a journey on selection. A recommendation
+    can be ignored here, so only the executed gesture should consume a turn.
+    """
 
     def __init__(self) -> None:
         self.journey_pops: dict[str, int] = {}
@@ -185,9 +165,9 @@ class Frontier:
         current_node: StateNode,
         control: ControlSpec,
         distance: int,
-        abort_rank: int,
+        abort: bool,
     ) -> int:
-        if abort_rank:
+        if abort:
             return 3
         if distance == 0 and not self._leaves_container(current_node, control):
             if current_node.signature.context in EPHEMERAL_CONTEXTS:
@@ -203,7 +183,6 @@ class Frontier:
         current_node = memory.nodes[current_state_id]
         replay_paths = verified_idempotent_paths(memory, current_state_id)
         candidates: list[FrontierCandidate] = []
-        seq = 0
 
         for state_id, path in replay_paths.items():
             node = memory.nodes[state_id]
@@ -218,25 +197,21 @@ class Frontier:
                     rec.status = "duplicate"
                     rec.reason = "route_exhausted"
                     continue
-                if distance > 0 and ctrl.is_abort():
+                abort = ctrl.is_abort()
+                if distance > 0 and abort:
                     continue
-                abort_rank = 1 if ctrl.is_abort() else 0
                 jkey = self.journey_of(node, ctrl)
                 candidates.append(
                     FrontierCandidate(
                         state_id=state_id,
                         control=ctrl,
                         journey_key=jkey,
-                        tier=self._tier_for(memory, current_node, ctrl, distance, abort_rank),
-                        abort_rank=abort_rank,
+                        tier=self._tier_for(memory, current_node, ctrl, distance, abort),
                         unexplored_code=memory.code.unexplored_reach(ctrl),
                         journey_pops=self.journey_pops.get(jkey, 0),
-                        distance=distance,
-                        order_index=seq,
                         replay_path=path,
                     )
                 )
-                seq += 1
 
         candidates.sort(key=FrontierCandidate.sort_key)
         return candidates
