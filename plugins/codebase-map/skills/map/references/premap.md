@@ -163,7 +163,7 @@ facts are literal in its files: the pre-map gives no `needs`.
 |---|---|
 | `source_unavailable`, `source_failed` | a source that could not run (`remedy`) or failed (`detail`); it states nothing |
 | `model_not_run` | a model source whose commands have not run yet: its facts are missing until a runner runs them; without a container engine, `detail` names the engine's cause and `remedy` how to have one |
-| `model_failed`, `model_partial` | a model command that failed for a folder or answered without resolution (`detail`: the command and its stderr) |
+| `model_failed`, `model_partial` | a model command that failed for a folder or answered without resolution (`detail`: the command and its stderr); a command the memory limit of its run killed (exit 137, or no exit status) also has a `model_failed` on its folder whose `cause` names that limit in GB |
 | `superseded` | a unit omitted by the source covering its kind and root. The gap names the dropped unit and its sources |
 | `not_executed` | a file read and not run: what it computes at run time is unknown |
 | `config_outside_units` | a tsconfig no package.json, deno.json or project.json above it puts in a unit |

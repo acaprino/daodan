@@ -182,7 +182,8 @@ inherit that affinity. A JVM run allows 4,096 processes (`PIDS`).
 
 **A process killed for memory.**
 
-- Step 4: each answer carries the limit the run had (`memory`).
+- Step 4: each answer carries the limit the run had (`memory`); a command killed at it (exit 137, or no exit
+  status) is a `model_failed` gap on its folder whose cause names that limit in GB.
 - Step 5: every phase log ends with the container's memory peak (`DAODAN_PEAK`, from cgroup `memory.peak`), kept as
   `peak_mb` on each run. A stage whose log says it ran out of memory stops the heavier analyzers after it, with the
   remedy to close programs and analyze again

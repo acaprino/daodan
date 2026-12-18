@@ -98,7 +98,8 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
   .NET has no entry in `VERSION_RULES`
   ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
-  - Step 4: the killed evaluation is a `model_failed` gap on its project file, with the end of its output.
+  - Step 4: the killed evaluation is a `model_failed` gap on its project file, with the end of its output, and a
+    second one on its folder whose cause names the memory limit of its run in GB.
   - Step 5: the analyzer does not start with less than 4 GB free, and says the free and the needed memory. Each
     phase's script prints the container's peak memory when it ends (`DAODAN_PEAK`), and a run with no index is a
     failed run with its step's exit code. An analyzer that runs out of memory stops the heavier ones after it

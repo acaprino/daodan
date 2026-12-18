@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import PurePosixPath
 
+from daodan.core.analysis_services import memory_gb
+
 
 def folders(context, names) -> list[str]:
     """The folders whose `package.json` declares any of `names` in `dependencies` or `devDependencies`, in the inventory's order;
@@ -37,12 +39,6 @@ def excerpt(result: dict) -> str:
     writes its warnings first."""
     text = (result["stderr"] or result["stdout"]).strip()
     return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
-
-
-def memory_gb(result: dict, least: int) -> str:
-    """The GB of memory the run of `result` had (`container.run_commands`), `least` (the tool's own, in GB) where it does
-    not say."""
-    return f"{(result.get('memory') or least * 2**30) / 2**30:g}"
 
 
 def stopped(result: dict, script: str, seconds: str, least: int) -> str:

@@ -44,6 +44,7 @@ from daodan.core.premap import ant, bazel, clojure, cmake, compose, dockerfile, 
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
+SECONDS = 1800  # what the commands of one run have together, in its execution
 STATE, IN, T = preparation.STATE, preparation.IN, preparation.T
 PATH, ENV = preparation.PATH, preparation.ENV
 NODE, GO = preparation.NODE, preparation.GO
@@ -329,7 +330,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                     values=spec.get("values", False), engine=engine, env=ENV,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
-                    memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools, **shared)
+                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared)
 
         from daodan.core import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run
@@ -338,11 +339,11 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         result = contained(ran, hosts, tool)
         if result["state"] == "gap":
             raise container.Gap(result["cause"], result["remedy"], result.get("gaps") or ())
-        answers = result.get("results") or []
-        if result.get("memory"):  # the run's limit, on each answer: what the gap of a killed command says
-            answers = [{**answer, "memory": result["memory"]} for answer in answers]
+        if result["state"] == "timeout":  # the execution's own limit: the phase writes no cause for it
+            raise RuntimeError(f"the commands of the {tool} container run did not end in their {SECONDS} seconds")
         if result["state"] != "done":
             raise RuntimeError(f"the {tool} container run ended {result['state']}: {result.get('cause')}")
+        answers = result.get("results") or []
         if not answers or answers[0]["returncode"] != 0:
             raise RuntimeError(f"the {tool} setup failed: "
                                f"{(answers[0]['stderr'] if answers else '').strip()[-400:] or 'no answer'}")
@@ -354,7 +355,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                  + preparation.restore_gaps(answers[0]["stderr"])
                  + preparation.generation_gaps(f"{answers[0]['stderr']}\n{said}")
                  + list(result.get("gaps") or ()))  # and what the copy left out (`container.copy_perimeter`)
-        roots = [result["root"]] * len(answers)
+        runs = [result] * len(answers)  # the run each answer comes from: its copy's root and its memory limit
         if spec.get("named"):
             gaps += reach(spec["named"], answers)
         # A command whose build needs a newer JVM than the image's (`asks`) runs once more on the JDK it names:
@@ -379,9 +380,11 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             else:
                 gaps += preparation.missing(again["results"][0]["stderr"])
                 for (n, _), answer in zip(asked, again["results"][1:]):
-                    answers[n], roots[n] = answer, again["root"]
-        return [{**answer, "root": roots[n + 1], **({"gaps": gaps} if n == 0 and gaps else {})}
-                for n, answer in enumerate(answers[1:])]
+                    answers[n], runs[n] = answer, again
+        # the limit of its run on each answer: what the gap of a killed command says
+        return [{**answer, "root": runs[n + 1]["root"],
+                 **({"memory": runs[n + 1]["memory"]} if runs[n + 1].get("memory") else {}),
+                 **({"gaps": gaps} if n == 0 and gaps else {})} for n, answer in enumerate(answers[1:])]
 
     def by_tool(commands: list[NativeCommand], toolchains=(), refused=()) -> list[CommandResult]:
         from daodan.core import egress
