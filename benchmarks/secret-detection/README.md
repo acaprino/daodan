@@ -798,10 +798,11 @@ with 1.10.1).
 On the corpus (79,773 files) the 588 findings stay and one changes: `atuin`'s PostHog project key, 44 characters after
 `phc_`, is masked by `kingfisher.posthog.1` but its last (Titus reads 43: a gap, `tests/test_secrets_catalog.py`); no
 `not_secret` is added. Of the same 2,705 negatives (2.0.3's 1,070 tests that expect no finding, 1.10.1's 721 `fps`,
-Kingfisher's 360, Titus's 554), 530 are masked instead of 506: 27 more, placeholders, sample keys and secrets of another
-shape (rule 10: `np.html.1`'s 8 placeholders and templates, 10 Mapbox fixtures, 4 Anthropic OAuth samples, 3 runs of
-`0` or `x`, a Mailchimp sample key, a Gitalk configuration's GitHub OAuth client secret), and 3 fewer, DevCycle's and
-PostHog's public keys. Positives: 2.0.3's 1,263 tests with a secret have it masked whole in 1,085 instead of 1,019,
+Kingfisher's 360, Titus's 554), 530 are masked instead of 506: 27 more, and 3 fewer, DevCycle's and PostHog's public
+keys. Of the 27, 19 are placeholders, sample keys and secrets of another shape (rule 10: 10 Mapbox fixtures, 4
+Anthropic OAuth samples, 3 runs of `0` or `x`, a Mailchimp sample key, a Gitalk configuration's GitHub OAuth client
+secret) and 8 are `np.html.1`'s, which this result first called placeholders and templates: 4 template expressions are
+`not_secret` (rule 28's result, corrected, leaves the rule out). Positives: 2.0.3's 1,263 tests with a secret have it masked whole in 1,085 instead of 1,019,
 Titus's examples 1,001 instead of 990 of 1,240, Kingfisher's (186 of 261) and 1.10.1's `tps` (195 of 279) unchanged; one
 is lost, 2.0.3's example of a Dropbox app key, a client ID it reads apart and never reports. The probes pass 387 of 387
 as before, the scoped settings 9,920 checks (8,175 on 1.10.1's examples). Time on the corpus
@@ -816,11 +817,18 @@ of 0.893), the class of the 8 runs the catalog already masks there (`brave-searc
 **Result of rule 28**, taken: `translate.re2` writes 3 Titus rules it refused, `kingfisher.gcp.1` and `np.html.1` (a group
 name twice, in two alternatives of one alternation) and `np.phpmailer.1` (`[^\S\n]`, written `[\t\x{c}\r ]`). With them
 alone, Titus 1.3.1 and the engine find the same 23 values on the 80 projects, the seeded values and their examples
-(rule 8). `np.html.1` and `np.phpmailer.1` are taken: they mask 5 and 2 positive examples the rest leaves; `np.html.1`'s
-8 negatives are placeholders and templates (rule 10), and on the corpus it finds one template, `bank-of-anthos`'s
-`{{ default_password }}`, labelled `placeholder`, which the placeholders drop. `kingfisher.gcp.1` goes to the owner,
-under `except` meanwhile (rule 22): it masks whole Titus's own negative example, a service account's JSON without a key
-and with example values, and leaving it out loses two of its examples. Still refused, in the intake report by
+(rule 8). `np.phpmailer.1` is taken: it masks 2 positive examples the rest leaves and no negative. `np.html.1` goes to
+the owner, under `except` meanwhile (rules 9 and 14, which rule 28 names, and rule 22; corrected on 18 December 2026
+after the review: this result first took it, calling its negatives placeholders and templates of rule 10). Of the 8 of
+Titus's negative examples it masks, 4 are template expressions (`${config.password}`, `<%= dbPassword %>`,
+`<?= $password ?>`, `{% block password %}{% endblock %}`), code a model reads, labelled `not_secret` as the corpus
+labels its 29 template references; the other 4 are 3 placeholders and a chosen password (`changeme`). On the corpus it
+finds one template, `bank-of-anthos`'s `{{ default_password }}`, labelled `not_secret` (it was labelled `placeholder`)
+and left by the placeholders. Leaving it out loses 5 of its 6 positive examples, a password written in the `value` of
+an HTML password field: a chosen password in code, which the owner's pact of 15 December leaves outside the mask.
+`kingfisher.gcp.1` goes to the owner, under `except` meanwhile (rule 22): it masks whole Titus's own negative example, a
+service account's JSON without a key and with example values (labelled `not_secret`), and leaving it out loses two of
+its examples. Still refused, in the intake report by
 construct: a lookaround in 4 Titus rules (`np.aws.6`, `np.generic.5`, `np.generic.6`, `titus.http-json.1`) and a nested
 count past 1000 in Kingfisher's `connection-string.password.jdbc-query` (`{0,16}` around `{0,63}` and `{0,200}`).
 

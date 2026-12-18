@@ -383,14 +383,27 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     assert engine.Finding("gitlab.pat", len(before), len(before) + len(token)) in scanner.findings(text)
 
 
-def test_an_html_password_field_and_a_phpmailer_password_are_masked(scanner):
-    """Titus's `np.html.1` (a group name in two alternatives) and `np.phpmailer.1` (`[^\\S\\n]`), which `translate.re2`
-    writes since rule 28 of the benchmark."""
+@pytest.mark.xfail(strict=True, reason=(
+    "Titus's `np.html.1`, which `translate.re2` writes since rule 28 of the benchmark, is under `except` (rules 9 and "
+    "14): without Titus's `ignore_if_contains` it masks template expressions among its own negative examples; the "
+    "owner's choice"))
+def test_a_password_in_an_html_password_field_is_masked(scanner):
     password = _hex("html password field", 12)
     for text in (f'<input type="password" name="pw" value="{password}">',
                  f"<INPUT name=pw value='{password}' type=password />"):
         start = text.index(password)
         assert engine.Finding("html.password-input", start, start + len(password)) in scanner.findings(text)
+
+
+@pytest.mark.parametrize("value", ["${config.password}", "<%= dbPassword %>", "<?= $password ?>",
+                                   "{% block password %}{% endblock %}"])
+def test_a_template_expression_in_an_html_password_field_is_left_alone(scanner, value):
+    """Titus's own negative examples of `np.html.1`: a template expression is code a model reads (rule 14)."""
+    assert scanner.findings(f'<input type="password" value="{value}" />', "login.html") == []
+
+
+def test_a_phpmailer_password_is_masked(scanner):
+    """Titus's `np.phpmailer.1` (`[^\\S\\n]`), which `translate.re2` writes since rule 28 of the benchmark."""
     secret = _hex("phpmailer password", 16)
     text = ("$mail->Host = 'smtp.example.com';\n$mail->SMTPAuth = true;\n"
             f"$mail->Username = 'mailer@example.com';  // the account\n$mail->Password = '{secret}';\n")
