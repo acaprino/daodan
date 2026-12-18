@@ -1,7 +1,8 @@
 """The .NET source of the pre-map: MSBuild evaluations, recorded once in a Linux container, read into units.
 
-The answers are in `tests/fixtures/premap/dotnet/<case>.json`, captured with the .NET SDK 10.0.404 on Modal
-(`tests/fixtures/premap/dotnet/record.py`) from the project beside them (`tests/fixtures/premap/dotnet/<case>/`).
+The answers are in `tests/fixtures/premap/dotnet/<case>.json`, captured with the .NET SDK 10.0.404 in
+tests/modal_pytest.py's image (`tests/fixtures/premap/dotnet/record.py`) from the project beside them
+(`tests/fixtures/premap/dotnet/<case>/`).
 """
 from __future__ import annotations
 
@@ -167,6 +168,28 @@ def test_a_central_package_the_registry_knows_is_used_by_each_project_that_names
     arrows = sorted(unit["technology_evidence"]["json-net"]["path"] for unit in stack["modules"]
                     if "json-net" in unit["technology_evidence"])
     assert arrows == ["src/Api/Api.csproj", "src/Core/Core.csproj"]
+
+
+def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
+    """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
+    and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
+    `Lib` writes keeps its line. The Blazor WebAssembly SDK references nothing of its own: `Client`'s packages are those
+    its file writes, with their versions and lines."""
+    record = build(tmp_path, "sdk-frameworks")
+    assert sorted((p["name"], p["declared_in"]) for p in record["packages"]) == [
+        ("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj"), ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"),
+        ("Microsoft.NETCore.App", "src/Client/Client.csproj"), ("Microsoft.NETCore.App", "src/Lib/Lib.csproj"),
+        ("Microsoft.NETCore.App", "src/Web/Web.csproj")]
+    assert all(p["sources"] == [LABEL] and "version" not in p for p in record["packages"])
+    readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
+    joined = build(tmp_path / "joined", "sdk-frameworks", sources=(*readers, dotnet))
+    found = {(p["name"], p["declared_in"]): p.get("version") for p in joined["packages"] if "Client" in p["declared_in"]
+             or p["name"] == "Microsoft.AspNetCore.App"}
+    assert found == {("Microsoft.AspNetCore.App", "src/Lib/Lib.csproj#L6"): None,
+                     ("Microsoft.AspNetCore.App", "src/Web/Web.csproj"): None,
+                     ("Microsoft.NETCore.App", "src/Client/Client.csproj"): None,
+                     ("Microsoft.AspNetCore.Components.WebAssembly", "src/Client/Client.csproj#L7"): "8.0.11",
+                     ("Microsoft.AspNetCore.Components.WebAssembly.DevServer", "src/Client/Client.csproj#L8"): "8.0.11"}
 
 
 def test_a_test_project_is_dotnet_test_where_one_solution_above_it_runs_it(tmp_path):

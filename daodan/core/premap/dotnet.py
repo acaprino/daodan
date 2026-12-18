@@ -15,8 +15,12 @@ names an environment variable NuGet did not expand is a `manifest_partial` gap, 
 `model_failed` gap of the folder. With central package management
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
-`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. An
-evaluation that failed is a `model_failed` gap. A project whose evaluated `OutputType` is `Exe` is a start,
+`DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. Each
+`FrameworkReference` the evaluation holds, the shared framework a project references itself or through its SDK (the
+base SDK's `Microsoft.NETCore.App`, the Web SDK's `Microsoft.AspNetCore.App`), is a `packages` fact of the file that
+defines it, the project file where that is the SDK's own; a project with several target frameworks is evaluated
+outside them (the outer build), where its SDK references none. An evaluation that failed is a `model_failed` gap. A
+project whose evaluated `OutputType` is `Exe` is a start,
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
 (`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
 none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
@@ -38,7 +42,7 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v4",)
+CACHE_KEYS = ("dotnet-solutions-v5",)
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -46,7 +50,7 @@ PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
-ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
+ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
 ENV = {"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1",
        "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1", "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
        "MSBUILDDISABLENODEREUSE": "1"}
@@ -113,7 +117,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for file in sorted(context.inventory.files):
         if PurePosixPath(file).suffix.lower() in SOLUTIONS:
             solutions.setdefault(_folder(file), []).append(file)
-    units, central, starts, tests = [], {}, [], {}
+    units, central, shared, starts, tests = [], {}, {}, [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
         if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
@@ -145,6 +149,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         units.append({"name": names[manifest], "kind": "dotnet-project", "root": _folder(manifest),
                       "manifest": manifest, "source_roots": sorted({_folder(s) for s in sources}),
                       "depends_on": sorted(edges), "config": config, **({"registries": feeds} if feeds else {})})
+        for item in items.get("FrameworkReference", []):
+            where = rel(item["DefiningProjectFullPath"]) or manifest  # the SDK's file is outside the project
+            shared.setdefault((item["Identity"].casefold(), where),
+                              {"ecosystem": "nuget", "name": item["Identity"], "declared_in": where})
         if (properties.get("ManagePackageVersionsCentrally") or "").lower() != "true":
             continue
         versions = {item["Identity"].casefold(): item for item in items.get("PackageVersion", [])}
@@ -159,7 +167,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     **({"version": written["Version"]} if written.get("Version") else {}), "used_in": []})
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
-    packages = [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
+    packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
              **({"starts": starts} if starts else {}), **({"tests": sorted(tests.values(), key=lambda t: t["root"])}
                                                          if tests else {})}

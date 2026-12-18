@@ -1,9 +1,11 @@
-"""Source: the language version a project file declares as data, read and never run.
+"""Source: the language version and the packages a project file declares as data, read and never run.
 
 `Package.swift`: the `// swift-tools-version:` line, which SwiftPM reads before it compiles the manifest and only as
 the file's first line. An MSBuild project (`.csproj`) or `Directory.Build.props`: `TargetFramework`, each of
 `TargetFrameworks`, and C#'s `LangVersion`, with `line`. A value naming an MSBuild property is a
-`toolchain_undeclared` gap: only MSBuild's evaluation states it.
+`toolchain_undeclared` gap: only MSBuild's evaluation states it. The `PackageReference`, `PackageVersion` and
+`FrameworkReference` items the file writes are `packages`, with their line; what a project's SDK references for it
+(the Web SDK's `Microsoft.AspNetCore.App`) only MSBuild's evaluation states (`dotnet`).
 """
 from __future__ import annotations
 
@@ -16,19 +18,9 @@ from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import msbuild_version
 from daodan.core.manifest_syntax import tree, xml
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v8", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
-# The package an SDK brings where the project file writes no reference of that name: this reader runs on the host,
-# where nothing is evaluated.
-# shortcut: MSBuild's evaluation states it as an implicit item (`IsImplicitlyDefined`; the Web SDK's is a
-# `FrameworkReference`); ask `dotnet.ITEMS` for `FrameworkReference`, state it from `dotnet.read` and keep this table as
-# the host's fallback, once the .NET cases are recorded again with it (`tests/fixtures/premap/dotnet/record.py`).
-SDK_PACKAGES = {
-    "microsoft.net.sdk.web": "Microsoft.AspNetCore.App",
-    "microsoft.net.sdk.blazorwebassembly": "Microsoft.AspNetCore.Components.WebAssembly",
-    "aspire.apphost.sdk": "Aspire.Hosting",
-}
 
 
 def _central(text: str) -> dict[str, str]:
@@ -59,7 +51,7 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
                      "remedy": "Correct the project XML and rescan."})
         return
 
-    def add_pkg(name: str, element, version: str | None = None) -> None:
+    def add_pkg(name: str, element, version: str | None) -> None:
         if not name or "$(" in name or (name.casefold(), rel) in seen:
             return
         seen.add((name.casefold(), rel))
@@ -67,19 +59,13 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         packages.append({"ecosystem": "nuget", "name": name, "declared_in": f"{rel}#L{line}" if line else rel,
                          **({"version": version} if version else {})})
 
-    sdks = filter(None, (s.strip().split("/", 1)[0] for s in (project.attrib.get("Sdk") or "").split(";")))
-    implied = [(SDK_PACKAGES[sdk.lower()], project) for sdk in sdks if sdk.lower() in SDK_PACKAGES]
     for node in project.iter():
         field = node.tag.rsplit("}", 1)[-1]
-        if field == "Sdk" and node.attrib.get("Name", "").split("/", 1)[0].lower() in SDK_PACKAGES:
-            implied.append((SDK_PACKAGES[node.attrib["Name"].split("/", 1)[0].lower()], node))
-        elif field in ("PackageReference", "PackageVersion", "FrameworkReference"):
+        if field in ("PackageReference", "PackageVersion", "FrameworkReference"):
             pkg = (node.attrib.get("Include") or node.attrib.get("Update") or "").strip()
             # a `PackageReference` without its own version takes the central one (central package management)
             add_pkg(pkg, node, msbuild_version(node) or (central.get(pkg.casefold()) if field == "PackageReference"
                                                         else None))
-        elif field == "UseMaui" and (node.text or "").strip().lower() == "true":
-            implied.append(("Microsoft.Maui.Controls", node))
         if field not in MSBUILD or not (node.text or "").strip():
             continue
         value = node.text.strip()
@@ -92,8 +78,6 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, seen: set, g
         for version in filter(None, (v.strip() for v in value.split(";"))):
             toolchains.append({"tool": MSBUILD[field], "version": version, "declared_in": f"{rel}#{field}",
                                "line": lines.get(node)})
-    for name, element in implied:  # after the items: a reference the file writes keeps its version and its line
-        add_pkg(name, element)
 
 
 def _swift_version(text):
