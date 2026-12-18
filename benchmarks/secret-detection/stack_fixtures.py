@@ -677,3 +677,67 @@ def probes():
     yield "apollo-server", None, ".env", "APOLLO_KEY=", "service:shop-graph:" + h[:22]
     yield ("jhipster", None, "application.yml", "jhipster:\n  security:\n    authentication:\n      jwt:\n        base64-secret: ",
            base64.b64encode(long[:64].encode()).decode())
+    # Secrets of the frameworks and tools the Stack Analyzer finds, each in the file or setting its own page documents.
+    # Redwood's dbAuth setup writes 32 random bytes in base64 to SESSION_SECRET in .env (setupData.ts in
+    # https://github.com/redwoodjs/redwood, main a7852fb9; https://docs.redwoodjs.com/docs/auth/dbauth); Blitz reads a
+    # SESSION_SECRET_KEY of at least 32 characters (https://blitzjs.com/docs/auth-setup); the Yii2 installer writes 32
+    # characters of base64, `+/=` read as `_-.`, into config/web.php (generateRandomString in
+    # https://github.com/yiisoft/yii2-composer/blob/master/Installer.php, 0bccab6c); Micronaut's JWT guide takes the
+    # signing secret from JWT_GENERATOR_SIGNATURE_SECRET (https://guides.micronaut.io/micronaut-security-jwt-gradle-java/)
+    # and its security guide sets it in application.properties
+    # (https://micronaut-projects.github.io/micronaut-security/latest/guide/).
+    yield "redwoodjs", None, ".env", "SESSION_SECRET=", base64.b64encode(bytes.fromhex(h)).decode()
+    yield "blitzjs", None, ".env", "SESSION_SECRET_KEY=", h[:32]
+    yield ("yii2", None, "config/web.php", "<?php\n\n$config = [\n    'components' => [\n        'request' => [\n"
+           "            'cookieValidationKey' => '", base64.b64encode(bytes.fromhex(h)).decode()[:32].translate(
+               str.maketrans("+/=", "_-.")), "',\n        ],\n    ],\n];")
+    yield "micronaut", None, ".env", "JWT_GENERATOR_SIGNATURE_SECRET=", h[:48]
+    yield "micronaut", None, "application.properties", "micronaut.security.token.jwt.signatures.secret.generator.secret=", h[:48]
+    # Keys of tools and services: Checkov reads BC_API_KEY as `access_key_id::secret_key`
+    # (https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html), Artillery ARTILLERY_CLOUD_API_KEY
+    # (https://www.artillery.io/docs/get-started/artillery-cloud), Maestro's CLI only `--api-key` (CloudCommand.kt in
+    # https://github.com/mobile-dev-inc/maestro, main 7c7f4bc7; https://docs.maestro.dev/cli/cloud), Oban Pro's
+    # repository OBAN_LICENSE_KEY (https://oban.pro/docs/pro/installation.html), the Hypertune SDK HYPERTUNE_TOKEN
+    # (tokenEnvironmentVariableName in src/shared/constants.ts of the npm package hypertune 2.10.1), an OTLP exporter
+    # its backend's key in OTEL_EXPORTER_OTLP_HEADERS (https://opentelemetry.io/docs/specs/otel/protocol/exporter/), and
+    # Backendless's REST API key is a segment of the URL path (https://backendless.com/docs/rest/setup.html).
+    yield "checkov", None, ".env", "BC_API_KEY=", guid + "::" + base64.b64encode(bytes.fromhex(h[:42])).decode()
+    yield "artillery", None, ".env", "ARTILLERY_CLOUD_API_KEY=", "a9_" + h[:32]
+    yield ("maestro", None, "example.sh", "maestro cloud --api-key ", h[:40],
+           " --project-id proj_01 --app-file app.apk --flows .maestro/")
+    yield "oban", None, ".env", "OBAN_LICENSE_KEY=", h[:32]
+    yield "hypertune", None, ".env", "HYPERTUNE_TOKEN=", base64.b64encode(long[:60].encode()).decode()
+    yield "opentelemetry", None, ".env", "OTEL_EXPORTER_OTLP_HEADERS=api-key=", h[:40]
+    yield ("backendless", None, "client.js", 'fetch("https://api.backendless.com/' + guid.upper() + "/",
+           str(uuid.UUID(h[32:64])).upper(), '/data/Person");')
+    # Signing and connection passwords in configuration files: Android's keystore.properties
+    # (https://developer.android.com/studio/publish/app-signing#secure-shared-keystore), Capacitor's
+    # capacitor.config.json (https://capacitorjs.com/docs/config), Cordova's build.json
+    # (https://cordova.apache.org/docs/en/latest/guide/platforms/android/index.html), Fluentd's forward shared key
+    # (https://docs.fluentd.org/output/forward), sbt's credentials file (https://www.scala-sbt.org/1.x/docs/Publishing.html),
+    # the Sequelize CLI's config/config.json (https://sequelize.org/docs/v6/other-topics/migrations/) and Hibernate's
+    # hibernate.properties and META-INF/persistence.xml (https://docs.hibernate.org/orm/6.4/quickstart/html_single/) and
+    # hibernate.cfg.xml, which the user guide loads (https://docs.hibernate.org/orm/6.4/userguide/html_single/) in the
+    # format of legacy-configuration-4.0.xsd (https://github.com/hibernate/hibernate-orm, branch 6.4, b7ef1021).
+    yield ("android", None, "keystore.properties", "storePassword=", h[:24],
+           "\nkeyPassword=" + h[24:48] + "\nkeyAlias=upload\nstoreFile=upload-keystore.jks")
+    yield ("capacitorjs", None, "capacitor.config.json", '{\n  "appId": "com.example.app",\n  "appName": "Example",\n'
+           '  "webDir": "dist",\n  "android": {\n    "buildOptions": {\n      "keystorePath": "release.keystore",\n'
+           '      "keystorePassword": "', h[:24], '",\n      "keystoreAlias": "release",\n      "keystoreAliasPassword": "'
+           + h[24:48] + '"\n    }\n  }\n}')
+    yield ("apacheCordova", None, "build.json", '{\n  "android": {\n    "release": {\n      "keystore": "../android.keystore",\n'
+           '      "storePassword": "', h[:24], '",\n      "alias": "mykey2",\n      "password": "' + h[24:48]
+           + '",\n      "keystoreType": "",\n      "packageType": "bundle"\n    }\n  }\n}')
+    yield ("fluentd", None, "fluent.conf", "<match **>\n  @type forward\n  <security>\n    self_hostname client.invalid\n"
+           "    shared_key ", h[:24], "\n  </security>\n  <server>\n    host aggregator.invalid\n  </server>\n</match>")
+    yield ("sbt", None, ".sbt/.credentials", "realm=Sonatype Nexus Repository Manager\nhost=my.artifact.repo.invalid\n"
+           "user=admin\npassword=", h[:24])
+    yield ("sequelize", None, "config/config.json", '{\n  "development": {\n    "username": "root",\n    "password": "',
+           h[:24], '",\n    "database": "database_development",\n    "host": "127.0.0.1",\n    "dialect": "mysql"\n  }\n}')
+    yield ("hibernate", None, "hibernate.properties", "hibernate.connection.url=jdbc:h2:mem:db1;DB_CLOSE_DELAY=-1\n"
+           "hibernate.connection.username=sa\nhibernate.connection.password=", h[:24])
+    yield ("hibernate", None, "META-INF/persistence.xml", '<persistence-unit name="shop">\n  <properties>\n'
+           '    <property name="jakarta.persistence.jdbc.password" value="', h[:24], '" />\n  </properties>\n</persistence-unit>')
+    yield ("hibernate", None, "hibernate.cfg.xml", "<hibernate-configuration>\n  <session-factory>\n"
+           '    <property name="hibernate.connection.password">', h[:24],
+           "</property>\n  </session-factory>\n</hibernate-configuration>")

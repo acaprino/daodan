@@ -141,7 +141,9 @@ def status(keys: list[str], own: list[str], cases: dict, settings: set[str], sha
 def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dict:
     """A case under a reviewed shared ID (a database URL, a Bearer header) or a named setting is never the
     technology-specific case. A shared credential's other documented forms (`contexts`) belong to every technology
-    in its group, and a technology's own cases add to the group's: one missed form makes the technology `partial`."""
+    in its group, and a technology's own cases add to the group's: one missed form makes the technology `partial`.
+    A documented form left out of the probes names its reason on the technology's row (`outside_probes`): the
+    status stays what the cases prove."""
     shared = set(review["shared_ids"])
     rules = catalog.read()["rules"]
     settings = {k for k, case in cases.items() if case["id"] and setting(case["id"], rules)}
@@ -180,6 +182,13 @@ def classify(technologies: dict, cases: dict, direct: dict, review: dict) -> dic
         raise ValueError(f"review missing or obsolete technology IDs {sorted(rows.keys() ^ technologies.keys())}")
     if cases.keys() != {key for row in rows.values() for key in row["cases"]}:
         raise ValueError("unassigned credential fixture")
+    outside = review["outside_probes"]
+    if unknown := sorted(outside.keys() - rows.keys()):
+        raise ValueError(f"outside_probes of no technology {unknown}")
+    for tech, reason in outside.items():
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError(f"outside_probes without a reason for {tech}")
+        rows[tech]["outside"] = reason
     return rows
 
 
@@ -211,7 +220,7 @@ def write_matrix(report: dict, path: Path) -> None:
         writer = csv.writer(output)
         writer.writerow(["technology", "category", "status", "masked_cases", "failed_cases", "exact_rules",
                          "public_kept", "placeholder_kept", "opaque_variable", "opaque_masked", "opaque_hits",
-                         "group", "gap_causes"])
+                         "group", "gap_causes", "outside_probes"])
         for tech, row in report["technologies"].items():
             cases = {key: report["cases"][key] for key in row["cases"]}
             rules = {rule for case in cases.values() for rule in case["exact_rules"]}
@@ -222,7 +231,8 @@ def write_matrix(report: dict, path: Path) -> None:
                              " ".join(sorted(rules)), control["public_kept"], control["placeholder_kept"],
                              control["variable"], control["opaque_masked"], " ".join(control["hits"]),
                              row.get("group", ""),
-                             " ".join(sorted({case["cause"] for case in cases.values() if case["cause"]}))])
+                             " ".join(sorted({case["cause"] for case in cases.values() if case["cause"]})),
+                             row.get("outside", "")])
 
 
 if __name__ == "__main__":

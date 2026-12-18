@@ -780,7 +780,7 @@ deployment frequency or exhaustive support.
 | `other_rule` | The value was protected only by a rule written for another credential. This is a diagnostic, never coverage. |
 | `account` | A reviewed shared credential or parent framework setting passed in every reviewed form. |
 | `protocol` | Only the specified protocol example passed, in every reviewed form, such as a database URL or a Bearer value in a curl command, either reviewed in the `protocol` group or assigned directly under a shared ID. |
-| `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. |
+| `consumer` | The recognized role is a client, public integration, local tool or library. No independent issuer format was assigned. A documented form left out of the probes names its reason in `outside_probes`. |
 | `pending` | Evidence is insufficient to identify a specific credential or a shared example. |
 
 A technology belongs to one group at most. Each group points to one passing case. Its `contexts` are the
@@ -803,7 +803,10 @@ A consumer can still handle an application secret.
    [PostgreSQL URIs](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING-URIS)
    and [HTTP Basic](https://www.rfc-editor.org/rfc/rfc7617). Group `consumer` and `pending` by CLI type.
    Add a technology to a group only when its publisher documents that credential, never because of a name.
-   List the credential's other documented forms under `contexts`, with the page in the fixture.
+   List the credential's other documented forms under `contexts`, with the page in the fixture. A documented
+   form that stays out of the probes goes under `outside_probes` with its reason: a chosen password in code,
+   which is outside the owner's pact, a name the publisher's page does not give, a service that has shut down.
+   The CSV shows the reason in its `outside_probes` column, and the status stays what the cases prove.
 3. Review differences in the artifact. Only an observed complete miss can enter `known_misses`, mapped to
    a cause that `causes` describes. A miss with no intended ID may still carry another rule's hits: list
    them under `known_other_rules` as a diagnostic. A miss with an intended ID must have no hit.

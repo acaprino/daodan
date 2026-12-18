@@ -16,7 +16,7 @@ def audit(monkeypatch):
 
 def review():
     return {"known_misses": {}, "causes": {}, "contexts": {}, "known_other_rules": {}, "known_placeholder_masks": [],
-            "account": {}, "protocol": {}, "consumer": {}, "pending": {},
+            "account": {}, "protocol": {}, "consumer": {}, "pending": {}, "outside_probes": {},
             "shared_ids": ["database.connection-string", "redis.uri-connection-string"]}
 
 
@@ -281,3 +281,29 @@ def test_a_rule_that_misreads_a_context_and_masks_its_placeholder_is_a_reviewed_
     miss(plan, ["azure.sql/jdbc", "mssql/jdbc"], "password-not-in-userinfo")
     plan["known_placeholder_masks"] = ["azure.sql/jdbc", "mssql/jdbc"]
     assert audit.evaluate([fixture, kept], plan)[2] == ["review changed placeholder result for mssql/jdbc"]
+
+
+def test_a_documented_form_left_out_of_the_probes_names_its_reason_in_the_matrix(audit, tmp_path):
+    """A consumer whose documented form is a chosen password in code stays a consumer, and its row says why the form
+    is not probed. A technology with cases keeps the status they prove, and a reason for an unknown ID is refused."""
+    url = next(row for row in audit.probes() if row[:2] == ("mysql", "database.connection-string"))
+    plan = review()
+    cases, direct, errors = audit.evaluate([url], plan)
+    assert not errors
+    plan["consumer"]["orm"] = ["client"]
+    plan["outside_probes"] = {"client": "a chosen password in code", "mysql": "a form in code"}
+    rows = audit.classify({"client": {"type": "orm"}, "mysql": {"type": "db"}}, cases, direct, plan)
+    assert rows["client"] == {"status": "consumer", "cases": [], "outside": "a chosen password in code"}
+    assert rows["mysql"] == {"status": "protocol", "cases": ["mysql/URL"], "outside": "a form in code"}
+    for tech, rule in {"client": {"type": "orm", "name": "Client"}, "mysql": {"type": "db", "name": "MySQL"}}.items():
+        rows[tech].update(type=rule["type"], controls=audit.controls(tech, rule))
+    path = tmp_path / "matrix.csv"
+    audit.write_matrix({"cases": cases, "technologies": rows}, path)
+    matrix = {row["technology"]: row for row in csv.DictReader(path.read_text(encoding="utf-8").splitlines())}
+    assert (matrix["client"]["status"], matrix["client"]["outside_probes"]) == ("consumer", "a chosen password in code")
+    assert url[4] not in path.read_text(encoding="utf-8")
+    for outside, message in (({"renamed": "a reason"}, "outside_probes of no technology"),
+                             ({"client": " "}, "outside_probes without a reason")):
+        plan["outside_probes"] = outside
+        with pytest.raises(ValueError, match=message):
+            audit.classify({"client": {"type": "orm"}, "mysql": {"type": "db"}}, cases, direct, plan)
