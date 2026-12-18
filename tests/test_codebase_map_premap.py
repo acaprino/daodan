@@ -979,6 +979,17 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
                     assert stated <= answered, (case, source.NAME, [commands[i]["argv"] for i in sorted(group)],
                                                 sorted(stated - answered))
                     checked += 1
+                if source is npm:  # the queries of `npm.MODEL`, the same way: one, and one kind in every folder
+                    at = next(i for i, c in enumerate(commands) if c["argv"][:len(npm.MODEL)] == npm.MODEL)
+                    said = json.loads(results[at]["stdout"])
+                    asked = [(f, q) for f, answers in said.items() if isinstance(answers, dict) for q in answers]
+                    for group in [{one} for one in asked] + [{one for one in asked if one[1] == q} for q in npm.QUERIES]:
+                        answer = {f: {q: {"returncode": 1, "stdout": "", "stderr": "failed"} if (f, q) in group else r
+                                      for q, r in a.items()} if isinstance(a, dict) else a for f, a in said.items()}
+                        broken = [{**r, "stdout": json.dumps(answer)} if i == at else r for i, r in enumerate(results)]
+                        stated = _stated_empty(source.read(context, commands, broken).get("facts"))
+                        assert stated <= answered, (case, source.NAME, sorted(group), sorted(stated - answered))
+                        checked += 1
     assert checked >= 80
 
 
@@ -1049,6 +1060,19 @@ def test_npm_reader_gives_workspace_members_and_entry_files(tmp_path):
         "packages/a/bin/a.js", "packages/a/dist/index.js", "packages/a/esm/index.mjs"]
     assert units["packages/b"]["depends_on"] == ["a"]
     assert [sorted(w["members"]) for w in record["workspace"] if w["tool"] == "npm"] == [["packages/a", "packages/b"]]
+
+
+def test_npm_is_asked_once_for_a_workspace_in_its_root(tmp_path):
+    """`npm.MODEL` over the three folders of `npm_workspace`: npm's config names the root as the prefix of both
+    members, so npm query runs in the root alone and each member prints the root's folder."""
+    _, manifest, _ = build(tmp_path, "npm_workspace", sources=())
+    with open_snapshot(manifest) as store:
+        commands = npm.commands(premap.Context(manifest, store))
+    [model] = [c for c in commands if c["argv"][:len(npm.MODEL)] == npm.MODEL]
+    assert model["argv"][len(npm.MODEL):] == [".", "packages/a", "packages/b"]
+    [answer] = replay("npm_workspace")([model])
+    said = json.loads(answer["stdout"])
+    assert (sorted(said["."]), said["packages/a"], said["packages/b"]) == (sorted(npm.QUERIES), ".", ".")
 
 
 def test_npm_reader_links_a_package_to_the_local_folder_a_file_dependency_names(tmp_path):

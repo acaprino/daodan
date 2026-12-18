@@ -5,7 +5,7 @@ the project and one outside it or at an absolute path: `file:` in `package-lock.
 `pnpm-lock.yaml`, `file:` in a Yarn 1 `yarn.lock`, `portal:`/`link:` in a Berry one, `-e`, bare paths and `file:` in
 `requirements.txt`, `editable`/`directory` in `uv.lock`, `directory`/`file` and `develop` in `poetry.lock`. What
 Renovate 44.239.1 (its extraction and the `@yarnpkg/parsers` it pins), `npm query :link` and `uv export --format pylock.toml` answered on it in a Linux container is in
-`tests/fixtures/premap/outputs/local_deps.json` (`benchmarks/project-model/modal_premap.py --store local_deps`).
+`tests/fixtures/premap/outputs/local_deps.json` (`outputs/record.py` records a tool's answers again).
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import tomllib
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 
 from daodan.core import preparation  # noqa: E402
-from daodan.core.premap import renovate, requirements  # noqa: E402
+from daodan.core.premap import npm, renovate, requirements  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 CASE = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))["local_deps"]
@@ -73,12 +73,13 @@ def test_renovate_names_each_local_dependency_but_states_the_path_of_the_node_on
 
 
 def test_npm_query_link_and_uv_export_state_the_paths_of_their_lockfiles():
-    """npm's own `npm query :link --package-lock-only` (Arborist) gives each linked package's location from the
-    lockfile; `uv export --format pylock.toml` each local package's directory and whether it is editable."""
-    linked = {node["name"]: node["location"] for node in json.loads(_answer("npm", "npm", "query", ":link")["stdout"])}
+    """npm's own `npm query :link --package-lock-only` (Arborist, in `npm.MODEL`) gives each linked package's location
+    from the lockfile; `uv export --format pylock.toml` each local package's directory and whether it is editable."""
+    answers = json.loads(_answer("node", ".", *npm.MODEL[1:])["stdout"])
+    linked = {node["name"]: node["location"] for node in json.loads(answers["npm"]["links"]["stdout"])}
     assert linked == {"in": "packages/in", "sib": "../shared/sib", "out": "../../outside/out", "abs": "../../srv/abs/npm"}
     for folder in ("pnpm", "yarn1", "berry"):  # no package-lock.json: npm reads nothing there
-        assert _answer("npm", folder, "query", ":link")["returncode"] != 0
+        assert answers[folder]["links"]["returncode"] != 0
     exported = tomllib.loads(_answer("uv", "py-uv", "export")["stdout"])
     assert {p["name"]: p["directory"] for p in exported["packages"]} == {
         "absolute": {"path": "/srv/abs/pkg", "editable": False}, "inside": {"path": "inside", "editable": True},

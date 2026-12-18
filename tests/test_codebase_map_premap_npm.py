@@ -8,6 +8,14 @@ from daodan.core.delegated_tasks import commands, module_commands
 from daodan.core.snapshot_store import open_snapshot
 
 
+def _model(command, nodes):
+    """What `npm.MODEL` prints: npm answers `nodes` and no link in its first folder, whose answer is the others' too."""
+    first, *others = command["argv"][len(premap.npm.MODEL):]
+    said = {"returncode": 0, "stdout": json.dumps(nodes), "stderr": ""}
+    return json.dumps({first: {"lock": said, "tree": said, "links": {**said, "stdout": "[]"}},
+                       **dict.fromkeys(others, first)})
+
+
 def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     project = tmp_path / "project"
     member = project / "packages" / "site"
@@ -25,9 +33,8 @@ def test_native_npm_scripts_keep_their_package_and_declaration(tmp_path):
     def run(queries):
         packages = [{**root, "location": "", "scripts": {"bundle": root["scripts"]["bundle"], "extra": "exit 1"}},
                     {**site, "location": "packages/site"}]
-        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else
-                 json.dumps([] if query["argv"] == premap.npm.LINKS else packages), "stderr": ""}
-                for query in queries]
+        return [{"returncode": 0, "stdout": "11.6.0" if query["argv"][-1] == "--version" else _model(query, packages),
+                 "stderr": ""} for query in queries]
 
     record = premap.write(manifest, sources=(premap.npm,), runner=run)
     root_listing, member_listing = record["command_files"]
@@ -77,9 +84,8 @@ def test_a_registry_alias_is_external_even_when_a_workspace_has_its_import_name(
 
     def run(commands, **_):
         packages = [{**root, "location": ""}, {**member, "location": "packages/member"}]
-        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else
-                 json.dumps([] if command["argv"] == premap.npm.LINKS else packages), "stderr": ""}
-                for command in commands]
+        return [{"returncode": 0, "stdout": "11.6.0" if "--version" in command["argv"] else _model(command, packages),
+                 "stderr": ""} for command in commands]
 
     facts = premap.write(manifest, (premap.npm_lock, premap.npm), runner=run)
     assert next(unit for unit in facts["units"] if unit["name"] == "root")["depends_on"] == []
@@ -106,8 +112,8 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
         output = {"--version": "11.6.0", "node": '["https://github.com", "https://gitlab.com"]'}
         return [{"returncode": 0, "stderr": "",
                  "stdout": output["--version"] if q["argv"][-1] == "--version" else output["node"]
-                 if q["argv"] == premap.npm.HOSTS else "[]" if q["argv"] == premap.npm.LINKS else
-                 '[{"name": "reported", "location": ""}]'} for q in queries]
+                 if q["argv"] == premap.npm.HOSTS else _model(q, [{"name": "reported", "location": ""}])}
+                for q in queries]
 
     full = premap.write(manifest, sources=sources, runner=replay)
     [unit] = full["units"]
@@ -116,7 +122,8 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
     assert unit["description"] == "A package" and unit["path_dependencies"] == row["path_dependencies"]
 
     def failed(queries):
-        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stdout": "[]", "stderr": ""}
+        return [{"returncode": 1 if q["argv"] == premap.npm.HOSTS else 0, "stderr": "",
+                 "stdout": _model(q, []) if q["argv"][:len(premap.npm.MODEL)] == premap.npm.MODEL else "[]"}
                 for q in queries]
 
     failed_record = premap.write(manifest, sources=sources, runner=failed)
