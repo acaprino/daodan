@@ -24,6 +24,7 @@ ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "restore"
 def recorded(manager):
     stored = json.loads((ANSWERS / f"{manager}.json").read_text(encoding="utf-8"))
     assert stored["line"] == preparation.restore(manager, ["good", "bad"]), "the recorded line is not the current one"
+    assert all(stored["versions"].values()), "the recording names no version of what ran it"
     return stored["result"]
 
 
@@ -1679,26 +1680,29 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
             assert not stmt.module.startswith("daodan.core.premap"), stmt.module
 
 
-if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
+if __name__ == "__main__":  # recording a manager's answer, in a container only (Modal, or tests/modal_pytest.py's
+    # image locally), as the restore runs packages' code:
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
     # yarn with the image's Node first on PATH (`env PATH=/opt/node-v24.22.3-linux-x64/bin:...`, Corepack is there);
-    # dotnet with the SDK of builds.dotnet.microsoft.com unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT.
+    # dotnet with the SDK `premap.dotnet` names (`DOWNLOAD`) unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT.
     import subprocess
     _, word, manager = sys.argv
     assert word == "record"
-    if not os.environ.get("MODAL_TASK_ID"):
-        sys.exit("the restore runs in Modal's container only: modal run tests/modal_pytest.py --command ...")
+    if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
+        sys.exit("the restore runs in a container only: modal run tests/modal_pytest.py --command ..., or its image")
     line = preparation.restore(manager, ["good", "bad"])
     done = subprocess.run(["sh", "-c", line], cwd=ANSWERS / manager, capture_output=True, text=True, timeout=900)
 
-    def said(*argv: str) -> str:
-        return subprocess.run(argv, capture_output=True, text=True).stdout.strip()
+    # under the restore's own exports, as it ran: .NET without ICU starts only with invariant globalization
+    def said(command: str) -> str:
+        before = preparation.RESTORES[manager].get("before") or ":"
+        return subprocess.run(["sh", "-c", f"{before}; {command}"], capture_output=True, text=True).stdout.strip()
     # the version of what ran the restore: Corepack's Yarn on the image's Node, the .NET SDK, uv for pip and uv
-    version = ({"yarn": "node " + said("node", "--version").removeprefix("v")} if manager == "yarn" else
-               {"dotnet": said("dotnet", "--version")} if manager == "dotnet" else
-               {"uv": said("uv", "--version").split()[1]})
-    stored = {"versions": version, "image": "modal debian_slim python 3.13 (tests/modal_pytest.py)",
+    version = ({"yarn": "node " + said("node --version").removeprefix("v")} if manager == "yarn" else
+               {"dotnet": said("dotnet --version")} if manager == "dotnet" else
+               {"uv": said("uv --version").split()[1]})
+    stored = {"versions": version, "image": "debian_slim python 3.13 (tests/modal_pytest.py)",
               "line": line, "result": {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr}}
     (ANSWERS / f"{manager}.json").write_text(json.dumps(stored, indent=1) + "\n", encoding="utf-8")
 
