@@ -339,6 +339,11 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
     return [*([NX_ENV] if "nx" in tools else []), *([TURBO_ENV] if "turbo" in tools else [])]
 
 
+# Node counts CPUs by affinity (`os.availableParallelism()`), so the runner's pin (`DAODAN_CPUS`, `taskset`) reaches
+# the npm, pnpm, Yarn and Bun scripts and the tools that size from it; a tool that counts `os.cpus()`, the machine's,
+# gets a row of `VERSION_RULES`. Only the indexers' heap receives the container's memory (`heap_mb`). A
+# process the kernel kills for memory is the runner's `memory_limit_reached` in a build, test or start, `tests_killed`
+# under the recorder; a restore or `rebuild` that fails is `restore_failed` or `generation_failed` with its log's tail.
 # The version rules of the tools the Node specialist knows (the owner's rule, 11 December 2026, AGENTS.md «Regole per
 # versione degli esperti»): `(package, range, variable, value)`. A module whose `package`, as Node resolves it from
 # the module's folder, is in `range`, as npm's own semver judges it, runs with `variable` set to the shell word
