@@ -79,8 +79,9 @@ links, the ones its workers did not read and `cut_read_rate`, the share read, ea
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint janura-bench` with
 `--llm-secret daodan-llm` runs both sessions on the internal gateway's model instead (`/v1/messages`, every alias and
-subagent on the profile's model, compaction at its window); Claude Code does not price that model, so `cost_usd` and
-`--max-usd` say nothing there.
+subagent on the profile's model, compaction at its window). Claude Code prices that model at a price of its own, so
+`cost_usd` is no spending, but `--max-usd` still stops a session on it: the first run on `typer` stopped its review
+at 30 such dollars, so give a high one (`--max-usd 500`).
 
 A judge
 who knows the case gives every finding of the consolidated report a verdict in `matches.json`: a known defect, a

@@ -24,8 +24,8 @@ Secrets: `--llm-secret NAME` (default `claude-code`) gives ANTHROPIC_API_KEY or 
 Code reads itself; `--git-secret NAME` names one that gives CASE_GIT_TOKEN, for a private repository. The token
 serves the checkout alone and never reaches a session. `--endpoint PROFILE` (a janura profile of
 `.mukade/endpoints.json`, with `--llm-secret daodan-llm`) sends both sessions to that gateway's `/v1/messages` with
-its model for every alias; `--model` is then the profile's, and `--max-usd` caps nothing, since Claude Code prices
-only its own models.
+its model for every alias; `--model` is then the profile's. Claude Code prices that model it does not know at a
+price of its own, so `cost_usd` is no spending and `--max-usd` still stops a session on it: give a high one.
 """
 from __future__ import annotations
 
