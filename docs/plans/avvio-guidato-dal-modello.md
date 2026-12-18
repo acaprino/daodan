@@ -218,7 +218,8 @@ bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, libr
       sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
       reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
 
-Il planner v11 offre nel benchmark quattro modalità (`off`, `method`, `technology`, `both`). Le schede
+Il planner v12 offre cinque modalità: `repository`, il default, con le due skill di avvio adattate, poi `off`,
+`method`, `technology` e `both`. Le schede
 sperimentali sono in `PLANNING` negli esperti. Restano disattivate per impostazione predefinita. Il controllo
 statico sui tre progetti Playwright verifica quali file il modello può chiedere. Per adottare una scheda servono
 ancora le misure di Kiri previste sopra.
@@ -245,9 +246,9 @@ decisione le tiene o le toglie una per una.
   prefisso), così in un modulo ne entrano almeno sei (`tests/test_planner_context.py`).
 - Il [registro](../reference/planner-cards.md) tiene per ogni scheda la revisione, le pagine ufficiali, la versione
   dello strumento e la data dell'ultimo controllo. Lo mantiene l'agente `planner-cards`.
-- Skill pubbliche già pronte, valutate il 18 dicembre: le raccolte di `SKILL.md` per framework insegnano a scrivere
-  codice, e quelle che avviano un progetto portano i comandi di un progetto solo o danno al modello una shell. Qui solo
-  Kiri esegue, quindi non se ne riusa nessuna.
+- Skill pubbliche già pronte: il planner v12 adatta due skill di avvio valide per ogni tecnologia
+  ([fonti](../../daodan/core/delegated_tasks/NOTICE.txt)). Le schede aggiungono solo ciò che è proprio di una
+  tecnologia. Per quello non ne è stata trovata una pronta, con una ricerca che ha letto solo i risultati.
 
 ### P · Prova pilota, subito dopo F2
 

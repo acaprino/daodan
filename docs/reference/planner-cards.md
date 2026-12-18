@@ -102,7 +102,7 @@ None.
 | Autotools | The expert already generates and runs `configure`. |
 | Micronaut | Its documentation could not be read on 18 December 2026. |
 
-Ready sources evaluated on 18 December 2026, from search results only and without opening the repositories:
-public `SKILL.md` collections for frameworks describe coding patterns, and published start skills hold one
-project's commands or give the model a shell, while here only Kiri executes. None is reused. The next review
-opens them and records their licences.
+Ready sources: the planner already adapts two published startup skills, which guide every technology at once
+([sources](../../daodan/core/delegated_tasks/NOTICE.txt), [what Daodan reuses](upstream-repositories.md)). A card
+adds only what is specific to one technology. No published skill was found that states that per technology
+from official documentation. That search, on 18 December 2026, read search results without opening repositories.
