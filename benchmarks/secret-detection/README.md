@@ -1644,7 +1644,7 @@ here.
 | Stack Analyzer probes passed; values masked in the opaque experiment | 387 of 387; 68 of 1,330 | 414 of 541; 69 of 1,330 |
 | Adversarial oracle (each tree's `tests/test_secrets_adversarial.py`): passed, known gaps | 553, 69 | 566, 63 |
 | The oracle's 4,520 cases of 99 formats (`secret_formats.verdict`): exact, missed, in part, another identity, over | 3,716, 623, 0, 95, 86 | 3,835, 479, 47, 73, 86 |
-| Engine on the 79,773 files (`measure_rules.py --times`), two runs; compiling the catalog | 75.0 and 75.0 s; 0.33 s | 70.2 and 72.1 s; 0.46 and 0.48 s |
+| Engine on the 79,773 files (`measure_rules.py --times`), two runs; compiling the catalog | 75.0 and 75.0 s; 0.33 s | 70.2 and 72.1 s; 0.46 and 0.48 s (`run.sh`'s own run, in `results/engine-times.json`: 70.9 s; 0.46 s) |
 | Extra corpus, groups `daodan` finds of those in text: `provider_token`, `chosen_secret`, `placeholder`, `not_secret` | 40 of 48, 6 of 26, 71 of 102, 14 of 138 | 40 of 48, 7 of 27, 71 of 102, 14 of 137 |
 | Extra corpus: precision, findings | 117 of 131 groups, 366 | 118 of 132 groups, 367 |
 | Extra corpus: scan, two passes; peak RSS, median and highest | 65.4 and 60.4 s; 113.3 to 113.5 and 423.7 MB | 71.5 and 70.2 s; 119.5 and 330.4 MB |
@@ -1660,8 +1660,9 @@ What changed, and why:
   alone, and `atuin`'s PostHog key is masked but its last character (Titus reads 43 after `phc_`, rule 27): only
   `daodan` reports it, so its group counts as masked whole, a limit of the strict measure. TruffleHog reports 2 URIs
   fewer in `mediamtx`'s `internal/core/api_conf_redact_test.go`, with the same pinned binary and command on copies of
-  the same files: the difference is TruffleHog's, and no count by label moves. The 4 `provider_token` missed are those
-  of [after the review](#after-the-review-17-december-2026).
+  the same files: the difference is TruffleHog's, and no count by label moves. The base commit's own
+  `results/corpus.json` holds 432 TruffleHog findings, as the merged tree's does: the 434 are the base's run here.
+  The 4 `provider_token` missed are those of [after the review](#after-the-review-17-december-2026).
 - **Masking.** `voting-app`'s `worker/Program.cs:19` is no longer masked whole: rule 35 masks the password alone, and
   the same 8-character word is the connection string's `Username=`, which Titus's rule masked with the rest of the
   string. `sqlmodel`'s new group is in the same case: its password is also the URL's user and database name, and rule
@@ -1691,7 +1692,7 @@ What changed, and why:
   measured, each against its own base, multiply to 11 to 13 % less: 20 % less for rules 38 to 40 (with other jobs on the
   machine), then more for Betterleaks 2.0.3 (5.1 %), security-utilities (1.0 to 2.4 %), rules 35 and 37 (1.7 %, on the
   105 projects) and rules 47 and 49 (0.6 and 0.5 %). The merged tree keeps less of the gain than that. On the extra
-  corpus the scan takes 12 % more (141.7 s against 125.8 s), all of it in its one project of notebooks: 34.2 and 34.5 s
+  corpus the scan takes 13 % more (141.7 s against 125.8 s), all of it in its one project of notebooks: 34.2 and 34.5 s
   instead of 22.8 and 23.0 (50 % more); the other 24 projects take 9 % less (73.0 s against 80.0). On that project's six
   largest notebooks (67 MB, per rule): 19.2 s instead of 12.5; the 26 identities with a security-utilities variant take
   6.3 s instead of 0.4, 4.8 of them in the 11 that hold the 50 variants whose keyword is `jqqj` (3.6 s for
@@ -1769,7 +1770,7 @@ What stays open, each with where it is recorded (rule numbers as merged; holes a
 | COV-12 | Instagram's `IGAA` token and Brevo's `xsmtpsib-` key stay unread (no upstream rule, rule 11); a Dynatrace OAuth public part of another length than 24 is unverified | [Instagram's token](#instagrams-token-after-the-basic-display-api-18-december-2026), `stack_fixtures.py`, the holes |
 | CORP-04 | 8 groups of 5 formats of the extra corpus stay unmasked | The CORP-04 paragraph of [the local corpus comparison](#local-corpus-comparison-on-17-december-2026), the holes |
 | CORP-05 | 14 `not_secret` masked on the extra corpus wait for the owner: the 12 that rule 36 keeps and the 2 of `kingfisher.ibm.1` (rule 27's result) | Rule 36's result and its note, rule 29's table, the register's `odbc-braced` and Box rows |
-| This measure | Microsoft's signature `jqqj`, folded to lower case, runs 50 expressions over base64 notebooks: 12 % more time on the extra corpus | This section |
+| This measure | Microsoft's signature `jqqj`, folded to lower case, runs 50 expressions over base64 notebooks: 13 % more time on the extra corpus | This section |
 | This measure | A chosen password equal to its user name stays readable at the user name where rules 35 and 49 mask the password alone (2 groups on the 80 projects) | This section |
 | This measure | The catalog's size: 10.4 MB more with the engine loaded, so rule 38 (c) no longer holds against the base on the line of keywords | This section |
 
