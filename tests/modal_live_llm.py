@@ -76,7 +76,11 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
-                   runnable_given: dict | None = None) -> dict:
+                   runnable_given: dict | None = None, revision: dict | None = None) -> dict:
+    """The command reader's record on `given`. With `revision` (`{record, reports}`: the planner's record and Kiri's
+    report of each folder that failed), a correction round: only the units those reports name are asked
+    (`module_commands.revised`), and the record comes back with their plans laid over it (`joined`), this round's
+    calls as its `gateway` and how the round itself ended as `round`."""
     from time import monotonic
 
     deadline = monotonic() + READER_SECONDS
@@ -97,6 +101,15 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         with commands._read(manifest, {}, include_source=is_v9) as (checked, _found, _marks, _why):
+            if revision is not None:
+                from daodan.core.delegated_tasks import module_commands
+                record = revision["record"]
+                asked = module_commands.revised(given, record, revision["reports"])
+                if not asked["modules"]:  # no unit of the record planned those folders: nothing to ask
+                    return {**record, "gateway": {"profile": endpoint, "calls": []}, "round": {"state": "ran", "units": []}}
+                again = corpus_reader.read(asked, checked, engine, source["commit"], deadline=deadline)
+                return {**module_commands.joined(record, again), "gateway": again["gateway"],
+                        "round": {"state": again["state"], "gaps": again["gaps"], "units": sorted(asked["modules"])}}
             return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline,
                                       compare_call=compare_call, runnable_given=runnable_given)
 

@@ -527,6 +527,14 @@ def module_voices(one: dict, number: int, environment: str | None, exec_marks: d
     return module_runtime.voices(planned)
 
 
+def voice_log(voice: str, number: int) -> str | None:
+    """The name of the log a voice of module `number` writes (`module_voices`): its build's, a test's. The
+    environment check writes to every module's `execute.log`, and of a start the gap's detail has the last lines
+    (`outcome`): None."""
+    kind, _, index = voice.partition(":")
+    return {"build": f"build-{number}.log", "test": f"verify-{number}-{index}.log"}.get(kind)
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")

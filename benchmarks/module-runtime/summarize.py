@@ -43,6 +43,16 @@ def write_network_report(rows: dict, output: Path) -> None:
                 writer.writerow([name, *(_cell(value) for value in fields), ready])
 
 
+def corrected(row: dict) -> list:
+    """The correction's columns of a project: the rounds that followed the model's plan, the modules ready when that
+    plan first ran (round 0 of `rounds`, the arm with no correction of the same run) and why no further round ran
+    (`correction.correct`); empty where the run corrected nothing."""
+    rounds = row.get("rounds")
+    if not rounds:
+        return ["", "", ""]
+    return [len(rounds) - 1, sum(app["state"] == "ready" for app in rounds[0].get("apps") or ()), row.get("correction")]
+
+
 def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: bool = False,
             supplement: Path | None = None) -> dict:
     folders = catalogue(root)
@@ -51,7 +61,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if extra := expected - sources.keys():
         raise ValueError(f"unknown cases: {', '.join(sorted(extra))}")
     rows, revisions, policies, memories = {}, set(), set(), set()
-    modes = set()
+    modes, plans = set(), set()
     overlaps = []
     for folder in (inputs, supplement):
         if folder is None:
@@ -62,6 +72,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             revisions.add(shard["daodan"])
             policies.add(shard.get("automatic_approvals"))
             memories.add(shard.get("memory_gb"))
+            plans.add((bool(shard.get("planner")), shard.get("correct") or 0))
             if "discovery" in shard:
                 modes.add(shard["discovery"])
             else:
@@ -78,6 +89,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
         raise ValueError("the shards used different Daodan commits")
     if len(modes) > 1:
         raise ValueError("the shards used different command discovery modes")
+    if len(plans) > 1:
+        raise ValueError("the shards ran different plans: the planner's or not, with different correction rounds")
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
     if len(memories) > 1:
@@ -94,13 +107,14 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                          "stato_llm", "avvii_llm", "proposte_avvio_selezionate", "lacune_premappa",
                          "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm",
                          "retry_llm", "risposte_dopo_retry", "comandi_llm", "citazioni_scartate",
-                         "gateway_irraggiungibile"])
+                         "gateway_irraggiungibile", "giri_correzione", "pronti_senza_correzione",
+                         "fine_correzione"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
                 pending = "in_attesa" if partial else "senza_esito"
                 states[pending] += 1
-                writer.writerow([name, source["commit"], pending] + [""] * 23)
+                writer.writerow([name, source["commit"], pending] + [""] * 26)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
@@ -192,7 +206,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
                              len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
-                             answers, retries, recovered, kept, uncited, _cell(unreachable)])
+                             answers, retries, recovered, kept, uncited, _cell(unreachable),
+                             *corrected(row)])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),

@@ -79,7 +79,9 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 | M · Regola di decisione | Nessuna | Mezza giornata | Commit con le soglie e la clausola di rimozione, prima di ogni corsa |
 | F1 · Evidenze per modulo | F0 | 2-3 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
 | F2 · Il modello pianifica | F1, M | 3-4 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
-| P · Prova pilota | F2 | 1 giorno più Modal | Piano del modello contro piano di base su cinque repository, prima di investire in F3 e F4 |
+| F2.2 · Correzione nel benchmark | F2 | 1 giorno | Il ciclo ha i suoi test sul motore finto; la corsa su Modal dà i tre bracci |
+| F2.1 · Schede tecnologiche | F2.2, P | Da stimare dopo P | Un quarto braccio con la sua regola di decisione scritta prima |
+| P · Prova pilota | F2.2 | 1 giorno più Modal | Base, modello e modello corretto su cinque repository, prima di investire in F3 e F4 |
 | F3 · La persona approva piano, obiettivi e perimetro | P | 3-4 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione copre piano, obiettivi e perimetro |
 | F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
 | F5 · Misura e decisione | F4 | 2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
@@ -172,12 +174,56 @@ ripresa di un'analisi interrotta pesano su F0, F3 e F4.
       servizi. L'uscita di `check` nomina la revisione di base (`base`).
 - [x] Il compito resta dietro la sua impostazione finché F5 non lo promuove.
 
+### F2.2 · Correzione nel benchmark, prima della prova pilota (il proprietario, 18 dicembre)
+
+La prova pilota misura tre bracci: piano di base, piano del modello, piano del modello corretto dal rapporto di Kiri.
+Il guadagno atteso del modello sta nella correzione: misurarla per ultima, dopo F3 e F4, rischia di fermare il lavoro
+su una prova che non la contiene. Qui il ciclo gira solo nel benchmark, confermato dal flag (`by: flag`); l'App,
+l'approvazione di obiettivi e perimetro e il rinnovo dei blocchi restano F3 e F4.
+
+- [x] Il rapporto di un modulo (`module_commands.report`): le voci in ordine (`runner.module_voices`), le sue lacune
+      e la coda del log della prima voce fallita, dopo `container.masker` e il controllo dei segreti, fail-closed
+      (`log_withheld`). Una corsa con `host_denied` o `approval_required` non si corregge.
+- [x] Il giro (`module_commands.revised`, `REVISION`, `joined`): una chiamata per unità, sullo stesso testo con il
+      piano tenuto (`SO FAR`) e il rapporto (`REPORT`); `check` tiene la risposta come ogni altra. Il metodo
+      dell'istruzione è quello di systematic-debugging (`obra/superpowers`, MIT) e di iterate-pr (`getsentry/skills`,
+      Apache 2.0): la causa prima della modifica, una modifica sola, il primo fallimento per primo. Si riusa il
+      metodo, non il codice: quelle skill danno al modello una shell, e qui solo Kiri esegue.
+- [x] Il blocco (`benchmarks/module-runtime/correction.py`): al più tre giri, si riesegue solo ciò che è fallito, e
+      finisce prima quando un modulo fallisce due volte allo stesso modo o il modello risponde gli stessi piani.
+- [ ] La corsa su Modal dei cinque progetti della prova pilota, con `planner=true` e `correct=3`.
+
+Limiti, da decidere dopo la misura: una correzione non legge altri file (una chiamata sola, dentro B); le suite dei
+moduli senza avvio e i test degli stage di un Dockerfile non si correggono; ogni giro risponde di nuovo agli host.
+
+Aperto, proposto il 18 dicembre: una voce `probe` del piano, un comando che Kiri esegue per leggerne l'output
+(`cargo run --bin <nome> -- --help`) e che torna al modello dallo stesso canale del rapporto. Chiede un tipo nuovo
+nello schema chiuso, l'approvazione della persona come ogni comando e una riga nell'ADR, che esclude il modello con
+uno strumento e non una voce eseguita da Kiri.
+
+### F2.1 · Schede tecnologiche, quarto braccio della prova (il proprietario, 18 dicembre)
+
+Il proprietario propone di dare al modello, per ogni tecnologia che Stack Analyzer riconosce nel modulo, ciò che
+serve a costruirne build, test, avvio e debug, comprese le differenze fra versioni, caricato a richiesta e dentro il
+bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, librerie con versione e toolchain.
+
+- [ ] La regola di decisione, scritta in `benchmarks/module-runtime/README.md` prima di ogni corsa: le schede sono
+      un braccio in più (modello con correzione, con e senza schede), non un prerequisito.
+- [ ] Le prime schede si scelgono dai fallimenti che la prova a tre bracci mostra su più progetti, non da un elenco
+      deciso prima («Niente overfitting»).
+- [ ] Una scheda non insegna a trovare ciò che Daodan legge già con lo strumento ufficiale: quei dati vanno al
+      modello come fatti (i binari di un workspace li dà `cargo metadata`). Tiene ciò che nessun file dice: l'ordine
+      dei passi, la disponibilità di un servizio, il display virtuale, l'errore tipico con la sua causa.
+- [ ] Un solo sistema: la scheda sta accanto all'esperto della tecnologia (`preparation/`), con il suo registro e la
+      sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
+      reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
+
 ### P · Prova pilota, subito dopo F2
 
 - [ ] Su cinque repository dell'insieme di M, diversi fra loro: normcap (Python, interfaccia desktop), healthchecks
       (Django), paperless-ngx (web con servizi), alacritty (Rust), lldap (Rust con interfaccia web).
-- [ ] Il piano del modello senza correzione contro il piano di base, eseguiti in Kiri dal benchmark con il flag
-      `by: flag`; obiettivi fissati prima, con le metriche di M, tre ripetizioni, modello piccolo e grande.
+- [ ] Tre bracci, eseguiti in Kiri dal benchmark con il flag `by: flag`: piano di base, piano del modello e piano
+      corretto (F2.2); obiettivi fissati prima, con le metriche di M, tre ripetizioni, modello piccolo e grande.
 - [ ] Si prosegue con F3 e F4 solo se il piano del modello fa almeno quanto il piano di base, senza regressioni. Se
       no, ci si ferma e si rivede F1 o F2 prima di investire nel viewer e nel ciclo. F5 resta la valutazione definitiva.
 
