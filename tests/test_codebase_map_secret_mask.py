@@ -321,7 +321,16 @@ def test_env_example_cannot_be_a_default_or_reused_from_cache_if_unsafe(
     assert runner.examples(root, [{"root": "."}]) == ([] if offline else [("*", ".env.sample")])
     inventory = SimpleNamespace(files=["compose.yaml", ".env.example"],
                                 text=lambda rel: "services:\n  db:\n    image: db\n    env_file: .env\n")
-    assert compose.env_examples(SimpleNamespace(inventory=inventory, root=root, store={})) == []
+    # no copy of the example, and a gap that says why Compose finds no .env: the cause, never the text
+    context = SimpleNamespace(inventory=inventory, root=root, store={}, stated={})
+    copies, [withheld] = compose.env_examples(context)
+    assert not copies and (withheld["kind"], withheld["path"]) == ("model_partial", "compose.yaml")
+    assert withheld["detail"].startswith("compose.yaml: .env is not in the project, and Compose reads no copy of the "
+                                         "example beside it: The secret check") and ".env.example" in withheld["detail"]
+    commands = compose.commands(context)
+    failed = {"returncode": 1, "stdout": "", "stderr": "env file /work/.env not found", "root": "/work"}
+    out = compose.read(context, commands, [failed] * len(commands))
+    assert withheld in out["gaps"] and secretlint_token not in json.dumps(out)
 
 
 def test_env_scanner_failure_never_returns_the_input_or_the_diagnostic(tmp_path, monkeypatch):

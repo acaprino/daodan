@@ -50,3 +50,13 @@ def test_gitlab_compose_diagnostic_ignores_shell_comments_and_arguments():
     _, gaps = renovate._gitlab(renovate.GITLAB, pipeline)
     [gap] = gaps
     assert gap["kind"] == "compose_not_read" and "'compose' up db" in gap["detail"]
+
+
+def test_a_script_a_step_reaches_twice_or_that_runs_itself_is_read_once():
+    files = {"scripts/ci.sh": "./scripts/a.sh\n./scripts/b.sh\ndocker compose up db\n./scripts/ci.sh\n",
+             "scripts/a.sh": "./scripts/d.sh\n", "scripts/b.sh": "./scripts/d.sh\n",
+             "scripts/d.sh": "docker compose up api\n"}
+    starts, gaps = compose.started("ci", "./scripts/ci.sh", ".", files.get)
+    assert [(entry["declared_in"], entry["argv"]) for entry in compose.facts(starts, ".")] == [
+        ("scripts/ci.sh", ["docker", "compose", "up", "db"]), ("scripts/d.sh", ["docker", "compose", "up", "api"])]
+    assert not gaps

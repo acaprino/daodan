@@ -141,7 +141,10 @@ def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(t
         cmds = compose.commands(context)
         assert [(c["cwd"], c["argv"]) for c in cmds] == [
             (".", ["docker-compose", *both, "config", "--format", "json"]),
+            # a secondary file's profile in both forms of the file: `read` keeps the one `_layer` keeps
             (".", ["docker-compose", "-f", "compose.prod.yaml", "--profile", "prod", "config", "--format", "json"]),
+            (".", ["docker-compose", "-f", "compose.yaml", "-f", "compose.prod.yaml", "--profile", "prod", "config",
+                   "--format", "json"]),
             (".", ["docker-compose", *both, "--profile", "debug", "config", "--format", "json"]),
             # no primary file beside it: Compose merges it into nothing, it is read as the file it is
             ("tools", ["docker-compose", "-f", "docker-compose.override.yml", "--profile", "lone", "config",
@@ -156,6 +159,30 @@ def test_compose_reads_a_primary_file_with_the_override_compose_merges_into_it(t
         out = compose.read(context, cmds, [answer] * len(cmds))
     assert [(fact["profile"], fact["declared_in"]) for fact in out["facts"]["profiles"]] == [
         ("prod", "compose.prod.yaml"), ("debug", "compose.yaml"), ("lone", "tools/docker-compose.override.yml")]
+
+
+def test_the_profile_of_an_overlay_is_read_over_its_primary_as_the_overlay_is(tmp_path):
+    """`compose.debug.yaml` only changes `web` of `compose.yaml` and adds `debugger` behind a profile: Compose refuses
+    it alone (`_layer` reads it after its primary), so its profile is read the same way, and declared in it."""
+    manifest = _manifest_of(tmp_path, {
+        "compose.yaml": "services:\n  web:\n    build: .\n",
+        "compose.debug.yaml": "services:\n  web:\n    environment: {DEBUG: '1'}\n"
+                              "  debugger:\n    image: x:1\n    profiles: [debug]\n",
+    })
+    refused = {"returncode": 1, "stdout": "", "root": "/work",
+               "stderr": 'service "web" has neither an image nor a build context specified: invalid compose project'}
+    model = {"services": {"web": {"build": {"context": "/work"}, "environment": {"DEBUG": "1"}},
+                          "debugger": {"image": "x:1", "profiles": ["debug"]}}}
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        cmds = compose.commands(context)
+        out = compose.read(context, cmds, [
+            refused if c["argv"][1:3] == ["-f", "compose.debug.yaml"] else
+            {"returncode": 0, "stdout": "web\n", "stderr": "", "root": "/work"} if "--services" in c["argv"] else
+            {"returncode": 0, "stdout": json.dumps(model), "stderr": "", "root": "/work"} for c in cmds])
+    assert [(fact["profile"], fact["declared_in"], fact["units"]) for fact in out["facts"]["profiles"]] == [
+        ("debug", "compose.debug.yaml", ["debugger", "web"])]
+    assert not [gap for gap in out.get("gaps") or () if gap["kind"] == "model_failed"]
 
 
 def test_profiles_model_commands_cover_skaffold_kustomize_helm_and_quote_profile_names(tmp_path, secretlint_token):
@@ -337,8 +364,8 @@ def test_tfvars_and_the_environment_files_of_any_folder_are_read_as_files_of_the
     # No file is left out for its name: `secret_env/.env` exists for `compose.env_examples`, `env/.env` does not.
     with open_snapshot(manifest) as store:
         assert [entry for entry in store["excluded"] if entry["why"] == "forbidden"] == []
-        cmds = compose.env_examples(premap.Context(manifest, store))
-    assert cmds == [{
+        cmds, withheld = compose.env_examples(premap.Context(manifest, store))
+    assert not withheld and cmds == [{
         "tool": compose.NAME, "argv": ["cp", "env/.env.example", "env/.env"], "cwd": ".", "env": {},
         "phase": "execute", "declared_in": "compose.yaml",
     }]
