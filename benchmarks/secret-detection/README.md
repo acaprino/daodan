@@ -940,8 +940,8 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 ### Coverage claims and their proof (18 December 2026)
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
-other forms each publisher documents and the credentials that 75 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 143 new cases 19 pass. Each of the 124 failing cases is a known miss
+other forms each publisher documents and the credentials that 76 technologies issue or read themselves. The page
+for each form is beside its fixture. Of the 152 new cases 19 pass. Each of the 133 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group`, its `gap_causes` and, for a documented form the probes leave out, the reason in
 `outside_probes`. No rule changed, so Daodan masks exactly what it masked before.
@@ -949,8 +949,8 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | Status | 17 December | 18 December |
 | --- | ---: | ---: |
 | `direct` | 193 | 191 |
-| `setting` | 155 | 153 |
-| `partial` | 0 | 254 |
+| `setting` | 155 | 152 |
+| `partial` | 0 | 255 |
 | `missed` | 0 | 31 |
 | `other_rule` | 0 | 3 |
 | `account` | 163 | 91 |
@@ -960,7 +960,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 
 | Cause | Failing cases | IDs |
 | --- | ---: | ---: |
-| `setting-not-named`: no rule names the setting or file | 52 | 108 |
+| `setting-not-named`: no rule names the setting or file | 61 | 109 |
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 115 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 13 | 35 |
 | `shape-not-known`: no rule reads the issuer's documented shape | 10 | 10 |
@@ -971,7 +971,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | `basic-in-code`: Basic credentials in code | 1 | 29 |
 | `url-empty-user`: `redis://:password@` | 1 | 9 |
 
-IDs counts the technologies a cause leaves `partial` or `missed`; 285 IDs have at least one gap.
+IDs counts the technologies a cause leaves `partial` or `missed`; 286 IDs have at least one gap.
 
 `curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
 or Python `requests` stays readable: the 114 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
@@ -986,21 +986,23 @@ Database URLs are masked, including `rediss://`, `mongodb+srv://`, an ADO.NET st
 `beeline-site.xml`, `PASSWORD=` for Teradata), Azure SQL's `application.properties`, an ODBC `PWD=` without braces,
 `.my.cnf`, a Go DSN, Oracle's Easy Connect `user/password@host`, StackExchange.Redis options, `redis://:password@`,
 the `mariadb://`, `cockroachdb://`, `crate://`, `nats://`, `valkey://`, `esdb://` and `postgresql+psycopg2://`
-schemes, node-mssql's `mssql://` URL (versions up to 7.x), the official images' `PGPASSWORD`, `MYSQL_PASSWORD`,
-`MONGO_INITDB_ROOT_PASSWORD`, `MSSQL_SA_PASSWORD`, `ORACLE_PWD` and `MARIADB_ROOT_PASSWORD`, Bitnami's
-`REDIS_PASSWORD`, Redis's `requirepass`, Spark's `spark.authenticate.secret`, and Spring's
-`spring.datasource.password` and `spring.rabbitmq.password`. PostgreSQL, MySQL and Spring Boot fall from `setting` to
-`partial`, with every member of the PostgreSQL, MySQL, Redis and DSN groups.
+schemes, node-mssql's `mssql://` URL (versions up to 7.x), the clients' `PGPASSWORD`, `MYSQL_PWD` and
+`REDISCLI_AUTH`, the official images' `MYSQL_PASSWORD`, `MARIADB_PASSWORD`, `MARIADB_ROOT_PASSWORD`,
+`MONGO_INITDB_ROOT_PASSWORD`, `MSSQL_SA_PASSWORD`, its older `SA_PASSWORD`, `MSSQL_PASSWORD` and `ORACLE_PWD`,
+Bitnami's `REDIS_PASSWORD`, Redis's `requirepass` and ACL users, RabbitMQ's `default_pass` in `rabbitmq.conf`,
+Spark's `spark.authenticate.secret`, and Spring Boot's `spring.datasource.password`, `spring.rabbitmq.password`,
+`spring.mongodb.password` and `spring.data.redis.password`. PostgreSQL, MySQL, RabbitMQ and Spring Boot fall from
+`setting` to `partial`, with every member of the PostgreSQL, MySQL, Redis and DSN groups.
 
 AWS's shared credentials file is masked, and so is the whole of a user's Application Default Credentials file as
 gcloud writes it, with the client ID, client secret and refresh token google-auth reads. `AWS_SESSION_TOKEN` and a
 Terraform provider block are not masked, so the 49 IDs of the AWS group are `partial`. So are Scaleway's 9 for its
-configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage SAS signature, a function
-key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys Cal.com, Ory, Mercado
-Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file, the
-`DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's secret under AWS's
-names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure
-Maps or Azure AI services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
+configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage
+SAS signature, a function key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys
+Cal.com, Ory, Mercado Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file,
+the `DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's secret under
+AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure Maps or Azure AI
+services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
 
 The publishers' documentation moved these IDs:
 
@@ -1049,8 +1051,13 @@ chosen password in code is outside the owner's pact: Android's `build.gradle` si
 `Credentials(...)` and TypeORM's DataSource options, the only place its current documentation gives the password.
 Gravatar's `GRAVATAR_API_KEY` is a conventional name, not on its page. OpenZeppelin Defender's API secret has a
 conventional name too, and Defender, which the Stack Analyzer finds through `@openzeppelin/defender-sdk`, shut down
-on 1 July 2026. Ecto, Knex, OpenZeppelin and TypeORM stay consumers. The opaque experiment still protects 68
-values, and Fabric and Vialink stay `pending`.
+on 1 July 2026. Ecto, Knex, OpenZeppelin and TypeORM stay consumers. The review's matrix holds more database
+forms, each outside the probes for its reason: a password typed in a command (`mongosh -p`, `redis-cli -a`) or set
+in code (PHP's PDO, Django's `DATABASES`, Rails' `config/database.yml`, whose template reads it from the environment)
+is outside the owner's pact; `ORACLE_PASSWORD` is a community image's setting; and the SQL Server image's settings
+are probed under `microsoft-sql-server`, not under the `mssql` client. A Compose or Kubernetes environment is the
+known hole of named settings outside `.env` files. The opaque experiment still protects 68 values, and Fabric and
+Vialink stay `pending`.
 
 ### Local corpus comparison on 17 December 2026
 

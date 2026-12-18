@@ -755,3 +755,22 @@ def probes():
     # Liquibase Secure's license key, which LIQUIBASE_LICENSE_KEY sets
     # (https://docs.liquibase.com/secure/reference-guide-6-0/parameters/license-key); the page gives no format.
     yield "liquibase", None, ".env", "LIQUIBASE_LICENSE_KEY=", h[:40]
+    # The other documented forms of the database and broker passwords, most of them in the review's matrix: RabbitMQ's
+    # default user in rabbitmq.conf (docs/access-control.md of https://github.com/rabbitmq/rabbitmq-website, main
+    # 4efadd21), the MariaDB image's user password
+    # (https://mariadb.com/kb/en/mariadb-server-docker-official-image-environment-variables/),
+    # the mysql client's MYSQL_PWD, deprecated in 8.4 (https://dev.mysql.com/doc/refman/8.4/en/environment-variables.html),
+    # the SQL Server image's MSSQL_PASSWORD and its deprecated SA_PASSWORD
+    # (https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-environment-variables), a Redis ACL user
+    # in redis.conf (https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/), the variable redis-cli
+    # reads (https://redis.io/docs/latest/develop/tools/cli/) and Spring Boot's MongoDB and Redis passwords
+    # (https://docs.spring.io/spring-boot/appendix/application-properties/index.html, 4.2.0).
+    yield "rabbitmq", None, "rabbitmq.conf", "default_user = alice\ndefault_pass = ", h[:24]
+    yield "mariadb", None, ".env", "MARIADB_PASSWORD=", h[:24]
+    yield "mysql", None, ".env", "MYSQL_PWD=", h[:24]
+    yield "microsoft-sql-server", None, ".env", "MSSQL_PASSWORD=", h[:24]
+    yield "microsoft-sql-server", None, ".env", "SA_PASSWORD=", h[:24]
+    yield "redis", None, "redis.conf", "user alice on >", h[:24], " ~cached:* +get", "acl"
+    yield "redis", None, ".env", "REDISCLI_AUTH=", h[:24]
+    yield "mongodb", None, "application.properties", "spring.mongodb.username=alice\nspring.mongodb.password=", h[:24]
+    yield "redis", None, "application.properties", "spring.data.redis.host=cache.invalid\nspring.data.redis.password=", h[:24]
