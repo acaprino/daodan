@@ -2,7 +2,7 @@
 declare the language version as data (Package.swift, .csproj), and Gradle's model of the Java and Kotlin targets.
 
 Renovate's answers are the recorded ones of the corpus (`tests/fixtures/benchmarks/project-model/results/premap-runs/`), Gradle's
-are recorded on Modal by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
+are recorded in a container by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
 """
 from __future__ import annotations
 
@@ -139,13 +139,15 @@ def projects(record: dict) -> dict:
 
 
 def test_each_gradle_answer_records_the_current_script_and_init_file():
+    # Klaxon's run and the root run of gradle-root-fails-after-configure exercise the failed configuration paths. The
+    # other runs require a complete model.
+    failed = {("klaxon", "."), ("gradle-root-fails-after-configure", ".")}
     for path in (ANSWERS / "gradle").glob("*.json"):
         runs = recorded(f"gradle/{path.stem}")["runs"]
         assert runs, path
         for run in runs:
             assert run["command"]["argv"] == ["sh", "-c", gradle.SCRIPT, "gradle", gradle.INIT], path
-            # Klaxon exercises the failed configuration path. The other fixtures require a complete model.
-            assert run["result"]["returncode"] == (1 if path.stem == "klaxon" else 0), path
+            assert run["result"]["returncode"] == (1 if (path.stem, run["command"]["cwd"]) in failed else 0), path
 
 
 def test_gradle_runs_in_each_build_s_root_with_the_registries_open():
@@ -178,6 +180,20 @@ def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_res
     assert [(s["root"], s["argv"]) for s in record["starts"]] == [("sub", ["gradle", ":sub:run"]),
                                                                   ("samples/demo", ["gradle", ":run"])]
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared"]
+
+
+def test_a_build_that_a_failed_run_configured_runs_gradle_in_its_own_folder(tmp_path):
+    """The root build configures `tooling`, which it includes, then fails in `help`: that run answers for neither
+    build, so Gradle runs again in `tooling`, whose own run configures it and answers for its Java version."""
+    runs = {run["command"]["cwd"]: run["result"] for run in recorded("gradle/gradle-root-fails-after-configure")["runs"]}
+    printed = [json.loads(line[1:]) for line in runs["."]["stdout"].split("\n") if line.startswith(gradle.SEPARATOR)]
+    assert any(r["kind"] == "project" and r["build"] == "tooling" for r in printed)  # the failed run configured it
+    assert (runs["."]["returncode"], runs["tooling"]["returncode"], bool(runs["tooling"]["stdout"])) == (1, 0, True)
+    record = gradle_build(tmp_path, "gradle-root-fails-after-configure", sources=(jvm_files, gradle))
+    assert projects(record)[":tooling"]["root"] == "tooling"
+    assert sorted((g["kind"], g["path"]) for g in record["gaps"]
+                  if g["kind"].startswith("model_") or g["kind"] == "toolchain_undeclared") == [
+        ("model_partial", "."), ("toolchain_undeclared", ".")]
 
 
 def test_an_included_build_that_fails_alone_keeps_what_the_build_including_it_printed():
