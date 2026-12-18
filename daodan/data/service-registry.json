@@ -640,7 +640,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "algolia",
@@ -1001,7 +1002,8 @@
    ],
    "category": "framework",
    "surface": "android",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "angular",
@@ -1017,7 +1019,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "angularjs",
@@ -1061,7 +1064,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/ant.py"
   },
   {
    "id": "antd",
@@ -2268,7 +2272,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/dotnet.py"
   },
   {
    "id": "assemble",
@@ -2298,7 +2303,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "astro-compiler",
@@ -4878,7 +4884,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "bytebase",
@@ -5151,7 +5158,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/rust.py"
   },
   {
    "id": "carina",
@@ -5387,7 +5395,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "centreon",
@@ -6097,7 +6106,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/clojure.py"
   },
   {
    "id": "cloud-66-skycap",
@@ -6482,7 +6492,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/cmake.py"
   },
   {
    "id": "cni-genie",
@@ -7698,7 +7709,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "cyso-managed-kubernetes",
@@ -8728,7 +8740,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "django-channels",
@@ -9018,7 +9031,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/dotnet.py"
   },
   {
    "id": "dotnet-aspire",
@@ -9575,7 +9589,8 @@
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/node.py"
   },
   {
    "id": "element-plus",
@@ -10343,7 +10358,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "fastapi-cloud",
@@ -10773,7 +10789,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "flatcar-container-linux",
@@ -12320,7 +12337,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/go.py"
   },
   {
    "id": "golangcilint",
@@ -12788,7 +12806,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "gradle",
@@ -12803,7 +12822,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "gradle-build-tool",
@@ -13327,7 +13347,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "gvisor",
@@ -15287,7 +15308,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "jetpack-compose",
@@ -19501,7 +19523,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "maxmind",
@@ -21062,7 +21085,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/node.py"
   },
   {
    "id": "net",
@@ -21333,7 +21357,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "ng-bootstrap",
@@ -21683,7 +21708,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "nscale-managed-kubernetes",
@@ -21838,7 +21864,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "nvidia-kubernetes-engine-nvke",
@@ -21918,7 +21945,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "oapi-codegen",
@@ -24328,7 +24356,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "pipecd",
@@ -24548,7 +24577,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "plotly",
@@ -24629,7 +24659,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "pocketbase",
@@ -24726,7 +24757,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "polardb",
@@ -25517,7 +25549,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "pyqtgraph",
@@ -25547,7 +25580,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "pysimplegui",
@@ -25577,7 +25611,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "python",
@@ -25840,7 +25875,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "quarkus-rest",
@@ -27732,7 +27768,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/sbt.py"
   },
   {
    "id": "scala",
@@ -29856,7 +29893,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/jvm.py"
   },
   {
    "id": "spring-boot-admin",
@@ -30545,7 +30583,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "strands",
@@ -30625,7 +30664,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/python.py"
   },
   {
    "id": "strimzi",
@@ -30972,7 +31012,8 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "swc",
@@ -31340,7 +31381,8 @@
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/rust.py"
   },
   {
    "id": "tdengine",
@@ -32153,7 +32195,8 @@
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "partial"
+   "support": "partial",
+   "card": "preparation/display.py"
   },
   {
    "id": "tkinterdnd2",
@@ -32708,7 +32751,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "tursodb",
@@ -33319,7 +33363,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/python.py"
   },
   {
    "id": "uwp",
@@ -33792,7 +33837,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "vite-plus",
@@ -33851,7 +33897,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "vllm",
@@ -35285,7 +35332,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/node.py"
   },
   {
    "id": "yarp",
@@ -35582,7 +35630,8 @@
     "stack-analyser"
    ],
    "category": "tool",
-   "support": "full"
+   "support": "full",
+   "card": "preparation/zig.py"
   },
   {
    "id": "zipkin",

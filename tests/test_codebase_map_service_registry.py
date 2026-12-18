@@ -14,6 +14,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
+from daodan.core import preparation  # noqa: E402
 from daodan.core import registry_build  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
@@ -47,6 +48,22 @@ class DistributedRegistryTests(unittest.TestCase):
         wrong = {**self.entries["django"], "support": "full"}
         self.assertIn("django: support is partial", " ".join(registry_build.check(
             {"schema": registry_build.SCHEMA, "entries": [wrong]})))
+
+    def test_every_planner_card_is_linked_from_its_entry(self):
+        """`card` names the expert whose PLANNING holds the planner card, on every card's entry and no other. A card
+        keyed by a program Stack Analyzer does not recognize (`make`) has no entry to link it."""
+        cards = registry_build.cards()
+        self.assertEqual({e["id"]: e["card"] for e in self.value["entries"] if "card" in e},
+                         {key: path for key, path in cards.items() if key in self.entries})
+        self.assertLessEqual(set(cards) - self.entries.keys(), set(preparation.TECHNOLOGIES))
+        self.assertEqual((self.entries["vite"]["card"], self.entries["cmake"]["card"]),
+                         ("preparation/node.py", "preparation/cmake.py"))
+        self.assertTrue(all((SCRIPTS / path).is_file() for path in cards.values()))
+        unlinked = {k: v for k, v in self.entries["vite"].items() if k != "card"}
+        stray = {**self.entries["stripe"], "card": "preparation/node.py"}
+        problems = " ".join(registry_build.check({"schema": registry_build.SCHEMA, "entries": [unlinked, stray]}))
+        self.assertIn("vite: card is preparation/node.py", problems)
+        self.assertIn("stripe: no card", problems)
 
     def test_it_knows_the_common_ones(self):
         self.assertEqual(self.entries["telegram"]["hosts"], ["api.telegram.org"])
@@ -205,6 +222,12 @@ class BuildTests(unittest.TestCase):
                   patch.object(registry_build, "simple_icons", return_value=[]),
                   patch.object(registry_build, "rune_brands", return_value=list(brands))):
                 return registry_build.build(root, additions, root)
+
+    def test_an_entry_with_a_planner_card_links_it(self):
+        entries = {e["id"]: e for e in self.build([], rules=self.RULES + [
+            {"tech": "meson", "name": "Meson", "type": "linter"}])["entries"]}
+        self.assertEqual(entries["meson"]["card"], "preparation/meson.py")
+        self.assertNotIn("card", entries["widget"])
 
     def test_an_entry_is_made_of_a_rule_with_its_hosts_its_category_and_no_sign(self):
         value = self.build([])
@@ -854,6 +877,24 @@ class PackageMarkTests(unittest.TestCase):
             self.assertEqual(len(written["mark_source"]["sha256"]), 64)
             self.assertFalse((data / "marks").exists())
             self.assertEqual(registry_build.add_package_mark("aws.x", args[1], args[2], "Icons/Nothing.svg", *args[4:]), 1)
+
+    def test_sync_writes_the_card_of_a_planner_card_and_takes_back_a_retired_one(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            entries = [{**CheckTests.ENTRY, "id": f"e{n}", "mark": None} for n in range(1000)]
+            (data / "service-registry.json").write_text(json.dumps({"schema": registry_build.SCHEMA, "entries": entries}),
+                                                       encoding="utf-8")
+            (data / "registry-additions.json").write_text(json.dumps({"entries": []}), encoding="utf-8")
+            paths = (data / "service-registry.json", data / "registry-additions.json")
+
+            def synced(cards):
+                with patch.object(registry_build, "cards", return_value=cards):
+                    self.assertEqual(registry_build.sync_additions([], *paths), 0)
+                return {e["id"]: e for e in json.loads(paths[0].read_text(encoding="utf-8"))["entries"]}["e7"]
+
+            linked = synced({"e7": "preparation/x.py"})
+            self.assertEqual((linked["card"], linked["support"]), ("preparation/x.py", registry_build.support(linked)))
+            self.assertNotIn("card", synced({}))
 
     def test_a_mark_daodan_drew_takes_the_place_of_the_package_and_says_so(self):
         """A service whose mark was fetched from its owner's package gets a file Daodan drew: the entry names the file

@@ -3,7 +3,8 @@
 [← Build tools](build-tools/README.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Recognize stack →](../architecture/steps/03-recognize-stack.md)
 
 The service registry (`daodan/data/service-registry.json`) is Daodan's own list of the frameworks, libraries, tools
-and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark. Daodan
+and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark, and
+where Daodan has one, the link to its planner card. Daodan
 authors it and answers for it ([ADR](../adr/2026-12-12-keep-the-service-registry-as-daodans-own-data-built-from-pinned-public-catalogs.md)). This page lists where its content is taken from, so that the
 sources can be read again for updates.
 
@@ -29,6 +30,21 @@ to an entry that exists. Any of `name`, `kind`, `type`, `site`, `category` and `
 entry's (`registry_build.apply_additions`); its `mark` or `mark_source` stands where Simple Icons gives no mark
 (`registry_build.apply_marks`). A person or a model writes a record; `by` notes
 which, for whoever maintains the file, and the built registry does not carry it.
+
+## Fields Daodan's code decides
+
+No source and no record writes these two: `registry_build.apply_own_fields` sets them on every build and every
+`sync-additions`. `check` refuses a `support` other than the one `registry_build.support` gives, and a `card` that
+is missing, wrong, or set where the technology has no card.
+
+| Field | What it says | Taken from |
+|---|---|---|
+| `support` | How far Daodan supports the entry: `full`, `partial` or `none` | the fork's rule, the category and `READERS` (`registry_build.support`) |
+| `card` | The technology's [planner card](planner-cards.md): the file of the expert that holds it, from `daodan/core/` | `PLANNING` of the experts in `preparation.TECHNOLOGIES` (`registry_build.cards`) |
+
+An entry without a planner card has no `card`. After a card is added or retired, run
+`python -m daodan.core.registry_build sync-additions FILE` with a `FILE` that holds an empty list (`[]`): it writes
+the links again. A card keyed by a program Stack Analyzer does not recognize has no entry to link it.
 
 ## Refreshing the registry
 

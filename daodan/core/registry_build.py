@@ -18,7 +18,9 @@ taken as they are, to be drawn again by Daodan); and
 decides it (`surface`, one of `SURFACES`, or a list of them for one that targets several), a mark, the name of the
 CNCF item that is the entry when the two write it otherwise (`cncf`), the Rune brand that is the entry when the names
 differ (`rune`, its slug, or false for none). Every new mark is drawn in Daodan's tile (`tile`). An entry has no signs:
-what a project shows is the release's, and the additions may not hold any.
+what a project shows is the release's, and the additions may not hold any. Daodan's own code decides two fields
+(`apply_own_fields`): how far it supports the entry (`support`) and, for a technology with a planner card, the
+expert that holds it (`card`).
 
     python registry_build.py build --out FILE [--cache DIR]
     python registry_build.py check FILE        # also the marks beside FILE: each file named, clean, none left over
@@ -47,6 +49,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import flows  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.container import Gap  # noqa: E402
 from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
@@ -105,6 +108,24 @@ def support(entry: dict) -> str:
     return "partial" if entry.get("category") in ("framework", "library") and entry["id"] not in READERS else "full"
 
 
+def cards() -> dict[str, str]:
+    """The planner card of each technology that has one: the expert whose `PLANNING` holds it, from `core/`
+    (`docs/reference/planner-cards.md`). An entry's `card` links it."""
+    return {key: f"preparation/{Path(expert.__file__).name}"
+            for expert in preparation.TECHNOLOGIES.values() for key in getattr(expert, "PLANNING", {})}
+
+
+def apply_own_fields(entries: dict[str, dict]) -> None:
+    """The fields Daodan's own code decides, in place: `support` (`support`) and, where one exists, `card` (`cards`)."""
+    planned = cards()
+    for entry in entries.values():
+        entry["support"] = support(entry)
+        if entry["id"] in planned:
+            entry["card"] = planned[entry["id"]]
+        else:
+            entry.pop("card", None)
+
+
 # ---------------------------------------------------------------- check
 
 def check(value: object, data: Path | None = None, additions: list[dict] | None = None) -> list[str]:
@@ -114,7 +135,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
     `additions`, their records: none may hold signs, which are the release's."""
     if not isinstance(value, dict) or value.get("schema") != SCHEMA or not isinstance(value.get("entries"), list):
         return [f"the registry is {SCHEMA} with a list of entries"]
-    problems, seen = [], set()
+    problems, seen, planned = [], set(), cards()
     if len(value["entries"]) < MIN_ENTRIES:
         problems.append(f"{len(value['entries'])} entries, at least {MIN_ENTRIES} wanted")
     for entry in value["entries"]:
@@ -139,6 +160,9 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: no signs, the rules are the fork's")
         if "support" in entry and entry.get("from") and entry["support"] != support(entry):
             problems.append(f"{ident}: support is {support(entry)}, what its rule, its category and READERS give")
+        if entry.get("card") != planned.get(ident):
+            problems.append(f"{ident}: card is {planned[ident]}, the expert whose PLANNING holds it" if ident in planned
+                            else f"{ident}: no card, no expert's PLANNING holds one")
         hosts = entry.get("hosts")
         if "hosts" in entry and not (isinstance(hosts, list) and hosts and all(isinstance(h, str) and h for h in hosts)):
             problems.append(f"{ident}: hosts are a list of at least one host")
@@ -567,8 +591,7 @@ def build(cache: Path, additions: Path, data: Path) -> dict:
     refused = _marks(entries, records, cache, data)
     if refused:
         print("\n".join(refused), file=sys.stderr)
-    for entry in entries.values():
-        entry["support"] = support(entry)
+    apply_own_fields(entries)
     return {"schema": SCHEMA, "versions": {"stack-analyser": stack_analyser.VERSION, **_MARK_VERSIONS,
                                            "cncf-landscape": CNCF_COMMIT},
             "entries": [entries[i] for i in sorted(entries)]}
@@ -601,6 +624,7 @@ def sync_additions(incoming: list[dict], registry: Path, additions: Path) -> int
     reg_doc = json.loads(registry.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in reg_doc["entries"]}
     apply_additions(entries, incoming)
+    apply_own_fields(entries)
     reg_doc["entries"] = [entries[k] for k in sorted(entries)]
     problems = check(reg_doc, registry.parent, add_doc["entries"])
     if problems:

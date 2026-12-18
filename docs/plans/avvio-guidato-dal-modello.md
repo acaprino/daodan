@@ -228,7 +228,10 @@ ancora le misure di Kiri previste sopra.
 per Make, Meson, Bazel, just, Task, tox, mise, Android, PySide, PyQt e tkinter. Make, Meson, Bazel, just, Task, tox
 e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando. Una
 seconda lettura delle pagine, frase per frase, ha portato sei di queste schede alla revisione 2 (il
-[registro](../reference/planner-cards.md#register) dice che cosa è cambiato).
+[registro](../reference/planner-cards.md#register) dice che cosa è cambiato). Su richiesta del proprietario l'anagrafica delle
+tecnologie (`service-registry.json`) collega le schede: la voce della tecnologia porta `card`, il file
+dell'esperto che la tiene. Le 49 schede con un ID di Stack Analyzer hanno il collegamento; i sette programmi non
+hanno una voce nell'anagrafica.
 
 **Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
 Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack
