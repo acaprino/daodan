@@ -10,7 +10,7 @@ Family: [C and C++](families/c-cpp.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read of the manifest, restore for a CMake consumer in steps 4, 5 and 7, installed package graph; no command nodes |
 | Official site | [vcpkg.io](https://vcpkg.io/) |
-| Pinned version | the `vcpkg-glibc` binary of release `2026-10-29`, checked by SHA-256, with a clone of the `microsoft/vcpkg` registry (`VCPKG_NEED` in `daodan/core/preparation/cmake.py`) |
+| Pinned version | the `vcpkg-glibc` binary of release `2026-10-29`, checked by SHA-256, with a clone of the `microsoft/vcpkg` registry checked out at its release `2026.10.16` (commit `9eec002d`, `VCPKG_REGISTRY`), its versions database the newest (`VCPKG_NEED` in `daodan/core/preparation/cmake.py`) |
 | Trigger files | `vcpkg.json` anywhere for the read; beside a top `CMakeLists.txt` for the restore |
 | `build-tools.json` gate | none: the reader runs on every project |
 
@@ -36,10 +36,17 @@ Setup (`VCPKG_NEED`; the run's environment sets `VCPKG_ROOT=/daodan/state/tools/
 
 ```sh
 git clone -q --filter=blob:none https://github.com/microsoft/vcpkg /daodan/state/tools/vcpkg \
+  && git -C /daodan/state/tools/vcpkg checkout -q 9eec002df1cd109f8f104cd966a763daf9751489 \
+  && git -C /daodan/state/tools/vcpkg checkout -q origin/HEAD -- versions \
   && cp /daodan/state/in/vcpkg /daodan/state/tools/vcpkg/vcpkg && chmod 755 /daodan/state/tools/vcpkg/vcpkg \
   && touch /daodan/state/tools/vcpkg/.vcpkg-root \
   && ln -sf /daodan/state/tools/vcpkg/vcpkg /daodan/state/tools/bin/vcpkg
 ```
+
+The checkout's ports and scripts are those of the registry's release: a manifest without `builtin-baseline` builds
+them (vcpkg reads the checkout's `ports`). Its `versions` folder is the newest, and only grows: vcpkg reads the port
+versions of a manifest's `builtin-baseline` from it, and the baseline itself from the clone's history, so a baseline
+newer than the release still resolves.
 
 Install, steps 4, 5 and 7 (`premap/cmake.py`, `VCPKG`; `$1` is the folder's key):
 
@@ -79,6 +86,8 @@ vcpkg x-package-info --x-installed --x-json --x-manifest-root=. --x-install-root
 6. The versions of `packages` are those the manifest writes. The versions vcpkg resolves from the baseline are only
    in the installed graph.
 7. With a conanfile beside `vcpkg.json`, see [CMake](cmake.md#limits-and-known-gaps), item 8.
+8. A port of a `builtin-baseline` newer than the release builds with the release's `scripts`; the registry's pin
+   moves with the tool's.
 
 ## Tests
 

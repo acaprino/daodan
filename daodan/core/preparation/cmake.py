@@ -28,10 +28,17 @@ NEED = {
     "version": VERSION,
     "caps": TAR,
 }
+# The registry's release 2026.10.16, its commit. Its ports and scripts are what a manifest without builtin-baseline
+# builds (vcpkg's `BuiltinFilesRegistry`: the checkout's `ports`). The versions database stays the newest, which only
+# grows: vcpkg reads a baseline's port versions from the checkout's `versions` (`BuiltinGitRegistry::get_port_entry`,
+# `src/vcpkg/registries.cpp` of the tool's 2026-10-29), so a baseline newer than the release still resolves.
+# shortcut: a port of such a baseline builds with the release's scripts; move the pin with the tool.
+VCPKG_REGISTRY = "9eec002df1cd109f8f104cd966a763daf9751489"
 VCPKG_NEED = {
     "files": [("https://github.com/microsoft/vcpkg-tool/releases/download/2026-10-29/vcpkg-glibc",
                "8b10d43c1392a2d51622b1e439cb952289dcf56cbb595eb935847e79fe00d303", "vcpkg")],
     "setup": [f"git clone -q --filter=blob:none https://github.com/microsoft/vcpkg {T}/vcpkg"
+              f" && git -C {T}/vcpkg checkout -q {VCPKG_REGISTRY} && git -C {T}/vcpkg checkout -q origin/HEAD -- versions"
               f" && cp {IN}/vcpkg {T}/vcpkg/vcpkg && chmod 755 {T}/vcpkg/vcpkg && touch {T}/vcpkg/.vcpkg-root"
               f" && ln -sf {T}/vcpkg/vcpkg {T}/bin/vcpkg"],
     "registries": True,
