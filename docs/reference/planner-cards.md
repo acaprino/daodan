@@ -3,9 +3,11 @@
 [← Service registry](service-registry.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs)
 
 A planner card is a short text on how one technology is built, tested or started. The experimental planner
-gives a module the cards of its technologies as `GUIDANCE` lines (`module_commands._skills`). Cards are off by
-default and none is adopted yet: the [benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills)
-decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds the state of that work.
+gives a module the cards of its technologies as `GUIDANCE` lines (`module_commands._skills`). Cards are on by
+default, with the startup skills and the method (the owner's rule, 2026-12-18: all the planner's guidance is on by
+default; `skills=off`, `repository` or `method` leaves them out). None is measured yet: the
+[benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills) measures each one and
+removes a card that fails it, and the [plan](../plans/avvio-guidato-dal-modello.md) holds the state of that work.
 
 ## What a card is
 

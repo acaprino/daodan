@@ -47,7 +47,7 @@ def planner() -> bool:
 
 
 def skills() -> str:
-    return os.environ.get("KIRI_SKILLS") or ("repository" if planner() else "off")
+    return os.environ.get("KIRI_SKILLS") or ("both" if planner() else "off")
 
 
 def catalogue(root: Path) -> dict[str, Path]:

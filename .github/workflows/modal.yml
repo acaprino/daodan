@@ -70,15 +70,15 @@ on:
         type: boolean
         default: false
       skills:
-        description: "Planner guidance. Repository skills by default, off for the control, other choices add cards."
+        description: "Planner guidance. All of it by default (both: startup skills, method and technology cards); off for the control."
         type: choice
-        options: [repository, "off", method, technology, both]
-        default: repository
+        options: [both, repository, "off", method, technology]
+        default: both
       correct:
         description: "pilot or corpus with planner: correction rounds using Kiri's report (additional paid calls)"
         type: choice
-        options: ["0", "1", "2", "3"]
-        default: "0"
+        options: ["3", "2", "1", "0"]
+        default: "3"
       handler_audit:
         description: "corpus: read only the syntax of saved GUI handler sites from this run ID"
         type: string
@@ -411,7 +411,7 @@ jobs:
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
           KIRI_SKILLS: ${{ inputs.planner && inputs.skills || 'off' }}
-          KIRI_CORRECT: ${{ inputs.correct }}
+          KIRI_CORRECT: ${{ inputs.planner && inputs.correct || '0' }}
           KIRI_HANDLER_AUDIT: ${{ inputs.handler_audit }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}
           PARALLEL: ${{ needs.corpus-plan.outputs.workers }}
