@@ -996,8 +996,8 @@ of the 80 projects and the 366 of the extra corpus.
   scalars, anchors and tags, Kubernetes's `value:` before `name:` or after a comment line, GitLab's `description:`
   before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML under another file name
   (`docker-compose.yml.example`, `values.yaml.tpl`); `- "KEY"=value` is no YAML (PyYAML refuses it). Read with
-  PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals at a reviewed name in
-  them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:` (extra corpus) and 5 in a
+  PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals at a named setting's name
+  in them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:` (extra corpus) and 5 in a
   Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a label at `SECRET_KEY` and
   `APP_SECRET` (one project's locale files), TOML none.
 - Rule 37 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
