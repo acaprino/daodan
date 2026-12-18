@@ -142,7 +142,7 @@ person sees when opening a map before the container pass. The full scan replaces
 
 | Family | Available when the map opens | Supplied by the tool in the container |
 |---|---|---|
-| Go and Rust | Manifest paths in gaps; Cargo tables, constraints, targets, aliases and lines from the stack step's fork | Go modules, crates, workspace members and local dependencies |
+| Go and Rust | Manifest paths in gaps; Cargo tables, constraints, targets, aliases and lines from the stack step's Stack Analyzer | Go modules, crates, workspace members and local dependencies |
 | Maven, Gradle, sbt and Clojure | Literal package and toolchain declarations where supported | Reactor and build projects, sbt project names and edges, tools.deps units |
 | .NET and Visual C++ | XML package references and Visual C++ project declarations | Solution membership for `.sln` and `.slnx`, SDK projects and MSBuild references |
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |

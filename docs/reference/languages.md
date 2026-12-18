@@ -121,7 +121,7 @@ The secret check (Daodan's engine with the rules of Secretlint, Betterleaks, Kin
 
 | Tool | Version | Pin | Licence | Runs |
 |---|---|---|---|---|
-| stack-analyser, the owner's fork of Specfy's | `1.27.6-daodan.10` | `VERSION`, `URL`, `SHA256` in `daodan/core/stack_analyser.py` | MIT (`daodan/data/REGISTRY-NOTICES.md`) | host, on Daodan's Node, in a folder of its own outside the project |
+| Stack Analyzer, derived from Specfy's stack-analyser | `1.27.6-daodan.19` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` | MIT (`daodan/data/REGISTRY-NOTICES.md`) | host, on Daodan's Node, in a folder of its own outside the project |
 | Node.js for the host | `v22.23.4` | `NODE_VERSION`, `NODE_SHA256` in `daodan/core/indexers/runtime.py` | — | host |
 
 Mechanics: [step 03](../architecture/steps/03-recognize-stack.md). The tools of step 4 (the pre-map and the build

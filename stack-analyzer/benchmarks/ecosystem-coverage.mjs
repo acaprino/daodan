@@ -1,4 +1,4 @@
-// The frameworks of each ecosystem and whether the fork recognises them (benchmarks/README.md, "Ecosystem coverage").
+// The frameworks of each ecosystem and whether the analyzer recognises them (benchmarks/README.md, "Ecosystem coverage").
 //
 // node benchmarks/ecosystem-coverage.mjs fetch LISTS.json
 //   The packages of each registry that public repositories depend on, from packages.ecosyste.ms, down to 1% of the
@@ -11,7 +11,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The registries of ecosyste.ms, by the dependency type of the fork.
+// The registries of ecosyste.ms, by the dependency type of the analyzer.
 const registries = {
   npm: 'npmjs.org',
   python: 'pypi.org',

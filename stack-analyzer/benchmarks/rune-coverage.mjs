@@ -1,4 +1,4 @@
-// The brands of Rune Icons that the fork misses, ranked by use (benchmarks/README.md, "Rune coverage").
+// The brands of Rune Icons that the analyzer misses, ranked by use (benchmarks/README.md, "Rune coverage").
 //
 // node benchmarks/rune-coverage.mjs candidates LISTS.json BRANDS.json PACKAGE_DIR
 //   Every brand with a package of the lists that the built package at PACKAGE_DIR does not recognise, best share first.

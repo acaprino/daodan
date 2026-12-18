@@ -64,7 +64,7 @@ def test_distributed_registry_names_jvm_dotnet_pub_hex_swift_and_passes_check():
     for ident in ("spring-boot", "junit-jupiter", "jackson", "hibernate", "aspnetcore",
                   "entity-framework-core", "xunit", "flutter", "phoenix", "chi", "sqlmodel", "rails"):
         assert ident in by_id, ident
-        assert "stack-analyser" in by_id[ident]["from"], ident  # the fork has a rule for it
+        assert "stack-analyser" in by_id[ident]["from"], ident  # Stack Analyzer has a rule for it
         assert "signs" not in by_id[ident], ident
 
 
