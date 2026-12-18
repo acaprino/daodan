@@ -1704,8 +1704,10 @@ What changed, and why:
   `kingfisher.dotnet.connstring.1` (rule 35). Those 150 are values its expression generates, and none has a `;` before
   its `Password=` or `Pwd=`: none is a string of the `;` pairs rule 35 reads, and the 9 places of the 80 projects are
   masked. Of the 64,050 values sampled from the 487 variants it adds, the base's catalog leaves 26,698 unmasked and 22
-  in part, in 299 identities (by origin: Betterleaks 15,412, security-utilities 10,667, Titus 1,199, Daodan's own 192,
-  Gitleaks 150). 62 variants scoped to a path are not sampled (60 of rule 47 added, 2 removed).
+  in part, in 299 identities (by origin: Betterleaks 15,412, security-utilities 9,767, Titus 1,199, Daodan's own 192,
+  Gitleaks 150). 62 variants scoped to a path are not sampled: 56 YAML forms of rule 47, 2 path rules of Betterleaks
+  2.0.3 (`coveralls-repo-token-coveralls-yml`, `nx-cloud-access-token-nx-json`), and 2 variants changed, whose old
+  forms are the 2 removed (`dotenv-password-env` by rule 49's names, `hashicorp-tf-password` by 2.0.3).
 - **Rule 41 again.** With 2.0.3, 143 variants end with the widened suffix (141 of Betterleaks's, 2 of Gitleaks's).
   Against the same catalog without `:[{#@`, the 79,773 files give the same 1 finding added, `hoppscotch`'s
   placeholder closed by `:`, none removed, and the same 350 negatives; paired file by file, 71.44 s without the five
