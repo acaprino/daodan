@@ -234,3 +234,17 @@ def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatc
     assert invocations[2] == ("resume", {"model": row["revision"], "base": base, "only": ["web"]})
     assert row["discovery"]["gateway"]["calls"][0]["sent_chars"] == 100
     assert row["rounds"][1]["gateway"]["calls"][0]["sent_chars"] == 200
+
+
+def test_every_technology_card_is_a_stack_analyzer_id_and_leaves_room_for_others():
+    from daodan.core import preparation
+
+    registry = json.loads((Path(module_commands.__file__).parents[2] / "data/service-registry.json").read_text("utf-8"))
+    known = {entry["id"] for entry in registry["entries"] if "stack-analyser" in entry.get("from", ())}
+    cards = [(key, text) for expert in preparation.TECHNOLOGIES.values()
+             for key, text in getattr(expert, "PLANNING", {}).items()]
+    keys = [key for key, _ in cards]
+    assert len(keys) == len(set(keys)) and not set(keys) - known
+    # six cards fit the guidance budget with their prefix, so one long card cannot displace a module's others
+    assert all(len(f"\nGUIDANCE ({key}, verify against evidence): {text}") <= module_commands.SKILL_CHARS // 6
+               for key, text in cards)

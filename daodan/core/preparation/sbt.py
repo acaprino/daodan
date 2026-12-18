@@ -6,6 +6,13 @@ import posixpath
 
 from .base import IN, JAVA_PROXY, JDK_HOME, JDK_IN, T, TEMURIN, UNPACK_JDK, failure_marker, guarded, invocations, runs, unpacked
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://www.scala-sbt.org/1.x/docs/Running.html and .../Multi-Project.html
+    "sbt": "Pass commands as arguments (sbt test) so sbt runs in batch mode and exits. With none it opens a "
+           "shell and waits. In a multi-project build address a subproject as <id>/<task>.",
+}
+
 VERSION = "1.13.1"
 HOME = f"{T}/sbt"
 ARCHIVE = (f"https://github.com/sbt/sbt/releases/download/v{VERSION}/sbt-{VERSION}.tgz",

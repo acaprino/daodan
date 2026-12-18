@@ -11,6 +11,9 @@ PLANNING = {
     "cargo": "Start: cargo run selects the package and binary before -- and passes arguments after it. "
              "If the built program prints usage, check its documented subcommands for the intended start. "
              "Use only arguments evidenced by the project or Kiri's report.",
+    # https://tauri.app/start/prerequisites/ and https://tauri.app/reference/config/
+    "tauri": "Start: tauri dev runs beforeDevCommand, waits for devUrl, then builds and opens a window. On "
+             "Linux it needs the WebKitGTK development packages and a display. The frontend alone is not the app.",
 }
 
 VERSION = "1.99.1"

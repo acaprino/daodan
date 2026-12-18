@@ -3,6 +3,13 @@ from __future__ import annotations
 
 from .base import IN, T, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://pkg.go.dev/cmd/go#hdr-Compile_packages_and_dependencies
+    "golang": "Start: go run needs a main package, often under cmd/. go build of several packages or of a "
+              "non-main one writes no program. go test ./... covers every package of the module.",
+}
+
 VERSION = "1.27.3"
 ARCHIVE = (
     f"https://go.dev/dl/go{VERSION}.linux-amd64.tar.gz",
