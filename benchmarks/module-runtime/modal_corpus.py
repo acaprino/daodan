@@ -41,8 +41,12 @@ def memory_gb() -> int | None:
 
 
 def planner() -> bool:
-    """Whether discovery runs the v9 per-module planner (`module_commands` + `runnable`, `KIRI_PLANNER=1`)."""
+    """Whether discovery runs the per-module planner (`module_commands` + `runnable`, `KIRI_PLANNER=1`)."""
     return os.environ.get("KIRI_PLANNER") == "1"
+
+
+def skills() -> str:
+    return os.environ.get("KIRI_SKILLS") or "off"
 
 
 def catalogue(root: Path) -> dict[str, Path]:
@@ -282,8 +286,13 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                     enter("discovery_input")
                     graph = modules.sync_with_premap(manifest, record)
                     if planner():
+                        from daodan.core import technologies
+
+                        # Same stack evidence in all arms, including the control without cards.
+                        technologies.ensure(manifest, facts=record)
                         base = dynamic.base_for(manifest, record)
-                        with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base) as (given, _):
+                        with module_commands.prepared(manifest, graph=graph, premap_record=record, base=base,
+                                                      skills=skills()) as (given, _):
                             return {"state": "prepared", "network_decisions": network,
                                     "starts": record.get("starts", []), "premap_gaps": record.get("gaps", []),
                                     "declared_toolchains": record.get("toolchains", []), "base": base,
@@ -391,11 +400,14 @@ else:
         app.include(command_reader)
     if correction.rounds() and not (planner() and os.environ.get("KIRI_CORPUS_LLM") == "1"):
         raise ValueError("KIRI_CORRECT corrects the planner's plan: it needs KIRI_PLANNER=1 and KIRI_CORPUS_LLM=1")
+    if skills() != "off" and not (planner() and os.environ.get("KIRI_CORPUS_LLM") == "1"):
+        raise ValueError("KIRI_SKILLS needs KIRI_PLANNER=1 and KIRI_CORPUS_LLM=1")
 
     def _invoke(box, source: dict, mode: str, review: dict | None = None) -> dict:
         process = box.exec("env", "PYTHONPATH=/repo", f"{MARKER}=1",
                            f"KIRI_AUTO_APPROVE={int(automatic_approvals())}", f"KIRI_VERIFY={int(verify())}",
                            f"KIRI_EXPLORE={int(explore())}", f"KIRI_PLANNER={int(planner())}",
+                           f"KIRI_SKILLS={skills()}",
                            *([f"KIRI_MEMORY_GB={memory_gb()}"] if memory_gb() else []),
                            "python", "-B", DRIVER,
                            json.dumps(source), mode, workdir="/repo", timeout=LIMIT)
@@ -539,7 +551,7 @@ else:
         def persist() -> None:
             data = {"daodan": build, "shard": shard, "shards": shards,
                     "automatic_approvals": automatic_approvals(), "discovery": os.environ.get("KIRI_CORPUS_LLM") == "1",
-                    "planner": planner(), "correct": correction.rounds(),
+                    "planner": planner(), "correct": correction.rounds(), "skills": skills(),
                     "endpoint": os.environ.get("KIRI_CORPUS_ENDPOINT") or "janura-bench", "memory_gb": memory_gb(),
                     "verify": verify(), "explore": explore(), "projects": rows}
             tmp = target.with_suffix(".tmp")

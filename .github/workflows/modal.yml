@@ -69,6 +69,11 @@ on:
         description: "corpus, with discovery: the model plans each module (module_commands) and Kiri runs its plan, by: flag"
         type: boolean
         default: false
+      skills:
+        description: "corpus, with discovery and planner: include reviewed planning guidance"
+        type: choice
+        options: ["off", method, technology, both]
+        default: "off"
       correct:
         description: "corpus, with planner: the rounds in which the model corrects its plan from Kiri's report (one batch at most)"
         type: choice
@@ -363,6 +368,7 @@ jobs:
           KIRI_VERIFY: ${{ inputs.verify && '1' || '0' }}
           KIRI_EXPLORE: ${{ inputs.explore && '1' || '0' }}
           KIRI_PLANNER: ${{ inputs.planner && '1' || '0' }}
+          KIRI_SKILLS: ${{ inputs.skills }}
           KIRI_CORRECT: ${{ inputs.correct }}
           KIRI_HANDLER_AUDIT: ${{ inputs.handler_audit }}
           KIRI_CATALOGUE: ${{ inputs.catalogue }}

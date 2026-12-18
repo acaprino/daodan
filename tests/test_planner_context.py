@@ -1,0 +1,190 @@
+"""Replay planner inputs. No application, model, install or Playwright configuration is run."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from daodan.core.delegated_tasks import commands, module_commands, module_graph  # noqa: E402
+from daodan.core.premap import command_nodes  # noqa: E402
+from test_boxes import SECRET, Said, masked  # noqa: E402,F401
+from test_module_commands import _command, answer  # noqa: E402
+from test_module_evidence import _snapshot  # noqa: E402
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_PLANNER_FILES"), reason="requires the pinned, read-only source samples")
+@pytest.mark.parametrize(("name", "root", "script"), [
+    ("paperless-ngx", "src-ui", "e2e"), ("epic-stack", ".", "test:e2e:run"),
+    ("full-stack-fastapi", "frontend", "test"),
+])
+def test_pinned_playwright_files_reach_the_planner_without_running_the_project(tmp_path, name, root, script):
+    from daodan.core import premap, snapshot
+    from daodan.core.premap import npm_tests
+    from test_codebase_map_dynamic_javascript import write
+
+    sample = Path(os.environ["DAODAN_PLANNER_FILES"]) / name
+    package = (Path(root) / "package.json").as_posix()
+    config = (Path(root) / "playwright.config.ts").as_posix()
+    paths = [package, config]
+    if name == "paperless-ngx":
+        paths.append("src-ui/e2e/backend.py")
+    project = write(tmp_path / "source", {rel: (sample / rel).read_text(encoding="utf-8") for rel in paths})
+    manifest = tmp_path / "map" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest, sources=[npm_tests])
+    graph = {"modules": [{"id": name, "name": name, "paths": [root], "manifests": [package],
+                          "kind": "project", "excluded": [], "provenance": "build"}]}
+    with module_commands.prepared(manifest, graph=graph, premap_record=record, skills="both") as (given, checked):
+        unit = given["modules"][name]
+        [key] = [key for key, fact in unit["found"].items() if fact.get("runner") == "playwright"]
+        assert f"{key} config? {config}" in unit["text"] and "playwright" in unit["skills"]
+        assert f"via {package}:{script}" in unit["text"] and " needs test" not in unit["text"]
+        requests = [{"path": config, "from": 1, "to": 200}]
+        for path in paths[2:]:
+            count = len(checked.text(path).splitlines())
+            assert f"{path} {count} lines" in unit["text"]
+            requests.append({"path": path, "from": max(1, count - 199), "to": count})
+        data, omitted = module_commands._requested(unit, requests, checked.text)
+        assert not omitted
+        assert "webServer" in data
+        if name == "paperless-ngx":
+            assert "npm run e2e:backend" in data and "npm run start:e2e" in data and "django.setup()" in data
+            assert 'call_command("migrate"' in data
+        if name == "epic-stack":
+            assert "npm run start:mocks" in data and "npm run dev" in data
+        if name == "full-stack-fastapi":
+            assert "PLAYWRIGHT_BASE_URL" in data and "bun run dev" in data
+
+
+@pytest.mark.parametrize(("name", "script", "unit"), [
+    ("e2e", "playwright test", "ng test"),  # paperless-ngx
+    ("test:e2e:run", "cross-env CI=true playwright test", "vitest"),  # epic-stack
+])
+def test_a_test_subcommand_does_not_require_the_sibling_named_test(name, script, unit):
+    scripts = {"test": unit, name: script, "ci": f"npm run {name} -- --reporter=list"}
+    nodes, _, gaps = command_nodes.read("package.json", json.dumps({"scripts": scripts}, indent=2))
+    assert not gaps
+    links = module_graph.links(nodes)
+    assert links[f"package.json:{name}"][1] == {"package.json:test": "mentions"}
+    assert links["package.json:ci"][1] == {f"package.json:{name}": "calls"}
+    graph = {"modules": [{"id": "m", "paths": ["."], "excluded": [], "provenance": "build"}]}
+    pool = module_graph.subgraph(nodes, links, graph["modules"][0], graph, {"m": "client"})
+    text, _, _ = module_graph.text("client", "{}", [], [], {}, pool, {}, [], 60_000)
+    assert " mentions test" in text and f" calls {name}" in text and " needs test" not in text
+
+
+def test_runner_config_and_ci_are_attached_to_the_exact_test_and_cards_stay_in_scope(tmp_path, monkeypatch):
+    import corpus_reader
+
+    config = "apps/web/playwright.config.ts"
+    body = "export default { webServer: [{command: 'npm run api'}, {command: 'npm run web'}] }\n"
+    manifest = _snapshot(tmp_path, {config: body, "apps/api/SKILL.md": "Never load this as guidance"}, root=False)
+    tests = [{"runner": runner, "root": "apps/web", "declared_in": f"apps/web/package.json#scripts.{name}"}
+             for runner, name in (("npm", "test"), ("playwright", "e2e"))]
+    record = {**commands._premap(manifest), "tests": tests,
+              "ci_steps": [{"tests": tests[1]["declared_in"], "declared_in": "ci.yml#jobs.browser.steps.0",
+                            "cwd": "apps/web", "run": "npm ci"}],
+              "services": [{"name": "db", "image": "postgres:16", "declared_in": "ci.yml#jobs.browser.services.db"},
+                           {"name": "cache", "image": "redis", "declared_in": "ci.yml#jobs.other.services.cache"}]}
+    with module_commands.prepared(manifest, premap_record=record) as (bare, _):
+        web = bare["modules"]["web"]
+        assert "GUIDANCE" not in web["text"] and "skills" not in web
+        assert f"tests:1 config? {config}" in web["text"] and "tests:0 config?" not in web["text"]
+        assert "tests:1 CI before ci.yml#jobs.browser.steps.0" in web["text"]
+        assert "tests:1 CI service ci.yml#jobs.browser.services.db" in web["text"]
+        assert "tests:0 CI" not in web["text"] and "jobs.other.services.cache" not in web["text"]
+        assert config not in bare["modules"]["api"]["readable"] and web["readable"][config] is False
+        assert body not in web["text"]
+    with module_commands.prepared(manifest, premap_record=record, skills="both") as (given, checked):
+        unit = given["modules"]["web"]
+        assert "method" in unit["skills"] and "playwright" in unit["skills"]
+        assert "playwright" not in given["modules"]["api"]["skills"] and "Never load this" not in str(unit["text"])
+        assert unit["digest"] != web["digest"] and unit["text"].startswith(web["text"])
+        assert len(unit["text"]) <= module_commands.CALL_CHARS
+        engine = Said(json.dumps(answer(read=[{"path": config, "from": 1, "to": 1}])))
+        engine.endpoint, engine.seconds = "fixture", 60
+        result = corpus_reader.read({**given, "modules": {"web": unit}}, checked, engine, "rev",
+                                    deadline=60, clock=lambda: 0)
+        assert result["skills"] == {"web": unit["skills"]}
+        first, follow_up = engine.tasks
+        assert "webServer" in first["prompt"] and body in follow_up["prompt"]
+        assert sum(c["sent_chars"] for c in result["gateway"]["calls"]) <= 135_000
+    monkeypatch.setattr(module_commands, "SKILL_CHARS", 1)
+    with module_commands.prepared(manifest, premap_record=record, skills="technology") as (tight, _):
+        unit = tight["modules"]["web"]
+        assert unit["text"] == web["text"] and "playwright" in unit["left"]["no room for guidance"]
+    with pytest.raises(ValueError, match="unknown planner skills"):
+        with module_commands.prepared(manifest, skills="SKILL.md"):
+            pass
+
+
+def test_guidance_uses_installed_specialists_and_exact_evidence_only():
+    module = {"root": "server", "tools": ["pnpm"]}
+    stack = {"technologies": ["django", "angular", "pytest", "uv"], "libraries": [{"id": "pytest"}]}
+    facts = {"tests:0": {"root": ".", "runner": "playwright"},
+             "starts:0": {"root": "server", "argv": ["cargo", "run"]}}
+    cards = module_commands._skills("technology", module, stack, facts)
+    assert set(cards) == {"django", "pytest", "angular", "pnpm", "cargo", "uv"}
+    assert "after" in cards["cargo"] and "--" in cards["cargo"]
+    assert set(module_commands._skills("method", module, stack, facts)) == {"method"}
+    assert not module_commands._skills("off", module, stack, facts)
+    assert not module_commands._skills("technology", {"root": "lib", "tools": []}, {}, facts)
+
+
+def test_tight_node_budget_follows_calls_from_the_test_declaration_but_not_mentions():
+    graph = {"modules": [{"id": "m", "paths": ["."], "excluded": [], "provenance": "build"}]}
+    nodes = [_command("package.json", line, name, ["npm", "run", name], [[line, script]])
+             for line, (name, script) in enumerate([
+                 ("test", "vitest"), ("install", "npm ci"), ("browser", "playwright test"),
+                 ("e2e", "npm run browser")], 1)]
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, {"m": "client"})
+    facts = {"tests:2": {"root": ".", "kind": "tests", "argv": ["playwright"],
+                         "declared_in": "package.json#scripts.e2e"}}
+    text, _, _ = module_graph.text("client", "{}", [], [], facts, pool, {}, [], 60_000)
+    assert "via package.json:e2e" in text
+    header = text.partition("NODES:")[0]
+    blocks = text.partition(" browser @")[2]
+    budget = len(header + " browser @" + blocks + "\n") + module_graph.VAR_CHARS
+    _, _, shown = module_graph.text("client", "{}", [], [], facts, pool, {}, [], budget)
+    assert shown == ["package.json:browser", "package.json:e2e"]
+
+
+def test_explicit_script_source_is_only_available_to_the_owning_module():
+    node = _command("ui/package.json", 7, "backend", ["pnpm", "run", "backend"],
+                    [[7, "uv run --project .. --no-sync python e2e/backend.py ../api/server.py .env.py"]])
+    linked = module_graph.links([node])
+    pool = {"own": {node["id"]}, "nodes": [node]}
+    files = {"ui/e2e/backend.py": 100, "ui/.env.py": 60}
+    assert module_commands._command_sources(pool, [node["id"]], linked, files) == ["ui/e2e/backend.py"]
+    assert not module_commands._command_sources(pool, [], linked, files)
+    assert not module_commands._command_sources({**pool, "own": set()}, [node["id"]], linked, files)
+
+
+def test_report_distinguishes_independent_failures_and_masked_start_usage(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus
+
+    voices = [{"voice": "test:0", "state": "passed", "path": "ui/angular.json"},
+              {"voice": "test:1", "state": "failed", "path": "ui/package.json#scripts.test"},
+              {"voice": "test:2", "state": "failed", "path": "ui/package.json#scripts.e2e"},
+              {"voice": "start", "state": "not_run", "after": "test:1"}]
+    entry = {"root": "ui", "voices": voices}
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "verify-0-1.log").write_text("pnpm install EPERM", encoding="utf-8")
+    (out / "verify-0-2.log").write_text("another failure", encoding="utf-8")
+    (out / "app-1.log").write_text(f"Usage: binary <COMMAND>\n{SECRET}", encoding="utf-8")
+    apps = [entry, {"root": "cli", "voices": [{"voice": "start", "state": "failed"}]}]
+    reports = modal_corpus._reports({"apps": apps}, tmp_path)
+    ui = reports["ui"]["text"]
+    assert "test:2 failed" in ui and 'test:2 at "ui/package.json#scripts.e2e"' in ui
+    assert "pnpm install EPERM" in ui and "another failure" not in ui and "start not_run after test:1" in ui
+    assert "Usage: binary <COMMAND>" in reports["cli"]["text"] and SECRET not in str(reports)
+    voices[1]["path"] = f"ui/{SECRET}"
+    other = modal_corpus._reports({"apps": apps}, tmp_path)
+    assert SECRET not in str(other) and reports["ui"]["failed"] != other["ui"]["failed"]

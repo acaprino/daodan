@@ -72,7 +72,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             revisions.add(shard["daodan"])
             policies.add(shard.get("automatic_approvals"))
             memories.add(shard.get("memory_gb"))
-            plans.add((bool(shard.get("planner")), shard.get("correct") or 0))
+            plans.add((bool(shard.get("planner")), shard.get("correct") or 0, shard.get("skills") or "off"))
             if "discovery" in shard:
                 modes.add(shard["discovery"])
             else:
@@ -90,7 +90,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if len(modes) > 1:
         raise ValueError("the shards used different command discovery modes")
     if len(plans) > 1:
-        raise ValueError("the shards ran different plans: the planner's or not, with different correction rounds")
+        raise ValueError("the shards ran different plans: planner, correction rounds or skills")
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
     if len(memories) > 1:
@@ -209,6 +209,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              answers, retries, recovered, kept, uncited, _cell(unreachable),
                              *corrected(row)])
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
+            "skills": next(iter(plans))[2] if plans else "off",
             **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),

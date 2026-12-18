@@ -50,6 +50,7 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     ({"automatic_approvals": False}, "different network approval policies"),
     ({"discovery": True}, "different command discovery modes"),
     ({"memory_gb": 12}, "different memory"),
+    ({"skills": "both"}, "different plans"),
 ])
 def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, message):
     first, second = runs

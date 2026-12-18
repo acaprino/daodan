@@ -35,6 +35,18 @@ from .base import (
     sq,
 )
 
+PLANNING = {
+    # https://docs.astral.sh/uv/concepts/projects/sync/
+    "uv": "Restore: uv run --no-sync assumes an environment already synced for the selected project. "
+          "Check the declared groups and extras before choosing the restore.",
+    # https://docs.pytest.org/en/stable/reference/exit-codes.html
+    "pytest": "Tests: keep the configured working directory, paths and selectors. Exit 5 means no tests "
+              "collected. Check discovery and selection before changing dependencies.",
+    # https://docs.djangoproject.com/en/stable/topics/testing/overview/
+    "django": "Tests: confirm the settings and database backend for this suite. Django's test runner normally "
+              "creates its own test database. Check access first and never migrate a live database.",
+}
+
 UV_VERSION = "0.11.28"
 POETRY_VERSION = "2.5.0"  # accepts optional groups declared via PEP 735
 UV_NEED = {"files": [UV], "setup": [UNPACK_UV], "version": UV_VERSION, "caps": TAR}

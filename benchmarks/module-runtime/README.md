@@ -36,6 +36,21 @@ On that run the folder also measures the parameters of the containers the module
 
 ## Method
 
+### Operational context and skills
+
+Decision rule before comparing the inputs. Check at least two pinned projects with the same ambiguity.
+For each test or start, compare the emitted relationships with the tool's declarations. A matching word
+alone must never be shown as a prerequisite. Keep explicit prerequisites, direct invocations and the
+source of each operation distinct. Check that the runner configuration can be requested by its owning
+module, and that an unrelated module gets neither the file nor the advice. A failed operation and a
+blocked one must remain distinguishable in a correction, even when both belong to the same module.
+
+For the execution comparison keep the same commits, goals, models, three repetitions and limits of M.
+Measure the graph change first, then compare the corrected planner with and without technology guidance
+on the same revision. Keep a card only if its problem recurs on multiple projects, at least one affected
+goal improves on the median and no previously passing goal regresses. Count all text sent, including
+guidance and requested files. A suggested command, a static match or a skipped test earns no success.
+
 ### Does replacing the environment file change what the app can connect to?
 
 Run `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short"`.

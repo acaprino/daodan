@@ -115,6 +115,10 @@ def read(given, project, engine, commit, *, deadline, clock=monotonic, compare_c
         given, engine, project, say=on_event, cancelled=exhausted)
     if selection is not None:
         result["runnable"] = {"state": selection["state"], "gaps": selection["gaps"]}
+    if is_v9:
+        cards = {name: unit["skills"] for name, unit in given["modules"].items() if unit.get("skills")}
+        if cards:
+            result["skills"] = cards
     if expired:
         # This reader's only cancellation source is its own deadline.
         result["gaps"] = [gap for gap in result["gaps"] if not (

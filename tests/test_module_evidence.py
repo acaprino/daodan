@@ -295,7 +295,8 @@ def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_
         assert {name: list(unit["base"]) for name, unit in units.items()} == {
             "": ["base:4"], "api": ["base:1"], "web": ["base:2"]}
         api, web, system = units["api"]["text"], units["web"]["text"], units[""]["text"]
-        assert "\n tests:0 | vitest | root apps/api | apps/api/package.json#scripts.test base\n" in api
+        assert ("\n tests:0 | vitest | root apps/api | apps/api/package.json#scripts.test base"
+                " via apps/api/package.json:test\n") in api
         assert (f'\nBASE:\n base:1 ci_step | "npm ci\\n  npm run lint" | root apps/api | {WORKFLOW}#jobs.test.steps.2\n'
                 "NODES:\n") in api  # a quote's line breaks as written: two commands, not one with more words
         assert "\n dev @4 [starts:1 port 5173 base]\n" in web and "base:3" not in web

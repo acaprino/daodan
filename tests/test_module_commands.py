@@ -56,8 +56,8 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
         _command("other/Makefile", 1, "x", ["make", "x"], [[2, "true"]]),
     ]
     linked = module_graph.links(nodes)
-    assert linked["apps/web/package.json:all"][1] == {"apps/web/package.json:dev"}  # calls, from the same folder
-    assert linked["Makefile:up"][1] == {"Makefile:lint"} and not linked["Makefile:serve"][1]  # needs; another folder
+    assert linked["apps/web/package.json:all"][1] == {"apps/web/package.json:dev": "calls"}
+    assert linked["Makefile:up"][1] == {"Makefile:lint": "needs"} and not linked["Makefile:serve"][1]
     pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "web", "r": "root"})
     assert [node["id"] for node in pool["nodes"]] == [
         "apps/web/package.json:dev", "apps/web/package.json:all", "Makefile:serve", "Makefile:lint", "Makefile:up"]
@@ -77,7 +77,7 @@ def test_a_unit_text_shows_its_nodes_then_what_runs_them_and_cuts_the_rest_to_na
         "FOUND:", " tests:0 | pytest | root . | pytest.ini",
         "NODES:",
         "== apps/web/package.json | npm run <name> | root apps/web | static | in UNIT",
-        " dev @5 [starts:0 needs_build]", "   5| vite", " all @6 needs dev", "   6| npm run dev -- --host",
+        " dev @5 [starts:0 needs_build]", "   5| vite", " all @6 calls dev", "   6| npm run dev -- --host",
         "== Makefile | make <name> | root . | static",
         " serve @9 *", "   10| cd apps/web && npm run dev", " also: lint up",
         "SKELETON:", "apps/web/main.ts"]
@@ -199,7 +199,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 9
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 11
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -645,12 +645,14 @@ def test_the_ci_steps_kiri_runs_and_the_services_the_project_declares_are_given_
         ("ci_step", steps[0]["declared_in"]), ("service", ["cache"])]
     assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
         f"{name}: {steps[1]['declared_in']!r} is no listed CI step", f"{name}: 'redis' is no listed service"]
-    # the same text with other steps to cite (a cause is not in it) is another digest
+    # An unrunnable step is no longer an operational link. Even a unit that did not show it has a new vocabulary.
     caused = {**record, "ci_steps": [{**steps[0], "cause": "it uses x/y@v1"}, *steps[1:], offer]}
     with module_commands.prepared(manifest, premap_record=caused) as (again, _read):
-        assert again["ci_steps"] == [] and all(
-            unit["text"] == units[name]["text"] and unit["digest"] != units[name]["digest"]
-            for name, unit in again["modules"].items())
+        assert again["ci_steps"] == []
+        assert f"CI before {steps[0]['declared_in']}" in units[name]["text"]
+        assert f"CI service {WORKFLOW}#jobs.test.services.db" in units[name]["text"]
+        for key, unit in again["modules"].items():
+            assert "CI before " not in unit["text"] and unit["digest"] != units[key]["digest"]
 
 
 def test_a_build_file_no_reader_turns_into_nodes_is_listed_and_read_only_where_an_answer_asks(tmp_path):
@@ -688,13 +690,13 @@ def test_a_root_command_that_runs_a_node_naming_the_unit_is_marked_with_it():
         _command("package.json", 6, "lint", ["yarn", "run", "lint"], [[6, "eslint ."]]),
     ]
     linked = module_graph.links(nodes)
-    assert linked["package.json:start"][1] == {"package.json:start:browser"}  # a name of its file
-    assert linked["package.json:start:browser"][1] == {"package.json:start:browser-frontend"}  # a pattern of names
+    assert linked["package.json:start"][1] == {"package.json:start:browser": "calls"}
+    assert linked["package.json:start:browser"][1] == {"package.json:start:browser-frontend": "mentions"}
     pool = module_graph.subgraph(nodes, linked, graph["modules"][0], graph, {"w": "@shop/web", "r": "shop"})
     assert pool["named"] == {"package.json:start", "package.json:start:browser", "package.json:start:browser-frontend",
                              "package.json:build:web"}
     text, _, _ = module_graph.text("@shop/web", "{}", [], [], {}, pool, {}, [], 60_000)
-    assert " start @2 needs start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
+    assert " start @2 calls start:browser *" in text.splitlines() and " lint @6" in text.splitlines()
 
 
 # F2, step 5: the plans offered to the dynamic step (`module_commands.merged`)
@@ -1039,8 +1041,7 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     record = commands._premap(manifest)
     graph = commands._graph(manifest)
     runnable_in = runnable.given(manifest, graph=graph, premap_record=record)
-    ids = {row["unit"]: row["id"] for row in runnable_in["modules"]}
-    assert set(ids) == {"api", "web"}
+    assert {row["unit"] for row in runnable_in["modules"]} == {"api", "web"}
 
     class FixtureEngine:
         NAME = "fixture"
@@ -1051,9 +1052,9 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
             prompt = task["prompt"]
             if task["schema"] == runnable.OUTPUT:
                 return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": [
-                    {"id": ids["api"], "category": "library", "kind": "library", "surfaces": [],
+                    {"unit": "api", "category": "module", "kind": "library", "surfaces": [],
                      "runnable": False, "description": "Shared library."},
-                    {"id": ids["web"], "category": "executable", "kind": "frontend_spa", "surfaces": ["web"],
+                    {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"],
                      "runnable": True, "description": "Web frontend."},
                 ]})}
             if "\nUNIT: the whole system\n" in prompt:
@@ -1131,7 +1132,9 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
         "daodan": "deadbeef", "shard": 0, "shards": 1, "automatic_approvals": True, "discovery": True,
         "planner": True, "projects": {"shop": row}}), encoding="utf-8")
     report = summarize.summary(tmp_path, inputs_dir, out_dir)
-    assert report["esiti"] == {"pronti": 1}
+    # The model planned web. The unplanned api start is still part of the project's goals.
+    assert {start["root"] for start in row["starts"]} == {"apps/api", "apps/web"}
+    assert report["esiti"] == {"pronto_in_parte": 1}
     assert report["rilevamento_llm"]["comandi_llm"] == 4
     assert report["rilevamento_llm"]["citazioni_scartate"] == 1
     assert report["rilevamento_llm"]["progetti_con_proposta_avviata"] == 1
