@@ -24,8 +24,8 @@ NEED = {
 }
 # just runs a recipe's dependencies one after another, or all at once under `[parallel]` (up to `--jobs`, which Daodan
 # does not pass); its `num_cpus()` counts the CPUs of the affinity (the num_cpus crate), so the runner's pin
-# (`DAODAN_CPUS`, `taskset`) reaches a recipe that asks it. No parameter receives the container's shape. A recipe the
-# kernel kills for memory is the runner's `memory_limit_reached`.
+# (`DAODAN_CPUS`, `taskset`) reaches a recipe that asks it. just sizes nothing else by the machine, so no parameter
+# needs the container's shape. A recipe the kernel kills for memory is the runner's `memory_limit_reached`.
 ENV = None
 
 

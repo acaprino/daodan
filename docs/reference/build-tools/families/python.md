@@ -193,18 +193,21 @@ restore left no failure marker and that the interpreter is executable. See
 
 ## CPU and memory in the container
 
-No Python specialist (`preparation/python.py`, `preparation/tox.py`) declares `VERSION_RULES`, and none passes the
-container's shape (`container.shape`) to a Python tool as a parameter. The register and the rule for adding one are in
+No Python specialist (`preparation/python.py`, `preparation/tox.py`) declares `VERSION_RULES`. The register and the
+rule for adding one are in
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
-Both name the same worker caps (`WORKERS`: `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS`,
-`UV_CONCURRENT_BUILDS`), so a module that runs tox gets them too; tox hands a command only the variables of its
-`pass_env`, and Daodan adds the caps there (`TOX_OVERRIDE` for a module, `-x` under the recorder; see
-[tox](../tox.md#commands-daodan-runs)).
+The shape's CPUs (`container.shape`) reach Python's tools as worker caps: both specialists name the same ones
+(`WORKERS`: `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS`, `UV_CONCURRENT_BUILDS`), each set to the CPUs the run
+is pinned to (`DAODAN_CPUS`) unless the project asks fewer, because `os.cpu_count()` counts the machine's CPUs and
+Python reads `PYTHON_CPU_COUNT` in its place only from 3.13. A module that runs tox gets them too; tox hands a command
+only the variables of its `pass_env`, and Daodan adds the caps there (`TOX_OVERRIDE` for a module, `-x` under the
+recorder; see [tox](../tox.md#commands-daodan-runs)). No parameter receives the shape's memory: these tools size
+nothing by it, and the container's limit holds them (the table below).
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
 | Step 5, scip-python | At least 2 GiB (`CONTAINER_MEMORY`), raised to what the host gives (`container.granted`); Node's heap is capped at 1536 MB. The analyzer does not start with less than 1920 MiB free on the host (`MIN_FREE`) | Not limited | The run has no index: the analyzer is `failed` with the exit code and the end of the log. The peak the kernel measured is kept as `peak_mb` |
-| Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | Not limited | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
+| Step 7, tests under the recorder | At least 3 GiB (`MEMORY`), raised to what the host gives | The shape's CPUs (`container.granted`): the preparation and the tests are pinned to them with `taskset`, and get the number in `DAODAN_CPUS` | `tests_killed`: the run was killed before its time limit, with the limit it ran with in GB and the end of the tests' log |
 | Step 7, a module's build, tests and start | The memory the person set for the project, else the shape of the host's free memory (`runner.shape`) | The shape's CPUs: the script is pinned to them with `taskset`, and gets the number in `DAODAN_CPUS` | `memory_limit_reached`: the kernel's count of killed processes rose during the step; the gap gives the limit, the log and, where the machine shows more CPUs than the step was given, both numbers |
 
 The sizing rule is in

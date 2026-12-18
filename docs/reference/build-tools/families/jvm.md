@@ -157,7 +157,8 @@ Maven build, in steps 5 and 7, sizes its heap from the container's memory limit,
 receives the container's shape: the JVM reads the limit itself, so the family has no `VERSION_RULES` (the register
 is [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 
-**Fixed heaps.** Where a step sets a heap, it is a constant:
+**Fixed heaps.** Where a step sets a heap, it is a constant under the least memory of its run (below), so it
+needs no shape:
 
 | Where | Setting |
 | --- | --- |
