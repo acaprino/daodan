@@ -131,8 +131,9 @@ def _jobs(facts: dict, graph: dict, module: str) -> set[str]:
 
 
 class _Sites:
-    """The sites of one module. One declaration read by two records is one site (`identity`), so two projections never
-    count as two independent sites, and a site two candidates share (a service, a tests run) is numbered once."""
+    """The sites of one module. One declaration read by two records is one site (`identity`, `merge`), so two
+    projections never count as two independent sites, and a site two candidates share (a service, a tests run) is
+    numbered once."""
 
     def __init__(self):
         self.known: dict[tuple, dict] = {}
@@ -142,47 +143,73 @@ class _Sites:
         site = self.known.get(identity)
         if site is None:
             site = self.known[identity] = {"source": source, "sources": [source], "kind": kind, "fact": fact,
-                                           "path": path, "line": line if type(line) is int and line > 0 else None,
-                                           **local}
+                                           "path": path, "line": _line(line), **local}
         else:
             site["sources"] = sorted({*site["sources"], source})
         if identity not in (held := self.by.setdefault(candidate, [])):
             held.append(identity)
 
+    def merge(self, candidate: str, path: str, line, source: str) -> bool:
+        """Count `source` as one more reader of the candidate's declarations at this file and line, if there are any."""
+        same = [site for site in self.of(candidate)
+                if site["kind"] == "declaration" and site["path"] == path and site["line"] == _line(line)]
+        for site in same:
+            site["sources"] = sorted({*site["sources"], source})
+        return bool(same)
+
     def of(self, candidate: str) -> list[dict]:
         return [self.known[identity] for identity in self.by.get(candidate, ())]
 
 
+def _line(line) -> int | None:
+    return line if type(line) is int and line > 0 else None
+
+
 def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict], tests: list[dict],
-                  images: dict[tuple[str, str], set[str]]) -> _Sites:
+                  images: dict[tuple[str, str], dict[str, int | None]]) -> _Sites:
     """A module's sites: its declarations, the services of its CI jobs and configuration, the stack signs of this scan
-    in its files and the tests runs that install a group it declares. `images` names the registry ids of an image the
-    scanner read in a file, wherever the file is: a CI service's job, not its file, ties it to the module."""
+    in its files and the tests runs that install a group it declares. `images` gives the registry ids, with the line, of
+    an image the scanner read in a file, wherever the file is: a CI service's job, not its file, ties it to the module."""
     from daodan.core import service_registry
     sites = _Sites()
-    for library in unit.get("libraries") or ():
-        candidate = library.get("id") or f"{library['ecosystem']}:{library['name']}"
-        sites.add(candidate, ("declaration", library["path"], library.get("line"), candidate), "declaration", "premap",
-                  _declared(library), library["path"], library.get("line"), conflicted=bool(library.get("conflicts")),
-                  group=library.get("group"))
-    taken = set()  # the package signs that are a service's image: one declaration, already its site
+    # Each declaration with its reader's qualifiers is a site of its own, the same package in two groups two sites; a
+    # row without qualifiers (another reader's projection of the same line) joins them.
+    libraries = sorted(unit.get("libraries") or (), key=lambda lib: not any(lib.get(f) for f in QUALIFIERS))
+    for library in libraries:
+        name = _value(library["name"])
+        candidate = library.get("id") or (f"{library['ecosystem']}:{name}" if name else None)
+        if candidate is None:  # a name no fact may carry is no question either
+            continue
+        path, line, qualifiers = library["path"], library.get("line"), tuple(library.get(f) for f in QUALIFIERS)
+        if not any(qualifiers) and sites.merge(candidate, path, line, "premap"):
+            continue
+        sites.add(candidate, ("declaration", path, line, candidate, qualifiers), "declaration", "premap",
+                  _declared(library), path, line, conflicted=bool(library.get("conflicts")), group=library.get("group"))
+    taken = {}  # a package sign that is a service's image -> that service's site: one declaration, read twice
     for service in services:
         path, line = service.get("path"), service.get("line")
         if not path:
             path, line = service_registry.service_site(service)
         image = _value(service.get("image")) if service.get("image") else None
         key = service_registry.package_key("docker", service["image"]) if image else None
-        idents = sorted(images.get((path, key), ())) if key else []
-        taken.update((path, ident, key) for ident in idents)
+        read = images.get((path, key), {}) if key else {}
+        identity = ("service", service["declared_in"])
+        taken.update({(path, ident, key): identity for ident in read})
         fact = (f"service {_value(service.get('name')) or '?'}" + (f" image {image}" if image else "")
                 + f" declared at {_value(str(service['declared_in']).partition('#')[2]) or path}")
-        for candidate in idents or ([f"docker:{key}"] if key else []):
-            sites.add(candidate, ("service", service["declared_in"]), "configuration", "premap", fact, path, line)
+        at = min((n for n in read.values() if n), default=line)  # the image's line, where the scanner reads it
+        for candidate in sorted(read) or ([f"docker:{key}"] if key else []):
+            sites.add(candidate, identity, "configuration", "premap", fact, path, at)
     for ident, sign in signs:
-        if sign["sign"] == "package" and (sign["path"], ident,
-                                          service_registry.package_key("docker", sign["value"])) in taken:
-            continue
         kind, word = SIGN_KINDS[sign["sign"]], SIGN_WORDS[sign["sign"]]
+        if sign["sign"] == "package":
+            place = taken.get((sign["path"], ident, service_registry.package_key("docker", sign["value"])))
+            if place is not None:
+                site = sites.known[place]
+                site["sources"] = sorted({*site["sources"], "stack"})
+                continue
+            if sites.merge(ident, sign["path"], sign.get("line"), "stack"):
+                continue
         sites.add(ident, (kind, sign["path"], sign.get("line"), ident), kind, "stack",
                   f"{word} {_value(sign['value']) or '?'}", sign["path"], sign.get("line"))
     # A tests run that installs a group of a manifest is a configuration site of each package that group declares there.
@@ -195,7 +222,8 @@ def _module_sites(unit: dict, signs: list[tuple[str, dict]], services: list[dict
         for candidate in list(sites.by):
             if any(site["kind"] == "declaration" and site["path"] == file and site.get("group") == group
                    for site in sites.of(candidate)):
-                sites.add(candidate, ("tests", fact.get("declared_in")), "configuration", "premap", said, file, None)
+                sites.add(candidate, ("tests", fact.get("declared_in")), "configuration", "premap", said, file, None,
+                          derived=True)
     return sites
 
 
@@ -210,20 +238,19 @@ def _questions(module: str, unit: dict, sites: _Sites, named: set[tuple[str, str
         known = sorted(sites.of(candidate), key=lambda s: (s["path"], s["line"] or 0, s["kind"], s["fact"]))
         if candidate in assigned:
             rests = evidence.get(candidate) or {}
-            original = next((s for s in known if s["path"] == rests.get("path")
-                             and (s["line"] == rests.get("line") or not rests.get("line"))), None)
+            line = rests.get("line")
+            # The assignment rests on a sign of the scanner: at its line, or, read without one, on the scanner's site.
+            original = next((s for s in known if not s.get("derived") and s["path"] == rests.get("path")
+                             and (s["line"] == line if line else "stack" in s["sources"])), None)
             if original is None:
                 if (candidate, rests.get("path")) not in named:
                     stale.append((module, candidate))  # it rests on a sign of an earlier scan: no current site
                 continue
             known = [original, *(s for s in known if s is not original)]
-            others = shared.get((candidate, rests.get("path"), rests.get("line")), set()) - {module}
-            if others or any(s.get("conflicted") for s in known):
-                issue = "conflict"
-            elif all(s["kind"] == "filename" for s in known):
-                continue  # a file name alone is no role to review
-            else:
-                issue = "scope"
+            if all(s["kind"] == "filename" for s in known):
+                continue  # a file name alone is no role to review, however many modules share it
+            others = shared.get((candidate, rests.get("path"), line), set()) - {module}
+            issue = "conflict" if others or any(s.get("conflicted") for s in known) else "scope"
             found.append({"candidate": candidate, "assignment": "declared", "issue": issue, "sites": known,
                           "component": False})
         elif len({s["path"] for s in known}) >= 2 and any(s["kind"] in FIRM for s in known):
@@ -282,8 +309,12 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     for ident, files in owned.items():
         for rel in files:
             holders.setdefault(rel, []).append(ident)
-    # Only this scan's signs are sites: a failed scan's kept sign is history, and a lockfile or version catalog's
-    # package is someone else's resolution. One sign per site (`technologies.sites`); a file suffix names, never sites.
+    # A compose service's module holds the whole compose file: its own images are its declarations, as in Step 4.
+    own = {ident: {service_registry.package_key("docker", s["image"]) for s in units[ident].get("configured_services")
+                   or () if s.get("image")} for ident in owned if units[ident].get("kind") == "compose-service"}
+    # Only this scan's signs are sites, a failed scan's kept sign is history; what Step 4 does not take for a module's
+    # declaration (a version catalog's package, `technologies.module_declaration`) is none here either. One sign per
+    # site (`technologies.sites`); a file suffix names, never sites.
     grouped: dict[tuple[str, str], list[dict]] = {}
     named: dict[str, set[tuple[str, str]]] = {}
     for entry in [*(record.get("technologies") or ()), *(record.get("mentioned") or ())]:
@@ -292,6 +323,9 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
                     or not technologies.module_declaration(sign) and sign.get("strength") == "declared"):
                 continue
             for ident in holders.get(sign["path"], ()):
+                if (ident in own and sign.get("sign") == "package"
+                        and service_registry.package_key("docker", sign["value"]) not in own[ident]):
+                    continue  # a sibling service's image
                 if sign.get("sign") == "extension":
                     named.setdefault(ident, set()).add((entry["id"], sign["path"]))
                 elif sign.get("sign") in SIGN_KINDS:
@@ -299,12 +333,12 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
     current: dict[str, list[tuple[str, dict]]] = {}
     for (ident, tech), signs in sorted(grouped.items()):
         current.setdefault(ident, []).extend((tech, sign) for sign in technologies.sites(signs))
-    images: dict[tuple[str, str], set[str]] = {}  # (file, image key) -> the ids whose package sign there names it
+    images: dict[tuple[str, str], dict[str, int | None]] = {}  # (file, image key) -> {id: line} of its package sign
     for entry in record.get("technologies") or ():
         for sign in entry.get("signs") or ():
             if sign.get("scan") == scan and sign.get("sign") == "package" and sign.get("path"):
-                key = service_registry.package_key("docker", sign["value"])
-                images.setdefault((sign["path"], key), set()).add(entry["id"])
+                read = images.setdefault((sign["path"], service_registry.package_key("docker", sign["value"])), {})
+                read[entry["id"]] = read.get(entry["id"]) or _line(sign.get("line"))
     shared: dict[tuple, set[str]] = {}  # (technology, file, line) -> the modules whose assignment rests on that site
     for ident, unit in units.items():
         for tech, site in (unit.get("technology_evidence") or {}).items():
@@ -332,9 +366,8 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
         chosen = []
         if len(calls) < CALLS:
             for question in questions:  # whole questions, with every site they cite, in rank order
-                if RESERVED + len(_text(_call(ident, [*chosen, question]))) > CHARS:
-                    break
-                chosen.append(question)
+                if RESERVED + len(_text(_call(ident, [*chosen, question]))) <= CHARS:
+                    chosen.append(question)
         skipped += len(questions) - len(chosen)
         if chosen:
             calls.append(_call(ident, chosen))
@@ -389,6 +422,8 @@ def _drop(review: dict, question: dict | None, sites: dict[int, dict], seen: set
         return "decision incompatible with the question"
     if decision == "support" and not cited:
         return "support without a site"
+    if decision == "support" and all(sites[i]["kind"] in ("mention", "filename") for i in cited):
+        return "support on a mention or file name alone"
     if decision == "challenge" and not (question["evidence"][0] in cited and len(cited) >= 2):
         return "challenge without the original site and another"
     if decision == "suggest" and not (len({sites[i]["path"] for i in cited}) >= 2
@@ -456,8 +491,9 @@ def path(manifest: Path) -> Path:
 
 
 def _sources(data: dict, record: dict) -> str:
-    """What a record answers: the technologies it was asked on and the whole input, ordered evidence and limits."""
-    value = [record.get("inputs_digest"), CALLS, CHARS, data]
+    """What a record answers: the technologies it was asked on, the whole input with its ordered evidence and limits,
+    and the instructions' very text."""
+    value = [record.get("inputs_digest"), CALLS, CHARS, data, _system(data["guidance"])]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 

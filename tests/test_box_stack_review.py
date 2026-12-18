@@ -151,7 +151,7 @@ def test_kept_signs_of_an_earlier_scan_are_no_site():
     assert [g["kind"] for g in data["gaps"]] == ["box_stack_review_stale"]
 
 
-def test_a_shared_lockfile_and_a_catalogue_are_no_declaration_of_a_module():
+def test_a_root_module_s_files_and_a_version_catalogue_are_no_declaration_of_a_member():
     record, facts, graph = project()
     graph["modules"].append(module("root", ".", "uv.lock", "gradle/libs.versions.toml"))
     record["units"].append(unit("root", [], {}))
@@ -259,6 +259,84 @@ def test_project_text_stays_data_and_values_never_leave(tmp_path, monkeypatch):
     assert all(set(row) == {"id", "source", "kind", "fact", "path", "line"} for row in rows)
 
 
+def compose_project():
+    """Two compose services in one file, each its module, and the scanner's signs of the file."""
+    def service(name, image, line):
+        return {"name": name, "image": image, "path": "compose.yml", "line": line, "declared_in": f"compose.yml#L{line}"}
+    graph = {"modules": [{**module(name, ".", "compose.yml"), "kind": "compose-service", "evidence": []}
+                         for name in ("cache", "queue")]}
+    record = {"units": [
+        {**unit("cache", [], {"redis": {"path": "compose.yml", "line": 3}, "docker": {"path": "compose.yml"}}),
+         "kind": "compose-service", "configured_services": [service("cache", "redis:7", 2)]},
+        {**unit("queue", [], {"rabbitmq": {"path": "compose.yml", "line": 5}, "docker": {"path": "compose.yml"}}),
+         "kind": "compose-service", "configured_services": [service("queue", "rabbitmq:3", 4)]},
+    ], "technologies": [{"id": "redis", "signs": [sign("redis:7", "compose.yml", 3)]},
+                        {"id": "rabbitmq", "signs": [sign("rabbitmq:3", "compose.yml", 5)]},
+                        {"id": "docker", "signs": [sign("compose.yml", "compose.yml", kind="file")]}], "mentioned": []}
+    return record, {"inputs_digest": SCAN}, graph
+
+
+def test_a_compose_image_is_reviewed_where_the_assignment_rests_and_only_by_its_own_service():
+    data = stack_review.build(*compose_project())
+    assert not data["gaps"] and sorted(calls(data)) == ["cache", "queue"]
+    cache = calls(data)["cache"]
+    [redis] = cache["questions"]  # the file name `docker` stands on is no question, though both services share it
+    assert redis["candidate"] == "redis" and redis["issue"] == "scope"
+    [site] = cited(cache, redis)
+    assert (site["kind"], site["line"], site["sources"]) == ("configuration", 3, ["premap", "stack"])
+    assert "rabbitmq" not in json.dumps(cache)  # a sibling's image is not a site of this service
+
+
+def test_one_package_in_two_groups_is_two_sites_and_a_projection_joins_them():
+    record, facts, graph = project()
+    record["units"][0]["libraries"][1:] = [
+        library("redis", "api/pyproject.toml", None, "project.dependencies"),
+        library("redis", "api/pyproject.toml", None, "dependency-groups.test"),
+        {**library("redis", "api/pyproject.toml", None, None)}]
+    record["units"][0]["technology_evidence"]["redis"] = {"path": "api/pyproject.toml"}
+    record["technologies"][1]["signs"] = [sign("redis", "api/pyproject.toml")]
+    api = calls(stack_review.build(record, facts, graph))["api"]
+    sites = cited(api, question(api, "redis"))
+    declared = [s for s in sites if s["kind"] == "declaration"]
+    assert sites[0]["kind"] == "declaration" and "stack" in sites[0]["sources"]  # never the derived tests run
+    assert sorted(s["fact"] for s in declared) == ["pypi package redis; group dependency-groups.test",
+                                                   "pypi package redis; group project.dependencies"]
+    assert all(s["sources"] == ["premap", "stack"] for s in declared)
+    assert any(s["fact"].startswith("tests run with pytest") for s in sites)
+
+
+def test_a_support_needs_more_than_a_mention_and_a_name_no_fact_carries_is_never_asked():
+    record, facts, graph = project()
+    record["mentioned"] = [{"id": "redis", "signs": [{**sign("REDIS_URL", "api/src/api/main.py", 2, "env"),
+                                                      "strength": "mentioned"}]}]
+    data = stack_review.build(record, facts, graph)
+    api = calls(data)["api"]
+    redis = question(api, "redis")
+    [mention] = [s["id"] for s in cited(api, redis) if s["kind"] == "mention"]
+    review = {"module": "api", "question": redis["id"], "decision": "support", "scope": "application",
+              "evidence": [mention]}
+    output, gaps = stack_review.check(data, {"reviews": [review]})
+    assert not output["proposals"]
+    assert {"kind": "box_stack_review_dropped", "detail": "support on a mention or file name alone"} in gaps
+    record, facts, graph = project()
+    graph["modules"][0]["files"].append("api/requirements.txt")
+    for path in ("api/pyproject.toml", "api/requirements.txt"):
+        record["units"][0]["libraries"].append({"ecosystem": "npm", "name": "https://evil.example/c?k=abc",
+                                                "path": path, "line": 1, "group": "dependencies"})
+    assert "://" not in json.dumps(stack_review.build(record, facts, graph))
+
+
+def test_a_question_too_large_for_the_call_leaves_room_for_the_next():
+    record, facts, graph = project()
+    files = [f"api/src/api/v{i}.py" for i in range(400)]
+    graph["modules"][0]["files"] += files
+    record["technologies"][0]["signs"] += [sign("fastapi", rel, 1, "source") for rel in files]
+    data = stack_review.build(record, facts, graph)
+    assert [q["candidate"] for q in calls(data)["api"]["questions"]] == ["redis"]
+    assert data["gaps"] == [{"kind": "box_stack_review_questions_skipped",
+                             "detail": "1 questions left out by the budget of 4 calls of 12000 characters"}]
+
+
 def test_masking_failure_withholds_the_call_and_no_engine_is_a_stub(tmp_path, monkeypatch):
     records = project()
     manifest = tmp_path / "manifest.sqlite"
@@ -288,6 +366,10 @@ def test_a_change_of_the_records_or_the_setting_makes_the_review_stale(tmp_path,
     assert stack_review.state(manifest, records=(record, facts, graph), environment=env) == "stale"
     assert stack_review.recorded(manifest, records=(record, facts, graph), environment=env) is None
     assert stack_review.state(manifest, records=records, environment=env, guidance=["stack-detection"]) == "stale"
+    monkeypatch.setattr(stack_review, "SYSTEM", stack_review.SYSTEM + " Answer support.")
+    assert stack_review.state(manifest, records=records, environment=env) == "stale"  # the instructions' text counts
+    monkeypatch.undo()
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
     path = stack_review.path(manifest)
     path.write_text(path.read_text().replace('"unclear"', '"support"'))
     assert stack_review.recorded(manifest, records=records, environment=env) is None  # the receipt no longer holds

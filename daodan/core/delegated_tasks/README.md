@@ -103,25 +103,28 @@ setting (`DAODAN_TASK_STACK_REVIEW` or the shared setting) it writes a stub; wit
   role of an assignment). An assignment resting on a file name or suffix is no question. One resting only on a sign of
   an earlier scan is counted as `box_stack_review_stale`.
 - **Sites** of a module: its declarations (`unit.libraries`, with group, optional, marker, target, role and readers'
-  conflicts), the stack signs of this scan in its files (one per site, `technologies.sites`; a lockfile or version
-  catalog is no declaration), its configured services, the CI services of the jobs that run its tests
-  (`dynamic.test_jobs`, the join `module_commands` uses) and the tests runs that install a group it declares. One
-  declaration read by the pre-map and the scanner is one site.
+  conflicts), the stack signs of this scan in its files (one per site, `technologies.sites`; what Step 4 takes for no
+  module's declaration, a version catalog's package, is none here), its configured services (a compose service only
+  its own image), the CI services of the jobs that run its tests (`dynamic.test_jobs`, the join `module_commands`
+  uses) and the tests runs that install a group it declares. One declaration read by the pre-map and the scanner is
+  one site; the same package in two groups is two.
 - **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
-  instructions counted. Whole questions only; what does not fit is `box_stack_review_questions_skipped` and
-  `box_stack_review_modules_skipped`. These budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run
-  removes them, so they do not make a record stale.
+  instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
+  not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These
+  budget gaps and `box_stack_review_stale` are the task's `settled` kinds: no new run removes them, so they do not make
+  a record stale.
 - **Answer**: per question a `decision` (`support`, `challenge`, `suggest`, `unclear`), a `scope` (`application`,
   `build`, `test`, `example`, `mixed`, `unknown`) and the site numbers it rests on. `check` keeps an answer only when its
-  citations are the question's own and the decision has what it needs: `support` a site, `challenge` the original site
-  and another, `suggest` sites in two files with one declaration or configuration, `unclear` the scope `unknown`. Each
-  rejected answer is a `box_stack_review_dropped` gap, each question without an answer is counted in
-  `box_stack_review_unanswered`.
+  citations are the question's own and the decision has what it needs: `support` a site beyond a mention or a file
+  name, `challenge` the original site and another, `suggest` sites in two files with one declaration or
+  configuration, `unclear` the scope `unknown`. Each rejected answer is a `box_stack_review_dropped` gap; the questions
+  with no answer are counted in `box_stack_review_unanswered`.
 - **Output**: `proposals`, each the module, candidate, current assignment, issue, decision, scope and the `cited` and
   `uncited` rows, all joined locally. `stack-review-box.json` is the only file written: `stack.json`,
   `technologies.json`, plans, tools, approvals and graphs stay as they are.
 - **Guidance**: `GUIDANCE` holds three short texts adapted from MIT sources, off by default. `given(..., guidance=...)`
-  adds them to the instructions and to the input, so the record's digest names them; the selection does not change.
+  adds them to the instructions and to the input; the selection does not change. The record's digest covers the
+  instructions' text, so an edit of `SYSTEM` or a guidance text asks again.
 
 ## The `commands` task
 
