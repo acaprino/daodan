@@ -194,7 +194,9 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
 
 - The opt-in `commands` variant `module_commands` plans each unit selected by `runnable` and the system unit.
   Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
-  services and candidate runner configuration files. Optional guidance uses the remaining input budget.
+  services and candidate runner configuration files. Optional guidance uses the remaining input budget: the method and the
+  [planner cards](../../../docs/reference/planner-cards.md) of the unit's technologies, at most 2,000 characters.
+  A card that does not fit is named under `left`.
   The model answers with `plan`, `set_aside` and `read`. Each plan item gives a `root`, an `action` containing the
   fields of its type and a single `source` (node and arguments, citation and quote, or project paths and reason).
   After schema validation, `_unit` converts each item to the same fields as the base plan. `check` resolves

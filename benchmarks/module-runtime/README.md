@@ -73,7 +73,7 @@ correction limit fixed. Against `repository`, use `method` to isolate the extra 
 `technology` for the module's cards, and `both` to measure the combination. The method
 adapts ideas from [systematic debugging and verification](https://github.com/obra/superpowers/tree/main/skills)
 and [iterate-pr](https://github.com/getsentry/skills/tree/main/skills/iterate-pr). The cards cite tool
-documentation in the Node, Python and Rust specialists. No external skill or project instruction is run.
+documentation beside each specialist that has a `PLANNING` table. Their keys are Stack Analyzer IDs. No external skill or project instruction is run.
 The planner records the IDs in `discovery.skills`. The two repository adaptations fit in the system
 prompt. Optional cards use at most 2,000 characters of the existing input budget after project evidence.
 

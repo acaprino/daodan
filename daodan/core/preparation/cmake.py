@@ -9,6 +9,13 @@ from types import SimpleNamespace
 
 from .base import PreparationPlan, GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://cmake.org/cmake/help/latest/manual/ctest.1.html and https://cmake.org/cmake/help/latest/module/CTest.html
+    "cmake": "Tests: ctest --test-dir <build> runs after the build and finds tests only where the project "
+             "enables them, often behind BUILD_TESTING or an option of its own. Prefer a declared preset.",
+}
+
 VERSION = "3.28.3"
 CMAKE = (
     VERSION,

@@ -13,6 +13,26 @@ from daodan.core.versions import jdk_major, tool_request
 from .base import PreparationPlan, IN, JAVA_PROXY, JDK_HOME, JDK_IN, OUT, T, UNPACK_JDK, inside, restore_line, restores_for
 from .mise import TOOL_VERSIONS
 
+# Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
+PLANNING = {
+    # https://maven.apache.org/guides/introduction/introduction-to-the-lifecycle.html
+    # https://maven.apache.org/surefire/maven-failsafe-plugin/
+    "maven": "Use the project's mvnw when present. test runs unit tests. Integration tests bound to Failsafe "
+             "run only up to verify. In a multi-module build select the module from the root.",
+    # https://docs.gradle.org/current/userguide/gradle_wrapper.html and
+    # https://docs.gradle.org/current/userguide/application_plugin.html
+    "gradle": "Use the project's gradlew when present. run exists only with the application plugin. test runs "
+              "unit tests and check the other verification tasks too. Name a task by its project path.",
+    # https://docs.spring.io/spring-boot/maven-plugin/run.html
+    "spring-boot": "Start: spring-boot:run with Maven, bootRun with Gradle, or java -jar on the packaged "
+                   "archive. Port 8080 unless server.port is set. Startup fails when a configured datasource "
+                   "or broker is unreachable.",
+    # https://quarkus.io/guides/maven-tooling and https://quarkus.io/guides/dev-services
+    "quarkus": "Start: quarkus:dev with Maven, quarkusDev with Gradle. Dev Services start missing databases "
+               "and brokers as containers and need a container runtime. A build runs with java -jar "
+               "target/quarkus-app/quarkus-run.jar.",
+}
+
 JDK = 17  # `TEMURIN`
 DAEMON = "gradle/gradle-daemon-jvm.properties"
 PROGRAMS_MAP = {program: tool for tool, programs in PROGRAMS.items() for program in programs}

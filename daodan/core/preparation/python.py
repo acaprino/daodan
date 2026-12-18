@@ -45,6 +45,33 @@ PLANNING = {
     # https://docs.djangoproject.com/en/stable/topics/testing/overview/
     "django": "Tests: confirm the settings and database backend for this suite. Django's test runner normally "
               "creates its own test database. Check access first and never migrate a live database.",
+    # https://pip.pypa.io/en/stable/cli/pip_install/
+    "pip": "Restore: install the requirements file or the project the module declares. An editable install "
+           "of the project itself is what makes its package and console scripts available.",
+    # https://python-poetry.org/docs/cli/#install
+    "poetry": "Restore: poetry install also installs the project itself unless --no-root. --with, --only and "
+              "--extras select groups and extras. Run commands with poetry run in that environment.",
+    # https://flask.palletsprojects.com/en/stable/cli/
+    "flask": "Start: flask run finds the application from --app or FLASK_APP, else app.py or wsgi.py, as app, "
+             "application or a create_app factory. Cite where the project sets it.",
+    # https://fastapi.tiangolo.com/fastapi-cli/
+    "fastapi": "Start: fastapi dev reloads and listens on 127.0.0.1:8000. fastapi run is production mode on "
+               "0.0.0.0. Either needs the module that holds the app. Cite where it is defined.",
+    # https://docs.streamlit.io/develop/api-reference/configuration/config.toml
+    "streamlit": "Start: streamlit run <script> serves on port 8501. Its first run can prompt for an email "
+                 "and wait unless server.headless is set. Check .streamlit/config.toml.",
+    # https://gunicorn.org/reference/settings/
+    "gunicorn": "Start: gunicorn <module>:<application> binds 127.0.0.1:8000 by default and reads "
+                "./gunicorn.conf.py when present. Read that file before choosing a bind or workers.",
+    # https://docs.celeryq.dev/en/stable/userguide/workers.html
+    "celery": "A Celery worker (celery -A <app> worker) is a background process, not a web start, and needs "
+              "its broker reachable. Check which service supplies the broker.",
+    # https://alembic.sqlalchemy.org/en/latest/tutorial.html
+    "alembic": "alembic upgrade head changes the database that sqlalchemy.url or env.py names. It is a "
+               "migration, not a build. Run it only against a service this run created.",
+    # https://www.gradio.app/docs/gradio/blocks#launch
+    "gradio": "Start: run the script that calls launch(). It blocks and serves on the first free port from "
+              "7860, or GRADIO_SERVER_PORT. Read the port it prints.",
 }
 
 UV_VERSION = "0.11.28"

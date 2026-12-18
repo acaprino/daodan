@@ -371,6 +371,9 @@ tool, and at least once a month:
 4. Run again, on Modal, the measurement the row's benchmark declares, and write the result there.
 5. Update the "Last checked" date. A rule is removed only when the register says so.
 
+The [planner cards](reference/planner-cards.md) follow the same calendar with their own register. A difference
+between releases found while rechecking a card becomes a row here, never a condition in the card.
+
 <a id="scip-clang"></a>
 
 ## scip-clang: names declared in `extern "C"`

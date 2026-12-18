@@ -24,7 +24,8 @@ It also owns the engine adapters: the one code path through which Daodan itself 
   engine (`engines.setting`: `engine` stays `None`).
 - **One transport.** Every language-model call of Daodan's own code runs through the Mukade command line
   (`engines.MukadeRemote`, `engines.MukadeHarness`, `daodan/ui/remote_model.py`). Only `app.py`, `ui_context.py` and
-  `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`.
+  `delegated_tasks/__init__.py` import `engines` or `llm_orchestrator`. `dynamic/ui_session.py` takes an engine
+  from its caller and imports `llm_orchestrator` to mask; only `benchmarks/ui-vision` and tests call it.
 - **Masked input.** A private environment file can supply a path and key names to a model. Its assignments
   stay hidden even when a command can read them in Kiri. Only checked examples can supply text. If
   the secret check cannot read a guarded prompt or MCP result, Daodan withholds it. See
@@ -134,9 +135,10 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
 | [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
+| [Module planner](#module-planner-variant) | the same call, when the `commands` setting says `variant: "module_commands"` | masked evidence of one module, Daodan's base plan, registered guidance | the planner record: a plan per module | schema, then `module_commands.check` | not selected: the setting names no engine |
 | `runnable` task | `daodan delegate runnable` only | masked module rows | `runnable-box.json`, read by `visual.py` | schema, then `runnable.check` | stub record, same gap |
 | Command set by an assistant | MCP `codebase_map_set_command` → `commands.set(…, "assistant")` | nothing sent by Daodan | a `proposto` command | `commands.entry` | tool stays available |
-| Preselection asked by an assistant | MCP `codebase_map_create_run`, `codebase_map_index` with `run_commands='preselected'` | nothing | the preselected commands run in the container | `dynamic.preselected` skips `proposto` | default `none` |
+| Preselection asked by an assistant | MCP `codebase_map_create_run`, `codebase_map_index` with `run_commands='preselected'` | nothing | the preselected commands run in the container | `dynamic.preselected` skips `proposto` | not applicable: without the argument the pass uses the saved choices or the preselection |
 | [Link rules](#link-rules-and-entry-shapes) | `App.link`, or MCP `codebase_map_flows(rules=…)` | masked prompt `LINKS`, masked tool results | `flow-rules.json` | `flows.validate_rules` | `no_engine`; nothing written |
 | [Recorded rules in the route union](#recorded-link-rules-in-the-route-union) | `assemble_graph` → `AssembleGraph.routes` | no model runs | route counts, gap `routes-not-joined` | `flows.load_rules` | applies when the file exists |
 | Entry-shape classification | `App.map` or MCP `codebase_map_flows(shape_answers=…)` | masked closed question | `ingresso` rules with `source: modello` | `flow_questions.answered`, `validate_rules` | not asked |
@@ -176,7 +178,7 @@ loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file
 
 `RunAndObserve.run` calls `discover_commands` (`script_discovery.assist`) before `dynamic.run` on every pass; a
 fresh record is reused without a call. The task is `delegated_tasks/commands.py` (`NAME = "commands"`,
-`VERSION = 7`). Its input, calls, output and checks are specified in
+`VERSION = 8`). Its input, calls, output and checks are specified in
 [`daodan/core/delegated_tasks/README.md`](../../../daodan/core/delegated_tasks/README.md).
 
 - **In:** one unit at a time, four side by side, each call at most 24,000 characters of the unit's header and
@@ -189,8 +191,31 @@ fresh record is reused without a call. The task is `delegated_tasks/commands.py`
 The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
 `runnable`, `description`). In `daodan/` only the command line asks it (`daodan delegate runnable <manifest>`, which
 calls `runnable.ensure`); no pipeline step does. `visual.py` overlays a record that ran and reports an unreadable or
-incompatible file as a gap. `module_commands.py` is a variant of command discovery that only
-`benchmarks/box-context` and tests call; it is not in `delegated_tasks.TASKS`.
+incompatible file as a gap.
+
+### Module planner variant
+
+`module_commands.py` (`VERSION = 12`) is the per-module variant of command discovery. It is not in
+`delegated_tasks.TASKS`: the catalog lists it under `tasks.commands.variants.module_commands`. It stays behind
+its setting until the [plan](../../plans/avvio-guidato-dal-modello.md) promotes it.
+
+- **Selected** when the `commands` task setting carries `variant: "module_commands"` (`module_commands.enabled`).
+  `script_discovery.assist` then calls `module_commands.ensure` in place of `commands.ensure`.
+- **In:** for each unit `runnable.units` keeps, and the system unit, its masked evidence and Daodan's base plan,
+  at most `CALL_CHARS = 60_000` characters a call.
+- **Guidance** is registered, reviewed text only. Nothing of the checkout supplies it. `skills` chooses it:
+
+  | `skills` | Added to the call |
+  |---|---|
+  | `off` | nothing |
+  | `repository`, the default | the two startup adaptations in the system prompt ([sources](../../../daodan/core/delegated_tasks/NOTICE.txt)), and diagnosis by phase on a correction |
+  | `method` | also the debugging method |
+  | `technology` | also the [planner cards](../../reference/planner-cards.md) of the module's technologies, at most 2,000 characters |
+  | `both` | method and cards |
+
+- **Out:** a plan per module, each item `proposto`. `script_discovery.proposed` reads it through
+  `module_commands.merged` only when it was made on the current base plan.
+- **Correction** from Kiri's report runs only in `benchmarks/module-runtime`.
 
 ### Link rules and entry shapes
 
