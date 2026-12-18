@@ -173,9 +173,14 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
 
 ## Other modules, tests and limits
 
-- `module_commands.py` and `module_graph.py` hold a command discovery measured apart from the pipeline
-  ([ADR](../../../docs/adr/2026-12-06-keep-module-commands-v6-out-of-the-pipeline-until-it-passes-its-gate.md));
-  `runnable` reads the project's command nodes through it.
+- The opt-in `commands` variant `module_commands` plans each unit selected by `runnable` and the system unit.
+  Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
+  services and candidate runner configuration files. Optional guidance uses the remaining input budget.
+  The model answers with `plan`, `set_aside` and `read`. Each plan item gives a `root`, an `action` containing the
+  fields of its type and a single `source` (node and arguments, citation and quote, or project paths and reason).
+  After schema validation, `_unit` converts each item to the same fields as the base plan. `check` resolves
+  references and checks the evidence before an item can be offered. The same checks apply after a read or a correction.
+  The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
   (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing

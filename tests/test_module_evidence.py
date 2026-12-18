@@ -159,7 +159,7 @@ def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_on
     """F2, step 1: the files and the pre-map commands whose folder no module holds are the system unit's, "", with
     its own unit line, which its gaps name too; None selects it where it holds something, a list of units where it is
     named, and with no module in the graph it holds every file, as the per-unit task asks it."""
-    from test_module_commands import _item
+    from test_module_commands import _item, _reply
     files = {"Makefile": "up:\n\tcd apps/web && npm run dev\n", "ops/justfile": "deploy:\n    echo deploy\n"}
     manifest = _snapshot(tmp_path, {WORKFLOW: CI, **files}, root=False)
     record = commands._premap(manifest)
@@ -188,9 +188,9 @@ def test_what_no_module_holds_is_the_whole_system_s_text_which_all_units_have_on
             "modules": {}, "revision": module_commands.identity({}), "base": None}
         # the system unit runs at the root or in a folder no module holds, never in a module's
         assert {".", "ops"} <= set(units[""]["roots"]) and not {"apps/web", "apps/api"} & set(units[""]["roots"])
-        nowhere = {"plan": [_item(node="nope"), _item(type="command", root="apps/web", argv=["true"],
-                                                     rests_on=["Makefile"], why="so")],
-                   "set_aside": [], "read": [{"path": "nope", "from": None, "to": None}]}
+        nowhere = _reply(_item(node="nope"), _item(type="command", root="apps/web", argv=["true"],
+                                                  rests_on=["Makefile"], why="so"),
+                         read=[{"path": "nope", "from": None, "to": None}])
         _output, gaps = module_commands.check(given, module_commands.asked(given, lambda *_: nowhere, read), read)
         details = [gap["detail"] for gap in gaps]
         assert {f"{commands.WHOLE}: 'nope' is no node of this module's text",

@@ -12,6 +12,29 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plan import catalogue  # noqa: E402
 
+PLANNER_BUDGET = 135_000  # Decision rule M, per module and round
+
+
+def _planner_peak(name: str, model: dict) -> int:
+    """Count the initial request, any further reading and retries together, even for an unanswered module."""
+    calls = (model.get("gateway") or {}).get("calls")
+    if calls is None and model.get("state") == "ran":
+        raise ValueError(f"{name}: no planner call measurements")
+    totals = Counter()
+    for call in calls or ():
+        if call.get("task") == "runnable":  # one selection across the project before planning
+            continue
+        module, turn = call.get("module"), call.get("round", 1)
+        chars, attempts = call.get("sent_chars"), call.get("attempts", 1)
+        if (not isinstance(module, str) or type(turn) is not int or turn < 1 or type(chars) is not int
+                or chars < 0 or type(attempts) is not int or attempts < 1):
+            raise ValueError(f"{name}: invalid planner call measurements")
+        totals[module, turn] += chars * attempts
+    for (module, turn), total in totals.items():
+        if total > PLANNER_BUDGET:
+            raise ValueError(f"{name}: module {module!r}, round {turn}: {total} characters exceed {PLANNER_BUDGET}")
+    return max(totals.values(), default=0)
+
 
 def _cell(value: str | None) -> str:
     value = value or ""
@@ -61,7 +84,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if extra := expected - sources.keys():
         raise ValueError(f"unknown cases: {', '.join(sorted(extra))}")
     rows, revisions, policies, memories = {}, set(), set(), set()
-    modes, plans = set(), set()
+    modes, plans, planners, endpoints = set(), set(), set(), set()
+    peak = 0
     overlaps = []
     for folder in (inputs, supplement):
         if folder is None:
@@ -72,7 +96,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             revisions.add(shard["daodan"])
             policies.add(shard.get("automatic_approvals"))
             memories.add(shard.get("memory_gb"))
-            plans.add((bool(shard.get("planner")), shard.get("correct") or 0, shard.get("skills") or "off"))
+            plans.add((shard.get("correct") or 0, shard.get("skills") or "off"))
+            planner = shard.get("planner", False)
+            if not isinstance(planner, bool):
+                raise ValueError(f"{path.name}: invalid planner mode")
+            planners.add(planner)
+            if planner:
+                endpoints.add(shard.get("endpoint", "janura-bench"))
             if "discovery" in shard:
                 modes.add(shard["discovery"])
             else:
@@ -81,6 +111,22 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                 if name in seen or name not in expected or row["commit"] != sources[name]["commit"]:
                     raise ValueError(f"{path.name}: duplicate, unexpected, or mismatched case {name}")
                 seen.add(name)
+                if planner:
+                    model = row.get("discovery") or {}
+                    if row["state"] == "ran" and not model:
+                        raise ValueError(f"{name}: no planner result")
+                    if profile := (model.get("gateway") or {}).get("profile"):
+                        endpoints.add(profile)
+                    peak = max(peak, _planner_peak(name, model))
+                    for turn in row.get("rounds") or ():
+                        if not turn.get("round"):
+                            continue
+                        gateway = turn.get("gateway") or {}
+                        if turn.get("calls", 0) != len(gateway.get("calls") or ()):
+                            raise ValueError(f"{name}: missing correction call measurements")
+                        if gateway.get("profile"):
+                            endpoints.add(gateway["profile"])
+                        peak = max(peak, _planner_peak(f"{name} correction {turn['round']}", turn))
                 if name in rows:
                     overlaps.append(name)
                 else:
@@ -90,7 +136,13 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
     if len(modes) > 1:
         raise ValueError("the shards used different command discovery modes")
     if len(plans) > 1:
-        raise ValueError("the shards ran different plans: planner, correction rounds or skills")
+        raise ValueError("the shards ran different plans: correction rounds or skills")
+    if len(planners) > 1:
+        raise ValueError("the shards used different planner modes")
+    if len(endpoints) > 1:
+        raise ValueError("the shards used different planner endpoints")
+    if True in planners and False in modes:
+        raise ValueError("the planner requires command discovery")
     if len(policies) > 1:
         raise ValueError("the shards used different network approval policies")
     if len(memories) > 1:
@@ -122,7 +174,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
             model = row.get("discovery") or {}
-            model_out = model.get("output") or {}
+            fallback = row.get("planner_fallback")
+            model_out = {} if fallback else model.get("output") or {}
             if isinstance(model_out.get("modules"), dict):
                 plan_items = [one for mod in model_out["modules"].values() for one in mod.get("plan") or ()]
                 model_starts = [one for one in plan_items if one.get("type") == "start"]
@@ -130,7 +183,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             else:
                 model_starts = [one for one in model_out.get("commands", []) if one["kind"] == "starts"]
                 kept = len(model_out.get("commands") or ()) if model else ""
-            approved = row.get("selected_proposals") or []
+            approved = [] if fallback else row.get("selected_proposals") or []
             roots.update(one["root"] or "." for one in approved)
             failures = [g for g in model.get("gaps", ()) if g.get("kind") in
                         ("box_engine_failed", "inference_failed", "inference_budget_exhausted",
@@ -161,6 +214,10 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             elif coverage == "ran" and calls == []:
                 coverage = "nessuna_chiamata"
                 discovery["progetti_senza_chiamate"] += 1
+            if fallback:
+                reason = {"failed": "errore", "empty": "piano_vuoto", "stale": "revisione_diversa"}[fallback]
+                coverage = f"solo_base_{reason}"
+                discovery[coverage] += 1
             errors = sorted({str(g.get("detail") or g["kind"]) if g["kind"] in ("box_engine_failed", "inference_failed")
                              else g["kind"] for g in failures})
             discovery_errors.update(errors)
@@ -204,12 +261,15 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             writer.writerow([name, source["commit"], status, len(row.get("modules", ())), len(starts), len(apps), ready,
                              len(tests), passed, _cell(", ".join(versions)), _cell(", ".join(gaps)), _cell(cause),
                              row.get("seconds"), model.get("state", "non_eseguito"), len(model_starts) if model else "",
-                             len(row.get("selected_proposals", ())) if model else "", _cell(", ".join(premap_gaps)), coverage,
+                             len(approved) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
                              answers, retries, recovered, kept, uncited, _cell(unreachable),
                              *corrected(row)])
+    rounds, guidance = next(iter(plans), (0, "off"))
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
-            "skills": next(iter(plans))[2] if plans else "off",
+            "correct": rounds, "skills": guidance,
+            "planner": True in planners,
+            **({"endpoint": next(iter(endpoints)), "max_caratteri_per_modulo_e_giro": peak} if endpoints else {}),
             **({"memoria_gb": memory} if (memory := next(iter(memories), None)) else {}),
             **({"presenti_in_entrambe_le_corse": sorted(overlaps)} if supplement is not None else {}),
             "esiti": dict(sorted(states.items())), **({"rilevamento_llm": dict(discovery)} if discovery else {}),

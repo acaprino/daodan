@@ -81,7 +81,9 @@ def correct(result: dict, model: dict, ask: Callable[[dict, dict[str, str]], dic
         told = {"round": number, "roots": sorted(reports),
                 "reports": {root: said["text"] for root, said in sorted(reports.items())}}
         revision = ask(model, told["reports"])
-        told["calls"] = len((revision.get("gateway") or {}).get("calls") or ())
+        # Meter even an unchanged plan or a failed attempt. The last revision alone loses those calls.
+        told["gateway"] = revision.get("gateway") or {}
+        told["calls"] = len(told["gateway"].get("calls") or ())
         asked = (revision.get("round") or {}).get("state") or revision.get("state")
         if asked != "ran" or _revision(revision) == _revision(model):
             history.append(told)

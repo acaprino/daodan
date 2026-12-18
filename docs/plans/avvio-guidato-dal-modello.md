@@ -207,7 +207,7 @@ Il proprietario propone di dare al modello, per ogni tecnologia che Stack Analyz
 serve a costruirne build, test, avvio e debug, comprese le differenze fra versioni, caricato a richiesta e dentro il
 bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, librerie con versione e toolchain.
 
-- [ ] La regola di decisione, scritta in `benchmarks/module-runtime/README.md` prima di ogni corsa: le schede sono
+- [x] La [regola di decisione](../../benchmarks/module-runtime/README.md#operational-context-and-skills) è scritta prima delle corse. Le schede sono
       un braccio in più (modello con correzione, con e senza schede), non un prerequisito.
 - [ ] Le prime schede si scelgono dai fallimenti che la prova a tre bracci mostra su più progetti, non da un elenco
       deciso prima («Niente overfitting»).
@@ -218,7 +218,18 @@ bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, libr
       sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
       reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
 
+Il planner v11 offre nel benchmark quattro modalità (`off`, `method`, `technology`, `both`). Le sette schede
+sperimentali per Playwright, pnpm, Angular, uv, pytest, Django e Cargo sono in `PLANNING` negli esperti.
+Restano disattivate per impostazione predefinita. Il controllo statico sui tre progetti Playwright verifica
+quali file il modello può chiedere. Per adottare una scheda servono ancora le misure di Kiri previste sopra.
+
 ### P · Prova pilota, subito dopo F2
+
+La [prima prova](https://github.com/acaprino/daodan/actions/runs/50140705977) su `6a9e575f2` si è chiusa con
+44 casi completi su 45. Il 9B ha eguagliato il piano di base con zero proposte accettate. Il 27B ha perso la
+suite di normcap alla terza ripetizione. [Risultati e misure](../../benchmarks/module-runtime/README.md#result).
+F3 e F4 restano sospese. La revisione di F2 separa i campi di ogni azione e la sua fonte. Un'eventuale ripetizione
+usa gli stessi obiettivi e le soglie già fissate in M.
 
 - [ ] Su cinque repository dell'insieme di M, diversi fra loro: normcap (Python, interfaccia desktop), healthchecks
       (Django), paperless-ngx (web con servizi), alacritty (Rust), lldap (Rust con interfaccia web).

@@ -77,7 +77,7 @@ def test_a_batch_runs_only_what_failed_and_ends_when_nothing_is_left():
     assert history[0] == {"round": 0, "seconds": 40, "apps": [{"root": ".", "state": "ready"},
                                                               {"root": "web", "state": "not_started"}]}
     assert history[1] == {"round": 1, "roots": ["web"], "reports": {"web": _said("a")["text"]}, "calls": 1,
-                          "seconds": 7, "apps": [{"root": "web", "state": "ready"}]}
+                          "gateway": {"calls": [{}]}, "seconds": 7, "apps": [{"root": "web", "state": "ready"}]}
 
 
 def test_a_folder_that_fails_the_same_way_twice_is_not_asked_again():

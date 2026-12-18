@@ -4,7 +4,9 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -188,3 +190,47 @@ def test_report_distinguishes_independent_failures_and_masked_start_usage(tmp_pa
     voices[1]["path"] = f"ui/{SECRET}"
     other = modal_corpus._reports({"apps": apps}, tmp_path)
     assert SECRET not in str(other) and reports["ui"]["failed"] != other["ui"]["failed"]
+
+
+def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus as corpus
+
+    for key in ("KIRI_CORPUS_LLM", "KIRI_PLANNER", "KIRI_PILOT_REPEAT", "KIRI_CORRECT"):
+        monkeypatch.setenv(key, "1")
+    monkeypatch.setenv("KIRI_SKILLS", "both")
+    monkeypatch.setenv("KIRI_CORPUS_ENDPOINT", "fixture")
+    sandbox = SimpleNamespace(object_id="local", terminate=lambda: None)
+    monkeypatch.setattr(corpus, "modal", SimpleNamespace(Sandbox=SimpleNamespace(create=lambda **kw: sandbox)))
+    base = {"revision": "b", "plan": [{"id": "test", "type": "test"}]}
+    given = {"modules": {"web": {"skills": ["method", "playwright"]}}}
+    invocations, requests = [], []
+
+    def invoke(box, source, phase, review):
+        invocations.append((phase, review))
+        if phase == "discovery":
+            return {"state": "prepared", "given": given, "base": base, "starts": [], "premap_gaps": [],
+                    "declared_toolchains": [], "network_decisions": []}
+        if review.get("only"):
+            return {"state": "ran", "apps": [{"root": "web", "state": "ready"}]}
+        return {"state": "ran", "apps": [{"root": "api", "state": "ready"}, {"root": "web", "state": "not_started"}],
+                "reports": {"web": {"failed": "test:1", "text": "web report"}}}
+
+    def spawn(source, inputs, endpoint, **kwargs):
+        requests.append((inputs, endpoint, kwargs))
+        plan = [{"type": "command", "argv": ["npm", "ci" if "revision" in kwargs else "install"]}]
+        return SimpleNamespace(get=lambda timeout: {
+            "state": "ran", "output": {"base": "b", "revision": str(len(requests)), "modules": {"web": {"plan": plan}}},
+            "gateway": {"calls": [{"module": "web", "sent_chars": 100 * len(requests)}]}})
+
+    monkeypatch.setattr(corpus, "_invoke", invoke)
+    monkeypatch.setattr(corpus, "READER_HARD_LIMIT", 1, raising=False)
+    monkeypatch.setattr(corpus, "infer_commands", SimpleNamespace(spawn=spawn), raising=False)
+    row = corpus._case(None, {}, "sample", threading.Lock(), 1, None)
+    assert row["state"] == "ran" and row["correction"] == "corrected"
+    assert row["goals"]["base"] == base["plan"] and row["kiri_seconds"] >= 0
+    assert [app["state"] for app in row["apps"]] == ["ready", "ready"]
+    assert requests[1] == (given, "fixture", {"revision": {"record": row["discovery"], "reports": {"web": "web report"}}})
+    assert invocations[2] == ("resume", {"model": row["revision"], "base": base, "only": ["web"]})
+    assert row["discovery"]["gateway"]["calls"][0]["sent_chars"] == 100
+    assert row["rounds"][1]["gateway"]["calls"][0]["sent_chars"] == 200
