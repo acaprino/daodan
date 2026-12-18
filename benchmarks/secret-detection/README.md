@@ -1004,6 +1004,21 @@ adds nothing, since Kingfisher's `veles.secrets/npmjsaccesstoken` reads `npm_` a
 prefer their identity over `azure.common-annotated-security-key`. The tests rebuild the keys at run time
 (`tests/test_secrets_security_utilities.py`, upstream's Marvin32 checked on its own vectors).
 
+**Identities.** Rule 30's «the identity of its credential» is read as the identity whose variants mask the same
+characters. Betterleaks's `azure-app-configuration-connection-string` takes the `Secret=` of its connection string, the
+key `SEC101/197` reads, so that key joins it and is one finding. Betterleaks's `azure-servicebus-connection-string`
+masks a Service Bus connection string whole, while `SEC101/171` reads the key wherever it stands, alone in a setting
+too: the key is `azure.servicebus-key`, spelled as that identity is, and in a connection string it keeps the labels the
+catalog already gave it there (`azure.connection-string`, `azure.notification-hub-access-key`). The credentials one
+expression reads alike share an identity named for all of them: API Management's direct management, subscription,
+gateway and repository keys, which only the checksum's seed tells apart, are `azure.api-management-key`, since
+`azure.api-management-subscription-key` is another form of one of them, the 32 hexadecimal characters Titus's
+`np.azure.5` reads after the subscription header; IoT's three keys are `azure.iot-key`. Search's query and admin keys
+join `azure.search-query-key` all the same: Titus's `kingfisher.azuresearch.key.1` already gives that label to any 52
+characters after `azure` and a key word, an admin key too, and an identity of their own would label the same interval
+twice (the name is a row of [the register of upstream gaps](../../docs/upstream-gaps.md)). The tests hold the Service
+Bus, App Configuration and API Management cases.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

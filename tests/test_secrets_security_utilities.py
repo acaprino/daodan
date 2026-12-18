@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import datetime
+import hashlib
 import json
 
 import pytest
@@ -49,10 +50,12 @@ def test_the_checksum_the_keys_are_built_with_is_upstreams(seed, data, expected)
     assert _marvin32(data, seed, wide=True) == expected
 
 
-def _identifiable(seed: int, length: int, signature: str, *, url: bool = False) -> str:
-    """`GenerateBase64KeyHelper` on the bytes `IdentifiableKey.GenerateTruePositiveExamples` starts from: the signature
-    at the bytes' end, aligned on base64's six bits, then the checksum of the bytes before it."""
-    key = bytearray(base64.b64decode("a" * len(base64.b64encode(bytes(length))))[:length])
+def _identifiable(seed: int, length: int, signature: str, *, url: bool = False, fill: str = "a") -> str:
+    """`GenerateBase64KeyHelper` on the bytes `IdentifiableKey.GenerateTruePositiveExamples` starts from (`fill`
+    repeated, an `a` there): the signature at the bytes' end, aligned on base64's six bits, then the checksum of the
+    bytes before it."""
+    encoded = len(base64.b64encode(bytes(length)))
+    key = bytearray(base64.b64decode((fill * encoded)[:encoded])[:length])
     at, spill = length - 8, (length - 7) * 8 % 6
     mask = {2: 0xFCFFFFFF, 4: 0xF0FFFFFF}.get(spill, M32)
     signed = base64.b64decode(signature)
@@ -137,7 +140,7 @@ KEYS = [  # (identity, seed, length in bytes, signature, URL-safe): `Identifiabl
     ("azure.cache-for-redis-key", 0x4163636573733030, 32, "AzCa", False),
     ("azure.functions-key", 0x46756E6374693030, 40, "AzFu", True),
     ("azure.cosmos-db-key", 0x4D61737452573030, 64, "ACDb", False),
-    ("azure.service-bus-key", 0x53656E6430303030, 32, "+ASb", False),
+    ("azure.servicebus-key", 0x53656E6430303030, 32, "+ASb", False),
     ("azure.container-registry-key", 0x41435244666C7430, 39, "+ACR", False),
 ]
 
@@ -160,6 +163,37 @@ def test_the_characters_of_a_key_without_its_signature_or_its_edges_are_not_mask
     assert _masked(scanner, other) == []
     for longer in (f"a{key}", f"{key[:-1]}aaaa{key[-1]}" if key.endswith("=") else f"{key}a"):
         assert identity not in {rule for rule, _value in _masked(scanner, longer)}
+
+
+def test_a_service_bus_key_has_its_own_identity_beside_its_connection_string(scanner):
+    """Betterleaks's `azure-servicebus-connection-string` masks a connection string whole, and `SEC101/171` reads the
+    key wherever it stands: two forms, two identities, spelled alike (rule 30)."""
+    key = _identifiable(0x53656E6430303030, 32, "+ASb")
+    text = ("Endpoint=sb://contoso.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;"
+            f"SharedAccessKey={key}")
+    assert {("azure.servicebus-connection-string", text), ("azure.servicebus-key", key)} <= set(_masked(scanner, text))
+
+
+def test_an_app_configuration_key_joins_the_identity_that_masks_it_in_its_connection_string(scanner):
+    """Betterleaks's `azure-app-configuration-connection-string` masks the `Secret=` alone, the characters `SEC101/197`
+    reads: the pattern joins that identity, and the key is one finding (rule 30)."""
+    key = _common_annotated("AZAC")
+    text = f"Endpoint=https://contoso.azconfig.io;Id=abcd-ef-gh:0123456789abcdefghij;Secret={key}"
+    assert _masked(scanner, text) == [("azure.app-configuration-connection-string", key)]
+
+
+@pytest.mark.parametrize("seed", [0x54656E616E743030, 0x496F544875623030, 0x4761746577793030, 0x4769744B65793030])
+def test_api_managements_four_keys_share_an_identity_apart_from_the_hexadecimal_subscription_key(scanner, seed):
+    """`SEC101/181` to `184` (direct management, subscription, gateway and repository keys, by their seeds in
+    `IdentifiableMetadata.cs`) are one expression that only the checksum tells apart, so one identity names the four;
+    `azure.api-management-subscription-key` stays the 32 hexadecimal characters Titus's `np.azure.5` reads after the
+    subscription header (rule 30). The key's body is random, as a real one's is."""
+    body = base64.b64encode(hashlib.sha256(seed.to_bytes(8, "big")).digest()).decode().rstrip("=")
+    key = _identifiable(seed, 64, "APIM", fill=body)
+    classic = hashlib.sha256(seed.to_bytes(8, "little")).hexdigest()[:32]
+    for around in ("Ocp-Apim-Subscription-Key: {}", "subscription_key={}"):
+        assert _masked(scanner, around.format(key)) == [("azure.api-management-key", key)]
+        assert _masked(scanner, around.format(classic)) == [("azure.api-management-subscription-key", classic)]
 
 
 @pytest.mark.parametrize("identity, signature, provider", [

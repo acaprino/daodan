@@ -399,7 +399,8 @@ the five patterns without a fixed signature with their flags. The Id `SEC101/199
    and what was taken or skipped here.
 2. **Move to a release** by setting the version, the file's address (its commit) and its sha256 in
    `SOURCES["security-utilities"]`, then `daodan secrets build`, on a short branch from `develop`. Map a new pattern to
-   the identity of its credential, or to a new one; a pattern that names a provider's common annotated key prefers its
+   the identity whose variants mask the same characters, or to a new one; the credentials one expression reads alike
+   share one (the «Identities» of rule 30's result). A pattern that names a provider's common annotated key prefers its
    identity over `azure.common-annotated-security-key`. Measure as rule 30 did: the values sampled from each new
    expression (`containment.py`), the keys upstream's generators write (`GenerateTruePositiveExamples` of each class
    in `PreciselyClassifiedSecurityKeys/`, with its Marvin32 checksum), the corpus and the negatives; a pattern that adds
