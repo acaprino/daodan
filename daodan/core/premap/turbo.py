@@ -7,7 +7,8 @@ runs `./node_modules/.bin/turbo run <tasks...> --dry=json` once per workspace ro
   each workspace member's `package.json` (`npx --no turbo run <taskId>`, with `needs` from `dependencies`),
 - `builds` for runnable `build` tasks,
 - `starts` for persistent `dev`/`start`/`serve` tasks whose command starts a process (`npm_start._is_start`),
-- `tests` for non-persistent runnable `test` tasks (`runner="turbo-run"`, run via `npx --no turbo run <taskId>`).
+- `tests` for non-persistent runnable `test` tasks (`runner="turbo-run"`, run via `npx --no turbo run <taskId>`) of a
+  package no earlier source states a test for (npm-tests reads its `test` script: one run per suite).
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.premap import command_nodes, npm_start
 
-NAME, VERSION, RANK = "turbo", "daodan/premap/v2", "model"
+NAME, VERSION, RANK = "turbo", "daodan/premap/v3", "model"
 COMMAND_NODES = True
 CONFIGS = command_nodes.TURBOFILES
 COMMAND_MANIFESTS = CONFIGS
@@ -80,6 +81,7 @@ def _task_root(workspace: str, directory: str | None) -> str | None:
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
     by_folder = {folder: (rel, tasks, lines) for folder, rel, tasks, lines in _config_files(context)}
+    tested = {test["root"] for test in context.stated.get("tests", ())}
     listings: dict[str, dict] = {}
     starts, builds, tests, gaps = [], [], [], []
     for query, answer in zip(commands, results):
@@ -152,7 +154,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     starts.append({"root": root, "mode": "dev" if task_name in ("dev", "serve") else "start",
                                    "runner": CLI[0], "argv": [*CLI, "run", task_id], "declared_in": declared_in,
                                    "port": npm_start._port(parsed), "needs_build": False})
-            elif task_name == "test" and not persistent and (root, declared_in) not in seen_tests:
+            elif (task_name == "test" and not persistent and root not in tested
+                  and (root, declared_in) not in seen_tests):
                 seen_tests.add((root, declared_in))
                 # Runner `"turbo-run"` stays outside `JAVASCRIPT_RUNNERS` so `dynamic.scripted()` runs the full
                 # `npx --no turbo run <taskId>` command (including `^build` dependencies) under V8 recording.
