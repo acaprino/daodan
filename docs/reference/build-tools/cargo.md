@@ -38,15 +38,17 @@ A `rust-version` in `Cargo.toml` is a minimum and is never installed.
 
 ## Commands Daodan runs
 
-Step 4, in each folder that holds a `Cargo.toml`, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1
-RUSTUP_AUTO_INSTALL=0`:
+Step 4, once for each workspace, with `CARGO_TERM_COLOR=never RUSTUP_TOOLCHAIN=1.99.1 RUSTUP_AUTO_INSTALL=0`:
 
 ```sh
 cargo metadata --format-version 1 --locked     # preparation: reaches the registries, never rewrites Cargo.lock
 cargo metadata --format-version 1 --no-deps    # execution: no resolution
 ```
 
-The `--locked` answer is kept; where it fails the `--no-deps` one is.
+Each folder that holds a `Cargo.toml` first asks Cargo for its workspace (`cargo locate-project --workspace
+--message-format plain`, in `cargo.GUARD`). The workspace's root runs `cargo metadata`, which describes the whole
+workspace; each other member prints the root's folder and has the root's answer, with its gaps. The `--locked` answer
+is kept; where it fails the `--no-deps` one is.
 
 Restore, in the preparation:
 

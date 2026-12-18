@@ -33,7 +33,7 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
 
 
 def replay(name):
-    """The runner of the outputs `benchmarks/project-model/modal_premap.py --store` saved from a Linux container."""
+    """The runner of the outputs saved from a Linux container (`outputs/record.py` records a tool's again)."""
     stored = json.loads((FIXTURES / "outputs" / f"{name}.json").read_text(encoding="utf-8"))
     for run in stored["runs"]:
         argv = run["command"]["argv"]
@@ -798,9 +798,6 @@ def plain(entries: list[dict]) -> list[dict]:
 def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_first(tmp_path):
     """A `bin` target of `cargo metadata`, the implicit `src/main.rs` and one under `src/bin/`: `cargo run --bin <name>` in the
     crate's folder, declared by its file, after `cargo build`; the library is no start."""
-    if not (FIXTURES / "outputs" / "rust_bin.json").is_file():
-        pytest.skip("no recorded answer of cargo metadata with a binary: "
-                    "modal run benchmarks/project-model/modal_premap.py --store rust_bin")
     _, _, record = build(tmp_path, "rust_bin", runner=replay("rust_bin"))
     assert plain(record["starts"]) == [
         {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "tool"],
