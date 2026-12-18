@@ -941,7 +941,7 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
 other forms each publisher documents and the credentials that 75 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 142 new cases 19 pass. Each of the 123 failing cases is a known miss
+for each form is beside its fixture. Of the 143 new cases 19 pass. Each of the 124 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group`, its `gap_causes` and, for a documented form the probes leave out, the reason in
 `outside_probes`. No rule changed, so Daodan masks exactly what it masked before.
@@ -960,7 +960,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 
 | Cause | Failing cases | IDs |
 | --- | ---: | ---: |
-| `setting-not-named`: no rule names the setting or file | 51 | 108 |
+| `setting-not-named`: no rule names the setting or file | 52 | 108 |
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 115 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 13 | 35 |
 | `shape-not-known`: no rule reads the issuer's documented shape | 10 | 10 |
@@ -1005,11 +1005,11 @@ Maps or Azure AI services key by `azure.api-management-subscription-key`. Those 
 The publishers' documentation moved these IDs:
 
 - Out of `consumer`: Tauri (the updater's signing key and its password), Turborepo (`TURBO_TOKEN`), Testcontainers
-  (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords), JHipster (its JWT secret), Apollo Server
-  (`APOLLO_KEY`) and SQLAlchemy (`DATABASE_URL`) are `missed`. Nx (`NX_CLOUD_ACCESS_TOKEN` and `nx.json`) is
-  `partial` and LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct`. dotenv is `partial`: Cursor's `cursor.integrations`
-  masks the `DOTENV_KEY` of dotenv 16.1 to 17 (18.0 removed `.env.vault`), and no rule reads the key of dotenvx, to
-  which dotenv's README now sends encryption.
+  (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords, and Liquibase's `LIQUIBASE_LICENSE_KEY`), JHipster (its
+  JWT secret), Apollo Server (`APOLLO_KEY`) and SQLAlchemy (`DATABASE_URL`) are `missed`. Nx
+  (`NX_CLOUD_ACCESS_TOKEN` and `nx.json`) is `partial` and LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct`. dotenv is
+  `partial`: Cursor's `cursor.integrations` masks the `DOTENV_KEY` of dotenv 16.1 to 17 (18.0 removed `.env.vault`),
+  and no rule reads the key of dotenvx, to which dotenv's README now sends encryption.
 - Out of `consumer`, from the review's matrix: RedwoodJS (`SESSION_SECRET`), Blitz (`SESSION_SECRET_KEY`), Yii 2
   (`cookieValidationKey`), Micronaut (`JWT_GENERATOR_SIGNATURE_SECRET` and `application.properties`), Checkov
   (`BC_API_KEY`), Artillery (`ARTILLERY_CLOUD_API_KEY`), Maestro (`maestro cloud --api-key`), Oban

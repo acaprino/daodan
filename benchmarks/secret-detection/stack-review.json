@@ -236,6 +236,7 @@
     "hypertune/HYPERTUNE_TOKEN": "setting-not-named",
     "jhipster/application.yml": "setting-not-named",
     "liquibase/LIQUIBASE_COMMAND_PASSWORD": "setting-not-named",
+    "liquibase/LIQUIBASE_LICENSE_KEY": "setting-not-named",
     "liquibase/liquibase.properties": "setting-not-named",
     "maestro/example.sh": "setting-not-named",
     "mariadb/DATABASE_URL": "url-scheme-not-read",

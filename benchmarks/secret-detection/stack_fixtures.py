@@ -752,3 +752,6 @@ def probes():
     yield ("hibernate", None, "hibernate.cfg.xml", "<hibernate-configuration>\n  <session-factory>\n"
            '    <property name="hibernate.connection.password">', h[:24],
            "</property>\n  </session-factory>\n</hibernate-configuration>")
+    # Liquibase Secure's license key, which LIQUIBASE_LICENSE_KEY sets
+    # (https://docs.liquibase.com/secure/reference-guide-6-0/parameters/license-key); the page gives no format.
+    yield "liquibase", None, ".env", "LIQUIBASE_LICENSE_KEY=", h[:40]
