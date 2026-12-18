@@ -12,6 +12,9 @@ def probes():
     hexes = hashlib.sha256(b"synthetic technology credential").hexdigest()
     letters = "aBcd" * 10
     for tech, identity, value in (
+        # TruffleHog left this group: its Action reads no credential
+        # (https://github.com/trufflesecurity/trufflehog#octocat-trufflehog-github-action), and its CLI takes the user's
+        # GitHub PAT with --token (https://github.com/trufflesecurity/trufflehog#question-faq): a consumer.
         ("github", "github.pat", "ghp_" + hexes[:36]),
         ("github", "github.oauth", "gho_" + hexes[:36]),
         ("github", "github.refresh-token", "ghr_" + hexes[:36]),
@@ -130,6 +133,9 @@ def probes():
         ("jfrog", "artifactory.api-key", "ARTIFACTORY_API_KEY", "AKCp" + long[:69]),
         ("klaviyo", "klaviyo.api-key", "KLAVIYO_API_KEY", "pk_" + h[:34]),
         ("kubernetes", "kubernetes.bootstrap-token", "BOOTSTRAP_TOKEN", h[:6] + "." + h[6:22]),
+        # LangChain4j left this group: the Quarkus extension it is recognized by reads an OpenAI key
+        # (https://docs.quarkiverse.io/quarkus-langchain4j/dev/openai-chat-model.html), and its README names no
+        # LangSmith key (https://github.com/langchain4j/langchain4j#readme): a consumer.
         ("langchain-corporate", "langchain.langsmith-personal-access-token", "LANGSMITH_API_KEY",
          "lsv2_pt_" + h[:32] + "_" + h[-10:]),
         ("line", "line.messaging-api-token", "LINE_ACCESS_TOKEN", long[:171] + "="),
@@ -254,6 +260,8 @@ def probes():
     # Protocol-only cases have no issuer. Assign them to the explicitly reviewed clients in stack-review.json.
     basic = base64.b64encode(("alice:" + h[:24]).encode()).decode()
     yield None, "http.basic-auth", "request.http", "Authorization: Basic ", basic
+    # Gravatar's REST API takes its key as a Bearer token in the Authorization header
+    # (https://docs.gravatar.com/api/profiles/rest-api/, «Authentication»).
     yield None, "curl.auth-header", "example.sh", 'curl -H "Authorization: Bearer ', h, '" https://api.invalid/'
     yield None, "connection-string.password.odbc-braced", ".env", "DSN=warehouse;PWD={", h[:20], "};"
     # Shared formats only. Each label names a different transport on the wire.
@@ -262,7 +270,7 @@ def probes():
         ("x-api-key", "X-API-Key: "),
         ("x-auth-token", "X-Auth-Token: "),
         ("token", "Token: "),
-        ("auth-token", "Authorization: Token "),
+        ("auth-token", "Authorization: Token "),  # Read the Docs (https://docs.readthedocs.io/en/stable/api/v3.html#token)
         ("authorization", "Authorization: "),
         ("emby-token", "X-Emby-Token: "),
         ("joomla-token", "X-Joomla-Token: "),
@@ -273,6 +281,17 @@ def probes():
     alphabet = str.maketrans("0123456789", "ghijklmnop")
     words = " ".join("z" + long[i:i + 4].translate(alphabet) for i in range(0, 96, 4))
     yield None, "wallet.mnemonic", ".env", 'WALLET_MNEMONIC="', words, '"', "mnemonic"
+    # Key files in PEM. Apple's service keys download as a `.p8` text file
+    # (https://developer.apple.com/help/account/keys/create-a-private-key/); Sign in with Apple signs its tokens with one
+    # (https://developer.apple.com/help/account/capabilities/create-a-sign-in-with-apple-private-key/), and the App Store
+    # Server Library reads one (https://github.com/apple/app-store-server-library-node#obtaining-an-in-app-purchase-key-from-app-store-connect).
+    # nginx's ssl_certificate_key (https://nginx.org/en/docs/http/ngx_http_ssl_module.html#ssl_certificate_key), httpd's
+    # SSLCertificateKeyFile (https://httpd.apache.org/docs/2.4/mod/mod_ssl.html#sslcertificatekeyfile), Caddy's tls
+    # <key_file> (https://caddyserver.com/docs/caddyfile/directives/tls#syntax) and HAProxy's crt
+    # (https://docs.haproxy.org/3.2/configuration.html#5.1-crt) read PEM. Traefik is a consumer: its TLS page states no
+    # key file format (https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-certificates/), and its
+    # BasicAuth users hold password hashes
+    # (https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/#passwords-format).
     pem = "-----BEGIN PRIVATE KEY-----\nMI" + long[:126] + "\n-----END PRIVATE KEY-----"
     yield None, "private-key.pem", "client.pem", "", pem, "", "pem"
     registry = '{"auths":{"registry.invalid":{"auth":"'

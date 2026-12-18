@@ -2068,7 +2068,8 @@ keypair file, the `DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.
 secret under AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure Maps
 or Azure AI services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
 
-The publishers' documentation moved these IDs:
+The publishers' documentation moved these IDs; each page is beside the technology's case, or beside the case of the
+group it joined or left, in [stack_fixtures.py](stack_fixtures.py):
 
 - Out of `consumer`: Tauri (the updater's signing key and its password), Turborepo (`TURBO_TOKEN`), Testcontainers
   (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords, and Liquibase's `LIQUIBASE_LICENSE_KEY`), JHipster (its
