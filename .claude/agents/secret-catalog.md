@@ -59,6 +59,14 @@ hooks:
             session that started it and reads finished runs with gh run view (AGENTS.md). Commands with a substitution
             or a variable are refused too: write them without."}}'
         - type: command
+          if: "Bash(gh run rerun *)"
+          onFailure: block
+          command: >-
+            echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+            "permissionDecisionReason": "A catalog agent does not start a workflow again: it names the run to the owner
+            or the session that started it and reads finished runs with gh run view (AGENTS.md). Commands with a
+            substitution or a variable are refused too: write them without."}}'
+        - type: command
           if: "Bash(modal *)"
           onFailure: block
           command: >-

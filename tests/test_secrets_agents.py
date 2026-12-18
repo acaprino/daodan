@@ -33,6 +33,7 @@ DECISIONS = {
     "Bash(git *push*)": "deny",
     "Bash(gh pr create *)": "deny",
     "Bash(gh workflow run *)": "deny",
+    "Bash(gh run rerun *)": "deny",
     "Bash(modal *)": "deny",
     "Bash(*modal run*)": "deny",
     "Bash(*modal_pytest.py*)": "deny",
