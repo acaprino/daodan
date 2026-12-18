@@ -941,7 +941,7 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
 other forms each publisher documents and the credentials that 75 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 141 new cases 19 pass. Each of the 122 failing cases is a known miss
+for each form is beside its fixture. Of the 142 new cases 19 pass. Each of the 123 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group`, its `gap_causes` and, for a documented form the probes leave out, the reason in
 `outside_probes`. No rule changed, so Daodan masks exactly what it masked before.
@@ -964,7 +964,7 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 115 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 13 | 35 |
 | `shape-not-known`: no rule reads the issuer's documented shape | 10 | 10 |
-| `url-scheme-not-read`: a scheme or DSN the URL rules do not read | 9 | 15 |
+| `url-scheme-not-read`: a scheme or DSN the URL rules do not read | 10 | 16 |
 | `secret-in-url`: a key in a URL's query or path | 5 | 5 |
 | `scheme-not-read`: an authorization scheme `curl.auth-header` does not read | 3 | 4 |
 | `curl-user-option`: `curl -u user:password` | 1 | 29 |
@@ -986,11 +986,11 @@ Database URLs are masked, including `rediss://`, `mongodb+srv://`, an ADO.NET st
 `beeline-site.xml`, `PASSWORD=` for Teradata), Azure SQL's `application.properties`, an ODBC `PWD=` without braces,
 `.my.cnf`, a Go DSN, Oracle's Easy Connect `user/password@host`, StackExchange.Redis options, `redis://:password@`,
 the `mariadb://`, `cockroachdb://`, `crate://`, `nats://`, `valkey://`, `esdb://` and `postgresql+psycopg2://`
-schemes, the official images' `PGPASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `MSSQL_SA_PASSWORD`,
-`ORACLE_PWD` and `MARIADB_ROOT_PASSWORD`, Bitnami's `REDIS_PASSWORD`, Redis's `requirepass`, Spark's
-`spark.authenticate.secret`, and Spring's `spring.datasource.password` and `spring.rabbitmq.password`. PostgreSQL,
-MySQL and Spring Boot fall from `setting` to `partial`, with every member of the PostgreSQL, MySQL, Redis and DSN
-groups.
+schemes, node-mssql's `mssql://` URL (versions up to 7.x), the official images' `PGPASSWORD`, `MYSQL_PASSWORD`,
+`MONGO_INITDB_ROOT_PASSWORD`, `MSSQL_SA_PASSWORD`, `ORACLE_PWD` and `MARIADB_ROOT_PASSWORD`, Bitnami's
+`REDIS_PASSWORD`, Redis's `requirepass`, Spark's `spark.authenticate.secret`, and Spring's
+`spring.datasource.password` and `spring.rabbitmq.password`. PostgreSQL, MySQL and Spring Boot fall from `setting` to
+`partial`, with every member of the PostgreSQL, MySQL, Redis and DSN groups.
 
 AWS's shared credentials file is masked, and so is the whole of a user's Application Default Credentials file as
 gcloud writes it, with the client ID, client secret and refresh token google-auth reads. `AWS_SESSION_TOKEN` and a

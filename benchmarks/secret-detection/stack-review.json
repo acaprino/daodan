@@ -246,6 +246,7 @@
     "microsoft-sql-server/MSSQL_SA_PASSWORD": "setting-not-named",
     "microsoft-sql-server/jdbc": "password-not-in-userinfo",
     "mongodb/MONGO_INITDB_ROOT_PASSWORD": "setting-not-named",
+    "mssql/DATABASE_URL": "url-scheme-not-read",
     "mssql/jdbc": "password-not-in-userinfo",
     "mysql/.my.cnf": "password-not-in-userinfo",
     "mysql/MYSQL_PASSWORD": "setting-not-named",

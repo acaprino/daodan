@@ -541,6 +541,11 @@ def probes():
     yield "nats", None, ".env", "NATS_URL=nats://alice:", h[:24], "@db.invalid:4222"
     yield "cockroachdb", None, ".env", "DATABASE_URL=cockroachdb://alice:", h[:24], "@db.invalid:26257/defaultdb?sslmode=verify-full"
     yield "cratedb", None, ".env", "DATABASE_URL=crate://alice:", h[:24], "@db.invalid:4200/?sslmode=require"
+    # node-mssql's connection URL, in its README up to 7.0.0
+    # (https://github.com/tediousjs/node-mssql/blob/v7.0.0/README.md#connection-string-uri) and read by
+    # lib/connectionstring.js up to 7.3.5; 8.0.0 reads only the classic connection string (@tediousjs/connection-string).
+    # A project that stays on 7.x or earlier keeps the URL.
+    yield "mssql", None, ".env", "DATABASE_URL=mssql://alice:", h[:24], "@db.invalid:1433/shop?encrypt=true"
     yield "redis", None, ".env", "REDIS_PASSWORD=", h[:24]
     # MongoDB's SRV form (https://www.mongodb.com/docs/manual/reference/connection-string-formats/).
     yield ("mongodb", "database.connection-string", ".env", "URL=", "mongodb+srv://alice:" + h[:12] + "@cluster0.db.invalid/shop",
