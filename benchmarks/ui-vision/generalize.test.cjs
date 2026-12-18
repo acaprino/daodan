@@ -1,0 +1,136 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { windowAdapter, visualAdapter } = require('./generalize.cjs');
+const { pressWindow } = require('../../daodan/core/dynamic/app.cjs');
+const { drive } = require('./agent_driver.cjs');
+
+const control = { name: 'Change', role: 'menu item', path: ['app', '.menu', 0], actions: ['invoke'] };
+const before = { by: 'tk', apps: 1, nodes: 1, cut: false, controls: [control] };
+const changed = { ...before, nodes: 2 };
+
+test('only an explicitly guided empty reading can offer pixels', async () => {
+  const first = { apps: 0, nodes: 0, controls: [], cut: false };
+  const log = [];
+  const guide = async () => log.push('native');
+  guide.empty = async (id, invoke) => {
+    log.push(id);
+    await invoke(() => { log.push('dispatch'); return true; });
+  };
+  const recorder = { mark: async () => { log.push('mark'); return { ok: true, sites: [] }; } };
+  for (const invalid of [{ cut: true }, { apps: 2 }, { failed: 'missing' }]) {
+    await pressWindow({ ...first, ...invalid }, recorder, {}, '', null, guide, 'w');
+  }
+  await pressWindow(first, recorder, {}, '', null, guide);
+  await pressWindow(first, recorder, {}, '', null, guide.bind(null), 'w');
+  await pressWindow(before, recorder, {}, '', null, guide, 'w');
+  assert.deepEqual(log, ['native']);
+  const report = await pressWindow(first, recorder, {}, '', null, guide, 'w');
+  assert.deepEqual(log, ['native', 'w', 'mark', 'dispatch', 'mark']);
+  assert.equal(report.totals.pressed, 1);
+  assert.deepEqual(report.pages[0].controls[0].server_sites, []);
+});
+
+test('a visual point is bound to the latest reviewed capture and consumed even on a lost receipt', async () => {
+  for (const fault of ['ok', 'expired', 'outside', 'lost', 'no effect']) {
+    let attempts = 0;
+    const adapter = visualAdapter(async dispatch => await dispatch() && { name: 'Point', server_sites: [] }, async request => {
+      if (!request) return { png: 'AA==', width: 50, height: 20, stamp: 'driver-only' };
+      attempts++;
+      assert.deepEqual(request, { x: 18, y: 7, stamp: 'driver-only' });
+      if (fault === 'lost') throw Error('lost');
+      return { status: fault === 'ok' ? 'executed' : 'unknown' };
+    });
+    const replies = [];
+    async function* commands() {
+      yield JSON.stringify({ snapshot_id: replies[0].snapshot_id, capture: true });
+      const { view, image_id } = replies[1];
+      const point = JSON.stringify({ snapshot_id: view.snapshot_id, image_id: fault === 'expired' ? 'old' : image_id,
+        x: fault === 'outside' ? 50 : 18, y: 7 });
+      yield point;
+      yield point;
+    }
+    await drive({ input: commands(), send: reply => replies.push(reply) }, adapter);
+    assert.equal(JSON.stringify(replies).includes('driver-only'), false);
+    assert.equal(attempts, ['expired', 'outside'].includes(fault) ? 0 : 1);
+    assert.equal(replies[2].status, ({ ok: 'executed', expired: 'stale', outside: 'denied' })[fault] || 'unknown');
+    assert.equal(replies[3].status, 'stale');
+    if (fault === 'ok') {
+      assert.equal(replies[2].view.capture, false);
+      assert.equal(replies[2].hit, 'Point');
+      assert.deepEqual(replies[2].code, { recorded: true, calls: [], server_sites: [] });
+    }
+  }
+});
+
+async function attempt(...readings) {
+  let calls = 0;
+  async function invoke(target, proof) {
+    assert.equal(target, control);
+    if (!await proof.current()) return false;
+    calls++;
+    return proof.delivered();
+  }
+  const adapter = windowAdapter(before, () => readings.shift(), invoke, async () => {});
+  const view = adapter.observe();
+  const reply = await adapter.press({ snapshot_id: view.snapshot_id, ref: 'r0' });
+  assert.equal((await adapter.press({ snapshot_id: view.snapshot_id, ref: 'r0' })).status, 'denied');
+  return { calls, reply };
+}
+
+test('recheck before dispatch and stop on unconfirmed delivery', async () => {
+  assert.deepEqual(await attempt(changed), { calls: 0, reply: { status: 'stale' } });
+  assert.deepEqual(await attempt(before, before), { calls: 1, reply: { status: 'unknown' } });
+});
+
+test('wait for a stable view without dispatching a second time', async () => {
+  const final = { ...changed, controls: [{ ...control, name: 'Next' }] };
+  const { calls, reply } = await attempt(before, changed, final, final);
+  assert.equal(calls, 1);
+  assert.equal(reply.status, 'executed');
+  assert.equal(reply.view.buttons[0].name, 'Next');
+  assert.equal('path' in reply.view.buttons[0], false);
+});
+
+test('keep a confirmed action but refuse an ambiguous or unstable next target', async () => {
+  for (const sequence of [[{ ...changed, apps: 2 }], [{ ...changed, cut: true }], [before, changed, before, changed]]) {
+    const { calls, reply } = await attempt(before, changed, ...sequence);
+    assert.equal(calls, 1);
+    assert.equal(reply.status, 'executed');
+    assert.equal(reply.view, null);
+  }
+});
+
+test('only the read-only pilot exposes public links beside a credential form',
+  { skip: !process.env.DAODAN_PLAYWRIGHT, timeout: 30000 }, async t => {
+    const fs = require('node:fs'), path = require('node:path');
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'public-links-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    // Same file layout as the Kiri pilot. Intercept the private pipe at its adapter.
+    for (const file of ['app.cjs', 'explore.cjs', 'login_wall.cjs']) {
+      fs.copyFileSync(path.resolve(__dirname, '../../daodan/core/dynamic', file), path.join(dir, file));
+    }
+    for (const file of ['agent_driver.cjs', 'convertx.cjs']) {
+      fs.copyFileSync(path.join(__dirname, file), path.join(dir, file));
+    }
+    const pilot = await require(path.join(dir, 'explore.cjs')).browserPilot();
+    t.after(() => pilot.close());
+    const origin = 'http://ui.invalid';
+    const { page } = await pilot.visit();
+    await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body: `
+      <form><input type=password><button>Start</button><a href="/inside">Inside</a></form>
+      <a href="https://outside.invalid">External</a><a href="/bye" download>Download</a>
+      <a href="/logout/">Sign out</a><a href="/query?id=1">Query</a>
+      <a href="/docs/">Help</a><button type="button">Action</button>` }));
+    await page.goto(origin);
+    const views = [];
+    t.mock.method(require(path.join(dir, 'agent_driver.cjs')), 'drive', async (_, adapter) => {
+      views.push(await adapter.observe());
+    });
+    const { guide } = require(path.join(dir, 'convertx.cjs'));
+    await guide(page, origin, null, 'native');
+    await guide(page, origin, null, 'public-links');
+    assert.deepEqual(views[0].buttons, []);
+    assert.deepEqual(views[1].buttons, [{ role: 'link', name: 'Help', target: '/docs/' }]);
+    assert.equal(views[1].capture, false);
+  });
