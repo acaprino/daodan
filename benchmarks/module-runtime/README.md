@@ -51,13 +51,17 @@ on the same revision. Keep a card only if its problem recurs on multiple project
 goal improves on the median and no previously passing goal regresses. Count all text sent, including
 guidance and requested files. A suggested command, a static match or a skipped test earns no success.
 
-Use `skills=off` as the control, `method` to isolate the debugging guidance, `technology` for the
-module's cards, and `both` to measure the combination. Hold the correction limit fixed. The method
+From planner version 12, compare `skills=off` with `repository` first. Both read the same native plan,
+restore roots, locks, service declarations and CI evidence. The latter adds the reviewed
+[run-this-repo and repo-runner adaptations](../../daodan/core/delegated_tasks/NOTICE.txt) to the
+first review and guidance on diagnosing failures by phase to corrections. Keep the model and
+correction limit fixed. Against `repository`, use `method` to isolate the extra debugging guidance,
+`technology` for the module's cards, and `both` to measure the combination. The method
 adapts ideas from [systematic debugging and verification](https://github.com/obra/superpowers/tree/main/skills)
 and [iterate-pr](https://github.com/getsentry/skills/tree/main/skills/iterate-pr). The cards cite tool
 documentation in the Node, Python and Rust specialists. No external skill or project instruction is run.
-The planner records the IDs in `discovery.skills` and fits guidance into at most 2,000 characters of
-the existing input budget, after project evidence.
+The planner records the IDs in `discovery.skills`. The two repository adaptations fit in the system
+prompt. Optional cards use at most 2,000 characters of the existing input budget after project evidence.
 
 The static replay in `tests/test_planner_context.py` found a requestable Playwright configuration for
 all three pinned projects. In Paperless the same read also exposed the backend's migration command.
@@ -196,7 +200,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
 | Module planner | `planner` | Defaults to `false`. Enabling it also enables discovery and selects the checked per-module proposals by flag. Leave both flags off for the base plan. |
 | Correction | `correct` | Run zero to three correction rounds from Kiri's report (`KIRI_CORRECT`). Each round can incur additional inference and VM costs. |
-| Guidance | `skills` | Select `off` (default), `method`, `technology` or `both` with `KIRI_SKILLS`. In a pilot the base run always has guidance and corrections disabled. |
+| Guidance | `skills` | Select `off`, `repository` (planner default), `method`, `technology` or `both` with `KIRI_SKILLS`. In a pilot the base run always has guidance and corrections disabled. |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
 | Reader | `endpoint` | Select `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` or `openrouter-qwen-27b` from `.mukade/endpoints.json`. OpenRouter uses `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
 

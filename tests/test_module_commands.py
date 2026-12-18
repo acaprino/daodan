@@ -235,7 +235,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 11
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 12
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -846,7 +846,8 @@ def test_a_correction_round_asks_only_the_unit_that_planned_the_failed_folder_on
 def test_a_correction_round_s_call_keeps_within_the_budget_of_rule_m():
     """B is 135 000 characters per module and per round: a correction is one call, of the unit's text, the plan so
     far, the report and the instruction with the correction's paragraph."""
-    instruction = len(delegated_tasks.instruction(module_commands.SYSTEM + module_commands.REVISION,
+    instruction = len(delegated_tasks.instruction(module_commands.SYSTEM + module_commands.REVISION
+                                                  + module_commands.TROUBLESHOOTING,
                                                   module_commands.OUTPUT, None))
     plan = module_commands.CALL_CHARS // 10  # a plan as long as a tenth of the text
     report = module_commands.REPORT_CHARS + 20 * module_commands.DETAIL_CHARS + 2000
@@ -1094,6 +1095,14 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
     graph = commands._graph(manifest)
     runnable_in = runnable.given(manifest, graph=graph, premap_record=record)
     assert {row["unit"] for row in runnable_in["modules"]} == {"api", "web"}
+    computed = []
+    base_for = dynamic.base_for
+
+    def base_before_model(*args):
+        computed.append(base_for(*args))
+        return computed[-1]
+
+    monkeypatch.setattr(dynamic, "base_for", base_before_model)
 
     class FixtureEngine:
         NAME = "fixture"
@@ -1103,12 +1112,15 @@ def test_setting_gated_planner_plans_runnable_units_and_system_unit_on_a_module_
         def run(self, task, say=lambda *a, **kw: None, cancelled=lambda: False):
             prompt = task["prompt"]
             if task["schema"] == runnable.OUTPUT:
+                assert computed and computed[0]["plan"]
+                assert "run-this-repo" not in task["system"]
                 return {"state": "done", "session": None, "cause": None, "text": json.dumps({"modules": [
                     {"unit": "api", "category": "module", "kind": "library", "surfaces": [],
                      "runnable": False, "description": "Shared library."},
                     {"unit": "web", "category": "module", "kind": "app", "surfaces": ["web"],
                      "runnable": True, "description": "Web frontend."},
                 ]})}
+            assert "run-this-repo" in task["system"] and "repo-runner" in task["system"]
             if "\nUNIT: the whole system\n" in prompt:
                 pkg = _item(type="packages", root=".", names=["libpq-dev"],
                             declared_in=f"{WORKFLOW}:6", has="apt-get install -y libpq-dev")

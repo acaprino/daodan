@@ -1,0 +1,32 @@
+Repository startup skills used in module_commands.py
+
+Adapted guidance from the following MIT-licensed works
+
+https://github.com/9kkd/run-this-repo/tree/30a2929f1d47976dfe3ad5db6a87e26b2d7b8dc1
+SKILL.md and references/stacks.md
+
+https://github.com/Jia-ben00/repo-runner/tree/2b7ee40274ae0e25522ebf08e719887e522be568
+SKILL.md, references/stack-recipes.md and references/troubleshooting.md
+
+MIT License
+
+Copyright (c) 2026 run-this-repo contributors
+Copyright (c) 2026 repo-runner contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
