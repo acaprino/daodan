@@ -619,12 +619,12 @@ def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
     """A gap for each command the memory limit of its run killed: exit 137, or no exit status where the kill ended the
     run's shell before the command wrote one. The run's time limit ends the whole run, which raises (`container_runner`):
     no answer reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
-    (`entry_points.frameworks.stopped`)."""
-    from daodan.core.container import LEAST  # what a run has, where the runner does not say its memory
+    (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number."""
     out = []
     for command, result in zip(commands, results):
         if result["returncode"] is None or (result["returncode"] == 137 and command["argv"][0] != "timeout"):
-            cause = f"killed at the memory limit of its run ({memory_gb(result, LEAST // 2**30)} GB)"
+            limit = f" ({memory_gb(result, 0)} GB)" if result.get("memory") else ""
+            cause = f"killed at the memory limit of its run{limit}"
             said = "exited with 137" if result["returncode"] else "gave no exit status"
             out.append({"kind": "model_failed", "path": command.get("cwd") or ".", "cause": cause,
                         "detail": f"{command['tool']} {said}: {cause}",

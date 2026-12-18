@@ -677,6 +677,41 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
         assert all("JVM runtime version 21" in g["detail"] for g in answer.get("gaps", []))
 
 
+def test_each_answer_carries_the_memory_limit_of_the_run_it_comes_from_the_run_again_on_a_newer_jdk_too(
+        tmp_path, no_download):
+    """The gap of a command killed at the memory limit of its run names that limit (`premap._killed`): an answer of the run
+    again on the JDK the build asks for has the limit of that run, which the host gave it then."""
+    _, manifest = manifest_of(tmp_path, {"settings.gradle.kts": 'rootProject.name = "k"\n'})
+    asked = {"returncode": 1, "stdout": "", "stderr": "> Dependency requires at least JVM runtime version 21. This "
+                                                      "build uses a Java 17 JVM.\n"}
+    ok, killed = ({"returncode": code, "stdout": "", "stderr": ""} for code in (0, 137))
+    runs = [{"root": "/work", "memory": 3 * 2**30, "results": [ok, asked, ok]},
+            {"root": "/again", "memory": 6 * 2**30, "results": [ok, killed]}]
+
+    def run_commands(project, commands, **options):
+        return {"state": "done", **runs.pop(0)}
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest)([command("gradle", "prepare"), command("gradle", "prepare")])
+    assert not runs and [(a["returncode"], a["root"], a["memory"]) for a in answers] == [
+        (137, "/again", 6 * 2**30), (0, "/work", 3 * 2**30)]
+
+
+def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):
+    """The engine ends the execution of a run at its `timeout`, the seconds all its commands have, and writes no cause."""
+    _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'a'\nversion = '0.1.0'\n"})
+    calls = []
+
+    def run_commands(project, commands, **options):
+        calls.append(options)
+        return {"state": "timeout", "root": "/work",
+                "results": [{"returncode": None, "stdout": "", "stderr": ""} for _ in commands]}
+    with mock.patch.object(container, "run_commands", run_commands):
+        record = premap.write(manifest, sources=(premap.cargo,), runner=container_runner.runner(manifest))
+    [gap] = [g for g in record["gaps"] if g["kind"] == "source_failed"]
+    assert gap["detail"] == "RuntimeError: the commands of the cargo container run did not end in their 1800 seconds"
+    assert [call["timeout"] for call in calls] == [container_runner.SECONDS] and not record["units"]
+
+
 def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_its_settings_declare(tmp_path,
                                                                                                     no_download,
                                                                                                     monkeypatch):
