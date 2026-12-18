@@ -205,6 +205,9 @@ OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compo
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")
 WRAPPERS = {"sudo", "exec", "time", "command", "nohup"}  # programs that run the next word as a program
+# Evaluated: Compose's own flag set (cobra and pflag, `cmd/compose` of docker/compose at the release `DOWNLOAD` pins),
+# which answers only as `--help` text for people, in the container, while these words are read on the host from the
+# scripts that run Compose. Read both sets again when `DOWNLOAD` moves.
 VALUED = {"-f", "--file", "-p", "--project-name", "--project-directory", "--env-file", "--profile", "--parallel",
           "--ansi", "--progress"}  # Compose's global options that take a value
 UP_VALUED = {"--attach", "--exit-code-from", "--no-attach", "--pull", "--scale", "-t", "--timeout", "--wait-timeout"}
