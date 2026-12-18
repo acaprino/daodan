@@ -93,10 +93,7 @@ def managed_restores(
     ))
     out: dict[str, dict] = {}
     for root in roots:
-        try:
-            manager = premap_cmake._manager(read, root)[0]
-        except ValueError:
-            manager = None
+        manager = premap_cmake._manager(read, root)[0]
         if manager is None:
             continue
         name, _marks, script = manager
