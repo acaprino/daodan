@@ -1679,11 +1679,14 @@ What changed, and why:
   [the coverage claims](#coverage-claims-and-their-proof-18-december-2026) and Instagram's `IGAA` token), 27 pass and
   127 are known misses, each with its cause in [`stack-review.json`](stack-review.json). No case of the oracle is
   worse: 97 missed cases are now exact (the Dynatrace OAuth client secret, Plaid, Airtable, Algolia, Mailchimp, a JDBC
-  Postgres password, Twilio and the Entra ID client secret), 22 masked under another identity now carry their own
-  (these and nine other formats), and 47 missed are masked in part: Discord's webhook URL, whose ID stays readable
-  (46; the known gap `discord-webhook-id` replaces `discord-webhook-missing`), and Algolia's admin key in a Kubernetes
-  Secret's base64 (1). Six known gaps close: Airtable's and Plaid's tokens side by side and in context, Algolia's
-  admin key at its name and the Entra ID client secret at its boundary.
+  Postgres password where `&` is written `&amp;`, which Titus's `kingfisher.jdbc.3` reads as a `;password=` property
+  (5 cases: XML, HTML, property lists; in properties, YAML and code it stays unread), Twilio and the Entra ID client
+  secret), 22 masked under another identity now carry their own (these and nine other formats), and 47 missed are
+  masked in part: Discord's webhook URL, whose ID stays readable (46; the known gap `discord-webhook-id` replaces
+  `discord-webhook-missing`), and Algolia's admin key in a Kubernetes Secret's base64 (1). Six known gaps close:
+  Airtable's and Plaid's tokens side by side and in context, Algolia's admin key at its name and the Entra ID client
+  secret at its boundary. The fix-all review pinned what the known gaps still skipped: the 5 JDBC cases and 4 of
+  Twilio's (rule 47's 3 and a .NET `appSettings` value) leave `KNOWN`, and a floor test keeps Discord's token masked.
 - **Time.** On the 80 projects the merged engine takes 5.1 % less (142.3 s against 150.0 s). The ratios the stages
   measured, each against its own base, multiply to 11 to 13 % less: 20 % less for rules 38 to 40 (with other jobs on the
   machine), then more for Betterleaks 2.0.3 (5.1 %), security-utilities (1.0 to 2.4 %), rules 35 and 37 (1.7 %, on the

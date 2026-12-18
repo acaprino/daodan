@@ -75,9 +75,13 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
                                             EVERY_CONTEXT),
     ("braintree-access-token", "missing"): (MISSING + " (`access_token$production$`)", EVERY_CONTEXT),
     ("azure-redis-cache", "missing"): (MISSING + " (Purview's Azure Redis Cache connection string)", EVERY_CONTEXT),
+    # Where `&` is written `&amp;` (XML, HTML, a property list), Titus's `kingfisher.jdbc.3` (rule 48 of the benchmark)
+    # reads `;password=` as a property of the URL, and the password is masked exactly: those contexts are pinned.
     ("jdbc-postgres-password", "missing"): (MISSING + ": a `password=` query parameter of a JDBC URL (Kingfisher's "
-                                            "`jdbc-query` is refused: RE2 does not read its repetition)",
-                                            EVERY_CONTEXT),
+                                            "`jdbc-query` is refused: RE2 does not read its repetition), read only "
+                                            "where `&` is written `&amp;`", tuple(sorted(set(ALL) - {
+                                                "html-attribute", "plist", "plist-one-line", "xml-attribute",
+                                                "xml-element"}))),
     ("alibaba-access-key-id", "missing"): (MISSING + ": the AccessKey ID names a user and its secret verifies it, so "
                                            "Gitleaks's `alibaba-access-key-id` stays out by rule 23 and Betterleaks reads "
                                            "the ID only as a part of `alibaba-secret-key`", EVERY_CONTEXT),
