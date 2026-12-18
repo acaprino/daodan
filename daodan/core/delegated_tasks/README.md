@@ -114,8 +114,9 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
   one site; the same package in two groups is two; a service is at its own image line, and the scanner's sign joins
   the service whose image it read.
 - **Coverage**: each call also counts, one row per gap kind with at most `SHOWN` (3) of its paths, the pre-map's and
-  the technologies record's gaps on the module's files (a fragment aside) and folders, and those of no place, which
-  bear on every module: no site there reads as no evidence. A service's image line is the pre-map's.
+  the technologies record's gaps on the module's files (a fragment aside), on its folders or a folder above them (the
+  root `.` above every module, so a folder above two modules reaches both), and those of no place, which bear on every
+  module and count one by one: no site there reads as no evidence. A service's image line is the pre-map's.
 - **Budget**: one call per module, `CALLS` (4) a snapshot, `CHARS` (12,000) characters a call with the longest
   instructions counted. Whole questions only, in rank order; a later question is still taken when an earlier one does
   not fit. What is left out is `box_stack_review_questions_skipped` and `box_stack_review_modules_skipped`. These

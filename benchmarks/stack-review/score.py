@@ -35,31 +35,48 @@ def _ident(text: str) -> str:
     return f"{eco}:{ecosystems.key(eco, name)}".casefold()
 
 
-def _names(module: dict, candidate: str) -> set[str]:
-    """What a Daodan candidate is called: itself, and the `ecosystem:name` of each library of the module it identifies."""
+def _aliases(case: dict) -> dict[str, str]:
+    """The registry id the frozen records give each declared `ecosystem:name` anywhere in the case, where they give only
+    one: the review asks such a package under that id in every module (`stack_review.build`, `known`)."""
+    found: dict[str, set[str]] = {}
+    for module in case["modules"].values():
+        for ident, ecosystem, name in module.get("libraries") or ():
+            if ident:
+                found.setdefault(_ident(f"{ecosystem}:{name}"), set()).add(_ident(ident))
+    return {name: next(iter(ids)) for name, ids in found.items() if len(ids) == 1}
+
+
+def _names(module: dict, candidate: str, aliases: dict) -> set[str]:
+    """What a Daodan candidate is called: itself, the `ecosystem:name` of each library of the module it identifies, and
+    the id the case's records give a package."""
     wanted = _ident(candidate)
     names = {wanted}
     for ident, ecosystem, name in module.get("libraries") or ():
         spelled = _ident(f"{ecosystem}:{name}")
         if spelled == wanted or (ident and _ident(ident) == wanted):
             names |= {_ident(ident), spelled} - {""}
-    return names
+    return names | {aliases[name] for name in names if name in aliases}
 
 
-def _matches(label: dict, module: dict, candidate: str) -> bool:
-    return bool(_names(module, candidate) & {_ident(i) for i in label["ids"]})
+def _matches(label: dict, module: dict, candidate: str, aliases: dict) -> bool:
+    """A present package is also its catalogue id; an absent one is only itself: no package of a technology does not
+    say that no other brings it."""
+    ids = {_ident(i) for i in label["ids"]}
+    if label["present"]:
+        ids |= {aliases[i] for i in ids if i in aliases}
+    return bool(_names(module, candidate, aliases) & ids)
 
 
-def _assigned(label: dict, module: dict) -> bool:
+def _assigned(label: dict, module: dict, aliases: dict) -> bool:
     """Whether A assigns the label's candidate to the module: it is among the module's technologies, as the review
     reads an assignment (`stack_review._questions`). A declared package with no registry entry is no assignment: the
     review asks it as an omission, and a `suggest` flags the catalogue gap."""
-    return any(_matches(label, module, tech) for tech in module["technologies"])
+    return any(_matches(label, module, tech, aliases) for tech in module["technologies"])
 
 
-def _component(label: dict) -> bool:
-    """A label with only `ecosystem:name` ids: a package the catalogue has no entry for."""
-    return all(_source(i) for i in label["ids"])
+def _component(label: dict, aliases: dict) -> bool:
+    """A label with only `ecosystem:name` ids that the catalogue maps to no id: a package it has no entry for."""
+    return all(_source(i) and _ident(i) not in aliases for i in label["ids"])
 
 
 def _modules_of(root: str, modules: dict) -> list[str]:
@@ -68,7 +85,7 @@ def _modules_of(root: str, modules: dict) -> list[str]:
 
 def baseline(case: dict, labels: list[dict]) -> dict:
     """Arm A: each scored label an error of the records (an omission, a wrong assignment) or a control."""
-    rows, unscored = [], 0
+    rows, unscored, aliases = [], 0, _aliases(case)
     for index, label in enumerate(labels):
         idents = _modules_of(label["module"], case["modules"])
         if not idents:
@@ -76,7 +93,7 @@ def baseline(case: dict, labels: list[dict]) -> dict:
             continue
         for ident in idents:
             module = case["modules"][ident]
-            assigned = _assigned(label, module)
+            assigned = _assigned(label, module, aliases)
             error = ("omission" if label["present"] and not assigned else
                      "wrong" if assigned and not label["present"] else None)
             rows.append({"label": index, "module": ident, "assigned": assigned, "error": error})
@@ -89,14 +106,15 @@ def baseline(case: dict, labels: list[dict]) -> dict:
 def asked(case: dict, labels: list[dict], rows: list[dict]) -> int:
     """The labelled errors the review asked a question about: what any arm can at most correct."""
     questions = {(call["module"], q["candidate"]) for call in case["given"]["calls"] for q in call["questions"]}
+    aliases = _aliases(case)
     return sum(1 for row in rows if row["error"] and any(
-        module == row["module"] and _matches(labels[row["label"]], case["modules"][module], candidate)
+        module == row["module"] and _matches(labels[row["label"]], case["modules"][module], candidate, aliases)
         for module, candidate in questions))
 
 
 def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
     """One run of an arm: the errors it corrects, its false additions and challenges, its scopes."""
-    by_module = {}
+    by_module, aliases = {}, _aliases(case)
     for row in base["rows"]:
         by_module.setdefault(row["module"], []).append(row)
     corrected, counts, unlabelled = set(), dict.fromkeys(
@@ -105,7 +123,7 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
     for proposal in (run.get("output") or {}).get("proposals") or ():
         module = case["modules"].get(proposal["module"])
         found = [row for row in by_module.get(proposal["module"], ())
-                 if module and _matches(labels[row["label"]], module, proposal["candidate"])]
+                 if module and _matches(labels[row["label"]], module, proposal["candidate"], aliases)]
         if not found:
             unlabelled += 1
             continue
@@ -133,7 +151,7 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
             counts["scope_right"] += proposal["scope"] == label["scope"]
     calls = run.get("calls") or []
     return {**counts, "corrected": len(corrected), "unlabelled_proposals": unlabelled,
-            "components_corrected": sum(_component(labels[index]) for index in corrected),
+            "components_corrected": sum(_component(labels[index], aliases) for index in corrected),
             "tokens_in": sum(c.get("input_tokens", 0) for c in calls),
             "tokens_out": sum(c.get("output_tokens", 0) for c in calls),
             "cost_usd": round(sum(c.get("cost_usd", 0) for c in calls), 6), "ms": run.get("ms"),
@@ -148,7 +166,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
     out = {}
     for name in cases:
         case, wanted = cases[name], labels.get(name, {}).get("labels", [])
-        base = baseline(case, wanted)
+        base, aliases = baseline(case, wanted), _aliases(case)
         errors = [row for row in base["rows"] if row["error"]]
         arms = {}
         for arm in ARMS:
@@ -172,7 +190,7 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                          "cost_usd": round(sum(s["cost_usd"] for s in scored), 6),
                          "ms": [s["ms"] for s in scored]}
         out[name] = {"labels": len(wanted), "unscored_labels": base["unscored_labels"], "errors": len(errors),
-                     "component_errors": sum(_component(wanted[row["label"]]) for row in errors),
+                     "component_errors": sum(_component(wanted[row["label"]], aliases) for row in errors),
                      "omissions": sum(row["error"] == "omission" for row in errors),
                      "wrong": sum(row["error"] == "wrong" for row in errors), "asked_errors": asked(case, wanted, base["rows"]),
                      "A": base["credit"], **arms}
@@ -299,6 +317,23 @@ def test_identities_are_spelled_as_daodan_spells_them():
                                              ("crates:tokio", "suggest", "application"), ("npm:@svgr/cli", "suggest", "build")))
     assert (run["corrected"], run["components_corrected"], run["false_addition"]) == (2, 2, 1)
     assert (run["unlabelled_proposals"], run["scoped"], run["scope_right"]) == (0, 2, 2)
+
+
+def test_a_package_the_catalogue_maps_is_its_id_across_the_case():
+    """The worker declares mysqlclient with the id mysql; the API's copy has none, so the review asks `mysql` there."""
+    case = _case(["django", "postgresql"], [["", "pypi", "mysqlclient"], ["", "pypi", "markdown"]],
+                 [{"module": "api", "questions": [{"candidate": "mysql"}]}])
+    case["modules"]["worker"] = {"paths": ["worker"], "technologies": ["mysql"],
+                                 "libraries": [["mysql", "pypi", "mysqlclient"], ["postgresql", "pypi", "psycopg"]]}
+    labels = [_label(["pypi:mysqlclient"], True, "application"), _label(["pypi:markdown"], True, "application"),
+              _label(["pypi:psycopg"], False), _label(["pypi:mysqlclient"], True, "application", module="worker")]
+    base = baseline(case, labels)
+    assert [r["error"] for r in base["rows"]] == ["omission", "omission", None, None]
+    assert asked(case, labels, base["rows"]) == 1
+    run = run_score(case, labels, base, _run("p", "B", ("mysql", "suggest", "application")))
+    assert (run["corrected"], run["components_corrected"], run["unlabelled_proposals"]) == (1, 0, 0)
+    per_case = summary({"p": case}, {"p": {"labels": labels}}, [])
+    assert (per_case["p"]["errors"], per_case["p"]["component_errors"]) == (2, 1)
 
 
 if __name__ == "__main__":

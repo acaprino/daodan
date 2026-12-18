@@ -68,8 +68,9 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
    registry entry is not, the review asks it as an omission and a `suggest` flags the catalogue gap. Those errors are
    also counted apart (`component_errors`, `components_corrected`). Identities are compared as Daodan spells them
-   (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised). A
-   `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
+   (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised), and a package that the frozen
+   records map to one registry id anywhere in the case is that id too, as the review asks it, when the label says it is
+   present (a package's absence does not say no other brings its technology). A `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
    `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
    recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about, unscored labels and

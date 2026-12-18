@@ -339,26 +339,30 @@ def test_a_package_the_catalogue_maps_elsewhere_is_asked_under_its_id():
 
 
 def test_the_records_gaps_reach_the_calls_of_the_modules_they_bear_on():
-    """A gap on a module's file (its fragment aside), folder or a folder inside it is that module's; one of no place
-    is every module's; many places of one kind are counted, not listed."""
+    """A gap on a module's file (its fragment aside), folder or a folder inside it is that module's, one on the root
+    every module's; one of no place is every module's, and two of them count two; many places of one kind are
+    counted, not listed."""
     record, facts, graph = project()
     facts["gaps"] = [{"kind": "manifest_unreadable", "path": "api/pyproject.toml", "detail": "ignored"},
                      {"kind": "model_partial", "path": "api/pyproject.toml#tool.uv.sources"},
                      {"kind": "code_outside_units", "path": "api/src"},
+                     {"kind": "code_outside_units", "path": "."},
                      {"kind": "manifest_partial", "path": "worker/pyproject.toml"},
-                     {"kind": "model_not_run", "path": None, "detail": "renovate not run"}]
+                     {"kind": "model_not_run", "path": None, "detail": "renovate not run"},
+                     {"kind": "model_not_run", "path": None, "detail": "compose not run"}]
     record["gaps"] = [{"kind": "host_values_unreadable", "path": f"api/src/api/v{i}.js"} for i in range(40)]
     graph["modules"][0]["files"] += [f"api/src/api/v{i}.js" for i in range(40)]
     found = calls(stack_review.build(record, facts, graph))
     assert found["api"]["coverage"] == [
-        {"kind": "code_outside_units", "count": 1, "paths": ["api/src"]},
+        {"kind": "code_outside_units", "count": 2, "paths": [".", "api/src"]},
         {"kind": "host_values_unreadable", "count": 40, "paths": ["api/src/api/v0.js", "api/src/api/v1.js",
                                                                    "api/src/api/v10.js"]},
         {"kind": "manifest_unreadable", "count": 1, "paths": ["api/pyproject.toml"]},
-        {"kind": "model_not_run", "count": 1, "paths": []},
+        {"kind": "model_not_run", "count": 2, "paths": []},
         {"kind": "model_partial", "count": 1, "paths": ["api/pyproject.toml"]}]
-    assert found["worker"]["coverage"] == [{"kind": "manifest_partial", "count": 1, "paths": ["worker/pyproject.toml"]},
-                                           {"kind": "model_not_run", "count": 1, "paths": []}]
+    assert found["worker"]["coverage"] == [{"kind": "code_outside_units", "count": 1, "paths": ["."]},
+                                           {"kind": "manifest_partial", "count": 1, "paths": ["worker/pyproject.toml"]},
+                                           {"kind": "model_not_run", "count": 2, "paths": []}]
     assert {q["candidate"] for q in found["api"]["questions"]} == {"fastapi", "redis"}  # the count leaves them room
     sent = json.loads(stack_review._text(found["api"]))
     assert sent["coverage"] == found["api"]["coverage"] and "ignored" not in stack_review._text(found["api"])

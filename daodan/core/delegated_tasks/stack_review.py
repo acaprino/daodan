@@ -312,11 +312,11 @@ def _call(module: str, questions: list[dict], coverage=()) -> dict:
 
 
 def _coverage(holes) -> list[dict]:
-    """One row per gap kind: how many places, the first `SHOWN` of them; a gap of no place counts with none."""
+    """One row per gap kind: how many places, the first `SHOWN` of them; a gap of no place counts once, by its number."""
     rows: dict[str, list] = {}
     for kind, where in holes:
         rows.setdefault(kind, []).append(where)
-    return [{"kind": kind, "count": len(places), "paths": sorted(p for p in places if p)[:SHOWN]}
+    return [{"kind": kind, "count": len(places), "paths": sorted(p for p in places if isinstance(p, str))[:SHOWN]}
             for kind, places in sorted(rows.items())]
 
 
@@ -385,11 +385,12 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
             if library.get("id"):
                 ids.setdefault(_package(library), set()).add(library["id"])
     known = {package: next(iter(found)) for package, found in ids.items() if len(found) == 1}
-    # The records' gaps on a module's files or folders, and those of no place, which bear on every module: what
-    # Daodan could not read (kind and place only, never a detail).
-    holes: dict[str, set[tuple[str, str | None]]] = {ident: set() for ident in owned}
+    # The records' gaps on a module's files or folders, or on a folder above them (the repository's root above all),
+    # and those of no place, which bear on every module and count one by one: what Daodan could not read (kind and
+    # place only, never a detail). A folder above two modules reaches both: the coverage says more, never less.
+    holes: dict[str, set[tuple[str, str | int]]] = {ident: set() for ident in owned}
     roots = {m["id"]: set(m.get("paths") or ()) for m in physical if m["id"] in owned}
-    for gap in [*(facts.get("gaps") or ()), *(record.get("gaps") or ())]:
+    for number, gap in enumerate([*(facts.get("gaps") or ()), *(record.get("gaps") or ())]):
         kind = _value(str(gap.get("kind") or ""))
         wheres = [gap["path"]] if isinstance(gap.get("path"), str) else [w for w in gap.get("paths") or ()
                                                                          if isinstance(w, str)]
@@ -397,11 +398,11 @@ def build(record: dict, facts: dict, graph: dict, guidance=()) -> dict:
             continue
         if not wheres:
             for held in holes.values():
-                held.add((kind, None))
+                held.add((kind, number))
         for where in wheres:
             where = posixpath.normpath(where.partition("#")[0]) if _value(where) else None
             for ident, files in owned.items():
-                if where and (where in files or where in roots[ident]
+                if where and (where == "." or where in files or where in roots[ident]
                               or any(rel.startswith(where + "/") for rel in files)):
                     holes[ident].add((kind, where))
     shared: dict[tuple, set[str]] = {}  # (technology, file, line) -> the modules whose assignment rests on that site
