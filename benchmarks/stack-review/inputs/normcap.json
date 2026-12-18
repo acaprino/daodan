@@ -1,0 +1,822 @@
+{
+ "case": "normcap",
+ "checkers": [
+  {
+   "checker": "stack-analyser",
+   "state": "ran"
+  }
+ ],
+ "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+ "container": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "gaps": [
+  {
+   "count": 1,
+   "kind": "evidence_outside_snapshot",
+   "paths": [
+    ".github"
+   ]
+  }
+ ],
+ "given": {
+  "calls": [
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "evidence_outside_snapshot",
+      "paths": [
+       ".github"
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "model_partial",
+      "paths": [
+       ".github/workflows/cicd.yaml"
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "normcap",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "coveralls",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "github.codeql",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "github.pages",
+      "component": false,
+      "evidence": [
+       3
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "python",
+      "component": false,
+      "evidence": [
+       4,
+       5
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "hatchling",
+      "component": false,
+      "evidence": [
+       6
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "pytest",
+      "component": false,
+      "evidence": [
+       7,
+       8
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "ruff",
+      "component": false,
+      "evidence": [
+       9,
+       8
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": null,
+      "candidate": "github-actions:python",
+      "component": true,
+      "evidence": [
+       10,
+       11
+      ],
+      "id": 8,
+      "issue": "omission"
+     },
+     {
+      "assignment": null,
+      "candidate": "github-actions:actions/checkout",
+      "component": true,
+      "evidence": [
+       12,
+       13
+      ],
+      "id": 9,
+      "issue": "omission"
+     },
+     {
+      "assignment": null,
+      "candidate": "github-actions:ubuntu",
+      "component": true,
+      "evidence": [
+       14,
+       15
+      ],
+      "id": 10,
+      "issue": "omission"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "github-actions package coverallsapp/github-action",
+      "id": 1,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package github/codeql-action/analyze",
+      "id": 2,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package peaceiris/actions-gh-pages",
+      "id": 3,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 4,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 5,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/actions/setup-python-uv/action.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "pypi package hatchling; group build-system.requires",
+      "id": 6,
+      "kind": "declaration",
+      "line": 2,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "pypi package pytest; group dependency-groups.dev",
+      "id": 7,
+      "kind": "declaration",
+      "line": 74,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "tests run with pytest installing dependency-groups.dev",
+      "id": 8,
+      "kind": "configuration",
+      "line": null,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "pypi package ruff; group dependency-groups.dev",
+      "id": 9,
+      "kind": "declaration",
+      "line": 77,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package python",
+      "id": 10,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/actions/setup-python-uv/action.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package python",
+      "id": 11,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/checkout",
+      "id": 12,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/action-updater.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/checkout",
+      "id": 13,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package ubuntu",
+      "id": 14,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/action-updater.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "github-actions package ubuntu",
+      "id": 15,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/cicd.yaml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "1 questions left out by the budget of 4 calls of 12000 characters",
+    "kind": "box_stack_review_questions_skipped"
+   }
+  ],
+  "guidance": [],
+  "schema": "daodan/box/stack-review-input/v1"
+ },
+ "made": "2026-12-18",
+ "modules": {
+  "normcap": {
+   "libraries": [
+    [
+     "",
+     "apt",
+     "ca-certificates"
+    ],
+    [
+     "",
+     "apt",
+     "flatpak"
+    ],
+    [
+     "",
+     "apt",
+     "flatpak-builder"
+    ],
+    [
+     "",
+     "apt",
+     "libegl1"
+    ],
+    [
+     "",
+     "apt",
+     "libegl1-mesa-dev"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-cursor0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-icccm4"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-image0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-keysyms1"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-randr0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-render-util0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-shape0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-xfixes0"
+    ],
+    [
+     "",
+     "apt",
+     "libxcb-xinerama0"
+    ],
+    [
+     "",
+     "apt",
+     "libxkbcommon-x11-0"
+    ],
+    [
+     "",
+     "apt",
+     "python3-pil"
+    ],
+    [
+     "",
+     "apt",
+     "tesseract-ocr"
+    ],
+    [
+     "",
+     "apt",
+     "tesseract-ocr-chi-sim"
+    ],
+    [
+     "",
+     "apt",
+     "tesseract-ocr-eng"
+    ],
+    [
+     "",
+     "apt",
+     "tesseract-ocr-jpn"
+    ],
+    [
+     "",
+     "apt",
+     "xclip"
+    ],
+    [
+     "",
+     "apt",
+     "xvfb"
+    ],
+    [
+     "",
+     "github-actions",
+     "SamKirkland/FTP-Deploy-Action"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/checkout"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/setup-python"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/setup-uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action/autobuild"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action/init"
+    ],
+    [
+     "",
+     "github-actions",
+     "pypa/gh-action-pypi-publish"
+    ],
+    [
+     "",
+     "github-actions",
+     "python"
+    ],
+    [
+     "",
+     "github-actions",
+     "saadmk11/github-actions-version-updater"
+    ],
+    [
+     "",
+     "github-actions",
+     "ubuntu"
+    ],
+    [
+     "",
+     "pypi",
+     "babel"
+    ],
+    [
+     "",
+     "pypi",
+     "briefcase"
+    ],
+    [
+     "",
+     "pypi",
+     "coverage"
+    ],
+    [
+     "",
+     "pypi",
+     "coveralls"
+    ],
+    [
+     "",
+     "pypi",
+     "jeepney"
+    ],
+    [
+     "",
+     "pypi",
+     "mdformat-frontmatter"
+    ],
+    [
+     "",
+     "pypi",
+     "mdformat-gfm"
+    ],
+    [
+     "",
+     "pypi",
+     "mdformat-mkdocs"
+    ],
+    [
+     "",
+     "pypi",
+     "mdformat-simple-breaks"
+    ],
+    [
+     "",
+     "pypi",
+     "poethepoet"
+    ],
+    [
+     "",
+     "pypi",
+     "prek"
+    ],
+    [
+     "",
+     "pypi",
+     "pydeps"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-cov"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-instafail"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-qt"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-xvfb"
+    ],
+    [
+     "",
+     "pypi",
+     "radon"
+    ],
+    [
+     "",
+     "pypi",
+     "retry2"
+    ],
+    [
+     "",
+     "pypi",
+     "rope"
+    ],
+    [
+     "",
+     "pypi",
+     "shiboken6"
+    ],
+    [
+     "",
+     "pypi",
+     "tbump"
+    ],
+    [
+     "",
+     "pypi",
+     "ty"
+    ],
+    [
+     "",
+     "pypi",
+     "types-retry"
+    ],
+    [
+     "",
+     "pypi",
+     "typing-extensions"
+    ],
+    [
+     "",
+     "pypi",
+     "viztracer"
+    ],
+    [
+     "",
+     "pypi",
+     "vulture"
+    ],
+    [
+     "",
+     "pypi",
+     "zensical"
+    ],
+    [
+     "",
+     "pypi",
+     "zizmor"
+    ],
+    [
+     "",
+     "pypi",
+     "zxing-cpp"
+    ],
+    [
+     "coveralls",
+     "github-actions",
+     "coverallsapp/github-action"
+    ],
+    [
+     "github.codeql",
+     "github-actions",
+     "github/codeql-action/analyze"
+    ],
+    [
+     "github.pages",
+     "github-actions",
+     "peaceiris/actions-gh-pages"
+    ],
+    [
+     "hatchling",
+     "pypi",
+     "hatchling"
+    ],
+    [
+     "pyside",
+     "pypi",
+     "PySide6-Essentials"
+    ],
+    [
+     "pytest",
+     "pypi",
+     "pytest"
+    ],
+    [
+     "python",
+     "github-actions",
+     "actions/setup-python"
+    ],
+    [
+     "ruff",
+     "pypi",
+     "ruff"
+    ]
+   ],
+   "paths": [
+    "."
+   ],
+   "technologies": [
+    "coveralls",
+    "github.actions",
+    "github.codeql",
+    "github.pages",
+    "hatchling",
+    "mkdocs",
+    "pyside",
+    "pytest",
+    "python",
+    "ruff"
+   ]
+  }
+ },
+ "network": [],
+ "open": [
+  {
+   "candidate": "coveralls",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "github.codeql",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "github.pages",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "python",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "pyside",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "hatchling",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "pytest",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "ruff",
+   "component": false,
+   "issue": "scope",
+   "module": "normcap"
+  },
+  {
+   "candidate": "github-actions:python",
+   "component": true,
+   "issue": "omission",
+   "module": "normcap"
+  },
+  {
+   "candidate": "github-actions:actions/checkout",
+   "component": true,
+   "issue": "omission",
+   "module": "normcap"
+  },
+  {
+   "candidate": "github-actions:ubuntu",
+   "component": true,
+   "issue": "omission",
+   "module": "normcap"
+  }
+ ],
+ "repo": "https://github.com/dynobo/normcap",
+ "sources": {
+  "angular-workspace": "not_needed",
+  "ant": "not_needed",
+  "autotools": "not_needed",
+  "autotools-model": "not_needed",
+  "bazel": "not_needed",
+  "buildkit": "not_needed",
+  "clojure": "not_needed",
+  "cmake": "not_needed",
+  "compose": "not_needed",
+  "dotnet": "not_needed",
+  "gitmodules": "not_needed",
+  "just": "not_needed",
+  "jvm-files": "not_needed",
+  "lerna": "not_needed",
+  "make": "not_needed",
+  "meson": "not_needed",
+  "mise": "not_needed",
+  "modules.py": "ran",
+  "nx": "not_needed",
+  "profiles": "not_needed",
+  "profiles-files": "not_needed",
+  "project-files": "not_needed",
+  "python-build": "ran",
+  "python-tests": "ran",
+  "renovate": "ran",
+  "requirements": "not_needed",
+  "sbt": "not_needed",
+  "stack-analyser": "ran",
+  "task": "not_needed",
+  "tox": "not_needed",
+  "turbo": "not_needed",
+  "uv": "ran",
+  "uv-pip": "not_needed",
+  "vcpkg": "not_needed",
+  "zig": "not_needed"
+ }
+}

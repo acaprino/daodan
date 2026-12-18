@@ -1,0 +1,2883 @@
+{
+ "case": "paperless-ngx",
+ "checkers": [
+  {
+   "checker": "stack-analyser",
+   "state": "ran"
+  }
+ ],
+ "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+ "container": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "gaps": [
+  {
+   "kind": "host_values_unreadable",
+   "path": "src-ui/tsconfig.app.json",
+   "reason": "invalid"
+  },
+  {
+   "kind": "host_values_unreadable",
+   "path": "src-ui/tsconfig.json",
+   "reason": "invalid"
+  },
+  {
+   "count": 1,
+   "kind": "evidence_outside_snapshot",
+   "paths": [
+    ".github"
+   ]
+  }
+ ],
+ "given": {
+  "calls": [
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "code_outside_units",
+      "paths": [
+       "."
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "evidence_outside_snapshot",
+      "paths": [
+       ".github"
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "model_failed",
+      "paths": [
+       ".github/workflows/ci-backend.yml"
+      ]
+     },
+     {
+      "count": 2,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "paperless-ngx",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "mysql",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "conflict"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "codecov",
+      "component": false,
+      "evidence": [
+       2,
+       3,
+       4
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "python",
+      "component": false,
+      "evidence": [
+       5,
+       6,
+       7,
+       8,
+       9,
+       10
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "docker",
+      "component": false,
+      "evidence": [
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "github.pages",
+      "component": false,
+      "evidence": [
+       21
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "nodejs",
+      "component": false,
+      "evidence": [
+       22,
+       23,
+       24,
+       25
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "playwright",
+      "component": false,
+      "evidence": [
+       26
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "pnpm",
+      "component": false,
+      "evidence": [
+       27,
+       28,
+       29
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "github.codeql",
+      "component": false,
+      "evidence": [
+       30
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "gotenberg",
+      "component": false,
+      "evidence": [
+       31,
+       32,
+       33,
+       34,
+       35
+      ],
+      "id": 10,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "apachetika",
+      "component": false,
+      "evidence": [
+       36,
+       37,
+       38,
+       39,
+       40
+      ],
+      "id": 11,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "greenmail",
+      "component": false,
+      "evidence": [
+       41
+      ],
+      "id": 12,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "nginx",
+      "component": false,
+      "evidence": [
+       42
+      ],
+      "id": 13,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "mariadb",
+      "component": false,
+      "evidence": [
+       43,
+       44
+      ],
+      "id": 14,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "mypy",
+      "component": false,
+      "evidence": [
+       45
+      ],
+      "id": 15,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "azure",
+      "component": false,
+      "evidence": [
+       46
+      ],
+      "id": 16,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "pypi package mysqlclient; group project.optional-dependencies.mariadb; renovate reads another version",
+      "id": 1,
+      "kind": "declaration",
+      "line": 86,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file .codecov.yml",
+      "id": 2,
+      "kind": "filename",
+      "line": null,
+      "path": ".codecov.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package codecov/codecov-action",
+      "id": 3,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-backend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package codecov/codecov-action",
+      "id": 4,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-frontend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 5,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-backend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 6,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-docs.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 7,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-frontend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 8,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-lint.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 9,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-release.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-python",
+      "id": 10,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/translate-strings.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package docker/login-action",
+      "id": 11,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-docker.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file Dockerfile",
+      "id": 12,
+      "kind": "filename",
+      "line": null,
+      "path": "Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.ci-test.yml",
+      "id": 13,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.ci-test.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.mariadb-tika.yml",
+      "id": 14,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.mariadb-tika.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.mariadb.yml",
+      "id": 15,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.mariadb.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.portainer.yml",
+      "id": 16,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.portainer.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.postgres-tika.yml",
+      "id": 17,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.postgres-tika.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.postgres.yml",
+      "id": 18,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.postgres.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.sqlite-tika.yml",
+      "id": 19,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.sqlite-tika.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file docker-compose.sqlite.yml",
+      "id": 20,
+      "kind": "filename",
+      "line": null,
+      "path": "docker/compose/docker-compose.sqlite.yml",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/configure-pages",
+      "id": 21,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-docs.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 22,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-frontend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 23,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-release.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package actions/setup-node",
+      "id": 24,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/translate-strings.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "package docker.io/node",
+      "id": 25,
+      "kind": "declaration",
+      "line": 8,
+      "path": "Dockerfile",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package mcr.microsoft.com/playwright",
+      "id": 26,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-frontend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package pnpm/action-setup",
+      "id": 27,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-frontend.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package pnpm/action-setup",
+      "id": 28,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/ci-release.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package pnpm/action-setup",
+      "id": 29,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/translate-strings.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "github-actions package github/codeql-action/analyze",
+      "id": 30,
+      "kind": "declaration",
+      "line": null,
+      "path": ".github/workflows/codeql-analysis.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service gotenberg image docker.io/gotenberg/gotenberg:8.38 declared at L6",
+      "id": 31,
+      "kind": "configuration",
+      "line": 7,
+      "path": "docker/compose/docker-compose.ci-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service gotenberg image docker.io/gotenberg/gotenberg:8.38 declared at L73",
+      "id": 32,
+      "kind": "configuration",
+      "line": 74,
+      "path": "docker/compose/docker-compose.mariadb-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service gotenberg image docker.io/gotenberg/gotenberg:8.38 declared at L69",
+      "id": 33,
+      "kind": "configuration",
+      "line": 70,
+      "path": "docker/compose/docker-compose.postgres-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service gotenberg image docker.io/gotenberg/gotenberg:8.38 declared at L58",
+      "id": 34,
+      "kind": "configuration",
+      "line": 59,
+      "path": "docker/compose/docker-compose.sqlite-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "pypi package gotenberg-client; group project.dependencies",
+      "id": 35,
+      "kind": "declaration",
+      "line": 47,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service tika image docker.io/apache/tika:3.3.1.0 declared at L20",
+      "id": 36,
+      "kind": "configuration",
+      "line": 21,
+      "path": "docker/compose/docker-compose.ci-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service tika image docker.io/apache/tika:3.3.1.0 declared at L82",
+      "id": 37,
+      "kind": "configuration",
+      "line": 83,
+      "path": "docker/compose/docker-compose.mariadb-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service tika image docker.io/apache/tika:3.3.1.0 declared at L78",
+      "id": 38,
+      "kind": "configuration",
+      "line": 79,
+      "path": "docker/compose/docker-compose.postgres-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service tika image docker.io/apache/tika:3.3.1.0 declared at L67",
+      "id": 39,
+      "kind": "configuration",
+      "line": 68,
+      "path": "docker/compose/docker-compose.sqlite-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "pypi package tika-client; group project.dependencies",
+      "id": 40,
+      "kind": "declaration",
+      "line": 76,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service greenmail image docker.io/greenmail/standalone:2.1.15 declared at L26",
+      "id": 41,
+      "kind": "configuration",
+      "line": 27,
+      "path": "docker/compose/docker-compose.ci-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service nginx image docker.io/nginx:1.31.7-alpine declared at L37",
+      "id": 42,
+      "kind": "configuration",
+      "line": 38,
+      "path": "docker/compose/docker-compose.ci-test.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service db image docker.io/library/mariadb:12 declared at L37",
+      "id": 43,
+      "kind": "configuration",
+      "line": 38,
+      "path": "docker/compose/docker-compose.mariadb-tika.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "service db image docker.io/library/mariadb:12 declared at L33",
+      "id": 44,
+      "kind": "configuration",
+      "line": 34,
+      "path": "docker/compose/docker-compose.mariadb.yml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "pypi package mypy; group dependency-groups.typing",
+      "id": 45,
+      "kind": "declaration",
+      "line": null,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "pypi package azure-ai-documentintelligence; group project.dependencies",
+      "id": 46,
+      "kind": "declaration",
+      "line": 20,
+      "path": "pyproject.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "code_outside_units",
+      "paths": [
+       "."
+      ]
+     },
+     {
+      "count": 2,
+      "kind": "host_values_unreadable",
+      "paths": [
+       "src-ui/tsconfig.app.json",
+       "src-ui/tsconfig.json"
+      ]
+     },
+     {
+      "count": 1,
+      "kind": "model_partial",
+      "paths": [
+       "src-ui/package.json"
+      ]
+     },
+     {
+      "count": 2,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "src-ui/package.json"
+      ]
+     }
+    ],
+    "module": "paperless-ui",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "typescript",
+      "component": false,
+      "evidence": [
+       1,
+       2,
+       3
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "angular",
+      "component": false,
+      "evidence": [
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "eslint",
+      "component": false,
+      "evidence": [
+       16,
+       17
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "jest",
+      "component": false,
+      "evidence": [
+       18,
+       19
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "bootstrap",
+      "component": false,
+      "evidence": [
+       20,
+       21
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "ng-bootstrap",
+      "component": false,
+      "evidence": [
+       22
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "bootstrapicons",
+      "component": false,
+      "evidence": [
+       23
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "marked",
+      "component": false,
+      "evidence": [
+       24
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "playwright",
+      "component": false,
+      "evidence": [
+       25,
+       26
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "prettier",
+      "component": false,
+      "evidence": [
+       27
+      ],
+      "id": 10,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tsnode",
+      "component": false,
+      "evidence": [
+       28
+      ],
+      "id": 11,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "file name pdfjs-dist.ts",
+      "id": 1,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/__mocks__/pdfjs-dist.ts",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package typescript; group devDependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 74,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file tsconfig.app.json",
+      "id": 3,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/tsconfig.app.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "file angular.json",
+      "id": 4,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/angular.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/cdk; group dependencies",
+      "id": 5,
+      "kind": "declaration",
+      "line": 18,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/common; group dependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 19,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/compiler; group dependencies",
+      "id": 7,
+      "kind": "declaration",
+      "line": 20,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/core; group dependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 21,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/forms; group dependencies",
+      "id": 9,
+      "kind": "declaration",
+      "line": 22,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/localize; group dependencies",
+      "id": 10,
+      "kind": "declaration",
+      "line": 23,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/platform-browser; group dependencies",
+      "id": 11,
+      "kind": "declaration",
+      "line": 24,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/router; group dependencies",
+      "id": 12,
+      "kind": "declaration",
+      "line": 25,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/build; group devDependencies",
+      "id": 13,
+      "kind": "declaration",
+      "line": 56,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/cli; group devDependencies",
+      "id": 14,
+      "kind": "declaration",
+      "line": 57,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @angular/compiler-cli; group devDependencies",
+      "id": 15,
+      "kind": "declaration",
+      "line": 58,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file eslint.config.js",
+      "id": 16,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/eslint.config.js",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package eslint; group devDependencies",
+      "id": 17,
+      "kind": "declaration",
+      "line": 65,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file jest.config.js",
+      "id": 18,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/jest.config.js",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package jest; group devDependencies",
+      "id": 19,
+      "kind": "declaration",
+      "line": 66,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @ng-bootstrap/ng-bootstrap; group dependencies",
+      "id": 20,
+      "kind": "declaration",
+      "line": 26,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package bootstrap; group dependencies",
+      "id": 21,
+      "kind": "declaration",
+      "line": 30,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "package @ng-bootstrap/ng-bootstrap",
+      "id": 22,
+      "kind": "declaration",
+      "line": 26,
+      "path": "src-ui/package.json",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package bootstrap-icons; group dependencies",
+      "id": 23,
+      "kind": "declaration",
+      "line": 31,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package marked; group dependencies",
+      "id": 24,
+      "kind": "declaration",
+      "line": 34,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package @playwright/test; group devDependencies",
+      "id": 25,
+      "kind": "declaration",
+      "line": 59,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file playwright.config.ts",
+      "id": 26,
+      "kind": "filename",
+      "line": null,
+      "path": "src-ui/playwright.config.ts",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package prettier; group devDependencies",
+      "id": 27,
+      "kind": "declaration",
+      "line": 71,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "npm package ts-node; group devDependencies",
+      "id": 28,
+      "kind": "declaration",
+      "line": 73,
+      "path": "src-ui/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 1,
+      "kind": "code_outside_units",
+      "paths": [
+       "."
+      ]
+     },
+     {
+      "count": 2,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "templates",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "tailwind",
+      "component": false,
+      "evidence": [
+       1,
+       2
+      ],
+      "id": 1,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "npm package tailwindcss; group devDependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 3,
+      "path": "src/paperless_mail/templates/package.json",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "file tailwind.config.js",
+      "id": 2,
+      "kind": "filename",
+      "line": null,
+      "path": "src/paperless_mail/templates/tailwind.config.js",
+      "source": "stack",
+      "sources": [
+       "stack"
+      ]
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "29 questions left out by the budget of 4 calls of 12000 characters",
+    "kind": "box_stack_review_questions_skipped"
+   }
+  ],
+  "guidance": [],
+  "schema": "daodan/box/stack-review-input/v1"
+ },
+ "made": "2026-12-18",
+ "modules": {
+  "paperless-ngx": {
+   "libraries": [
+    [
+     "",
+     "github-actions",
+     "actions/cache"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/checkout"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/download-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/github-script"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/labeler"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/stale"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/upload-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/setup-uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "crowdin/github-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "dessant/lock-threads"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/build-push-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/metadata-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/setup-buildx-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "dorny/paths-filter"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action/init"
+    ],
+    [
+     "",
+     "github-actions",
+     "github/codeql-action/upload-sarif"
+    ],
+    [
+     "",
+     "github-actions",
+     "j178/prek-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "lewagon/wait-on-check-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "node"
+    ],
+    [
+     "",
+     "github-actions",
+     "peakoss/anti-slop"
+    ],
+    [
+     "",
+     "github-actions",
+     "pnpm"
+    ],
+    [
+     "",
+     "github-actions",
+     "python"
+    ],
+    [
+     "",
+     "github-actions",
+     "release-drafter/release-drafter"
+    ],
+    [
+     "",
+     "github-actions",
+     "semgrep/semgrep"
+    ],
+    [
+     "",
+     "github-actions",
+     "shogo82148/actions-upload-release-asset"
+    ],
+    [
+     "",
+     "github-actions",
+     "stefanzweifel/git-auto-commit-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "stumpylog/image-cleaner-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "stumpylog/image-cleaner-action/ephemeral"
+    ],
+    [
+     "",
+     "github-actions",
+     "stumpylog/image-cleaner-action/untagged"
+    ],
+    [
+     "",
+     "github-actions",
+     "ubuntu"
+    ],
+    [
+     "",
+     "github-actions",
+     "zizmorcore/zizmor-action"
+    ],
+    [
+     "",
+     "pypi",
+     "babel"
+    ],
+    [
+     "",
+     "pypi",
+     "celery-types"
+    ],
+    [
+     "",
+     "pypi",
+     "concurrent-log-handler"
+    ],
+    [
+     "",
+     "pypi",
+     "daphne"
+    ],
+    [
+     "",
+     "pypi",
+     "dateparser"
+    ],
+    [
+     "",
+     "pypi",
+     "django-allauth"
+    ],
+    [
+     "",
+     "pypi",
+     "django-auditlog"
+    ],
+    [
+     "",
+     "pypi",
+     "django-cachalot"
+    ],
+    [
+     "",
+     "pypi",
+     "django-compression-middleware"
+    ],
+    [
+     "",
+     "pypi",
+     "django-cors-headers"
+    ],
+    [
+     "",
+     "pypi",
+     "django-extensions"
+    ],
+    [
+     "",
+     "pypi",
+     "django-filter"
+    ],
+    [
+     "",
+     "pypi",
+     "django-filter-stubs"
+    ],
+    [
+     "",
+     "pypi",
+     "django-guardian"
+    ],
+    [
+     "",
+     "pypi",
+     "django-multiselectfield"
+    ],
+    [
+     "",
+     "pypi",
+     "django-rich"
+    ],
+    [
+     "",
+     "pypi",
+     "django-soft-delete"
+    ],
+    [
+     "",
+     "pypi",
+     "django-stubs"
+    ],
+    [
+     "",
+     "pypi",
+     "djangorestframework-stubs"
+    ],
+    [
+     "",
+     "pypi",
+     "drf-spectacular"
+    ],
+    [
+     "",
+     "pypi",
+     "drf-spectacular-sidecar"
+    ],
+    [
+     "",
+     "pypi",
+     "drf-writable-nested"
+    ],
+    [
+     "",
+     "pypi",
+     "factory-boy"
+    ],
+    [
+     "",
+     "pypi",
+     "faker"
+    ],
+    [
+     "",
+     "pypi",
+     "filelock"
+    ],
+    [
+     "",
+     "pypi",
+     "flower"
+    ],
+    [
+     "",
+     "pypi",
+     "granian"
+    ],
+    [
+     "",
+     "pypi",
+     "httpx-oauth"
+    ],
+    [
+     "",
+     "pypi",
+     "ijson"
+    ],
+    [
+     "",
+     "pypi",
+     "imagehash"
+    ],
+    [
+     "",
+     "pypi",
+     "imap-tools"
+    ],
+    [
+     "",
+     "pypi",
+     "langdetect"
+    ],
+    [
+     "",
+     "pypi",
+     "llama-index-core"
+    ],
+    [
+     "",
+     "pypi",
+     "llama-index-embeddings-huggingface"
+    ],
+    [
+     "",
+     "pypi",
+     "llama-index-embeddings-openai-like"
+    ],
+    [
+     "",
+     "pypi",
+     "llama-index-llms-openai-like"
+    ],
+    [
+     "",
+     "pypi",
+     "lxml-stubs"
+    ],
+    [
+     "",
+     "pypi",
+     "microsoft-python-type-stubs"
+    ],
+    [
+     "",
+     "pypi",
+     "mypy-baseline"
+    ],
+    [
+     "",
+     "pypi",
+     "ocrmypdf"
+    ],
+    [
+     "",
+     "pypi",
+     "pathvalidate"
+    ],
+    [
+     "",
+     "pypi",
+     "pdf2image"
+    ],
+    [
+     "",
+     "pypi",
+     "prek"
+    ],
+    [
+     "",
+     "pypi",
+     "pyrefly"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-cov"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-django"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-env"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-httpx"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-mock"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-randomly"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-rerunfailures"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-sugar"
+    ],
+    [
+     "",
+     "pypi",
+     "pytest-xdist"
+    ],
+    [
+     "",
+     "pypi",
+     "python-dateutil"
+    ],
+    [
+     "",
+     "pypi",
+     "python-dotenv"
+    ],
+    [
+     "",
+     "pypi",
+     "python-gnupg"
+    ],
+    [
+     "",
+     "pypi",
+     "python-ipware"
+    ],
+    [
+     "",
+     "pypi",
+     "python-magic"
+    ],
+    [
+     "",
+     "pypi",
+     "rapidfuzz"
+    ],
+    [
+     "",
+     "pypi",
+     "regex"
+    ],
+    [
+     "",
+     "pypi",
+     "sentence-transformers"
+    ],
+    [
+     "",
+     "pypi",
+     "setproctitle"
+    ],
+    [
+     "",
+     "pypi",
+     "sqlite-vec"
+    ],
+    [
+     "",
+     "pypi",
+     "tantivy"
+    ],
+    [
+     "",
+     "pypi",
+     "time-machine"
+    ],
+    [
+     "",
+     "pypi",
+     "torch"
+    ],
+    [
+     "",
+     "pypi",
+     "turbohtml"
+    ],
+    [
+     "",
+     "pypi",
+     "types-channels"
+    ],
+    [
+     "",
+     "pypi",
+     "types-colorama"
+    ],
+    [
+     "",
+     "pypi",
+     "types-dateparser"
+    ],
+    [
+     "",
+     "pypi",
+     "types-markdown"
+    ],
+    [
+     "",
+     "pypi",
+     "types-pygments"
+    ],
+    [
+     "",
+     "pypi",
+     "types-python-dateutil"
+    ],
+    [
+     "",
+     "pypi",
+     "types-pytz"
+    ],
+    [
+     "",
+     "pypi",
+     "types-redis"
+    ],
+    [
+     "",
+     "pypi",
+     "types-regex"
+    ],
+    [
+     "",
+     "pypi",
+     "types-setuptools"
+    ],
+    [
+     "",
+     "pypi",
+     "watchfiles"
+    ],
+    [
+     "",
+     "pypi",
+     "whitenoise"
+    ],
+    [
+     "",
+     "pypi",
+     "whoosh-compat"
+    ],
+    [
+     "",
+     "pypi",
+     "zensical"
+    ],
+    [
+     "",
+     "pypi",
+     "zxing-cpp"
+    ],
+    [
+     "apachetika",
+     "pypi",
+     "tika-client"
+    ],
+    [
+     "azure",
+     "pypi",
+     "azure-ai-documentintelligence"
+    ],
+    [
+     "celery",
+     "pypi",
+     "celery"
+    ],
+    [
+     "codecov",
+     "github-actions",
+     "codecov/codecov-action"
+    ],
+    [
+     "django",
+     "pypi",
+     "django"
+    ],
+    [
+     "django-channels",
+     "pypi",
+     "channels"
+    ],
+    [
+     "django-rest-framework",
+     "pypi",
+     "djangorestframework"
+    ],
+    [
+     "docker",
+     "github-actions",
+     "docker/login-action"
+    ],
+    [
+     "github.codeql",
+     "github-actions",
+     "github/codeql-action/analyze"
+    ],
+    [
+     "github.pages",
+     "github-actions",
+     "actions/configure-pages"
+    ],
+    [
+     "github.pages",
+     "github-actions",
+     "actions/deploy-pages"
+    ],
+    [
+     "github.pages",
+     "github-actions",
+     "actions/upload-pages-artifact"
+    ],
+    [
+     "gotenberg",
+     "pypi",
+     "gotenberg-client"
+    ],
+    [
+     "jinja",
+     "pypi",
+     "jinja2"
+    ],
+    [
+     "mypy",
+     "pypi",
+     "mypy"
+    ],
+    [
+     "mysql",
+     "pypi",
+     "mysqlclient"
+    ],
+    [
+     "nodejs",
+     "github-actions",
+     "actions/setup-node"
+    ],
+    [
+     "ollama",
+     "pypi",
+     "llama-index-embeddings-ollama"
+    ],
+    [
+     "ollama",
+     "pypi",
+     "llama-index-llms-ollama"
+    ],
+    [
+     "openai",
+     "pypi",
+     "openai"
+    ],
+    [
+     "playwright",
+     "github-actions",
+     "mcr.microsoft.com/playwright"
+    ],
+    [
+     "pnpm",
+     "github-actions",
+     "pnpm/action-setup"
+    ],
+    [
+     "postgresql",
+     "pypi",
+     "psycopg"
+    ],
+    [
+     "postgresql",
+     "pypi",
+     "psycopg-c"
+    ],
+    [
+     "postgresql",
+     "pypi",
+     "psycopg-pool"
+    ],
+    [
+     "pytest",
+     "pypi",
+     "pytest"
+    ],
+    [
+     "python",
+     "github-actions",
+     "actions/setup-python"
+    ],
+    [
+     "redis",
+     "pypi",
+     "channels-redis"
+    ],
+    [
+     "redis",
+     "pypi",
+     "redis"
+    ],
+    [
+     "ruff",
+     "pypi",
+     "ruff"
+    ],
+    [
+     "scikitlearn",
+     "pypi",
+     "scikit-learn"
+    ]
+   ],
+   "paths": [
+    "."
+   ],
+   "technologies": [
+    "apachetika",
+    "azure",
+    "azure.documentintelligence",
+    "bash",
+    "celery",
+    "codecov",
+    "crowdin",
+    "css",
+    "dependabot",
+    "django",
+    "django-channels",
+    "django-rest-framework",
+    "docker",
+    "github.actions",
+    "github.codeql",
+    "github.pages",
+    "gotenberg",
+    "greenmail",
+    "javascript",
+    "jinja",
+    "mariadb",
+    "mypy",
+    "mysql",
+    "nginx",
+    "nodejs",
+    "ollama",
+    "openai",
+    "playwright",
+    "pnpm",
+    "postgresql",
+    "pytest",
+    "python",
+    "redis",
+    "ruff",
+    "scikitlearn",
+    "valkey"
+   ]
+  },
+  "paperless-ui": {
+   "libraries": [
+    [
+     "",
+     "npm",
+     "@angular-builders/jest"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-devkit/core"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-devkit/schematics"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-eslint/builder"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-eslint/eslint-plugin"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-eslint/eslint-plugin-template"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-eslint/schematics"
+    ],
+    [
+     "",
+     "npm",
+     "@angular-eslint/template-parser"
+    ],
+    [
+     "",
+     "npm",
+     "@ng-select/ng-select"
+    ],
+    [
+     "",
+     "npm",
+     "@ngneat/dirty-check-forms"
+    ],
+    [
+     "",
+     "npm",
+     "@popperjs/core"
+    ],
+    [
+     "",
+     "npm",
+     "@types/jest"
+    ],
+    [
+     "",
+     "npm",
+     "@types/node"
+    ],
+    [
+     "",
+     "npm",
+     "@typescript-eslint/eslint-plugin"
+    ],
+    [
+     "",
+     "npm",
+     "@typescript-eslint/parser"
+    ],
+    [
+     "",
+     "npm",
+     "@typescript-eslint/utils"
+    ],
+    [
+     "",
+     "npm",
+     "file-saver"
+    ],
+    [
+     "",
+     "npm",
+     "jest-environment-jsdom"
+    ],
+    [
+     "",
+     "npm",
+     "jest-junit"
+    ],
+    [
+     "",
+     "npm",
+     "jest-preset-angular"
+    ],
+    [
+     "",
+     "npm",
+     "jest-websocket-mock"
+    ],
+    [
+     "",
+     "npm",
+     "lodash-es"
+    ],
+    [
+     "",
+     "npm",
+     "mime-names"
+    ],
+    [
+     "",
+     "npm",
+     "ngx-color"
+    ],
+    [
+     "",
+     "npm",
+     "ngx-cookie-service"
+    ],
+    [
+     "",
+     "npm",
+     "ngx-device-detector"
+    ],
+    [
+     "",
+     "npm",
+     "ngx-ui-tour-ng-bootstrap"
+    ],
+    [
+     "",
+     "npm",
+     "normalize-diacritics"
+    ],
+    [
+     "",
+     "npm",
+     "pdfjs-dist"
+    ],
+    [
+     "",
+     "npm",
+     "prettier-plugin-organize-imports"
+    ],
+    [
+     "",
+     "npm",
+     "rxjs"
+    ],
+    [
+     "",
+     "npm",
+     "tslib"
+    ],
+    [
+     "",
+     "npm",
+     "utif"
+    ],
+    [
+     "",
+     "npm",
+     "uuid"
+    ],
+    [
+     "",
+     "npm",
+     "vite@>=8.3.0 <8.3.3"
+    ],
+    [
+     "",
+     "npm",
+     "zod@<4.6.6"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/build"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/cdk"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/cli"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/common"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/compiler"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/compiler-cli"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/core"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/forms"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/localize"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/platform-browser"
+    ],
+    [
+     "angular",
+     "npm",
+     "@angular/router"
+    ],
+    [
+     "bootstrap",
+     "npm",
+     "@ng-bootstrap/ng-bootstrap"
+    ],
+    [
+     "bootstrap",
+     "npm",
+     "bootstrap"
+    ],
+    [
+     "bootstrapicons",
+     "npm",
+     "bootstrap-icons"
+    ],
+    [
+     "eslint",
+     "npm",
+     "eslint"
+    ],
+    [
+     "jest",
+     "npm",
+     "jest"
+    ],
+    [
+     "marked",
+     "npm",
+     "marked"
+    ],
+    [
+     "playwright",
+     "npm",
+     "@playwright/test"
+    ],
+    [
+     "prettier",
+     "npm",
+     "prettier"
+    ],
+    [
+     "tsnode",
+     "npm",
+     "ts-node"
+    ],
+    [
+     "typescript",
+     "npm",
+     "typescript"
+    ]
+   ],
+   "paths": [
+    "src-ui"
+   ],
+   "technologies": [
+    "angular",
+    "bootstrap",
+    "bootstrapicons",
+    "eslint",
+    "javascript",
+    "jest",
+    "marked",
+    "ng-bootstrap",
+    "nodejs",
+    "playwright",
+    "pnpm",
+    "prettier",
+    "python",
+    "scss",
+    "tsnode",
+    "typescript"
+   ]
+  },
+  "templates": {
+   "libraries": [
+    [
+     "tailwind",
+     "npm",
+     "tailwindcss"
+    ]
+   ],
+   "paths": [
+    "src/paperless_mail/templates"
+   ],
+   "technologies": [
+    "css",
+    "javascript",
+    "nodejs",
+    "npm",
+    "tailwind"
+   ]
+  }
+ },
+ "network": [
+  {
+   "host": "github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "codeload.github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "objects.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  },
+  {
+   "host": "release-assets.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "tsc"
+  }
+ ],
+ "open": [
+  {
+   "candidate": "mysql",
+   "component": false,
+   "issue": "conflict",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "codecov",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "python",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "docker",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github.pages",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "nodejs",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "playwright",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "pnpm",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github.codeql",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "gotenberg",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "apachetika",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "greenmail",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "nginx",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "valkey",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "mariadb",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "postgresql",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "mypy",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "azure",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "azure.documentintelligence",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "celery",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "django-channels",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "redis",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "django",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "django-rest-framework",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "jinja",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "ollama",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "openai",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "scikitlearn",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "ruff",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "pytest",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:actions/cache",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:actions/checkout",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:astral-sh/setup-uv",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:astral-sh/uv",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:dorny/paths-filter",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:python",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:ubuntu",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:actions/download-artifact",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:actions/upload-artifact",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:node",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:pnpm",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:actions/github-script",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:release-drafter/release-drafter",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "github-actions:github/codeql-action",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "docker:ghcr.io/paperless-ngx/paperless-ngx",
+   "component": true,
+   "issue": "omission",
+   "module": "paperless-ngx"
+  },
+  {
+   "candidate": "typescript",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "angular",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "eslint",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "jest",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "bootstrap",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "ng-bootstrap",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "bootstrapicons",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "marked",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "playwright",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "prettier",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "tsnode",
+   "component": false,
+   "issue": "scope",
+   "module": "paperless-ui"
+  },
+  {
+   "candidate": "tailwind",
+   "component": false,
+   "issue": "scope",
+   "module": "templates"
+  }
+ ],
+ "repo": "https://github.com/paperless-ngx/paperless-ngx",
+ "sources": {
+  "angular-workspace": "ran",
+  "ant": "not_needed",
+  "autotools": "not_needed",
+  "autotools-model": "not_needed",
+  "bazel": "not_needed",
+  "buildkit": "ran",
+  "clojure": "not_needed",
+  "cmake": "not_needed",
+  "compose": "ran",
+  "dotnet": "not_needed",
+  "gitmodules": "not_needed",
+  "just": "not_needed",
+  "jvm-files": "not_needed",
+  "lerna": "not_needed",
+  "make": "not_needed",
+  "meson": "not_needed",
+  "mise": "not_needed",
+  "modules.py": "ran",
+  "npm": "ran",
+  "npm-files": "ran",
+  "npm-installed": "ran",
+  "npm-start": "ran",
+  "npm-tests": "ran",
+  "nx": "not_needed",
+  "profiles": "not_needed",
+  "profiles-files": "not_needed",
+  "project-files": "not_needed",
+  "python-build": "ran",
+  "python-tests": "ran",
+  "renovate": "ran",
+  "requirements": "not_needed",
+  "sbt": "not_needed",
+  "stack-analyser": "ran",
+  "task": "not_needed",
+  "tox": "not_needed",
+  "tsc": "ran",
+  "turbo": "not_needed",
+  "uv": "ran",
+  "uv-pip": "not_needed",
+  "vcpkg": "not_needed",
+  "zig": "not_needed"
+ }
+}

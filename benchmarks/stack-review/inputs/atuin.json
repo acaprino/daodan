@@ -1,0 +1,5511 @@
+{
+ "case": "atuin",
+ "checkers": [
+  {
+   "checker": "stack-analyser",
+   "state": "ran"
+  }
+ ],
+ "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+ "container": "daodan-kiri@0.3.2+pasta@2026.05.26-r0",
+ "gaps": [
+  {
+   "count": 1,
+   "kind": "evidence_outside_snapshot",
+   "paths": [
+    ".github"
+   ]
+  }
+ ],
+ "given": {
+  "calls": [
+   {
+    "coverage": [
+     {
+      "count": 11,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "crates/atuin/build.rs"
+      ]
+     }
+    ],
+    "module": "atuin",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "clap",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "opentelemetry",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "ratatui",
+      "component": false,
+      "evidence": [
+       3
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       4
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       5
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tempfile-rust",
+      "component": false,
+      "evidence": [
+       6,
+       7
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tokio",
+      "component": false,
+      "evidence": [
+       8
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "windows-rs",
+      "component": false,
+      "evidence": [
+       9
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "proptest",
+      "component": false,
+      "evidence": [
+       10
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "rstest",
+      "component": false,
+      "evidence": [
+       11
+      ],
+      "id": 10,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlite",
+      "component": false,
+      "evidence": [
+       12
+      ],
+      "id": 11,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package clap; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 113,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package opentelemetry; group dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 132,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package ratatui; group dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 136,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 144,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dependencies",
+      "id": 5,
+      "kind": "declaration",
+      "line": 145,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 148,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dev-dependencies",
+      "id": 7,
+      "kind": "declaration",
+      "line": 194,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 152,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+      "id": 9,
+      "kind": "declaration",
+      "line": 181,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package proptest; group dev-dependencies",
+      "id": 10,
+      "kind": "declaration",
+      "line": 188,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rstest; group dev-dependencies",
+      "id": 11,
+      "kind": "declaration",
+      "line": 189,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rusqlite; group dev-dependencies",
+      "id": 12,
+      "kind": "declaration",
+      "line": 191,
+      "path": "crates/atuin/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 11,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "crates/atuin-ai/build.rs"
+      ]
+     }
+    ],
+    "module": "atuin-ai",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "clap",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "ratatui",
+      "component": false,
+      "evidence": [
+       2,
+       3
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       4
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       5
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlx-rust",
+      "component": false,
+      "evidence": [
+       6
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tempfile-rust",
+      "component": false,
+      "evidence": [
+       7
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tokio",
+      "component": false,
+      "evidence": [
+       8
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "proptest",
+      "component": false,
+      "evidence": [
+       9
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "rstest",
+      "component": false,
+      "evidence": [
+       10
+      ],
+      "id": 9,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package clap; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 32,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package ratatui; group dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 48,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package ratatui-core; group dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 49,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 56,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dependencies",
+      "id": 5,
+      "kind": "declaration",
+      "line": 57,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package sqlx; group dependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 59,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dependencies",
+      "id": 7,
+      "kind": "declaration",
+      "line": 60,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 63,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package proptest; group dev-dependencies",
+      "id": 9,
+      "kind": "declaration",
+      "line": 91,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rstest; group dev-dependencies",
+      "id": 10,
+      "kind": "declaration",
+      "line": 92,
+      "path": "crates/atuin-ai/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 11,
+      "kind": "no_analyzer",
+      "paths": []
+     },
+     {
+      "count": 1,
+      "kind": "not_executed",
+      "paths": [
+       "crates/atuin-client/build.rs"
+      ]
+     }
+    ],
+    "module": "atuin-client",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "clap",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlite",
+      "component": false,
+      "evidence": [
+       2,
+       3
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "protobuf",
+      "component": false,
+      "evidence": [
+       4
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       5
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       6
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlx-rust",
+      "component": false,
+      "evidence": [
+       7
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tokio",
+      "component": false,
+      "evidence": [
+       8,
+       9
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "proptest",
+      "component": false,
+      "evidence": [
+       10
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "rstest",
+      "component": false,
+      "evidence": [
+       11
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tempfile-rust",
+      "component": false,
+      "evidence": [
+       12
+      ],
+      "id": 10,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "wiremock-rs",
+      "component": false,
+      "evidence": [
+       13
+      ],
+      "id": 11,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package clap; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 36,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package libsqlite3-sys; group dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 48,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rusqlite; group dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 67,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package prost; group dependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 53,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 5,
+      "kind": "declaration",
+      "line": 60,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 62,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package sqlx; group dependencies",
+      "id": 7,
+      "kind": "declaration",
+      "line": 66,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 71,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dev-dependencies",
+      "id": 9,
+      "kind": "declaration",
+      "line": 105,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "crates package proptest; group dev-dependencies",
+      "id": 10,
+      "kind": "declaration",
+      "line": 101,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rstest; group dev-dependencies",
+      "id": 11,
+      "kind": "declaration",
+      "line": 103,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dev-dependencies",
+      "id": 12,
+      "kind": "declaration",
+      "line": 104,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package wiremock; group dev-dependencies",
+      "id": 13,
+      "kind": "declaration",
+      "line": 107,
+      "path": "crates/atuin-client/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   },
+   {
+    "coverage": [
+     {
+      "count": 4,
+      "kind": "code_outside_units",
+      "paths": [
+       "crates/atuin-common/res/harnesstools/amp",
+       "crates/atuin-common/res/harnesstools/hermes",
+       "crates/atuin-common/res/harnesstools/opencode"
+      ]
+     },
+     {
+      "count": 11,
+      "kind": "no_analyzer",
+      "paths": []
+     }
+    ],
+    "module": "atuin-common",
+    "questions": [
+     {
+      "assignment": "declared",
+      "candidate": "sqlite",
+      "component": false,
+      "evidence": [
+       1
+      ],
+      "id": 1,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "protobuf",
+      "component": false,
+      "evidence": [
+       2
+      ],
+      "id": 2,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde",
+      "component": false,
+      "evidence": [
+       3
+      ],
+      "id": 3,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "serde-json",
+      "component": false,
+      "evidence": [
+       4,
+       5
+      ],
+      "id": 4,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "sqlx-rust",
+      "component": false,
+      "evidence": [
+       6
+      ],
+      "id": 5,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tempfile-rust",
+      "component": false,
+      "evidence": [
+       7
+      ],
+      "id": 6,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "tokio",
+      "component": false,
+      "evidence": [
+       8,
+       9
+      ],
+      "id": 7,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "windows-rs",
+      "component": false,
+      "evidence": [
+       10
+      ],
+      "id": 8,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "proptest",
+      "component": false,
+      "evidence": [
+       11
+      ],
+      "id": 9,
+      "issue": "scope"
+     },
+     {
+      "assignment": "declared",
+      "candidate": "rstest",
+      "component": false,
+      "evidence": [
+       12
+      ],
+      "id": 10,
+      "issue": "scope"
+     }
+    ],
+    "sites": [
+     {
+      "fact": "crates package libsqlite3-sys; group dependencies",
+      "id": 1,
+      "kind": "declaration",
+      "line": 64,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package prost; group dependencies",
+      "id": 2,
+      "kind": "declaration",
+      "line": 70,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde; group dependencies",
+      "id": 3,
+      "kind": "declaration",
+      "line": 80,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dependencies",
+      "id": 4,
+      "kind": "declaration",
+      "line": 81,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package serde_json; group dev-dependencies",
+      "id": 5,
+      "kind": "declaration",
+      "line": 130,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "crates package sqlx; group dependencies",
+      "id": 6,
+      "kind": "declaration",
+      "line": 87,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tempfile; group dependencies",
+      "id": 7,
+      "kind": "declaration",
+      "line": 91,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dependencies",
+      "id": 8,
+      "kind": "declaration",
+      "line": 95,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package tokio; group dev-dependencies",
+      "id": 9,
+      "kind": "declaration",
+      "line": 131,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap"
+      ]
+     },
+     {
+      "fact": "crates package windows-sys; group dependencies; target cfg(windows)",
+      "id": 10,
+      "kind": "declaration",
+      "line": 123,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package proptest; group dev-dependencies",
+      "id": 11,
+      "kind": "declaration",
+      "line": 127,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     },
+     {
+      "fact": "crates package rstest; group dev-dependencies",
+      "id": 12,
+      "kind": "declaration",
+      "line": 129,
+      "path": "crates/atuin-common/Cargo.toml",
+      "source": "premap",
+      "sources": [
+       "premap",
+       "stack"
+      ]
+     }
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "57 questions left out by the budget of 4 calls of 12000 characters",
+    "kind": "box_stack_review_questions_skipped"
+   },
+   {
+    "detail": "10 modules with questions not asked",
+    "kind": "box_stack_review_modules_skipped"
+   }
+  ],
+  "guidance": [],
+  "schema": "daodan/box/stack-review-input/v1"
+ },
+ "made": "2026-12-18",
+ "modules": {
+  "atuin": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "ansi-to-tui"
+    ],
+    [
+     "",
+     "crates",
+     "arboard"
+    ],
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-ai"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-daemon"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-dotfiles"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-history"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-kv"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-octavo"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-pty-proxy"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-scripts"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-server"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "axoupdater"
+    ],
+    [
+     "",
+     "crates",
+     "clap-couture"
+    ],
+    [
+     "",
+     "crates",
+     "clap_complete"
+    ],
+    [
+     "",
+     "crates",
+     "clap_complete_nushell"
+    ],
+    [
+     "",
+     "crates",
+     "colored"
+    ],
+    [
+     "",
+     "crates",
+     "const_format"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "frizbee"
+    ],
+    [
+     "",
+     "crates",
+     "futures-util"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "indicatif"
+    ],
+    [
+     "",
+     "crates",
+     "interim"
+    ],
+    [
+     "",
+     "crates",
+     "itertools"
+    ],
+    [
+     "",
+     "crates",
+     "locked-tripwire"
+    ],
+    [
+     "",
+     "crates",
+     "nix"
+    ],
+    [
+     "",
+     "crates",
+     "nix-pty"
+    ],
+    [
+     "",
+     "crates",
+     "norm"
+    ],
+    [
+     "",
+     "crates",
+     "opentelemetry-otlp"
+    ],
+    [
+     "",
+     "crates",
+     "opentelemetry_sdk"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "portable-pty"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "rpassword"
+    ],
+    [
+     "",
+     "crates",
+     "runtime-format"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "sha2"
+    ],
+    [
+     "",
+     "crates",
+     "shlex"
+    ],
+    [
+     "",
+     "crates",
+     "sysinfo"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tiny-bip39"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-appender"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-opentelemetry"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-bash"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-fish"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-powershell"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "opentelemetry",
+     "crates",
+     "opentelemetry"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "ratatui",
+     "crates",
+     "ratatui"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlite",
+     "crates",
+     "rusqlite"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ],
+    [
+     "windows-rs",
+     "crates",
+     "windows-sys"
+    ]
+   ],
+   "paths": [
+    "crates/atuin"
+   ],
+   "technologies": [
+    "cargo",
+    "clap",
+    "opentelemetry",
+    "proptest",
+    "ratatui",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlite",
+    "tempfile-rust",
+    "tokio",
+    "windows-rs"
+   ]
+  },
+  "atuin-ai": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "arboard"
+    ],
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-daemon"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "base64"
+    ],
+    [
+     "",
+     "crates",
+     "chrono"
+    ],
+    [
+     "",
+     "crates",
+     "chrono-humanize"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "eventsource-stream"
+    ],
+    [
+     "",
+     "crates",
+     "eye_declare"
+    ],
+    [
+     "",
+     "crates",
+     "eye_declare_engine"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "fs-err"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "glob-match"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "imara-diff"
+    ],
+    [
+     "",
+     "crates",
+     "interim"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "pulldown-cmark"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "rmcp"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "schemars"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "shellexpand"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-bash"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-fish"
+    ],
+    [
+     "",
+     "crates",
+     "tui-textarea-2"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-segmentation"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "",
+     "crates",
+     "yaml-rust2"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "ratatui",
+     "crates",
+     "ratatui"
+    ],
+    [
+     "ratatui",
+     "crates",
+     "ratatui-core"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-ai"
+   ],
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "proptest",
+    "ratatui",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "atuin-cli-docs": {
+   "libraries": [],
+   "paths": [
+    "docs"
+   ],
+   "technologies": []
+  },
+  "atuin-client": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "base64"
+    ],
+    [
+     "",
+     "crates",
+     "config"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "dirs"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "fs-err"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "indicatif"
+    ],
+    [
+     "",
+     "crates",
+     "interim"
+    ],
+    [
+     "",
+     "crates",
+     "itertools"
+    ],
+    [
+     "",
+     "crates",
+     "memchr"
+    ],
+    [
+     "",
+     "crates",
+     "minspan"
+    ],
+    [
+     "",
+     "crates",
+     "mlua"
+    ],
+    [
+     "",
+     "crates",
+     "notify"
+    ],
+    [
+     "",
+     "crates",
+     "palette"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "pretty_assertions"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest-middleware"
+    ],
+    [
+     "",
+     "crates",
+     "rmp-serde"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paserk"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paseto"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "serde_ignored"
+    ],
+    [
+     "",
+     "crates",
+     "serde_regex"
+    ],
+    [
+     "",
+     "crates",
+     "serde_with"
+    ],
+    [
+     "",
+     "crates",
+     "sql-builder"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-futures"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-normalization"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "zstd"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlite",
+     "crates",
+     "libsqlite3-sys"
+    ],
+    [
+     "sqlite",
+     "crates",
+     "rusqlite"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ],
+    [
+     "wiremock-rs",
+     "crates",
+     "wiremock"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-client"
+   ],
+   "technologies": [
+    "cargo",
+    "clap",
+    "proptest",
+    "protobuf",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlite",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio",
+    "wiremock-rs"
+   ]
+  },
+  "atuin-common": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "base64"
+    ],
+    [
+     "",
+     "crates",
+     "bytes"
+    ],
+    [
+     "",
+     "crates",
+     "bytesize"
+    ],
+    [
+     "",
+     "crates",
+     "colored"
+    ],
+    [
+     "",
+     "crates",
+     "config"
+    ],
+    [
+     "",
+     "crates",
+     "crypto_secretbox"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "dirs"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "flume"
+    ],
+    [
+     "",
+     "crates",
+     "fs-err"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "getrandom"
+    ],
+    [
+     "",
+     "crates",
+     "glob-match"
+    ],
+    [
+     "",
+     "crates",
+     "humantime"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed-fl"
+    ],
+    [
+     "",
+     "crates",
+     "imara-diff"
+    ],
+    [
+     "",
+     "crates",
+     "itertools"
+    ],
+    [
+     "",
+     "crates",
+     "libc"
+    ],
+    [
+     "",
+     "crates",
+     "memchr"
+    ],
+    [
+     "",
+     "crates",
+     "notify"
+    ],
+    [
+     "",
+     "crates",
+     "notify-debouncer-full"
+    ],
+    [
+     "",
+     "crates",
+     "num-traits"
+    ],
+    [
+     "",
+     "crates",
+     "objc2"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-foundation"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-service-management"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "pretty_assertions"
+    ],
+    [
+     "",
+     "crates",
+     "ref-cast"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "rmp"
+    ],
+    [
+     "",
+     "crates",
+     "rmp-serde"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paserk"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paseto"
+    ],
+    [
+     "",
+     "crates",
+     "schemars"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "serde_with"
+    ],
+    [
+     "",
+     "crates",
+     "sha2"
+    ],
+    [
+     "",
+     "crates",
+     "shellexpand"
+    ],
+    [
+     "",
+     "crates",
+     "shlex"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "sysinfo"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tiny-bip39"
+    ],
+    [
+     "",
+     "crates",
+     "tokio-util"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-segmentation"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "",
+     "crates",
+     "yaml-rust2"
+    ],
+    [
+     "",
+     "crates",
+     "zeroize"
+    ],
+    [
+     "",
+     "crates",
+     "zstd"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlite",
+     "crates",
+     "libsqlite3-sys"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ],
+    [
+     "windows-rs",
+     "crates",
+     "windows-sys"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-common"
+   ],
+   "technologies": [
+    "cargo",
+    "proptest",
+    "protobuf",
+    "python",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlite",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio",
+    "typescript",
+    "windows-rs"
+   ]
+  },
+  "atuin-daemon": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-history"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-kv"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-octavo"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-scripts"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-service-manager"
+    ],
+    [
+     "",
+     "crates",
+     "daemonix"
+    ],
+    [
+     "",
+     "crates",
+     "dashmap"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "fixedbitset"
+    ],
+    [
+     "",
+     "crates",
+     "fjall"
+    ],
+    [
+     "",
+     "crates",
+     "frizbee"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "http"
+    ],
+    [
+     "",
+     "crates",
+     "hyper-util"
+    ],
+    [
+     "",
+     "crates",
+     "itertools"
+    ],
+    [
+     "",
+     "crates",
+     "lasso"
+    ],
+    [
+     "",
+     "crates",
+     "listenfd"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "plist"
+    ],
+    [
+     "",
+     "crates",
+     "protox"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "serde_with"
+    ],
+    [
+     "",
+     "crates",
+     "service-manager"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tokio-stream"
+    ],
+    [
+     "",
+     "crates",
+     "tokio-util"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost-build"
+    ],
+    [
+     "",
+     "crates",
+     "tower"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "grpc",
+     "crates",
+     "tonic"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost-types"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-daemon"
+   ],
+   "technologies": [
+    "cargo",
+    "grpc",
+    "proptest",
+    "protobuf",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "atuin-domain": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "http"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "pretty_assertions"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest-middleware"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tower"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "whoami"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "axum",
+     "crates",
+     "axum"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ],
+    [
+     "wiremock-rs",
+     "crates",
+     "wiremock"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-domain"
+   ],
+   "technologies": [
+    "axum",
+    "cargo",
+    "proptest",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlx-rust",
+    "tokio",
+    "wiremock-rs"
+   ]
+  },
+  "atuin-dotfiles": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "crypto_secretbox"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "rmp"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-dotfiles"
+   ],
+   "technologies": [
+    "cargo",
+    "rstest",
+    "rust",
+    "serde",
+    "tokio"
+   ]
+  },
+  "atuin-history": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-segmentation"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-history"
+   ],
+   "technologies": [
+    "cargo",
+    "rstest",
+    "rust",
+    "serde"
+   ]
+  },
+  "atuin-kv": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rmp"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-kv"
+   ],
+   "technologies": [
+    "cargo",
+    "rstest",
+    "rust",
+    "sqlx-rust",
+    "tokio"
+   ]
+  },
+  "atuin-octavo": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "hyper-tls"
+    ],
+    [
+     "",
+     "crates",
+     "hyper-util"
+    ],
+    [
+     "",
+     "crates",
+     "native-tls"
+    ],
+    [
+     "",
+     "crates",
+     "protox"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost-build"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-types"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "grpc",
+     "crates",
+     "tonic"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost"
+    ],
+    [
+     "protobuf",
+     "crates",
+     "prost-types"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-octavo"
+   ],
+   "technologies": [
+    "cargo",
+    "grpc",
+    "protobuf",
+    "rstest",
+    "rust",
+    "serde-json",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "atuin-pty-proxy": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vte"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "libc"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "portable-pty"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-pty-proxy"
+   ],
+   "technologies": [
+    "cargo",
+    "clap",
+    "proptest",
+    "rstest",
+    "rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "atuin-scripts": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rmp"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "sql-builder"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "minijinja",
+     "crates",
+     "minijinja"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "serde-json",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-scripts"
+   ],
+   "technologies": [
+    "cargo",
+    "minijinja",
+    "rstest",
+    "rust",
+    "serde",
+    "serde-json",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "atuin-server": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "argon2"
+    ],
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "config"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "fs-err"
+    ],
+    [
+     "",
+     "crates",
+     "futures-util"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "ipnet"
+    ],
+    [
+     "",
+     "crates",
+     "metrics"
+    ],
+    [
+     "",
+     "crates",
+     "percent-encoding"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "rpassword"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tower"
+    ],
+    [
+     "",
+     "crates",
+     "tower-http"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-tree"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "axum",
+     "crates",
+     "axum"
+    ],
+    [
+     "clap",
+     "crates",
+     "clap"
+    ],
+    [
+     "prometheus",
+     "crates",
+     "metrics-exporter-prometheus"
+    ],
+    [
+     "proptest",
+     "crates",
+     "proptest"
+    ],
+    [
+     "rstest",
+     "crates",
+     "rstest"
+    ],
+    [
+     "serde",
+     "crates",
+     "serde"
+    ],
+    [
+     "sqlx-rust",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "tempfile-rust",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "tokio",
+     "crates",
+     "tokio"
+    ]
+   ],
+   "paths": [
+    "crates/atuin-server"
+   ],
+   "technologies": [
+    "axum",
+    "cargo",
+    "clap",
+    "prometheus",
+    "proptest",
+    "rstest",
+    "rust",
+    "serde",
+    "sqlx-rust",
+    "tempfile-rust",
+    "tokio"
+   ]
+  },
+  "project": {
+   "libraries": [
+    [
+     "",
+     "crates",
+     "ansi-to-tui"
+    ],
+    [
+     "",
+     "crates",
+     "arboard"
+    ],
+    [
+     "",
+     "crates",
+     "argon2"
+    ],
+    [
+     "",
+     "crates",
+     "async-stream"
+    ],
+    [
+     "",
+     "crates",
+     "async-trait"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-ai"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-client"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-common"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-daemon"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-domain"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-dotfiles"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-history"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-kv"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-octavo"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-pty-proxy"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-scripts"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-server"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-service-manager"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vt100"
+    ],
+    [
+     "",
+     "crates",
+     "atuin-vte"
+    ],
+    [
+     "",
+     "crates",
+     "axoupdater"
+    ],
+    [
+     "",
+     "crates",
+     "axum"
+    ],
+    [
+     "",
+     "crates",
+     "base64"
+    ],
+    [
+     "",
+     "crates",
+     "bytes"
+    ],
+    [
+     "",
+     "crates",
+     "bytesize"
+    ],
+    [
+     "",
+     "crates",
+     "chrono"
+    ],
+    [
+     "",
+     "crates",
+     "chrono-humanize"
+    ],
+    [
+     "",
+     "crates",
+     "clap"
+    ],
+    [
+     "",
+     "crates",
+     "clap-couture"
+    ],
+    [
+     "",
+     "crates",
+     "clap_complete"
+    ],
+    [
+     "",
+     "crates",
+     "clap_complete_nushell"
+    ],
+    [
+     "",
+     "crates",
+     "colored"
+    ],
+    [
+     "",
+     "crates",
+     "config"
+    ],
+    [
+     "",
+     "crates",
+     "const_format"
+    ],
+    [
+     "",
+     "crates",
+     "crossterm"
+    ],
+    [
+     "",
+     "crates",
+     "crypto_secretbox"
+    ],
+    [
+     "",
+     "crates",
+     "daemonix"
+    ],
+    [
+     "",
+     "crates",
+     "dashmap"
+    ],
+    [
+     "",
+     "crates",
+     "derive_more"
+    ],
+    [
+     "",
+     "crates",
+     "dirs"
+    ],
+    [
+     "",
+     "crates",
+     "easy-cast"
+    ],
+    [
+     "",
+     "crates",
+     "enum_dispatch"
+    ],
+    [
+     "",
+     "crates",
+     "eventsource-stream"
+    ],
+    [
+     "",
+     "crates",
+     "eye_declare"
+    ],
+    [
+     "",
+     "crates",
+     "eye_declare_engine"
+    ],
+    [
+     "",
+     "crates",
+     "eyre"
+    ],
+    [
+     "",
+     "crates",
+     "fixedbitset"
+    ],
+    [
+     "",
+     "crates",
+     "fjall"
+    ],
+    [
+     "",
+     "crates",
+     "flume"
+    ],
+    [
+     "",
+     "crates",
+     "frizbee"
+    ],
+    [
+     "",
+     "crates",
+     "fs-err"
+    ],
+    [
+     "",
+     "crates",
+     "futures"
+    ],
+    [
+     "",
+     "crates",
+     "futures-util"
+    ],
+    [
+     "",
+     "crates",
+     "getrandom"
+    ],
+    [
+     "",
+     "crates",
+     "glob-match"
+    ],
+    [
+     "",
+     "crates",
+     "http"
+    ],
+    [
+     "",
+     "crates",
+     "humantime"
+    ],
+    [
+     "",
+     "crates",
+     "hyper-tls"
+    ],
+    [
+     "",
+     "crates",
+     "hyper-util"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed"
+    ],
+    [
+     "",
+     "crates",
+     "i18n-embed-fl"
+    ],
+    [
+     "",
+     "crates",
+     "imara-diff"
+    ],
+    [
+     "",
+     "crates",
+     "indicatif"
+    ],
+    [
+     "",
+     "crates",
+     "interim"
+    ],
+    [
+     "",
+     "crates",
+     "ipnet"
+    ],
+    [
+     "",
+     "crates",
+     "itertools"
+    ],
+    [
+     "",
+     "crates",
+     "lasso"
+    ],
+    [
+     "",
+     "crates",
+     "libc"
+    ],
+    [
+     "",
+     "crates",
+     "libsqlite3-sys"
+    ],
+    [
+     "",
+     "crates",
+     "listenfd"
+    ],
+    [
+     "",
+     "crates",
+     "locked-tripwire"
+    ],
+    [
+     "",
+     "crates",
+     "memchr"
+    ],
+    [
+     "",
+     "crates",
+     "metrics"
+    ],
+    [
+     "",
+     "crates",
+     "metrics-exporter-prometheus"
+    ],
+    [
+     "",
+     "crates",
+     "minijinja"
+    ],
+    [
+     "",
+     "crates",
+     "minspan"
+    ],
+    [
+     "",
+     "crates",
+     "mlua"
+    ],
+    [
+     "",
+     "crates",
+     "native-tls"
+    ],
+    [
+     "",
+     "crates",
+     "norm"
+    ],
+    [
+     "",
+     "crates",
+     "notify"
+    ],
+    [
+     "",
+     "crates",
+     "notify-debouncer-full"
+    ],
+    [
+     "",
+     "crates",
+     "num-traits"
+    ],
+    [
+     "",
+     "crates",
+     "objc2"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-foundation"
+    ],
+    [
+     "",
+     "crates",
+     "objc2-service-management"
+    ],
+    [
+     "",
+     "crates",
+     "opentelemetry"
+    ],
+    [
+     "",
+     "crates",
+     "opentelemetry-otlp"
+    ],
+    [
+     "",
+     "crates",
+     "opentelemetry_sdk"
+    ],
+    [
+     "",
+     "crates",
+     "palette"
+    ],
+    [
+     "",
+     "crates",
+     "parking_lot"
+    ],
+    [
+     "",
+     "crates",
+     "percent-encoding"
+    ],
+    [
+     "",
+     "crates",
+     "plist"
+    ],
+    [
+     "",
+     "crates",
+     "portable-pty"
+    ],
+    [
+     "",
+     "crates",
+     "pretty_assertions"
+    ],
+    [
+     "",
+     "crates",
+     "proptest"
+    ],
+    [
+     "",
+     "crates",
+     "prost"
+    ],
+    [
+     "",
+     "crates",
+     "prost-types"
+    ],
+    [
+     "",
+     "crates",
+     "protox"
+    ],
+    [
+     "",
+     "crates",
+     "pulldown-cmark"
+    ],
+    [
+     "",
+     "crates",
+     "rand"
+    ],
+    [
+     "",
+     "crates",
+     "ratatui"
+    ],
+    [
+     "",
+     "crates",
+     "ratatui-core"
+    ],
+    [
+     "",
+     "crates",
+     "ref-cast"
+    ],
+    [
+     "",
+     "crates",
+     "regex"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest"
+    ],
+    [
+     "",
+     "crates",
+     "reqwest-middleware"
+    ],
+    [
+     "",
+     "crates",
+     "rmcp"
+    ],
+    [
+     "",
+     "crates",
+     "rmp"
+    ],
+    [
+     "",
+     "crates",
+     "rmp-serde"
+    ],
+    [
+     "",
+     "crates",
+     "rpassword"
+    ],
+    [
+     "",
+     "crates",
+     "rstest"
+    ],
+    [
+     "",
+     "crates",
+     "runtime-format"
+    ],
+    [
+     "",
+     "crates",
+     "rusqlite"
+    ],
+    [
+     "",
+     "crates",
+     "rust-embed"
+    ],
+    [
+     "",
+     "crates",
+     "rustix"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paserk"
+    ],
+    [
+     "",
+     "crates",
+     "rusty_paseto"
+    ],
+    [
+     "",
+     "crates",
+     "schemars"
+    ],
+    [
+     "",
+     "crates",
+     "secrecy"
+    ],
+    [
+     "",
+     "crates",
+     "semver"
+    ],
+    [
+     "",
+     "crates",
+     "serde"
+    ],
+    [
+     "",
+     "crates",
+     "serde_ignored"
+    ],
+    [
+     "",
+     "crates",
+     "serde_json"
+    ],
+    [
+     "",
+     "crates",
+     "serde_regex"
+    ],
+    [
+     "",
+     "crates",
+     "serde_with"
+    ],
+    [
+     "",
+     "crates",
+     "service-manager"
+    ],
+    [
+     "",
+     "crates",
+     "sha2"
+    ],
+    [
+     "",
+     "crates",
+     "shellexpand"
+    ],
+    [
+     "",
+     "crates",
+     "shlex"
+    ],
+    [
+     "",
+     "crates",
+     "sql-builder"
+    ],
+    [
+     "",
+     "crates",
+     "sqlx"
+    ],
+    [
+     "",
+     "crates",
+     "strum"
+    ],
+    [
+     "",
+     "crates",
+     "strum_macros"
+    ],
+    [
+     "",
+     "crates",
+     "sysinfo"
+    ],
+    [
+     "",
+     "crates",
+     "tempfile"
+    ],
+    [
+     "",
+     "crates",
+     "thiserror"
+    ],
+    [
+     "",
+     "crates",
+     "time"
+    ],
+    [
+     "",
+     "crates",
+     "tiny-bip39"
+    ],
+    [
+     "",
+     "crates",
+     "tokio"
+    ],
+    [
+     "",
+     "crates",
+     "tokio-stream"
+    ],
+    [
+     "",
+     "crates",
+     "tokio-util"
+    ],
+    [
+     "",
+     "crates",
+     "toml"
+    ],
+    [
+     "",
+     "crates",
+     "toml_edit"
+    ],
+    [
+     "",
+     "crates",
+     "tonic"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-prost-build"
+    ],
+    [
+     "",
+     "crates",
+     "tonic-types"
+    ],
+    [
+     "",
+     "crates",
+     "tower"
+    ],
+    [
+     "",
+     "crates",
+     "tower-http"
+    ],
+    [
+     "",
+     "crates",
+     "tracing"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-appender"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-futures"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-opentelemetry"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-subscriber"
+    ],
+    [
+     "",
+     "crates",
+     "tracing-tree"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-bash"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-fish"
+    ],
+    [
+     "",
+     "crates",
+     "tree-sitter-powershell"
+    ],
+    [
+     "",
+     "crates",
+     "tui-textarea-2"
+    ],
+    [
+     "",
+     "crates",
+     "typed-builder"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-normalization"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-segmentation"
+    ],
+    [
+     "",
+     "crates",
+     "unicode-width"
+    ],
+    [
+     "",
+     "crates",
+     "url"
+    ],
+    [
+     "",
+     "crates",
+     "uuid"
+    ],
+    [
+     "",
+     "crates",
+     "whoami"
+    ],
+    [
+     "",
+     "crates",
+     "windows-sys"
+    ],
+    [
+     "",
+     "crates",
+     "wiremock"
+    ],
+    [
+     "",
+     "crates",
+     "xxhash-rust"
+    ],
+    [
+     "",
+     "crates",
+     "yaml-rust2"
+    ],
+    [
+     "",
+     "crates",
+     "zeroize"
+    ],
+    [
+     "",
+     "crates",
+     "zstd"
+    ],
+    [
+     "",
+     "github-actions",
+     "DeterminateSystems/nix-installer-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "DeterminateSystems/update-flake-lock"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/attest-build-provenance"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/checkout"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/download-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "actions/upload-artifact"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/setup-uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "astral-sh/uv"
+    ],
+    [
+     "",
+     "github-actions",
+     "devcontainers/ci"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/metadata-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "docker/setup-buildx-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "dtolnay/rust-toolchain"
+    ],
+    [
+     "",
+     "github-actions",
+     "pandoc/actions"
+    ],
+    [
+     "",
+     "github-actions",
+     "pandoc/actions/setup"
+    ],
+    [
+     "",
+     "github-actions",
+     "taiki-e/install-action"
+    ],
+    [
+     "",
+     "github-actions",
+     "ubuntu"
+    ],
+    [
+     "depotdev",
+     "github-actions",
+     "depot/build-push-action"
+    ],
+    [
+     "depotdev",
+     "github-actions",
+     "depot/setup-action"
+    ],
+    [
+     "docker",
+     "github-actions",
+     "docker/login-action"
+    ]
+   ],
+   "paths": [
+    "."
+   ],
+   "technologies": [
+    "bash",
+    "cargo",
+    "dependabot",
+    "depotdev",
+    "docker",
+    "github.actions",
+    "rust",
+    "vale"
+   ]
+  }
+ },
+ "network": [
+  {
+   "host": "github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "cargo"
+  },
+  {
+   "host": "codeload.github.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "cargo"
+  },
+  {
+   "host": "objects.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "cargo"
+  },
+  {
+   "host": "release-assets.githubusercontent.com",
+   "port": "443",
+   "reply": "once",
+   "tool": "cargo"
+  }
+ ],
+ "open": [
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "opentelemetry",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "ratatui",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "windows-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "sqlite",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin"
+  },
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "ratatui",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-ai"
+  },
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "sqlite",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "protobuf",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "wiremock-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-client"
+  },
+  {
+   "candidate": "sqlite",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "protobuf",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "windows-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-common"
+  },
+  {
+   "candidate": "protobuf",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "grpc",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-daemon"
+  },
+  {
+   "candidate": "axum",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "wiremock-rs",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-domain"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-dotfiles"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-dotfiles"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-dotfiles"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-history"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-history"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-kv"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-kv"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-kv"
+  },
+  {
+   "candidate": "protobuf",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "grpc",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-octavo"
+  },
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-pty-proxy"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-pty-proxy"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-pty-proxy"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-pty-proxy"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-pty-proxy"
+  },
+  {
+   "candidate": "minijinja",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "serde-json",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-scripts"
+  },
+  {
+   "candidate": "axum",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "clap",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "prometheus",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "serde",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "sqlx-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "tokio",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "proptest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "rstest",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "tempfile-rust",
+   "component": false,
+   "issue": "scope",
+   "module": "atuin-server"
+  },
+  {
+   "candidate": "docker",
+   "component": false,
+   "issue": "scope",
+   "module": "project"
+  },
+  {
+   "candidate": "depotdev",
+   "component": false,
+   "issue": "scope",
+   "module": "project"
+  },
+  {
+   "candidate": "github-actions:actions/checkout",
+   "component": true,
+   "issue": "omission",
+   "module": "project"
+  },
+  {
+   "candidate": "github-actions:ubuntu",
+   "component": true,
+   "issue": "omission",
+   "module": "project"
+  }
+ ],
+ "repo": "https://github.com/atuinsh/atuin",
+ "sources": {
+  "angular-workspace": "not_needed",
+  "ant": "not_needed",
+  "autotools": "not_needed",
+  "autotools-model": "not_needed",
+  "bazel": "not_needed",
+  "buildkit": "ran",
+  "cargo": "ran",
+  "clojure": "not_needed",
+  "cmake": "not_needed",
+  "compose": "not_needed",
+  "dotnet": "not_needed",
+  "gitmodules": "not_needed",
+  "just": "not_needed",
+  "jvm-files": "not_needed",
+  "lerna": "not_needed",
+  "make": "not_needed",
+  "meson": "not_needed",
+  "mise": "not_needed",
+  "modules.py": "ran",
+  "nx": "not_needed",
+  "profiles": "not_needed",
+  "profiles-files": "not_needed",
+  "project-files": "not_needed",
+  "python-build": "ran",
+  "python-tests": "not_needed",
+  "renovate": "ran",
+  "requirements": "not_needed",
+  "sbt": "not_needed",
+  "stack-analyser": "ran",
+  "task": "not_needed",
+  "tox": "not_needed",
+  "tsc": "not_needed",
+  "turbo": "not_needed",
+  "uv": "ran",
+  "uv-pip": "not_needed",
+  "vcpkg": "not_needed",
+  "zig": "not_needed"
+ }
+}
