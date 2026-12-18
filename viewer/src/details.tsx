@@ -32,8 +32,8 @@ function collectTechnologies(view: View): Technology[] {
   return [...seen.values()];
 }
 
+// Drawn only when there is something to list: the callers check `items` and `others` (sigrid-check R15).
 function Technologies({ items, others = 0 }: { items: Technology[]; others?: number }) {
-  if (!items.length && others === 0) return null;
   return <Section title="Tecnologie" level={3} icon={<Icon name="labels" />}>
     {items.length > 0 && <DescriptionList items={items.map(item => ({
       name: <Cluster wrap={false}><Mark image={imageOf(item.mark)} icon="labels" />{item.name}</Cluster>,
@@ -67,7 +67,7 @@ function ProjectDetails({ model }: { model: Model }) {
         { name: 'File fuori dai gruppi', value: number(view.unassigned.count) },
       ]} />
     </Section>
-    <Technologies items={technologies} />
+    {technologies.length > 0 && <Technologies items={technologies} />}
   </>;
 }
 
@@ -139,7 +139,7 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
       node?.freshness ? { name: 'Scheda', value: FRESHNESS_LABEL[node.freshness] ?? node.freshness } : null,
     ]} />
     {node && node.kind === 'schermata' && <ScreenFlows model={model} flows={node.flows ?? []} />}
-    {thing.projects && <Technologies items={thing.projects} others={thing.other_dependencies} />}
+    {thing.projects && (thing.projects.length > 0 || (thing.other_dependencies ?? 0) > 0) && <Technologies items={thing.projects} others={thing.other_dependencies} />}
     {related.length > 0 && <Section title="Relazioni visibili" level={3} icon={<Icon name="link" />}>
       <Listed label="Relazioni visibili" first={LINKS} more={MORE.links} items={related.map(edge => {
         const outgoing = edge.source === thing.id;
