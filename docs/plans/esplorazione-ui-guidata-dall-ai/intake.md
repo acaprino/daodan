@@ -52,13 +52,30 @@ La colonna «Stato» riguarda Daodan. I nomi portano ai sorgenti, alle licenze e
 | [Midscene](../../research/prompt-ui-tools.md#midscene) | Continuità della sessione: conservare la storia, rivalutare le azioni dopo ogni mossa e riusare le operazioni del dispositivo. | Nel ciclo diretto `ComputerDevice` cattura lo schermo privato e preme un punto. | Percorso Tk → punto → Tk riuscito. Il pianificatore Midscene resta in una [prova separata](../../../benchmarks/ui-vision/midscene.md#one-planner-with-multiple-readers). |
 | [Agent TARS](../../research/prompt-ui-tools.md#agent-tars) | Alternanza fra strumenti nativi e visivi nello stesso ciclo. | Il modello può chiedere una cattura anche se vede qualche controllo nativo. | Scelta verificata con Sonnet in `web-partial` e `tk-partial`. |
 | [Playwright e Playwright MCP](../../research/prompt-ui-tools.md#playwright-e-playwright-mcp) | Osservazione ed esecuzione web: pagina, snapshot accessibile, riferimenti e azioni del browser. | L’esplorazione prosegue nella scheda che ha inviato il form. | Playwright in uso. MCP sullo stesso contesto da provare. |
-| [FlowState](../../research/prompt-ui-tools.md#flowstate) | Memoria, grafo degli stati ed esplorazione autonoma. | Distinguere più stati alla stessa URL, distribuire i gesti tra percorsi, campionare righe ripetute e registrare gli esiti. | [Implementazione di Daodan](memoria-e-stati.md) nel benchmark. La modalità `frontier` ha esplorato [ConvertX](../../../benchmarks/ui-vision/convertx.md#open-exploration) senza modello. |
-| [Daodan](../../architecture/services/ui-agent/README.md) | Correlazione con il codice e verifica della copertura. | Confrontare dopo ogni gesto lo stato della GUI e le funzioni osservate. | [Test su snapshot Python](../../../tests/test_ui_memory_and_planner.py) e misure nel browser su ConvertX. Manca ancora la correlazione con il server Bun. |
+| [FlowState](../../research/prompt-ui-tools.md#flowstate) | Memoria, grafo degli stati ed esplorazione autonoma. | Distinguere più stati alla stessa URL, distribuire i gesti tra percorsi, campionare righe ripetute e registrare gli esiti. | [Implementazione di Daodan](memoria-e-stati.md) nel benchmark, [idea per idea qui sotto](#flowstate-idea-per-idea). La modalità `frontier` ha esplorato [ConvertX](../../../benchmarks/ui-vision/convertx.md#open-exploration) senza modello. |
+| [Daodan](../../architecture/services/ui-agent/README.md) | Correlazione con il codice, verifica della copertura e una sola sessione per pianificatore e modello. | Confrontare dopo ogni gesto lo stato della GUI e le funzioni osservate; prestare la sessione al modello solo dove il pianificatore non sceglie. | [Test della sessione ibrida](../../../tests/test_ui_hybrid.py) e misure nel browser su ConvertX. Il server Bun resta senza attribuzione nel prodotto. |
 | [Cua Driver](../../research/prompt-ui-tools.md#cua-driver) | Chiedere la struttura della finestra, l’immagine o entrambe. Legare il controllo alla vista che l’ha prodotto. | Su Linux valutare se raggiunge più controlli dei lettori di Daodan. Su Windows studiare UI Automation. | Driver da valutare. |
 | [Mukade](../../research/prompt-ui-tools.md#mukade) | Usare il motore scelto in Daodan e gli strumenti MCP autorizzati. | Un solo canale per testo e immagini, senza accesso generale al browser o al desktop. | `ask remote` verificato sul web e su finestre Python. Trasporto delle immagini con harness locali da verificare. |
 
 Tra le [alternative in riserva](../../research/prompt-ui-tools.md#alternative-tenute-in-riserva)
 ci sono AutoCua per le immagini annotate e OpenAdapt per la verifica del replay.
+
+### FlowState idea per idea
+
+Sorgenti letti al commit [`9fe9ea5`](https://github.com/AnujanKopu/wsm-browser-agent/tree/9fe9ea5b3e034807689f430628a46c70f08eca8c) (MIT), senza eseguirli.
+Nessun file è copiato: Daodan riscrive le idee nel proprio benchmark.
+
+| Idea di FlowState | In Daodan | Perché |
+| --- | --- | --- |
+| Identità esatta: URL normalizzato e modale per bucket, poi scheletro e firma delle azioni | **Adottata**, con lo stato dei controlli (`checked`, `expanded`) nella firma | Separa «nessuna selezione» da «elementi selezionati» alla stessa URL. |
+| Ripiego fuzzy solo se SimHash e dHash sono entrambi vicini (6 e 8 bit) | **Adottata.** Il dHash usa la media di 9 × 8 celle, come il ridimensionamento di Pillow | Pillow non è una dipendenza. Il campionamento di 72 pixel fondeva ritagli diversi. |
+| Frontiera: prima modali e menu aperti, poi equità fra percorsi | **Adottata**, con il codice statico non ancora osservato come seconda chiave | La copertura del codice è l’obiettivo del passo 7. |
+| Famiglie: due campioni, un terzo se divergono | **Parziale.** Il collasso chiede anche lo stesso profilo di codice; i nomi contano nella forma | FlowState confronta forme senza nomi. Daodan resta prudente finché un secondo progetto non mostra il bisogno. |
+| Archi dedotti verso stati con URL già noto | **Parziale.** Diventano `known_route` alla chiusura del registro, mai archi | Un link non premuto non ha misura di codice. |
+| `noop` scartato a GUI invariata | **Respinta** | Un gesto può eseguire codice nuovo senza cambiare la schermata. |
+| Replay per percorso e GET diretta | **Respinta** | Solo archi che l’adattatore dichiara ripetibili. Una GET può cambiare lo stato del server. |
+| Barra di navigazione globale deduplicata, categorie di sicurezza per parola, contesto di autenticazione nell’identità, ritorni con «Indietro» verificati | **Mancanti** | Ognuna vale per i siti visti da FlowState. Senza misura su più progetti resta una lacuna, non una regola. Login e azioni pericolose li filtra oggi l’adattatore. |
+| Strato LLM via LiteLLM | **Escluso** | Ogni chiamata AI passa da Mukade. |
 
 ### Cosa resta a Daodan (correlazione con il codice e verifica della copertura)
 

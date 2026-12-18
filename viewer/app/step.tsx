@@ -3,7 +3,7 @@
 // is kept: the way back is off on the first step, and the step takes the focus when it changes, named by its title.
 import { useEffect, useId } from 'react';
 import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
-import { useFocusKept } from '@acaprino/imago';
+import { useFocusKept } from '@acaprino/sigrid/shell';
 import { useMedia } from '@acaprino/sigrid';
 import { Button, Cell, Cluster, Column, Icon, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
 import type { Advice } from './advice.ts';

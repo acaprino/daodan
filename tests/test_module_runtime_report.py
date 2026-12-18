@@ -49,13 +49,102 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     ({"daodan": "other-build"}, "different Daodan commits"),
     ({"automatic_approvals": False}, "different network approval policies"),
     ({"discovery": True}, "different command discovery modes"),
+    ({"planner": "false"}, "invalid planner mode"),
     ({"memory_gb": 12}, "different memory"),
+    ({"skills": "both"}, "different plans"),
 ])
 def test_supplement_rejects_incompatible_measurements(tmp_path, runs, settings, message):
     first, second = runs
     shard(second, {"beta": {"commit": "beta", "state": "ran"}}, **settings)
     with pytest.raises(ValueError, match=message):
         SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+
+
+def test_planner_budget_is_per_project_module_and_round_and_includes_retries(tmp_path, runs):
+    first, second = runs
+    calls = [{"task": "runnable", "sent_chars": 1000}, {"module": "", "sent_chars": 65_000},
+             {"module": "web", "sent_chars": 65_000, "attempts": 2},
+             {"module": "web", "sent_chars": 5_000}, {"module": "web", "round": 2, "sent_chars": 65_000}]
+
+    def measured(name):
+        return {"commit": name, "state": "ran", "discovery": {"state": "ran", "output": {"modules": {}},
+                "gateway": {"calls": [{"answered": False, **call} for call in calls]}}}
+
+    shard(first, {"alpha": measured("alpha"), "beta": measured("beta")}, discovery=True, planner=True)
+    report = SUMMARY(tmp_path, first, tmp_path / "report")
+    assert report["max_caratteri_per_modulo_e_giro"] == 135_000
+    calls[3]["sent_chars"] += 1
+    shard(second, {"beta": measured("beta")}, discovery=True, planner=True)
+    with pytest.raises(ValueError, match="beta: module 'web', round 1: 135001 characters exceed 135000"):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second, partial=True)
+    del calls[3]["module"]
+    shard(second, {"beta": measured("beta")}, discovery=True, planner=True)
+    with pytest.raises(ValueError, match="invalid planner call measurements"):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+
+
+@pytest.mark.parametrize(("fallback", "coverage"), [
+    ("failed", "solo_base_errore"), ("stale", "solo_base_revisione_diversa"), ("empty", "solo_base_piano_vuoto")
+])
+def test_native_verification_after_an_unusable_plan_is_visible_without_model_credit(tmp_path, runs, fallback, coverage):
+    first, _ = runs
+    model = {"state": "ran", "gateway": {"calls": [{"answered": True, "module": "web", "sent_chars": 200}]}}
+    if fallback == "stale":
+        model["output"] = {"modules": {"web": {"plan": [{"type": "start"}]}}}
+    elif fallback == "failed":
+        model.update(state="failed", gaps=[{"kind": "box_answer_malformed"}])
+    else:
+        model["output"] = {"modules": {"web": {"plan": []}}}
+    row = {"commit": "alpha", "state": "ran", "starts": [{"root": "."}], "apps": [{"state": "ready"}],
+           "discovery": model, "planner_fallback": fallback, "selected_proposals": []}
+    shard(first, {"alpha": row}, discovery=True, planner=True)
+    report = SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+    assert report["max_caratteri_per_modulo_e_giro"] == 200
+    totals = report["rilevamento_llm"]
+    assert totals[coverage] == 1 and totals["comandi_llm"] == 0
+    assert "progetti_con_proposta_avviata" not in totals
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert entry["pronti"] == "1" and entry["avvii_llm"] == "0" and entry["completezza_llm"] == coverage
+    if fallback == "failed":
+        assert entry["errori_llm"] == "box_answer_malformed"
+
+
+def test_planner_cannot_mix_model_profiles_or_run_without_discovery(tmp_path, runs):
+    first, second = runs
+    shard(second, {}, discovery=False, planner=True)
+    with pytest.raises(ValueError, match="different planner modes"):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+    shard(first, {}, discovery=False, planner=True)
+    with pytest.raises(ValueError, match="requires command discovery"):
+        SUMMARY(tmp_path, first, tmp_path / "report")
+    shard(first, {}, discovery=True, planner=True, endpoint="small")
+    shard(second, {}, discovery=True, planner=True, endpoint="large")
+    with pytest.raises(ValueError, match="different planner endpoints"):
+        SUMMARY(tmp_path, first, tmp_path / "report", supplement=second)
+
+
+def test_unchanged_correction_costs_its_own_round_and_cannot_hide_a_retry(tmp_path, runs):
+    first, _ = runs
+    initial = {"module": "web", "sent_chars": 120_000, "answered": True}
+    retry = {"module": "web", "sent_chars": 66_000, "attempts": 2, "answered": True}
+    turn = {"round": 1, "calls": 1, "gateway": {"calls": [retry]}}
+    row = {"commit": "alpha", "state": "ran", "rounds": [{"round": 0}, turn], "correction": "plan_unchanged",
+           "discovery": {"state": "ran", "output": {"modules": {}}, "gateway": {"calls": [initial]}}}
+
+    def report():
+        shard(first, {"alpha": row}, discovery=True, planner=True, correct=3, skills="both")
+        return SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+
+    result = report()
+    assert result["skills"] == "both" and result["correct"] == 3
+    assert result["max_caratteri_per_modulo_e_giro"] == 132_000
+    retry["sent_chars"] = 68_000
+    with pytest.raises(ValueError, match="correction 1.*exceed"):
+        report()
+    del turn["gateway"]
+    with pytest.raises(ValueError, match="missing correction"):
+        report()
 
 
 def test_report_distinguishes_partial_responses_and_keeps_historical_call_counts_unknown(tmp_path, runs):

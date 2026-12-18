@@ -22,10 +22,12 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = "/repo"
 
-image = (modal.Image.debian_slim(python_version="3.13")
-         .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
-                      "procps", "kmod", "util-linux", "xz-utils", "git")
-         .pip_install("pytest", "jsonschema==4.26.0"))
+# What Kiri needs in the VM, before any file of the checkout (benchmarks/ui-vision/modal_kiri.py layers on it).
+base = (modal.Image.debian_slim(python_version="3.13")
+        .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
+                     "procps", "kmod", "util-linux", "xz-utils", "git")
+        .pip_install("pytest", "jsonschema==4.26.0"))
+image = base
 if (REPO / "AGENTS.md").is_file():
     # The VM imports Daodan's preparation code before it starts Kiri. Keep its dependencies in sync.
     image = image.pip_install_from_requirements(str(REPO / "daodan/core/requirements.txt"))

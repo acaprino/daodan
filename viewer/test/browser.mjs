@@ -1308,6 +1308,9 @@ try {
     await group.getByRole('heading', { name: 'Pagamenti', exact: true }).waitFor();
     assert.match(await group.getByRole('region', { name: 'Perimetro', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
     assert.match(await group.getByRole('region', { name: 'Modifiche a mano', exact: true }).innerText(), /Nome dell’analisi[\s\S]*MotoreOrdini/);
+    const nodeHistory = group.getByRole('list', { name: 'Cronologia del nodo', exact: true });
+    await nodeHistory.getByText('R1 · Analisi · daodan', { exact: true }).waitFor();
+    assert.match(await nodeHistory.innerText(), /R2 · Modifica a mano · ada[\s\S]*R1 · Analisi · daodan/);
     const restoreName = group.getByRole('button', { name: 'Torna al nome dell’analisi', exact: true });
     await restoreName.waitFor();
     await restoreName.click();
@@ -2489,19 +2492,19 @@ try {
     await win.goto('http://daodan.test/app/?token=test');
     await win.waitForFunction(() => window.setServerState);
     const asks = host => win.evaluate(one => window.setServerState({ egress: [{ tool: 'gradle', project: '/p', requests: [{ host: one, port: 443, address: null, network: false, declared_in: [] }] }] }), host);
-    const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').map(([, args]) => args));
+    const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:sigrid|notice').map(([, args]) => args));
     const drawer = win.getByRole('complementary', { name: 'Richieste', exact: true });
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
     assert.deepEqual(await onDesktop(), []);  // never on a run that is already over when the window opens
     await asks('repo.example.com');
     await drawer.waitFor();
-    await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:imago-shell|notice'));
+    await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:sigrid|notice'));
     assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
     await win.evaluate(running => window.setServerState({ run: { pass: { state: 'running' }, plan: running } }), plan);
     await win.getByRole('status').filter({ hasText: 'Analisi in corso' }).waitFor();
     await win.evaluate(() => window.setServerState({}));
     await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
-    await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').length === 2);
+    await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:sigrid|notice').length === 2);
     assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata con avvisi sulle dipendenze.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
     await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
     await win.keyboard.press('Space');
@@ -2518,7 +2521,7 @@ try {
   {
     quiet();
     const win = await opened(browser, { width: 1280, own: true });
-    const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|chrome').map(([, args]) => args.title));
+    const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:sigrid|chrome').map(([, args]) => args.title));
     const until = async (holds, what) => { for (const end = Date.now() + 8000; !await holds(); await win.waitForTimeout(50)) assert.ok(Date.now() < end, what); };
     const buttons = () => win.locator('[data-slot="window-controls"]').getByRole('button').evaluateAll(all => all.map(el => el.getAttribute('aria-label')));
     const bar = win.getByRole('toolbar', { name: 'Daodan', exact: true });

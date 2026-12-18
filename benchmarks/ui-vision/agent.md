@@ -143,6 +143,14 @@ python -B benchmarks/ui-vision/agent_probe.py --offline web-partial
 python -B benchmarks/ui-vision/agent_probe.py --offline tk-partial
 ```
 
+Add `--hybrid` to run one shared session instead: the planner presses what it can choose and
+leases Mukade only on a crop or an abort-only screen ([`explore(advisor)`](ui_agent.py)). It
+passes on evidence and on each lease's own trace (`hybrid_verdict`). These synthetic cases have
+not been run in that mode yet: they need an image with both the browser or desktop readers and
+Mukade. [ConvertX](convertx.md#one-session-two-authors) has the measured hybrid runs.
+When Mukade itself fails, the result keeps its fixed error kind (`engine_timeout`, `engine_spawn`)
+instead of `missing_reply`.
+
 For a separately authorized live run replace `--offline` with `--configured`. Set
 `DAODAN_LIVE_LLM=1`, the selected profile's key and `DAODAN_UI_ENGINE` to a remote profile
 such as `{"engine":"remote","endpoint":"janura-fast"}`. The probe also accepts

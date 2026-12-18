@@ -13,6 +13,7 @@ export type Edit = {
 };
 export type Revision = {
   rev: number; kind: string; author: string; created_at: string; summary: string; opened: number; closed: number; edits: Edit[];
+  via?: 'app' | 'cli' | 'mcp'; initiated_by?: string;
   pipeline?: { steps: PlanStep[] };
 };
 // Where the value that disagrees with a choice comes from: the analysis that brought it, its producer, whether it is declared by the
@@ -47,8 +48,21 @@ export const KEEPS: readonly { keep: Keep; label: string }[] = [
   { keep: 'manual', label: 'Tieni la modifica' }, { keep: 'incoming', label: 'Usa il valore in arrivo' }, { keep: 'analysis', label: 'Segui l’analisi' },
 ];
 
-export const fieldLabel = (path: string) =>
-  Object.values(FIELDS).find(field => field.path === path)?.label ?? (path.startsWith('/payload/') ? fieldName(path.slice('/payload/'.length)) : path);
+const GRAPH_FIELDS: Record<string, string> = {
+  status: 'Stato', species: 'Specie', position: 'Posizione', abstraction: 'Astrazione', catalog_id: 'Voce di catalogo',
+  module_category: 'Categoria del modulo', module_kind: 'Tipo di modulo', surfaces: 'Superfici', runnable: 'Avviabile',
+  entry_kind: 'Tipo di ingresso', complete: 'Completo', kind: 'Tipo di relazione', grade: 'Grado di certezza',
+  profile: 'Profilo', label: 'Etichetta', display_order: 'Ordine', generators: 'Generatori', site: 'Punto nel codice',
+  languages: 'Linguaggi', technologies: 'Tecnologie', libraries: 'Librerie', event: 'Evento', condition: 'Condizione',
+};
+
+export function fieldLabel(path: string): string {
+  const known = [...Object.values(FIELDS), ...NODE_FACTS].find(field => field.path === path);
+  if (known) return known.label;
+  if (path.startsWith('/payload/')) return fieldName(path.slice('/payload/'.length));
+  const name = path.startsWith('/attributes/') ? path.slice('/attributes/'.length) : path.slice(1);
+  return Object.hasOwn(GRAPH_FIELDS, name) ? GRAPH_FIELDS[name] : path;
+}
 const dateText = (instant: string) => instant.replace('T', ' ').replace('+00:00', ' UTC');
 export const valueText = (value: Value) =>
   !value.present ? '(assente)' : typeof value.value === 'string' ? value.value || '(vuoto)' : JSON.stringify(value.value);
@@ -63,9 +77,11 @@ export function provenanceText(provenance: Provenance): string {
 export function revisionRow(revision: Revision): { name: string; about: string } {
   const changed = revision.edits.map(edit => `${fieldLabel(edit.field_path)}${edit.action === 'release' ? ' torna all’analisi' : edit.action === 'confirm' ? ` confermato: ${valueText(edit.value)}` : ` → ${valueText(edit.value)}`}`
     + ` (da R${edit.base_rev})`);
+  const channel = revision.via && { app: 'App', cli: 'Riga di comando', mcp: 'MCP' }[revision.via];
   return {
     name: `R${revision.rev} · ${KIND[revision.kind] ?? revision.kind} · ${revision.author}`,
-    about: [dateText(revision.created_at), revision.summary, ...changed].join(' · '),
+    about: [dateText(revision.created_at), revision.summary, channel,
+      revision.initiated_by && `Avvio attribuito a ${revision.initiated_by}`, ...changed].filter(Boolean).join(' · '),
   };
 }
 
@@ -85,6 +101,41 @@ export function fieldRow(entry: FieldEntry): { name: string; about: string } {
     ].filter(Boolean).join(' · '),
   };
 }
+// One revision that changed an object (`/api/app/project/object`), an analysis's as well as a person's: what happened to it, the
+// fields whose value changed, those whose producer alone changed, whether its origin or its evidence changed, and the edits on it.
+export type ObjectEntry = {
+  rev: number; kind: string; author: string; created_at: string; summary: string;
+  change: 'added' | 'changed' | 'removed' | 'returned' | null; fields: string[]; producers: string[]; origin: boolean; evidence: boolean;
+  edits: { field_path: string; action: Edit['action'] }[];
+};
+export type ObjectHistory = {
+  head: number; history: ObjectEntry[]; fields: string[];
+  steps: { ref: string; profile: string | null; order: number; label: string }[];
+};
+export const objectQuery = (ref: string) => `/api/app/project/object?${new URLSearchParams({ ref })}`;
+const CHANGE: Record<NonNullable<ObjectEntry['change']>, string> = {
+  added: 'compare', changed: 'cambia', removed: 'esce dalla mappa', returned: 'torna nella mappa',
+};
+// A revision of an object's history as a row: the revision and who made it, then what changed in it.
+export function objectRow(entry: ObjectEntry): { name: string; about: string } {
+  const label = (name: string) => [`/attributes/${name}`, `/${name}`].map(fieldLabel).find(found => !found.startsWith('/')) ?? fieldName(name);
+  const names = (fields: string[]) => fields.map(label).join(', ');
+  return {
+    name: `R${entry.rev} · ${KIND[entry.kind] ?? entry.kind} · ${entry.author}`,
+    about: [dateText(entry.created_at), entry.change && CHANGE[entry.change],
+      entry.fields.length > 0 && `valori: ${names(entry.fields)}`, entry.producers.length > 0 && `chi li dà: ${names(entry.producers)}`,
+      entry.origin && 'cambia l’origine', entry.evidence && 'cambiano le prove',
+      ...entry.edits.map(edit => `${fieldLabel(edit.field_path)}: ${ACTION[edit.action]}`),
+    ].filter(Boolean).join(' · '),
+  };
+}
+// The fields of a node that are followed and confirmed besides its name and description (`project_file.fact`), as pointers.
+export const NODE_FACTS: readonly { path: string; label: string }[] = [
+  { path: '/status', label: 'Stato' }, { path: '/attributes/module_kind', label: 'Tipo di modulo' },
+  { path: '/attributes/module_category', label: 'Categoria del modulo' }, { path: '/attributes/surfaces', label: 'Superfici' },
+  { path: '/attributes/runnable', label: 'Si avvia' },
+];
+
 // The key of a field's history among those read (`fieldHistories`): of the head it was read at, so a later revision asks again.
 // `field`: `name` or `description` of a node, or the pointer of a record's field (`recordPointer`).
 export const fieldKey = (head: number, ref: string, field: string) => `${head} ${field} ${ref}`;
@@ -95,6 +146,7 @@ export const fieldQuery = (ref: string, field: string) => `/api/app/project/fiel
 // confirmed each field a choice holds on (`fields`, by pointer).
 export type ProjectRecord = {
   id: string; kind: string; key: string; payload: Record<string, unknown>; provenance: string;
+  updated_at?: string;
   sources: Record<string, Producer>; fields: Record<string, Producer & { confirmed_by?: string }>;
 };
 // The records of one kind at a head, with the fields of the kind a person writes by hand (`project_records.EDITABLE`).
@@ -165,6 +217,7 @@ export const recordEditBody = (project: Project | null, ref: string, field: stri
 export function recordFacts(record: ProjectRecord): { name: string; value: string }[] {
   const facts = recordFields(record).map(({ name, label }) => ({ name: label, value: recordValue(record.payload[name]) }));
   facts.push({ name: 'Scritto da', value: producerText(record.sources.payload ?? { origin: record.provenance }) });
+  if (record.updated_at) facts.push({ name: 'Scheda aggiornata il', value: dateText(record.updated_at) });
   for (const { name, label } of recordFields(record)) {
     const chosen = record.fields[recordPointer(name)];
     if (chosen?.origin === 'manual' && chosen.author) facts.push({ name: `${label}: scritto da`, value: chosen.author });

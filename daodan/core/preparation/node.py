@@ -28,6 +28,21 @@ from .base import (
     restores_for,
 )
 
+# Guidance for the experimental planner. The keys are technology IDs or names of the unit's own tools.
+PLANNING = {
+    # https://playwright.dev/docs/test-webserver and https://playwright.dev/docs/ci
+    "playwright": "E2E: read the runner config before adding servers. webServer can launch several commands "
+                  "and wait on a URL or port. Check CI conditions, reuseExistingServer and browser setup. "
+                  "Keep those launches inside the test. A unit suite cannot replace it.",
+    # https://pnpm.io/cli/run and https://pnpm.io/settings
+    "pnpm": "Restore and run the declared script with the project's manager in its package. If installation "
+            "fails before the script runs, diagnose the restore first. A permission failure is no evidence "
+            "against the test. Never escalate privileges or drop the lockfile.",
+    # https://angular.dev/guide/testing and https://angular.dev/cli/test
+    "angular": "Tests: check the workspace project, target and builder. Use the project's single-run CI "
+               "invocation. A dev server is not a test. Keep named serve configurations distinct.",
+}
+
 VERSION = "24.22.3"
 NODE = (
     f"https://nodejs.org/dist/v{VERSION}/node-v{VERSION}-linux-x64.tar.gz",

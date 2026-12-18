@@ -20,6 +20,13 @@ from daodan.core import mcp_service
 from daodan.core import snapshot
 
 
+@pytest.fixture(autouse=True)
+def publication_work(tmp_path, monkeypatch):
+    from daodan.core import repository
+    monkeypatch.setattr(repository, "default_work", lambda: tmp_path / "work")
+
+
+
 class MapServiceTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="map-mcp-service-")
@@ -648,10 +655,17 @@ class MapServiceTests(unittest.TestCase):
 
     def test_publish_requires_real_delivery_and_rejects_changed_source(self):
         self.create()
-        self.assertFalse(self.service.publish("example")["published"])
+        refused = self.service.publish("example")
+        self.assertFalse(refused["published"])
+        self.assertNotIn("project", refused)
         self.assertFalse((self.project / ".daodan/map/07-final-report.md").exists())
         self.deliver(1, 2, 3, 4, 5, 6, 7)
-        self.assertTrue(self.service.publish("example")["published"])
+        result = self.service.publish("example")
+        self.assertTrue(result["published"])
+        saved = result["project"]
+        self.assertEqual((saved["state"], saved["rev"]), ("done", 1), saved)
+        self.assertTrue(Path(saved["path"]).is_file())
+        self.assertFalse(Path(saved["path"]).is_relative_to(self.project))
         self.assertEqual(self.service.status("example")["state"]["status"], "complete")
         self.assertEqual(self.service.runs()["registry"]["latest_completed"], "example")
         for operation in (lambda: self.service.stop("example", "stale stop"),

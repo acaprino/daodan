@@ -65,11 +65,23 @@ Un ritorno richiede una sequenza di azioni esplicitamente ripetibili con destina
 Nel benchmark `frontier` esegue il primo riferimento consigliato, mentre nelle due modalità con
 Mukade la scelta spetta al modello. I permessi e la verifica degli esiti sono comuni.
 
+**Una sessione, due autori (sperimentale).** In `explore(advisor)` guida il pianificatore e presta
+la sessione a Mukade solo su una schermata dove non sa scegliere: un ritaglio che il lettore nativo
+non legge (`visual_gap`) o solo azioni di annullamento (`abort_only`). Il prestito finisce alla prima
+vista con un riferimento consigliato, dopo `TURNS` chiamate, a una chiamata rifiutata o senza progresso.
+Memoria, cronologia, budget di gesti (`ACTIONS`) e orologio sono gli stessi per entrambi; ogni gesto
+porta il suo autore. Una chiamata del modello dopo la restituzione non preme nulla e invalida il
+prestito. Le [prove su ConvertX](../../../../benchmarks/ui-vision/convertx.md#one-session-two-authors)
+riportano i numeri.
+
 **Un clic può raggiungere codice nuovo a schermata invariata.** La sessione registra in quel
-caso una transizione verso lo stesso stato e conserva la prova del codice. Una misura mancante
-rimane `unknown`. Due gesti senza progresso fermano il ciclo. `exhausted` indica che la vista
-non offre più azioni o che il budget si è esaurito. Il registro può ancora contenere voci
-`pending` in stati precedenti, come nelle [prove su ConvertX](../../../../benchmarks/ui-vision/convertx.md#open-exploration).
+caso una transizione verso lo stesso stato e conserva la prova del codice. L’intervallo di ogni
+gesto è `absent` (con la causa: nessun recorder, risposta non valida, non risolto), `empty`
+(registrato senza chiamate, o solo con chiamate a riposo) o `verified`. Senza indice, le posizioni del
+browser e i siti del server restano separati (`server:`). Due gesti senza progresso fermano il ciclo.
+`exhausted` dice solo che dalla vista corrente non resta nulla da premere; un budget speso è `budget`.
+Alla fine ogni controllo mai premuto riceve una causa e `closure` dice se il registro è davvero
+completo ([come si chiude](../../../plans/esplorazione-ui-guidata-dall-ai/memoria-e-stati.md#come-si-chiude-il-registro)).
 
 ## Contratto del prototipo testuale
 

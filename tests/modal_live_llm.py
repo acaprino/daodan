@@ -4,8 +4,8 @@
     python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args
     modal run tests/modal_live_llm.py --args "tests/test_llm_gateway.py -m live_llm -v"
 
-Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` (and `OPENROUTER_API_KEY` for the `openrouter-sonnet`
-profile). Kept in its own Modal app/image so regular
+Requires Modal secret `daodan-llm` containing `DAODAN_API_KEY` for Janura or `OPENROUTER_API_KEY` for OpenRouter.
+Kept in its own Modal app/image so regular
 offline `tests/modal_pytest.py` runs never compile or download `mukade`.
 """
 from __future__ import annotations
@@ -37,16 +37,19 @@ if __name__ == "__main__":
 import modal  # noqa: E402
 
 LOCAL = (REPO / "AGENTS.md").is_file()
+# The build of the pinned Mukade at /opt/mukade/mukade, also layered by benchmarks/ui-vision/modal_kiri.py.
+MUKADE_PACKAGES = ("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
+MUKADE_BUILD = (
+    "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
+    f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
+    "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
+    "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
+    "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
+)
 image = (
     modal.Image.debian_slim(python_version="3.13")
-    .apt_install("git", "ca-certificates", "curl", "build-essential", "pkg-config", "libssl-dev")
-    .run_commands(
-        "curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable",
-        f"git clone {MUKADE_REPO} /tmp/mukade && cd /tmp/mukade && git checkout {MUKADE_REF} && "
-        "/root/.cargo/bin/cargo build --release --locked -p mukade --bin mukade && "
-        "mkdir -p /opt/mukade && cp target/release/mukade /opt/mukade/mukade && chmod +x /opt/mukade/mukade && "
-        "rm -rf /tmp/mukade /root/.cargo /root/.rustup",
-    )
+    .apt_install(*MUKADE_PACKAGES)
+    .run_commands(*MUKADE_BUILD)
     # the secret check is Daodan's engine, in the process: its two libraries, as `pyproject.toml` pins them
     .pip_install("pytest", "mcp>=2.0.0,<3", "keyring>=25", "jsonschema==4.26.0", "google-re2==1.1.20261208",
                  "pyahocorasick==2.3.1")
@@ -73,7 +76,11 @@ READER_HARD_LIMIT = READER_SECONDS + 120
 @app.function(cpu=2, memory=4096, timeout=READER_HARD_LIMIT, max_containers=1,
               secrets=[modal.Secret.from_name("daodan-llm")])
 def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *, compare_call: int = 0,
-                   runnable_given: dict | None = None) -> dict:
+                   runnable_given: dict | None = None, revision: dict | None = None) -> dict:
+    """The command reader's record on `given`. With `revision` (`{record, reports}`: the planner's record and Kiri's
+    report of each folder that failed), a correction round: only the units those reports name are asked
+    (`module_commands.revised`), and the record comes back with their plans laid over it (`joined`), this round's
+    calls as its `gateway` and how the round itself ended as `round`."""
     from time import monotonic
 
     deadline = monotonic() + READER_SECONDS
@@ -85,7 +92,7 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
     from daodan.core.delegated_tasks import commands
     from real_build_tools import checkout_source
 
-    is_v9 = isinstance(given.get("modules"), dict)
+    per_module = isinstance(given.get("modules"), dict)
     with tempfile.TemporaryDirectory() as folder:
         project = Path(folder) / "project"
         checkout_source(project, source)
@@ -93,7 +100,16 @@ def infer_commands(source: dict, given: dict, endpoint: str = "janura-bench", *,
                                            data_dir=Path(folder) / "mukade-config")
         manifest = Path(folder) / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
-        with commands._read(manifest, {}, include_source=is_v9) as (checked, _found, _marks, _why):
+        with commands._read(manifest, {}, include_source=per_module) as (checked, _found, _marks, _why):
+            if revision is not None:
+                from daodan.core.delegated_tasks import module_commands
+                record = revision["record"]
+                asked = module_commands.revised(given, record, revision["reports"])
+                if not asked["modules"]:  # no unit of the record planned those folders: nothing to ask
+                    return {**record, "gateway": {"profile": endpoint, "calls": []}, "round": {"state": "ran", "units": []}}
+                again = corpus_reader.read(asked, checked, engine, source["commit"], deadline=deadline)
+                return {**module_commands.joined(record, again), "gateway": again["gateway"],
+                        "round": {"state": again["state"], "gaps": again["gaps"], "units": sorted(asked["modules"])}}
             return corpus_reader.read(given, checked, engine, source["commit"], deadline=deadline,
                                       compare_call=compare_call, runnable_given=runnable_given)
 

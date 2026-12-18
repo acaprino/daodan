@@ -28,7 +28,7 @@ service registry and its marks, the recorded and the declared system map (`syste
 |---|---|---|
 | A published envelope | `<store>/views/<run>/<digest>/visual.json` | `visual.export` |
 | The system map | `system-map.json` beside the snapshot's manifest | `system_map.record` |
-| Revisions, manual edits, conflicts | the repository's `project.daodan` | `project_file` |
+| Revisions, manual edits, conflicts | the repository's or local target's `project.daodan` | `project_file` |
 | Cards | `cards.sqlite` of the analysis root | `card_store.write_cards` |
 | The explorer's requests | Daodan's shared cache folder, `explorer/<hash of the store path>.json` | `MapService.ui_request` |
 | Run events and the store pulse | `runs/<id>/mcp-events.json`, `<store>/live-pulse.jsonl` | `MapService._event` |
@@ -228,13 +228,17 @@ repository is selected». Opening a `.daodan` file replaces the selection with a
 come from `ViewCache.for_project_file`, and the source of a file cannot be read.
 
 **After the pass.** When the selected run's pass ends `fresh`, `_follow` finds the links, maps the system, then
-`_record` writes the graph to the project file: `project_file.create` for the first revision, `analyse` after.
+`_record` passes the cached envelope to `project_recording.record`. After the delivery and freshness checks and
+the mirror write, `snapshot.publish_run` uses that same writer with `visual.build_envelope(symbols=False)`.
+Both paths add the records beside the graph and call `project_file.create` for the first revision and
+`project_file.analyse` thereafter. [Recording a published run](../../specs/project-file.md#recording-a-published-run)
+describes the destination and the independent result of the project write.
 
 | Purpose | Endpoints under `/api/app/` |
 |---|---|
 | Repository | `check`, `select`, `retry`, `state` |
 | Views of the run | `premap`, `entries`, `unlinked`, `paths`, `graph`, `flow`, `symbols`, `source`, `mark` |
-| Project file | `project/history`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
+| Project file | `project/history`, `project/object`, `project/records`, `project/field`, `project/conflicts`, `project/edit`, `project/release`, `project/resolve`, `project/confirm`, `project/open`, `project/upload`, `project/save`, `project/network` |
 | Running the project | `command`, `run`, `egress` |
 | Engine | `engine`, `engine/harnesses`, `engine/models`, `probe`, `ask`, `ask/stop`, `answer`, `link`, `map` |
 

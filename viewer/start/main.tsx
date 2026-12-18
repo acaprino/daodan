@@ -2,8 +2,8 @@
 // server's page as soon as there is one.
 import { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
-import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/imago';
-import type { AppView } from '@acaprino/imago';
+import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/sigrid/shell';
+import type { AppView } from '@acaprino/sigrid/shell';
 import { Badge, Column, Text } from '@acaprino/sigrid/primitives';
 import { FieldDefaults, Note } from '@acaprino/sigrid/components';
 import { Panel } from '@acaprino/sigrid/layout';

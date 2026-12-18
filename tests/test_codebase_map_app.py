@@ -2749,6 +2749,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         levels, tmp_path):
     import tomllib
     app = recording(levels, tmp_path)
+    app.context["initiated_by"] = "operator#local"
     app._record(app.context)
     assert app.recorded == {"state": "done", "rev": 1, "cause": None}
     path, root = Path(app.context["project"]), Path(levels.project_root)
@@ -2758,6 +2759,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         source = project_file.source_of(db)
     pyproject = tomllib.loads((HERE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     assert version == pyproject and json.loads(config)["run_id"] == "levels"
+    assert json.loads(config)["via"] == "app" and json.loads(config)["initiated_by"] == "operator#local"
     # the sources: the commit whole with its date, and the perimeter's digest of the bytes the inventory read
     assert (source["repository_uri"], source["git_commit"], source["git_committed_at"]) == \
         ("https://github.com/o/n", app.context["commit"], app.context["committed_at"])
@@ -2797,6 +2799,15 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
             (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
             (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
         assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
+        # any field but a reference or the identity has a history; the node's own history tells the analysis's revision too
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/status"}))[0] == 200
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/attributes/identity"}))[0] == 400
+        told = request(port, "/api/app/project/object?" + urlencode({"ref": group}))[1]
+        assert "/status" in told["fields"] and "/attributes/identity" not in told["fields"]
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "/status", "value": "dedotto"})[0] == 400
+        assert [(item["rev"], item["change"], item["fields"], item["edits"]) for item in told["history"]] == [
+            (1, "added", [], []), (2, "changed", ["name"], [{"field_path": "/name", "action": "set"}]),
+            (3, None, [], [{"field_path": "/name", "action": "confirm"}])]
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
         assert app.recorded == {"state": "done", "rev": 4, "cause": None}
@@ -2818,6 +2829,12 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
         assert original.read_bytes() == before
         assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
         assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
+        status_field = {"ref": group, "field": "/status"}
+        assert request(port, "/api/app/project/confirm", {**status_field, "base_rev": 4})[0] == 400
+        assert request(port, "/api/app/project/confirm", {**status_field, "base_rev": 5}) == (200, {"rev": 6})
+        details = request(port, "/api/app/project/field?" + urlencode(status_field))[1]
+        assert details["history"][-1]["confirmed_by"] == person
+        assert request(port, "/api/app/project/release", {**status_field, "base_rev": 6}) == (200, {"rev": 7})
         assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
     finally:
         app.close()

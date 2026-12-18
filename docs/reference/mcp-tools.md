@@ -99,7 +99,7 @@ The status record, returned by several tools below, has these keys:
 | `codebase_map_events` | read-only | `run_id` (string, required); `after` (integer, 0); `limit` (integer, 100; 1 to 1000); `pipeline_after` (integer, 0) | `run_id`, `events`, `next_cursor`, `has_more`, and `pipeline`: `{"events", "next_cursor", "has_more"}` of the analysis pipeline's own journal | A cursor ahead of its journal |
 | `codebase_map_resume` | writing | `run_id` (string, required); `phase` (integer or null, null; 1 to 7) | The status record without the full-form keys | A published run; a missing target; the run id `working` |
 | `codebase_map_stop` | writing | `run_id` (string, required); `reason` (string, required, not blank) | The full status record. The run becomes `partial` and its background pass is ended | A published run; a blank reason; the run id `working` |
-| `codebase_map_publish` | writing | `run_id` (string, required) | `published` (true), `run_id`, `mirror` | `Publication refused: {…}` with the delivery check; a missing target; the run id `working` |
+| `codebase_map_publish` | writing | `run_id` (string, required) | `published` (true), `run_id`, `mirror` and [`project`](../specs/project-file.md#recording-a-published-run). Check `project.state` before opening `project.path`. A recording failure leaves the run published. | `Publication refused: {…}` with the delivery check; a missing target; the run id `working` |
 
 ## Navigate and read
 

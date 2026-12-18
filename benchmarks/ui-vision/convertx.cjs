@@ -15,9 +15,11 @@ const out = '/tmp/out';
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
 const send = data => process.stdout.write(JSON.stringify(data) + '\n');
 
-async function guide(page, origin, measure) {
+async function guide(page, origin, measure, reader = mode) {
   const wall = loginWall.observe(page, origin);
-  let current = null, visualPending = mode === 'fallback';
+  // `fallback` withholds every native control of the first view. `hybrid` withholds only the links
+  // it offers as a crop: a reader that sees part of the page, as most real ones do.
+  let current = null, visualPending = reader === 'fallback' || reader === 'hybrid';
 
   const active = async () => {
     const url = where(page.url(), origin);
@@ -33,8 +35,9 @@ async function guide(page, origin, measure) {
     for (const item of raw) {
       const locator = page.getByRef(item.ref);
       if (!await locator.isVisible().catch(() => false) || !await locator.isEnabled().catch(() => false)) continue;
-      const info = await locator.evaluate((el, base) => {
+      const info = await locator.evaluate((el, { base, linksOnly }) => {
         const inNav = Boolean(el.closest('header, nav, [role="navigation"]'));
+        if (linksOnly && (!(el instanceof HTMLAnchorElement) || el.closest('form') || !el.hasAttribute('href'))) return null;
         if (el instanceof HTMLAnchorElement) {
           if ((el.target && el.target !== '_self') || el.hasAttribute('download')) return null;
           let parsed;
@@ -54,7 +57,7 @@ async function guide(page, origin, measure) {
           : el.getAttribute('aria-checked') === 'true' ? true
           : el.getAttribute('aria-checked') === 'false' ? false : null;
         return { target: '', checked, inNav };
-      }, origin).catch(() => null);
+      }, { base: origin, linksOnly: reader === 'public-links' }).catch(() => null);
       if (!info) continue;
       const control = {
         role: item.role,
@@ -83,7 +86,9 @@ async function guide(page, origin, measure) {
     const heading = await headings.count() ? (await headings.first().innerText({ timeout: 1000 })).trim() : '';
     const login = loginWall.judge({ ...await wall.read(), landed: url });
     const snapshot_id = randomUUID();
-    if (login) {
+    // A public-links pilot can follow a visible, same-origin anchor outside the form.
+    // It blocks all non-GET navigation and never receives fields or form controls.
+    if (login && !(reader === 'public-links' && login.kind === 'form')) {
       current = { snapshot_id, url, treeJson: '', nativeTargets: [], visualTargets: [] };
       return { snapshot_id, location, heading, buttons: [], capture: false, point: false, message: 'Login required' };
     }
@@ -93,18 +98,19 @@ async function guide(page, origin, measure) {
       const navCandidates = unique.filter(c => c.inNav && c.control.target && c.control.target !== location);
       visualTargets = navCandidates.length ? navCandidates
         : unique.filter(c => c.control.role === 'link' && c.control.target && c.control.target !== location);
-      nativeTargets = visualTargets.length ? [] : unique;
+      nativeTargets = !visualTargets.length ? unique
+        : reader === 'hybrid' ? unique.filter(c => !visualTargets.includes(c)) : [];
     }
     const canCapture = visualTargets.length > 0;
     current = { snapshot_id, url, treeJson, nativeTargets, visualTargets };
     return {
       snapshot_id,
       location,
-      heading,
+      heading: login ? '' : heading,
       buttons: nativeTargets.map(c => c.control),
       capture: canCapture,
       point: canCapture,
-      message: '',
+      message: login ? 'Login required. Only public navigation links are available.' : '',
     };
   }
 
@@ -189,7 +195,7 @@ async function guide(page, origin, measure) {
       else await choice.locator.click({ timeout: 3000 });
       if (choice.control.target) await page.waitForLoadState('load', { timeout: 3000 }).catch(() => {});
       return events.length === 1 && events[0] && Boolean(await active());
-    }, calls => { code = { recorded: true, calls }; });
+    }, (calls, server) => { code = { recorded: true, calls, ...(server ? { server_sites: server } : {}) }; });
     if (!hit) return { status: 'unknown' };
     if (visual) visualPending = false;
     return { status: 'executed', hit: choice.control.name, view: await observe(), code };
@@ -208,9 +214,14 @@ async function browser(ready, folder, name, running) {
 }
 
 async function run() {
-  assert(['script', 'frontier', 'native', 'fallback'].includes(mode));
+  assert(['script', 'frontier', 'native', 'fallback', 'hybrid'].includes(mode));
   fs.mkdirSync(out, { mode: 0o700 });
-  await app.run([out, '0', '/work', '3000', '45', 'exec bun run src/index.tsx'], browser);
+  // `--server`: the served process under `bun_serve.cjs`, named on the command line (`BUN_OPTIONS` made Bun 1.4.4
+  // print its script list and exit). The path is the probe's own staged file, never a project value.
+  const preload = process.env.CONVERTX_PRELOAD;
+  assert(!preload || /^[\w./-]+$/.test(preload));
+  const command = preload ? `exec bun run --preload ${preload} src/index.tsx` : 'exec bun run src/index.tsx';
+  await app.run([out, '0', '/work', '3000', '45', command], browser);
   const started = JSON.parse(fs.readFileSync(out + '/app-0.json', 'utf8'));
   assert(started.state === 'ready' && !started.between_error && !started.left.length);
   const proof = {};
@@ -223,4 +234,5 @@ async function run() {
   if (mode !== 'script') send({ closed: true });
 }
 
-run().catch(error => { console.error('ConvertX probe failed', error.name); process.exitCode = 1; });
+if (require.main === module) run().catch(error => { console.error('ConvertX probe failed', error.name); process.exitCode = 1; });
+module.exports = { guide };

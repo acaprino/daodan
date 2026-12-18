@@ -527,6 +527,14 @@ def module_voices(one: dict, number: int, environment: str | None, exec_marks: d
     return module_runtime.voices(planned)
 
 
+def voice_log(voice: str, number: int) -> str | None:
+    """Per-module logs only. The environment check shares execute.log across modules. A start without an
+    app log still has its gap's detail. The app log can include CLI usage truncated from that detail."""
+    kind, _, index = voice.partition(":")
+    return {"build": f"build-{number}.log", "test": f"verify-{number}-{index}.log",
+            "start": f"app-{number}.log"}.get(kind)
+
+
 def read_text(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8", errors="replace")

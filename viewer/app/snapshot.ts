@@ -3,7 +3,7 @@ import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
-import type { FieldEntry, Project, RecordKind, Records } from './project.ts';
+import type { FieldEntry, ObjectHistory, Project, RecordKind, Records } from './project.ts';
 import type { AppState, Checked, Context, Engine, HarnessCatalog, ModelCatalog, Pass, RunEvent } from './server.ts';
 import type { Kept } from './storage.ts';
 
@@ -82,9 +82,12 @@ export type Snapshot = Readonly<{
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   harnesses: HarnessCatalog | null; models: ModelCatalog | null;
   question: string; asked: readonly Asked[];  // the questions on the run in view, oldest first
+  dialogue: import('./dialogue.ts').Dialogue;  // the conversation of the UI exploration, as read so far
+  dialogueBusy: string;  // the request being answered (its id), or `say` while the person's words are sent
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   fieldHistories: Readonly<Record<string, readonly FieldEntry[]>>;  // the field histories read, by `fieldKey`
+  objectHistories: Readonly<Record<string, ObjectHistory>>;  // the object histories read, by `fieldKey` with no field
   records: Readonly<Records> | null; recordsError: string;  // the records of the file of the kind chosen, read at their `head`
   recordKind: RecordKind;  // the kind of records chosen in «Schede»: the symbols' cards until another is chosen
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy

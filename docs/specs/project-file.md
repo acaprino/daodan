@@ -30,6 +30,27 @@ The App keeps one file per repository, `project.daodan`, beside the folders of t
 inside a checkout (`repository.project_path`). See [Keep each repository's map and its history in one SQLite `.daodan`
 file, outside the checkout](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md).
 
+## Recording a published run
+
+The App records a revision after its analysis pass. A local run reaches the same writer when
+[`daodan snapshot publish RUN_DIR`](../reference/cli.md) or
+[`codebase_map_publish`](../reference/mcp-tools.md) replaces the phase files in the analysis store.
+Each successful publication attempts one revision. Preparing, resuming, refreshing, writing a card and a refused
+publication leave the file alone. The result distinguishes the two writes.
+
+| Result | What to do |
+|---|---|
+| `published: false` on the CLI or a refusal from MCP | Read the delivery check and finish the run. |
+| `published: true`, `project.state: "done"` | Open `project.path` in the App. The new revision is `project.rev` and `project.cause` is null. |
+| `published: true`, `project.state: "failed"` | The run is complete. Read `project.cause` and correct the problem before the next run. The path and revision are null. Publishing the same run again is refused. |
+
+For a local target the file is `~/.daodan/app/local/<key>/project.daodan`. The key hashes the resolved target
+path after platform case normalization (SHA-256). Publishing a subfolder therefore cannot remove the rest of a
+project from its history. Moving the target starts a separate history. A complete App checkout under the default
+`~/.daodan/app/repositories` uses that repository's file when the store is beside the checkout. For a custom
+`--work` directory, a CLI or MCP publication uses the local target rule. The writer refuses links and a local
+destination inside the analysed project. A run cannot supply an output file name.
+
 ## Recognising and opening the file
 
 | Pragma | Value | Meaning |
@@ -153,9 +174,9 @@ row.
 for each file concatenate the path's length in bytes (unsigned 64-bit, big endian), the path, and the binary SHA-256
 of the bytes read; the value is the lowercase hexadecimal SHA-256 of the whole.
 
-The App always writes `tree_sha256`, with `inventory_policy` set to the JSON object
-`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when the checkout has them
-(`project_rows.source`).
+The writer always supplies `tree_sha256`, with `inventory_policy` set to the JSON object
+`{"policy": "daodan/inventory@1", "scope": …}`, and adds the commit and its date when available. Local runs can
+supply a short commit id (`project_rows.source`).
 
 ### `analyses`
 
@@ -169,7 +190,11 @@ Which Daodan, with which configuration.
 | `config_json` | TEXT, a JSON object | how the analysis was made |
 | `started_at` | TEXT | UTC instant |
 
-The App writes `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+The writer records `run_id`, `snapshot_digest`, `modules_digest`, `cards_digest` and `pipeline` in `config_json`.
+The analysis revision in `/api/app/project/history` also reports `via` (`app`, `mcp` or `cli`) and, when available,
+`initiated_by`. The latter is the local account label at the start of the App pass or the initial preparation of
+the delivery. A resume or a different publisher leaves that label alone. These labels travel with the file and
+cannot authenticate a sender. Earlier revisions can lack both fields.
 Each analysis freezes the nine steps and their actions from the [pipeline](pipeline-contract.md#freshness-and-skipping).
 The history returns this record on the analysis revision. Manual edits refer to that analysis. The head's
 envelope exposes `meta.pipeline` when recorded. A revision without a record supplies no inferred results.
@@ -185,7 +210,7 @@ The history, one row per change.
 | `parent_rev` | INTEGER → `revisions` | empty for revision 1, otherwise always `rev - 1`: the history is linear |
 | `analysis_id` | INTEGER → `analyses` | the analysis the revision stands on; a revision that brings no analysis takes its parent's |
 | `kind` | TEXT | `analysis`, `manual`, `resolution` or `import` |
-| `author` | TEXT | who made it: `daodan` for an analysis recorded by the App; for a revision made by hand in the App, the person's label (`egress.person`: the user name and a suffix of this computer), the same that signs a command and a network answer |
+| `author` | TEXT | `daodan` for an analysis. Manual revisions use the same local account label as commands and network answers (`egress.person`). |
 | `created_at` | TEXT | UTC instant |
 | `summary` | TEXT | the reason, in one line |
 
@@ -311,7 +336,10 @@ empty lists, with the `version` of the task and the `model` its record names (th
 none where an endpoint profile chooses it). The node's status describes the node alone.
 
 Each field a choice holds on takes who wrote its value from the revision of its `set`, and who confirmed it from
-the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis keeps its producer.
+the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis has the producer its version names,
+the one that brings it now. A version names, for each field, the producer of the value it holds: a field that keeps a
+choice over another incoming value keeps the producer it had (`project_file._merge`), and a value taken from a conflict
+takes the producer that brought it (`resolve`).
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -447,13 +475,17 @@ counts or a malformed pointer shows no alert. Writing applies the same check.
 Reading leaves the stored revisions untouched.
 
 The payload is the item as its store keeps it, plus `identity` (`{"producer": "daodan/records@1", "key": <key>}`).
-The App adds these rows to the rows of the map when it records an analysis. A record is an object like any other:
+The writer adds these rows to the graph at each recording. A record is an object like any other, with
 versions, revisions, a producer (for model records `version_fields` names it for the field `payload`: origin `model` and the MCP tool
 that keeps the store, with no model, which Daodan is not told), evidence, edits and confirmations by hand on a
 pointer such as `/payload/purpose`, conflicts, and the history of each field. `project_records.kept` reads them back.
 
-A store that is not there gives no record; one that cannot be read gives no record and a gap with the cause. An item
-written to its store after the App recorded the analysis enters the file at the next recording.
+For symbol cards, `analyses.config_json.card_updated_at` maps each `card:<symbol id>` to the store's UTC timestamp
+at that analysis. `project_records.kept` and `/api/app/project/records` return it as `updated_at` beside `payload`
+when present. A later write of the same text can change this date without opening a new card version.
+
+An absent store gives no record. An unreadable one also gives a gap with the cause. Items written after a
+recording enter the file at the next recording.
 
 ## Recognising the same node at re-analysis
 
@@ -545,14 +577,14 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   object or list: a pointer into a list is refused, because an index names no element after a reorder.
 - Values are envelopes that tell an absent field from JSON `null`: `{"present": true, "value": …}` or
   `{"present": false}`.
-- `base_rev` must be the head. The edit closes the object's version and opens one with the value, the
-  origin and the producers the old one had.
+- `base_rev` must be the head. A `set` closes the object's version and opens one with the new value and the
+  previous origin and producers. A `release` that leaves the value and producer unchanged keeps the active version.
 - For each field the last edit holds, when it is a `set` or a `confirm`. `release` gives the field back the base of
   the choice.
 - A `confirm` is a choice that holds as a `set` does: the next analysis keeps the value, and another value is a
   conflict. It changes neither the value nor who wrote it, and it opens no version. Who wrote the value is the author
-  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the edit's
-  revision; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
+  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the revision
+  read: a newer producer of the same value shows under the confirmation; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
   else the value itself. The writer checks that `value_of` names an earlier `set` of the same field with the same
   value.
 - A field whose choice has an open conflict is settled with `resolve`, not confirmed, and a person does not confirm
@@ -572,9 +604,24 @@ Who wrote and who confirmed, by example (`module_kind` of one module):
 revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
 the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 
-In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
-has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
-confirmed its name and its description beside who wrote them.
+A field followed and confirmed is any field `project_file.fact` admits: a column of the object's table that points at
+no other object (`/name`, `/status`, `/grade`), or one field of its `attributes` or `payload`, whole
+(`/attributes/module_kind`, `/payload/purpose`), never its `identity`. `project_file.find` reaches a node, a flow, an
+edge or a record active at the head by its identity key. A person writes by hand only the name, the description and
+the fields of a record (`project_file.FIELDS`, `project_records.EDITABLE`).
+
+`project_file.object_history(db, object_id)` tells the history of one object, oldest first, an analysis's changes as
+well as a person's: an entry for each revision in which a version of it began or ended, or an edit was recorded on it,
+with `change` (`added`, `changed`, `removed`, `returned`, or none for an edit that opens no version), the fields whose
+value changed (`fields`), those whose producer alone changed (`producers`), whether its origin or its evidence changed,
+and the edits. The App serves it at `/api/app/project/object` (`ref`). Nothing is stored for it.
+
+In a node's details the App lists its history newest first. “Chi ha scritto e confermato un campo” shows one
+field at a time, including fields that disappeared. A grouped arrow lists individual relations. A flow offers
+its own fields and “Cronologia dei passi”. A step has a stable ref (`step-id:<object_id>`) independent of order.
+The response to `/api/app/project/object` includes the field pointers and the steps of the current flow.
+A confirmation sends the value's `ref`, `field` and `base_rev` to `/api/app/project/confirm`. “Torna all’analisi”
+releases the choice. Open conflicts show the incoming proposal separately from the value the person kept.
 
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
 `project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it
@@ -622,15 +669,18 @@ of the incoming value.
 
 `project_file.resolve(conflict_id, keep)` writes a `resolution` revision with a new edit and sets `resolved_rev`.
 `keep` is `manual` (keep the choice that holds), `incoming` (take the incoming value) or `analysis` (follow the
-analysis again). Keeping a value is a `confirm` by who resolves, never a `set`: the value kept by hand stays of who
-set it, the incoming one of the analysis that brought it. When the object was removed and the person does not keep the choice, the object and every active row
-that depends on it close in the same revision, and the choice ends (a `release`, with either word): if the analysis
-brings the object again, it comes as the analysis says it. Read at a revision before `resolved_rev`, the conflict is still open.
+analysis again). Keeping a value records a `confirm` by the person resolving the conflict. The original writer
+keeps credit for a manual value. An accepted proposal keeps the producer that supplied it.
 
-Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
-the origin it had opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
-is a new analysis: if only an edge changed, the flow keeps the chosen name; if the analysis brings a third name,
-`conflicts` links it to the edit. Revision 4 resolves it.
+The resolution always appears in the field and object histories. If the stored value and producer stay the same,
+the current version remains open. The object history reports `change: null` and lists the edit. A different
+producer for the same value still opens a version. When the person accepts the removal of an object, the object
+and its active dependants close together and the choice ends with a `release`. An earlier revision still shows
+the conflict as open.
+
+For example, Ada renames a flow at revision 2. At revision 3 an analysis proposes a third name. At revision 4
+Bob keeps Ada's name. The history shows Ada as the writer and Bob as the person who confirmed it. The flow
+keeps its version from revision 2 if nothing else changed. Accepting the different name would open a new version.
 
 ## Outside the revisions
 

@@ -3,7 +3,8 @@
 // (`main.tsx`), never takes the focus, and what is answered goes.
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { useNotices, useWindow } from '@acaprino/imago';
+import { useNotices, useWindow } from '@acaprino/sigrid/shell';
+import { useFrame } from './frame.tsx';
 import { Badge, Button, Card, Cluster, Column, Icon, Section, Switch, Text } from '@acaprino/sigrid/primitives';
 import { ItemList, ItemRow, PermissionRequest, SettingRow } from '@acaprino/sigrid/components';
 import { List } from '../src/listed.tsx';
@@ -43,7 +44,7 @@ function HostsRequest({ group }: { group: HostGroup }) {
 }
 
 // A part of the drawer, with how many wait in it.
-function Part({ title, icon, count, none, children }: { title: string; icon: 'key' | 'tasks'; count: number; none: string; children: ReactNode }) {
+function Part({ title, icon, count, none, children }: { title: string; icon: 'key' | 'tasks' | 'comment'; count: number; none: string; children: ReactNode }) {
   return <Section title={title} level={3} icon={<Icon name={icon} />} gap="md" end={count > 0 && <Badge variant="secondary" tone="warning">{count}</Badge>}>
     {count > 0 ? children : <Text as="p" variant="muted">{none}</Text>}
   </Section>;
@@ -65,12 +66,16 @@ function Said() {
 
 export function RequestsDrawer() {
   const s = useModel();
-  const { groups, commands, conflicts, answers } = requestsOf(s), busy = s.projectBusy;
-  const others = requestKeys({ groups: [], commands, conflicts, answers }).length;
+  const { groups, commands, conflicts, answers, asks } = requestsOf(s), busy = s.projectBusy, { go, hush } = useFrame();
+  const others = requestKeys({ groups: [], commands, conflicts, answers, asks: [] }).length;
   return <Column gap="xl" data-selectable="">
     <Part title="Firewall" icon="key" count={groups.length} none="Nessuna richiesta di rete.">
       <Text as="p" variant="note">Il container raggiunge solo i registri di pacchetti. Per ogni altro host decidi tu; se rifiuti, l’analisi prosegue e segnala che cosa manca.</Text>
       {groups.map(group => <HostsRequest key={groupKey(group)} group={group} />)}
+    </Part>
+    <Part title="Esplorazione dell’interfaccia" icon="comment" count={asks.length} none="L’esplorazione non chiede nulla.">
+      <Text as="p" variant="note">L’esplorazione aspetta un dato per proseguire. Rispondi nella sua conversazione, in «Esplorazione».</Text>
+      <Cluster><Button variant="outline" onClick={() => { hush(); go(() => model.navigate('exploration')); }}>Apri la conversazione</Button></Cluster>
     </Part>
     <Part title="Altre richieste" icon="tasks" count={others} none="Nessuna richiesta.">
       {commands.map(command => <Card key={JSON.stringify([command.kind, command.root, command.runner])}><KeptCommand command={command} /></Card>)}

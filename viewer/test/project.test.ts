@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createModel } from '../app/model.ts';
 import {
-  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, openConflicts, pathError,
+  analysisNameOf, answerRow, answersKey, canReleaseName, confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, fieldRow, historyOf, KEEPS, objectQuery, objectRow, openConflicts, pathError,
   confirmable, fieldLabel, provenanceText, recordDraft, recordedText, recordEditBody, recordFacts, recordFields, recordMatches, recordName, recordsQuery,
   recordValue, releaseBody, revisionRow, sentValue, valueText,
 } from '../app/project.ts';
-import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, Project, Revision } from '../app/project.ts';
+import type { Conflict, ProjectRecord, FieldEntry, NetworkAnswer, ObjectEntry, Project, Revision } from '../app/project.ts';
 import { STORAGE } from '../app/storage.ts';
 
 const revision = (rev: number, more: Partial<Revision> = {}): Revision => ({
@@ -30,6 +30,9 @@ test('a revision says who made it, when, and which fields it changed from which 
   });
   assert.equal(revisionRow(revision(4, { kind: 'resolution', author: 'bob', edits: [{ ...renamed.edits[0], action: 'release' }] })).about,
     '2026-11-28 09:00:00 UTC · analisi · Nome torna all’analisi (da R1)');
+  assert.equal(revisionRow(revision(5, { via: 'mcp', initiated_by: 'ada#local' })).about,
+    '2026-11-28 09:00:00 UTC · analisi · MCP · Avvio attribuito a ada#local');
+  assert.equal(revisionRow(revision(6, { via: 'cli' })).about, '2026-11-28 09:00:00 UTC · analisi · Riga di comando');
 });
 
 // R1 the model proposes, R2 Alfio confirms, R3 Mario changes, R4 Alfio confirms: who wrote the value is never replaced.
@@ -88,6 +91,8 @@ test('a record says what the assistant wrote, who wrote it and who confirmed or 
     { name: 'Scritto da', value: 'proposta dell’IA · meta_code' },
     { name: 'Scopo: confermato da', value: 'alfio' }, { name: 'Note: scritto da', value: 'mario' },
   ]);
+  assert.deepEqual(recordFacts({ ...card, updated_at: '2026-12-01T10:00:00Z' })[4],
+    { name: 'Scheda aggiornata il', value: '2026-12-01 10:00:00Z' });
   assert.deepEqual(recordFacts(node).slice(0, 5).map(fact => fact.value), ['Pagamenti', 'funzionalità', '(nessuno)', '1 elemento', 'sì']);
   assert.deepEqual([recordValue({ a: 1, b: 2 }), recordValue(false), recordValue('')], ['2 voci', 'no', '(vuoto)']);
   assert.deepEqual(recordFacts(node).at(-1), { name: 'Scritto da', value: 'proposta dell’IA' });
@@ -187,6 +192,28 @@ class Source {
 }
 const turn = () => new Promise(resolve => setImmediate(resolve));
 
+// An object's history: the analysis that brought it, one that changed who gives a field, and a person's confirmation.
+const changes: ObjectEntry[] = [
+  { rev: 1, kind: 'analysis', author: 'daodan', created_at: '2026-12-01T10:00:00+00:00', summary: 'analisi di r1', change: 'added',
+    fields: [], producers: [], origin: false, evidence: false, edits: [] },
+  { rev: 2, kind: 'analysis', author: 'daodan', created_at: '2026-12-02T10:00:00+00:00', summary: 'analisi di r2', change: 'changed',
+    fields: ['name'], producers: ['module_kind'], origin: false, evidence: true, edits: [] },
+  { rev: 3, kind: 'manual', author: 'alfio', created_at: '2026-12-03T10:00:00+00:00', summary: 'conferma', change: null,
+    fields: [], producers: [], origin: false, evidence: false, edits: [{ field_path: '/attributes/module_kind', action: 'confirm' }] },
+];
+
+test('a revision of an object says what changed in it, by the names the screens use', () => {
+  assert.deepEqual(changes.map(objectRow).map(row => row.about), [
+    '2026-12-01 10:00:00 UTC · compare',
+    '2026-12-02 10:00:00 UTC · cambia · valori: Nome · chi li dà: Tipo di modulo · cambiano le prove',
+    '2026-12-03 10:00:00 UTC · Tipo di modulo: valore confermato',
+  ]);
+  assert.equal(objectRow(changes[2]).name, 'R3 · Modifica a mano · alfio');
+  assert.equal(objectQuery('component:server'), '/api/app/project/object?ref=component%3Aserver');
+  assert.equal(fieldLabel('/attributes/entry_kind'), 'Tipo di ingresso');
+  assert.equal(fieldLabel('/grade'), 'Grado di certezza');
+});
+
 test('the project is read with the graph, and a change made by hand is sent with its head and read again', async () => {
   const calls: { path: string; body: unknown }[] = [], sources: Source[] = [], notices: string[] = [];
   const answers: Record<string, unknown> = {
@@ -198,6 +225,7 @@ test('the project is read with the graph, and a change made by hand is sent with
     '/api/app/project/release': { rev: 5 },
     '/api/app/project/confirm': { rev: 6 },
     '/api/app/project/field': { head: 3, history: steps },
+    '/api/app/project/object': { head: 3, history: changes, fields: ['/name', '/status'], steps: [] },
     '/api/app/project/records': { head: 3, editable: ['purpose', 'notes'], records: [card] },
   };
   const model = createModel({
@@ -243,6 +271,14 @@ test('the project is read with the graph, and a change made by hand is sent with
   await model.loadFieldHistory('component:server', 'name');
   assert.equal(asked('/api/app/project/field'), 1);
   assert.deepEqual(model.snapshot().fieldHistories[fieldKey(3, 'component:server', 'name')], steps);
+  // The node's own history, the analyses' revisions too, is read once for a head; any other field is confirmed by its pointer.
+  await model.loadObjectHistory('component:server');
+  await model.loadObjectHistory('component:server');
+  assert.equal(asked('/api/app/project/object'), 1);
+  assert.deepEqual(model.snapshot().objectHistories[fieldKey(3, 'component:server', '')], answers['/api/app/project/object']);
+  assert.equal(await model.confirmFact('component:server', '/attributes/module_kind'), true);
+  assert.deepEqual(calls.filter(call => call.path === '/api/app/project/confirm').at(-1)?.body,
+    { ref: 'component:server', field: '/attributes/module_kind', base_rev: 3 });
   // The records of the kind chosen are read once for a head; another kind is read when it is chosen. A field of a record is written,
   // let go and confirmed by its key and pointer, with the head.
   await model.loadRecords();

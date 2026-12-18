@@ -19,9 +19,21 @@ Oggi Daodan ha l’esplorazione scritta e i lettori desktop. Daodan usa [Mukade 
 | [Agente MCP diretto](../../benchmarks/ui-vision/agent.md#live-results) | Su GUI sintetiche il modello sceglie fra riferimento e immagine. Lo stesso prompt ha funzionato su Chromium, Tkinter e GTK 3. |
 | [Gesti nativi in Kiri](../../benchmarks/ui-vision/step7.md) | Con Mukade e risposte simulate, Daodan ha collegato tre clic su Chromium e tre su Tkinter alle rispettive funzioni Python. |
 
-Su [ConvertX in Kiri](../../benchmarks/ui-vision/convertx.md#open-exploration) il pianificatore locale
-ha raggiunto quattro funzioni del browser senza IA, come le prove finali con Mukade. La sola
-configurazione iniziale ne ha raggiunta una. Resta da attribuire il codice eseguito sul server Bun.
+Su [ConvertX in Kiri](../../benchmarks/ui-vision/convertx.md#one-session-two-authors) il pianificatore locale
+ha raggiunto quattro funzioni del browser senza IA, come le prove con Mukade. La sola
+configurazione iniziale ne ha raggiunta una. In una sola sessione ibrida il pianificatore ha prestato
+la sessione al modello una volta, per il ritaglio, e ha raggiunto le stesse quattro con metà delle chiamate.
+Con il preload sperimentale di Bun ogni gesto riporta anche i siti eseguiti dal server: aprire History
+non esegue funzioni del browser ma dieci siti del server.
+
+### Stato al 17 dicembre 2026
+
+| Stato | Cosa |
+| --- | --- |
+| **Operativo nel prodotto** | Passo 7 con lo script di `explore.cjs`, guida AI spenta. Il gesto guidato ora riceve anche i siti del server dell’intervallo, l’idle si rilegge su ogni pagina nuova e un intervallo completo senza chiamate è vuoto, non mancante. |
+| **Sperimentale, nel benchmark** | [Sessione](../../benchmarks/ui-vision/ui_agent.py) con memoria, frontiera e prestito al modello (`explore(advisor)`), [memoria](../../benchmarks/ui-vision/ui_memory.py) con chiusura del registro e intervalli a tre stati, collegamento ai punti di ingresso del passo 6 con `link_types.join`, preload Bun per i siti del server, relay che tiene la chiave fuori dalla VM del progetto ([`modal_kiri.py`](../../benchmarks/ui-vision/modal_kiri.py)). |
+| **Da misurare** | Sessione ibrida su `janura-fast` (il gateway interno non rispondeva da Modal; su `openrouter-sonnet` il 18 dicembre i tre bracci live sono confermati e l’ibrido ha usato 3 chiamate, [ConvertX](../../benchmarks/ui-vision/convertx.md#one-session-two-authors)), progetti reali oltre ConvertX con i passi 1–6, desktop ibrido (Tk, GTK, Qt), soglie di somiglianza su casi reali, sottrazione dell’attività di fondo lato server. |
+| **Futuro** | Integrazione nel passo 7 dopo la misura su più progetti, con la guida AI spenta per default; lettori Windows UI Automation e pywinauto; replay di operazioni con effetti solo con autorizzazione esplicita. |
 
 ### L0 · Cosa prendiamo dagli altri agenti
 
@@ -224,7 +236,7 @@ Nel percorso visivo sono esclusi inserimento di segreti, effetti esterni e azion
 | Web | [API Playwright](../../daodan/core/dynamic/ui_buttons.cjs) sulla scheda di `explore.cjs`. Il server MCP della prova è di Daodan. | Riuso della stessa scheda verificato su pagina sintetica. L’eventuale server Playwright MCP sullo stesso contesto resta da provare. |
 | Tk e ttk | [Lettore Tk](../../daodan/core/dynamic/window_tk.py) con `send` e `invoke` | I pulsanti disegnati possono sfuggire alla lettura. Il [caso misto](../../benchmarks/ui-vision/agent.md#live-results) ha alternato lettura nativa, immagine e di nuovo lettura nativa. |
 | Qt, GTK e altri toolkit Linux | [Lettore AT-SPI](../../daodan/core/dynamic/window_reader.py) se l’app pubblica controlli utilizzabili. Valutare le API ufficiali del toolkit per le lacune misurate. | Nel [corpus desktop](../../benchmarks/gui-python/README.md) 39 dei 44 gestori raggiunti passano da Tk. PyQt5 da wheel e Dear PyGui sono fra i casi senza albero utilizzabile. |
-| UI solo grafica | Sul desktop il [benchmark](../../benchmarks/ui-vision/agent_desktop.cjs) usa `ComputerDevice` di Midscene per cattura e input. Il modello interpreta l’immagine tramite Mukade. | In `tk-visual` i lettori sono disattivati. La finestra sintetica fornisce comunque titolo e conferma. La copertura di app arbitrarie resta da misurare. |
+| UI solo grafica | La [finestra sintetica](../../benchmarks/ui-vision/agent_desktop.cjs) usa `ComputerDevice` di Midscene. La [prova su Dear PyGui](../../benchmarks/ui-vision/window-vision.md) usa XTEST e X RECORD sullo schermo privato di Kiri. Il modello interpreta l’immagine tramite Mukade. | Su Dear PyGui, [due clic consecutivi](../../benchmarks/ui-vision/window-sequence.md) con due ritagli autorizzati e una nuova funzione Python. Da misurare la scelta tra percorsi diversi. |
 | Windows, compresi `.exe` generici | Valutare UI Automation e Win32, anche tramite i due backend di pywinauto, per ciascuna finestra. Eventuale percorso visivo con gli stessi vincoli. | L’estensione non rivela il toolkit. Occorre un ambiente GUI isolato ammesso. Una VM Windows richiede una decisione del proprietario. Escluso il desktop dell’utente. |
 | Android | Valutare UI Automator tramite Appium o un ponte mobile mantenuto | Da verificare isolamento, emulatore, accesso a KVM e supporto agli input. |
 

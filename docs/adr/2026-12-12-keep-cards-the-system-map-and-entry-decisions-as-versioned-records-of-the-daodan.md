@@ -24,6 +24,10 @@ date of each change or a history, and none travelled with the project file.
 - The producer is who writes the store: an assistant over MCP, recorded as origin `model` with the tool's name. The
   assistant's model is not told to Daodan, so none is recorded.
 
+**Update of 2026-12-18.** The same writer now records a completed publication from MCP or the command line.
+Individual tool calls still update only their own store. The [project file specification](../specs/project-file.md#recording-a-published-run)
+describes the boundary, the local destination and how the analysis preserves the dates of the cards.
+
 ## Alternatives considered
 
 - A table for the cards and one for the system map: rejected; a second mechanism beside the versions, to be given its

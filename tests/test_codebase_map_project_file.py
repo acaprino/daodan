@@ -1,4 +1,4 @@
-"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 2 that
+"""The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 4 that
 Daodan recognises by its identity, its version and its schema, and refuses with the cause otherwise.
 
     modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_file.py -q"
@@ -410,6 +410,35 @@ def _object(db, key):
     return found
 
 
+def test_history_fields_include_past_attributes_and_choices_on_edges_and_steps(tmp_path):
+    with closing(project_file.open_project(_analysed(tmp_path), write=True)) as db:
+        module, edge, flow = "module:core", "calls:file:src/a.py->file:src/b.py", "flow:pay"
+        module_id = project_file.find(db, module)
+        _reanalyse(db, label="Ordine")
+        _reanalyse(db, label="Ordine", languages=())
+        _reanalyse(db, label="Ordine", languages=())
+        assert [item["rev"] for item in project_file.object_history(db, module_id)] == [1, 3]
+        fields = project_file.object_fields(db, module_id)["fields"]
+        assert "/attributes/languages" in fields and "/status" in fields
+        assert "/attributes/identity" not in fields and "/parent_id" not in fields
+        step, = project_file.object_fields(db, project_file.find(db, flow))["steps"]
+        assert step["order"] == 0 and step["label"] == "chiama"
+        for ref, pointer in ((module, "/status"), (flow, "/attributes/complete"), (edge, "/grade"), (step["ref"], "/label")):
+            oid = project_file.find(db, ref)
+            before = project_file.head(db)
+            assert pointer in project_file.object_fields(db, oid)["fields"]
+            project_file.confirm_field(db, object_id=oid, field_path=pointer, author="ada", base_rev=before)
+            assert project_file.changes(db, before, before + 1)["changed"] == []
+            assert project_file.history(db)[-1]["edits"][0]["key"] == ref
+            assert project_file.field_history(db, oid, pointer)[-1]["confirmed_by"] == "ada"
+        edge_id = project_file.find(db, edge)
+        _reanalyse(db, grade="inferred")
+        assert project_file.find(db, edge) == edge_id
+        for view in (project_file.applied(_envelope(grade="inferred"), db), project_rows.to_envelope(db)):
+            relation = next(item for item in view["relations"] if item["ref"] == edge)
+            assert relation["status"] == "confirmed" and relation["field_provenance"]["grade"]["confirmed_by"] == "ada"
+
+
 def test_edits_name_the_person_without_claiming_the_proposal_or_its_classification(tmp_path):
     env = _envelope()
     core = next(item for item in env["entities"] if item["ref"] == "module:core")
@@ -605,18 +634,24 @@ def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value
             project_file.confirm_field(db, object_id=module, field_path=field, author="carla", base_rev=6)
         # R7: carla keeps the value held by hand: a confirmation by carla of mario's value, never a `set` of hers
         assert project_file.resolve(db, conflict["conflict_id"], "manual", author="carla") == 7
+        resolution = project_file.history(db)[-1]
+        assert resolution["opened"] == resolution["closed"] == 0
+        assert project_file.object_history(db, module)[-1]["change"] is None
+        assert project_file.conflicts(db, 6)[0]["open"] and project_file.conflicts(db)[0]["resolved_rev"] == 7
         assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 7").fetchone() == ("confirm", mario)
         assert kind(db) == ("service", {"runnable": model, "module_kind": {**held, "confirmed_by": "carla"}}, True)
         # R8, R9: a fourth value, and bob takes it: the value is the analysis's, by its model, confirmed by bob
         assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 8
         (again,) = [item for item in project_file.conflicts(db) if item["open"]]
         assert project_file.resolve(db, again["conflict_id"], "incoming", author="bob") == 9
+        assert project_file.changes(db, 8, 9)["changed"] == [module]
         assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 9").fetchone() == ("confirm", None)
         assert kind(db) == ("plugin", {"runnable": model, "module_kind": {**other, "confirmed_by": "bob"}}, False)
         # R10: the same value again keeps the confirmation; R11: released, the field follows the analysis, unconfirmed
         assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 10
         assert kind(db)[1]["module_kind"] == {**other, "confirmed_by": "bob"} and not [c for c in project_file.conflicts(db) if c["open"]]
         assert project_file.release(db, object_id=module, field_path=field, author="bob", base_rev=10) == 11
+        assert project_file.changes(db, 10, 11)["changed"] == []
         assert kind(db) == ("plugin", {"runnable": model, "module_kind": other}, False)
         # the history of the field alone, revision by revision: value, who wrote it, who confirmed it, what was done
         told = [(item["rev"], item["author"], item.get("action"), item["value"]["value"], item["producer"],
@@ -643,6 +678,110 @@ def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value
                 {"object_id": module, "field_path": field, "action": "confirm", "base_rev": 11, "value_of": mario,
                  "base": {"present": True, "value": "plugin"}, "value": {"present": True, "value": "plugin"}}])
         assert project_file.head(db) == 11
+
+
+@pytest.mark.parametrize("version", [None, "10", "11"])
+def test_accepting_a_proposal_already_entered_by_hand_only_versions_a_change_of_producer(tmp_path, version):
+    """The person has typed the proposed name while the conflict is open. The proposal can have a new producer."""
+    source = {"git_commit": "a" * 40}
+
+    def rows(name, producer_version):
+        env = _envelope(module=name)
+        if producer_version:
+            core = next(item for item in env["entities"] if item["ref"] == "module:core")
+            core["field_provenance"] = {"name": {"origin": "model", "producer": "runnable", "version": producer_version}}
+        return project_rows.from_envelope(env, HASHES)
+
+    path = tmp_path / "resolution.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows("core", "10" if version else None), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        project_file.edit(db, object_id=module, field_path="/name", value="Uno", author="ada", base_rev=1)
+        project_file.analyse(db, rows=rows("Due", version), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")
+        conflict, = project_file.conflicts(db)
+        project_file.edit(db, object_id=module, field_path="/name", value="Due", author="ada", base_rev=3)
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 5
+
+    with closing(project_file.open_project(path)) as db:
+        assert project_file.changes(db, 4, 5)["changed"] == ([module] if version == "11" else [])
+        last = project_file.object_history(db, module)[-1]
+        assert last["rev"] == 5 and last["fields"] == [] and last["edits"] == [{"field_path": "/name", "action": "confirm"}]
+        assert last["producers"] == (["name"] if version == "11" else [])
+        field = project_file.field_history(db, module, "/name")[-1]
+        assert field["confirmed_by"] == "bob" and field["conflicts"][0]["state"] == "settled"
+        assert field["producer"].get("version") == version and field["producer"]["origin"] != "manual"
+
+
+def test_a_confirmed_value_tells_who_brings_it_now_and_a_kept_value_never_takes_the_incoming_producer(tmp_path):
+    """R1 the model v10 says library; R2 alfio confirms; R3 v11 says library too: the history tells the new producer
+    under alfio's confirmation. R4 v10 says tool: a conflict, and the value kept still names v11, never v10. R5 bob
+    takes tool: the field names v10. The object's own history tells each revision that changed it, and what."""
+    v10 = {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
+    v11 = {"origin": "model", "producer": "runnable", "version": "11", "model": "m2"}
+    source, field = {"git_commit": "a" * 40}, "/attributes/module_kind"
+
+    def rows(kind, by):
+        env = _classified(runnable=v10, module_kind=by)
+        for item in env["entities"]:
+            if item["ref"].startswith("module:"):
+                item["module_kind"] = kind
+        return project_rows.from_envelope(env, HASHES)
+
+    def analyse(kind, by):
+        return project_file.analyse(db, rows=rows(kind, by), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")
+
+    def shown(db):
+        node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        return node["module_kind"], node["field_provenance"]["module_kind"]
+
+    path = tmp_path / "newer.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(rows("library", v10), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        assert project_file.confirm_field(db, object_id=module, field_path=field, author="alfio", base_rev=1) == 2
+        assert analyse("library", v11) == 3
+        assert shown(db) == ("library", {**v11, "confirmed_by": "alfio"})
+        assert [(item["rev"], item.get("action"), item["producer"], item.get("confirmed_by"))
+                for item in project_file.field_history(db, module, field)] == [
+            (1, None, v10, None), (2, "confirm", v10, "alfio"), (3, None, v11, "alfio")]
+        assert analyse("tool", v10) == 4
+        (conflict,) = project_file.conflicts(db)
+        assert conflict["provenance"]["version"] == "10" and project_file.read(db, module)["attributes"]["module_kind"] == "library"
+        assert project_file.state(db, only=[module])[module]["sources"]["module_kind"] == v11
+        assert shown(db) == ("library", {**v11, "confirmed_by": "alfio"})
+        env = _classified(module_kind=v10)
+        next(item for item in env["entities"] if item["ref"] == "module:core")["module_kind"] = "tool"
+        node = next(item for item in project_file.applied(env, db)["entities"] if item["ref"] == "module:core")
+        assert node["module_kind"] == "library" and node["field_provenance"]["module_kind"] == {**v11, "confirmed_by": "alfio"}
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 5
+        assert shown(db) == ("tool", {**v10, "confirmed_by": "bob"})
+        told = [(item["rev"], item["change"], item["fields"], item["producers"], [edit["action"] for edit in item["edits"]])
+                for item in project_file.object_history(db, module)]
+        # R4 kept the value and its producer: no version, no entry; at R5 a producer that changes with its value is the value's
+        assert told == [(1, "added", [], [], []), (2, None, [], [], ["confirm"]), (3, "changed", [], ["module_kind"], []),
+                        (5, "changed", ["module_kind"], [], ["confirm"])]
+
+
+def test_any_field_but_a_reference_or_the_identity_is_followed_and_an_edge_is_found_by_its_key(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        module, edge = _object(db, "module:core"), project_file.find(db, "calls:file:src/a.py->file:src/b.py")
+        assert project_file.state(db, only=[edge])[edge]["kind"] == "edge"
+        for wrong in ("/parent_id", "/attributes/identity", "/attributes", "/nope", "status", "/status/x"):
+            with pytest.raises(ProjectError, match="non è un"):
+                project_file.fact(db, module, wrong)
+        with pytest.raises(ProjectError, match="nessun oggetto"):
+            project_file.fact(db, "missing", "/status")
+        assert project_file.confirm_field(db, object_id=edge, field_path="/grade", author="alfio", base_rev=1) == 2
+        assert project_file.confirm_field(db, object_id=module, field_path="/status", author="alfio", base_rev=2) == 3
+        assert [item.get("confirmed_by") for item in project_file.field_history(db, edge, "/grade")] == [None, "alfio"]
+        # the edge leaves and comes back: the object's history tells both, the same object
+        row = project_file.state(db, only=[edge])[edge]
+        project_file.commit(db, expected_head=3, kind="manual", author="ada", summary="via", closed=[edge])
+        project_file.commit(db, expected_head=4, kind="manual", author="ada", summary="torna", opened=[row])
+        assert [(item["rev"], item["change"]) for item in project_file.object_history(db, edge)] == [
+            (1, "added"), (2, None), (4, "removed"), (5, "returned")]
 
 
 def test_an_absent_field_is_not_a_null_one_and_release_follows_the_analysis_again(tmp_path):
@@ -720,6 +859,95 @@ def test_an_edited_object_the_analysis_removes_stays_with_a_conflict_and_comes_b
                              analysis=ANALYSIS, author="daodan")
         assert project_file.read(db, module) is None and _reanalyse(db) == 7 and _object(db, "module:core") == module
         assert db.execute("SELECT count(*) FROM versions WHERE object_id = ?", (module,)).fetchone()[0] >= 4
+
+
+def test_publication_records_one_history_for_cli_and_mcp(tmp_path, monkeypatch, capsys):
+    """Use a prepared snapshot and a fixed graph. Exercise the delivery gate, mirror and real SQLite revisions."""
+    from types import SimpleNamespace
+    from daodan.core import card_store, egress, mcp_service, project_records, repository, snapshot, visual
+    from daodan.core.pipeline import plan
+    from daodan.core.snapshot_store import SnapshotWriter
+
+    project = tmp_path / "repo"
+    target = project / "src"
+    target.mkdir(parents=True)
+    service = mcp_service.MapService(project)
+    work = tmp_path / "work"
+    monkeypatch.setattr(repository, "default_work", lambda: work)
+    monkeypatch.setattr(snapshot, "parser_fingerprint", lambda: "fixture")
+    monkeypatch.setattr(plan, "current", lambda manifest, history: {"steps": []})
+    monkeypatch.setattr(visual, "build_envelope", lambda run, *, symbols: {**_envelope(), "meta": {}})
+
+    def prepare(name, stamp):
+        run = service.root / "runs" / name
+        manifest = run / "snapshot/manifest.sqlite"
+        with SnapshotWriter(manifest) as writer:
+            for file, digest in HASHES.items():
+                writer.put_inventory(file, {"raw_hash": digest})
+            writer.finish({"schema": 1, "root": str(target), "target": ".", "parser_fingerprint": "fixture"})
+        state = {"run_id": name, "target": "src", "mode": "classic", "status": "in_progress", "flags": {},
+                 "snapshot": {"path": "snapshot/manifest.sqlite", "format": "sqlite", "storage_version": 1}}
+        (run / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        monkeypatch.setattr(egress, "person", lambda: "starter#local")
+        args = SimpleNamespace(run_dir=run, mode=None, flags=None, resume_from=None, phase=None, stop_after=None)
+        assert snapshot.cmd_prepare(args) == 0
+        capsys.readouterr()
+        monkeypatch.setattr(egress, "person", lambda: "publisher#other")
+        assert snapshot.publish_run(run)["published"] is False
+        for file in ("knowledge/navigation.md", "knowledge/documentation-leads.md", *snapshot.PHASE_FILES[:7]):
+            (run / file).parent.mkdir(exist_ok=True)
+            (run / file).write_text("delivered", encoding="utf-8")
+        cards = card_store.default_cards_path(manifest)
+        card_store.write_cards(cards, str(target), [{
+            "symbol_id": "s1", "file": "src/a.py", "symbol": "run", "kind": "function", "body_hash": "b",
+            "interface_hash": "i", "effects_hash": "e", "callee_digest": "c", "payload": {"purpose": "Runs"}}])
+        with closing(sqlite3.connect(cards)) as db, db:
+            db.execute("UPDATE cards SET updated_at = ?", (stamp,))
+        manifest.with_name(project_records.SYSTEM_MAP).write_text(
+            json.dumps({"nodes": [{"id": "n1", "name": "Jobs", "type": "funzionalità"}]}), encoding="utf-8")
+        return args
+
+    first, second = "2026-12-01T10:00:00Z", "2026-12-02T10:00:00Z"
+    args = prepare("one", first)
+    assert not work.exists()
+    assert snapshot.cmd_publish(args) == 0
+    saved = json.loads(capsys.readouterr().out)["project"]
+    assert saved["state"] == "done" and saved["rev"] == 1, saved
+    path = Path(saved["path"])
+    assert path.is_relative_to(work) and not path.is_relative_to(project)
+    with pytest.raises(snapshot.RunControlError, match="in-progress"):
+        snapshot.publish_run(args.run_dir)
+
+    prepare("two", second)
+    assert service.publish("two")["project"] == {**saved, "rev": 2}
+    with closing(project_file.open_project(path)) as db:
+        history = project_file.history(db)
+        assert [(r["via"], r["author"], r["initiated_by"]) for r in history] == [
+            ("cli", "daodan", "starter#local"), ("mcp", "daodan", "starter#local")]
+        assert history[1]["opened"] == history[1]["closed"] == 0
+        assert [project_records.kept(db, rev, "card")[0]["updated_at"] for rev in (1, 2)] == [first, second]
+        assert project_records.kept(db, kind="map_node")[0]["key"] == "map_node:n1"
+
+    args = prepare("three", second)
+    monkeypatch.setattr(repository, "default_work", lambda: project)
+    result = snapshot.publish_run(args.run_dir)
+    assert result["published"] and result["project"]["state"] == "failed"
+    assert result["project"]["rev"] is None and "inside" in result["project"]["cause"]
+    assert json.loads((service.root / "state.json").read_text())["status"] == "complete"
+    assert not (project / "local").exists()
+    with closing(project_file.open_project(path)) as db:
+        assert project_file.head(db) == 2
+
+
+def test_project_publications_share_only_the_app_checkout_and_isolate_partial_targets(tmp_path, monkeypatch):
+    from daodan.core import project_recording, repository
+    monkeypatch.setattr(repository, "default_work", lambda: tmp_path)
+    checkout = tmp_path / "repositories" / "owner" / "name" / ("a" * 40) / "source"
+    destination = project_recording._destination
+    assert destination(checkout.parent, checkout, checkout) == repository.project_path(checkout)
+    other = tmp_path / "another" / checkout.relative_to(tmp_path)
+    assert destination(other.parent, other, other) != repository.project_path(other)
+    assert destination(other, other, other / "a") != destination(other, other, other / "b")
 
 
 def test_cards_the_system_map_and_entry_decisions_are_versioned_records_with_producer_edits_and_history(tmp_path):

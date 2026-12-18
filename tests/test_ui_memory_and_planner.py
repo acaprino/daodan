@@ -839,8 +839,9 @@ def test_visual_only_click_without_changed_observation_cannot_be_retried():
 def test_visual_only_png_dhash_matches_minor_noise_and_never_merges_modal_with_page():
     # 18 levels must fit in 8 bits. A step of 20 wrapped at column 13.
     horiz_ramp = [[col * 14 for col in range(18)] for _ in range(16)]
+    # dHash compares cell means: a 2x2 cell brighter by 40 flips the one comparison it wins.
     slightly_noisy = [
-        [(col * 14 + (30 if (r == 6 and col == 8) else 0)) for col in range(18)]
+        [(col * 14 + (40 if (r in (6, 7) and col in (8, 9)) else 0)) for col in range(18)]
         for r in range(16)
     ]
     inverted_ramp = [[(17 - col) * 14 for col in range(18)] for _ in range(16)]
@@ -853,7 +854,7 @@ def test_visual_only_png_dhash_matches_minor_noise_and_never_merges_modal_with_p
     dh_noisy = ui_memory.dhash64_png(png_noisy)
     dh_inverted = ui_memory.dhash64_png(png_inverted)
     assert dh_base is not None and dh_noisy is not None and dh_inverted is not None
-    assert 0 < ui_memory.hamming64(dh_base, dh_noisy) <= ui_memory.DHASH_THRESHOLD
+    assert ui_memory.hamming64(dh_base, dh_noisy) == 1 <= ui_memory.DHASH_THRESHOLD
     assert ui_memory.hamming64(dh_base, dh_inverted) == 64
 
     sig_canvas_a = ui_memory.build_signature(
@@ -873,6 +874,16 @@ def test_visual_only_png_dhash_matches_minor_noise_and_never_merges_modal_with_p
     assert ui_memory.match_signatures(sig_canvas_a, sig_canvas_b, cfg) == "fuzzy"
     assert ui_memory.match_signatures(sig_canvas_a, sig_canvas_inv, cfg) is None
     assert ui_memory.match_signatures(sig_canvas_a, sig_modal_same_png, cfg) is None
+
+
+def test_dhash_reads_every_pixel_of_a_cell_not_one_sample():
+    # Same even columns, opposite odd ones: one pixel per cell read both crops as the same image.
+    ramp = [[col * 14 for col in range(18)] for _ in range(16)]
+    stripes = [[col * 14 if col % 2 == 0 else 255 - col * 14 for col in range(18)] for _ in range(16)]
+    assert [row[::2] for row in ramp] == [row[::2] for row in stripes]
+    ramp_hash = ui_memory.dhash64_png(_make_gray_png(ramp))
+    stripes_hash = ui_memory.dhash64_png(_make_gray_png(stripes))
+    assert ui_memory.hamming64(ramp_hash, stripes_hash) == 64
 
 
 def test_calibrate_thresholds_minimizes_false_merges_before_false_splits():

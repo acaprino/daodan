@@ -1,7 +1,7 @@
 // The Codebase Map. Reads only what is open from `/api/view` and `/api/flow`, following a live run's events when served by Daodan.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/imago';
-import type { AppView } from '@acaprino/imago';
+import { AppWindow, startApp, useNotify, useWindow } from '@acaprino/sigrid/shell';
+import type { AppView } from '@acaprino/sigrid/shell';
 import { Badge, Button, Column, Icon, Select, Spacer, Text } from '@acaprino/sigrid/primitives';
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
 import { Empty, FieldDefaults } from '@acaprino/sigrid/components';

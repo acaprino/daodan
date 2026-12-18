@@ -1,0 +1,16 @@
+{
+  "f5e16ddc4a1908ae5d303fac7a822fab1e73315a": {
+    "region": [0, 0, 210, 36],
+    "sha256": "6a35bfc9a3d1708c423e6c02e5ee1d89216a332ffba2bf2ad25d002c74f111d1",
+    "sequence": [
+      {
+        "region": [68, 3, 71, 30],
+        "sha256": "03a7efb685a26921c409d0a8f355b887a69d24d57062a5fb9c1e9532c9afc8d0"
+      },
+      {
+        "region": [75, 47, 263, 30],
+        "sha256": "e36e1e59c619ba1549ef47da1a9d59a4c7384333a4e519ac3e0fe5ff7a2aa13e"
+      }
+    ]
+  }
+}

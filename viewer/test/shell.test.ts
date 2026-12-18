@@ -6,7 +6,7 @@ const FOLDERS = ['src', 'app', 'start', 'pipeline'];
 const sources = FOLDERS.flatMap(folder => readdirSync(new URL(`../${folder}/`, import.meta.url)).filter(name => /\.tsx?$/.test(name))
   .map(name => ({ file: `${folder}/${name}`, text: readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8') })));
 
-test('the frame is the shell of Imago: no page draws a part of it', () => {
+test('the frame is Sigrid\'s desktop shell: no page draws a part of it', () => {
   const shell = ['AppShell', 'TitleBar', 'WindowControls', 'ToolbarBrand', 'ToolbarTabs', 'DrawerButton', 'CommandPalette', 'CommandsProvider', 'KeyHints', 'Toasts',
     'useSchemeCommands', 'applyKeptScheme', 'useCommandPalette', 'WordsProvider', 'createRoot', '__TAURI_INTERNALS__', '@tauri-apps/api', '@acaprino/sigrid/tauri'];
   for (const { file, text } of sources) {

@@ -458,10 +458,10 @@ checksum = "914a755b7c2d4af2bdcff7ce1739e2db9a1b81a9b07123d8015786ae03c0980d"
 name = "daodan-desktop"
 version = "0.0.0"
 dependencies = [
- "imago-shell",
  "serde_json",
  "tauri",
  "tauri-build",
+ "tauri-plugin-sigrid",
  "tempfile",
  "windows-sys 0.61.2",
 ]
@@ -1452,21 +1452,6 @@ checksum = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
-]
-
-[[package]]
-name = "imago-shell"
-version = "0.0.8"
-source = "git+https://github.com/acaprino/imago?tag=v0.0.8#a03a6eb132571fd370def4f77a63dc7df6da93b9"
-dependencies = [
- "serde",
- "serde_json",
- "tauri",
- "tauri-plugin",
- "tauri-winrt-notification",
- "webview2-com",
- "windows-core",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3199,6 +3184,23 @@ dependencies = [
  "serde_json",
  "tauri-utils",
  "walkdir",
+]
+
+[[package]]
+name = "tauri-plugin-sigrid"
+version = "0.0.56"
+source = "git+https://github.com/acaprino/sigrid?tag=v0.0.56#adc216c1b350f387a75895256318a9361c40d151"
+dependencies = [
+ "raw-window-handle",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "tauri-winrt-notification",
+ "thiserror 2.0.21",
+ "webview2-com",
+ "windows-core",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

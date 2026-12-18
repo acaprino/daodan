@@ -2,7 +2,6 @@
 //! program says so; a server that dies is started again, and the window goes back to the screen the
 //! person was on.
 use crate::server::{Fault, Output, Server, ANSWER, GRACE};
-use imago_shell::Origins;
 use std::{
     collections::VecDeque,
     fs::{self, OpenOptions},
@@ -13,6 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{AppHandle, Emitter, Manager, Url};
+use tauri_plugin_sigrid::shell::Origins;
 
 /// The port of the last start, in the data folder: the same origin again, so that what the pages
 /// keep in the browser's storage is there at the next start.
@@ -31,7 +31,7 @@ const CHANGED: &str = "server-state";
 const LIMIT: usize = 3;
 const PERIOD: Duration = Duration::from_secs(60);
 
-/// How long the window is waited for. `imago-shell` shows it three seconds after it is built; a new
+/// How long the window is waited for. `tauri_plugin_sigrid::shell` shows it three seconds after it is built; a new
 /// profile of WebView2 may take some more.
 const SCREEN: Duration = Duration::from_secs(30);
 

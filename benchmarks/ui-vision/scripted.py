@@ -37,7 +37,9 @@ def choose(messages: list[dict]) -> tuple[str, dict]:
     ]
     if "ui_click_point" in view["actions"] and images:
         x, y = 320, 50 if view["buttons"] else 260
-        if view["height"] == 420:
+        if view["height"] <= 50:  # A strip of links, no fixture canvas: its first one.
+            x, y = 4, view["height"] // 2
+        elif view["height"] == 420:
             x, y = (480, 290) if view["heading"] == "Choose appearance" else (320, 330)
         elif view["width"] == 240:
             x, y = 120, 50

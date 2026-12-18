@@ -290,7 +290,9 @@ def test_deadline_and_calls_are_both_bounded():
                          turns=2, share_pixels=False)
     call(productive, "ui_snapshot")
     final_view, _ = call(productive, "ui_click", **CLICK)
-    assert productive.status == "exhausted" and final_view["actions"] == [] and final_view["remaining"] == 0
+    # Controls were still offered: the budget ended the session, nothing exhausted it.
+    assert productive.status == "budget" and productive.spent
+    assert final_view["actions"] == [] and final_view["remaining"] == 0
 
 
 def test_mask_fails_closed(monkeypatch):

@@ -100,9 +100,18 @@ def test_open_exploration_accepts_additional_routes_and_client_functions():
     None, {"recorded": False, "calls": []}, {"recorded": True, "calls": [], "joined": []},
     {"recorded": True, "calls": [{"source": "/secret.ts", "line": 2, "count": 1}]},
     {"recorded": True, "calls": [{"source": "/history.ts", "line": 45, "count": True}]},
+    {"recorded": True, "calls": [], "server_sites": [{"file": "src/index.tsx", "line": 3, "name": "private"}]},
+    {"recorded": True, "calls": [], "server_sites": [{"file": "", "line": 3}]},
+    {"recorded": True, "calls": [], "server_sites": None},
 ])
 def test_invalid_or_unmapped_live_evidence_is_unknown(raw):
     assert probe._browser_interval(raw) is None
+
+
+def test_server_sites_pass_with_file_and_line_only():
+    sites = [{"file": "src/pages/history.tsx", "line": 12}]
+    assert probe._browser_interval({"recorded": True, "calls": [], "server_sites": sites}) == {
+        "recorded": True, "calls": [], "server_sites": sites}
 
 
 @pytest.mark.parametrize("mode", ["native", "frontier"])

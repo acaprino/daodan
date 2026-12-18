@@ -1,5 +1,21 @@
 # Reading a synthetic canvas through Mukade
 
+The [three-project comparison](generalization.md) runs the script and the shared planner
+after steps 1–6 on Django, CustomTkinter and Dear PyGui. Both planner arms have eight
+gestures. The ordinary script retains its own limits. Coverage comes from the Python
+recorder and the project's index. Both planner arms reached 11 functions on Healthchecks.
+On CTk, all six apparent additions had run before a click in the other arm. Dear PyGui
+opened with no usable controls. No case triggered a model handoff in that comparison.
+
+The [opt-in desktop follow-up](window-vision.md) starts a visual session on a complete
+empty reading. On Dear PyGui, Mukade chose one verified click from a reviewed crop.
+The display changed. The only recorded project function was already active before the
+click. CTk Theme Builder stayed on the native path without an image or a model call.
+
+In the [two-click run](window-sequence.md), the first gesture opened Tools. The second
+opened a local window and reached `showSimbadIDsWindow` for the first time. Both crops
+were reviewed independently. Each showed a single control.
+
 The [button experiment](click.md) tests whether Playwright can act on a point supplied by the model.
 The [navigation experiment](navigation.md) tests three consecutive actions and a final confirmation
 using a fresh screenshot after each click.
@@ -18,6 +34,9 @@ The local planner reached four without a model in two runs. The final native and
 model runs independently chose History, Select all and Account.
 The three new functions all appeared on the second guided click. The report includes
 two earlier visual failures and the per-click comparison with the saved browser trace.
+In [one shared session](convertx.md#one-session-two-authors) the planner leased Mukade once, for
+the crop, and reached the same four functions. [Bun's server](convertx.md#server-side), recorded
+by an experimental preload, ran ten call sites when History opened with no browser function.
 
 ## Question
 

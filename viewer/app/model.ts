@@ -1,6 +1,6 @@
 // The App's model: its state, what it asks the server and what it keeps in the browser. It draws nothing: the page reads
 // `snapshot()`, which is one object until something changes, and calls the functions below.
-import type { Notify } from '@acaprino/imago';
+import type { Notify } from '@acaprino/sigrid/shell';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
 import { reconcileProfile } from '../src/profiles.ts';
@@ -11,6 +11,7 @@ import {
   runOff, runWords, setBody, setWords, withMemory, workOf,
 } from './commands.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
+import { behind, joined, NO_DIALOGUE } from './dialogue.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { engineDestination, isAsking, isLocalHarness, needsEndpoint, NO_ENGINE } from './engine.ts';
@@ -18,10 +19,10 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
-import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -46,7 +47,7 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
@@ -55,6 +56,7 @@ export function createModel(host: Host) {
   let graphRun = '', graphAsked = 0;
   // The records asked and not answered yet: their run, head and kind; an answer for other ones is dropped (`loadRecords`).
   let recordsAsked = '';
+  let dialogueAsked = false;  // the conversation is being read: one reading at a time
   let flowsRun = '', flowsAsked = 0, flowsFailed = '', flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false, modelsAsked = 0;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
@@ -118,6 +120,7 @@ export function createModel(host: Host) {
     const recorded = before !== null && found.project?.state === 'done' && found.project.rev !== before.project?.rev;  // a new analysis
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
+    void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
       for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
@@ -196,7 +199,7 @@ export function createModel(host: Host) {
     recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -389,10 +392,10 @@ export function createModel(host: Host) {
     if (ok) reread();
     return ok;
   }
-  async function releaseNode(ref: string, field: Field): Promise<boolean> {
+  async function releaseNode(ref: string, field: string): Promise<boolean> {
     const done = field === 'name'
       ? 'Nome ripristinato a quello dell’analisi.'
-      : 'Descrizione ripristinata a quella dell’analisi.';
+      : field === 'description' ? 'Descrizione ripristinata a quella dell’analisi.' : 'Il campo torna a seguire l’analisi.';
     const ok = await projectWork('release', '/api/app/project/release', releaseBody(now.project, ref, field), done);
     if (ok) reread();
     return ok;
@@ -445,14 +448,36 @@ export function createModel(host: Host) {
   }
   // The history of one field at the head in view, read once: a refusal is said and can be asked again.
   async function loadFieldHistory(ref: string, field: string): Promise<void> {
-    const head = now.project?.head;
+    const head = now.project?.head, run = ctx(now)?.run_id;
     if (head === undefined || fieldKey(head, ref, field) in now.fieldHistories) return;
     try {
       const found = await get<{ head: number; history: FieldEntry[] }>(fieldQuery(ref, field));
-      set({ fieldHistories: { ...now.fieldHistories, [fieldKey(found.head, ref, field)]: found.history } });
+      if (run === ctx(now)?.run_id && now.project?.head === head && found.head === head) {
+        set({ fieldHistories: { ...now.fieldHistories, [fieldKey(head, ref, field)]: found.history } });
+      }
     } catch (error) {
       say(causeOf(error), 'error');
     }
+  }
+  // The history of a node, a flow or an edge at the head in view, the analyses' revisions too, read once like a field's.
+  async function loadObjectHistory(ref: string): Promise<void> {
+    const head = now.project?.head, run = ctx(now)?.run_id;
+    if (head === undefined || fieldKey(head, ref, '') in now.objectHistories) return;
+    try {
+      const found = await get<ObjectHistory>(objectQuery(ref));
+      if (run === ctx(now)?.run_id && now.project?.head === head && found.head === head) {
+        set({ objectHistories: { ...now.objectHistories, [fieldKey(head, ref, '')]: found } });
+      }
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
+  }
+  // A field of a node other than its name and description, confirmed by the person by its pointer: who wrote it stays.
+  async function confirmFact(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
+    if (ok) reread();
+    return ok;
   }
   async function resolveConflict(conflict: number, keep: Keep): Promise<void> {
     if (await projectWork(`resolve ${conflict}`, '/api/app/project/resolve', { conflict_id: conflict, keep }, 'Conflitto risolto.')) reread();
@@ -819,6 +844,39 @@ export function createModel(host: Host) {
     try { await post('/api/app/ask/stop', {}); } catch (error) { say(causeOf(error), 'error'); }
   }
 
+  // -- the conversation of the UI exploration ----------------------------------------------------------------------------
+
+  // What the exploration said since the last reading, read when the state says there is more or a request changed; one reading at a
+  // time, and again if the state moved meanwhile. A refusal is said once and asked again with the next state.
+  async function loadDialogue(): Promise<void> {
+    const wanted = behind(now.dialogue, now.server?.dialogue);
+    if (!wanted || dialogueAsked) return;
+    dialogueAsked = true;
+    try {
+      set({ dialogue: joined(now.dialogue, await get<DialoguePage>(`/api/app/dialogue?after=${wanted.after}`)) });
+    } catch (error) {
+      say(causeOf(error), 'error');
+      return;
+    } finally {
+      dialogueAsked = false;
+    }
+    return loadDialogue();
+  }
+  // The person's answer to a request of the exploration (`value` null: no answer), or what they write to it; one at a time.
+  async function tellExplorer(body: { ask: string; value: string | null } | { say: string }): Promise<boolean> {
+    if (now.dialogueBusy) return false;
+    set({ dialogueBusy: 'ask' in body ? body.ask : 'say' });
+    try {
+      applyState(await post<AppState>('/api/app/dialogue', body));
+      return true;
+    } catch (error) {
+      say(causeOf(error), 'error');
+      return false;
+    } finally {
+      set({ dialogueBusy: '' });
+    }
+  }
+
   // -- the hosts the project's tools asked to reach -------------------------------------------------------------------
 
   // The person's answer to a group, for all its hosts; one at a time. The server's answer is its new state, without the group; a refusal
@@ -971,9 +1029,9 @@ export function createModel(host: Host) {
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
-    replyHosts,
+    replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, loadRecords, pickRecordKind, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }
