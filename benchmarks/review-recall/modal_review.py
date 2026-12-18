@@ -50,7 +50,8 @@ MAP = (f"/codebase-map:map . --resume-from --run-name {RUN_ID} The run `{RUN_ID}
        " the static analysis of the whole project: complete its map, link rules included." + ASKED)
 REVIEW = ("/senior-review:review-method {target} {flags} Review the whole current content of `{target}` (`full` basis),"
           " not a change. Save the final-report record as final-report.json and render the HTML report." + ASKED)
-FLAGS = {"A": "--no-context", "B": "", "C": "--flow-units", "D": "--flow-units --map-tools"}
+# The review binds the flow units and the map queries by itself with a bound map: B and C withhold them.
+FLAGS = {"A": "--no-context", "B": "--no-flow-units --no-map-tools", "C": "--no-map-tools", "D": ""}
 MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")

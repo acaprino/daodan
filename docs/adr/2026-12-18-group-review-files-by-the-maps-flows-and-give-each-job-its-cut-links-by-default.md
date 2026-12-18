@@ -1,4 +1,4 @@
-# Group a review's files by the map's flows and give each job its cut links, on request
+# Group a review's files by the map's flows and give each job its cut links, by default with a bound map
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
@@ -12,12 +12,14 @@ but no step of the review called it, and `composition.bind` kept only each unit'
 held one end of a cut link did not know the link existed.
 
 Whether flow units find more defects than groups by path is not measured. The `review-recall` benchmark names the
-step as its configuration C, to compare with B (groups by path) under its decision rule.
+step as its configuration C, to compare with B (groups by path) under its decision rule. The first version of this
+decision bound the units only on request (`--flow-units`) until that measure. On 18 December 2026 the owner decided
+that the units are bound by default, before the measure, and that the measure decides whether they stay.
 
 ## Decision
 
-- Flow units are bound only when the review is asked for them (`--flow-units`) and a map is bound. The coordinator
-  writes the output of `daodan flows units <manifest> --perimeter <target> --limit <budget>` to a file and names it
+- Flow units are bound whenever a map is bound, unless the review is asked to leave them out (`--no-flow-units`).
+  The coordinator writes the output of `daodan flows units <manifest> --perimeter <target> --limit <budget>` to a file and names it
   in `coverage.units` (`plugins/senior-review/skills/review-preparation/references/code-review.md`, step 7). No
   record of it is copied into the bindings.
 - `composition.coverage_scope` reads that file's `units` and `cuts`. `coverage.units` still accepts a list of unit
@@ -30,12 +32,13 @@ step as its configuration C, to compare with B (groups by path) under its decisi
 - The worker reads the other end of each cut link at the named symbol and checks the two ends against each other
   before concluding on its own (`daodan/review/reviewer-common.md`). A premise it confirms so is `shared-context` or
   `mixed`.
-- Without the flag the review groups by path, as before.
+- Under `--no-flow-units`, without a bound map, or when the run cannot be queried, the review groups by path.
 
 ## Alternatives considered
 
-- Flow units by default: rejected until measured. The benchmark's rule decides the step from B to C on two cases
-  from different projects.
+- Flow units only on request until measured: the first version of this decision, replaced by the owner's on
+  18 December 2026. The benchmark's rule now decides whether the default stays, on two cases from different projects;
+  configuration B withholds the units with `--no-flow-units`.
 - The unit and cut records copied into the bindings by the coordinator: rejected. A model copying long JSON lists
   spends tokens and can alter them; a path costs neither.
 - The cut links recomputed by `bind` from the map's links against its own groups: not designed. `bind` packs each
@@ -53,8 +56,10 @@ step as its configuration C, to compare with B (groups by path) under its decisi
 - A stale or foreign units file is not refused: its files outside the inventory are ignored and its cut links reach
   no job. The coordinator writes it from the bound run just before the bind.
 - Under `--no-context` no units are bound: the cut links come from the map.
-- Without `--map-tools` the worker cannot query the map: a dependency that no cut link names it finds from the
-  source or not at all. With it, the benchmark's configuration D, the worker may ask the map's run.
+- Every review of a whole content with a map now runs `daodan flows units` and groups by its answer. No such review
+  had finished when the default changed: a defect of the grouping reaches every review until it is seen.
+- Under `--no-map-tools` the worker cannot query the map: a dependency that no cut link names it finds from the
+  source or not at all. By default, the benchmark's configuration D, the worker may ask the map's run.
 
 ## Evidence
 
@@ -64,5 +69,5 @@ step as its configuration C, to compare with B (groups by path) under its decisi
 
 ## Related
 
-- [Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md)
+- [Run review jobs in waves on an isolated worker without a shell, and give discovery jobs the gated map documents and two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-its-read-only-queries.md)
 - [Carry flows as references to map entities, one per entry point](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md)

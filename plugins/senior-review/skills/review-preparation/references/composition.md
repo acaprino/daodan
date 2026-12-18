@@ -95,8 +95,9 @@ Build one `BINDINGS.json` from verified values:
   (`02-interfaces.md`, `05-risks.md`) in `map`, each with `path`, `sha256`,
   `bytes` and the `stale` lines that cite changed code; `null` is the gap
   `map withheld`.
-- `map_tools`, optional, `true` only with a bound `map`: each discovery job
-  that lists the map also carries `map_run`, the run its worker may query.
+- `map_tools`, optional, `true` when omitted with a bound `map`: each
+  discovery job that lists the map also carries `map_run`, the run its worker
+  may query. `false` withholds it; `true` without a bound `map` is refused.
 
 The helper makes one job per roster identity (support roles are not jobs),
 expands compositions to leaf role files, adds one job per required specialist
@@ -105,7 +106,7 @@ records for each job `job_id`, `role`, `specialist_ids`, `scope_id`,
 `input_mode`, `permissions`, `candidate`, `knowledge_selection`,
 `source_bindings` (role file and SHA-256 per member), `body_sha256` (members'
 digests plus `reviewer-common.md`), `output_path` and `status`, and for a
-discovery group job of a bound map `map`, with `map_run` under `map_tools`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
+discovery group job of a bound map `map`, with `map_run` unless `map_tools` is `false`. Role prose and map text are never copied: a worker receives the files the bindings name. Session
 permissions and the read-only review contract still govern every operation.
 
 The commands of the installed application:
