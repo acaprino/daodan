@@ -98,7 +98,9 @@ module does: tox hands a command only the variables its `pass_env` names. `TOX_O
 - The recorder needs Python 3.12 or later. An environment for an older Python has its command node and no test run.
   In the execution the interpreter is the first one found in the tox work folder, else the image's; one without
   `sys.monitoring` is a `python_too_old` gap.
-- `tox config` that fails, or prints what is not INI, is a `model_failed` gap.
+- `tox config` that fails, or prints what is not INI, is a `model_failed` gap. What it prints holds what tox
+  resolved, `set_env` values too, and never reaches the gap: the gap gives the end of tox's error output, else the
+  number of lines printed, and the number of a line that is not INI.
 - A `--notest` that fails under the recorder is a `test_dependencies_not_installed` gap; for a module it leaves a
   failure marker that fails the module's check, with a `restore_failed` gap.
 - Declaration lines exist only for `tox.ini`: the nodes of the other three formats have no line, and their listing is

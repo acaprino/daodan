@@ -138,6 +138,19 @@ def test_tox_read_records_model_failed_gap(tmp_path):
     assert out["gaps"][0]["kind"] == "model_failed" and out["gaps"][0]["path"] == "tox.toml"
 
 
+def test_a_tox_config_that_fails_with_no_error_output_never_puts_its_output_in_the_gap(tmp_path):
+    """tox printed the sections it resolved, a `set_env` value among them, and no error: the gap counts those lines."""
+    ctx = _context(tmp_path, {"tox.ini": "[testenv]\nset_env = TOKEN=hunter2-s3cret\ncommands = pytest\n"})
+    cmds = premap.tox.commands(ctx)
+    out = premap.tox.read(ctx, cmds, [{"returncode": 0, "stdout": "py313\n", "stderr": ""},
+                                      {"returncode": 1, "stdout": "[testenv:py313]\nset_env = TOKEN=hunter2-s3cret\n",
+                                       "stderr": ""}])
+    [gap] = out["gaps"]
+    assert (gap["cause"], gap["detail"]) == ("tox config failed",
+                                             "tox config failed (status 1): no error output, 2 lines of output")
+    assert "hunter2" not in str(gap)
+
+
 def test_dynamic_python_plans_and_scripts_tox_runs():
     # Standalone tox entry runs directly with --notest in prepare and pass_env in execute.
     record = {

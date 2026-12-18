@@ -26,7 +26,7 @@ from daodan.core import build_units, preparation
 from daodan.core.premap import command_nodes, python_tests
 
 NAME, VERSION, RANK = "tox", preparation.tox.VERSION, "model"
-CACHE_KEYS = ("locked-uv-and-tox-models-v5",)
+CACHE_KEYS = ("locked-uv-and-tox-models-v6",)
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("tox.ini", "tox.toml")
 # tox 4 precedence order inside a folder (tox.wiki/en/latest/config.html)
@@ -154,7 +154,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         answers = by_cwd.get(folder) or {}
         cfg_res = answers.get("config")
         if not cfg_res or cfg_res["returncode"] != 0:
-            said = ((cfg_res or {}).get("stderr") or (cfg_res or {}).get("stdout") or "").strip()[-400:]
+            # its output holds what tox resolved, `set_env` values too: by its lines' count only, as below
+            printed = len(((cfg_res or {}).get("stdout") or "").splitlines())
+            said = ((cfg_res or {}).get("stderr") or "").strip()[-400:] or f"no error output, {printed} lines of output"
             rc = (cfg_res or {}).get("returncode")
             gaps.append({"kind": "model_failed", "path": rel,
                          "cause": "tox config failed", "detail": f"tox config failed (status {rc}): {said}",
