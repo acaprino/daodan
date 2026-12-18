@@ -1201,6 +1201,15 @@ Ruby's `#{pw}`, one of rule 31's code forms, and other template openings that Ti
 100 characters, stood between the server and the password. Neither form is in the 105 projects, so the counts above
 stand. Rule 37 corrects the reader.
 
+*Corrected again on 18 December 2026, after the fix-all review.* «The counts stay» holds for the values found, not
+for the values masked whole, and rule 35's condition («loses no labelled … `chosen_secret`») holds only in that
+sense; rule 37 keeps rule 35's masks, so the same holds of it. On the 80 projects one `chosen_secret` group is no
+longer masked whole: `voting-app`'s `worker/Program.cs` (lines 19 and 49), whose password is also the connection
+string's `Username=`. Titus's rule masked the whole string; rule 35 masks the password alone, so the same 8-character
+word stays readable at the user name. A chosen password in code is outside the owner's pact of 15 December 2026; the
+strict count of [after the fix-all](#after-the-fix-all-18-december-2026) holds it, and so does the connection
+string's row of the Known secret holes.
+
 **Result of rule 36.** Of the 14 `not_secret` of the extra corpus, the 2 of Titus's `kingfisher.dotnet.connstring.1`
 go with rule 35. Two rules stay because their identity would lose its probe without them, and their harm is a row of
 the upstream register: Kingfisher's `connection-string.password.odbc-braced` masks a C# interpolation

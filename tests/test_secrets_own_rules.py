@@ -476,6 +476,10 @@ AZURE_OPTIONS = ("Server=tcp:db.internal.invalid,1433;Database=app;Persist Secur
     pytest.param("app.config", 'cs = "Server=db.internal.invalid;Password={pw};"\n', "Kq7rTq9 ", marks=_left(
         "a value may hold a space, but the reader ends it at one, as Titus's rule did: the words after it stay "
         "readable")),
+    pytest.param("Program.cs", 'var cs = "Server=db.internal.invalid;Username={pw};Password={pw};";\n', "",
+                 marks=_left("a password that is also the user name stays readable at the user name: the reader "
+                             "masks the password alone, where Titus's rule masked the whole string (rule 35's "
+                             "correction); a chosen password in code is outside the owner's pact of 15 December")),
 ])
 def test_what_the_connection_string_reader_leaves(name, form, lead):
     """The limits of rule 37, each a known hole with its cause (docs/upstream-gaps.md, the Titus row)."""
