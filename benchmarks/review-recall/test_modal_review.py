@@ -213,3 +213,17 @@ def test_the_pairs_of_files_are_those_an_edge_or_a_store_joins_once_each():
              "stores": {"orders": {"writes": ["srv/orders.py::create"], "reads": ["srv/report.py::total", "srv/orders.py::check"]}}}
     assert launcher.file_pairs(links) == [["srv/orders.py", "srv/report.py"], ["srv/orders.py", "web/api.ts"]]
     assert launcher.file_pairs({}) == []
+
+
+def test_each_entry_point_keeps_the_pairs_of_files_its_flow_joins(tmp_path, monkeypatch):
+    from daodan.core import flows
+
+    edge = lambda start, end, kind="chiama": {"from": start, "to": end, "type": kind, "origin": "diretto"}  # noqa: E731
+    links = {"edges": [edge("web/api.ts::save", "srv/orders.py::create"), edge("srv/orders.py::create", "srv/db.py::put"),
+                       edge("srv/jobs.py::nightly", "srv/jobs.py::sweep"), edge("srv/report.py::total", "srv/db.py::get")],
+             "entries": [{"symbol": "web/api.ts::save"}, {"symbol": "srv/jobs.py::nightly"}], "stores": {}, "gaps": []}
+    monkeypatch.setattr(flows, "cached_links", lambda manifest, rules: links)
+    pairs, flow_pairs = launcher.linked(tmp_path / "manifest.sqlite")
+    assert pairs == [["srv/db.py", "srv/orders.py"], ["srv/db.py", "srv/report.py"], ["srv/orders.py", "web/api.ts"]]
+    # The nightly job's flow stays in one file; no entry point reaches the report's read.
+    assert flow_pairs == {"web/api.ts::save": [["srv/db.py", "srv/orders.py"], ["srv/orders.py", "web/api.ts"]]}

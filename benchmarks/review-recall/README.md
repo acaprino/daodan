@@ -87,7 +87,7 @@ and is scored: `map_read_rate` is the share of the workers of the jobs that carr
 documents. A job whose result no worker wrote stays open in the review's own coverage. Verifiers and the critic may
 read the map in every configuration and are not counted. `run.json` keeps the bound map, each discovery job's
 documents, the ones its workers did not read and `map_read_rate`, then the files at the other end of each job's cut
-links, the ones its workers did not read and `cut_read_rate`, the share read, each job's own files and context, the files each of its workers Read, the files of its record its workers' briefs do not name and `brief_rate`, the share named, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), the pairs of files a link of the run's map joins (`linked`, or `linked_error` when they could not be computed), and the reasons (`not_as_claimed`);
+links, the ones its workers did not read and `cut_read_rate`, the share read, each job's own files and context, the files each of its workers Read, the files of its record its workers' briefs do not name and `brief_rate`, the share named, each job's `map_run` and the agents its workers ran on, `map_queries`, the discovery workers' calls of a map tool, and `uncertain_queries`, those that asked for uncertain alternatives (`map_use`), the pairs of files a link of the run's map joins (`linked`) and, for each entry point, those the links of its flow join (`flows`; `linked_error` when they could not be computed), and the reasons (`not_as_claimed`);
 `test_modal_review.py` holds the check on a hand-made stream. A failed map session ends the run before the review, which would measure nothing. The Modal secret `--llm-secret` names (`claude-code` unless
 given) gives `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`; `--git-secret` names the one that gives
 `CASE_GIT_TOKEN` for a private repository, used by the checkout alone. `--endpoint PROFILE` with
@@ -113,9 +113,19 @@ It refuses a run whose `state` is not `reported`. It prints, for each run, the d
 the confirmed defects, recall on the confirmed defects the map named and on those it did not name, precision
 (withheld while a finding has no verdict), false positives, new defects, tokens, seconds and tokens for each real
 defect, the findings for each `premise_provenance` (all `independent` in `source-only`), how many cite a line of a map
-document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `brief_rate`, `map_queries` and `uncertain_queries`, and the cause of each missed defect that has `needs`; and for each configuration, in how many runs each
+document in their evidence (`05-risks.md:42`), `map_read_rate`, `cut_read_rate`, `brief_rate`, `link_read_rate`, `flow_read_rate`, `map_queries` and `uncertain_queries`, and the cause of each missed defect that has `needs`; and for each configuration, in how many runs each
 defect was found, in how many each cause explains a miss of it, the medians and the range of recall. `map-docs` finding fewer of the defects the map did not name than `source-only` is the map anchoring the
 workers.
+
+### Files covered, relations seen
+
+A review that closes every file can still leave a relation unseen: the writer of a datum read by one reviewer and
+its reader by another. Two figures say how much of what joins the reviewed files a reviewer saw at both ends, in
+every configuration and whatever the defects. A link is seen when one discovery worker Read both its files.
+`link_read_rate` is the share seen of the map's links between two files of the jobs' paths. `flow_read_rate` is the
+share of the entry points whose flow has such links and whose every one is seen: a behaviour followed from its
+entry, each step by a reviewer that read both sides, not always the same one. Set beside the review's own count of
+covered files, they are the distance between covering files and covering behaviour.
 
 ### Why a defect was missed
 
@@ -162,6 +172,13 @@ any measure of `map-docs`. The bound map stays the default when, on at least two
 `map-docs` against `source-only` meets the three conditions above and its median `unnamed_recall` is not below that
 of `source-only`. Otherwise the coordinator binds `map: null` by default and the
 map's binding becomes a gap with its cause.
+
+The rule for the review's own count of relations is written on 18 December 2026, before any measure of
+`link_read_rate` and with one of `cut_read_rate` (0.63, trial 8). Today `composition account` counts files: a cell
+closes when its reviewer read the file, whatever it did with the other end of a link. The account also keeps open a
+cut link whose other end the job's result does not list as read, and the report names it, when on two cases from
+different projects either holds for the default configuration: its median `cut_read_rate` is below 0.9, or a missed
+defect has the cause `use` in two of its three runs. Until then the benchmark is the only count of relations.
 
 ## Result
 
@@ -225,7 +242,8 @@ calls, none of a map document.
 - The verdicts of `matches.json` are a judgement. One judge gives them for every run of a case, without knowing the
   configuration of the run.
 - A cause is read from files: a worker that Read a file has not shown it read the lines that matter, so
-  `interpretation` also holds a reviewer that opened the files and looked elsewhere. `needs` is a judgement of the
+  `interpretation` also holds a reviewer that opened the files and looked elsewhere, and `link_read_rate` and
+  `flow_read_rate` count a link as seen on the same ground. `needs` is a judgement of the
   case's author, as the defects are. The briefs have not been read in a run yet: `brief_rate` and the two causes that
   rest on it are checked on hand-made data alone (`test_modal_review.py`).
 - Three runs for each configuration show a difference only when the ranges do not overlap; a smaller difference is

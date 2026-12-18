@@ -47,7 +47,8 @@ that the units are bound by default, before the measure, and that the measure de
 - The entry points of each unit on the job: left out. `flow-groups` is the units and their cut links; a further
   field enters with its own measure.
 - `account` keeping a job's files open until its result names the other ends as read: left out. The benchmark counts
-  the reads from the session's stream (`cut_read_rate`); a rule enters if the workers do not follow the links.
+  the reads from the session's stream (`cut_read_rate`); the benchmark's «Decision rule» says when the account
+  takes them in.
 
 ## Consequences
 
