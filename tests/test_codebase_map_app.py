@@ -2797,6 +2797,13 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
             (1, None, told["history"][0]["value"]["value"], told["history"][0]["producer"]["origin"], None),
             (2, "set", "Il server", "manual", None), (3, "confirm", "Il server", "manual", person)]
         assert told["history"][0]["producer"]["origin"] != "manual" and told["history"][2]["producer"]["author"] == person
+        # any field but a reference or the identity has a history; the node's own history tells the analysis's revision too
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/status"}))[0] == 200
+        assert request(port, "/api/app/project/field?" + urlencode({"ref": group, "field": "/attributes/identity"}))[0] == 400
+        told = request(port, "/api/app/project/object?" + urlencode({"ref": group}))[1]
+        assert [(item["rev"], item["change"], item["fields"], item["edits"]) for item in told["history"]] == [
+            (1, "added", [], []), (2, "changed", ["name"], [{"field_path": "/name", "action": "set"}]),
+            (3, None, [], [{"field_path": "/name", "action": "confirm"}])]
         # a second analysis of the same commit adds a revision and keeps the name chosen by hand
         app._record(app.context)
         assert app.recorded == {"state": "done", "rev": 4, "cause": None}

@@ -645,6 +645,73 @@ def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value
         assert project_file.head(db) == 11
 
 
+def test_a_confirmed_value_tells_who_brings_it_now_and_a_kept_value_never_takes_the_incoming_producer(tmp_path):
+    """R1 the model v10 says library; R2 alfio confirms; R3 v11 says library too: the history tells the new producer
+    under alfio's confirmation. R4 v10 says tool: a conflict, and the value kept still names v11, never v10. R5 bob
+    takes tool: the field names v10. The object's own history tells each revision that changed it, and what."""
+    v10 = {"origin": "model", "producer": "runnable", "version": "10", "model": "m1"}
+    v11 = {"origin": "model", "producer": "runnable", "version": "11", "model": "m2"}
+    source, field = {"git_commit": "a" * 40}, "/attributes/module_kind"
+
+    def rows(kind, by):
+        env = _classified(runnable=v10, module_kind=by)
+        for item in env["entities"]:
+            if item["ref"].startswith("module:"):
+                item["module_kind"] = kind
+        return project_rows.from_envelope(env, HASHES)
+
+    def analyse(kind, by):
+        return project_file.analyse(db, rows=rows(kind, by), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")
+
+    def shown(db):
+        node = next(item for item in project_rows.to_envelope(db)["entities"] if item["ref"] == "module:core")
+        return node["module_kind"], node["field_provenance"]["module_kind"]
+
+    path = tmp_path / "newer.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS, rows=project_rows.assign(rows("library", v10), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        assert project_file.confirm_field(db, object_id=module, field_path=field, author="alfio", base_rev=1) == 2
+        assert analyse("library", v11) == 3
+        assert shown(db) == ("library", {**v11, "confirmed_by": "alfio"})
+        assert [(item["rev"], item.get("action"), item["producer"], item.get("confirmed_by"))
+                for item in project_file.field_history(db, module, field)] == [
+            (1, None, v10, None), (2, "confirm", v10, "alfio"), (3, None, v11, "alfio")]
+        assert analyse("tool", v10) == 4
+        (conflict,) = project_file.conflicts(db)
+        assert conflict["provenance"]["version"] == "10" and project_file.read(db, module)["attributes"]["module_kind"] == "library"
+        assert project_file.state(db, only=[module])[module]["sources"]["module_kind"] == v11
+        assert shown(db) == ("library", {**v11, "confirmed_by": "alfio"})
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 5
+        assert shown(db) == ("tool", {**v10, "confirmed_by": "bob"})
+        told = [(item["rev"], item["change"], item["fields"], item["producers"], [edit["action"] for edit in item["edits"]])
+                for item in project_file.object_history(db, module)]
+        # R4 kept the value and its producer: no version, no entry; at R5 a producer that changes with its value is the value's
+        assert told == [(1, "added", [], [], []), (2, None, [], [], ["confirm"]), (3, "changed", [], ["module_kind"], []),
+                        (5, "changed", ["module_kind"], [], ["confirm"])]
+
+
+def test_any_field_but_a_reference_or_the_identity_is_followed_and_an_edge_is_found_by_its_key(tmp_path):
+    path = _analysed(tmp_path)
+    with closing(project_file.open_project(path, write=True)) as db:
+        module, edge = _object(db, "module:core"), project_file.find(db, "calls:file:src/a.py->file:src/b.py")
+        assert project_file.state(db, only=[edge])[edge]["kind"] == "edge"
+        for wrong in ("/parent_id", "/attributes/identity", "/attributes", "/nope", "status", "/status/x"):
+            with pytest.raises(ProjectError, match="non è un"):
+                project_file.fact(db, module, wrong)
+        with pytest.raises(ProjectError, match="nessun oggetto"):
+            project_file.fact(db, "missing", "/status")
+        assert project_file.confirm_field(db, object_id=edge, field_path="/grade", author="alfio", base_rev=1) == 2
+        assert project_file.confirm_field(db, object_id=module, field_path="/status", author="alfio", base_rev=2) == 3
+        assert [item.get("confirmed_by") for item in project_file.field_history(db, edge, "/grade")] == [None, "alfio"]
+        # the edge leaves and comes back: the object's history tells both, the same object
+        row = project_file.state(db, only=[edge])[edge]
+        project_file.commit(db, expected_head=3, kind="manual", author="ada", summary="via", closed=[edge])
+        project_file.commit(db, expected_head=4, kind="manual", author="ada", summary="torna", opened=[row])
+        assert [(item["rev"], item["change"]) for item in project_file.object_history(db, edge)] == [
+            (1, "added"), (2, None), (4, "removed"), (5, "returned")]
+
+
 def test_an_absent_field_is_not_a_null_one_and_release_follows_the_analysis_again(tmp_path):
     path = _analysed(tmp_path)
     with closing(project_file.open_project(path, write=True)) as db:

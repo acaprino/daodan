@@ -19,8 +19,8 @@ import { endName, graphKey, graphQuery, openWithout, rootOf, shownOpen, shownPro
 import type { Graph } from './graph.ts';
 import { firstStep, onPath, REPOSITORY, SHOWS_PREMAP } from './path.ts';
 import { accessible, preferredBranch, repositorySlug, urlError } from './repository.ts';
-import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
-import type { Conflict, Field, FieldEntry, Keep, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
+import { confirmAnswersBody, confirmedAnswersWords, editBody, fieldKey, fieldQuery, objectQuery, pathError, recordEditBody, recordsQuery, releaseBody } from './project.ts';
+import type { Conflict, Field, FieldEntry, Keep, ObjectEntry, NetworkAnswer, Project, RecordKind, Records, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
@@ -47,7 +47,7 @@ export function createModel(host: Host) {
     groupWanted: false,
     engineFromStep: false, planGraph: false, pathPage: null, symbols: null, source: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], harnesses: null, models: null, question: '', asked: [],
-    hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
+    hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {}, envDrafts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
@@ -199,7 +199,7 @@ export function createModel(host: Host) {
     recordsAsked = '';
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
-      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      flowWanted: false, planGraph: false, symbols: null, source: null, asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -456,6 +456,24 @@ export function createModel(host: Host) {
     } catch (error) {
       say(causeOf(error), 'error');
     }
+  }
+  // The history of a node, a flow or an edge at the head in view, the analyses' revisions too, read once like a field's.
+  async function loadObjectHistory(ref: string): Promise<void> {
+    const head = now.project?.head;
+    if (head === undefined || fieldKey(head, ref, '') in now.objectHistories) return;
+    try {
+      const found = await get<{ head: number; history: ObjectEntry[] }>(objectQuery(ref));
+      set({ objectHistories: { ...now.objectHistories, [fieldKey(found.head, ref, '')]: found.history } });
+    } catch (error) {
+      say(causeOf(error), 'error');
+    }
+  }
+  // A field of a node other than its name and description, confirmed by the person by its pointer: who wrote it stays.
+  async function confirmFact(ref: string, pointer: string): Promise<boolean> {
+    const ok = await projectWork(`confirm ${ref} ${pointer}`, '/api/app/project/confirm', releaseBody(now.project, ref, pointer),
+      'Campo confermato: chi l’ha scritto resta.');
+    if (ok) reread();
+    return ok;
   }
   async function resolveConflict(conflict: number, keep: Keep): Promise<void> {
     if (await projectWork(`resolve ${conflict}`, '/api/app/project/resolve', { conflict_id: conflict, keep }, 'Conflitto risolto.')) reread();
@@ -1010,6 +1028,6 @@ export function createModel(host: Host) {
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
     pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
-    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, loadRecords, pickRecordKind, loadFieldHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
+    changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

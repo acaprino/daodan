@@ -1,6 +1,6 @@
 # Record a confirmation as its own edit that holds, and never let it replace who wrote the value
 
-- **Status:** Accepted
+- **Status:** Accepted; the producer of a confirmed value of the analysis is changed by [Follow every field of an object](2026-12-18-follow-every-field-of-an-object-and-tell-its-history-with-the-analyses.md)
 - **Date:** 2026-12-12
 
 ## Context

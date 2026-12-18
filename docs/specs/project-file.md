@@ -311,7 +311,10 @@ empty lists, with the `version` of the task and the `model` its record names (th
 none where an endpoint profile chooses it). The node's status describes the node alone.
 
 Each field a choice holds on takes who wrote its value from the revision of its `set`, and who confirmed it from
-the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis keeps its producer.
+the revision of its `confirm` (`confirmed_by`); a confirmed value of the analysis has the producer its version names,
+the one that brings it now. A version names, for each field, the producer of the value it holds: a field that keeps a
+choice over another incoming value keeps the producer it had (`project_file._merge`), and a value taken from a conflict
+takes the producer that brought it (`resolve`).
 
 ```json
 {"name": "forms.py", "species": "file", "position": "interno", "status": "dedotto",
@@ -551,8 +554,8 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   the choice.
 - A `confirm` is a choice that holds as a `set` does: the next analysis keeps the value, and another value is a
   conflict. It changes neither the value nor who wrote it, and it opens no version. Who wrote the value is the author
-  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the edit's
-  revision; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
+  of the `set` it names (`value_of`), or, with none, the producer `version_fields` gives the field at the revision
+  read: a newer producer of the same value shows under the confirmation; who confirmed is the author of the `confirm`'s revision. Its base is the base of the choice it follows,
   else the value itself. The writer checks that `value_of` names an earlier `set` of the same field with the same
   value.
 - A field whose choice has an open conflict is settled with `resolve`, not confirmed, and a person does not confirm
@@ -572,8 +575,21 @@ Who wrote and who confirmed, by example (`module_kind` of one module):
 revision in which the value, who produced it or the presence of the object changed, and for each edit and conflict on
 the field. The App serves it at `/api/app/project/field` (`ref`, `field`).
 
-In a node's details the App shows it for the name and the description, newest first, and confirms the value a field
-has with `/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
+A field followed and confirmed is any field `project_file.fact` admits: a column of the object's table that points at
+no other object (`/name`, `/status`, `/grade`), or one field of its `attributes` or `payload`, whole
+(`/attributes/module_kind`, `/payload/purpose`), never its `identity`. `project_file.find` reaches a node, a flow, an
+edge or a record active at the head by its identity key. A person writes by hand only the name, the description and
+the fields of a record (`project_file.FIELDS`, `project_records.EDITABLE`).
+
+`project_file.object_history(db, object_id)` tells the history of one object, oldest first, an analysis's changes as
+well as a person's: an entry for each revision in which a version of it began or ended, or an edit was recorded on it,
+with `change` (`added`, `changed`, `removed`, `returned`, or none for an edit that opens no version), the fields whose
+value changed (`fields`), those whose producer alone changed (`producers`), whether its origin or its evidence changed,
+and the edits. The App serves it at `/api/app/project/object` (`ref`). Nothing is stored for it.
+
+In a node's details the App shows the node's history, newest first, and one field at a time, chosen among the name,
+the description, the status and the module classification, with its history; it confirms the value a field has with
+`/api/app/project/confirm` (`ref`, `field`, `base_rev`). The node's facts, in the App and in the map, say who
 confirmed its name and its description beside who wrote them.
 
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
