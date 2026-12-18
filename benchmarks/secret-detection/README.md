@@ -1215,6 +1215,12 @@ two exceptions to rule 9 (a rule its identity needs for a probe, and a `not_secr
 and the 12 masks they keep stand only once the owner confirms them. If the owner holds rule 9 as written, the 6 rules
 that still mask a `not_secret` go under `except`, and what they alone read becomes a gap.
 
+*Measured again after the fix-all, 18 December 2026*: the merged tree masks 14 `not_secret` of the extra corpus, these
+12 and 2 runs of a notebook's base64 image output that Titus's `kingfisher.ibm.1` masks, taken by rule 27 at a cost it
+left to the owner. If the owner holds rule 9 as written, that rule goes under `except` too, a seventh, and the probe
+`ibmcloud/IBMCLOUD_API_KEY` fails (rule 27's result). The precision there is 118 of 132 groups
+([after the fix-all](#after-the-fix-all-18-december-2026)).
+
 **Decision rule**, written on 18 December 2026 after the stage's review and before its measure. The review found two
 defects of rule 35's reader on synthetic connection strings, which rule 35's measures did not hold. It read each pair
 up to 100 characters and at most 10 pairs between the server and the password, so a password Titus's rule had masked
@@ -1362,6 +1368,11 @@ of 387 and the scoped settings 8,175 checks. Paired on each of the 79,773 files,
 catalogue before and 85.25 s after. In `tests/test_secrets_adversarial.py` the nine token formats of `ADJACENT_KNOWN`
 now keep both tokens joined by `:`, `[`, `{`, `#` or `@`; `|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash and a
 no-break space stay a known gap, with its row in `docs/upstream-gaps.md`.
+
+*Measured again after the fix-all, 18 December 2026*: with Betterleaks 2.0.3, 143 variants end with the widened suffix
+(141 of Betterleaks's, 2 of Gitleaks's). `:[{#@` still adds that one placeholder on the 79,773 files and removes
+nothing, and the same 350 negatives are masked with it and without it
+([after the fix-all](#after-the-fix-all-18-december-2026)).
 
 ### A value without a digit at a named setting, 17 December 2026
 
@@ -1585,6 +1596,161 @@ of the 80 projects and the 366 of the extra corpus.
   (`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`).
 - TC2-14: a Kubernetes Secret's `.dockerconfigjson` was already masked at the stage's base;
   `test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential` keeps it so.
+
+### After the fix-all, 18 December 2026
+
+The fix-all merged four chains of stages, each measured alone against the same base: C (Betterleaks 2.0.3 and two
+translations, rules 27 to 29; Microsoft security-utilities, rule 30), D (the exclusions measured again, rules 31 and
+32; the review's provider formats, rules 33 to 37), B (cheaper decoding and masking, rules 38 to 40; tokens closed by
+`:[{#@`, rule 41; rules 42 to 46; named settings beyond environment files, rules 47 to 49) and A (what a run and the
+review let through, the catalogue agents and the masked-whole count, the Stack Analyzer probes). This measures the
+merged tree once against its base, side by side: `3b0f0ff5` against `79866434`, in a cloud container (Linux 6.18, 4
+CPUs, Python 3.12.3), no provider contacted, no project code run. `run.sh` ran on the 80 projects with each tree
+(98,177 tracked files, 79,773 read as text) and ended without an error; [`results/`](results/) holds the merged tree's
+run, `seeded.json` unchanged. Every group has its label, so `labels.json` does not change, and no `not_secret` is
+masked. The base's `report.py` counts detection only: its masked-whole count is the merged tree's `report.py` run with
+the base's engine. The times were taken on an otherwise idle machine, the two trees interleaved. The extra corpus is
+the review's 25 projects (55,137 files, 1,102 MB), kept private with their labels; its second opinions are the
+review's own gitleaks and TruffleHog findings (469 and 173), since both scanners find nothing in its linked checkouts
+here.
+
+| Measure | Base `79866434` | After the fix-all `3b0f0ff5` |
+| --- | --- | --- |
+| Catalog: identities, variants (Daodan's own alone) | 693, 873 (37) | 737, 1,038 (95) |
+| Findings on the 80 projects: `daodan`, `canary`, gitleaks, TruffleHog | 588, 138, 1,089, 434 | 594, 138, 1,089, 432 |
+| `provider_token`: groups, found by `daodan`, masked whole, not in text | 40, 36, 36, 3 | 40, 36, 36, 3 |
+| `chosen_secret`: the same | 115, 43, 26, 1 | 116, 44, 25, 1 |
+| `placeholder`: the same | 137, 75, 39, 7 | 137, 75, 39, 7 |
+| `not_secret`: the same | 159, 0, 0, 2 | 159, 0, 0, 2 |
+| Found and not masked whole (all `chosen_secret`) | 17 | 19 |
+| Seeded values found on a bare line by `daodan` | 64 of 71 | 64 of 71 |
+| Negatives masked: Kingfisher's, Titus's, Betterleaks's | 54 of 360, 66 of 554, 171 of 721 (1.10.1): 291 | 54 of 360, 67 of 554, 229 of 1,070 (2.0.3): 350 |
+| Scoped settings (`--check-settings`) | 8,175 checks under 5 paths, no hit | 11,904 checks under 6 paths, no hit |
+| Stack Analyzer probes passed; values masked in the opaque experiment | 387 of 387; 68 of 1,330 | 414 of 541; 69 of 1,330 |
+| Adversarial oracle (each tree's `tests/test_secrets_adversarial.py`): passed, known gaps | 553, 69 | 566, 63 |
+| The oracle's 4,520 cases of 99 formats (`secret_formats.verdict`): exact, missed, in part, another identity, over | 3,716, 623, 0, 95, 86 | 3,835, 479, 47, 73, 86 |
+| Engine on the 79,773 files (`measure_rules.py --times`), two runs; compiling the catalog | 75.0 and 75.0 s; 0.33 s | 70.2 and 72.1 s; 0.46 and 0.48 s |
+| Extra corpus, groups `daodan` finds of those in text: `provider_token`, `chosen_secret`, `placeholder`, `not_secret` | 40 of 48, 6 of 26, 71 of 102, 14 of 138 | 40 of 48, 7 of 27, 71 of 102, 14 of 137 |
+| Extra corpus: precision, findings | 117 of 131 groups, 366 | 118 of 132 groups, 367 |
+| Extra corpus: scan, two passes; peak RSS, median and highest | 65.4 and 60.4 s; 113.3 to 113.5 and 423.7 MB | 71.5 and 70.2 s; 119.5 and 330.4 MB |
+| Peak RSS of `secret_mask.masked`, each in a fresh process: 50 MB log, 10 MB bundle, 2.9 MB line of keywords, 5 MB of lines, 8 MB log with a token, the same with an `é` | 497.8, 175.1, 121.9, 134.4, 158.9, 159.4 MB | 231.3, 145.0, 132.8, 116.0, 139.0, 139.0 MB |
+| Python's allocations during `masked` (tracemalloc), the same six | 350, 70, 19.2, 35, 56, 120 MB | 50, 20, 6.0, 6.0, 16, 28 MB |
+| Resident size with the engine loaded | 93.7 to 93.9 MB | 104.1 to 104.4 MB |
+
+What changed, and why:
+
+- **Findings.** 6 more: 5 are a test password of `sqlmodel` in SQLAlchemy URLs of `.github/workflows/test.yml`
+  (rule 49), one new `chosen_secret` group, and 1 is `hoppscotch`'s Stripe placeholder at line 506, closed by `:`
+  (rule 41), the value of the group of line 253. The 9 connection strings of rule 35 are masked on their password
+  alone, and `atuin`'s PostHog key is masked but its last character (Titus reads 43 after `phc_`, rule 27): only
+  `daodan` reports it, so its group counts as masked whole, a limit of the strict measure. TruffleHog reports 2 URIs
+  fewer in `mediamtx`'s `internal/core/api_conf_redact_test.go`, with the same pinned binary and command on copies of
+  the same files: the difference is TruffleHog's, and no count by label moves. The 4 `provider_token` missed are those
+  of [after the review](#after-the-review-17-december-2026).
+- **Masking.** `voting-app`'s `worker/Program.cs:19` is no longer masked whole: rule 35 masks the password alone, and
+  the same 8-character word is the connection string's `Username=`, which Titus's rule masked with the rest of the
+  string. `sqlmodel`'s new group is in the same case: its password is also the URL's user and database name, and rule
+  49 takes the password alone. A chosen password equal to its user name stays readable there, and the strict count
+  says so. `uptime-kuma`'s group in `test-mssql.js` changes its key and stays in the list. Of the 37 `provider_token`
+  groups written as text 36 are masked whole, as at the base; the other is gitleaks's group of `bank-of-anthos`'s
+  line 18, whose value starts at its key's name.
+- **Negatives.** Of Kingfisher's and Titus's examples, `kingfisher.connection-string.password.unquoted#3` (a
+  `ProxyServer=` pair) is no longer masked (rule 35), and `kingfisher.azure-openai.api-key#9` (security-utilities,
+  rule 30) and `np.gitalk.1#2` (Betterleaks 2.0.3's `github-legacy-oauth-client-secret`, rule 27) are: a sample key and
+  a configuration's OAuth client secret, no harm under rule 10. Betterleaks's examples are 2.0.3's tests that expect no
+  finding, in place of 1.10.1's `fps`.
+- **Settings, probes and the oracle.** The checks are 2.0.3's examples (9,920 under five paths, rule 27's result) under
+  `compose.yaml` too (rule 47). The 387 probes of the base pass; of the 154 added (the 153 of
+  [the coverage claims](#coverage-claims-and-their-proof-18-december-2026) and Instagram's `IGAA` token), 27 pass and
+  127 are known misses, each with its cause in [`stack-review.json`](stack-review.json). No case of the oracle is
+  worse: 97 missed cases are now exact (the Dynatrace OAuth client secret, Plaid, Airtable, Algolia, Mailchimp, a JDBC
+  Postgres password, Twilio and the Entra ID client secret), 22 masked under another identity now carry their own
+  (these and nine other formats), and 47 missed are masked in part: Discord's webhook URL, whose ID stays readable
+  (46; the known gap `discord-webhook-id` replaces `discord-webhook-missing`), and Algolia's admin key in a Kubernetes
+  Secret's base64 (1). Six known gaps close: Airtable's and Plaid's tokens side by side and in context, Algolia's
+  admin key at its name and the Entra ID client secret at its boundary.
+- **Time.** On the 80 projects the merged engine takes 5.1 % less (142.3 s against 150.0 s). The ratios the stages
+  measured, each against its own base, multiply to 11 to 13 % less: 20 % less for rules 38 to 40 (with other jobs on the
+  machine), then more for Betterleaks 2.0.3 (5.1 %), security-utilities (1.0 to 2.4 %), rules 35 and 37 (1.7 %, on the
+  105 projects) and rules 47 and 49 (0.6 and 0.5 %). The merged tree keeps less of the gain than that. On the extra
+  corpus the scan takes 12 % more (141.7 s against 125.8 s), all of it in its one project of notebooks: 34.2 and 34.5 s
+  instead of 22.8 and 23.0 (50 % more); the other 24 projects take 9 % less (73.0 s against 80.0). On that project's six
+  largest notebooks (67 MB, per rule): 19.2 s instead of 12.5; the 26 identities with a security-utilities variant take
+  6.3 s instead of 0.4, 4.8 of them in the 11 that hold the 50 variants whose keyword is `jqqj` (3.6 s for
+  `azure.ai-services-key`, 40 of them). `JQQJ` is the signature of 50 of Microsoft's 79 patterns, which upstream looks
+  for in its case (the docstring of `patterns._security_utilities`); Daodan's prefilter folds case, so a text that holds
+  `jqqj` in any case runs those 50 expressions: 27 of the project's 258 texts, 117 of its 130 MB, in the base64 of their
+  outputs. Rule 30 measured the time on the 80 projects only.
+- **Memory.** Rules 38 to 40 halve the peak on the 50 MB log and cut Python's allocations during `masked` 3 to 7 times;
+  the extra corpus's highest peak (its notebooks) falls from 424 to 330 MB. The catalog adds 10.4 MB to the loaded
+  engine, which is the peak where masking needs little: the 2.9 MB line of keywords peaks at 132.8 MB, its resident size
+  before `masked` runs (121.9 MB at the base, the same there), and the extra corpus's median peak rises from 113.3 and
+  113.5 to 119.5 MB. Rule 38 (c) held at its stage (122.2 against 122.8 MB) and no longer holds against the base on that
+  line, by the engine's size and not by masking. The base's figures are within 1 MB of rule 38's «before»; the merged
+  tree's are 6 to 11 MB over its «after».
+- **Extra corpus.** One `chosen_secret` group more (rule 49's test password in a CI file). 14 `not_secret` stay
+  masked, not the same 14: the 2 of Titus's connection string rule go with rule 35, and Titus's `kingfisher.ibm.1`
+  (rule 27) masks 2 runs of a notebook's base64 image output. With the 12 of rule 36 they are 14 masks of 7 rules.
+- **Containment** (`containment.py --keepers`, 150 values from each variant, the base's catalog against the merged one).
+  Of the 48,000 values sampled from the 322 variants the merged catalog drops or changes, 46,273 are found by their own
+  variant: the merged catalog masks 44,653 whole and leaves 1,620 (7 of them in part), in 16 identities: the 1,479 of
+  rule 29's table, less 9 of Mailchimp's that Titus's `np.mailchimp.1` masks (rule 33), and the 150 of Titus's
+  `kingfisher.dotnet.connstring.1` (rule 35). Those 150 are values its expression generates, and none has a `;` before
+  its `Password=` or `Pwd=`: none is a string of the `;` pairs rule 35 reads, and the 9 places of the 80 projects are
+  masked. Of the 64,050 values sampled from the 487 variants it adds, the base's catalog leaves 26,698 unmasked and 22
+  in part, in 299 identities (by origin: Betterleaks 15,412, security-utilities 10,667, Titus 1,199, Daodan's own 192,
+  Gitleaks 150). 62 variants scoped to a path are not sampled (60 of rule 47 added, 2 removed).
+- **Rule 41 again.** With 2.0.3, 143 variants end with the widened suffix (141 of Betterleaks's, 2 of Gitleaks's).
+  Against the same catalog without `:[{#@`, the 79,773 files give the same 1 finding added, `hoppscotch`'s
+  placeholder closed by `:`, none removed, and the same 350 negatives; paired file by file, 71.44 s without the five
+  characters and 71.55 s with them.
+
+What stays open, each with where it is recorded (rule numbers as merged; holes are the
+[Known secret holes](../../docs/architecture/services/secrets-and-masking.md#known-secret-holes), the register is
+[`docs/upstream-gaps.md`](../../docs/upstream-gaps.md#register-of-forks-and-gaps)):
+
+| Finding | What stays open | Where it is recorded |
+| --- | --- | --- |
+| LEAK-F4 | The owner's rule: a short chosen value in an environment file (under 20 characters, or at a name no named setting lists) stays readable on the review page, which differs from `codebase_map_read` by design | `docs/overview/safety-model.md` («When reading source», «Remaining risks»), `docs/architecture/services/review.md` (Guard, Report), the boundary rows of `secrets-and-masking.md` |
+| LEAK-F6 | A run with no private value brings its files back as printed: what a pre-map or entry-point source states from them enters `.daodan` unchecked; its live chunks reach the progress reader before the check; a log cut at 64 MiB can hide a token cut in two | Two rows of the holes, «How Daodan checks a run's output» in `secrets-and-masking.md`, `docs/overview/safety-model.md` |
+| LEAK-M4 | The review guard's start scan spends about 4.0 s of 22.9 s on binary files; a text file over 2 MB forbids a Grep of its folder unless a glob or type leaves it out | `docs/architecture/services/review.md` (Guard) |
+| AG-F5 | The catalogue agents' hooks run only in a trusted folder (never in a `-p` or SDK session), a mod can approve what they refuse without managed settings, their filter is best-effort, and the GitHub and Modal tokens stay in the environment | `AGENTS.md` («Agenti locali per i cataloghi»), `.claude/agents/secret-catalog.md`, `.claude/agents/stack-catalog.md`, `tests/test_secrets_agents.py` |
+| AG-F12 | The owner's rule: the Claude and Codex profiles are compared by reading | `CLAUDE.md` and `AGENTS.md` («Markdown documentation») |
+| ENG-12 | A text holding `Σ` is still lowered whole, about 14 times its size; a text outside ASCII peaks at 3.5 to 5 times its size | Rules 38 to 40 and their result; the docstrings of `engine.py` and `secret_mask.py` |
+| SEC-ADV-11 | 1,468,451 runs of base64 are still decoded one at a time, 300 of them text | Rule 38's result (b) |
+| SEC-ADV-01 | A unique token followed by `\|`, `(`, `!`, `?`, `*`, `%`, `$`, `^`, a backslash or a no-break space, and a name-bound value followed by anything but a quote, a space, `;` or `)` | Rule 41, the register's `secretSuffix` row, the holes, `test_known_gaps_of_adjacent_credentials`, `daodan/secrets/README.md` (maintenance) |
+| ENG-10 | A random value without a digit at a named setting (one 20-character base64url key in 30): rule 42 waits for the owner | Rule 42, the holes, `daodan/secrets/README.md` («Named configuration settings»), a strict xfail in `tests/test_secrets_own_rules.py` |
+| COV-11 | The owner's rule: where a protocol rule reads an angle-bracket placeholder, the model loses its name | Rule 43, `daodan/secrets/README.md` (placeholders) |
+| SEC-ADV-08 | The tail of a longer run in a fixed-length token's alphabet stays readable until upstream takes the whole run | Rule 44, the register's fixed-length row, `FIXED_LENGTH` in `tests/test_secrets_adversarial.py` |
+| SEC-ADV-09 | A URI is masked to the next whitespace, with a closing quote, `,`, `]` or `}`; a JWT in an escaped JSON string takes the escape's backslash | Rule 45, the register's `database-connection-string` and `jwt` rows, `OVER_URI` and `OVER_ESCAPE` |
+| SEC-ADV-10 | The owner's pact: public values of a known shape (AWS's documentation pair, Stripe's publishable keys) stay masked | Rule 46, `OVER_MASKED` |
+| INTAKE-09 | Offline, a hand edit of a variant read from a pinned catalogue, its checksum written again, passes `check`; only the workflow's rebuild on a pull request into `develop` refuses it | `daodan/secrets/README.md`, the strict xfail `test_check_refuses_a_hand_edit_of_a_variant_read_from_a_pinned_catalogue` |
+| INTAKE-03 | The values Betterleaks 2.0.3's rules no longer read, each the owner's choice: 1,470 of the values sampled from 1.10.1's rules at the merged tree (rule 29's 1,479, less Mailchimp's 9) | Rule 29's table, the register, the holes, strict xfails in `tests/test_secrets_catalog.py` |
+| INTAKE-07 | Titus's `np.html.1` and `kingfisher.gcp.1` translated but under `except` for the owner (5 and 2 positive examples unmasked); lookarounds and Kingfisher's `jdbc-query` stay refused | Rule 28's result, `secret-rules.json`, a strict xfail in `tests/test_secrets_catalog.py` |
+| TC2-01, TC2-06 | A header outside curl and `curl -u`: Titus's `np.http.2` and Betterleaks's `curl-auth-user` stay under `except` (rule 9) until a path-scoped measure | [The coverage claims](#coverage-claims-and-their-proof-18-december-2026), `stack-review.json`, the holes |
+| TC2-07 | Betterleaks's `generic-credential-uri` under `except` (rules 9 and 48), Kingfisher's `jdbc-query` refused (rule 18), nine URL schemes unread | The coverage claims, `stack-review.json`, the register's `kingfisher.jdbc.1` row, the holes |
+| TC2-08 | `AWS_SESSION_TOKEN`, a Terraform provider's `secret_key`, a storage SAS and other forms without a rule; four forms unprobed with their reason | The coverage claims («Still unprobed»), `stack-review.json`, the holes |
+| TC2-03, TC2-09 | The settings of the missed IDs are not masked: `setting-not-named` (59 cases, 110 IDs), `secret-in-url` (5) | The coverage claims, `stack-review.json`, `stack_fixtures.py` |
+| TC2-10 | Nine documented token shapes no rule reads, and Instagram's `IGAA` token (`shape-not-known`, 10 cases) | The coverage claims, `stack-review.json`, the holes |
+| TC2-13 | The shipped Stack Analyzer CLI (1.27.6-daodan.18) keeps the `php` entries until the owner refreshes the archive; until then the workflow's packed-CLI comparison fails | The register's Specfy row |
+| COV-04 | A Dockerfile's `ENV`, JSON, TOML and the YAML forms rule 47 does not read (2 literals in the 105 projects, both under 20 characters) | Rule 47's result, `daodan/secrets/README.md`, the holes, `test_a_named_setting_outside_its_read_forms_is_a_known_gap` |
+| COV-05 | The owner's rule: a short chosen password at a named setting goes as written (220 literals of 4 to 17 characters) | The results of rules 47 to 49 (COV-05), the holes |
+| COV-07 | A JDBC password in a query (`kingfisher.jdbc.2` waits for the owner), `mssql://`, Prisma's `sqlserver://`, `SA_PASSWORD` and `MSSQL_SA_PASSWORD` (one setting: the owner's call), `ORACLE_PWD` and the other database names without two projects | Rules 48 and 49, the holes, the register |
+| COV-13 | `FLASK_SECRET_KEY`, `HCAPTCHA_SECRET`, `SANITY_AUTH_TOKEN`, `X_BEARER_TOKEN` and Django's `SECRET_KEY` in a settings package wait for a second project | Rule 49's result, the holes, `test_names_and_scopes_without_two_projects_are_a_known_gap` |
+| TC2-05 | `redis://:…@` with an empty user (Titus's `np.redis.1` misses its own example) and a NATS seed; a `$(NAME)` reference is masked where a rule takes its characters | Rules 48 and 49, the register's `np.redis.1` row, the holes |
+| TC2-14 | A BIP-39 phrase in JSON or JavaScript, a Polkadot seed, Solana's `id.json`, `.npmrc`'s `_auth` and `_password`, containerd's registry password (0 literals in the 105 projects) | Rule 49's result, the holes, `test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap` |
+| SEC-ADV-04 | Eight documented formats no rule reads, and a Discord webhook's ID beside its masked token | `KNOWN` in `tests/test_secrets_adversarial.py`, the holes |
+| SEC-ADV-05 | Mailchimp's key and a Mapbox token far from their name, Twilio's auth token outside `.env`, the AWS secret key in XML, a property list or code | Rule 33's result, the holes, `KNOWN` |
+| COV-06 | What the connection-string reader leaves: a password before the server, Npgsql's `Host=`, a quoted value, pairs separated by a space or a comma and the like | Rules 35 and 37, `test_what_the_connection_string_reader_leaves`, the register's `kingfisher.dotnet.connstring.1` row, the holes |
+| COV-08 | Closed at the merge for Mapbox's own shape by Betterleaks 2.0.3 (its strict xfail passed and became a test); a secret token of another shape holding `_` stays readable | The register's `np.mapbox.2` row, `test_a_mapbox_secret_token_with_an_underscore_is_masked_whole`, the holes |
+| COV-09 | `box-api-access-token` has no boundary before `box`, in 2.0.3 too: names ending in `box` keep the Box label; Box's JSON `clientSecret` and `developerToken` stay unread | Rule 34, the register's Box row, `test_a_name_that_only_ends_in_box_is_not_box` |
+| COV-10 | The masks are whole; the labels of another issuer stay | [Labels of another issuer](#labels-of-another-issuer-17-december-2026) |
+| COV-12 | Instagram's `IGAA` token and Brevo's `xsmtpsib-` key stay unread (no upstream rule, rule 11); a Dynatrace OAuth public part of another length than 24 is unverified | [Instagram's token](#instagrams-token-after-the-basic-display-api-18-december-2026), `stack_fixtures.py`, the holes |
+| CORP-04 | 8 groups of 5 formats of the extra corpus stay unmasked | The CORP-04 paragraph of [the local corpus comparison](#local-corpus-comparison-on-17-december-2026), the holes |
+| CORP-05 | 14 `not_secret` masked on the extra corpus wait for the owner: the 12 that rule 36 keeps and the 2 of `kingfisher.ibm.1` (rule 27's result) | Rule 36's result and its note, rule 29's table, the register's `odbc-braced` and Box rows |
+| This measure | Microsoft's signature `jqqj`, folded to lower case, runs 50 expressions over base64 notebooks: 12 % more time on the extra corpus | This section |
+| This measure | A chosen password equal to its user name stays readable at the user name where rules 35 and 49 mask the password alone (2 groups on the 80 projects) | This section |
+| This measure | The catalog's size: 10.4 MB more with the engine loaded, so rule 38 (c) no longer holds against the base on the line of keywords | This section |
 
 ## Stack Analyzer credential probes
 

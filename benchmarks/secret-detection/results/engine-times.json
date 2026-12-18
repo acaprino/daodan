@@ -1,72 +1,72 @@
 {
  "cases": {
   "actual": {
-   "seconds": 2.2,
+   "seconds": 2.19,
    "slowest": [
-    0.698,
+    0.966,
     ".yarn/releases/yarn-4.17.1.cjs"
    ]
   },
   "antennapod": {
-   "seconds": 0.82,
+   "seconds": 0.6,
    "slowest": [
-    0.021,
+    0.018,
     "storage/database/src/test/resources/release_dates.csv"
    ]
   },
   "ardalis-cleanarchitecture": {
-   "seconds": 0.94,
+   "seconds": 0.88,
    "slowest": [
-    0.071,
+    0.07,
     "sample/src/NimblePros.SampleToDo.Web/wwwroot/lib/bootstrap/dist/css/bootstrap.rtl.min.css.map"
    ]
   },
   "atuin": {
-   "seconds": 1.29,
+   "seconds": 1.17,
    "slowest": [
     0.04,
     "crates/atuin-common/src/db/mod.rs"
    ]
   },
   "axum": {
-   "seconds": 0.2,
+   "seconds": 0.17,
    "slowest": [
-    0.017,
+    0.016,
     "examples/mongodb/src/main.rs"
    ]
   },
   "bank-of-anthos": {
-   "seconds": 0.22,
+   "seconds": 0.18,
    "slowest": [
-    0.023,
-    "src/accounts/userservice/uv.lock"
+    0.018,
+    "src/accounts/contacts/uv.lock"
    ]
   },
   "betterdiscord-installer": {
-   "seconds": 0.06,
+   "seconds": 0.04,
    "slowest": [
-    0.012,
+    0.007,
     "frontend/bun.lock"
    ]
   },
   "bluesky-social-app": {
-   "seconds": 7.3,
+   "seconds": 4.97,
    "slowest": [
-    0.164,
+    0.114,
     "pnpm-lock.yaml"
    ]
   },
   "bottom": {
-   "seconds": 0.18,
+   "seconds": 0.16,
    "slowest": [
-    0.009,
-    "src/app.rs"
+    0.008,
+    "CHANGELOG.md"
    ]
   },
   "bubbletea-lib": {
    "seconds": 0.05,
    "slowest": [
-    0.004,
+    0.005,
     "tea.go"
    ]
   },
@@ -78,58 +78,58 @@
    ]
   },
   "clap": {
-   "seconds": 0.25,
+   "seconds": 0.23,
    "slowest": [
     0.025,
     "CHANGELOG.md"
    ]
   },
   "codex-monitor": {
-   "seconds": 0.58,
+   "seconds": 0.37,
    "slowest": [
-    0.049,
+    0.033,
     "package-lock.json"
    ]
   },
   "ctk-theme-builder": {
-   "seconds": 0.58,
+   "seconds": 0.61,
    "slowest": [
-    0.485,
+    0.529,
     "get-pip.py"
    ]
   },
   "devtoys": {
-   "seconds": 0.88,
+   "seconds": 0.69,
    "slowest": [
-    0.024,
+    0.011,
     "src/app/dev/DevToys.Blazor/wwwroot/css/devtoys.g.css"
    ]
   },
   "documenso": {
-   "seconds": 2.85,
+   "seconds": 2.2,
    "slowest": [
-    0.217,
+    0.163,
     "package-lock.json"
    ]
   },
   "eartrumpet": {
-   "seconds": 0.19,
+   "seconds": 0.16,
    "slowest": [
-    0.013,
+    0.011,
     "EarTrumpet/App.xaml"
    ]
   },
   "electron-fiddle": {
-   "seconds": 1.23,
+   "seconds": 1.38,
    "slowest": [
-    0.646,
+    0.886,
     ".yarn/releases/yarn-4.10.3.cjs"
    ]
   },
   "epic-stack": {
-   "seconds": 0.19,
+   "seconds": 0.18,
    "slowest": [
-    0.088,
+    0.079,
     "package-lock.json"
    ]
   },
@@ -141,37 +141,37 @@
    ]
   },
   "fd": {
-   "seconds": 0.05,
+   "seconds": 0.04,
    "slowest": [
-    0.009,
+    0.007,
     "tests/tests.rs"
    ]
   },
   "flameshot": {
-   "seconds": 0.69,
+   "seconds": 0.6,
    "slowest": [
-    0.014,
-    "data/translations/Internationalization_uk.ts"
+    0.012,
+    "data/translations/Internationalization_ru.ts"
    ]
   },
   "fluent-m3u8": {
-   "seconds": 0.27,
+   "seconds": 0.25,
    "slowest": [
-    0.165,
+    0.17,
     "app/common/resource.py"
    ]
   },
   "full-stack-fastapi": {
-   "seconds": 0.13,
+   "seconds": 0.11,
    "slowest": [
-    0.027,
+    0.023,
     "uv.lock"
    ]
   },
   "gh-dash": {
-   "seconds": 0.51,
+   "seconds": 0.52,
    "slowest": [
-    0.377,
+    0.394,
     "testdata/api.github.com.graphql-schema.json"
    ]
   },
@@ -185,105 +185,105 @@
   "glow": {
    "seconds": 0.02,
    "slowest": [
-    0.003,
-    "ui/pager.go"
+    0.002,
+    "ui/ui_test.go"
    ]
   },
   "gotify": {
-   "seconds": 0.13,
+   "seconds": 0.1,
    "slowest": [
-    0.026,
+    0.02,
     "ui/yarn.lock"
    ]
   },
   "gui-for-singbox": {
    "seconds": 0.1,
    "slowest": [
-    0.012,
+    0.009,
     "frontend/pnpm-lock.yaml"
    ]
   },
   "harlequin": {
-   "seconds": 1.24,
+   "seconds": 1.05,
    "slowest": [
-    0.148,
+    0.124,
     "uv.lock"
    ]
   },
   "hexapod-simulator": {
-   "seconds": 0.02,
+   "seconds": 0.01,
    "slowest": [
-    0.002,
+    0.001,
     ".pylintrc"
    ]
   },
   "hoppscotch": {
-   "seconds": 1.86,
+   "seconds": 1.48,
    "slowest": [
-    0.155,
+    0.138,
     "pnpm-lock.yaml"
    ]
   },
   "ice-macos": {
-   "seconds": 0.06,
+   "seconds": 0.05,
    "slowest": [
-    0.005,
+    0.004,
     "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift"
    ]
   },
   "ilspy": {
-   "seconds": 1.77,
+   "seconds": 1.14,
    "slowest": [
-    0.031,
+    0.022,
     "ICSharpCode.Decompiler/CSharp/ExpressionBuilder.cs"
    ]
   },
   "ionic-conference": {
-   "seconds": 0.12,
+   "seconds": 0.08,
    "slowest": [
-    0.069,
+    0.05,
     "package-lock.json"
    ]
   },
   "javapoet": {
-   "seconds": 0.06,
+   "seconds": 0.03,
    "slowest": [
-    0.01,
+    0.006,
     "src/test/java/com/squareup/javapoet/TypeSpecTest.java"
    ]
   },
   "jhipster-sample": {
-   "seconds": 0.15,
+   "seconds": 0.13,
    "slowest": [
-    0.009,
-    "pom.xml"
+    0.008,
+    "src/main/webapp/content/images/jhipster_family_member_1.svg"
    ]
   },
   "karakeep": {
-   "seconds": 2.19,
+   "seconds": 1.73,
    "slowest": [
-    0.213,
+    0.194,
     "pnpm-lock.yaml"
    ]
   },
   "koa": {
-   "seconds": 0.06,
+   "seconds": 0.05,
    "slowest": [
-    0.019,
+    0.015,
     "package-lock.json"
    ]
   },
   "kotlinconf": {
-   "seconds": 0.31,
+   "seconds": 0.21,
    "slowest": [
-    0.028,
+    0.027,
     "backend/src/main/resources/years/2025/conference.json"
    ]
   },
   "lapce": {
-   "seconds": 0.28,
+   "seconds": 0.21,
    "slowest": [
-    0.025,
+    0.02,
     "Cargo.lock"
    ]
   },
@@ -295,142 +295,142 @@
    ]
   },
   "lipgloss-lib": {
-   "seconds": 0.05,
+   "seconds": 0.04,
    "slowest": [
-    0.006,
+    0.005,
     "table/table_test.go"
    ]
   },
   "lively": {
-   "seconds": 0.82,
+   "seconds": 0.65,
    "slowest": [
-    0.032,
+    0.026,
     "src/Lively/Lively.Common/Helpers/Pinvoke/NativeMethods.cs"
    ]
   },
   "localsend": {
-   "seconds": 0.8,
+   "seconds": 0.61,
    "slowest": [
-    0.039,
+    0.031,
     "packages/localsend_isolates/rust/src/frb_generated.rs"
    ]
   },
   "mantine": {
-   "seconds": 1.52,
+   "seconds": 1.1,
    "slowest": [
-    0.099,
+    0.079,
     "yarn.lock"
    ]
   },
   "mediamtx": {
-   "seconds": 0.31,
+   "seconds": 0.24,
    "slowest": [
-    0.015,
+    0.012,
     "api/openapi.yaml"
    ]
   },
   "microblog": {
    "seconds": 0.01,
    "slowest": [
-    0.002,
+    0.001,
     "app/models.py"
    ]
   },
   "mremoteng": {
-   "seconds": 2.62,
+   "seconds": 2.0,
    "slowest": [
-    1.421,
+    0.994,
     "ExternalConnectors/DSS/SecretServerRestClient.cs"
    ]
   },
   "nestjs-boilerplate": {
-   "seconds": 0.17,
+   "seconds": 0.15,
    "slowest": [
-    0.095,
+    0.084,
     "package-lock.json"
    ]
   },
   "next-subscriptions": {
-   "seconds": 0.04,
+   "seconds": 0.03,
    "slowest": [
-    0.017,
+    0.012,
     "pnpm-lock.yaml"
    ]
   },
   "notepad-next": {
-   "seconds": 1.48,
+   "seconds": 1.2,
    "slowest": [
-    0.081,
-    "thirdparty/lexilla/test/unit/catch.hpp"
+    0.067,
+    "thirdparty/scintilla/doc/ScintillaDoc.html"
    ]
   },
   "openbudgeteer": {
-   "seconds": 0.15,
+   "seconds": 0.11,
    "slowest": [
     0.003,
     "CHANGELOG.md"
    ]
   },
   "opengym": {
-   "seconds": 7.3,
+   "seconds": 6.23,
    "slowest": [
-    0.315,
+    0.312,
     "catalogue/i18n/it.json"
    ]
   },
   "owncast": {
-   "seconds": 7.44,
+   "seconds": 6.05,
    "slowest": [
-    0.486,
+    0.427,
     "docs/api/index.html"
    ]
   },
   "pdfsam": {
-   "seconds": 0.45,
+   "seconds": 0.41,
    "slowest": [
     0.005,
     "pdfsam-basic/src/msi/resources/LICENSE.rtf"
    ]
   },
   "plausible": {
-   "seconds": 2.31,
+   "seconds": 2.04,
    "slowest": [
-    0.438,
+    0.488,
     "priv/disposable_email_domains.txt"
    ]
   },
   "postal": {
-   "seconds": 0.14,
+   "seconds": 0.11,
    "slowest": [
     0.014,
     "app/assets/javascripts/application/vendor/chartist.js"
    ]
   },
   "pot-desktop": {
-   "seconds": 0.87,
+   "seconds": 1.14,
    "slowest": [
-    0.537,
+    0.818,
     "public/tesseract-core-simd-lstm.wasm.js"
    ]
   },
   "python-semver": {
-   "seconds": 0.06,
+   "seconds": 0.04,
    "slowest": [
-    0.033,
+    0.022,
     "uv.lock"
    ]
   },
   "quarkus-super-heroes": {
-   "seconds": 1.15,
+   "seconds": 0.98,
    "slowest": [
-    0.236,
-    "rest-heroes/src/main/resources/META-INF/resources/css/patternfly.css"
+    0.198,
+    "rest-villains/src/main/resources/META-INF/resources/css/patternfly.css"
    ]
   },
   "radix-themes": {
-   "seconds": 0.13,
+   "seconds": 0.1,
    "slowest": [
-    0.038,
+    0.031,
     "pnpm-lock.yaml"
    ]
   },
@@ -442,86 +442,86 @@
    ]
   },
   "responsively-app": {
-   "seconds": 0.42,
+   "seconds": 0.33,
    "slowest": [
-    0.117,
+    0.104,
     "desktop-app/package-lock.json"
    ]
   },
   "rn-template-obytes": {
-   "seconds": 0.18,
+   "seconds": 0.12,
    "slowest": [
-    0.099,
+    0.074,
     "pnpm-lock.yaml"
    ]
   },
   "screentogif": {
-   "seconds": 1.17,
+   "seconds": 0.94,
    "slowest": [
-    0.04,
+    0.031,
     "ScreenToGif/Windows/Editor.xaml"
    ]
   },
   "sharex": {
-   "seconds": 4.17,
+   "seconds": 3.37,
    "slowest": [
-    0.04,
+    0.039,
     "ShareX.ImageEditor/Assets/emoji-catalog.json"
    ]
   },
   "spotify-player": {
-   "seconds": 0.1,
+   "seconds": 0.08,
    "slowest": [
-    0.023,
+    0.021,
     "Cargo.lock"
    ]
   },
   "sqlmodel": {
-   "seconds": 1.3,
+   "seconds": 1.29,
    "slowest": [
-    0.211,
+    0.223,
     "docs/img/databases/external-server.drawio.svg"
    ]
   },
   "subtitleedit": {
-   "seconds": 6.9,
+   "seconds": 5.74,
    "slowest": [
-    0.216,
+    0.198,
     "src/ui/Features/Main/MainViewModel.cs"
    ]
   },
   "sveltekit-realworld": {
    "seconds": 0.01,
    "slowest": [
-    0.005,
+    0.004,
     "pnpm-lock.yaml"
    ]
   },
   "teslamate": {
-   "seconds": 1.01,
+   "seconds": 0.73,
    "slowest": [
-    0.101,
+    0.085,
     "website/package-lock.json"
    ]
   },
   "tinyxml2": {
-   "seconds": 0.27,
+   "seconds": 0.19,
    "slowest": [
-    0.04,
+    0.029,
     "docs/tinyxml2_8h_source.html"
    ]
   },
   "tududi": {
-   "seconds": 2.43,
+   "seconds": 1.68,
    "slowest": [
-    0.173,
+    0.116,
     "package-lock.json"
    ]
   },
   "uptime-kuma": {
-   "seconds": 1.23,
+   "seconds": 1.14,
    "slowest": [
-    0.096,
+    0.09,
     "package-lock.json"
    ]
   },
@@ -540,28 +540,28 @@
    ]
   },
   "workbench-gtk": {
-   "seconds": 8.59,
+   "seconds": 7.7,
    "slowest": [
-    2.549,
+    2.184,
     "demos/workbench-types/gtk-3.0.d.ts"
    ]
   },
   "youtube-downloader": {
-   "seconds": 0.03,
+   "seconds": 0.02,
    "slowest": [
     0.002,
     "YoutubeDownloader/Views/Components/DashboardView.axaml"
    ]
   },
   "zustand": {
-   "seconds": 0.1,
+   "seconds": 0.07,
    "slowest": [
-    0.024,
+    0.015,
     "pnpm-lock.yaml"
    ]
   }
  },
- "compiled_seconds": 0.39,
- "rules": 873,
- "seconds": 85.9
+ "compiled_seconds": 0.46,
+ "rules": 1038,
+ "seconds": 70.9
 }

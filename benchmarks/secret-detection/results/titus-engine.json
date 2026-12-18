@@ -18,7 +18,7 @@
     }
    },
    "seconds": {
-    "engine": 2.4
+    "engine": 1.7
    },
    "slowest": {}
   },
@@ -36,7 +36,7 @@
     }
    },
    "seconds": {
-    "engine": 0.6
+    "engine": 0.55
    },
    "slowest": {}
   },
@@ -52,7 +52,7 @@
     }
    },
    "seconds": {
-    "engine": 0.84
+    "engine": 0.69
    },
    "slowest": {}
   },
@@ -114,7 +114,7 @@
     }
    },
    "seconds": {
-    "engine": 1.07
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -142,7 +142,7 @@
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -152,17 +152,19 @@
    "findings": {
     "rules": {
      "kingfisher.curl.1": 1,
+     "np.html.1": 1,
      "np.pem.2": 3,
      "np.postgres.1": 5
     },
     "titus_bare": {
      "kingfisher.curl.1": 1,
+     "np.html.1": 1,
      "np.pem.2": 3,
      "np.postgres.1": 5
     }
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -174,7 +176,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -190,7 +192,7 @@
     }
    },
    "seconds": {
-    "engine": 4.84
+    "engine": 4.49
    },
    "slowest": {}
   },
@@ -202,7 +204,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.24
+    "engine": 0.14
    },
    "slowest": {}
   },
@@ -214,7 +216,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.06
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -238,7 +240,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.22
+    "engine": 0.2
    },
    "slowest": {}
   },
@@ -254,7 +256,7 @@
     }
    },
    "seconds": {
-    "engine": 0.5
+    "engine": 0.33
    },
    "slowest": {}
   },
@@ -266,7 +268,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.43
+    "engine": 0.4
    },
    "slowest": {}
   },
@@ -278,7 +280,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.78
+    "engine": 0.66
    },
    "slowest": {}
   },
@@ -312,7 +314,7 @@
     }
    },
    "seconds": {
-    "engine": 2.05
+    "engine": 1.86
    },
    "slowest": {}
   },
@@ -328,7 +330,7 @@
     }
    },
    "seconds": {
-    "engine": 0.16
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -358,7 +360,7 @@
     }
    },
    "seconds": {
-    "engine": 1.1
+    "engine": 0.99
    },
    "slowest": {}
   },
@@ -370,7 +372,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.15
    },
    "slowest": {}
   },
@@ -406,7 +408,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.64
+    "engine": 0.58
    },
    "slowest": {}
   },
@@ -418,7 +420,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.24
+    "engine": 0.22
    },
    "slowest": {}
   },
@@ -446,7 +448,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.46
+    "engine": 0.42
    },
    "slowest": {}
   },
@@ -489,7 +491,7 @@
     }
    },
    "seconds": {
-    "engine": 0.11
+    "engine": 0.09
    },
    "slowest": {}
   },
@@ -501,7 +503,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.08
    },
    "slowest": {}
   },
@@ -519,7 +521,7 @@
     }
    },
    "seconds": {
-    "engine": 0.91
+    "engine": 0.8
    },
    "slowest": {}
   },
@@ -531,7 +533,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.02
+    "engine": 0.01
    },
    "slowest": {}
   },
@@ -571,7 +573,7 @@
     }
    },
    "seconds": {
-    "engine": 1.64
+    "engine": 1.38
    },
    "slowest": {}
   },
@@ -583,7 +585,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.05
    },
    "slowest": {}
   },
@@ -595,7 +597,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.36
+    "engine": 1.05
    },
    "slowest": {}
   },
@@ -607,7 +609,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -641,7 +643,7 @@
     }
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -661,7 +663,7 @@
     }
    },
    "seconds": {
-    "engine": 1.83
+    "engine": 1.69
    },
    "slowest": {}
   },
@@ -705,7 +707,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.2
+    "engine": 0.18
    },
    "slowest": {}
   },
@@ -729,7 +731,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -753,7 +755,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.59
+    "engine": 0.57
    },
    "slowest": {}
   },
@@ -765,7 +767,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.23
+    "engine": 1.14
    },
    "slowest": {}
   },
@@ -829,7 +831,7 @@
     }
    },
    "seconds": {
-    "engine": 1.94
+    "engine": 1.77
    },
    "slowest": {}
   },
@@ -849,7 +851,7 @@
     }
    },
    "seconds": {
-    "engine": 0.14
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -877,7 +879,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 1.35
+    "engine": 1.12
    },
    "slowest": {}
   },
@@ -895,7 +897,7 @@
     }
    },
    "seconds": {
-    "engine": 0.19
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -915,7 +917,7 @@
     }
    },
    "seconds": {
-    "engine": 8.28
+    "engine": 6.28
    },
    "slowest": {}
   },
@@ -935,7 +937,7 @@
     }
    },
    "seconds": {
-    "engine": 4.86
+    "engine": 4.59
    },
    "slowest": {}
   },
@@ -947,7 +949,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.45
+    "engine": 0.42
    },
    "slowest": {}
   },
@@ -977,7 +979,7 @@
     }
    },
    "seconds": {
-    "engine": 1.66
+    "engine": 1.64
    },
    "slowest": {}
   },
@@ -995,7 +997,7 @@
     }
    },
    "seconds": {
-    "engine": 0.17
+    "engine": 0.12
    },
    "slowest": {}
   },
@@ -1007,7 +1009,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.75
+    "engine": 0.63
    },
    "slowest": {}
   },
@@ -1019,7 +1021,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.05
+    "engine": 0.04
    },
    "slowest": {}
   },
@@ -1035,7 +1037,7 @@
     }
    },
    "seconds": {
-    "engine": 0.94
+    "engine": 0.79
    },
    "slowest": {}
   },
@@ -1047,7 +1049,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -1071,7 +1073,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.3
+    "engine": 0.27
    },
    "slowest": {}
   },
@@ -1083,7 +1085,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.12
+    "engine": 0.1
    },
    "slowest": {}
   },
@@ -1095,7 +1097,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.98
+    "engine": 0.8
    },
    "slowest": {}
   },
@@ -1177,7 +1179,7 @@
     }
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1197,7 +1199,7 @@
     }
    },
    "seconds": {
-    "engine": 3.7
+    "engine": 2.97
    },
    "slowest": {}
   },
@@ -1209,7 +1211,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.09
+    "engine": 0.07
    },
    "slowest": {}
   },
@@ -1225,7 +1227,7 @@
     }
    },
    "seconds": {
-    "engine": 0.99
+    "engine": 0.96
    },
    "slowest": {}
   },
@@ -1249,7 +1251,7 @@
     }
    },
    "seconds": {
-    "engine": 7.37
+    "engine": 4.96
    },
    "slowest": {}
   },
@@ -1283,7 +1285,7 @@
     }
    },
    "seconds": {
-    "engine": 0.78
+    "engine": 0.69
    },
    "slowest": {}
   },
@@ -1295,12 +1297,12 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.18
+    "engine": 0.17
    },
    "slowest": {}
   },
   "titus-examples": {
-   "files": 1457,
+   "files": 1484,
    "filtered": 0,
    "findings": {
     "rules": {
@@ -1416,6 +1418,7 @@
      "kingfisher.freshbooks.1": 2,
      "kingfisher.freshdesk.2": 2,
      "kingfisher.friendli.1": 3,
+     "kingfisher.gcp.1": 3,
      "kingfisher.gcp.3": 2,
      "kingfisher.gitter.1": 2,
      "kingfisher.gocardless.1": 2,
@@ -1667,6 +1670,7 @@
      "np.hashicorp.7": 2,
      "np.helpscout.1": 4,
      "np.heroku.1": 1,
+     "np.html.1": 17,
      "np.http.1": 2,
      "np.http.2": 29,
      "np.huggingface.1": 1,
@@ -1714,6 +1718,7 @@
      "np.pem.1": 8,
      "np.pem.2": 2,
      "np.pendo.1": 4,
+     "np.phpmailer.1": 2,
      "np.postgres.1": 10,
      "np.postman.1": 1,
      "np.postmark.1": 3,
@@ -1885,6 +1890,7 @@
      "kingfisher.freshbooks.1": 2,
      "kingfisher.freshdesk.2": 2,
      "kingfisher.friendli.1": 3,
+     "kingfisher.gcp.1": 3,
      "kingfisher.gcp.3": 2,
      "kingfisher.gitter.1": 2,
      "kingfisher.gocardless.1": 2,
@@ -2136,6 +2142,7 @@
      "np.hashicorp.7": 2,
      "np.helpscout.1": 4,
      "np.heroku.1": 1,
+     "np.html.1": 17,
      "np.http.1": 2,
      "np.http.2": 29,
      "np.huggingface.1": 1,
@@ -2183,6 +2190,7 @@
      "np.pem.1": 8,
      "np.pem.2": 2,
      "np.pendo.1": 4,
+     "np.phpmailer.1": 2,
      "np.postgres.1": 10,
      "np.postman.1": 1,
      "np.postmark.1": 3,
@@ -2243,7 +2251,7 @@
     }
    },
    "seconds": {
-    "engine": 0.62
+    "engine": 0.32
    },
    "slowest": {}
   },
@@ -2273,7 +2281,7 @@
     }
    },
    "seconds": {
-    "engine": 2.05
+    "engine": 1.56
    },
    "slowest": {}
   },
@@ -2310,7 +2318,7 @@
     }
    },
    "seconds": {
-    "engine": 1.09
+    "engine": 0.97
    },
    "slowest": {}
   },
@@ -2328,7 +2336,7 @@
     }
    },
    "seconds": {
-    "engine": 0.04
+    "engine": 0.03
    },
    "slowest": {}
   },
@@ -2352,7 +2360,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 7.53
+    "engine": 6.96
    },
    "slowest": {}
   },
@@ -2364,7 +2372,7 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.03
+    "engine": 0.02
    },
    "slowest": {}
   },
@@ -2376,24 +2384,24 @@
     "titus_bare": {}
    },
    "seconds": {
-    "engine": 0.08
+    "engine": 0.07
    },
    "slowest": {}
   }
  },
  "compiled_seconds": 0.1,
  "new": [
+  "kingfisher.gcp.1",
   "kingfisher.privkey.1",
   "kingfisher.privkey.2",
-  "kingfisher.uri.1"
+  "kingfisher.uri.1",
+  "np.html.1",
+  "np.phpmailer.1"
  ],
  "refused": {
-  "kingfisher.gcp.1": "not an expression Python's parser reads: redefinition of group name 'token' as group 2; was group 1 at position 89 (line 9, column 5)",
   "np.aws.6": "a lookaround, which RE2 does not read",
   "np.generic.5": "a lookaround, which RE2 does not read",
   "np.generic.6": "a lookaround, which RE2 does not read",
-  "np.html.1": "not an expression Python's parser reads: redefinition of group name 'secret' as group 2; was group 1 at position 154 (line 6, column 33)",
-  "np.phpmailer.1": "a negated class inside a class with another negation",
   "titus.http-json.1": "a lookaround, which RE2 does not read"
  },
  "taken": [
@@ -2509,6 +2517,7 @@
   "kingfisher.freshbooks.1",
   "kingfisher.freshdesk.2",
   "kingfisher.friendli.1",
+  "kingfisher.gcp.1",
   "kingfisher.gcp.3",
   "kingfisher.gitter.1",
   "kingfisher.gocardless.1",
@@ -2760,6 +2769,7 @@
   "np.hashicorp.7",
   "np.helpscout.1",
   "np.heroku.1",
+  "np.html.1",
   "np.http.1",
   "np.http.2",
   "np.huggingface.1",
@@ -2807,6 +2817,7 @@
   "np.pem.1",
   "np.pem.2",
   "np.pendo.1",
+  "np.phpmailer.1",
   "np.postgres.1",
   "np.postman.1",
   "np.postmark.1",
