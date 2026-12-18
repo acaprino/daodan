@@ -182,6 +182,7 @@
     "dropbox/DROPBOX_ACCESS_TOKEN": ["dropbox.short-lived-api-token"],
     "heroku/HEROKU_API_KEY": ["heroku.api-key"],
     "ionic/IONIC_TOKEN": ["ionic.api-token"],
+    "maptiler/MAPTILER_API_KEY": ["maptiler.api-key"],
     "monday/MONDAY_API_TOKEN": ["jwt.token"],
     "n8n/N8N_API_KEY": ["jwt.token"],
     "newrelic/NEW_RELIC_API_KEY": ["new-relic.api-service-key"],

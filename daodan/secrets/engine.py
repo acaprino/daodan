@@ -52,7 +52,7 @@ class Refused(ValueError):
 @dataclass(frozen=True)
 class Rule:
     """One rule as its catalogue writes it. `take` is the group that holds the secret, by number or name; or `first`,
-    the first group that matched with some text (Betterleaks's `detect.go`), else the whole match; or `participating`, as
+    the first group that matched with some text (Betterleaks's `captureSpan`), else the whole match; or `participating`, as
     Titus's `SecretCapture` takes it (`_participating_secret`). `path` is an RE2 expression on the text's file name.
 
     A rule written from JavaScript (`translate.javascript`, Secretlint's) has `behind`, how many characters before the

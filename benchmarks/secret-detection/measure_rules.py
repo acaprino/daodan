@@ -9,19 +9,20 @@
 Measure (rules 18 and 19): on each case of `measure.CASES`, fetched as `measure.py` does, Daodan's engine
 (`daodan.secrets.engine`) with every rule `patterns.engine_rule` writes from the catalogue, with nothing left out
 (`rules`, each rule timed on each file), and the catalogue's own tool with the same expressions, secret groups and
-paths and nothing else of its rules (`<source>_bare`): Betterleaks 1.10.1 with the keywords too, without the rules'
-filters, the catalogue's prefilter and filter, a project's `.betterleaksignore` or `betterleaks:allow`, decoding,
+paths and nothing else of its rules (`<source>_bare`): Betterleaks 2.0.3 with the keywords too, without the rules'
+filters, the catalogue's prefilter and filter, an ignore file, allow markers (`betterleaks:allow`), decoding,
 archives and validation; Kingfisher 2.22.0 without the rules' entropy and requirements, inline ignores, decoding,
 archives, validation and deduplication; Titus 1.3.1 without the rules' entropy and requirements, its ignore list,
 size limit, git history, extraction and validation (its deduplication, which no option turns off, as rule 15 says).
 The bare tool's findings of the measure before (`<work>/<case>/<stem>.json`, of Secretlint's pattern rule, at commit
-`c29f5a1f`) are read again for the rules they hold; the others run in the bare tool now. Nothing of a project runs;
-it needs `measure.py`'s fetch and its `<work>/<case>/secrets.json`. The raw findings stay in
-`<work>/<case>/<stem>-engine.json` (the seeded ones in `<work>/seeded-rules`, the examples' in
-`<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the catalogue's name); the results hold how
-many each rule has, and no value. `--seeded` adds the folder `seeded.py` writes as the case `seeded`. A catalogue
-that gives its rules examples (Kingfisher and Titus: `examples` and `negative_examples`) adds them as the case
-`<source>-examples`, each example a file of `<work>/<source>-examples/<rule id>/`.
+`c29f5a1f`) are read again for the rules they hold when that measure is of the same version of the catalogue; the
+others run in the bare tool now. Nothing of a project runs; it needs `measure.py`'s fetch and its
+`<work>/<case>/secrets.json`. The raw findings stay in `<work>/<case>/<stem>-engine.json` (the seeded ones in
+`<work>/seeded-rules`, the examples' in `<work>/<source>-examples-rules`; `<stem>`: `rules` for Betterleaks, else the
+catalogue's name); the results hold how many each rule has, and no value. `--seeded` adds the folder `seeded.py`
+writes as the case `seeded`. A catalogue that gives its rules examples (Kingfisher and Titus: `examples` and
+`negative_examples`) adds them as the case `<source>-examples`, each example a file of
+`<work>/<source>-examples/<rule id>/`.
 
 Report: the findings of each taken rule, grouped with the canary preset's findings of `measure.py`
 (`<work>/<case>/secrets.json`) as `report.groups` groups them. A group takes the label of a group of the first measure
@@ -88,7 +89,7 @@ def candidates(source: str, rules: list[dict]) -> tuple[list[dict], dict, list[s
 
 
 def _betterleaks_bare(work: Path, taken: set[str]) -> Path:
-    """Betterleaks's configuration with the `taken` rules bare: expression, keywords, secret group and path."""
+    """Betterleaks's configuration with the `taken` rules bare: expression, keywords, value group and path."""
     lines = []
     for rule in patterns.catalogue("betterleaks"):
         if rule["id"] not in taken:
@@ -96,7 +97,7 @@ def _betterleaks_bare(work: Path, taken: set[str]) -> Path:
         assert "'''" not in rule["regex"]
         lines += ["[[rules]]", f"id = {json.dumps(rule['id'])}", f"regex = '''{rule['regex']}'''",
                   f"keywords = {json.dumps(rule.get('keywords', []))}"]
-        lines += [f"secretGroup = {rule['secretGroup']}"] if "secretGroup" in rule else []
+        lines += [f"valueGroup = {rule['valueGroup']}"] if "valueGroup" in rule else []
         lines += [f"path = '''{rule['path']}'''"] if "path" in rule else []
         lines.append("")
     toml = work / "rules.betterleaks.toml"
@@ -149,9 +150,25 @@ def _kingfisher_examples(work: Path, taken: set[str]) -> Path:
 
 
 def _betterleaks(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
-    return measure.leaks(measure.tool("betterleaks", work), project, folder,
-                         ("--config", str(bare), "--max-decode-depth", "0", "--max-archive-depth", "0",
-                          "--ignore-gitleaks-allow", "--gitleaks-ignore-path", str(work / "no-betterleaksignore"))), 0
+    """`filesystem` of Betterleaks 2.0 on `project` with only the rules of `bare` (`cmd/directory.go`): no decoding,
+    no archives, no allow markers; it reads an ignore file only when told (`--ignore-file`). Its JSON report
+    (`report/finding.go`) gives the value it takes (`match.value`) and the line where the whole match starts."""
+    report = folder / "betterleaks.json"
+    run = subprocess.run([str(measure.tool("betterleaks", work)), "filesystem", str(project), "--config", str(bare),
+                          "--no-banner", "--output", str(report), "--exit-code", "0", "--log-level", "error",
+                          "--max-decode-depth", "0", "--max-archive-depth", "0", "--no-allow-signatures"],
+                         capture_output=True, timeout=measure.TIMEOUT)
+    if run.returncode:
+        raise RuntimeError(f"betterleaks exit {run.returncode}: {run.stderr.decode(errors='replace')[-400:]}")
+    found = json.loads(report.read_text(encoding="utf-8"))["findings"]
+    report.unlink()
+    out = []
+    for item in found:
+        file = os.path.relpath(item["location"]["path"], project)
+        if not file.startswith(".git/"):
+            out.append(measure._finding(project, file, item["location"].get("start_line", 0), item["rule_id"],
+                                        item["match"]["value"]))
+    return out, 0
 
 
 def _kingfisher(work: Path, project: Path, folder: Path, bare: Path) -> tuple[list[dict], int]:
@@ -328,9 +345,9 @@ def measured_engine(source: str, project: Path, folder: Path, work: Path, scanne
     first = folder / f"{stem}.json"  # the bare tool's findings of the measure before, when there is one
     raw = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {named: []}
     raw[named] = [item for item in raw[named] if item["rule"] in ids]
-    # without the measure before, every rule runs in the bare tool; so do they on the examples, where the new rules
-    # bring files the measure before did not read
-    again = not first.is_file() or (new_bare is not None and folder.name.endswith("-examples-rules"))
+    # without the measure before of this version, every rule runs in the bare tool; so do they on the examples, where
+    # the new rules bring files the measure before did not read
+    again = not before or not first.is_file() or (new_bare is not None and folder.name.endswith("-examples-rules"))
     if again:
         raw[named] = []
     filtered = 0 if again else before.get("filtered", 0)
@@ -355,12 +372,13 @@ def measure_all(arguments) -> int:
     """Rules 18 and 19: the engine with every rule `engine_rule` writes, beside the bare tool."""
     work, source = arguments.work.resolve(), arguments.source
     stem = STEMS.get(source, source)
-    (work / "no-betterleaksignore").mkdir(parents=True, exist_ok=True)
     rules = patterns.catalogue(source)
     taken, refused, unreported = candidates(source, rules)
     ids = {entry["name"].split(":", 1)[1] for entry in taken}
     first = HERE / "results" / f"{stem}.json"
-    before = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {"taken": [], "cases": {}}
+    before = json.loads(first.read_text(encoding="utf-8")) if first.is_file() else {}
+    if before.get(source) != patterns.SOURCES[source]["version"]:  # another version's tool and expressions
+        before = {"taken": [], "cases": {}}
     new = ids - set(before["taken"])
     bare = BARE[source][0](work, ids)
     new_bare = None

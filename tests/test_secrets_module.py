@@ -270,7 +270,7 @@ def test_filter_env_paths_and_find_env_shell():
 # 4. The secret rules: Secretlint's own and Daodan's in Secretlint, the catalogues' in Daodan's engine (`patterns`)
 # ---------------------------------------------------------------------------
 
-TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffix`
+TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)"""  # Betterleaks 2.0's `secretSuffix`
 
 # An expression as its catalogue writes it, as `translate.re2` writes it for the engine, and a text with its secret
 # (the first group that matched, as Betterleaks takes it).
@@ -282,7 +282,7 @@ WRITTEN = [
      '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),
     # the name-bound form keeps the suffix: its value has no prefix of its own
     (r"(?i)(?:dropbox)[\s'\"]{0,3}(?:=|,)[\x60'\"\s=]{0,5}([a-z0-9]{15})" + TOKEN_TAIL,
-     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;]|\\[nr]|\z)""",
+     r"""(?i)dropbox[\t\n\f\r '"]{0,3}[=,][`'"\t\n\f\r =]{0,5}([a-z0-9]{15})(?:\\?['"`]|[\t\n\f\r ;)]|\\[nr]|\z)""",
      None, None),
     # a flag group that does not lead holds to the end of its group, over each alternative
     (r"dp\.pt\.(?i)[a-z0-9]{43}", r"dp\.pt\.(?i:[a-z0-9]{43})", "dp.pt." + "A" * 43, "dp.pt." + "A" * 43),
@@ -411,6 +411,41 @@ def test_tituss_rules_are_read_from_its_module_with_the_secret_titus_takes():
         ("titus:t.spaced", "123456789")]
 
 
+def test_betterleaks_rules_take_the_value_its_scanner_takes():
+    """Betterleaks 2.0 takes a match's value as `captureSpan` does (`scan/spans.go`): the group `valueGroup` names
+    (`config/rule.go`), nothing when that group does not take part, else the first group that matched with some text,
+    else the whole match."""
+    from daodan.secrets import patterns
+    from daodan.secrets.engine import Engine
+
+    rules = patterns.READERS["betterleaks"]([b"""
+[[rules]]
+id = 'b.named'
+regex = '(login|token)=(\\w{12})'
+valueGroup = 2
+[[rules]]
+id = 'b.first'
+regex = 'pw=(\\w*);(\\w{12})'
+[[rules]]
+id = 'b.zero'
+regex = 'id=(\\w{12})'
+valueGroup = 0
+[[rules]]
+id = 'b.absent'
+regex = 'k=(?:([0-9]{12})|([a-z]{12}))'
+valueGroup = 1
+"""])
+    taken = patterns.entries({"betterleaks": {"except": {}}}, "betterleaks", rules)
+    assert [(rule["name"], rule["take"]) for rule in taken] == [
+        ("betterleaks:b.named", 2), ("betterleaks:b.first", "first"), ("betterleaks:b.zero", "first"),
+        ("betterleaks:b.absent", 1)]
+    engine = Engine(patterns.rules_of(taken))
+    text = "token=abcdefghijkl pw=;ABCDEFGHIJKL id=mnopqrstuvwx k=123456789012 k=yzabcdefghij"
+    assert [(found.rule, text[found.start:found.end]) for found in engine.findings(text)] == [
+        ("betterleaks:b.named", "abcdefghijkl"), ("betterleaks:b.first", "ABCDEFGHIJKL"),
+        ("betterleaks:b.zero", "mnopqrstuvwx"), ("betterleaks:b.absent", "123456789012")]
+
+
 def _titus_module(rule: str) -> bytes:
     import zipfile
 
@@ -424,8 +459,8 @@ def _titus_module(rule: str) -> bytes:
 
 
 @pytest.mark.parametrize("source, files", [
-    # Betterleaks 2.0 writes the group of the secret as `valueGroup`: read as 1.x, `sonar-api-token` masks `login`
-    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nvalueGroup = 2\n"]),
+    # Betterleaks 1.x wrote the group of the secret as `secretGroup`, which 2.0 refuses: a 1.x catalogue stops here
+    ("betterleaks", [b"[[rules]]\nid = 'sonar-api-token'\nregex = '(login|token)=(\\w{40})'\nsecretGroup = 2\n"]),
     ("gitleaks", [b"[[rules]]\nid = 'g.one'\nregex = 'key=(\\w+)'\nkeywords = ['key=']\nvalueGroup = 1\n"]),
     ("kingfisher", [b"rules:\n- {id: k.one, pattern: 'key=(\\w+)', secret_group: 1}\n"]),
     ("titus", [_titus_module("{id: t.one, pattern: 'key=(\\w+)', capture_group: 1}")]),
@@ -434,7 +469,8 @@ def test_a_reader_refuses_a_rule_key_it_does_not_know(source, files):
     """A key the reader neither takes nor knowingly leaves can move the secret: `build` stops until it is reviewed."""
     from daodan.secrets import patterns
 
-    with pytest.raises(ValueError, match=f"{source}: rule [gkt.a-z-]+ has `(valueGroup|secret_group|capture_group)`"):
+    with pytest.raises(ValueError,
+                       match=f"{source}: rule [gkt.a-z-]+ has `(secretGroup|valueGroup|secret_group|capture_group)`"):
         patterns.READERS[source](files)
 
 
@@ -466,7 +502,8 @@ def test_the_files_join_the_sources_and_check_says_when_they_are_not_what_build_
     own = {"id": "sample", "regex": "smp_[a-z]{20}", "keywords": ["smp_"], "source": "https://example.com/format"}
     register = {"secretlint": ["@secretlint/secretlint-rule-preset-recommend"],
                 "betterleaks": {"except": {"slack-legacy-token": "masks code: measured in benchmarks/secret-detection"}},
-                "kingfisher": {"except": {}}, "titus": {"except": {}}, "patterns": [own]}
+                "kingfisher": {"except": {}}, "titus": {"except": {}}, "security-utilities": {"except": {}},
+                "patterns": [own]}
     rules = [{"id": "github-pat", "regex": "ghp_[0-9a-zA-Z]{36}", "keywords": ["ghp_"], "path": r"\.env$"},
              {"id": "slack-legacy-token", "regex": "xox[os]-\\d+-\\d+-\\d+-[a-fA-F\\d]+"},
              {"id": "sentry-org", "regex": "o[0-9]{6}", "skipReport": True},

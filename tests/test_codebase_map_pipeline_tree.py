@@ -24,6 +24,14 @@ def test_formats_owns_the_static_catalogue_and_the_secret_check_only_appears_at_
     assert "catalogo unico" in mask["tool"]
 
 
+def test_the_secret_masking_row_names_every_catalogue_the_rules_are_built_from():
+    from daodan.secrets import patterns
+
+    rows = pipeline_tree.tree(pipeline_tree.declared())["rows"]
+    mask, = [row for row in rows if row["name"] == "mascheratura dei segreti"]
+    assert [source for source in patterns.SOURCES if source != "daodan" and source not in mask["does"].lower()] == []
+
+
 def test_a_source_the_tree_has_no_row_for_and_a_row_whose_source_is_gone_are_named():
     decl = pipeline_tree.declared()
     added = {**decl, "sources": [*decl["sources"], "unlisted-build-tool"]}

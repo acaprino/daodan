@@ -33,9 +33,10 @@ TOOLS = {
                           "4437b0efc90f0078210a8310b17e4fa415cb240064a93994d368c43a1f1f24e3"),
     "gitleaks": (f"{RELEASES}/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
                  "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"),
-    # the reference of `measure_rules.py`, whose rules Daodan takes; it continues gitleaks and keeps its command line
-    "betterleaks": (f"{RELEASES}/betterleaks/betterleaks/releases/download/v1.10.1/betterleaks_1.10.1_linux_x64.tar.gz",
-                    "c174b42d7aa60caf58c0c3e555c0e4bed01fe6b0d99a412bce777b5af4ce913e"),
+    # the reference of `measure_rules.py`, whose rules Daodan takes; it continues gitleaks, since 2.0 with a command
+    # line and a report of its own (`measure_rules._betterleaks`)
+    "betterleaks": (f"{RELEASES}/betterleaks/betterleaks/releases/download/v2.0.3/betterleaks_2.0.3_linux_x64.tar.gz",
+                    "08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac"),
     # the reference of `measure_rules.py --source kingfisher`
     "kingfisher": (f"{RELEASES}/mongodb/kingfisher/releases/download/v2.22.0/kingfisher-linux-x64.tgz",
                    "a2cbdddbff5d5e779ede609af477ddc517632f7cbc8dd9269b4bb4475f60e0f0"),
@@ -59,9 +60,10 @@ def _cases_module():
 
 
 def tool(name: str, work: Path) -> Path:
-    """The pinned scanner `name`, downloaded once and checked by its release's sha256."""
+    """The pinned scanner `name`, downloaded once and checked by its release's sha256. Each pin has its folder: a pin
+    that moves downloads its release, never runs the one before."""
     url, digest = TOOLS[name]
-    folder = work / "tools" / name
+    folder = work / "tools" / name / digest[:16]
     binary = folder / ("secretlint" if name.startswith("secretlint") else name)
     if binary.is_file():
         return binary
@@ -144,7 +146,7 @@ def secretlint(binary: Path, config: Path, project: Path, files: list[str], opti
 
 
 def leaks(binary: Path, project: Path, work: Path, options: tuple[str, ...] = ()) -> list[dict]:
-    """`dir` of gitleaks or of Betterleaks, which keeps its command line (and validates nothing unless asked)."""
+    """`dir` of gitleaks (which validates nothing)."""
     report = work / "leaks.json"
     run = subprocess.run([str(binary), "dir", str(project), "--no-banner", "--report-format", "json",
                           "--report-path", str(report), "--exit-code", "0", "--log-level", "error", *options],

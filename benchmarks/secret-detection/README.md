@@ -490,15 +490,16 @@ lookbehind. Which rules does a harm in this engine, and does the configuration s
 
 **Conversion.** `patterns.engine_rule`: the expression and the path as RE2 reads them (`translate.re2`: the tree of
 Python's parser written back without `(?x)`, with regexp2's `^` and `$` as `(?m:^)` and `(?m:$)`, a count over 1000
-open), the keywords as for Secretlint, and the secret as the tool takes it: Betterleaks's `secretGroup`, else its
-first group that matched; Kingfisher's group as `patterns` reads it; Titus's `secret_group`, else its `SecretCapture`
+open), the keywords as for Secretlint, and the secret as the tool takes it: Betterleaks's `valueGroup` (`secretGroup`
+before 2.0), else its first group that matched with some text, else the whole match; Kingfisher's group as `patterns` reads it; Titus's `secret_group`, else its `SecretCapture`
 on the groups that took part in each match (`take: titus`), so no Titus rule is refused for that any more. Refused,
 with the reason: a lookaround and a repetition RE2 does not read.
 
 **Measure.** `measure_rules.py`, for each catalogue: the engine with every rule `engine_rule` writes, each
 alone in its findings, on the corpus, the seeded values and the catalogue's examples, timed per rule and file, beside
 the bare tool's findings of the measure above (`<source>_bare`); a rule that was not in that measure (one
-`convert` refused) runs now in the bare tool too.
+`convert` refused) runs now in the bare tool too, and so does every rule when that measure is of another version of
+the catalogue (Betterleaks 2.0.3, with its `filesystem` command, since 17 December 2026).
 
 ```sh
 python -I benchmarks/secret-detection/measure_rules.py <work> --source <name> --seeded <work>/seeded --out benchmarks/secret-detection/results/<stem>-engine.json
@@ -580,8 +581,10 @@ to be measured again with them.
 text a catalogue gives as no secret?
 
 **Measure.** `false_positives.py`: every negative example of the pinned catalogues (Kingfisher's and Titus's
-`negative_examples`, Betterleaks's `fps`, written in Go beside each rule in its module, `cmd/generate/config/rules`,
-read with tree-sitter's Go grammar; 348 that the Go code builds are not read), each alone in the engine with all its
+`negative_examples`; Betterleaks's tests that expect no finding, written in Go beside each rule in its module,
+`rules/`: `rulebuilder.NoMatch`, `NoMatchComponent` and a `config.RuleTest` whose `Expect` is empty, read with
+tree-sitter's Go grammar, each under the path its test gives; 107 that the Go code builds are not read; before
+17 December 2026, 1.10.1's `fps` of `cmd/generate/config/rules`, 348 built), each alone in the engine with all its
 rules. Its result names each masked example, the rules, the sha256 of what they mask and the cause: `own`, a rule of
 the same catalogue, which drops the value with a filter of its own the engine does not run; `other`, only rules of
 the other catalogues.
@@ -734,6 +737,288 @@ The time is the cost: 61.7 and 61.8 s before, 77.2 and 77.5 s after, interleaved
 (`measure_rules.py --times`, the 79,773 files walked from disk). With the decoding off (`engine.DECODE_DEPTH = 0`) the
 same tree takes 62.7 s: base64 decoding is the 15 s, a quarter more. On the 25 projects of the review's extra corpus
 (not in this repository) the time goes from 76.0 to 81.1 s and the peak memory stays 111.5 MB median, 421.6 MB at most.
+
+### Betterleaks 2.0.3 and two translations, 17 December 2026
+
+**Question.** Betterleaks 2.0 is released (v2.0.3, 16 December 2026; `main` is 8 commits ahead, unreleased): what does
+the move from 1.10.1 cost and give? And of the rules `translate.re2` refuses, which can a faithful translation keep?
+
+**Decision rules**, written on 17 December 2026 before the measure:
+
+27. Betterleaks moves to 2.0.3, its `valueGroup` read as its scanner takes the value (`config/rule.go`,
+    `captureSpan` in `scan/spans.go`). Its new rules that it reports are pending rules: one whose credential an
+    identity already holds joins it under rule 23; one of a new credential gets an identity of its own and is taken
+    under rule 7. Either goes under `except` with its harm when it masks a `not_secret` on the corpus (rule 9), a
+    negative example the catalog leaves that is no placeholder, sample key or secret of another shape (rules 10, 22),
+    or when the engine and Betterleaks 2.0.3 find different values (rule 8); the changed expressions are held to the
+    same. Of the 8 rules 2.0.3 removes, an identity keeps its other origins; one left with none keeps a rule of another
+    catalogue that the register left out because Betterleaks's covered it, decided again by rules 23 and 24, or else
+    is retired. Rule 26 holds for 2.0's unique tokens. Against the catalog of 1.10.1 the move then adds no `not_secret`
+    on the corpus, no negative but those of rule 10, passes the Stack Analyzer probes and the scoped settings as before,
+    and takes less than 10 % more time on the corpus (interleaved); otherwise the owner chooses, with the cost.
+28. `translate.re2` writes a construct it refused only where the written expression finds what the
+    catalogue's engine finds: a group name regexp2 (Titus) lets stand twice, renamed in its repeats when they stand in
+    different alternatives of one alternation outside any repetition (at most one takes part in a match) and the
+    secret is not taken by that name; a class with a negated class inside a negated one or beside another
+    (`[^\S\n]`), written as its members, which RE2's ASCII classes keep finite. A rule so written is then decided as
+    any rule of its catalogue (rules 8, 9, 17, 22 and 24). A lookaround and a count past 1000 stay refused, listed in
+    the intake report by construct.
+
+**Result of rule 27**, taken (aggregates only; a cloud container shared with other jobs, no provider contacted, no
+project code run). `main`, at `dc012bc9` when measured, is 11 commits ahead of v2.0.3. 2.0.3 bare in
+`measure_rules.py`, on the 80 projects and the seeded values: of 506 rules, 459 written, `pkcs12-file` refused (a rule
+on paths) and 46 parts it never reports; the same 6 rules as with 1.10.1 find a `not_secret` (rule 9), under `except`,
+and the same 23 other values than the engine (rule 8): 21 only a token Betterleaks's suffix loses and rule 26 keeps (a
+seeded value before `,` or `&`, `kotlinconf`'s key before `<`), and `generic-api-key` and `generic-password`, under
+`except`; no group unlabelled. Of the 40 new rules it reports, 30
+make 26 identities (rule 7); of the 10 whose credential an identity holds, 7 enter by rule 23, each masking a positive
+example the rest leaves (`cloudflare-api-key.1`, `discord-webhook-url`, `dropbox-short-lived-api-token.2`,
+`jina-ai-api-key`, `mapbox-secret-token`, `tavily-api-key`, `zhipu-api-key`), and `cypress-record-key`,
+`firecrawl-api-key` and `infura-api-key` go under `except`. Two changed expressions go under `except` too: without their
+filters, which the engine does not run, `curl-auth-header` (now also a header without quotes) masks the scheme
+`AWS4-HMAC-SHA256` and `ibm-cloud-user-api-key` (whose value now also ends at `)`) a macro argument after `,`, both
+Betterleaks's own negative examples. Gitleaks's `curl-auth-header` keeps the quoted headers (8 of Betterleaks's
+examples, headers without quotes, are lost; none on the corpus) and Titus's `kingfisher.ibm.1` the IBM Cloud key: no
+longer covered (rule 17), it finds Titus's values on the corpus, the seeded values and its examples (rule 8), nothing
+on the corpus or in the negatives, in under 0.05 s a file. It reads the key under fewer names than 1.10.1's rule did,
+which this gate did not measure: rule 29's result. Of the 8 rules removed, 3 leave identities with other
+origins; `adobe-client-id` and `lob-pub-api-key` give way to Gitleaks's rules (1 and 2 positive examples the rest
+leaves) and `posthog-project-api-key` to Titus's `kingfisher.posthog.1` (2 corpus `provider_token`, rule 24); DevCycle's
+client and mobile SDK keys are retired. 2.0.3 lists the keys of PostHog projects and Lob's publishable keys among the
+public ones its generic rule leaves (`rules/generic/filter.go`): those two identities mask values upstream calls public.
+
+Rule 17 again: 186 Titus rules covered instead of 181. `kingfisher.posthog.1` and `kingfisher.ibm.1` are taken; of the 7
+newly covered, `kingfisher.discord.1` and `np.facebook.3` go under `except`, `np.github.6` already is (rule 9), and 4 stay
+for the owner, since leaving them out loses tokens: without `np.adobe.1`, `np.jina.1` or `np.tavily.1` a token followed
+by `!`, `#`, `$`, `%`, `(`, `*`, `:`, `?`, `@`, `[`, `\`, `^`, `{`, `|` or a no-break space is lost (Titus ends it at `\b`;
+the oracle, `tests/test_secrets_adversarial.py`, shows it for Tavily, a probe for the other two), without `np.mapbox.2`
+the probe `mapbox/MAPBOX_ACCESS_TOKEN` and 33 of the oracle's contexts (an `sk.` token whose signature does not end in
+`A`, `Q`, `g` or `w`, which 2.0.3's `mapbox-secret-token` requires). Corrected on 18 December 2026 after the review:
+rule 27 measured no positive form, and rule 29 decides these six rules (its result). Rule 26 holds: 141 of the
+catalog's variants end a generated token at `<>&,)]}` (125 with 1.10.1).
+
+On the corpus (79,773 files) the 588 findings stay and one changes: `atuin`'s PostHog project key, 44 characters after
+`phc_`, is masked by `kingfisher.posthog.1` but its last (Titus reads 43: a gap, `tests/test_secrets_catalog.py`); no
+`not_secret` is added. Of the same 2,705 negatives (2.0.3's 1,070 tests that expect no finding, 1.10.1's 721 `fps`,
+Kingfisher's 360, Titus's 554), 530 are masked instead of 506: 27 more, and 3 fewer, DevCycle's and PostHog's public
+keys. Of the 27, 19 are placeholders, sample keys and secrets of another shape (rule 10: 10 Mapbox fixtures, 4
+Anthropic OAuth samples, 3 runs of `0` or `x`, a Mailchimp sample key, a Gitalk configuration's GitHub OAuth client
+secret) and 8 are `np.html.1`'s, which this result first called placeholders and templates: 4 template expressions are
+`not_secret` (rule 28's result, corrected, leaves the rule out). Positives: 2.0.3's 1,263 tests with a secret have it masked whole in 1,085 instead of 1,019,
+Titus's examples 1,001 instead of 990 of 1,240, Kingfisher's (186 of 261) and 1.10.1's `tps` (195 of 279) unchanged; one
+is lost, 2.0.3's example of a Dropbox app key, a client ID it reads apart and never reports. The probes pass 387 of 387
+as before, the scoped settings 9,920 checks (8,175 on 1.10.1's examples). Time on the corpus
+(`measure_rules.py --times`, interleaved): 98.7 and 98.8 s before, 103.3 and 104.2 s after, 5.1 % more.
+
+On the private extra corpus (aggregates only, kept outside the repository) Daodan finds the same `provider_token` (40
+of 48 in text), `chosen_secret` (6 of 26) and `placeholder` (71 of 102) groups, and `kingfisher.ibm.1` masks 2 more
+`not_secret`, runs of a notebook's base64 image output after `bx` and `key` (16 instead of 14; precision 0.880 instead
+of 0.893), the class of the 8 runs the catalog already masks there (`brave-search.api-key`, `wpengine.api-key`). Rule
+27 counts the corpus, and leaving the rule out fails the probe `ibmcloud/IBMCLOUD_API_KEY`: the cost goes to the owner.
+
+**Result of rule 28**, taken: `translate.re2` writes 3 Titus rules it refused, `kingfisher.gcp.1` and `np.html.1` (a group
+name twice, in two alternatives of one alternation) and `np.phpmailer.1` (`[^\S\n]`, written `[\t\x{c}\r ]`). With them
+alone, Titus 1.3.1 and the engine find the same 23 values on the 80 projects, the seeded values and their examples
+(rule 8). `np.phpmailer.1` is taken: it masks 2 positive examples the rest leaves and no negative. `np.html.1` goes to
+the owner, under `except` meanwhile (rules 9 and 14, which rule 28 names, and rule 22; corrected on 18 December 2026
+after the review: this result first took it, calling its negatives placeholders and templates of rule 10). Of the 8 of
+Titus's negative examples it masks, 4 are template expressions (`${config.password}`, `<%= dbPassword %>`,
+`<?= $password ?>`, `{% block password %}{% endblock %}`), code a model reads, labelled `not_secret` as the corpus
+labels its 29 template references; the other 4 are 3 placeholders and a chosen password (`changeme`). On the corpus it
+finds one template, `bank-of-anthos`'s `{{ default_password }}`, labelled `not_secret` (it was labelled `placeholder`)
+and left by the placeholders. Leaving it out loses 5 of its 6 positive examples, a password written in the `value` of
+an HTML password field: a chosen password in code, which the owner's pact of 15 December leaves outside the mask.
+`kingfisher.gcp.1` goes to the owner, under `except` meanwhile (rule 22): it masks whole Titus's own negative example, a
+service account's JSON without a key and with example values (labelled `not_secret`), and leaving it out loses two of
+its examples. Still refused, in the intake report by
+construct: a lookaround in 4 Titus rules (`np.aws.6`, `np.generic.5`, `np.generic.6`, `titus.http-json.1`) and a nested
+count past 1000 in Kingfisher's `connection-string.password.jdbc-query` (`{0,16}` around `{0,63}` and `{0,200}`).
+
+**Decision rule**, written on 18 December 2026 after the review of rules 27 and 28 and before its own measure. The
+review found forms that the catalog of 1.10.1 masked whole and the catalog of rules 27 and 28 leaves (an IBM Cloud key
+after `APP_IBM_API_KEY=` or `export TF_VAR_ibmcloud_api_key=`, Facebook app credentials written on one line): rule 27's
+gate read no positive form but the catalogues' examples.
+
+29. For every identity whose variants rules 27 and 28 change, 150 values are sampled from each of its
+    variants in the catalog of 1.10.1 (`hypothesis.from_regex`, derandomized, as rule 23 samples) and masked by the
+    catalog after the move, and 150 from each of its variants after the move by the catalog of 1.10.1: what the move
+    loses and what it gains. A Titus rule that rule 17 leaves out after the move and did not before is taken again
+    when, without it, the catalog leaves whole or in part the secret of one of its sampled values or of one of the
+    adversarial oracle's contexts (`tests/test_secrets_adversarial.py`), and it masks no `not_secret` on the corpus
+    and no negative but rule 10's. Every other identity that loses sampled values keeps the decision of rule 27 or 28;
+    its loss is written with its cause (the register's reason, `docs/upstream-gaps.md`, the known holes, a strict
+    `xfail` on a lost form) and goes to the owner with the cost of the rule that would keep it.
+
+**Result of rule 29**, measured on 18 December 2026 (aggregates only, synthetic values generated at run time, never
+written) with [`containment.py`](containment.py): `python -I benchmarks/secret-detection/containment.py <catalog of
+79866434> --keepers --catalogue …` for the move, `--drop titus:<rule>` for one Titus rule left out; `--keepers` names,
+for each lost value, the rules of the pinned catalogues that alone mask it whole. The catalog of rules 27 and 28 changes
+231 identities. Of the values sampled from the variants of 1.10.1 that it removes, 28,797 are found by their variant
+alone: it masks 27,168 whole, 7 in part and 1,622 not at all, 150 of them `np.facebook.3`'s.
+
+Titus's rules that rule 17 leaves out after the move: `np.facebook.3` is taken again, since without it the catalog
+leaves all 150 of its values (app credentials after `fb` or on one line, which Betterleaks 2.0.3's `facebook-secret`
+reads only in a scope `facebook` owns: `tests/test_secrets_catalog.py`), and it masks no negative and nothing on the 80
+projects or the extra corpus. So are `np.adobe.1` (147 of 150 values lost without it), `np.mapbox.2` (150, and 33 of the
+oracle's contexts) and `np.tavily.1` (no sampled value, but two keys side by side at 15 of the oracle's delimiters),
+none of which masks a negative or anything on either corpus: they no longer wait for the owner. `kingfisher.discord.1` stays out: the catalog masks all 150 of its values whole, and the
+oracle's Discord webhooks keep the same two known gaps (the webhook's ID) with it or without it. `np.jina.1` loses
+nothing by this measure (its values end at `\b`, and the oracle has no Jina key), so rule 29 gives no reason to take it,
+and it stays as rule 27's result left it, for the owner and kept: without it a key followed by `|`, `:`, `(`, `[`, `{`,
+`#`, `!`, `?`, `@`, `*`, `%`, `$`, `^`, a no-break space, `.` or `/` is lost (a probe; `tests/test_secrets_catalog.py`
+holds six), a token of a known shape that the owner's pact of 15 December masks wherever it is; it masks no negative
+and nothing on either corpus.
+
+Every other identity that loses sampled values keeps rule 27's decision. Its loss, with the rule that would keep it (how
+many of the lost values it alone masks whole, and the rule that leaves it out) and that rule's cost, measured alone on
+the 2,705 negatives, the 80 projects and the extra corpus:
+
+| Identity | Values lost, of those found | Cause | The rule that keeps them | Its cost |
+|---|---|---|---|---|
+| `ibm-cloud.user-api-key` | 85 of 85 | Betterleaks's rule is under `except` (rule 27); Titus's `kingfisher.ibm.1` reads the key only where `ibm`, `ibmcloud` or `bx` starts a word and `key`, `token`, `secret`, `access` or `private` follows: after `export TF_VAR_ibmcloud_api_key=`, `APP_IBM_API_KEY=`, `MY_IBM_CLOUD_KEY=`, `IBM_CLOUD_PASSWORD=` or `ibmcloud_iam:` it is lost (strict `xfail`s); it gains 149 of its own 150 values, among them `ibmcloud login --apikey`, and masks 2 `not_secret` of the extra corpus (rule 27's result) | Betterleaks's `ibm-cloud-user-api-key` (85, rule 27) | its own negative example, a macro argument (rule 22); nothing on either corpus |
+| `posthog.project-api-key` | 146 of 150 (7 in part) | Betterleaks 2.0 removed its rule (a public key upstream); Titus's `kingfisher.posthog.1` reads `phc_` and exactly 43 characters in lower case: a key of 41 or 42 is not masked, one of 44 keeps its last (strict `xfail`s) | none | — |
+| `pinecone.api-key` | 129 of 150 | 2.0's grammar reads `PINECONE_API_KEY` but no name that goes on after it (`PINECONE_API_KEY_DEV=`, strict `xfail`) | only generic rules (`generic-api-key`, Betterleaks's 96 and Gitleaks's 112; `np.generic.2`, 1) | identifiers and a public key on the corpus (rules 8 and 9) |
+| `cohere.api-token` | 30 of 150 | the same for `CO_API_KEY` (`CO_API_KEY_PROD=`, strict `xfail`) | Gitleaks's `cohere-api-token` (30, rule 23) | none measured |
+| `endorlabs.api-key`, `endorlabs.api-secret` | 73 and 71 of 150 | 2.0.3 reads `key` or `secret` after `endor` (`ENDOR_TOKEN=`, strict `xfail`) | none | — |
+| `mailchimp.api-key` | 25 of 150 | `MailchimpSDK`, one character and `initialize` before an assignment (23), which 2.0.3 reads as a call (`MailchimpSDK.initialize(token:` is gained), and a value followed by an escaped quote (2) | Gitleaks's `mailchimp-api-key` (23, rule 23), Titus's `np.mailchimp.1` (9, rule 17) | none measured |
+| `lob.pub-api-key` | 14 of 150 | a value followed by an escaped quote (`\'`), which 1.10.1's suffix read and Gitleaks's rule does not; a public key upstream (`rules/generic/filter.go`) | Titus's `kingfisher.lob.2` (14, rule 17) | none measured |
+| `adobe.client-id` | 6 of 150 | the same, in Gitleaks's `adobe-client-id` | none | — |
+| `dropbox.api-token` | 150 of 150 | 2.0.3 names the field (`secret`, `token`); 1.10.1's values are 15 characters, an app key, which 2.0.3 reads as an identifier it never reports | Gitleaks's `dropbox-api-token` (140, rule 23) | none measured |
+| `plaid.client-id` | 150 of 150 | 2.0.3 names the field (`client_id`) | Gitleaks's `plaid-client-id` (141, rule 23) | none measured |
+| `mapbox.api-token` | 150 of 150 | 2.0.3 reads a public token by its shape (`pk.eyJ1Ijoi…`), which 1.10.1's expression does not generate | Gitleaks's `mapbox-api-token` (146, rule 23); Titus's `np.mapbox.1` (150), outside Titus's default rules | none measured |
+| `tailscale.api-key` | 150 of 150 | 2.0.3 and Secretlint read the key's shape (`tskey-api-…-…`), which 1.10.1's expression does not generate | Titus's `kingfisher.tailscale.1` (149, rule 17) | one negative the catalog already masks |
+| `devcycle.client-sdk-key`, `devcycle.mobile-sdk-key` | 150 and 150 of 150 | retired: 2.0.3 removed the rules and lists the keys among the public ones | none | — |
+
+The catalog after rule 29 changes 229 identities against 1.10.1's (three variants scoped to a path are not sampled):
+of the values sampled from those removed, 28,647 found, 27,168 masked whole, 7 in part, 1,472 not at all (the 1,479 of
+the table); of those sampled from the variants added, 32,969 found, of which 1.10.1's catalog masks 18,118 whole, 5 in
+part and 14,846 not at all (178 identities gain). It masks 522 of the 2,705 negatives (506 with 1.10.1: the 19 of rule
+10 added, DevCycle's and PostHog's 3 public keys gone); on the corpus the same 588 findings, no `not_secret`; 2.0.3's
+tests with a secret have it masked whole in 1,085, and it masks 996 of Titus's examples (990 with 1.10.1; 5 of
+`np.html.1`'s went with it, rule 28), Kingfisher's 186 and 1.10.1's `tps` 195 as before; the oracle passes 553 cases with its 69 known gaps; the
+probes pass 387 of 387 and the scoped settings 9,920 checks. The owner chooses, with the costs above, whether to take
+back Betterleaks's `ibm-cloud-user-api-key` and the other rules of the table, or to retire `posthog.project-api-key` as
+a public key.
+
+### Microsoft security-utilities, 18 December 2026
+
+**Question.** The owner's decision of 18 December 2026 (INTAKE-13 of the review): Microsoft's
+[security-utilities](https://github.com/microsoft/security-utilities) (MIT) as a sixth catalogue, of which only the
+patterns it marks `Identifiable` or `FixedSignature` are taken. Do they mask what the catalog leaves, and at what cost?
+
+**The source.** Its rules are data, `GeneratedRegexPatterns/PreciselyClassifiedSecurityKeys.json`, which its own command
+writes from its high-confidence models (`src/Microsoft.Security.Utilities.Cli/ExportDetectionsCommand.cs`), in RE2's
+syntax (its tests run them in RE2 too, `RE2RegexEngine.cs`): `Id`, `Name`, `Label`, `DetectionMetadata`, `Pattern`
+(the secret in the group `refine`, the one its scanner takes, `RegexPattern.GetDetections`), `Signatures` (literals of
+which one must occur, in its case, before the pattern runs), `CreatedVersion`, `LastUpdatedVersion`. Its git tags stop at
+v1.4.22: a release is a branch (`release/v1.21.0`) and a NuGet package (`Microsoft.Security.Utilities.Core` 1.21.0, 15
+October 2025, the latest), whose `.nuspec` names the same commit, `a164cb75`; `main` holds the same file. Of its 79
+patterns, 74 hold the flag `FixedSignature`, alone (3) or within `Identifiable` (71; `Identifiable = FixedSignature |
+EmbeddedChecksum | HighEntropy | HighConfidence` in `src/Microsoft.Security.Utilities.Core/DetectionMetadata.cs`); five
+do not (Azure DevOps's legacy PAT, the legacy Cosmos DB, messaging and storage credentials, Databricks's PAT). The 74
+have 68 distinct expressions: upstream tells Azure Search's query and admin keys, IoT Hub's three keys and API
+Management's four apart only by the checksum seed `GetMatchIdAndName` tries. The Id `SEC101/199` names two patterns
+(Event Grid's identifiable key and its legacy common annotated one). It ships no example: its tests generate keys in C#
+(each class's `GenerateTruePositiveExamples`, and for NuGet alone `GenerateFalsePositiveExamples`: a key of mixed case,
+which `GetMatchIdAndName` drops).
+
+**Decision rule**, written on 18 December 2026 before the measure:
+
+30. security-utilities 1.21.0 enters as a catalogue read as data: `PreciselyClassifiedSecurityKeys.json`
+    at commit `a164cb75`, by its sha256, each pattern under its `Id` and `Name`. Only the patterns whose
+    `DetectionMetadata` holds `FixedSignature` are read; the others are listed in the intake report with their flags.
+    The secret is the group `refine`, the keywords its `Signatures` in lower case; no filter of `GetMatchIdAndName` runs
+    (the checksum, NuGet's case, the provider list of `SEC101/200`), as rule 22's choice runs none. A pattern joins the
+    identity of its credential when the catalog has one, patterns of one expression share one, and the others get
+    identities of their own. Each pattern is measured against the catalog without the source: it enters when it masks,
+    whole, a secret that catalog leaves or masks in part, of the values sampled from its expression (rule 29's
+    `containment.py`), of the source's own true-positive forms rebuilt at run time as its generators write them (a key
+    with its Marvin32 checksum; alone, after `=` and before `;`), of the 80 projects, of the extra corpus or of the
+    catalogues' positive examples; and when it masks no `not_secret` on the 80 projects or the extra corpus (rule 9)
+    and no negative example that catalog leaves but rule 10's. A value upstream's own filter drops (NuGet's mixed case,
+    its negative example, and a sampled value of mixed case) counts as no gain; masked, it is rule 10's sample key of a
+    wrong form. `SecretScanningSampleToken`, «a non-functional secret scanning sample token» by its `Label`, is no
+    credential: it has nothing to gain (rule 10) and goes under `except`. A pattern that does not enter goes under
+    `except` with what it adds or its harm. The legacy common annotated patterns that name a provider prefer their
+    identity over `SEC101/200`'s on the same interval (`prefer_over`), since upstream names a key `SEC101/200` only when
+    its provider is none of theirs (`LegacyCaskProviderSignatures`); any other additional label is recorded. With the
+    patterns that enter, the Stack Analyzer probes and the scoped settings pass as before and the time on the corpus
+    grows by less than 10 % (interleaved); otherwise the source does not enter and the measure is written here. Rule 8
+    is not measured: the source is a .NET library, with no executable here, and its expressions are written in RE2's
+    syntax.
+
+**Result of rule 30**, measured on 18 December 2026 against the catalog of `f61d20af`, the catalog without the source
+(aggregates only; every key sampled or generated at run time, never written). The reader takes 74 of the 79 patterns;
+the intake report lists the other five with their flags (`SEC101/102` `HighEntropy, EmbeddedChecksum`, `SEC101/104`
+`ObsoleteFormat, HighEntropy`, `SEC101/105` `ObsoleteFormat, HighEntropy, MediumConfidence`, `SEC101/106`
+`HighEntropy`, `SEC101/110` `HighEntropy, HighConfidence`).
+
+- Sampled values (`containment.py`, 150 from each of the 67 expressions but `SEC101/565`'s): the catalog without the
+  source masks 283 of the 10,050 whole, none in part and 9,767 not at all. It leaves every value of the expressions of
+  19 credentials it has no identity for and of the Storage, Search, App Configuration and Azure OpenAI keys it has
+  one for; 140 of the 150 of the Entra ID client secret (`SEC101/156`: Betterleaks's `azure-ad-client-secret` reads the
+  secret only between the delimiters it lists, upstream's pattern wherever the characters around it cannot be part
+  of it); 32 of Azure DevOps's (`SEC101/201`), all of the long form of 88 characters, which no rule of the catalog
+  reads; and 145 of NuGet's (`SEC101/031`), all of mixed case, which upstream's filter drops and which count as no gain.
+  It masks all 150 of npm's (`SEC101/050`).
+- The source's own forms (10,228, rebuilt as its generators write them, each key with its Marvin32 checksum, alone,
+  after `=` and before `;`): the catalog without the source masks 388 whole (npm's 50, the client secret's 2, the 186
+  of Azure DevOps's short form, NuGet's 150 in lower case) and 9,840 not at all (NuGet's 50 in upper case and every
+  form of the other 69 patterns). With the source all 10,228 are masked whole, each under one label, its identity.
+  NuGet's negative example, a key of mixed case, in 50 forms: 1 masked without the source, all 50 with it, rule 10's
+  sample key of a wrong form.
+- The catalogues' positive examples (2,764: 1,263 of Betterleaks's tests with a secret, 1,240 of Titus's, 261 of
+  Kingfisher's): the source's patterns read 38, and the catalog without it masks all of them whole but one of Titus's
+  `np.redis.1` examples, an Azure Cache for Redis key it does not mask at all and `SEC101/154` masks whole.
+- The 80 projects (all 79,773 files of their checkouts): the same 588 findings with the source and without it, none
+  added or removed; on the review's private extra corpus (25 projects) the same 368 findings. By origin, the source's
+  patterns read two values on the 80 projects, both `SEC101/050`'s and both masked whole without the source, and none
+  in the 50,652 files of the extra corpus's checkouts.
+- The negatives (1,984: Kingfisher's 360, Titus's 554, Betterleaks's 1,070): 351 masked, 350 without the source. The
+  one more is Kingfisher's `kingfisher.azure-openai.api-key` #9, a common annotated key with AI Services' provider
+  data, which Kingfisher's rule leaves as no OpenAI key: masked as `azure.ai-services-key`, a sample key of a true
+  shape (rule 10). Nine negatives the catalog already masks get the source's origins too and no masked character
+  more (Betterleaks's `nuget.go` #8 and #10 to #12 and `azure.go` #1, Titus's `np.generic.1` #1, Kingfisher's
+  `kingfisher.azure-openai.api-key` #10 to #12).
+- Labels: on its own forms each pattern gives one label. The long form (88 characters) of a provider's common
+  annotated key has `azure.common-annotated-security-key` too: the provider's patterns leave its last four characters
+  out of `refine` and `SEC101/200`'s takes them, so the two intervals differ and `prefer_over` keeps both labels
+  (the strict `xfail` `test_the_long_form_of_a_providers_key_has_its_providers_label_alone`); all 88 characters are
+  masked. The catalog without the source already labels a key after `SharedAccessKey=` as Notification Hubs' (281 of
+  the short forms tried there) and some after `AccountKey=` as Storage's (32): those labels stay beside the source's.
+- The adversarial oracle (`tests/test_secrets_adversarial.py`): the Entra ID client secret in a URL query, one of its
+  known gaps, is masked exactly, and two client secrets side by side are both masked across `(`, `:` and `>` (the
+  second of its values has `2Q~`, which `SEC101/156` does not read, so the other delimiters stay known gaps); 553
+  cases pass with 68 known gaps, 69 without the source.
+- The Stack Analyzer probes pass 387 of 387 (69 masked as opaque) and the scoped settings 9,920 checks, with the
+  source and without it; the per-ID CSV is the same. The time on the corpus (`measure_rules.py --times`, interleaved):
+  78.9 and 78.5 s without the source (908 rules), 79.7 and 79.2 s with it (974), 158.9 s against 157.4 s, 1.0 % more,
+  with other measures running on the machine's four CPUs; the verification's own interleaved measure gave 78.1 and
+  78.1 s without it and 78.9 and 81.0 s with it, 159.9 s against 156.2 s, 2.4 % more.
+
+So 72 of the 74 patterns enter, in 66 variants (one for each distinct expression) under 26 identities: they join
+`nuget.api-key`, `azure.storage-account-key`, `azure.ad-client-secret`, `azure.search-query-key`,
+`azure.app-configuration-connection-string`, `azure-devops.personal-access-token` and `azure.openai-api-key`, and
+give 19 new ones (the register's `security-utilities` block and `identities`). `SEC101/050` goes under `except`: it
+adds nothing, since Kingfisher's `veles.secrets/npmjsaccesstoken` reads `npm_` and 36 characters at any edge.
+`SEC101/565` goes under `except` as rule 10's sample. The 49 patterns of a common annotated key that name a provider
+prefer their identity over `azure.common-annotated-security-key`. The tests rebuild the keys at run time
+(`tests/test_secrets_security_utilities.py`, upstream's Marvin32 checked on its own vectors).
+
+**Identities.** Rule 30's «the identity of its credential» is read as the identity whose variants mask the same
+characters. Betterleaks's `azure-app-configuration-connection-string` takes the `Secret=` of its connection string, the
+key `SEC101/197` reads, so that key joins it and is one finding. Betterleaks's `azure-servicebus-connection-string`
+masks a Service Bus connection string whole, while `SEC101/171` reads the key wherever it stands, alone in a setting
+too: the key is `azure.servicebus-key`, spelled as that identity is, and in a connection string it keeps the labels the
+catalog already gave it there (`azure.connection-string`, `azure.notification-hub-access-key`). The credentials one
+expression reads alike share an identity named for all of them: API Management's direct management, subscription,
+gateway and repository keys, which only the checksum's seed tells apart, are `azure.api-management-key`, since
+`azure.api-management-subscription-key` is another form of one of them, the 32 hexadecimal characters Titus's
+`np.azure.5` reads after the subscription header; IoT's three keys are `azure.iot-key`. Search's query and admin keys
+join `azure.search-query-key` all the same: Titus's `kingfisher.azuresearch.key.1` already gives that label to any 52
+characters after `azure` and a key word, an admin key too, and an identity of their own would label the same interval
+twice (the name is a row of [the register of upstream gaps](../../docs/upstream-gaps.md)). The tests hold the Service
+Bus, App Configuration and API Management cases.
 
 ## Stack Analyzer credential probes
 

@@ -21,15 +21,19 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 PATH = DATA_DIR / "secret-rules.json"
 SCHEMA = "daodan/secret-rules/v3"
 GITLEAKS = "https://raw.githubusercontent.com/gitleaks/gitleaks/v8.30.1/config/gitleaks.toml"
-BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v1.10.1/config"
+BETTERLEAKS = "https://raw.githubusercontent.com/betterleaks/betterleaks/v2.0.3/config"
 KINGFISHER = "https://raw.githubusercontent.com/mongodb/kingfisher/v2.22.0/crates/kingfisher-rules/generated/rules"
 # Titus's rules are 321 files: its module as the Go module proxy keeps it, which never changes for a version.
 TITUS = "https://proxy.golang.org/github.com/praetorian-inc/titus/@v/v1.3.1.zip"
+# security-utilities' git tags stop at v1.4.22: a release is a branch (`release/v1.21.0`) and a NuGet package
+# (`Microsoft.Security.Utilities.Core`) whose `.nuspec` names the commit, read at that commit.
+SECURITY_UTILITIES = ("https://raw.githubusercontent.com/microsoft/security-utilities/"
+                      "a164cb750ba9ef7e63760e9aae46c6acda3054f1/GeneratedRegexPatterns")
 # The catalogues, in the order their rules are written: each at one version, read from files checked by their sha256.
 SOURCES = {
     "secretlint": {"version": secretlint.VERSION, "files": {secretlint.URL: secretlint.SHA256}},
-    "betterleaks": {"version": "1.10.1", "files": {
-        f"{BETTERLEAKS}/betterleaks.toml": "3489c5044d3a6e5abfd17a381e9de188b6f4fdee49f7f44bae89e2f8932464fa"}},
+    "betterleaks": {"version": "2.0.3", "files": {
+        f"{BETTERLEAKS}/betterleaks.toml": "6c675adc3afd513c5a2b613d3ad6a20784a823809a2c0bc750d2c05d03c3d6de"}},
     "gitleaks": {"version": "8.30.1", "files": {
         GITLEAKS: "e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf"}},
     "kingfisher": {"version": "2.22.0", "files": {
@@ -37,6 +41,9 @@ SOURCES = {
         f"{KINGFISHER}/veles.yml": "60402de361c9512b392122e5cef9f2f7eba8eaa1fcf93e39369e33c361737ad2"}},
     "titus": {"version": "1.3.1", "files": {
         TITUS: "9994c3762ca6e1167200ee6d537e6898e16cb4d294df35ca582abb0c10d88a40"}},
+    "security-utilities": {"version": "1.21.0", "files": {
+        f"{SECURITY_UTILITIES}/PreciselyClassifiedSecurityKeys.json":
+            "ae989f4fecb8b1fddcea153178d0ef73f4b41bfcbc0d06f7235bac4cc1987f35"}},
     "daodan": {"version": SCHEMA, "files": {}},  # the register's own `patterns`
 }
 DIALECTS = {"titus": "regexp2", "secretlint": "javascript"}  # `translate`'s dialect of each catalogue's expressions, `re2` when not named
@@ -46,8 +53,9 @@ MAX_BYTES = 8 * 1024 * 1024  # upper bound on a downloaded catalogue file (4.6 M
 # change that can move the secret: Betterleaks 2.0 writes `valueGroup` where 1.x wrote `secretGroup`, and a reader that
 # skipped it would mask the key name of `sonar-api-token`. `build` stops until the reader is reviewed.
 RULE_KEYS = {
-    "betterleaks": ({"id", "regex", "keywords", "secretGroup", "path", "skipReport"},
-                    {"description", "confidence", "specificity", "filter", "validate", "components"}),
+    "betterleaks": ({"id", "regex", "keywords", "valueGroup", "path", "skipReport"},
+                    {"description", "confidence", "specificity", "filter", "validate", "components", "analyze",
+                     "revoke", "tags"}),
     "gitleaks": ({"id", "regex", "keywords", "secretGroup", "path"}, {"description", "entropy", "allowlists"}),
     "kingfisher": ({"id", "pattern", "path", "visible", "betterleaks_secret_group"},
                    {"name", "confidence", "examples", "negative_examples", "references", "min_entropy",
@@ -56,16 +64,26 @@ RULE_KEYS = {
     "titus": ({"id", "pattern", "secret_group", "visible", "noisy"},
               {"name", "base_score", "examples", "negative_examples", "references", "categories", "min_entropy",
                "confidence", "pattern_requirements", "validation", "description", "depends_on_rule", "validator"}),
+    "security-utilities": ({"Id", "Name", "Pattern", "Signatures", "DetectionMetadata"},
+                           {"Label", "CreatedVersion", "LastUpdatedVersion"}),
 }
+# The flags of security-utilities' `DetectionMetadata` (`src/Microsoft.Security.Utilities.Core/DetectionMetadata.cs`),
+# as .NET writes a combination of them. A pattern is read when they hold `FixedSignature`, alone or within
+# `Identifiable` (`FixedSignature | EmbeddedChecksum | HighEntropy | HighConfidence`): the owner's choice, rule 30 of
+# the benchmark. Another name is a change of the enum: `build` stops until the reader is reviewed.
+FLAGS = {"None", "ObsoleteFormat", "HighEntropy", "FixedSignature", "EmbeddedChecksum", "Identifiable",
+         "RequiresRotation", "Unclassified", "LowConfidence", "MediumConfidence", "HighConfidence"}
+FIXED_SIGNATURE = {"FixedSignature", "Identifiable"}
 
-# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
-# a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
-# secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}` or `>` is then lost:
-# rule 26 of the benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no
-# prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
-# fails `test_every_generated_token_ends_at_markup`.
+# Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (Betterleaks 2.0's
+# `internal/rulebuilder/regex.go`, Gitleaks's `cmd/generate/config/utils/generate.go`): a quote, a space, `;` (and `)`
+# since Betterleaks 2.0), an escaped line break or the end. A unique token (`uniqueTokenRegex`: `\b(` and the secret
+# before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `]`, `}` or `>` is then lost: rule 26 of the
+# benchmark widens its suffix by those characters. The name-bound form keeps it, since its value has no prefix of its
+# own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix fails
+# `test_every_generated_token_ends_at_markup`.
 UNIQUE_TOKEN = ("\\b(", "(?i)\\b(")  # how the generator's template starts
-SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
+SUFFIXES = {"betterleaks": (r"""(?:\\?['"\x60]|[\s;)]|\\[nr]|$)""", r"""(?:\\?['"\x60]|[\s;<>&,)\]}]|\\[nr]|$)"""),
             "gitleaks": (r"""(?:[\x60'"\s;]|\\[nr]|$)""", r"""(?:[\x60'"\s;<>&,)\]}]|\\[nr]|$)""")}
 
 
@@ -75,8 +93,8 @@ def _reviewed_keys(source: str, rules: list[dict]) -> list[dict]:
     for rule in rules:
         unknown = sorted(set(rule) - taken - left)
         if unknown:
-            raise ValueError(f"{source}: rule {rule.get('id')} has `{unknown[0]}`, which the reader does not know: "
-                             "review the catalogue's schema and `RULE_KEYS` before `build`")
+            raise ValueError(f"{source}: rule {rule.get('id', rule.get('Id'))} has `{unknown[0]}`, which the reader "
+                             "does not know: review the catalogue's schema and `RULE_KEYS` before `build`")
     return rules
 
 
@@ -134,6 +152,9 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
         take = rule.get("take") or rule.get("secretGroup") or "first"
         if source == "daodan" and "secretGroup" in rule:
             take = rule["secretGroup"]  # Daodan's group 0 means the whole match.
+        # the engine takes the first group of a name; regexp2 reads a name that stands twice as one group
+        if isinstance(take, str) and take not in engine.TAKES and take in translate.repeated(expression, dialect):
+            return f"the secret taken by the group name `{take}`, which stands more than once"
         written = {"name": f"{source}:{rule['id']}", "expression": translate.re2(expression, dialect),
                    "take": take,
                    "keywords": list(rule.get("keywords") or translate.keywords(expression, dialect))}
@@ -148,7 +169,11 @@ def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
 
 
 def _betterleaks(files: list[bytes]) -> list[dict]:
-    return _reviewed_keys("betterleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
+    """Betterleaks's rules, the secret as its scanner takes a match's value: `valueGroup` (`config/rule.go`), the group
+    it names when above 0, which leaves no value when it does not take part; else the first group that matched with
+    some text, else the whole match (`captureSpan` in `scan/spans.go`: `take: "first"`)."""
+    rules = _reviewed_keys("betterleaks", tomllib.loads(files[0].decode("utf-8"))["rules"])
+    return [{**rule, "take": rule["valueGroup"]} if rule.get("valueGroup") else rule for rule in rules]
 
 
 def _gitleaks(files: list[bytes]) -> list[dict]:
@@ -198,6 +223,29 @@ def _titus(files: list[bytes]) -> list[dict]:
     return read
 
 
+def _security_utilities(files: list[bytes]) -> list[dict]:
+    """Microsoft security-utilities' patterns (`PreciselyClassifiedSecurityKeys.json`, which its command
+    `ExportDetectionsCommand` writes) in Betterleaks's keys, each under its `Id` and `Name`: one `Id` names two
+    patterns. The secret is the group `refine`, else the whole match (`RegexPattern.GetDetections`,
+    `CachedDotNetRegex`); the keywords are its `Signatures`, of which one must occur before the pattern runs (there in
+    their case). A pattern whose flags lack `FixedSignature` is reported with them, never taken."""
+    read = []
+    for rule in _reviewed_keys("security-utilities", json.loads(files[0])):
+        flags = {flag.strip() for flag in rule["DetectionMetadata"].split(",")}
+        if flags - FLAGS:
+            raise ValueError(f"security-utilities: {rule['Id']} has the flag `{sorted(flags - FLAGS)[0]}`, which the "
+                             "reader does not know: review `DetectionMetadata.cs` and `FLAGS` before `build`")
+        try:
+            named = translate.names(rule["Pattern"])
+        except translate.Refused:  # `engine_rule` says why
+            named = {}
+        left = not flags & FIXED_SIGNATURE and f"no fixed signature: {rule['DetectionMetadata']}"
+        read.append({"id": f"{rule['Id']}.{rule['Name']}", "regex": rule["Pattern"],
+                     "take": "refine" if "refine" in named else 0, "skipReport": left,
+                     "keywords": list(dict.fromkeys(literal.lower() for literal in rule.get("Signatures") or ()))})
+    return read
+
+
 def _placeholders(catalogue: bytes) -> dict[str, list[str]]:
     """The placeholders of Betterleaks's catalogue filter, `matchesAny(finding["secret"], [...]) ||
     containsAny(finding["secret"], [...])`: the expressions and the words. The filter is an Expr program; these calls,
@@ -240,7 +288,7 @@ def _secretlint(files: list[bytes]) -> list[dict]:
 
 
 READERS = {"secretlint": _secretlint, "gitleaks": _gitleaks, "betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus,
-           "daodan": lambda files: load()["patterns"]}
+           "security-utilities": _security_utilities, "daodan": lambda files: load()["patterns"]}
 
 
 def files(source: str, fetched: Iterable[Path] = ()) -> list[bytes]:
@@ -283,8 +331,9 @@ def entries(register: dict, source: str, rules: list[dict], *, report: dict | No
         ref = f"{source}:{rule['id']}"
         if rule["id"] in left_out:
             reason = "excluded"
-        elif rule.get("skipReport") and rule["id"] not in components:
-            reason = "component or outside the default set"
+        elif rule.get("skipReport") and rule["id"] not in components:  # the reader's reason, when it gives one
+            reason = (rule["skipReport"] if isinstance(rule["skipReport"], str)
+                      else "component or outside the default set")
         else:
             entry = engine_rule(rule, source)
             if not isinstance(entry, dict):

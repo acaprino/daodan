@@ -53,6 +53,7 @@ and accidental edits. The independent rebuild in Actions checks the source trans
 | Gitleaks | TOML from the predecessor of Betterleaks. Shared matchers keep both origins. Other candidates wait for explicit admission in `identities` after comparison. |
 | Kingfisher | Native and Veles YAML. Review named groups, visibility and paths. Its Betterleaks mirror is redundant. |
 | Titus | Pinned Go module read as ZIP. Review the default ruleset, visibility, noise tags and the regexp2 translation. |
+| Microsoft security-utilities | `PreciselyClassifiedSecurityKeys.json`, the RE2 expressions its own command exports, pinned by commit. Only patterns whose `DetectionMetadata` holds `FixedSignature` (alone or in `Identifiable`) are read; the intake report lists the others with their flags, and the reader refuses a flag it does not know. Each origin is `<Id>.<Name>`, since one `Id` can name two patterns. The secret is the group `refine`, the keywords its `Signatures`; no checksum or other filter of its scanner runs. |
 | Daodan | Provider formats and scoped credential settings in `patterns` with local positive and negative cases. |
 | TruffleHog | Independent evidence from the [benchmark](../../benchmarks/secret-detection/README.md) with verification disabled. Import detector names and project counts for investigation. Keep external code and project credentials out of the catalog. |
 
@@ -118,8 +119,9 @@ agent only in a trusted project and with the session's sandbox.
    Map each newly accepted candidate to an existing identity or give it a stable ID. A changed origin
    can retain the same Daodan ID. Reconcile retired origins and overrides. Revisit exclusions and
    unsupported expressions. An eligible unmapped rule or a missing mapped one stops the build.
-   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 2.0's `valueGroup`):
-   read what it does upstream, then take it in the reader or list it among the keys left to the tool.
+   So does a rule key the reader does not list in `RULE_KEYS` of `patterns.py` (Betterleaks 1.x's `secretGroup`,
+   which 2.0 replaced by `valueGroup`): read what it does upstream, then take it in the reader or list it among the
+   keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
    and measure them again under rule 26 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
@@ -182,7 +184,13 @@ form of expression and what it refuses, the readers of Kingfisher and Titus with
 `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (in
 `tests/test_codebase_map_host_programs.py`) compares `secret-patterns.json` with what `build` writes from the
 catalogues. `tests/test_secrets_engine.py` holds how `Engine` takes the secret, runs a rule by its keywords and path,
-counts offsets in characters and refuses what RE2 does not read. `tests/test_secrets_secretlint.py` holds
+counts offsets in characters, refuses what RE2 does not read and writes what RE2 reads another way: a group name
+regexp2 lets stand twice, renamed in its repeats, and a negated class inside a negation, written as its members.
+`tests/test_secrets_secretlint.py` holds
 `translate.javascript`, each ported check on Secretlint's own ok and ng cases, a rule's line scope and resumed search,
 and the sha256 guard on Secretlint's sources.
+`tests/test_secrets_security_utilities.py` holds the reader of Microsoft security-utilities (what it takes, what it
+reports and what it refuses) and keys rebuilt at run time as upstream's generators write them, with the Marvin32
+checksum checked on upstream's own vectors: each masked whole under its identity, and the same characters without
+their signature or their edges not masked.
 `tests/test_codebase_map_secret_files.py` holds that the walk and the snapshot leave no file out for its name.
