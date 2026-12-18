@@ -23,6 +23,7 @@ from .base import (
     WITHOUT,
     failure_marker,
     folder,
+    folder_key,
     folder_of,
     inside,
     invocations,
@@ -111,8 +112,21 @@ SOURCE_BUILDS = {
     "pygobject": ("libgirepository-2.0-dev", "gcc", "libcairo2-dev", "pkg-config", "python3-dev", "gir1.2-gtk-4.0"),
 }
 VENVS = f"{STATE}/venvs"
+
+
+def venv(env: str) -> str:
+    """The environment of folder `env` (or of a run of the observer): a leaf of `VENVS` of its own, so that no
+    environment lies inside another (the root's, named by its path, would be `VENVS` itself)."""
+    return f"{VENVS}/{folder_key(env)[:16]}"
+
+
+def _venv_line(env: str) -> str:
+    """The restore lines' `$v`: the environment of the folder they restore (`base.restore_line`, `each`)."""
+    return f"v={shlex.quote(venv(env))}"
+
+
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
-UV_SYNC = f'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="{VENVS}/$f"'
+UV_SYNC = 'UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v"'
 UV_CAUSES = "^ *[×│├╰]|^ *Caused by"
 PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
 PIP_FILES = (
@@ -137,11 +151,11 @@ POETRY_PYTHON = (
 )
 
 
-def _pip_restore(venv: str) -> str:
+def _pip_restore(make: str) -> str:
     return (
-        f'{PIP_FILES}; {venv} "{VENVS}/$f"'
-        f' && {{ uv pip install -q --python "{VENVS}/$f" $a || {{ [ "$a" != "-r $r" ]'
-        f' && uv pip install -q --python "{VENVS}/$f" -r "$r"; }}; }}'
+        f'{PIP_FILES}; {make} "$v"'
+        ' && { uv pip install -q --python "$v" $a || { [ "$a" != "-r $r" ]'
+        ' && uv pip install -q --python "$v" -r "$r"; }; }'
     )
 
 
@@ -154,6 +168,7 @@ RESTORES = {
         "before": UV_ENV,
         "error": f"^error|needs to be updated|No solution|{UV_CAUSES}",
         "hosts": ("releases.astral.sh",),
+        "each": _venv_line,
         "line": f"{UV_SYNC} uv sync --locked --all-packages --no-install-project",
         "without": (
             f"{UV_SYNC} uv sync --locked --all-packages --no-install-project"
@@ -178,9 +193,10 @@ RESTORES = {
         "before": UV_ENV,
         "error": f"^error|No solution|not found|{UV_CAUSES}",
         "hosts": (),
+        "each": _venv_line,
         "line": _pip_restore("uv venv -q --python python3"),
         "project_line": _pip_restore("UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed"),
-        "without": f'{PIP_FILES}; uv pip install -q --python "{VENVS}/$f" $a --overrides {WITHOUT}',
+        "without": f'{PIP_FILES}; uv pip install -q --python "$v" $a --overrides {WITHOUT}',
     },
 }
 
@@ -277,7 +293,7 @@ def python_interpreter(env: str, manager: str, workdir: str) -> str:
     """Shell expression resolving the Python interpreter binary of `env` restored by `manager`."""
     if manager == "poetry":
         return f'"$(cd {shlex.quote(posixpath.join(workdir, env))} && poetry env info -e)"'
-    return shlex.quote(f"{VENVS}/{env}/bin/python")
+    return shlex.quote(f"{venv(env)}/bin/python")
 
 
 def pip_prefix(words):
@@ -553,7 +569,7 @@ def plan(
     needs = [need for manager in restores for need in RESTORES[manager].get("needs", ()) if need not in mised]
     if empty:
         needs.append("uv")
-        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(f'{VENVS}/{env}')}" for env in sorted(empty))
+        restore_lines.extend(f"uv venv -q --python python3 {shlex.quote(venv(env))}" for env in sorted(empty))
     hosts = (
         *(RESTORES["uv"]["hosts"] if any("project_line" in RESTORES[manager] for manager in restores) else ()),
         *(host for manager in restores for host in RESTORES[manager]["hosts"]),

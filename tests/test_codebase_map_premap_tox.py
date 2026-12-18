@@ -1,9 +1,11 @@
 """Unit tests for the native tox pre-map model (`premap.tox`) and Step 7 tox execution (`dynamic.python`, `runner`)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
+from unittest import mock
 
-from daodan.core import premap, snapshot
+from daodan.core import container, premap, preparation, snapshot
 from daodan.core.dynamic import app, python as dynamic_python, runner
 from daodan.core.snapshot_store import open_snapshot
 
@@ -153,6 +155,7 @@ def test_dynamic_python_plans_and_scripts_tox_runs():
     assert "tox run --workdir" in prepare and "--notest" in prepare
     assert "toxrun 0 ." in execute and "--skip-pkg-install" in execute
     assert "testenv.pass_env+=PYTHONPATH" in execute and "testenv.pass_env+=DYN_OUT" in execute
+    assert "-x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS" in execute  # the run's worker caps
     assert needs["tools"] is not None and any("tox==" in line for line in needs["tools"]["lines"])
 
 
@@ -173,17 +176,31 @@ def test_dynamic_python_prefers_tox_over_pytest_with_unexpanded_tox_deps():
 
 
 def test_dynamic_runner_supports_tox_starts(tmp_path):
-    (tmp_path / "tox.ini").write_text("[testenv:serve]\ncommands = python -m http.server 8000\n", encoding="utf-8")
+    from test_codebase_map_dynamic_javascript import Played
+
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "tox.ini").write_text("[testenv:serve]\ncommands = python -m http.server 8000\n", encoding="utf-8")
     entry = {"root": ".", "runner": "tox", "argv": ["tox", "run", "-e", "serve"], "declared_in": "tox.ini#testenv:serve",
              "mode": "dev", "port": 8000, "needs_build": False, "surface": "web"}
     assert runner.family(entry, {}) == "tox"
-    planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=tmp_path)
+    planned = app.plan({"starts": [entry], "units": [], "toolchains": []}, project=project)
     assert len(planned["apps"]) == 1 and not planned["gaps"]
-    own = runner.restored(tmp_path, planned)
+    own = runner.restored(project, planned)
     assert any("tox==" in line for line in own["setup"])
     assert any("--notest" in line and "-e serve" in line for line in own["lines"])
     _, execute = runner.build_scripts(planned, [], own)
     assert "TOX_WORK_DIR=" in execute and "TOX_SKIP_PKG_INSTALL=1" in execute
+    # What tox runs are Python's tools: the module gets Python's worker caps, and tox passes them to its commands.
+    assert "TOX_OVERRIDE=testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS" in execute
+    played = Played({"app-0.json": json.dumps({"state": "ready", "address": "http://localhost:8000/", "port": 8000,
+                                               "seconds": 1, "stopped": "term", "left": [], "tail": ""})},
+                    {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned, tmp_path / "runs")
+    assert {"PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS"} <= set(played.given["workers"]["variables"])
 
 
 def test_tox_needed_only_by_the_tests_is_prepared_per_module(tmp_path):

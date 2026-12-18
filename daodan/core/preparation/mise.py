@@ -23,6 +23,9 @@ BINARY = (
 NEED = {"files": [BINARY], "setup": [f"install -m 755 {IN}/mise {T}/bin/mise"], "version": VERSION}
 TOOL_VERSIONS = ".tool-versions"
 ENV = f"export MISE_DATA_DIR={T}/mise MISE_TRUSTED_CONFIG_PATHS=/work MISE_TASK_RUN_AUTO_INSTALL=false MISE_YES=1"
+# `mise run` starts up to `jobs` tasks at once (MISE_JOBS, 8 in the settings.toml of 2026.11.8): a number, not a count
+# of CPUs. Each task runs on the runner's pinned CPUs (`DAODAN_CPUS`, `taskset`) and shares the container's memory; no
+# parameter receives its shape. A task the kernel kills for memory is the runner's `memory_limit_reached`.
 
 
 def used(one: dict) -> bool:

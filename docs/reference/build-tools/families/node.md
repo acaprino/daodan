@@ -147,7 +147,7 @@ a manager's row names, and mise's hosts for a stated toolchain.
 | Gap | Cause |
 |---|---|
 | `restore_failed` | the install command ended with an error (the log's error lines are the detail), or no restore covers the folder |
-| `generation_failed` | a lifecycle script failed or outlasted its limit |
+| `generation_failed` | a lifecycle script failed, or outlasted its limit: then the detail starts with "stopped after 600 s" |
 | `toolchain_unavailable` | Node, Corepack, a manager's version or a tool could not be installed |
 | `local_dependency_refused` | a local dependency outside the copy |
 | `lifecycle_scripts_not_run` | Bun only ([Bun](../bun.md)) |

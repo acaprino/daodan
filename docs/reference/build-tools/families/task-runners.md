@@ -105,7 +105,8 @@ Kinds are defined in [Gap kinds](../../gap-kinds.md).
   shape reaches the script as `DAODAN_CPUS`, and the script pins itself to that many CPUs with `taskset`. Daodan adds
   no `-j` or concurrency flag to `make`, `just`, `task` or `mise run`: a recipe that counts CPUs by affinity
   (`nproc`) sees the step's allowance, and one that counts the machine's CPUs can start more workers than the memory
-  holds.
+  holds. What runs at once is the runner's own number, not a count of CPUs: `mise run` up to 8 tasks (`jobs`), `task`
+  all the `deps` of a task, `just` all the dependencies of a `[parallel]` recipe, `make` one job unless `-j` is asked.
 - **A kill for memory.** The script prints the cgroup's `oom_kill` count before and after each build, test and start.
   A step that ends with a higher count is a `memory_limit_reached` gap: it names the limit, the log, the CPUs the step
   had against those the machine shows, and the remedy (more memory for the project's containers).

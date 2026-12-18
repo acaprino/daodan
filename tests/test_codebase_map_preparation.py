@@ -339,6 +339,53 @@ def test_yarn_installs_from_its_lockfile_and_one_out_of_date_is_a_gap():
     assert "lockfile" in gaps[0]["detail"].lower()
 
 
+def test_lifecycle_scripts_stopped_at_the_limit_are_a_generation_gap_that_names_it(tmp_path, monkeypatch):
+    """GNU timeout prints nothing when it stops the scripts: the gap says they were stopped at Daodan's limit."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(preparation.base, "LIMIT", 1)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "npm").write_text("#!/bin/sh\nsleep 5\n", encoding="utf-8", newline="\n")
+    (tools / "npm").chmod(0o755)
+    (tmp_path / "web").mkdir()
+    done = subprocess.run(["sh", "-c", preparation.rebuild("npm", ["web"])], cwd=tmp_path, capture_output=True,
+                          text=True, timeout=60, env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}"})
+    [gap] = preparation.generation_gaps(done.stderr)
+    assert (gap["kind"], gap["manager"], gap["path"]) == ("generation_failed", "npm", "web")
+    assert gap["detail"].startswith("stopped after 1 s"), gap
+
+
+FAKE_COREPACK = """#!/bin/sh
+[ "$*" = "yarn --version" ] && { echo "$YARN"; exit 0; }
+echo "corepack $*" >> "$CALLS"
+"""
+
+
+def test_yarn_restores_and_rebuilds_with_the_line_of_the_yarn_corepack_runs(tmp_path, monkeypatch):
+    """A Yarn 2+ folder needs no `.yarnrc.yml` (its `packageManager` names it): the line follows the Yarn Corepack runs
+    there, `--immutable` and `yarn rebuild` from 2, `--frozen-lockfile` and npm's rebuild for 1, which has none."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools = tmp_path / "tools"
+    (tools / "corepack" / "bin").mkdir(parents=True)
+    for path, text in ((tools / "corepack" / "bin" / "corepack", FAKE_COREPACK),
+                       (tools / "npm", '#!/bin/sh\necho "npm $*" >> "$CALLS"\n')):
+        path.write_text(text, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+    (tmp_path / "web").mkdir()
+    ran = {}
+    for version in ("4.6.0", "1.22.22"):
+        calls = tmp_path / f"calls-{version}"
+        for line in (preparation.restore("yarn", ["web"]), preparation.rebuild("yarn", ["web"])):
+            subprocess.run(["sh", "-c", line.replace(preparation.T, str(tools))], cwd=tmp_path, check=True, timeout=60,
+                           env={**os.environ, "PATH": f"{tools}/corepack/bin:{tools}:{os.environ['PATH']}",
+                                "CALLS": str(calls), "YARN": version})
+        ran[version] = calls.read_text(encoding="utf-8").splitlines()
+    assert ran == {"4.6.0": ["corepack yarn install --immutable --mode=skip-build", "corepack yarn rebuild"],
+                   "1.22.22": ["corepack yarn install --frozen-lockfile --ignore-scripts", "npm rebuild"]}
+
+
 FAKE_NPM = """#!/bin/sh
 echo "npm $*" >> "$CALLS"
 [ -n "${REFUSE:-}" ] && { echo "npm error code EBADENGINE" >&2; exit 1; }
@@ -567,8 +614,9 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
 
     calls, [gap] = restore("pip", ["mylib"])
     without = f"{state}/{preparation.WITHOUT.rsplit('/', 1)[1]}"
-    assert calls[-2:] == [f"uv pip install -q --python {state}/venvs/a -r pyproject.toml",
-                          f"uv pip install -q --python {state}/venvs/a -r pyproject.toml --overrides {without}"]
+    venv = preparation.python.venv("a").replace(preparation.STATE, str(state))
+    assert calls[-2:] == [f"uv pip install -q --python {venv} -r pyproject.toml",
+                          f"uv pip install -q --python {venv} -r pyproject.toml --overrides {without}"]
     assert gap["kind"] == "vcs_not_installed" and gap["manager"] == "pip" and gap["path"] == "a"
     assert "mylib @ | │ git+https://github.com/example/mylib.git@v1.4.0`" in gap["detail"]
     assert "Git executable not found" in gap["detail"]
@@ -724,6 +772,24 @@ def test_a_dotnet_solution_that_does_not_restore_restores_each_of_its_projects_a
     [gap] = preparation.restore_gaps(done.stderr)
     assert (gap["kind"], gap["manager"], gap["path"]) == ("restore_failed", "dotnet", ".")
     assert "maui-tizen" in gap["detail"] and "src/Maui/Maui.csproj : error NETSDK1147" in gap["detail"]
+
+
+def test_a_dotnet_solution_whose_name_has_a_space_is_restored_as_one_argument(tmp_path, monkeypatch):
+    """`dotnet restore` gets the solution's name as one word, and no word when the folder has no solution."""
+    import os
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools, calls = tmp_path / "bin", tmp_path / "calls.txt"
+    tools.mkdir()
+    (tools / "dotnet").write_text('#!/bin/sh\necho "$#:$*" >> "$CALLS"\n', encoding="utf-8", newline="\n")
+    (tools / "dotnet").chmod(0o755)
+    for folder, solution in (("named", "My App.sln"), ("plain", None)):
+        (tmp_path / folder).mkdir()
+        if solution:
+            (tmp_path / folder / solution).write_text("", encoding="utf-8")
+    subprocess.run(["sh", "-c", preparation.restore("dotnet", ["named", "plain"])], cwd=tmp_path, check=True,
+                   env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}", "CALLS": str(calls)})
+    assert calls.read_text(encoding="utf-8").splitlines() == ["2:restore My App.sln", "1:restore"]
 
 
 # What Google's sdkmanager does here: it accepts the licences it is answered `y` to, and installs a package only
@@ -1571,6 +1637,9 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
 if __name__ == "__main__":  # recording a manager's answer, in Modal's container only (the restore runs packages' code):
     # modal run tests/modal_pytest.py --command "env PYTHONPATH=. python tests/test_codebase_map_preparation.py record pip"
     #   --fetch tests/fixtures/premap/restore/pip.json
+    # yarn with the image's Node first on PATH (`env PATH=/opt/node-v24.22.3-linux-x64/bin:...`, Corepack is there);
+    # dotnet with the SDK of builds.dotnet.microsoft.com unpacked in /opt/dotnet, on PATH and as DOTNET_ROOT. The
+    # entry writes uv's version: their answers keep the Node and the SDK they ran on.
     import subprocess
     _, word, manager = sys.argv
     assert word == "record"

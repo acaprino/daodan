@@ -22,6 +22,10 @@ NEED = {
     "setup": [f"tar -xzf {IN}/{ARCHIVE[2]} -C {T}/bin --no-same-owner task"],
     "version": VERSION,
 }
+# task runs the `deps` of a task at once, with no limit but `--concurrency` (`setupConcurrencyState` in v3.55.0's
+# `setup.go`), and counts no CPUs: each command runs on the runner's pinned CPUs (`DAODAN_CPUS`, `taskset`) and shares
+# the container's memory, and no parameter receives its shape. A command the kernel kills for memory is the runner's
+# `memory_limit_reached`.
 ENV = None
 
 

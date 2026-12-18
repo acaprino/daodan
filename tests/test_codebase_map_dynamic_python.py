@@ -169,7 +169,7 @@ def test_the_preparation_restores_the_declared_dependencies_and_the_execution_ru
     planned, prepare, execute = scripts_of(tests, ["scripts/requirements.txt", "tests/conftest.py"])
     assert preparation.restore("pip", ["scripts"]) in prepare  # the shared preparation's own line
     assert preparation.UNPACK_UV in observer.scripts(planned)[2]["tools"]["lines"][0] and preparation.UNPACK_UV not in prepare
-    venv = f"{preparation.VENVS}/scripts/bin/python"
+    venv = f"{preparation.python.venv('scripts')}/bin/python"
     # the runner the project declares and does not install is brought at Daodan's pin, and said
     assert f"pytest=={observer.PYTEST}" in prepare and "brought pytest" in prepare
     assert " -e " not in prepare  # nothing to install: the folder has no build configuration
@@ -186,7 +186,7 @@ def test_a_project_with_a_build_configuration_is_installed_as_its_tests_import_i
                                            texts={"pyproject.toml": PACKAGED})
     assert preparation.restore("uv", ["."]) in prepare
     assert "--no-deps -e /work/." in prepare
-    assert f"run 0 . {preparation.VENVS}/./bin/python -m pytest" in execute
+    assert f"run 0 . {preparation.python.venv('.')}/bin/python -m pytest" in execute
 
 
 def test_poetry_runs_the_tests_in_the_environment_poetry_made():
@@ -221,7 +221,7 @@ def test_the_declared_vcs_requirements_bring_git_and_their_hosts_and_nothing_els
 def test_an_empty_environment_is_made_for_tests_no_manifest_holds():
     tests = [{"root": "old", "runner": "unittest", "declared_in": "old/tox.ini", "args": []}]
     planned, prepare, execute = scripts_of(tests, ["old/tox.ini", "old/test_a.py"])
-    venv = f"{preparation.VENVS}/.daodan-0"
+    venv = preparation.python.venv(".daodan-0")
     assert f"uv venv -q --python python3 {venv}" in prepare
     assert f"run 0 old {venv}/bin/python -m unittest" in execute
     assert "pytest" not in prepare
@@ -238,7 +238,7 @@ def test_the_tests_dependencies_the_project_declares_are_installed_in_their_envi
     tests = [{**PYTEST, "declared_in": ".pytest.ini", "deps": deps}]
     planned, prepare, _execute = scripts_of(tests, ["pyproject.toml", "uv.lock", "tox.ini"],
                                             texts={"pyproject.toml": PACKAGED})
-    venv = f"{preparation.VENVS}/."
+    venv = preparation.python.venv(".")
     synced = (f"( cd /work/. && UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
               " --no-install-project --group dev --extra test )")
     installed = f"( cd /work/. && uv pip install -q --python {venv}/bin/python pytest -r ./requirements.txt )"

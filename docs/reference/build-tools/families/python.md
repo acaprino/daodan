@@ -83,8 +83,9 @@ environment when it holds `pyproject.toml` or `requirements.txt`; the lockfile b
 | `poetry` | `poetry.lock` | `poetry install --no-root --no-interaction` | none |
 | `pip` | no lockfile | `uv venv` then `uv pip install -r ...` | none |
 
-- uv and pip environments live in `/daodan/state/venvs/<folder>`; Poetry keeps its own and is asked for the interpreter
-  (`poetry env info -e`, `python_interpreter`).
+- uv and pip environments live in `/daodan/state/venvs/<key>`, the key being the first 16 hexadecimal digits of the
+  SHA-256 of the folder's path (`python.venv`): one folder of its own each, so that the root's never holds another's.
+  Poetry keeps its own and is asked for the interpreter (`poetry env info -e`, `python_interpreter`).
 - A folder with `setup.py` or a `[build-system]` table is also installed into its environment, editable and without
   dependencies: `uv pip install -q --python <python> --no-deps -e <folder>`.
 - A VCS requirement that cannot be installed: the restore of uv and pip is tried again without the project's VCS
@@ -114,7 +115,7 @@ The image is `buildpack-deps:noble` at a pinned digest (`IMAGE` in `daodan/core/
 | pip folder of a module the step 7 runner prepares (start, build or test, verified or not) | `UV_PYTHON_DOWNLOADS=automatic uv venv -q --seed` (`project_line`): uv chooses and may download |
 | Poetry folder of a module the step 7 runner prepares | Poetry's own choice where the path holds a Python for the project (`uv python find --no-managed-python`); otherwise the one uv picks for it, downloaded when none is installed, given with `poetry env use` (`project_line`, `POETRY_PYTHON`) |
 | Poetry folder, tests under the recorder | The one of the environment Poetry made (`poetry env info -e`); an exact stated version the image does not hold is installed by mise before the restore |
-| No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/.daodan-<n>` |
+| No environment folder | An empty environment `uv venv -q --python python3 /daodan/state/venvs/<key>`, the key of `.daodan-<n>` |
 | Step 5 | The Python the unit's folder states first, as uv reads it (`stated_python`); the image's `python3` when uv cannot provide it |
 
 Gaps: `python_too_old` (the project states a Python below 3.12, which the recorder cannot run on),
@@ -195,6 +196,10 @@ restore left no failure marker and that the interpreter is executable. See
 No Python specialist (`preparation/python.py`, `preparation/tox.py`) declares `VERSION_RULES`, and none passes the
 container's shape (`container.shape`) to a Python tool as a parameter. The register and the rule for adding one are in
 [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
+Both name the same worker caps (`WORKERS`: `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS`,
+`UV_CONCURRENT_BUILDS`), so a module that runs tox gets them too; tox hands a command only the variables of its
+`pass_env`, and Daodan adds the caps there (`TOX_OVERRIDE` for a module, `-x` under the recorder; see
+[tox](../tox.md#commands-daodan-runs)).
 
 | Run | Memory | CPUs | A process killed for memory |
 | --- | --- | --- | --- |
