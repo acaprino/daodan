@@ -77,7 +77,9 @@ describe('build tools', () => {
     });
 
     const ours: AllowedKeys[] = ['make', 'meson', 'bazel', 'just', 'task', 'tox', 'mise'];
+
     for (const tech of ours) expect(result.techs.has(tech), tech).toBe(false);
+
     expect(result.techs.has('asdf')).toBe(true);
   });
 
