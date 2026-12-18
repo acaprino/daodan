@@ -341,7 +341,9 @@ def execute_lines(apps: Sequence[dict]) -> list[str]:
 
 # Node counts CPUs by affinity (`os.availableParallelism()`), so the runner's pin (`DAODAN_CPUS`, `taskset`) reaches
 # the npm, pnpm, Yarn and Bun scripts and the tools that size from it; a tool that counts `os.cpus()`, the machine's,
-# gets a row of `VERSION_RULES`. Only the indexers' heap receives the container's memory (`heap_mb`). A
+# gets a row of `VERSION_RULES`. A script's default heap follows the container's memory limit where it is below the
+# machine's (`uv_get_constrained_memory` in `src/api/environment.cc` of Node 24.22.3), so it needs no parameter; only
+# the indexers' heap, which Daodan sets, receives the container's memory (`heap_mb`). A
 # process the kernel kills for memory is the runner's `memory_limit_reached` in a build, test or start, `tests_killed`
 # under the recorder; a restore or `rebuild` that fails is `restore_failed` or `generation_failed` with its log's tail.
 # The version rules of the tools the Node specialist knows (the owner's rule, 11 December 2026, AGENTS.md «Regole per

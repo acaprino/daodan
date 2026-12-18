@@ -992,17 +992,6 @@ def _digest(whole: str, readable, text, given=None) -> str:
     return digest.hexdigest()
 
 
-def _named(head: str, names: list[str]) -> list[str]:
-    """`head` and `names` in as many details of a gap's `GAP_TEXT` characters as they take, each name whole in one."""
-    details, said = [], []
-    for item in names:
-        if said and len(head) + len(", ".join([*said, item])) > delegated_tasks.GAP_TEXT:
-            details.append(head + ", ".join(said))
-            said = []
-        said.append(item)
-    return [detail[:delegated_tasks.GAP_TEXT] for detail in [*details, *([head + ", ".join(said)] if said else [])]]
-
-
 def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
     """The lines an answer asked to read (`read`), each file under its path and each line after its own number, and
     what was not given, and why: a path the unit's text does not offer (`readable`), lines the file has not or the
@@ -1310,9 +1299,9 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     twice is kept once. What the model set aside stays, with why (`_aside`). `revision` is the content identity of the
     plans (`identity`), `base` the revision of the base plan the text gave (None without one). What a unit's text
     left out (`left`: a README, a CI file or job, the lines of a node of its own files, a FOUND fact or a BASE line, a
-    prose or build file past its list), each name in a gap with why (`_named`), and what an answer asked to read and
-    was not given (`unread`) are gaps too, as the units no call answered are. Services and CI steps are those `given`
-    lists (`services`, `ci_steps`)."""
+    prose or build file past its list), each name in a gap with why (`delegated_tasks.named`), and what an answer
+    asked to read and was not given (`unread`) are gaps too, as the units no call answered are. Services and CI steps
+    are those `given` lists (`services`, `ci_steps`)."""
     context = {"grounds": commands._Grounds({}, project, exact_manifests=True),
                "restores": preparation.restores(project.files) if project else {},
                "services": {one["name"] for one in given.get("services") or ()},
@@ -1323,13 +1312,14 @@ def check(given: dict, output: dict, project: commands.Project | None) -> tuple[
     for name, unit in sorted(given["modules"].items()):
         said = name or commands.WHOLE
         gaps += [delegated_tasks.gap("box_evidence_partial", detail) for why, names in (unit.get("left") or {}).items()
-                 for detail in _named(f"{said}: not in its text, {why}: ", names)]
+                 for detail in delegated_tasks.named(f"{said}: not in its text, {why}: ", names)]
         if len(unit["text"]) > CALL_CHARS:  # what a text keeps whatever its room: UNIT, ENTRY, FOUND and the lists
             detail = f"{said}: its text is {len(unit['text'])} characters, over the {CALL_CHARS} of a call"
             gaps.append(delegated_tasks.gap("box_evidence_partial", detail))
     gaps += [delegated_tasks.gap("box_read_dropped", note[:delegated_tasks.GAP_TEXT]) for note in output.get("unread", ())]
     unanswered = [name or commands.WHOLE for name in sorted(given["modules"]) if name not in output["modules"]]
-    gaps += [delegated_tasks.gap("box_modules_unanswered", detail) for detail in _named("no answer: ", unanswered)]
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail)
+             for detail in delegated_tasks.named("no answer: ", unanswered)]
     modules = {}
     for name, answer in sorted(output["modules"].items()):
         unit, said, plan = given["modules"][name], name or commands.WHOLE, []

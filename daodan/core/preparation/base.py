@@ -99,7 +99,10 @@ def inside(rel: str, parent: str) -> bool:
 
 
 def perimeter_files(project) -> list[str]:
-    """Relative sorted files in `project`'s perimeter (the tracked/unignored files copied into the container)."""
+    """Relative sorted files the snapshot perimeter walks (`Perimeter.walk`): what Git does not ignore, outside links,
+    the dot folders it does not read (`READ_DOT_DIRECTORIES` are read) and the dependency folders that are not the
+    project's own (uncommitted or vendored). The container's copy (`container.copy_perimeter`) holds these and also the
+    files Git tracks where the walk does not go."""
     return sorted(
         (directory / name).relative_to(project).as_posix()
         for directory, names in Perimeter(project).walk()

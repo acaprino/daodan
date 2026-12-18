@@ -123,8 +123,8 @@ can construct a missing installation from project evidence. `VERSION` is 9 and t
   installation must match a complete finding by module root, arguments and source.
   A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
   evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
-  `box_evidence_partial`, `box_modules_unanswered` for a unit asked and never answered, and `box_places_unchecked`
-  when no project was given.
+  `box_evidence_partial`, `box_modules_unanswered` for the units asked and never answered (each name whole, in as
+  many gaps of 300 characters as the names take), and `box_places_unchecked` when no project was given.
 - **In the pipeline**: `run_and_observe` asks the task before it runs anything (`RunAndObserve.discover_commands`,
   `script_discovery.assist`), on every pass. With no engine and no setting the stub is kept and the snapshot is not
   read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
@@ -164,8 +164,8 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
 
 - **Input** (`daodan/box/runnable-input/v1`): `modules`, one row per module under the same unit name `commands` uses:
   graph id, folder, manifest, kind, the manifest's description (`says`), languages, source file count, tools,
-  frameworks, surfaces, entries, the pre-map's starts, the names of its declared commands, and the modules it uses and
-  is used by.
+  frameworks, surfaces, entries, the pre-map's starts (one past the 1,000 characters of `commands` is its first word
+  and `…`), the names of its declared commands, and the modules it uses and is used by.
 - **Calls**: one JSON line per row, as many rows a call as 24,000 characters hold.
 - **Output**: `modules`, each `unit`, `category` (`module`, `support` or `null`), `kind` (`app`, `service`, `worker`,
   `cli`, `library`, `plugin` for a module; `workspace`, `config`, `tooling`, `test`, `benchmark`, `example`, `docs`

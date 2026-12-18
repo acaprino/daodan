@@ -269,6 +269,8 @@ has less memory free
 
 Node counts its parallelism by the CPU affinity, so a pinned process starts as many workers as the step is given.
 A tool that counts the machine's CPUs instead needs a version rule.
+A script's default heap follows the container's memory limit where it is below the machine's
+(`uv_get_constrained_memory` in `src/api/environment.cc` of Node 24.22.3), so it needs no parameter.
 
 **Version rules.** `VERSION_RULES` in `preparation/node.py` holds rows `(package, range, variable, value)`. Before
 a module's build, tests and start, `module_lines` resolves the package's version from the module's folder, judges

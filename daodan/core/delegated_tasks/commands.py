@@ -39,6 +39,7 @@ from __future__ import annotations
 import concurrent.futures
 import contextlib
 import hashlib
+import io
 import json
 import os
 import posixpath
@@ -486,9 +487,10 @@ def header(given: dict, name: str) -> str:
 
 
 def _pieces(text: str, size: int) -> list[str]:
-    """`text` in pieces of at most `size` characters, cut at line ends (a longer line is cut where it must be)."""
+    """`text` in pieces of at most `size` characters, cut at line ends, a '\\n' alone as in `_lines` (a longer line is
+    cut where it must be)."""
     out, piece = [], ""
-    for line in text.splitlines(keepends=True):
+    for line in io.StringIO(text, newline="\n"):
         while len(line) > size:
             out, piece, line = [*out, *([piece] if piece else []), line[:size]], "", line[size:]
         if len(piece) + len(line) > size:
@@ -710,9 +712,8 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
     for unit_name in output.get("unread") or ():
         gaps.append(delegated_tasks.gap("box_evidence_partial",
                                         f"{unit_name}: none of its chosen evidence files could be read"))
-    if unanswered := output.get("unanswered"):
-        gaps.append(delegated_tasks.gap("box_modules_unanswered",
-                                        f"no answer: {', '.join(unanswered)}"[:delegated_tasks.GAP_TEXT]))
+    gaps += [delegated_tasks.gap("box_modules_unanswered", detail)
+             for detail in delegated_tasks.named("no answer: ", output.get("unanswered") or [])]
     calls = {(name, call["root"], tuple(call["argv"]), call["declared_in"])
              for name, group in (given.get("calls") or {}).items() for call in group}
     installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))

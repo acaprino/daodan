@@ -65,6 +65,17 @@ def gap(kind: str, detail: str, remedy: str | None = None) -> dict:
     return {"kind": kind, "detail": detail, **({"remedy": remedy} if remedy else {})}
 
 
+def named(head: str, names: list[str]) -> list[str]:
+    """`head` and `names` in as many details of a gap's `GAP_TEXT` characters as they take, each name whole in one."""
+    details, said = [], []
+    for item in names:
+        if said and len(head) + len(", ".join([*said, item])) > GAP_TEXT:
+            details.append(head + ", ".join(said))
+            said = []
+        said.append(item)
+    return [detail[:GAP_TEXT] for detail in [*details, *([head + ", ".join(said)] if said else [])]]
+
+
 def raw_setting(name: str, environment=os.environ) -> str | None:
     """The text of the setting of the task `name`, as the environment holds it: its own, else every task's."""
     return (environment.get(f"{ENV}{name.upper()}") or environment.get(f"DAODAN_BOX_{name.upper()}")

@@ -471,6 +471,8 @@ def test_a_request_that_gives_nothing_asks_no_second_call_and_the_call_s_limit_c
     assert calls == ["UNIT: web"] and output["unread"] == ["web: 'nowhere.md' is no file this module's text offers to read"]
     assert [one["node"] for one in output["modules"]["web"]["plan"]] == ["Makefile:start"]  # the first answer stays
     assert module_commands.asked(given, ask, None) == {"modules": {}, "unread": []}  # no project, no file read
+    unasked = module_commands.check(given, module_commands.asked(given, ask, None), None)[1]
+    assert [(gap["kind"], gap["detail"]) for gap in unasked] == [("box_modules_unanswered", "no answer: web")]  # told
     monkeypatch.setattr(module_commands, "CALL_CHARS", len("UNIT: web") + commands.FOUND_CHARS + 40)
     more, notes = module_commands._requested(given["modules"]["web"], [{"path": "GUIDE.md", "from": None, "to": None},
                                                                        {"path": "Makefile", "from": None, "to": None}],

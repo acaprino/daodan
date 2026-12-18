@@ -9,8 +9,9 @@ files declare (`commands`: the command nodes of `premap.command_nodes`, read and
 `commands` gives it (`commands.unit`): the graph's id, folder, manifest, kind, the description its manifest states
 (`says`), its languages and source files, its tools; the frameworks and the surfaces of its technologies
 (`technologies`, `dynamic.app.surfaces`); the processes that start it (`commands.entries`) and the images the
-pre-map plans of it (`_images`); the starts the pre-map found in its folder; the names of its command nodes; the
-project's modules it depends on and that depend on it.
+pre-map plans of it (`_images`); the starts the pre-map found in its folder (`commands.declared`: one whose words a
+text does not hold is its first word and `…`); the names of its command nodes; the project's modules it depends on and
+that depend on it.
 
 The calls (`asked`): the rows a JSON line each, as many a call as `commands.PIECE` characters hold (one call for most
 projects). Output (`OUTPUT`): `modules`, each `unit` with `category` (`module` or `support`, null if undecidable),
@@ -150,7 +151,8 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     for entry in commands.declared(premap_record).get("starts", ()):
         words = " ".join(map(str, entry.get("argv") or ()))
         if words:  # image plans have no argv and are not shell start commands
-            starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(words)
+            starts.setdefault(posixpath.normpath(str(entry.get("root") or ".")), []).append(
+                f"{words} …" if entry.get("partial") else words)
     declared: dict[str, dict] = {}  # the names of the command nodes a unit's files hold, in file order
     for node in nodes:
         for owner in owners_of(graph, ownership_file(node)):

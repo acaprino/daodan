@@ -21,10 +21,11 @@ UNPACK = unpacked(f"{IN}/{ARCHIVE[2]}", HOME, "bin/sbt")
 NEED = {"files": [(*TEMURIN, posixpath.basename(JDK_IN)), ARCHIVE],
         "setup": [UNPACK_JDK.rstrip(), UNPACK.rstrip(), f"mkdir -p {T}/bin && ln -sf {HOME}/bin/sbt {T}/bin/sbt"],
         "hosts": ("repo.scala-sbt.org", "scala.jfrog.io"), "version": VERSION}
-# The JVM counts the CPUs of its affinity and the container's memory (JDK 17's container support), so the runner's pin
-# (`DAODAN_CPUS`, `taskset`) reaches sbt's task pool; the heap is the constant 1 GB of `ENV`, and no parameter receives
-# the container's shape. A heap that runs out is an OutOfMemoryError in the step's log (`restore_failed` with its tail
-# in the restore); a process the kernel kills for memory is the runner's `memory_limit_reached`.
+# The JVM counts the CPUs of its affinity (JDK 17's container support), so the runner's pin (`DAODAN_CPUS`, `taskset`)
+# reaches sbt's task pool. The heap is the constant 1 GB of `ENV`, under the 2.5 GB of the smallest container Daodan
+# sizes (one CPU's `container.WORKER`), so no parameter needs the container's shape. A heap that runs out is an
+# OutOfMemoryError in the step's log (`restore_failed` with its tail in the restore); a process the kernel kills for
+# memory is the runner's `memory_limit_reached`.
 ENV = (f'export JAVA_HOME={JDK_HOME} PATH={HOME}/bin:{JDK_HOME}/bin:$PATH'
        ' SBT_OPTS=-Xmx1g JAVA_OPTS=-Xmx1g JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.home=$HOME"')
 
