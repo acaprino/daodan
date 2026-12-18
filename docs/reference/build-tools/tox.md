@@ -61,7 +61,8 @@ tox run --workdir /daodan/state/tox-work-<n> [-e <env>] --notest
 # execution
 env PYTHONPATH=/daodan/site DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
   timeout -s INT -k 30 3600 tox run --workdir /daodan/state/tox-work-<n> --skip-pkg-install \
-  -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT [-e <env>]
+  -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT \
+  -x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS,UV_CONCURRENT_BUILDS [-e <env>]
 ```
 
 Step 7, a module's start, build or verified test that calls tox (`daodan/core/preparation/tox.py`):
@@ -70,9 +71,12 @@ Step 7, a module's start, build or verified test that calls tox (`daodan/core/pr
 # preparation, once per folder and named environment
 tox run --workdir /daodan/state/tox-work/<sha256 of the folder> [-e <env>] --notest
 # execution
-export TOX_SKIP_PKG_INSTALL=1
+export TOX_SKIP_PKG_INSTALL=1 TOX_OVERRIDE=testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS,UV_CONCURRENT_BUILDS
 export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 ```
+
+The variables added to `pass_env` are Python's worker caps (`WORKERS`), which a module that runs tox gets as a Python
+module does: tox hands a command only the variables its `pass_env` names. `TOX_OVERRIDE` is the default of `-x`.
 
 ## Code
 
@@ -80,7 +84,7 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
 - [`daodan/core/premap/python_tests.py`](../../../daodan/core/premap/python_tests.py) and `_tox` in
   [`command_nodes.py`](../../../daodan/core/premap/command_nodes.py): the static readers of `tox.ini`.
 - [`daodan/core/preparation/tox.py`](../../../daodan/core/preparation/tox.py): `VERSION`, `NEED`, `ENV`, `WORK`,
-  `restores`, `module_lines`, `checks`.
+  `WORKERS`, `PASS_ENV`, `restores`, `module_lines`, `checks`.
 - [`daodan/core/dynamic/python.py`](../../../daodan/core/dynamic/python.py): the choice between tox and a direct
   runner (`plan`, `TOX_ONLY`), and the `toxrun` function of the execution.
 - [`daodan/core/test_runners.py`](../../../daodan/core/test_runners.py): `tox` among `PYTHON_RUNNERS`.
@@ -98,6 +102,9 @@ export TOX_WORK_DIR=/daodan/state/tox-work/<sha256 of the folder>
   marked `partial`.
 - A `deps` line with a tox substitution or a factor condition is not installed for a direct pytest or unittest run:
   `test_dependencies_not_installed`.
+- The variables Daodan adds to `pass_env` reach the `[testenv]` of an INI configuration and the environments that
+  inherit its list. An environment that sets its own `pass_env`, or one of `tox.toml` or `[tool.tox]` (`env_run_base`),
+  keeps its own list: its commands count the CPUs themselves.
 
 ## Tests
 

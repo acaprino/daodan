@@ -2,6 +2,7 @@
 lockfile of its own, for a folder marked only by a requirements file and for the folders no marked folder holds (`preparation.restores`); a folder inside another runs in the one of
 the nearest folder above that was restored, and Poetry's lives in Poetry's own cache. One piece of code says it, for the dynamic step
 of the Python tests (`dynamic/python.py`)."""
+import posixpath
 import sys
 from pathlib import Path
 
@@ -51,13 +52,36 @@ def test_a_project_with_no_python_manifest_has_no_environment():
 
 
 def test_the_interpreter_of_an_environment_is_in_the_venvs_the_restore_makes_unless_poetry_keeps_it():
-    assert preparation.python_interpreter("api", "uv", "/work") == f"{preparation.VENVS}/api/bin/python"
-    assert preparation.python_interpreter(".", "pip", "/work") == f"{preparation.VENVS}/./bin/python"
+    venv = preparation.python.venv
+    assert preparation.python_interpreter("api", "uv", "/work") == f"{venv('api')}/bin/python"
+    assert preparation.python_interpreter(".", "pip", "/work") == f"{venv('.')}/bin/python"
     assert preparation.python_interpreter("api", "poetry", "/work") == '"$(cd /work/api && poetry env info -e)"'
+
+
+def test_no_environment_lies_inside_another_and_the_restore_makes_each_folder_s_own(tmp_path):
+    """The root's environment was `VENVS` itself, so every other one lay inside it: each is a leaf of `VENVS` of its
+    own, and the restore line of several folders makes each one's, the one its interpreter names."""
+    import os
+    import subprocess
+    folders = [".", "api", "api/v1", ".daodan-0"]
+    made = [preparation.python.venv(folder) for folder in folders]
+    assert len(set(made)) == len(made) and all(posixpath.dirname(path) == preparation.VENVS for path in made)
+    assert preparation.python.venv("./api/") == preparation.python.venv("api")
+    programs = tmp_path / "programs"
+    programs.mkdir()
+    (programs / "uv").write_text('#!/bin/sh\necho "$UV_PROJECT_ENVIRONMENT" >> "$CALLS"\n', encoding="utf-8")
+    (programs / "uv").chmod(0o755)
+    for folder in folders[:3]:
+        (tmp_path / folder).mkdir(exist_ok=True)
+    script = preparation.restore("uv", folders[:3]).replace(preparation.LOG, str(tmp_path / "restore.log"))
+    subprocess.run(["sh", "-c", script], cwd=tmp_path, check=True, timeout=60,
+                   env={**os.environ, "PATH": f"{programs}:{os.environ['PATH']}", "CALLS": str(tmp_path / "calls")})
+    assert (tmp_path / "calls").read_text(encoding="utf-8").split() == made[:3] == [
+        preparation.python_interpreter(folder, "uv", "/work").removesuffix("/bin/python") for folder in folders[:3]]
 
 
 def test_the_dynamic_step_takes_the_interpreter_and_the_environment_from_the_same_code():
     """`dynamic/python.py` does not keep its own copy: its word for a run's Python is `preparation.python_interpreter`."""
     for env, manager in ((".", "pip"), ("api", "uv"), ("api", "poetry")):
         assert dynamic._interpreter(0, {"env": env, "manager": manager}) == preparation.python_interpreter(env, manager, "/work")
-    assert dynamic._interpreter(3, {"env": None, "manager": None}) == f"{preparation.VENVS}/.daodan-3/bin/python"
+    assert dynamic._interpreter(3, {"env": None, "manager": None}) == f"{preparation.python.venv('.daodan-3')}/bin/python"

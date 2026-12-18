@@ -208,7 +208,9 @@ def restore_line(
     scoped: bool = False,
     project_python: bool = False,
 ) -> str:
-    """Shell line restoring `manager`'s dependencies in each folder of `folders`."""
+    """Shell line restoring `manager`'s dependencies in each folder of `folders`. With `each` in the spec it is written
+    folder by folder, each led by the shell `each(folder)` gives: what the line reads of that folder's own, such as its
+    environment (`python.venv`)."""
     spec = specs[manager]
     target_log = restore_log()
     line = spec["unlocked" if unlocked else "line"]
@@ -225,8 +227,10 @@ def restore_line(
         attempt = (f"( cd \"$f\" && {line} ) > {target_log} 2>&1 || if [ -s {WITHOUT} ]; then mv {target_log} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {target_log} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {target_log} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
-    names = " ".join(sq(f) for f in folders)
     before = f"{spec['before']}; " if spec.get("before") else ""
+    if each := spec.get("each"):
+        return before + "".join(f"f={sq(f)}; {each(f)}; {attempt}; " for f in folders) + "true"
+    names = " ".join(sq(f) for f in folders)
     return f"{before}for f in {names}; do {attempt}; done; true"
 
 
@@ -268,6 +272,12 @@ def guarded(name: str, root: str, command: str, *, scoped: bool = False) -> str:
     mark = f"touch {failure_marker(name, root)}; " if scoped else ""
     return (f"( cd {folder(root)} && {command} ) > {target_log} 2>&1 || {{ {mark}printf 'DAODAN-RESTORE-FAILED {name} %s\\n'"
             f" {shlex.quote(root)}; tail -n 30 {target_log}; echo DAODAN-RESTORE-END; }} >&2")
+
+
+def folder_key(root: str) -> str:
+    """The name of folder `root`'s own place in the state, one level deep whatever its depth (`tox.workdir`,
+    `python.venv`)."""
+    return hashlib.sha256(posixpath.normpath(root or ".").encode()).hexdigest()
 
 
 def failure_marker(manager: str, root: str) -> str:

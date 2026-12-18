@@ -22,7 +22,7 @@ uv is Astral's Python package and environment manager (`pyproject.toml` with `uv
 | 3 `recognize_stack` | Host | As the [family](families/python.md#recognition-step-3) | The `uv` source is enabled |
 | 4 `find_modules` | Container | Exports the lock and prints its tree, offline and without locking again | `units` (`python-project`) with `depends_on` and `registries`, `workspace` (`tool: "uv"`) |
 | 5 `link_calls` | Container | Exports the lock to requirement lines for the wheel-only environment; otherwise as the [family](families/python.md#the-index-step-5) | The environment `scip-python` reads |
-| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the interpreter | `/daodan/state/venvs/<folder>` |
+| 7 `run_and_observe` | Container | `uv sync --locked` restores the environment; uv picks the interpreter | `/daodan/state/venvs/<key>`, the folder's [own](families/python.md#restore-restores) |
 
 The host uses `tool.uv.workspace` patterns in a locked project to identify which manifests to defer.
 Only uv establishes the units, workspace membership and local edges for these projects. During a fast
@@ -50,15 +50,16 @@ uv pip install --no-config --python /daodan/state/venv --only-binary :all: -r /d
 
 When the install of the whole file fails, each requirement is installed alone with the same options.
 
-Step 7, in the container's preparation (`RESTORES["uv"]`, after `export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1`):
+Step 7, in the container's preparation (`RESTORES["uv"]`, after `export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1`),
+in each folder `$f`, with `$v` its environment (`v=/daodan/state/venvs/<key>`, written before each folder):
 
 ```sh
-UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="/daodan/state/venvs/$f" \
+UV_PYTHON_DOWNLOADS=automatic UV_PROJECT_ENVIRONMENT="$v" \
   uv sync --locked --all-packages --no-install-project
 # second attempt, when the project declares VCS requirements and the first fails:
 ... uv sync --locked --all-packages --no-install-project --no-install-package <name> ...
 # the tests' groups and extras, declared apart:
-UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<folder> uv sync -q --locked --inexact --all-packages \
+UV_PROJECT_ENVIRONMENT=/daodan/state/venvs/<key> uv sync -q --locked --inexact --all-packages \
   --no-install-project [--group <g>] [--extra <e>]
 ```
 

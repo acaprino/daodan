@@ -567,8 +567,9 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
 
     calls, [gap] = restore("pip", ["mylib"])
     without = f"{state}/{preparation.WITHOUT.rsplit('/', 1)[1]}"
-    assert calls[-2:] == [f"uv pip install -q --python {state}/venvs/a -r pyproject.toml",
-                          f"uv pip install -q --python {state}/venvs/a -r pyproject.toml --overrides {without}"]
+    venv = preparation.python.venv("a").replace(preparation.STATE, str(state))
+    assert calls[-2:] == [f"uv pip install -q --python {venv} -r pyproject.toml",
+                          f"uv pip install -q --python {venv} -r pyproject.toml --overrides {without}"]
     assert gap["kind"] == "vcs_not_installed" and gap["manager"] == "pip" and gap["path"] == "a"
     assert "mylib @ | │ git+https://github.com/example/mylib.git@v1.4.0`" in gap["detail"]
     assert "Git executable not found" in gap["detail"]

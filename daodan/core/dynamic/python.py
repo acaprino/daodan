@@ -265,7 +265,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
 def _interpreter(number: int, run: dict) -> str:
     """The shell word of a run's Python: its environment's, as the shared restore makes it."""
     if run["env"] is None:
-        return f"{VENVS}/.daodan-{number}/bin/python"
+        return f"{preparation.python.venv(f'.daodan-{number}')}/bin/python"
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
@@ -278,7 +278,7 @@ def _installs(run: dict, python: str) -> list[tuple[str, str]]:
     named = [word for key, flag in (("groups", "--group"), ("extras", "--extra")) for name in deps.get(key, ())
              for word in (flag, name)]
     if run["manager"] == "uv" and named:
-        venv = shlex.quote(f"{VENVS}/{run['env']}")
+        venv = shlex.quote(preparation.python.venv(run["env"]))
         found.append((run["env"], f"UV_PROJECT_ENVIRONMENT={venv} uv sync -q --locked --inexact --all-packages"
                                   f" --no-install-project {shlex.join(named)}"))
         deps = {"requirements": deps.get("requirements", ())}
@@ -339,7 +339,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                   "  start=$(date +%s)",
                   f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
                   f' timeout -s INT -k 30 {LIMIT} tox run --workdir "$work" --skip-pkg-install'
-                  ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT "$@" )'
+                  ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT'
+                  f' -x {preparation.tox.PASS_ENV} "$@" )'
                   f' > {OUT}/tests-$n.log 2>&1',
                   '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
                  if has_tox else ())]
@@ -356,7 +357,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
             continue
         python = _interpreter(number, run)
         if run["env"] is None:
-            prepare.append(f"uv venv -q --python python3 {VENVS}/.daodan-{number} >&2")
+            prepare.append(f"uv venv -q --python python3 {preparation.python.venv(f'.daodan-{number}')} >&2")
         for folder, command in _installs(run, python):
             prepare.append(f"( cd {shlex.quote('/work/' + folder)} && {command} ) > /tmp/daodan-deps.log 2>&1 || {{"
                            f" echo 'DAODAN-DYNAMIC {number} deps-failed'; tail -n 8 /tmp/daodan-deps.log;"
