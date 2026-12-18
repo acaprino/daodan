@@ -113,6 +113,10 @@ Meta-Code card shows **Scheda aggiornata il** when its date was recorded.
 3. For a grouped arrow, choose the individual relation. For a flow, open **Cronologia dei passi** to inspect a step.
    **Torna all’analisi** releases a choice so the field follows the next analysis.
 
+If a call moves to another line in the same file, check **Cronologia dei passi**. The App keeps the history
+and confirmations when the call can be identified uniquely after matching unchanged locations. If several
+calls still fit, each gets a new identity. Review those calls before confirming them again.
+
 When an analysis disagrees with a choice, **Tieni la modifica** confirms the current value and **Usa il valore
 in arrivo** confirms the proposal. **Segui l’analisi** releases the choice. Each decision appears in the history.
 If the value and producer stay the same, the decision keeps the current object version.

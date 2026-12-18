@@ -29,7 +29,24 @@ the same evidence, including its analysis and multiplicity.
 
 ## Result
 
-Measurements pending on the baseline and candidate commits.
+GitHub Actions on Linux, [before](https://github.com/acaprino/daodan/actions/runs/50272695617)
+and [after](https://github.com/acaprino/daodan/actions/runs/50273042421) the second matching pass.
+The unchanged replay retained every id and opened no version in both projects. The shifted replay gave these counts.
+
+| Project | Edges before | Edges after | Steps before | Steps after | Bytes added before | Bytes added after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Actual | 0/383 | 280/383 | 0/392 | 286/392 | 503,808 | 368,640 |
+| Linkding | 0/153 | 131/153 | 0/153 | 131/153 | 196,608 | 118,784 |
+
+Both projects pass the rule. The 125 remaining edges have no unique match. Both runs wrote 383 citations for
+Actual and 153 for Linkding.
+
+The first run finished the two projects and then stopped because the synthetic envelope lacked its empty
+`gaps` list. The second run supplied that list. With 2,000 symbols and 2,000 cards, the unchanged replay
+added 73,728 bytes with no new versions or citations. Moving one citation per symbol added 1,204,224 bytes.
+All ids survived. The 2,000 symbols opened versions carrying 8,000 citations, the cards opened none.
+Format 4 keeps the full evidence for each version, including the three stationary citations per symbol.
+Ignoring line changes would leave an outdated source location in the current version.
 
 ## Limits
 
