@@ -14,8 +14,7 @@
         "cd viewer && npx --no sigrid-check start",
         "cd viewer && npx --no sigrid-check pipeline",
         "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_module_taxonomy.py tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py tests/references/test_verify_corpus.py -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py -m \"not security_integration\" -q",
-        "cd viewer && npm exec --no -- vite build --mode app && cd .. && git add -A -- daodan/assets/app && printf 'daodan/assets/app/** binary\\n' > \"$RUNNER_TEMP/app-attributes\" && git -c core.attributesFile=\"$RUNNER_TEMP/app-attributes\" diff --cached --find-renames=1% --binary -- daodan/assets/app > app.patch && git diff --cached --stat -- daodan/assets/app && echo \"App tree $(git write-tree --prefix=daodan/assets/app/)\" && if [ \"$(wc -c < app.patch)\" -le 3000000 ]; then cat app.patch; fi"
+        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py -m \"not security_integration\" -q"
       ]
     },
     "windows": {

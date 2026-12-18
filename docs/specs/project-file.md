@@ -217,6 +217,11 @@ The history, one row per change.
 A `resolution` revision settles a conflict or an identity proposal. The schema admits `import`; no function of
 `project_file.py` writes it.
 
+The file carries account labels without proof of identity. On opening a copy, the server records the
+head in `state.project.rev`. While `context.opened_file` is set, the App uses this number to mark where
+the received history ends. The copy's current head comes from `/api/app/project/history`. A local edit
+advances that head. Neither a matching name nor the revision number counts as approval.
+
 Four version numbers are distinct: `user_version` is the on-disk format, `analyses.daodan_version` the analyser,
 `source_snapshots` the version of the sources, `revision_uuid` the revision of the map. To compare two copies use
 `project_uuid` and `revision_uuid`: numeric ids are valid inside one copy.
@@ -630,6 +635,11 @@ The response to `/api/app/project/object` includes the field pointers and the st
 A confirmation sends the value's `ref`, `field` and `base_rev` to `/api/app/project/confirm`. “Torna all’analisi”
 releases the choice. Open conflicts show the incoming proposal separately from the value the person kept.
 
+A request to `/api/app/project/edit` may include `summary`, the reason for the change as a single line of
+text. The server trims the ends and rejects a non-string or multiple lines of content before writing.
+Omitting the reason or sending a blank string keeps the default summary. The project, object and field
+histories show the same revision summary. Copies of the file include it.
+
 The graph's «Schede» lists the records of the head of one kind at a time (`/api/app/project/records`, `kind`: one of
 `project_records.KINDS`, `card` if left out), with a search over their key and texts. Each record says who wrote it
 and, by pointer, who wrote and confirmed the fields a choice holds on; the answer names the fields of the kind a
@@ -697,6 +707,11 @@ Three tables hold choices that are not map. They have no versions and may have r
 Each is a log in addition only: a row is never changed or deleted, so who gave an answer, stated a command or chose
 what runs, and when, stays as it was. What holds is the last row of its key. The writer has no `UPDATE` and no
 `DELETE` on these tables.
+
+Opening the logs in the App calls `GET /api/app/project/logs`. Its `commands` and `answers` arrays are
+the complete `command_log` and `answer_log` in insertion order, including `remove` and `forget`.
+The App displays each in reverse order and reads them again on opening, since a new row can leave the
+revision number unchanged. This read is independent of the pending approvals at `/api/app/project/network`.
 
 The file tells who did what. It never says whether a row applies on a computer: the person's approvals are kept on
 their computer, outside the file, by the place of the file and the fingerprint of the row
