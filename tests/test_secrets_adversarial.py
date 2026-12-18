@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import dataclasses
 import hashlib
 import json
 import re
@@ -99,11 +100,18 @@ KNOWN: dict[tuple[str, str], tuple[str, tuple[str, ...] | str]] = {
                                                   "concatenated", "html-attribute", "sql", "markdown-code"})))
        for name in ("postgres-uri", "mysql-uri", "mongodb-srv-uri")},
     ("jwt", "over"): (OVER_ESCAPE, ("json-escaped-quotes", "shell-backslash-quotes")),
-    # Values without a prefix: only a provider's setting name tells them, and these settings are read in `.env` only
-    ("twilio-auth-token", "named"): ("Twilio's auth token (32 hex digits) is read only at `.env` settings, not at "
-                                     "`twilio_auth_token` in YAML, JSON, TOML, XML or code", tuple(sorted(NAMED - {
+    # Values without a prefix: only a provider's setting name tells them, and these settings are read at the setting's
+    # own name in `.env` files and, by rule 47 of the benchmark, in YAML (Compose, GitHub Actions); a .NET `appSettings`
+    # value is read under any key (`dotnet.configuration-secret`)
+    ("twilio-auth-token", "named"): ("Twilio's auth token (32 hex digits) is read only at `TWILIO_AUTH_TOKEN` in `.env` "
+                                     "files and in YAML's forms of rule 47 (Compose, GitHub Actions), and as a .NET "
+                                     "`appSettings` value: not at `twilio_auth_token` in YAML, JSON, TOML, INI, XML, "
+                                     "properties or Terraform, nor in a Dockerfile, a property list, a shell script "
+                                     "or code",
+                                     tuple(sorted(NAMED - {
                                          "env", "env-double-quotes", "env-single-quotes", "env-export",
-                                         "env-export-comment", "env-crlf", "env-bom"}))),
+                                         "env-export-comment", "env-crlf", "env-bom", "compose-list", "compose-map",
+                                         "github-actions", "xml-attribute"}))),
     ("aws-secret-access-key", "named"): ("the AWS secret key's rule needs `=`, `:` or `=>` right after the name and an "
                                          "unquoted or quoted value: XML, plist and code forms lose it",
                                          ("xml-element", "xml-attribute", "plist", "plist-one-line",
@@ -185,6 +193,28 @@ def test_a_known_over_mask_still_masks_every_character_of_the_secret(name, conte
     assert contexts
     statuses = {context: _verdict(fmt, F.CONTEXT_BY_NAME[context])["status"] for context in contexts}
     assert {context: status for context, status in statuses.items() if status in ("missed", "partial")} == {}
+
+
+def _id_cases():
+    """The known gaps that leave a webhook's ID readable. The strict xfail above passes on any status but `ok`, so
+    these cases also assert that the token after the ID, the URL's last segment, stays masked whole: everywhere but in
+    a percent-encoded query, where the reason says the URL is not read."""
+    for (name, gap), (_reason, contexts) in KNOWN.items():
+        if gap == "id":
+            yield pytest.param(name, tuple(c.name for c in _cases(F.BY_NAME[name])
+                                           if contexts == EVERY_CONTEXT or c.name in contexts), id=name)
+
+
+@pytest.mark.parametrize("name, contexts", list(_id_cases()))
+def test_a_known_readable_id_still_leaves_its_token_masked(name, contexts):
+    token = dataclasses.replace(F.BY_NAME[name], core=lambda value: (value.rindex("/") + 1, len(value)))
+    statuses = {}
+    for context in contexts:
+        file, text, span, core = F.CONTEXT_BY_NAME[context].render(token, token.value())
+        statuses[context] = F.verdict(text, file, span, core, token)["status"]
+    assert len(statuses) >= 40
+    assert {context: status for context, status in statuses.items() if status in ("missed", "partial")} == {
+        "url-query": "missed"}
 
 
 def test_the_oracle_covers_sixty_formats_in_twelve_contexts_each():
