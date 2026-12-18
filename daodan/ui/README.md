@@ -54,7 +54,9 @@ without `--gguf` (and the reverse) exits 2 with the cause on standard error.
   the command line. A call that times out ends Mukade's process tree; on Windows with `taskkill`, started by its
   absolute path from an absolute `PATH` entry, never by its bare name (without one, the process is killed directly).
 - The prompt holds the project's own text, so it reaches a model only through `mask`, the secret check the caller
-  gives `RemoteModel`, `ManagedLlamaServer` and `main` (`RemoteModel.prompt`). `daodan ui` gives Daodan's
+  gives `RemoteModel`, `ManagedLlamaServer` and `main` (`RemoteModel.prompt`): each file of the packet under its own
+  path (`mask(text, path)`, since a rule scoped to a path reads a text only so), then the whole prompt
+  (`masked_prompt`). `daodan ui` gives Daodan's
   (`daodan.core.llm_orchestrator.mask_prompt`), which this package cannot import. Without one (`python -m
   daodan.ui`), or when it fails, nothing is sent and the model's answer is the gap `ui_model_error`.
 - `ManagedLlamaServer` (`server.py`) starts a prebuilt `llama-server` on `127.0.0.1` and an ephemeral port for the

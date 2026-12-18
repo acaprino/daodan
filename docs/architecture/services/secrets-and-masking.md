@@ -185,7 +185,7 @@ identifiable issuer.
 
 `_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
 need the original path, including directories. Context packets check such files before slicing the
-source into the numbered receipt and compact input. `tool_result` also checks individual named blocks,
+source into the numbered receipt and compact input, and the UI packet each file before it is cut. `tool_result` also checks individual named blocks,
 including nested files. `scan_texts` checks each text under its own name. Diagnostics that may quote
 input are withheld on failure. A configparser or PyYAML error about a manifest, or about the configuration
 `tox config` prints, is said by its line number, never its text (`build_units.parse_error`).
@@ -194,8 +194,8 @@ input are withheld on failure. A configparser or PyYAML error about a manifest, 
 |---|---|---|
 | App prompts and follow-up prompts | masked, fail-closed | `llm_orchestrator.mask_prompt` in `App._engage` and `run_task` |
 | Delegated task calls | masked, else gap `box_prompt_withheld` | `delegated_tasks._masked` |
-| UI detection prompt in the pipeline | masked, else gap `ui_model_error` | `ui_context._EngineUIModel` |
-| UI detection prompt of `daodan ui detect` | masked by the check `daodan ui` gives `daodan.ui` (`llm_orchestrator.mask_prompt`); without one (`python -m daodan.ui`) or when it fails, nothing is sent and the gap is `ui_model_error` | `RemoteModel.prompt` |
+| UI detection prompt in the pipeline | each file checked whole under its own path before the packet cuts it, each snippet again under its path, then the prompt whole (`daodan.ui.masked_prompt`); else gap `ui_model_error` | `ui_context._EngineUIModel` |
+| UI detection prompt of `daodan ui detect` | each snippet under its own path, then the prompt whole (`masked_prompt`), by the check `daodan ui` gives `daodan.ui` (`llm_orchestrator.mask_prompt`); without one (`python -m daodan.ui`) or when it fails, nothing is sent and the gap is `ui_model_error` | `RemoteModel.prompt` |
 | MCP tool results, errors, `daodan://project/live` | masked, else `{status: withheld}` | `mcp_server._invoke` |
 | Persisted context packets | masked, else `ValueError` | `context_packet.persist_packet` |
 | `source_reader` command line | masked, else exit `1` with `{status: withheld}` | `source_reader.main` |

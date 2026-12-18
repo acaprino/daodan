@@ -6,7 +6,8 @@ to `<endpoint>/v1` (`openai-chat`), parses `UITarget` and `Gap` objects defensiv
 endpoints to loopback addresses by default to prevent SSRF. Only `/health` uses HTTP directly.
 
 The packet holds the project's own text (manifests, configuration snippets), so every prompt goes through the secret
-check its caller gives as `mask` before it leaves (`RemoteModel.prompt`): `daodan ui detect` gives Daodan's
+check its caller gives as `mask` before it leaves (`RemoteModel.prompt`), each file under its own path first
+(`mask(text, path)`, `masked_prompt`): `daodan ui detect` gives Daodan's
 (`daodan.core.llm_orchestrator.mask_prompt`, the check of every prompt to a model), which this package cannot import.
 Without one, or when it fails, nothing is sent and the answer is a `ui_model_error` gap.
 """
@@ -27,7 +28,7 @@ import urllib.parse
 import urllib.request
 
 from .context import ContextPacket
-from .packet import compact_prompt
+from .packet import compact_prompt, masked_prompt
 
 ENV_URL = "DAODAN_UI_MODEL_URL"
 ENV_MODEL = "DAODAN_UI_MODEL_NAME"
@@ -319,12 +320,13 @@ class RemoteModel:
         return cls(endpoint=raw_url, model_name=model_name, api_key=api_key, mask=mask)
 
     def prompt(self, packet: ContextPacket) -> str:
-        """The packet as the model reads it: compacted, then through `mask`. `ValueError` without a mask, or when it
-        fails: its own message could quote the text it could not check, so it is not repeated."""
+        """The packet as the model reads it: each file through `mask` under its own path, then compacted and through
+        `mask` whole (`masked_prompt`). `ValueError` without a mask, or when it fails: its own message could quote the
+        text it could not check, so it is not repeated."""
         if self.mask is None:
             raise ValueError(NO_SECRET_CHECK)
         try:
-            masked = self.mask(compact_prompt(packet))
+            masked = masked_prompt(packet, self.mask)
         except Exception:  # noqa: BLE001 - any failure of the check keeps the text here
             raise ValueError(SECRET_CHECK_FAILED) from None
         if not isinstance(masked, str):

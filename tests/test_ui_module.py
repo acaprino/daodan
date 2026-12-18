@@ -969,3 +969,57 @@ def test_the_ui_model_reads_the_project_s_text_only_through_the_secret_check(tmp
         ui.RemoteModel(endpoint="http://127.0.0.1:9").build_payload(
             packet.stack, context=packet, ui_kinds=ui.UI_KINDS, surfaces=ui.SURFACES
         )
+
+
+NAMED_SETTINGS = ((".env", "DB_PASSWORD={value}\n"),
+                  ("compose.yaml", "services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: {value}\n"))
+
+
+@pytest.mark.parametrize(("name", "template"), NAMED_SETTINGS, ids=[name for name, _ in NAMED_SETTINGS])
+def test_a_named_setting_reaches_the_ui_model_masked_under_its_own_path(tmp_path, monkeypatch, name, template):
+    """A named setting is read by a rule scoped to a path, so each file of the packet is checked under its own path
+    before the prompt is checked whole: through `daodan ui detect` (a stand-in Mukade records what a model would read)
+    and through the pipeline's engine adapter (a stand-in engine records its task)."""
+    from secret_formats import ALNUM, Draw
+
+    from daodan import __main__ as daodan_command
+    from daodan.core import secret_mask, ui_context
+
+    value = Draw(f"ui-named/{name}").chars(ALNUM, 24)
+    text = template.format(value=value)
+    assert value not in secret_mask.masked(text, name)["text"]  # the rule that reads it under its own name
+    packet = ui.ContextPacket(stack=ui.normalize_stack(["vite"]), files=(ui.FileSnippet(name, text),))
+
+    sent = tmp_path / "sent.txt"
+    answer = json.dumps({"schema": "mukade.ask/1", "ok": True, "text": json.dumps({"targets": [], "gaps": []})})
+    script = (f"import pathlib, sys\npathlib.Path({str(sent)!r}).write_text(sys.stdin.read(), encoding='utf-8')\n"
+              f"print({answer!r})\n")
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_llama_bin(tmp_path / "mukade-bin", "mukade", script)))
+    pkt_file = tmp_path / "packet.json"
+    pkt_file.write_text(json.dumps(packet.to_dict()), encoding="utf-8")
+    with pytest.raises(SystemExit) as ended:
+        daodan_command.main(["ui", "detect", str(pkt_file), "--model-url", "http://127.0.0.1:9"])
+    assert ended.value.code == 0
+    prompt = sent.read_text(encoding="utf-8")
+    assert value not in prompt and f"=== {name} ===" in prompt
+
+    class Engine:
+        DECODES = True
+        tasks: list[dict] = []
+
+        def run(self, task):
+            self.tasks.append(task)
+            return {"state": "done", "text": json.dumps({"targets": [], "gaps": []})}
+
+    engine = Engine()
+    assert ui_context._EngineUIModel(engine)(packet.stack, context=packet) == ((), ())
+    assert len(engine.tasks) == 1 and value not in engine.tasks[0]["prompt"]
+    assert f"=== {name} ===" in engine.tasks[0]["prompt"]
+
+    def unreadable(text, path=None):
+        raise RuntimeError(f"could not check {path}: {text}")
+
+    monkeypatch.setattr(secret_mask, "masked", unreadable)  # the check fails: the adapter sends nothing
+    targets, gaps = ui_context._EngineUIModel(engine)(packet.stack, context=packet)
+    assert targets == () and [gap.kind for gap in gaps] == [ui.MODEL_ERROR_GAP_KIND] and len(engine.tasks) == 1
+    assert value not in json.dumps([gap.detail for gap in gaps])
