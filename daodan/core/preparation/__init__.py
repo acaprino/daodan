@@ -182,8 +182,9 @@ def resources(*experts, project: Path | None = None, least: int = 0, env: dict |
     cpus, memory = shape or container.granted(max(least, container.WORKER), project)
     if max_cpus is not None:
         cpus = min(cpus, max_cpus)
-    variables = tuple(key for expert in experts for key in getattr(expert, "WORKERS", ()))
-    overrides = tuple(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ()))
+    # once each: two experts of one project can share a control (tox's are Python's)
+    variables = tuple(dict.fromkeys(key for expert in experts for key in getattr(expert, "WORKERS", ())))
+    overrides = tuple(dict.fromkeys(key for expert in experts for key in getattr(expert, "WORKER_OVERRIDES", ())))
     return {"env": {**(ENV if env is None else env), CPUS_ENV: str(cpus)}, "memory": memory, "memory_exact": True,
             "workers": {"count": cpus, "variables": variables, **({"overrides": overrides} if overrides else {})}}
 
