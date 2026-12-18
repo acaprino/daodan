@@ -34,8 +34,8 @@ python benchmarks/pnpm-version/count.py
 
 It writes [`results.json`](results.json).
 
-Measure in the container: the workflow `modal.yml` with `run: measure` and `only: solid-hackernews`
-(`benchmarks/ui-flows-auth/modal_measure.py`), which restores and starts the project with the pnpm the table chooses.
+Measure in the container: `modal run benchmarks/ui-flows-auth/modal_measure.py --only solid-hackernews`, started
+when the owner asks for it, which restores and starts the project with the pnpm the table chooses.
 
 ## Decision rule
 
@@ -60,7 +60,7 @@ Static count, measured on 2026-12-09, results file [`results.json`](results.json
 - **A does not pass:** one project. The exact `engines.pnpm` is read all the same; the ADR says why.
 - **B passes:** three projects. `PNPM_LOCKS` maps lockfile format 6 to pnpm 8.
 
-Container, measured on 2026-12-10 at Daodan commit `cd59197`, run `48496538301` of `modal.yml` (`measure`); no
+Container, measured on 2026-12-10 at Daodan commit `cd59197`, run `48496538301` of the workflow `modal.yml`, since removed (`measure`); no
 results file of this run is kept in the repository:
 
 - `solid-hackernews`: the restore does not end in `restore_failed` (`ERR_PNPM_BROKEN_LOCKFILE`), every phase

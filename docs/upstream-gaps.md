@@ -99,10 +99,11 @@ There were no newer changes to port.
    python -m daodan.core.pipeline_tree build
    ```
 
-5. **Verify the final revision.** Require the runtime comparison to pass. In [Modal](../.github/workflows/modal.yml),
-   choose `run=proof` for a fresh install and isolation check. Use `run=tests` with the following files separated
-   by spaces. Record the runs and update the affected rows above. Roll back the module, archive, pins and
-   generated files together if needed.
+5. **Verify the final revision.** Require the runtime comparison to pass. On Modal, when the owner asks for the
+   run, start the proof for a fresh install and isolation check
+   ([the table of the runs](development.md#modal-tests-that-need-the-real-tools)), then
+   `python tests/modal_pytest.py <files> -q` with the following files. Record the runs and update the affected rows
+   above. Roll back the module, archive, pins and generated files together if needed.
 
    ```text
    tests/test_daodan_package.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py

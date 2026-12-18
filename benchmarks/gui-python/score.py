@@ -1,5 +1,5 @@
-"""The measures of the Python GUI benchmark, from the shards of a corpus run (`kiri-corpus-*.json` of `modal.yml`,
-`run=corpus` with `catalogue=examples benchmarks/gui-python/cases`) and the references of the cases.
+"""The measures of the Python GUI benchmark, from the shards of a corpus run (`kiri-corpus-*.json` of
+`benchmarks/module-runtime/corpus.py` with `KIRI_CATALOGUE="examples benchmarks/gui-python/cases"`) and the references of the cases.
 
     python benchmarks/gui-python/score.py RUN_FOLDER [--base BASE_FOLDER]
 
