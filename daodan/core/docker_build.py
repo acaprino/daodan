@@ -192,8 +192,9 @@ def within(paths, context: str, excluded=(), walked=()) -> tuple[set[str], set[s
             return rel
         return posixpath.relpath(rel, base) if rel == base or rel.startswith(base + "/") else None
 
-    left = [entry.rstrip("/") for entry in excluded]
-    out = lambda rel: any(rel == entry or rel.startswith(entry + "/") for entry in left)  # noqa: E731
+    left = {entry.rstrip("/") for entry in excluded}
+    # left out where it, or a folder above it, is: one lookup a level, as the paths are many and `excluded` may be too
+    out = lambda rel: rel in left or any(rel[:at] in left for at, char in enumerate(rel) if char == "/")  # noqa: E731
     files = {rel for rel in (inside(path) for path in paths) if rel is not None and not out(rel)}
     folders = {rel for rel in (inside(folder) for folder in walked) if rel is not None}
     folders |= {rel[:at] for rel in files for at, char in enumerate(rel) if char == "/"}  # each file's folders

@@ -49,14 +49,22 @@ runs with Daodan's unprivileged flags.
     && rm -rf /daodan/state/dockerfile-modules
   ```
 
-- **Step 4, reading.** The builds of a Compose file, a Dockerfile alone (its folder the context, no argument), and
-  a CI step's command in the step's folder:
+- **Step 4, reading.** The builds of a Compose file, with every profile's services and no service's `env_file`
+  read (the helper runs `docker-compose --profile '*' config --format json --no-env-resolution`: a build reads none,
+  and no copy of an example is needed), and of each secondary Compose file for the services it adds; a CI step's
+  command in the step's folder; then a Dockerfile alone (its folder the context, no argument), only where no Compose
+  file and no CI step builds it:
 
   ```sh
   cd <folder> && exec daodan-dockerfile --compose <compose file>...
-  daodan-dockerfile <Dockerfile> '{}'
   daodan-dockerfile --cli <the step's docker words>
+  daodan-dockerfile <Dockerfile> '{}'
   ```
+
+  A service only a profile starts is a build and no start of its own: its `profiles` fact holds it, as in
+  [Docker Compose](docker-compose.md). A CI build that names no stage is an image start with the step's context and
+  arguments, once where two steps build it. The helper reads a context's ignore file once for all the services that
+  build it.
 
 - **Step 7, building.** The daemon, then the client, whose output is piped into the engine's `load`:
 
@@ -107,8 +115,14 @@ runs with Daodan's unprivileged flags.
   If expansion fails on a required argument, the gap keeps the unset names BuildKit reported.
 - **The helper's own test** (`dockerfile_stages_test.go`) runs only in the container, beside the helper's build,
   in the smoke run of `tests/test_codebase_map_premap_dockerfile.py` (`DAODAN_PREMAP_SMOKE=1`).
-- **CI commands not read.** A command with a word the shell or the CI computes (`$`, a backtick, `${{ }}`) is not
-  a `ci_builds` entry. A `docker` command that is no build states nothing.
+- **CI commands not read.** A `docker` command of a CI step is read past the variables set before it and the
+  wrappers `sudo`, `env`, `exec`, `command`, `time` and `nohup` with their options (`compose.programs`), as
+  Compose's `up` is. A build with a word the shell or the CI computes (`$`, a backtick, `${{ }}`), or with no whole
+  syntax tree (an open quote), is read as written where Buildx reads it and places no computed word in what BuildKit
+  reads: a computed tag changes nothing. Where Buildx fails on its words, or places a computed word in the target or
+  an argument, or where the step runs in a folder the CI computes or outside the checkout, it is a `model_partial` gap
+  naming the step's line: what it builds is not written, so it is not read, and the Dockerfile Buildx finds for it is
+  not read alone either. A `docker` command that Buildx says is no build states nothing.
 - **Values of environment files.** The helper alone sees the true values, kept beside the copy
   (`TOOLS["daodan-dockerfile"]` `values`); it uses them to resolve a context or Dockerfile path, and facts keep
   `${NAME}` with the file in `dotenv`. Compose's `compose-go` library identifies variable names in the
