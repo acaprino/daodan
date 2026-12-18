@@ -384,14 +384,16 @@ measured what it adds.
 package and a branch. MIT. Taken: 72 of the 74 patterns with a fixed signature, under 26 identities (19 new).
 `SEC101/050` (npm, which adds nothing) and `SEC101/565` (a sample token) are under `except`; the intake report lists
 the five patterns without a fixed signature with their flags. The Id `SEC101/199` names two patterns, so an origin is
-`<Id>.<Name>`.
+`<Id>.<Name>`. The two other files the command exports (`HighConfidenceSecurityModels.json`,
+`UnclassifiedPotentialSecurityKeys.json`) hold no pattern with a fixed signature that this one lacks.
 
 1. **Compare releases** on each new version of the NuGet package
    (`https://api.nuget.org/v3-flatcontainer/microsoft.security.utilities.core/index.json`) and at least monthly. Read
    the commit its `.nuspec` names (`repository commit`), fetch the file at that commit and compare it with the pinned
-   one: patterns added or removed, and changed `Pattern`, `Signatures` or `DetectionMetadata`. A flag the reader does
-   not know stops the build: read `DetectionMetadata.cs` and extend `FLAGS` in `patterns.py`. Read too what upstream's
-   scanner checks beyond the expressions (`GetMatchIdAndName` of the classes in `PreciselyClassifiedSecurityKeys/`,
+   one: patterns added or removed, and changed `Pattern`, `Signatures` or `DetectionMetadata`; check that the other
+   exported files still add no pattern with a fixed signature. A flag the reader does not know stops the build: read
+   `DetectionMetadata.cs` and extend `FLAGS` in `patterns.py`. Read too what upstream's scanner checks beyond the
+   expressions (`GetMatchIdAndName` of the classes in `PreciselyClassifiedSecurityKeys/`,
    `LegacyCaskProviderSignatures.cs`), which Daodan does not run (the register above). Record the date, version, commit
    and what was taken or skipped here.
 2. **Move to a release** by setting the version, the file's address (its commit) and its sha256 in
