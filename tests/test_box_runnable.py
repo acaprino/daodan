@@ -95,6 +95,11 @@ def test_what_is_not_known_stays_in():
     assert [gap["kind"] for gap in broken["gaps"]] == ["box_item_malformed", "box_modules_unanswered"]
     assert "2 modules" in broken["gaps"][1]["detail"] and "Web, Cli" in broken["gaps"][1]["detail"]
     assert runnable.units(asked, broken) == ["Web", "Cli"]
+    names = [f"unit-{index}-{'x' * 40}" for index in range(10)]  # more than one gap's text holds
+    gaps = runnable.check(given(*map(row, names)), {"modules": []})[1]
+    head = "10 modules have no answer and stay in: "
+    assert len(gaps) > 1 and all(len(gap["detail"]) <= delegated_tasks.GAP_TEXT for gap in gaps)
+    assert [name for gap in gaps for name in gap["detail"].removeprefix(head).split(", ")] == names  # each whole
 
 
 def test_an_answer_for_no_module_and_a_second_one_for_a_module_are_dropped_with_why():

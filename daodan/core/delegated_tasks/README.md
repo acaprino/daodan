@@ -173,7 +173,8 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
 - **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
   (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
-  words stay; modules without an answer are told (`box_modules_unanswered`).
+  words stay; modules without an answer are told (`box_modules_unanswered`, each name whole, in as many gaps as the
+  names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
   and each module without an answer. `runnable.registry` joins each row with the model's words by id.
 - **Who runs it**: only a request does, `daodan delegate runnable`; no pipeline step asks it. When the record exists
