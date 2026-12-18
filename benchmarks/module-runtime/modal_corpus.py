@@ -565,9 +565,13 @@ else:
                         nonlocal phase, elapsed
                         phase = entering("correction_run")
                         started_run = time.monotonic()
-                        again = _invoke(box, source, "resume", {"model": record, "base": base, "only": roots})
-                        elapsed += time.monotonic() - started_run
-                        return again
+                        try:
+                            return _invoke(box, source, "resume", {"model": record, "base": base, "only": roots})
+                        except Exception as error:
+                            # A lost VM during correction must not erase the previous run.
+                            return {"state": "blocked", "cause": f"{type(error).__name__}: {error}"[:400]}
+                        finally:
+                            elapsed += time.monotonic() - started_run
 
                     result, revision, history, ended = correction.correct(result, model, ask, run, correction.rounds())
                     result.update(rounds=history, correction=ended, **({"revision": revision} if revision is not model else {}))

@@ -233,13 +233,16 @@ own (`discovery=false`), round 0 is the model's plan as first run, and the last 
 - The model is asked again only for the units that planned those folders, one call each, on the same text with the
   plan as kept (`SO FAR`) and the report (`REPORT`). What it asks to read is not followed. `check` keeps the answer
   as any other, and the plans are laid over the record (`module_commands.joined`): the next revision.
-- Kiri runs again only the folders that failed, in the same VM (`correction.laid` replaces their apps and gaps).
-- The batch ends when nothing is left failed (`corrected`), when a folder fails the same way as when it was last
-  told (`same_failure`: the same voice, gap, exit code and log), when the model answers the same plans
-  (`plan_unchanged`) or does not answer (`inference_<state>`), when Kiri does not run the revision (`run_<state>`),
-  or after the rounds asked (`rounds`).
-- The row keeps `rounds` (round 0, then each round's folders, model calls, what was sent, the apps it ran and
-  Kiri's seconds), `correction` (why it ended) and `revision` (the last plan run, where one was).
+- Kiri retries only failed folders in the same VM. A folder omitted from the reply keeps its last result and gaps.
+  Each entry in `rounds` records the apps, suites and voices observed that round, model calls, reports and elapsed
+  time. It lists missing folders in `missing_roots` and omitted round 0 suites by folder in `missing_tests`.
+- `correction` is `corrected` only after a retry leaves every observed app ready with its original suites present
+  and all its tests passing. A successful first run needs no correction (`not_needed`). Missing folders or suites
+  leave the result `incomplete`. A run with no actionable report and no verified recovery is `unresolved`.
+- Other stops include a repeated failure (`same_failure`), an unchanged plan (`plan_unchanged`), an inference
+  failure (`inference_<state>`), a blocked retry (`run_<state>`) or the round limit (`rounds`). A blocked retry
+  retains the previous results and records the cause when available. `revision` identifies the last revised plan
+  that returned a requested folder.
 
 Standalone suites and Dockerfile stages run in round 0 only. Network approvals are scoped to one round.
 

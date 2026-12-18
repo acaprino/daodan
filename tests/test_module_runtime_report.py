@@ -45,6 +45,25 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
 
 
+def test_missing_folder_keeps_its_passed_suite_in_the_csv_without_claiming_recovery(tmp_path, runs, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import correction
+
+    first, _ = runs
+    app = {"root": ".", "state": "not_started", "tests": [{"path": "Cargo.toml", "state": "passed"}]}
+    observed = {"state": "ran", "commit": "alpha", "starts": [{"root": "."}], "apps": [app],
+                "reports": {".": {"text": "start failed", "failed": "start"}}}
+    row, _, history, ended = correction.correct(
+        observed, {"output": {"revision": "a"}}, lambda *_: {"state": "ran", "output": {"revision": "b"}},
+        lambda *_: {"state": "ran", "apps": []}, 1)
+    shard(first, {"alpha": {**row, "rounds": history, "correction": ended}}, correct=1)
+    SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert (entry["comandi_test"], entry["test_passati"]) == ("1", "1")
+    assert (entry["pronti"], entry["fine_correzione"]) == ("0", "incomplete")
+
+
 @pytest.mark.parametrize(("settings", "message"), [
     ({"daodan": "other-build"}, "different Daodan commits"),
     ({"automatic_approvals": False}, "different network approval policies"),

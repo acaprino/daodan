@@ -192,7 +192,8 @@ def test_report_distinguishes_independent_failures_and_masked_start_usage(tmp_pa
     assert SECRET not in str(other) and reports["ui"]["failed"] != other["ui"]["failed"]
 
 
-def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatch):
+@pytest.mark.parametrize("outcome", ["corrected", "incomplete", "run_blocked"])
+def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatch, outcome):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus as corpus
 
@@ -212,6 +213,10 @@ def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatc
             return {"state": "prepared", "given": given, "base": base, "starts": [], "premap_gaps": [],
                     "declared_toolchains": [], "network_decisions": []}
         if review.get("only"):
+            if outcome == "run_blocked":
+                raise TimeoutError("VM unavailable")
+            if outcome == "incomplete":
+                return {"state": "ran", "apps": []}
             return {"state": "ran", "apps": [{"root": "web", "state": "ready"}]}
         return {"state": "ran", "apps": [{"root": "api", "state": "ready"}, {"root": "web", "state": "not_started"}],
                 "reports": {"web": {"failed": "test:1", "text": "web report"}}}
@@ -227,10 +232,18 @@ def test_pilot_retries_only_the_failed_folder_and_keeps_both_readings(monkeypatc
     monkeypatch.setattr(corpus, "READER_HARD_LIMIT", 1, raising=False)
     monkeypatch.setattr(corpus, "infer_commands", SimpleNamespace(spawn=spawn), raising=False)
     row = corpus._case(None, {}, "sample", threading.Lock(), 1, None)
-    assert row["state"] == "ran" and row["correction"] == "corrected"
+    assert row["state"] == "ran" and row["correction"] == outcome
     assert row["goals"]["base"] == base["plan"] and row["kiri_seconds"] >= 0
-    assert [app["state"] for app in row["apps"]] == ["ready", "ready"]
+    assert [app["state"] for app in row["apps"]] == ["ready", "ready" if outcome == "corrected" else "not_started"]
     assert requests[1] == (given, "fixture", {"revision": {"record": row["discovery"], "reports": {"web": "web report"}}})
-    assert invocations[2] == ("resume", {"model": row["revision"], "base": base, "only": ["web"]})
+    assert invocations[2][1]["only"] == ["web"] and invocations[2][1]["base"] == base
+    if outcome == "corrected":
+        assert invocations[2] == ("resume", {"model": row["revision"], "base": base, "only": ["web"]})
+    else:
+        assert "revision" not in row
+        if outcome == "run_blocked":
+            assert row["rounds"][1]["cause"] == "TimeoutError: VM unavailable"
+        else:
+            assert row["rounds"][1]["missing_roots"] == ["web"]
     assert row["discovery"]["gateway"]["calls"][0]["sent_chars"] == 100
     assert row["rounds"][1]["gateway"]["calls"][0]["sent_chars"] == 200
