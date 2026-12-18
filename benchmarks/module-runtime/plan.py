@@ -1,5 +1,4 @@
-"""Size the Kiri matrix independently of the Janura request budget, over the catalogue of the run."""
-import json
+"""Size the Kiri run (`corpus.py`) independently of the Janura request budget, over the catalogue of the run."""
 import math
 import os
 from pathlib import Path
@@ -35,17 +34,3 @@ def plan(projects: int, *, discovery: bool, wide: bool, bounded_reader: bool) ->
     workers = math.ceil(projects / groups) if wide else 3
     return groups, workers, job_limit
 
-
-if __name__ == "__main__":
-    catalog = set(catalogue(Path(".")))
-    selected = set(filter(None, os.environ["ONLY"].split(","))) or catalog
-    if unknown := selected - catalog:
-        raise SystemExit(f"unknown cases: {', '.join(sorted(unknown))}")
-    # Revisions that shipped this planner also shipped admission control in the corpus runner.
-    groups, workers, limit = plan(len(selected), discovery=os.environ["DISCOVERY"] == "true",
-                                 wide=os.environ["WIDE"] == "true",
-                                 bounded_reader=Path("benchmarks/module-runtime/plan.py").is_file())
-    print(f"shards={json.dumps(list(range(groups)))}")
-    print(f"count={groups}")
-    print(f"workers={workers}")
-    print(f"job_limit={limit}")

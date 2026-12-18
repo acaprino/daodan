@@ -1,7 +1,7 @@
 """Launch the five-project pilot on Modal from this machine, a cloud session or the owner's computer.
 
 Nine groups (base, the small and the large model, three repetitions each) run at once: each is one `modal run` of
-`modal_corpus.py` with its own VMs, then its own report (`summarize.py`) in `<out>/<profile>-<repetition>/`. No hosted
+`modal_corpus.py` with its own VMs, then its own report (`corpus.launch`) in `<out>/<profile>-<repetition>/`. No hosted
 runner waits for Modal: a machine that only waits is paid by the minute there, and costs nothing here (AGENTS.md).
 `--groups` and `--only` repeat a part of the pilot, so a lost case never costs the whole run again.
 
@@ -9,12 +9,13 @@ runner waits for Modal: a machine that only waits is paid by the minute there, a
 """
 import argparse
 import os
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corpus  # noqa: E402  (the sibling launcher)
+
 PROJECTS = "normcap,healthchecks,paperless-ngx,alacritty,lldap"
 PROFILES = {"base": "base", "9b": "openrouter-qwen-9b", "27b": "openrouter-qwen-27b"}
 GROUPS = ",".join(f"{profile}-{repetition}" for repetition in (1, 2, 3) for profile in PROFILES)
@@ -34,20 +35,10 @@ def environment(group: str, skills: str, correct: str, projects: int) -> dict[st
 
 
 def run(group: str, only: str, out: Path, skills: str, correct: str) -> int:
-    """One group on Modal and its report; the launcher's output goes to `launch.log` beside them."""
-    folder = out / group
-    folder.mkdir(parents=True, exist_ok=True)
+    """One group on Modal and its report (`corpus.launch`: one shard, a VM per project), in `<out>/<group>/`."""
     projects = len(only.split(","))
-    env = {**os.environ, **environment(group, skills, correct, projects)}
-    with (folder / "launch.log").open("wb") as log:
-        code = subprocess.run(
-            [sys.executable, "-m", "modal", "run", str(HERE / "modal_corpus.py"), "--only", only,
-             "--parallel", str(projects), "--out", str(folder / "kiri-corpus-0.json")],
-            env=env, stdout=log, stderr=subprocess.STDOUT, check=False).returncode
-        # the report is written for an incomplete group too: what ran stays readable
-        subprocess.run([sys.executable, str(HERE / "summarize.py"), "--inputs", str(folder), "--out", str(folder),
-                        "--only", only], stdout=log, stderr=subprocess.STDOUT, check=False)
-    print(f"{group}: complete" if code == 0 else f"{group}: incomplete (exit {code}), see {folder}/launch.log", flush=True)
+    code = corpus.launch(out / group, only, 1, projects, 1, {**os.environ, **environment(group, skills, correct, projects)})
+    print(f"{group}: complete" if code == 0 else f"{group}: incomplete, see {out / group}/launch-0.log", flush=True)
     return code
 
 

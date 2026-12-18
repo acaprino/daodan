@@ -224,27 +224,31 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 
 ### Parameters
 
-| Parameter | Workflow input | Effect |
+| Parameter | Setting | Effect |
 | --- | --- | --- |
-| Projects | `only` | Comma-separated cases; empty for the whole catalogue. |
-| Catalogue | `catalogue` | The folders of the cases, separated by spaces (`plan.catalogue`, `KIRI_CATALOGUE`); empty for `examples`. A case is a folder with its `source.json`, and `commands.json` for the discovery; `benchmarks/gui-python` adds `benchmarks/gui-python/cases`. |
-| Revision | `corpus_revision` | A full commit SHA in the history of the dispatched revision; empty for the dispatched one. |
-| Network | `approve_network` | `true`: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `false`: Daodan's normal handling of requests. |
-| Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
-| Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
-| Module planner | `planner` | Defaults to `false`. Enabling it also enables discovery and selects the checked per-module proposals by flag. Leave both flags off for the base plan. |
-| Correction | `correct` | Run zero to three correction rounds from Kiri's report (`KIRI_CORRECT`). The workflow's default is three with the planner. Each round can incur additional inference and VM costs. |
-| Guidance | `skills` | Select `both` (planner default: startup skills, method and cards), `repository`, `off`, `method` or `technology` with `KIRI_SKILLS`. In a pilot the base run always has guidance and corrections disabled. |
-| Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
-| Reader | `endpoint` | Select `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` or `openrouter-qwen-27b` from `.mukade/endpoints.json`. OpenRouter uses `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
+| Projects | `--only` | Comma-separated cases; empty for the whole catalogue. |
+| Catalogue | `KIRI_CATALOGUE` | The folders of the cases, separated by spaces (`plan.catalogue`); empty for `examples`. A case is a folder with its `source.json`, and `commands.json` for the discovery; `benchmarks/gui-python` adds `benchmarks/gui-python/cases`. |
+| Revision | the checkout | The run measures the checkout it is launched from. In a checkout of an earlier revision, one without `corpus.py`, start `modal_corpus.py` directly (below). |
+| Network | `KIRI_AUTO_APPROVE` | `1`, the default: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `0`: Daodan's normal handling of requests. |
+| Memory | `KIRI_MEMORY_GB` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
+| Discovery | `--discovery` (`KIRI_CORPUS_LLM=1`) | The model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
+| Module planner | `--planner` (`KIRI_PLANNER=1`) | Off by default. Enabling it also enables discovery and selects the checked per-module proposals by flag. Leave both flags off for the base plan. |
+| Correction | `KIRI_CORRECT` | Run zero to three correction rounds from Kiri's report. The launcher's default is three with the planner, none without. Each round can incur additional inference and VM costs. |
+| Guidance | `KIRI_SKILLS` | Select `both` (planner default: startup skills, method and cards), `repository`, `off`, `method` or `technology`. In a pilot the base run always has guidance and corrections disabled. |
+| Width | `--wide` | The size of the shards and how many run at once (`plan.py`). |
+| Reader | `KIRI_CORPUS_ENDPOINT` | Select `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` or `openrouter-qwen-27b` from `.mukade/endpoints.json`. OpenRouter uses `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
 
-`plan.py` sizes the matrix. Without discovery: groups of 30 projects, at most 8 jobs, 3 projects at a time in a job;
-with `wide`, groups of 6 and at most 256 jobs. With discovery: at most 4 jobs, in groups of 6, or of 30 with `wide`;
-each job sends the model one request at a time.
+The other switches are variables too: `KIRI_VERIFY=0` measures the start alone, `KIRI_EXPLORE=1` also explores each
+started app, `KIRI_READERS` sets how many readers ask the model at once (one by default, the internal gateway having
+one slot), and `KIRI_HANDLER_AUDIT` reads only the syntax of saved GUI handler sites.
+
+`plan.py` sizes the run. Without discovery: shards of 30 projects, at most 8 at once, 3 projects at a time in a shard;
+with `--wide`, shards of 6 and at most 256 at once. With discovery: at most 4 shards at once, of 6 projects, or of 30
+with `--wide`; each shard sends the model one request at a time.
 
 ### Discovery with the model
 
-With `discovery=true` alone the VM prepares the input of the `commands` task from the pre-map and the module graph
+With `--discovery` alone the VM prepares the input of the `commands` task from the pre-map and the module graph
 (`commands.given`). A separate Modal function (`infer_commands` in `tests/modal_live_llm.py`) reads the same commit
 with Secretlint and Mukade on the benchmark profile of the internal gateway; the project VM never receives the model
 secret. The comparison with `commands.json` comes after the answer.
@@ -260,7 +264,7 @@ secret. The comparison with `commands.json` comes after the answer.
 
 ### Correction rounds
 
-With `planner=true` and `correct` above 0, each project's run is three arms in one: the base plan is a run of its
+With `--planner` and `KIRI_CORRECT` above 0, each project's run is three arms in one: the base plan is a run of its
 own (`discovery=false`), round 0 is the model's plan as first run, and the last round is the plan corrected.
 
 - After Kiri ran the plan, each module with a voice that failed or ran no test has a report
@@ -285,7 +289,7 @@ own (`discovery=false`), round 0 is the model's plan as first run, and the last 
 
 Standalone suites and Dockerfile stages run in round 0 only. Network approvals are scoped to one round.
 
-With `planner=true`, the reader runs `runnable` and `module_commands` against the base plan. Each start or test
+With `--planner`, the reader runs `runnable` and `module_commands` against the base plan. Each start or test
 keeps its preselected CI steps and the model's installations offered for that slot. Suites outside app verification
 use the same choices. From v13 a proposed start can fill an empty folder. To replace a native start, the
 same unit must cite its original ID in `set_aside` with a reason. If any unit confirms the native start,
@@ -298,10 +302,9 @@ The project-wide `runnable` calls are counted separately from the module budget.
 
 ### Output
 
-Each job writes `kiri-corpus-<shard>.json` (artifact `kiri-corpus-<shard>`) and prints a line `KIRI_CASE` for each
-project as it ends. `summarize.py` checks that the shards used one Daodan commit, one discovery mode, one network
-policy and one memory, and that each project appears once at the commit of its source; it writes the artifact
-`kiri-corpus-report`:
+Each shard writes `kiri-corpus-<shard>.json` in the launch's folder and prints a line `KIRI_CASE` for each project as
+it ends (`launch-<shard>.log`). `summarize.py` checks that the shards used one Daodan commit, one discovery mode, one
+network policy and one memory, and that each project appears once at the commit of its source; it writes beside them:
 
 - `kiri-corpus.csv`, one row per project: outcome (`esito`), modules, starts found and attempted (`avvii_tentati`:
   the modules whose command Kiri took on), ready modules (`pronti`), test commands and passed tests, toolchain
@@ -314,29 +317,33 @@ policy and one memory, and that each project appears once at the commit of its s
 - `kiri-summary.json`: the counts by outcome, the pre-map gaps where an expected start is missing, the gaps where a
   module was started and none is ready, and the projects still missing.
 
-A start counts when its module has the state `ready`. The catalogue result is complete when the artifacts hold one
+A start counts when its module has the state `ready`. The catalogue result is complete when the report holds one
 row per project.
 
 ### Rerun
 
-The workflow **Modal** (`.github/workflows/modal.yml`) runs only by hand:
+`corpus.py` launches the run from a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md,
+«Modal si lancia da qui»), and only when the owner asks: a run costs money. It starts the shards `plan.py` sizes, each
+a `modal run` of `modal_corpus.py`, and writes the shards, their logs and the report in `--out`:
 
 ```sh
-gh workflow run modal.yml -f run=corpus
-gh workflow run modal.yml -f run=corpus -f only=solid-hackernews,spring-petclinic -f memory_gb=4
-gh workflow run modal.yml -f run=corpus -f discovery=true -f wide=true
-gh workflow run modal.yml -f run=corpus -f only=normcap,lldap -f discovery=true -f planner=true -f correct=3 \
-  -f endpoint=openrouter-sonnet
-gh workflow run modal.yml -f run=report -f corpus_run=<run id>
+launch="uv run --with modal[api-proxy-support] python benchmarks/module-runtime/corpus.py"
+$launch --out runs/all
+KIRI_MEMORY_GB=4 $launch --out runs/two --only solid-hackernews,spring-petclinic
+$launch --out runs/discovery --discovery --wide
+KIRI_CORPUS_ENDPOINT=openrouter-sonnet $launch --out runs/planner --only normcap,lldap --planner
 ```
 
-`run=report` summarises a corpus run that is still going: the projects not yet uploaded are marked `in_attesa`.
-With `supplement_run` it adds the projects of a second run at the same commit and network policy; for a project in
-both, the first run's result is used.
+`summarize.py` alone writes the report of a run that is still going or of one repeated in part: with `--partial` the
+projects not yet written are marked `in_attesa`, and `--supplement <folder>` adds the projects of a second run at
+the same commit and network policy; for a project in both, the first run's result is used.
 
-To run a shard directly on Modal, set `KIRI_CORPUS_LLM=1` for discovery and add `KIRI_PLANNER=1`
-for the per-module planner. Set `KIRI_CORRECT` for correction rounds and `KIRI_SKILLS` for guidance.
-`KIRI_AUTO_APPROVE=0` turns automatic answers off. `KIRI_MEMORY_GB` sets the memory limit.
+```sh
+python benchmarks/module-runtime/summarize.py --inputs runs/all --out runs/all --partial
+```
+
+One shard runs directly on Modal with the same variables: `KIRI_CORPUS_LLM=1` for discovery and `KIRI_PLANNER=1` for
+the per-module planner, `KIRI_CORRECT` for correction rounds and `KIRI_SKILLS` for guidance.
 
 ```sh
 modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --shard 0 --shards 8
@@ -418,7 +425,7 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     pdfsam, docuseal, lldap, halloy, alacritty, czkawka, radicale, whisper-webui. The pilot, before the App's
     approval and the correction, runs five of them: normcap, healthchecks, paperless-ngx, alacritty, lldap; it goes
     on only if the model's plan does at least as well as the base plan with no regression.
-  - Network requests are answered once per analysis (`approve_network`, `by: flag`).
+  - Network requests are answered once per analysis (`KIRI_AUTO_APPROVE`, `by: flag`).
   - The arms (written 18 December 2026, before any run of them). The base plan is the run with `discovery=false`.
     The model's plan without correction is round 0 of the run with `planner=true` and `correct=3`, and the plan
     with correction is that run's last round: one run gives both, so the gain of the correction compares the same
@@ -435,7 +442,7 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
     enabled. Guidance (`skills=both`) and three correction rounds are the defaults. The nine groups run at once, each with
     its five project VMs and one reader per project (`KIRI_READERS`); a run lasts about as long as its slowest project.
     `--groups 27b-2 --only alacritty,healthchecks` repeats only the cases a run lost.
-    Each `<profile>-<repetition>` folder holds the raw shard, its own report and the launcher's log. The shard records
+    Each `<profile>-<repetition>` folder holds the raw shard, its own report and the launch's logs. The shard records
     the base revision, goals before selection (base and added starts and suites by content ID) and
     `kiri_seconds` spent running the project VM commands, excluding queue and model time.
   - For a repeat with planner v11, keep the same goals, thresholds, profiles, projects and repetitions. First check
@@ -472,9 +479,10 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 
 ## Result
 
-The measures below are runs of `modal.yml`; their artifacts are on GitHub Actions and no results file is kept in
-this folder. Each figure carries its run and the Daodan commit. Since 18 December 2026 the pilot is launched by
-`pilot.py`, outside GitHub Actions, and writes its results in the folder given to it.
+The measures below are runs of the workflow `modal.yml`, removed on 18 December 2026; their artifacts are on GitHub
+Actions and no results file is kept in this folder. Each figure carries its run and the Daodan commit. Since that day
+the corpus and the pilot are launched by `corpus.py` and `pilot.py`, outside GitHub Actions, and write their results
+in the folder given to them.
 
 - **Pilot P, planner v11 with Kiri feedback.** [Run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220)
   at [`005c91094`](https://github.com/acaprino/daodan/commit/005c910945859d77b92065418b980070cc69bc7d)

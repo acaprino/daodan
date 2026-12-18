@@ -83,7 +83,7 @@ in the same Modal secret. A provider failure, timeout, missed call, unreadable, 
 permits one separate attempt on the same synthetic frame with `openrouter-sonnet`. Missing credentials, an
 invalid capture or an MCP tool failure stop the test. The product never switches profiles.
 
-The manual Modal workflow accepts `run=vision` with a separate `allow_openrouter` switch, off by default.
+The run starts from a cloud session or the owner's computer, never from GitHub Actions, and only when the owner asks.
 Run and result notices contain no screenshot, code or provider text.
 
 ### Local Linux run on explicit request

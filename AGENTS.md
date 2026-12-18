@@ -151,14 +151,15 @@ bisogno. Di Daodan sono solo il layout, che segue le sue funzioni, l'accento e l
 Actions che avvia Modal e ne aspetta la fine è pagato al minuto per non fare nulla.
 
 - Una corsa su Modal parte con `modal run` da una sessione cloud (`MODAL_TOKEN_ID` e `MODAL_TOKEN_SECRET` sono
-  nell'ambiente) o dal computer del proprietario. Nessun workflow lancia Modal o ne aspetta la fine. Le corse rimaste in
-  `.github/workflows/modal.yml` non si avviano più da lì: ognuna passa a un lancio da qui prima di servire di nuovo.
+  nell'ambiente) o dal computer del proprietario. Nessun workflow lancia Modal o ne aspetta la fine: il workflow
+  `modal.yml` non c'è più, e ogni README di benchmark porta il comando `modal run` della sua corsa.
 - Prima di pagare una macchina si controlla se il lavoro gira nella sessione cloud o sul computer: si paga solo ciò che
   lo richiede. Oggi lo richiede Kiri, che chiede cgroup v2 (`kiri_linux.check_kernel`): la sessione cloud ha cgroup v1.
 - Una corsa a pagamento parte solo su richiesta del proprietario, in quella richiesta. Un caso perso si rifà da solo,
   mai con l'intera corsa.
 - Il pilota dei cinque progetti (`benchmarks/module-runtime/pilot.py`, con `--groups` e `--only` per rifarne una parte):
-  `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <cartella>`.
+  `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <cartella>`. Il corpus
+  (`benchmarks/module-runtime/corpus.py`, con `--only`, `--discovery`, `--planner` e `--wide`) si lancia allo stesso modo.
 
 ## Git e rilasci
 

@@ -12,10 +12,9 @@ index (`box-context`, `project-model`, `tool-coverage`); `context-retrieval` kee
 README.
 
 A Modal run starts with `modal run` from a cloud session or the owner's computer, never from GitHub Actions
-(AGENTS.md, «Modal si lancia da qui»). The five-project pilot of `module-runtime` already does
-(`benchmarks/module-runtime/pilot.py`). The other runs are still written in `.github/workflows/modal.yml`
-(`run: corpus`, `report`, `measure`, `vision`) and in each benchmark's README: they are not started from there, and
-each moves to a launch from here before it runs again.
+(AGENTS.md, «Modal si lancia da qui»): no workflow launches Modal. Each benchmark's README gives the command of its
+run; the Kiri corpus and the five-project pilot of `module-runtime` have a launcher each
+(`benchmarks/module-runtime/corpus.py`, `pilot.py`). A run costs money and starts only when the owner asks for it.
 
 | Benchmark | Question | Component | Decision rule | Status | Current result |
 | --- | --- | --- | --- | --- | --- |

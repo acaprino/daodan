@@ -74,8 +74,11 @@ there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Betterleaks's rules](#betterleakss-rules-in-secretlints-engine) and
 [Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
 the later steps read the raw findings in `<work>`.
-The default benchmark workflow is `gh workflow run modal.yml --ref <branch> -f run=secrets`.
-It returns the result files in the `secret-detection` artifact. For a local run explicitly requested
+The default run is on Modal, started from a cloud session or the owner's computer when the owner asks for it:
+`modal run tests/modal_pytest.py --command "sh benchmarks/secret-detection/run.sh /tmp/work" --fetch <result files>`,
+where `--fetch` names, separated by commas, the files of `benchmarks/secret-detection/results/` to bring back
+(`corpus.json`, `seeded.json`, `summary.json`, each engine's file and its summary, `engine-times.json`,
+`false-positives.json`). For a local run explicitly requested
 by the owner, use a disposable checkout and `sh benchmarks/secret-detection/run.sh <work>` with
 an absolute private path. Record the environment, commit, file count and errors with the results.
 A finding with no label is counted as unlabelled. Its line stays in the private working directory.

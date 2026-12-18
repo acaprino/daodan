@@ -120,18 +120,20 @@ Modal's Linux containers, not on the developer's machine and not in Verify.
 - Behind a proxy the launcher does not work, because it drops the proxy variables: install
   `modal[api-proxy-support]` and call `modal run tests/modal_pytest.py --args "<tests> -q"`.
 
-[`modal.yml`](../.github/workflows/modal.yml) starts these runs from GitHub. It runs only by hand
-(`workflow_dispatch`), because a run costs money, and needs the repository secrets `MODAL_TOKEN_ID` and
-`MODAL_TOKEN_SECRET`. Its input `run` chooses what runs:
+A run starts from a cloud session or the owner's computer, with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` in the
+environment, and never from GitHub Actions: a hosted runner that starts Modal and waits for it is paid by the minute
+to do nothing (AGENTS.md, «Modal si lancia da qui»). A run costs money and starts only when the owner asks for it.
 
-| `run` | What it runs |
+| Run | Command |
 | --- | --- |
-| `suite` | Every suite: `tests/modal_pytest.py --shards 32 -q -n 2` |
-| `proof` | `tests/test_codebase_map_host_programs.py` and `tests/test_codebase_map_stack_analyser.py`: the real install of stack-analyser, with nothing of the project executed |
-| `tests` | The test files named in the input `tests`; with `only` set to `kiri`, also the `test_real_kiri_` tests of `tests/test_codebase_map_dynamic_app.py` in a VM |
-| `measure` | `benchmarks/ui-flows-auth/modal_measure.py`, with the result as the artifact `ui-flows-auth-measure` |
-| `corpus` | `benchmarks/module-runtime/modal_corpus.py` in shards, then `summarize.py`, with the artifact `kiri-corpus-report` |
-| `report` | Only the summary, from the artifacts of an earlier corpus run (`corpus_run`) |
+| Every suite | `python tests/modal_pytest.py --shards 32 -q -n 2` |
+| The proof: the real install of stack-analyser, with nothing of the project executed | `python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw` |
+| Named test files | `python tests/modal_pytest.py <files> -q` |
+| The `test_real_kiri_` tests, in a VM | `modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"` |
+| The measure of the UI edges and the accesses | `modal run benchmarks/ui-flows-auth/modal_measure.py --only <projects>` ([README](../benchmarks/ui-flows-auth/README.md#rerun)) |
+| The Kiri corpus, in shards, and its report | `python benchmarks/module-runtime/corpus.py --out <folder>` ([README](../benchmarks/module-runtime/README.md#rerun)) |
+| The five-project pilot | `python benchmarks/module-runtime/pilot.py --out <folder>` |
+| The report alone, from the shards of a run | `python benchmarks/module-runtime/summarize.py --inputs <folder> --out <folder> --partial` |
 
 ### Checking projection through hidden nodes
 
