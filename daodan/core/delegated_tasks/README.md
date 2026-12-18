@@ -96,7 +96,7 @@ No proposal selects a tool, configures a service, creates an edge or establishes
 For each module, how the dynamic step prepares, starts and tests it
 ([ADR](../../../docs/adr/2026-12-12-prepare-each-module-from-its-ci-and-project-declarations.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
-can construct a missing installation from project evidence. `VERSION` is 8 and the record is `commands-box.json`.
+can construct a missing installation from project evidence. `VERSION` is 9 and the record is `commands-box.json`.
 
 - **Input** (`daodan/box/commands-input/v3`): `modules`, the modules a file can belong to, each named by its
   `unit_key` (see [Modules](../../../docs/concepts/modules.md)) with folder, manifest and tools; `entries`, the
@@ -119,7 +119,8 @@ can construct a missing installation from project evidence. `VERSION` is 8 and t
 - **Checks**: a command is dropped with `box_commands_dropped` when `argv` is empty or holds a control character,
   `root` is no folder of the project, the port is out of range, the cited line (3 lines around it) does not hold
   `has`, or a proposal rests on a place the project lacks, or the command repeats the first word of a `partial`
-  finding at its place. A confirmed installation must match a complete finding by module root, arguments and source.
+  finding at its place, in any spelling of its folder; any other command at that place quotes `has`. A confirmed
+  installation must match a complete finding by module root, arguments and source.
   A correction or addition cites the command and explains it. An inferred installation uses `proposal` with its
   evidence in `rests_on`. Each unit's copy of a command is checked, and the first that holds is kept. Other gaps:
   `box_evidence_partial`, `box_modules_unanswered` for a unit asked and never answered, and `box_places_unchecked`

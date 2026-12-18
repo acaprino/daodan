@@ -51,7 +51,7 @@ from daodan import secrets
 from daodan.core import delegated_tasks, secret_mask
 from daodan.core.preparation import system_packages
 
-NAME, VERSION = "commands", 8
+NAME, VERSION = "commands", 9  # A unit no call answered is a gap, asked again; FOUND commands are whole or partial.
 INPUT = "daodan/box/commands-input/v3"
 FILE = "commands-box.json"
 PROPOSED_BY = "daodan.box.commands"
@@ -514,10 +514,9 @@ def _lines(text: str) -> list[str]:
     return lines[:-1] if lines[-1] == "" else lines
 
 
-def _numbered(body: str, first: int = 1) -> str:
-    """`body` as the model reads a file's text: each line (`_lines`) after its number (`first` the number of its
-    first)."""
-    return "".join(f"{number}| {line}\n" for number, line in enumerate(_lines(body), first))
+def _numbered(body: str) -> str:
+    """`body` as the model reads a file's text: each line (`_lines`) after its number."""
+    return "".join(f"{number}| {line}\n" for number, line in enumerate(_lines(body), 1))
 
 
 def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
@@ -626,14 +625,15 @@ def _folder(raw: str) -> str | None:
 
 
 class _Grounds:
-    """What an answer may cite: the project's files and lines, and the places of what the pre-map found. Without a
-    project the places are not checked (`check` says so)."""
+    """What an answer may cite: the project's files and lines, and the places of what the pre-map found whole (a
+    `partial` fact's place holds words the model did not read: a command there quotes them). Without a project the
+    places are not checked (`check` says so)."""
 
     def __init__(self, given: dict, project: Project | None, *, exact_manifests=False):
         self.project = project
         self.exact_manifests = exact_manifests
         self.declared = {entry.get("declared_in") for entries in (given.get("found") or {}).values()
-                         for entry in entries if entry.get("declared_in")}
+                         for entry in entries if entry.get("declared_in") and not entry.get("partial")}
 
     def lines(self, place: str) -> tuple[str, int | None, list[str] | None]:
         """The file of a place, its line and the file's lines: `path:line`, `path`, or `path#part` as the pre-map
@@ -717,14 +717,16 @@ def check(given: dict, output: dict, project: Project | None) -> tuple[dict, lis
              for name, group in (given.get("calls") or {}).items() for call in group}
     installs = {(item.get("root"), tuple(item.get("argv") or ()), item.get("declared_in"))
                 for item in (given.get("found") or {}).get("prepares", ()) if not item.get("partial")}
-    shortened = {(item.get("root"), tuple(_words_of(kind, item)), item.get("declared_in"))
+    shortened = {(posixpath.normpath(str(item.get("root") or ".")), tuple(_words_of(kind, item)),
+                  item.get("declared_in"))
                  for kind, items in (given.get("found") or {}).items() for item in items if item.get("partial")}
     kept, seen = [], set()
     for index, one in enumerate(output["commands"]):
         place = one["declared_in"]
         trusted = (one.get("unit") or "", one["root"], tuple(one["argv"]), place) in calls and grounds.place(place)
         why = ("its words are a FOUND command's, shortened for the text (partial)"
-               if (one["root"], tuple(one["argv"]), place) in shortened else grounds.command(one, trusted=trusted))
+               if (_folder(one["root"]), tuple(one["argv"]), place) in shortened
+               else grounds.command(one, trusted=trusted))
         if why is None and one["kind"] == "prepares":
             if system_packages.invocation(one["argv"]) is None:
                 why = ("Daodan runs installations only in the forms it lists (APT and the package installers of "

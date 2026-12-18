@@ -95,16 +95,16 @@ SYSTEM = (
     "- description: one sentence on what the unit does, from these lines alone; null where they do not say.")
 
 
-def _nodes(manifest: Path, graph: dict, record: dict) -> list[dict]:
-    """The project's command nodes as the command discovery task reads them (`module_commands._nodes`: nothing runs); none
-    where the snapshot cannot be read."""
+def _nodes(manifest: Path, graph: dict, record: dict) -> tuple[list[dict], dict, list[str]]:
+    """The project's command nodes, their variables and what of them was not read, as the command discovery task reads
+    them (`module_commands._nodes`: nothing runs); none where the snapshot cannot be read."""
     from daodan.core.delegated_tasks import module_commands
     from daodan.core.snapshot_store import open_snapshot
     try:
         with commands._read(manifest, graph) as (project, *_), open_snapshot(manifest) as store:
-            return module_commands._nodes(project, manifest, store, record)[0]
+            return module_commands._nodes(project, manifest, store, record)
     except (OSError, ValueError):
-        return []
+        return [], {}, []
 
 
 def _images(record: dict, nodes: list[dict], graph: dict) -> dict[str, list[str]]:
@@ -130,9 +130,10 @@ def _images(record: dict, nodes: list[dict], graph: dict) -> dict[str, list[str]
     return {unit: list(lines) for unit, lines in found.items()}
 
 
-def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None) -> list[dict]:
+def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | None = None,
+          entry_rows: list[dict] | None = None) -> list[dict]:
     """A row for each module a file can belong to (see the module), a unit once. `nodes` are the project's command
-    nodes where the caller holds them, else read here."""
+    nodes and `entry_rows` its entries (`flow_entries.evidence`) where the caller holds them, else read here."""
     from daodan.core import technologies
     from daodan.core.dynamic import app
     from daodan.core.modules import owners_of
@@ -141,8 +142,8 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
     # the stack record holds the modules of others too, with no folder: only the project's own have a surface here
     held = app.surfaces([stack[one["id"]] for one in found if one["id"] in stack], shown=True)
-    nodes = _nodes(manifest, graph, premap_record) if nodes is None else nodes
-    started, images = commands.entries(manifest, graph), _images(premap_record, nodes, graph)
+    nodes = _nodes(manifest, graph, premap_record)[0] if nodes is None else nodes
+    started, images = commands.entries(manifest, graph, rows=entry_rows), _images(premap_record, nodes, graph)
     started = {unit: [*started.get(unit, []), *images.get(unit, [])][:commands.ENTRY_ITEMS]
                for unit in started.keys() | images.keys()}
     starts: dict[str, list[str]] = {}
@@ -181,13 +182,14 @@ def _rows(manifest: Path, graph: dict, premap_record: dict, nodes: list[dict] | 
     return rows
 
 
-def given(manifest: Path, *, graph=None, premap_record=None) -> dict:
+def given(manifest: Path, *, graph=None, premap_record=None, nodes=None, entry_rows=None) -> dict:
     """The task's input from the records beside `manifest` (the static graph, the stack, the entries and the pre-map)
-    and the project's command files; nothing of the project is run."""
+    and the project's command files (`_rows`: `nodes` and `entry_rows` where the caller holds them); nothing of the
+    project is run."""
     manifest = Path(manifest)
     graph = commands._graph(manifest) if graph is None else graph
     record = premap_record if premap_record is not None else commands._premap(manifest)
-    return {"schema": INPUT, "modules": _rows(manifest, graph, record)}
+    return {"schema": INPUT, "modules": _rows(manifest, graph, record, nodes, entry_rows)}
 
 
 def line(row: dict) -> str:

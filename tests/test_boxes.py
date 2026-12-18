@@ -331,6 +331,7 @@ def test_a_unit_no_call_answers_is_named_in_a_gap_and_its_record_is_asked_again(
     assert [(gap["kind"], gap["detail"]) for gap in record["gaps"] if gap["kind"] != "box_answer_malformed"] == [
         ("box_modules_unanswered", "no answer: api")]
     assert delegated_tasks.state(box.TASK, path, "sources", {}) == "stale"
+    assert record["version"] == box.VERSION == 9  # a record of 8, which may have left a unit with no gap, is not read
 
 
 def test_a_long_found_command_is_whole_or_its_first_word_partial_and_never_offered_cut(tmp_path):
@@ -346,9 +347,14 @@ def test_a_long_found_command_is_whole_or_its_first_word_partial_and_never_offer
     write(tmp_path, {"Makefile": "start:\n\tjava -jar app.jar\nshell:\n\tsh -c x\n"})
     confirmed = command(status="confirmed", argv=long, declared_in="Makefile:2", has=None, surface=None, port=None)
     echoed = {**confirmed, "argv": ["sh"], "declared_in": "Makefile:4"}
-    output, gaps = box.check(given(found=found), answer(confirmed, echoed), box.project(tmp_path))
+    # the echo from another spelling of its folder, and a command at the cut one's place that quotes nothing
+    unquoted = {**echoed, "status": "corrected", "argv": ["sh", "-c"]}
+    output, gaps = box.check(given(found=found), answer(confirmed, echoed, {**echoed, "root": "./"}, unquoted),
+                             box.project(tmp_path))
     assert output["commands"] == [confirmed]
-    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] and "partial" in gaps[0]["detail"]
+    assert [gap["kind"] for gap in gaps] == ["box_commands_dropped"] * 3
+    assert ["partial" in gap["detail"] for gap in gaps] == [True, True, False]
+    assert "'Makefile:4' does not hold None" in gaps[2]["detail"]
     assert box.merged(record, {"state": "ran", "output": output})["starts"] == record["starts"]  # the record's own
 
 

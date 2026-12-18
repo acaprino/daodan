@@ -241,7 +241,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 14
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 15
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -412,11 +412,11 @@ def test_a_unit_whose_answer_breaks_the_schema_is_named_in_a_gap_and_its_record_
 
 
 def test_a_cited_line_and_a_requested_line_end_at_a_newline_alone():
-    text = {"setup.py": "a\n\fb\nc\n"}.get  # a form feed ends no line for tree-sitter and the module graph
-    assert module_commands._evidence({"evidence": [{"path": "setup.py", "line": 3}]}, text) == ["setup.py:3| c"]
+    text = {"setup.py": "a\n\fb\n\nc\n"}.get  # a form feed ends no line for tree-sitter and the module graph
+    assert module_commands._evidence({"evidence": [{"path": "setup.py", "line": 4}]}, text) == ["setup.py:4| c"]
     unit = {"text": "UNIT: app", "readable": {"setup.py": True}}
     assert module_commands._requested(unit, [{"path": "setup.py", "from": 3, "to": None}], text) == (
-        "=== setup.py ===\n3| c\n", [])
+        "=== setup.py ===\n3| \n4| c\n", [])  # a blank line is given too
 
 
 def test_a_unit_has_one_call_and_a_second_one_only_where_its_answer_asks_to_read(tmp_path):
@@ -1098,13 +1098,18 @@ def test_the_planner_reads_runnable_s_rows_once_and_each_node_s_owners_once_what
                                                                                                monkeypatch):
     from daodan.core import modules
     from daodan.core.delegated_tasks import runnable
+    from daodan.core.entry_points import flow_entries
     from test_module_evidence import _snapshot
 
     manifest = _snapshot(tmp_path, {}, root=False)
-    rows, rels = [], []
-    read_rows, owners_of = runnable._rows, modules.owners_of
+    rows, nodes, entries, rels = [], [], [], []
+    read_rows, read_nodes, evidence = runnable._rows, module_commands._nodes, flow_entries.evidence
+    owners_of = modules.owners_of
     monkeypatch.setattr(runnable, "_rows", lambda *args: rows.append(args) or read_rows(*args))
-    assert module_commands.ensure(manifest, environment={})["state"] == "stub" and len(rows) == 1
+    monkeypatch.setattr(module_commands, "_nodes", lambda *args: nodes.append(args) or read_nodes(*args))
+    monkeypatch.setattr(flow_entries, "evidence", lambda *args: entries.append(args) or evidence(*args))
+    assert module_commands.ensure(manifest, environment={})["state"] == "stub"
+    assert (len(rows), len(nodes), len(entries)) == (1, 1, 1)  # each command file parsed once, the entries read once
     monkeypatch.setattr(modules, "owners_of", lambda graph, rel: rels.append(rel) or owners_of(graph, rel))
     counted = []
     for units in (["web"], ["api", "web"]):

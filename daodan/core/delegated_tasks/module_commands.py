@@ -34,7 +34,7 @@ from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 14  # Launch files and Python programs are nodes; a CI job with no FOUND test is marked.
+VERSION = 15  # A unit no call answered is a gap, asked again; a line ends at '\n' alone.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
@@ -777,7 +777,7 @@ def _planned(key: str, one: dict) -> str:
 
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None, include_system: bool = False,
-             skills: str = "both", rows=None):
+             skills: str = "both", rows=None, nodes=None, entry_rows=None):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""
@@ -794,7 +794,8 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
     item may name (`base:<i>`, `_based`); a gap names the items of a unit not asked, and a plan that is no list of
     items (`_made`) is not read. `given` has what `check`'s vocabulary reads beside the units: the base's `revision`,
     the CI steps Kiri runs (`ci_steps`, `dynamic.ci_steps`) and the services. `rows` are the runnable task's
-    (`runnable.given`) where the caller holds them, else read here."""
+    (`runnable.given`), `nodes` the command nodes (`_nodes`) and `entry_rows` the entries (`flow_entries.evidence`)
+    where the caller holds them, else read here."""
     from daodan.core import dynamic, technologies
     from daodan.core.delegated_tasks import runnable
     from daodan.core.entry_points import flow_entries
@@ -834,7 +835,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         yield {"modules": {}, "evidence_partial": ". ".join(unasked()) or None, "base": said}, None
         return
     stack = {one["id"]: one for one in technologies.recorded(manifest).get("modules") or () if isinstance(one, dict)}
-    entry_rows, _ = flow_entries.evidence(manifest)
+    entry_rows = flow_entries.evidence(manifest)[0] if entry_rows is None else entry_rows
     entries = commands.entries(manifest, graph, rows=entry_rows)
     found = _found(record)
     # the system unit's FOUND: the facts whose folder no module holds, as `commands.entries` places a file
@@ -869,9 +870,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         head += len(ci["text"])
         semantic = module_graph.available(store.connection)
         graphs = module_graph.collect(store.connection if semantic else None, graph, names, entry_rows, modules)
-        nodes, variables, unread = _nodes(project, manifest, store, record)
+        nodes, variables, unread = _nodes(project, manifest, store, record) if nodes is None else nodes
         rows = {row["unit"]: row for row in
-                (runnable._rows(manifest, graph, record, nodes) if rows is None else rows)}
+                (runnable._rows(manifest, graph, record, nodes, entry_rows) if rows is None else rows)}
         # the modules, as the per-unit task's header names them for the whole system
         rows[""] = {"root": ".", "modules": [f"{one['name']} @{one['root']}" for one in commands._modules(graph)]}
         linked, owned_by = module_graph.links(nodes), module_graph.node_owners(nodes, graph, names)
@@ -1027,7 +1028,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
         if not asked:
             continue
         seen.update(asked)
-        block = f"=== {path} ===\n" + "".join(commands._numbered(lines[number - 1], number) for number in asked)
+        block = f"=== {path} ===\n" + "".join(f"{number}| {lines[number - 1]}\n" for number in asked)
         if len(block) > room:
             cut = room > len(path) + 9  # the room holds the file's head line
             notes.append(f"{path}: over the {CALL_CHARS} characters of a call, {'cut' if cut else 'left out'}")
@@ -1503,16 +1504,20 @@ def ensure(manifest: Path, *, graph=None, premap_record=None, base=None, environ
     """The planner record beside `manifest` (`delegated_tasks.ensure`), over the units `runnable.units` keeps plus the
     system unit `""` where loose files or declarations exist, on the snapshot's base plan."""
     from daodan.core.delegated_tasks import runnable
+    from daodan.core.entry_points import flow_entries
 
     manifest = Path(manifest).resolve()
     graph = commands._graph(manifest) if graph is None else graph
     record = commands._premap(manifest) if premap_record is None else premap_record
     # Freeze the native reference before even the optional model call that selects modules.
     resolved_base = _base(manifest, record, base)
-    read = runnable.given(manifest, graph=graph, premap_record=record)
+    # the command nodes and the entries, read once for the rows of `runnable` and the units' text
+    nodes, entry_rows = runnable._nodes(manifest, graph, record), flow_entries.evidence(manifest)[0]
+    read = runnable.given(manifest, graph=graph, premap_record=record, nodes=nodes[0], entry_rows=entry_rows)
     selection = runnable.ensure(manifest, graph=graph, premap_record=record, environment=environment,
                                 engine=runnable_engine, read=read)
     with prepared(manifest, graph=graph, premap_record=record, units=runnable.units(read, selection),
-                  include_system=True, base=resolved_base, rows=read["modules"]) as (given, checked):
+                  include_system=True, base=resolved_base, rows=read["modules"], nodes=nodes,
+                  entry_rows=entry_rows) as (given, checked):
         return delegated_tasks.ensure(TASK, path(manifest), sources(given), lambda: given, checked,
                                       environment=environment, engine=engine)

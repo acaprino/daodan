@@ -212,12 +212,13 @@ def test_a_row_joins_what_the_graph_the_stack_the_entries_and_the_pre_map_say_of
         {"id": "shop", "paths": ["."], "frameworks": [], "technologies": []}]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: stack)
     monkeypatch.setattr(app, "_surfaces", lambda: {"electron": ["webview"]})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {"desk": ["apps/desk/package.json main"]})
+    monkeypatch.setattr(commands, "entries",
+                        lambda manifest, graph=None, rows=None: {"desk": ["apps/desk/package.json main"]})
     # the names of the command nodes go to the module that holds their file, a name once
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: ([
         {"id": "apps/desk/package.json:dev", "file": "apps/desk/package.json", "name": "dev"},
         {"id": "Makefile:up", "file": "Makefile", "name": "up"},
-        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}])
+        {"id": "compose.yaml:up", "file": "compose.yaml", "name": "up"}], {}, []))
     found = {"starts": [{"root": "apps/desk", "argv": ["npm", "run", "dev"]}, {"root": ".", "argv": ["npm", "start"]}],
              "tests": [{"root": "libs/core", "argv": ["npm", "test"]}]}
     rows = {one["unit"]: one for one in runnable.given(tmp_path / "manifest.sqlite", graph=graph,
@@ -278,8 +279,8 @@ def test_a_row_skips_image_plans_without_argv_in_starts(monkeypatch, tmp_path):
          "manifests": ["package.json"], "toolchains": [{"tool": "node"}]}]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
     monkeypatch.setattr(app, "_surfaces", lambda: {})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: [])
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None, rows=None: {})
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: ([], {}, []))
     found = {"starts": [
         {"root": ".", "mode": "image", "runner": "docker", "argv": None, "declared_in": "compose.yaml#services.shop"},
         {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "start"],
@@ -300,10 +301,10 @@ def test_an_image_plan_is_an_entry_of_the_module_that_builds_it(monkeypatch, tmp
     graph = {"modules": [module("root", "."), module("currency", "src/currency"), module("proto", "src/proto")]}
     monkeypatch.setattr(technologies, "recorded", lambda manifest: {"modules": []})
     monkeypatch.setattr(app, "_surfaces", lambda: {})
-    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None: {})
+    monkeypatch.setattr(commands, "entries", lambda manifest, graph=None, rows=None: {})
     nodes = [{"id": "compose.yaml:currency", "name": "currency", "file": "compose.yaml", "line": 3,
               "owner_file": "src/currency/Dockerfile", "call": ["docker", "compose", "up", "currency"], "root": "."}]
-    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: nodes)
+    monkeypatch.setattr(runnable, "_nodes", lambda manifest, graph, record: (nodes, {}, []))
     image = lambda **given: {"root": ".", "mode": "image", "runner": "docker", "argv": None, **given}  # noqa: E731
     found = {"starts": [
         image(declared_in="compose.yaml#services.currency",
