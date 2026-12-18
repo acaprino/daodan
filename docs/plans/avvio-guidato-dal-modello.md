@@ -218,9 +218,9 @@ bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, libr
       sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
       reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
 
-Il planner v12 offre cinque modalità: `repository`, il default, con le due skill di avvio adattate, poi `off`,
-`method`, `technology` e `both`. Le schede
-sperimentali sono in `PLANNING` negli esperti. Restano disattivate per impostazione predefinita. Il controllo
+Il planner offre cinque modalità: `both`, il default, con le due skill di avvio adattate, il metodo e le schede,
+poi `repository` (le sole skill di avvio), `off`, `method` e `technology`. Tutta la guida è accesa per impostazione
+predefinita (la regola del proprietario, 18 dicembre 2026). Le schede sono in `PLANNING` negli esperti. Il controllo
 statico sui tre progetti Playwright verifica quali file il modello può chiedere. Per adottare una scheda servono
 ancora le misure di Kiri previste sopra.
 

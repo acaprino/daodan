@@ -17,7 +17,9 @@ Il pianificatore non carica file `SKILL.md` dal progetto o dalla rete.
 | Jia-ben00/repo-runner · `SKILL.md`, `references/stack-recipes.md` | `STARTUP["repo-runner"]` verifica versioni, gestore, lockfile dello spazio di lavoro e wrapper. Tiene separati installazione e build. | Esclusi cambio di registro, riscrittura dei lockfile e script esterni. Altererebbero gli input o aggirerebbero i controlli di Daodan. |
 | Jia-ben00/repo-runner · `references/troubleshooting.md` | `TROUBLESHOOTING` entra solo nella correzione del benchmark. L’IA usa il rapporto di Kiri per distinguere installazione, build, test e avvio. | Nessun tentativo alla cieca. La correzione deve avere riscontro nel rapporto. |
 
-Con `skills=repository` il messaggio di sistema include entrambe le voci di `STARTUP`.
+Il default è `skills=both`: tutta la guida è accesa (la regola del proprietario, 18 dicembre 2026). Il messaggio
+di sistema include entrambe le voci di `STARTUP`, e il testo di ogni modulo riceve il metodo e le sue schede.
+Con `skills=repository` restano le sole voci di `STARTUP`.
 Con `skills=off` restano gli stessi dati del progetto e lo stesso piano di base.
 Le [schede tecnologiche](planner-cards.md) sono scritte da Daodan e hanno una manutenzione separata.
 

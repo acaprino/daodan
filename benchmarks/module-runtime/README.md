@@ -65,7 +65,8 @@ and Paperless to its own Dockerfile. This measures selection and input only. No 
 To repeat with the extracted artifacts, set `DAODAN_PLANNER_PILOT` to the directory containing the
 `kiri-pilot-openrouter-qwen-*` folders and run `tests/test_planner_context.py -k saved_pilot` with pytest.
 
-From planner version 12, compare `skills=off` with `repository` first. Both read the same native plan,
+All guidance is on by default (`skills=both`, the owner's rule of 18 December 2026). To attribute an effect,
+compare `skills=off` with `repository` first. Both read the same native plan,
 restore roots, locks, service declarations and CI evidence. The latter adds the reviewed
 [run-this-repo and repo-runner adaptations](../../daodan/core/delegated_tasks/NOTICE.txt) to the
 first review and guidance on diagnosing failures by phase to corrections. Keep the model and
@@ -213,8 +214,8 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Memory | `memory_gb` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `discovery` | `true`: the model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
 | Module planner | `planner` | Defaults to `false`. Enabling it also enables discovery and selects the checked per-module proposals by flag. Leave both flags off for the base plan. |
-| Correction | `correct` | Run zero to three correction rounds from Kiri's report (`KIRI_CORRECT`). Each round can incur additional inference and VM costs. |
-| Guidance | `skills` | Select `off`, `repository` (planner default), `method`, `technology` or `both` with `KIRI_SKILLS`. In a pilot the base run always has guidance and corrections disabled. |
+| Correction | `correct` | Run zero to three correction rounds from Kiri's report (`KIRI_CORRECT`). The workflow's default is three with the planner. Each round can incur additional inference and VM costs. |
+| Guidance | `skills` | Select `both` (planner default: startup skills, method and cards), `repository`, `off`, `method` or `technology` with `KIRI_SKILLS`. In a pilot the base run always has guidance and corrections disabled. |
 | Width | `wide` | The size of the groups and of the matrix (`plan.py`). |
 | Reader | `endpoint` | Select `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` or `openrouter-qwen-27b` from `.mukade/endpoints.json`. OpenRouter uses `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
 

@@ -49,7 +49,7 @@ DETAIL_CHARS = 1_200  # of a gap's detail in a report: the command and the last 
 ROUNDS = 3  # the correction rounds of a batch, before a person confirms another (the owner's rule, 13 December 2026)
 WAITING = ("host_denied", "approval_required")  # a run with one waits for the person: the model never sees a host
 WITHHELD = "log_withheld"  # a log the secret check could not read is not sent, nor are the gaps' details
-SKILL_MODES = ("repository", "off", "method", "technology", "both")
+SKILL_MODES = ("both", "repository", "off", "method", "technology")  # `both`, all the guidance, is the default
 SKILL_CHARS = 2_000  # included in CALL_CHARS, never extra calls
 # Reviewed adaptations, pinned in NOTICE.txt. Kiri owns execution, approval and readiness.
 # These instructions are trusted local text. Nothing from the checkout supplies a skill.
@@ -773,7 +773,7 @@ def _planned(key: str, one: dict) -> str:
 
 @contextlib.contextmanager
 def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base=None, include_system: bool = False,
-             skills: str = "repository"):
+             skills: str = "both"):
     """Each selected unit's text (`_around` with `_ci` after the root's README files, then `module_graph.text`), what
     its answer may cite, the folders its items may run in (`roots`) and what it may ask to read, from the records
     beside `manifest`, the project's command files, its CI and its prose; None selects all units, the system unit ""

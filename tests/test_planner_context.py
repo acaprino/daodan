@@ -1,6 +1,7 @@
 """Replay planner inputs. No application, model, install or Playwright configuration is run."""
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import sys
@@ -143,7 +144,9 @@ def test_repository_skills_review_the_native_plan_with_the_same_facts_as_the_con
     base = dynamic.base_for(manifest, record)
     with module_commands.prepared(manifest, premap_record=record, base=base, skills="off") as (control, _):
         bare = control["modules"]["web"]
-    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, checked):
+    with module_commands.prepared(manifest, premap_record=record, base=base) as (everything, _):
+        assert everything["modules"]["web"]["skills"][:3] == ["run-this-repo", "repo-runner", "method"]  # the default
+    with module_commands.prepared(manifest, premap_record=record, base=base, skills="repository") as (given, checked):
         unit = given["modules"]["web"]
         assert unit["skills"] == ["run-this-repo", "repo-runner"]
         assert unit["text"] == bare["text"] and unit["digest"] != bare["digest"]
@@ -312,7 +315,7 @@ def test_repository_preparation_keeps_the_workspace_lock_at_the_workspace_root(t
         assert '"manager":"npm","root":"apps/web"' not in text
 
 
-def test_repository_guidance_defaults_to_the_planner_only(monkeypatch):
+def test_all_guidance_is_the_default_of_the_planner_only(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus
 
@@ -320,7 +323,8 @@ def test_repository_guidance_defaults_to_the_planner_only(monkeypatch):
     monkeypatch.setenv("KIRI_PLANNER", "0")
     assert modal_corpus.skills() == "off"
     monkeypatch.setenv("KIRI_PLANNER", "1")
-    assert modal_corpus.skills() == "repository"
+    assert modal_corpus.skills() == "both"
+    assert inspect.signature(module_commands.prepared).parameters["skills"].default == "both"
     monkeypatch.setenv("KIRI_SKILLS", "off")
     assert modal_corpus.skills() == "off"
 

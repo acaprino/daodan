@@ -289,7 +289,8 @@ def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_
     with module_commands.prepared(manifest, premap_record=record, base={**base, "plan": []}) as (empty, _read):
         assert {name: unit["text"] for name, unit in empty["modules"].items()} == {
             name: unit["text"] for name, unit in bare["modules"].items()}
-    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, read):
+    # the evidence alone: by default the guidance follows it in the text
+    with module_commands.prepared(manifest, premap_record=record, base=base, skills="off") as (given, read):
         units = given["modules"]
         assert given["base"] == {"revision": base["revision"]}
         assert {name: list(unit["base"]) for name, unit in units.items()} == {
@@ -317,7 +318,8 @@ def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_
                                                          for said in ("starts:1", "apps/web/package.json:dev")]
         assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
             "web: 'base:1' is no node of this module's text"]
-    with module_commands.prepared(manifest, premap_record=record, base={**base, "revision": "another"}) as (again, _):
+    with module_commands.prepared(manifest, premap_record=record, base={**base, "revision": "another"},
+                                  skills="off") as (again, _):
         for name, unit in again["modules"].items():  # the same text, another base: another digest
             assert unit["text"] == units[name]["text"] and unit["digest"] != units[name]["digest"]
 
