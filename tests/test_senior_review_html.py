@@ -72,14 +72,14 @@ class RenderTests(unittest.TestCase):
                 page = review_html.render(findings, [], root=root)
             # One scan of the cited file for both citations (the records' texts have their own, `checked_records`).
             self.assertEqual([call for call in scan.call_args_list if call.args[1] == path.name],
-                             [mock.call("before\nsecond\n", path.name)])
+                             [mock.call("before\nsecond\n", path.name, secrets=set())])
             self.assertIn("<mark>   1  before</mark>", page)
             self.assertIn("<mark>   2  second</mark>", page)
             path.write_text("after\nsecond\n", encoding="utf-8")
             self.assertIn("<mark>   1  after</mark>", review_html.render(findings, [], root=root))
             with mock.patch.object(secret_mask, "_engine", side_effect=Gap("offline", "retry")) as failed:
                 page = review_html.render(findings, [], root=root)
-            self.assertEqual(failed.call_count, 2)  # the records' scan, then one failed scan for both citations
+            self.assertEqual(failed.call_count, 2)  # one failed scan for both citations, then the records' scan
             self.assertEqual(page.count("Not shown: offline"), 2)
             self.assertNotIn("<mark>", page)
 
@@ -121,6 +121,30 @@ class RenderTests(unittest.TestCase):
                     page = review_html.render([{**HIGH, "file": link, "line": number}], [], root=root)
                     self.assertNotIn(value, page)
                     self.assertIn("*" * len(value) + "</mark>", page)
+
+    def test_a_named_setting_the_cited_lines_mask_is_masked_where_a_record_quotes_it(self):
+        """A rule that reads a file for its name (an environment file's or a Compose file's named settings) finds the
+        value in the cited lines only: the page masks it there, and so wherever a reviewer's text, another finding or a
+        gap quotes it, which the check of the records under one name does not read as a setting."""
+        from secret_formats import ALNUM, Draw
+
+        for name, setting, cited in ((".env", "DB_PASSWORD", 1), ("compose.yaml", "POSTGRES_PASSWORD", 4)):
+            value = Draw(f"review-page-quoted/{name}").chars(ALNUM, 24)  # built at run time, never operative
+            line = (f"{setting}={value}" if name == ".env"
+                    else f"services:\n  db:\n    environment:\n      {setting}: {value}")
+            quoted = line.splitlines()[-1].strip()
+            self.assertEqual(secret_mask.masked(quoted, "tool-output.txt")["found"], 0)  # a setting for its file only
+            with self.subTest(file=name), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / name).write_text(line + "\n", encoding="utf-8")
+                finding = {**HIGH, "file": name, "line": cited, "evidence": f"{name}:{cited} sets `{quoted}`",
+                           "fix": f"Remove `{quoted}` and rotate it.", "counterevidence_checked": [f"no use of {value}"]}
+                other = {**LOW, "evidence": f"the same password ({value}) in a test"}
+                page = review_html.render([finding, other], [f"gap quoting {quoted}"], root=root)
+                self.assertNotIn(value, page)
+                self.assertIn("*" * len(value) + "</mark>", page)  # the cited line
+                self.assertIn(f"sets `{quoted.replace(value, '*' * len(value))}`</pre>", page)  # its evidence
+                self.assertGreaterEqual(page.count("*" * len(value)), 6)
 
     def test_the_reviewer_s_texts_and_the_gaps_never_carry_a_secret_into_the_page(self):
         """A reviewer quotes what it read (its evidence, its fix) and a tool's gap can quote a line: the page is a file a

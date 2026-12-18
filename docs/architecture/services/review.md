@@ -197,8 +197,9 @@ no judgement; an absent field is shown as `unknown`. Every text of the records, 
 goes through the secret check once for the page. With `--root` it shows the cited line and two lines around it,
 masked by the secret check under the file's own name and the name it is cited by (a link, `.env` to `settings.conf`,
 or the reverse); an environment file is shown like any other, so a short chosen value goes as the project wrote it
-(the owner's rule of 10 December 2026). A text the check cannot read is `Not shown`. A page built from reviewer results
-says that it precedes verification.
+(the owner's rule of 10 December 2026). A secret the check finds in a cited file, a named setting among them, is
+masked too wherever a record quotes it, since the records' check reads them under one name. A text the check
+cannot read is `Not shown`. A page built from reviewer results says that it precedes verification.
 
 ### `doc_review.py`
 

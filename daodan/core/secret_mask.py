@@ -113,11 +113,13 @@ def _findings(body: str, name: str) -> list[engine.Finding]:
     return findings
 
 
-def masked(text: str, name: str, *also: str) -> dict:
+def masked(text: str, name: str, *also: str, secrets: set[str] | None = None) -> dict:
     """`{text, found, kinds}`: the text with each secret the engine finds masked, how many ranges it masked, the
     rules that found them. Without the engine's rules, or on a text that cannot be read: `Gap`, and no text. A file
     known by other names too (`also`: a link and the file it names) is read under each, and what each finds is masked,
-    so a rule that reads a file for its name (`read_by_name`) reads it under any of them."""
+    so a rule that reads a file for its name (`read_by_name`) reads it under any of them. `secrets` receives each
+    secret masked, as the text holds it, for a page that shows the text masked and must mask the same secret where
+    another text quotes it (`review_html.render`); it is never recorded."""
     if not text.strip():
         return {"text": text, "found": 0, "kinds": []}
     bom = "\ufeff" if text.startswith("\ufeff") else ""  # not part of the text, as a reader of the file sees it
@@ -127,6 +129,8 @@ def masked(text: str, name: str, *also: str) -> dict:
                     for finding in _findings(body, each.replace("\\", "/"))]
         units = _units(body, {offset for finding in findings for offset in (finding.start, finding.end)})
         text = bom + _mask(body, [(units[finding.start], units[finding.end]) for finding in findings])
+        if secrets is not None:
+            secrets.update(body[finding.start:finding.end] for finding in findings)
     except Gap:
         raise
     except Exception:  # noqa: BLE001 - any failure is a Gap: a caller that handles Gap never lets the text out

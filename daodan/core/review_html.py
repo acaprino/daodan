@@ -10,7 +10,8 @@ secret check (`secret_mask`), as every text that leaves Daodan for a model does:
 (a reviewer can quote a credential in its evidence or fix, a tool's gap can quote a line), and each cited file under its
 own name and the name it is cited by (a link), an environment file like any other (no file is withheld for its name, the
 owner's rule of 10 December 2026, `daodan.secrets`: a short chosen value such as `PORT=8000` is shown as the project
-wrote it, while the named settings mask a long one). A text the check cannot read is `Not shown`. Reviewer results
+wrote it, while the named settings mask a long one); a secret found in a cited file is masked wherever a record
+quotes it. A text the check cannot read is `Not shown`. Reviewer results
 precede verification, and the page says so. The page needs no server and no Daodan UI: the reader accepts or rejects
 each fix on it and pastes the reply block back.
 
@@ -133,11 +134,27 @@ def rank(finding):
 NOT_SHOWN = f"Not shown: {secret_mask.UNAVAILABLE}"
 
 
-def checked_records(findings, gaps):
+def without(item, secrets):
+    """`item` with each of `secrets` masked wherever one of its texts, or a field's name, holds it, longest first."""
+    if isinstance(item, str):
+        for secret in secrets:
+            item = item.replace(secret, "*" * len(secret))
+        return item
+    if isinstance(item, list):
+        return [without(part, secrets) for part in item]
+    if isinstance(item, dict):
+        return {without(name, secrets): without(part, secrets) for name, part in item.items()}
+    return item
+
+
+def checked_records(findings, gaps, quoted=()):
     """The findings and gaps as the page shows them: every text of the records with the secrets the secret check finds
-    masked, in one scan for the page (`secret_mask.tool_result`, as the MCP server checks a result). When the check cannot
-    read them, each text is `Not shown`, and so are the fields the page has no place for, whose names are texts too."""
-    result = secret_mask.tool_result({"findings": findings, "gaps": gaps})
+    masked, in one scan for the page (`secret_mask.tool_result`, as the MCP server checks a result). A rule that reads a
+    file for its name (a `.env`'s named settings) finds a secret only there, so each secret the check of a cited file
+    found (`quoted`) is masked first wherever a record quotes it. When the check cannot read them, each text is `Not
+    shown`, and so are the fields the page has no place for, whose names are texts too."""
+    secrets = sorted(quoted, key=len, reverse=True)
+    result = secret_mask.tool_result({"findings": without(findings, secrets), "gaps": without(gaps, secrets)})
     if "findings" in result:
         return result["findings"], result["gaps"]
     return ([{name: value if (name == "severity" and value in SEVERITIES) or not isinstance(value, (str, list, dict))
@@ -205,22 +222,25 @@ def article(ref, anchor, finding, excerpt):
 
 def render(findings, gaps, title="Review findings", root=None, verified=True):
     """The whole page for these findings, ordered by severity, file and line; unverified ones say so."""
+    quoted = set()  # the secrets the cited files hold, masked wherever a record quotes them
+
     # Adjacent findings share one scan (including a failure) for this page alone.
     @functools.lru_cache(maxsize=1)
     def read_lines(path: Path, cited: str) -> list[str] | str:
         source = path.read_text(encoding="utf-8", errors="replace")
         real = path.relative_to(root.resolve()).as_posix()
         try:
-            return secret_mask.masked(source, real, *{cited} - {real})["text"].splitlines()
+            return secret_mask.masked(source, real, *{cited} - {real}, secrets=quoted)["text"].splitlines()
         except Gap as gap:
             return gap.cause
 
-    shown, gaps = checked_records(findings, gaps)
     order = sorted(range(len(findings)), key=lambda index: rank(findings[index]))
+    excerpts = {index: source_lines(root, findings[index], read_lines) for index in order}
+    shown, gaps = checked_records(findings, gaps, quoted)
     ordered = [shown[index] for index in order]
     width = max(2, len(str(len(ordered))))
     # The page shows the checked record; the cited lines are read from the file the record names.
-    entries = [(f"F-{number:0{width}}", f"f-{number:0{width}}", shown[index], findings[index])
+    entries = [(f"F-{number:0{width}}", f"f-{number:0{width}}", shown[index], excerpts[index])
                for number, index in enumerate(order, 1)]
     counts = [f"{sum(1 for f in ordered if f.get('severity') == name)} {name}" for name in SEVERITIES
               if any(f.get("severity") == name for f in ordered)]
@@ -242,7 +262,7 @@ def render(findings, gaps, title="Review findings", root=None, verified=True):
             f'<header><h1>{escape(title)}</h1><p class="muted">{summary}</p></header><div class="layout">'
             f'<nav aria-label="Index"><h3>Findings</h3><ol>{by_finding}</ol><h3>By file</h3><ul>{by_file}</ul>'
             f'<ul><li><a href="#gaps">Coverage gaps</a></li><li><a href="#reply-block">Reply for the agent</a></li></ul></nav>'
-            f"<main>{''.join(article(ref, anchor, finding, source_lines(root, cited, read_lines)) for ref, anchor, finding, cited in entries)}"
+            f"<main>{''.join(article(ref, anchor, finding, excerpt) for ref, anchor, finding, excerpt in entries)}"
             f'<section class="block" id="gaps"><h2>Coverage gaps</h2><ul>{gap_items}</ul></section>'
             f'<section class="block" id="reply-block"><h2>Reply for the agent</h2>'
             f'<p class="muted">Paste this block into the session.</p><pre id="reply"></pre></section>'
