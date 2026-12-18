@@ -1,7 +1,7 @@
-# Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents
+# Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-18
 
 ## Context
 
@@ -27,13 +27,34 @@ the review kept the map as leads that no worker read. In the fourth the map was 
 «Codebase Map Context» step of `code-review.md`, so configuration B ran as A would. The map's own `05-risks.md` already
 named 11 of that review's 33 findings, the first five Medium ones among them.
 
+The documents are text written once. The map's graph also answers questions about one symbol: who calls it, what it
+writes, where the data it reads comes from. A discovery worker had no way to ask: it has no map tool, and the tool
+that follows a flow from a node, `codebase_map_flows`, also records rules, cards and the system map, with a
+description every turn would reread. `flows.investigate`, which also follows the alternatives a trace stops at, had no
+tool at all. The `context-retrieval` benchmark had shown that more graph neighbours given up front lower the result
+(Starlette from 63 to 55, Click from 53 to 33, Jinja2 from 49 to 28), so what a worker gets must be what it asks for.
+
 ## Decision
 
-- The plugin registers one agent, `senior-review:isolated-worker` (`plugins/senior-review/roles/isolated-worker.md`).
+- The plugin registers the agent `senior-review:isolated-worker` (`plugins/senior-review/roles/isolated-worker.md`).
   It has the tools `Read`, `Write`, `Glob` and `Grep`, no `Bash`, and `model: inherit`. It writes only its assigned
   output path.
 - Discovery jobs, adversarial verifiers and the completeness critic all run on this worker. Catalog roles are files it
   loads, not separate agents.
+- On request (`--map-tools`), a discovery job may also query the map run its documents come from, read only:
+  - The bindings carry `map_tools: true`. `composition.bind` accepts it only with a bound map and writes the run on
+    each discovery job that lists the map's documents, as `map_run`. Without the binding no job carries it.
+  - A job with `map_run` runs on a second registered agent, `senior-review:isolated-worker-map`
+    (`plugins/senior-review/roles/isolated-worker-map.md`): the same worker and the same four tools, plus
+    `codebase_map_graph` and `codebase_map_trace` of the `codebase-map` plugin's server. No other job, no verifier
+    and no critic runs on it.
+  - `codebase_map_trace` (`MapService.trace`, `daodan/core/mcp_server.py`) is annotated read-only and has no
+    parameter that records: it answers one flow from a node, and with `uncertain` the investigation of
+    `flows.investigate`. Its answer passes the secret mask every tool answer passes (`mcp_server._invoke`).
+  - The worker asks only when a check on its `paths` depends on code the job did not give. An answer is a lead: the
+    worker reads the source it names and cites that, with `premise_provenance` `shared-context` or `mixed`
+    (`daodan/review/reviewer-common.md`).
+  - It stays a request until `review-recall` decides C against D on cases from two projects.
 - All discovery jobs start together in one wave. Each job is blind to the others. Verification runs in severity
   waves.
 - With coverage, unless the bind sets `map` to null, each discovery job reads the gated map run's code-review
@@ -86,6 +107,16 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
   counted by `review-recall`.
 - Verifying every finding the map suggested, at every severity and with more verifiers: rejected. It follows the
   verification rules of any `shared-context` or `mixed` finding.
+- `codebase_map_flows` given to the worker as it is: rejected. It records rules, cards, the system map and path
+  decisions, and its description is long.
+- The review guard narrowing the parameters of a map call: rejected. The hook matches `Read`, `Write`, `Edit`, `Glob`,
+  `Grep` and `NotebookEdit` and sees no MCP call, and the rule would be written by hand on the form of one call.
+- Every read-only tool of the server: rejected. Each description is reread every turn, and more context given up
+  front lowered the result in `context-retrieval`.
+- One worker that always has the two queries: rejected. Configurations A, B and C of `review-recall` would change and
+  their measures would no longer compare.
+- The coordinator answering the workers' questions: rejected. The jobs run in one blind wave, and a question would
+  need a second round for each.
 
 ## Consequences
 
@@ -93,8 +124,8 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
   documents' bytes divided by four to its initial context (`composition.estimate_tokens`), which every turn reads
   again: the cost grows with the job's turns, so with its files.
 - On a host without an isolated binding, a review is incomplete by design.
-- The `PreToolUse` guard (`daodan/core/review_guard.py`, `evaluate`) applies to every call this worker makes, even
-  outside an active review. Without an active guard that names writable roots, its writes are confined to
+- The `PreToolUse` guard (`daodan/core/review_guard.py`, `evaluate`) applies to every `Read`, `Write`, `Glob` and `Grep` of either worker,
+  even outside an active review. Without an active guard that names writable roots, its writes are confined to
   `.team-review/` and `.daodan/` under the working directory.
 - `composition.account` keeps every cell of a job open, noted `map changed: <path>`, while one of its map documents no
   longer matches the digest `bind` recorded, and noted `map not read: <path>` while one is in neither `read` nor
@@ -111,6 +142,12 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
   Strengthening it is a change of `daodan/core/snapshot.py` (`_change_record`), or `bind` computing freshness itself.
 - A review without coverage (a changeset, a pull request, a light review) binds no map: `bind` refuses a non-null
   `map` there, and nothing mechanical gives its jobs the documents.
+- The worker with the queries starts with two more tool descriptions than the 20,000 tokens measured, and
+  `estimate_tokens` does not count them or its calls: the cost of a review with `--map-tools` is what `review-recall`
+  measures.
+- No guard sees a map call. What keeps the worker from writing is its list of tools: a test holds every map tool of
+  the role among those the server annotates read-only (`tests/test_senior_review_worker.py`).
+- A worker that asks the map may stop at what the map knows. `unnamed_recall` of `review-recall` measures it.
 - The measurement of the worker predates the single verifier. The benchmark that holds it is no longer in the
   repository, so the figures above are its record.
 
@@ -122,8 +159,15 @@ named 11 of that review's 33 findings, the first five Medium ones among them.
   mechanical blocks»
 - [`tests/test_senior_review_worker.py`](../../tests/test_senior_review_worker.py)
 - [`tests/test_senior_review_composition.py`](../../tests/test_senior_review_composition.py)
+- [`tests/test_codebase_map_mcp.py`](../../tests/test_codebase_map_mcp.py), `SystemMapServiceTests`: the trace
+  answers what `codebase_map_flows` answers for a start, and records nothing
+- [Claude Code subagents](https://code.claude.com/docs/en/sub-agents): `tools` takes MCP tools available in the main
+  conversation, and a plugin's agent ignores only `hooks`, `mcpServers` and `permissionMode`. An agent of one plugin
+  naming the server of another is not stated there, and no review has run with `--map-tools` yet
 
 ## Related
+
+- [Group a review's files by the map's flows and give each job its cut links, on request](2026-12-18-group-review-files-by-the-maps-flows-and-give-each-job-its-cut-links-on-request.md)
 
 - [Run the analysed project's code only in Daodan's container](2026-12-11-run-project-code-only-in-daodans-container.md)
 - [Leave no project file out for its name; mask secrets with Secretlint, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)

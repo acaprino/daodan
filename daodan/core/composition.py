@@ -483,6 +483,9 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         raise ValueError("bindings.map needs coverage: only a coverage review binds the map to its jobs; "
                          "without coverage bind map null")
     review_map = map_scope(bindings["map"], cover) if cover is not None and bindings["map"] is not None else None
+    map_tools = bindings.get("map_tools", False)
+    if not isinstance(map_tools, bool) or map_tools and review_map is None:
+        raise ValueError("bindings.map_tools is true or false, and true needs a bound map: its queries answer on that run")
     common_path = plugin_root / COMMON
     common = {"path": COMMON.as_posix(), "sha256": sha256(common_path)}
     gaps: list[str] = list(roster.get("gaps", []))
@@ -588,6 +591,8 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
         for job in jobs:
             if "paths" in job and job["job_id"] in discovery:
                 job["map"] = review_map["documents"]
+                if map_tools:  # the job runs on the worker that may query this run (`isolated-worker-map`)
+                    job["map_run"] = review_map["run_id"]
                 if own := [item for item in alerts if item["handler"].partition("::")[0] in job["paths"]]:
                     job["passive"] = own
     elif cover is not None:

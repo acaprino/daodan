@@ -792,6 +792,23 @@ class MapBindTest(MapCase):
         self.assertEqual([("paths" in job, "map" in job) for job in other], [(False, False)])
         self.assertTrue(all("map" in job for job in prepared["jobs"] if job["scope_id"] != "elsewhere"))
 
+    def test_map_tools_write_the_run_on_the_jobs_that_carry_the_map_and_need_one(self):
+        self.assertFalse(any("map_run" in job for job in self.bind([CODE])["jobs"]))
+        required = [{"specialist_id": TESTING, "scope_id": "elsewhere",
+                     "evidence": [{"source": "requirements", "path": "app/a.py", "reason": "tests are in scope"}]}]
+        prepared = self.bind([CODE], required=required, extra={"map_tools": True})
+        self.assertTrue(any("map" in job for job in prepared["jobs"]))
+        self.assertEqual([job.get("map_run") for job in prepared["jobs"]],
+                         ["r1" if "map" in job else None for job in prepared["jobs"]])
+        self.assertFalse(any("map_run" in job for job in self.bind(
+            [CODE], extra={"input_mode": "verification", "map_tools": True})["jobs"]))
+        with self.assertRaisesRegex(ValueError, "map_tools is true or false"):
+            self.bind([CODE], extra={"map_tools": "yes"})
+        self.bound_map = None
+        with self.assertRaisesRegex(ValueError, "true needs a bound map"):
+            self.bind([CODE], extra={"map_tools": True})
+        self.assertFalse(any("map_run" in job for job in self.bind([CODE], extra={"map_tools": False})["jobs"]))
+
     def test_a_withheld_map_is_a_gap_and_changes_no_body(self):
         bound = self.bind([CODE])
         self.bound_map = None

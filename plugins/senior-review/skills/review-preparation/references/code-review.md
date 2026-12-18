@@ -171,6 +171,8 @@ daodan flows units <run-folder>/snapshot/manifest.sqlite --perimeter <target> --
 
 Repeat `--perimeter` for each folder of the perimeter, and bind `coverage.units` to the path of `UNITS.json`, without copying its content: `composition bind` groups each flow's files in one job and gives every job that holds one end of a cut link that link (`cut_links`) and the file of its other end (`context_paths`). A command that exits 1 printed the reason the run cannot be queried: bind without `units` and state it as a gap. Under `--no-context` no units are bound.
 
+8. **Map queries** (`--map-tools`, with a bound `map` only) -- bind `"map_tools": true`: `composition bind` writes the map's run on each discovery job that carries the map (`map_run`), and such a job is dispatched on `senior-review:isolated-worker-map`, the worker that may also call `codebase_map_graph` and `codebase_map_trace` on that run. Without the flag bind no `map_tools`: every job runs on `senior-review:isolated-worker`. Under `--no-context`, or with `"map": null`, the bind refuses `map_tools`: state the gap and bind without it.
+
 ## Step 2b: Large Change Set Handling
 
 Before proceeding, check the total size of changed code:

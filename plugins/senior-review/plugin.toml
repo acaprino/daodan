@@ -13,6 +13,6 @@ required = ["codebase-map"]
 
 [components]
 skills = ["defect-taxonomy", "review-quality-gates", "review-method", "review-preparation", "review-consolidation", "application-cleanup-method", "investigation-method"]
-roles = ["isolated-worker"]
+roles = ["isolated-worker", "isolated-worker-map"]
 workflows = []
 policies = []

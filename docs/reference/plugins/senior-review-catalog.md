@@ -37,7 +37,7 @@ of the catalog. The catalog also exports the contracts of `daodan/review/contrac
 | Language | `LANGUAGE_ROLE` | Added for a changeset when a changed production file has that language’s suffix or is a TypeScript compiler configuration |
 | Technology | `TECHNOLOGY_ROLE` | Added for a changeset when the map recognizes that technology in the build unit of a changed file |
 | Code floor | `CODE_FLOOR` | Required beside `code-auditor` unless preparation excludes it with evidence bound to the candidate and the scope |
-| Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker`, which is not an identity of the catalog |
+| Support | `SUPPORT` | Dispatched by the procedure itself, beside the roster: `premise-auditor`, and the plugin's `isolated-worker` and `isolated-worker-map`, which are not identities of the catalog |
 
 In a light review of a changeset the signal, language and technology identities do not become reviewers: they are
 recorded as required specialists of the single job when preparation supplies its context, and a sensitive path adds `security-auditor` the same way. The

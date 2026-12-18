@@ -50,5 +50,5 @@ defect from a plausible story.
 ## Related
 
 - [Verify each review finding with one adversarial verifier under a dynamic budget](2026-12-11-verify-each-review-finding-with-one-adversarial-verifier-under-a-dynamic-budget.md)
-- [Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)
+- [Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md)
 - [Let code gather the facts, the model judge, and only a person confirm](2026-12-05-let-code-gather-facts-the-model-judge-and-only-a-person-confirm.md)

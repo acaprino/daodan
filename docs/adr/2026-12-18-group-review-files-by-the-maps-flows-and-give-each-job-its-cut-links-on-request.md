@@ -53,8 +53,8 @@ step as its configuration C, to compare with B (groups by path) under its decisi
 - A stale or foreign units file is not refused: its files outside the inventory are ignored and its cut links reach
   no job. The coordinator writes it from the bound run just before the bind.
 - Under `--no-context` no units are bound: the cut links come from the map.
-- The worker cannot query the map: a dependency that no cut link names it finds from the source or not at all. That
-  is the benchmark's configuration D.
+- Without `--map-tools` the worker cannot query the map: a dependency that no cut link names it finds from the
+  source or not at all. With it, the benchmark's configuration D, the worker may ask the map's run.
 
 ## Evidence
 
@@ -64,5 +64,5 @@ step as its configuration C, to compare with B (groups by path) under its decisi
 
 ## Related
 
-- [Run review jobs in waves on one isolated worker without a shell, and give discovery jobs the gated map documents](2026-12-12-run-review-jobs-in-waves-on-one-isolated-worker-with-the-gated-map-documents.md)
+- [Run review jobs in waves on an isolated worker without a shell, give discovery jobs the gated map documents and, on request, two read-only map queries](2026-12-18-run-review-jobs-in-waves-on-an-isolated-worker-with-the-gated-map-documents-and-on-request-its-read-only-queries.md)
 - [Carry flows as references to map entities, one per entry point](2026-12-12-carry-flows-as-references-to-map-entities-one-per-entry-point.md)
