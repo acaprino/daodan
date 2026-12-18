@@ -37,10 +37,11 @@ Wraps are never downloaded:
 Step 4 (`SETUP`, the plain introspection, `CROSS`):
 
 ```sh
-b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2 && meson introspect "$b" --targets --projectinfo --tests
-meson introspect meson.build --targets --projectinfo --tests
+b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2 \
+  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files
+meson introspect meson.build --targets --projectinfo --tests --buildsystem-files
 b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2 \
-  && meson introspect "$b" --targets --projectinfo --tests
+  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files
 ```
 
 Step 5 (`clang_run.py`, `meson`):
@@ -88,8 +89,12 @@ meson compile -C /daodan/state/build/meson-<key>                                
    the first word of an array. A computed compiler or an unreadable machine section leaves a `model_partial`
    gap. Meson still receives the cross file and evaluates it in the container.
 3. A configured build with no test is a `no_tests` gap.
-4. A `meson-target` whose top folder holds no target with a C or C++ source is `runner_not_observed` in step 7.
-5. Command nodes carry no line: the introspection gives the defining file only.
+4. A `meson.build` under the top folder that neither the host configure nor a cross configure read (Meson's
+   `--buildsystem-files`: a `subdir()` behind an option that is off) is `model_partial`: its targets are unknown. The
+   source tree's introspection has no such list (Meson answers only `--targets` and `--projectinfo` without a
+   configure), so where the setup failed the top folder's own `model_partial` stands for it.
+5. A `meson-target` whose top folder holds no target with a C or C++ source is `runner_not_observed` in step 7.
+6. Command nodes carry no line: the introspection gives the defining file only.
 
 ## Tests
 

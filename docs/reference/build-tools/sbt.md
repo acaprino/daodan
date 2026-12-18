@@ -65,6 +65,11 @@ $SBT update compile
 - The fast scan detects the build files. Projects, classpath edges and workspace membership wait for the background
   run to load the Scala build in the container. The selected project's display name comes from sbt's load message.
 - A build that does not load, or lists no project, is `model_failed`. Resolve the build error and rerun the model.
+- sbt stops at the first `show` that fails. The projects it showed before stay units; those `sbt projects` listed
+  and it did not show are named in a `model_partial` gap. A project of another build (a `ProjectRef` to another
+  folder, listed under that build's `In <uri>` header) is shown by its bare id, which sbt resolves in the root build
+  only: it fails, and the projects listed after it are in that gap. Qualifying it with its build URI waits for a
+  recorded answer in the container.
 - No step 5 index: Java and Kotlin under an `sbt-project` are `unavailable`, with the cause the
   [family](families/jvm.md#step-5-analyzers) quotes.
 - sbt reaches `repo.scala-sbt.org` and `scala.jfrog.io` beside the registries. In step 4 they pass `egress.preflight`:

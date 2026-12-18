@@ -25,11 +25,11 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import pom_version
 from daodan.core import confinement
-from daodan.core.manifest_syntax import tree, xml
+from daodan.core.manifest_syntax import xml
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
-from daodan.core.preparation.jvm import DAEMON, parse_properties as _properties
+from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v9", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v10", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -88,7 +88,7 @@ def _unread(rel, error):
 
 
 def _properties_at(context, rel, gaps):
-    """The properties grammar locates declarations. Decode the keys and values as the JVM preparation does."""
+    """The keys and values of a `.properties` file with their lines, as the JVM preparation reads them."""
     if not getattr(context, "root", None):
         return {}, {}
     path = context.root / rel
@@ -99,16 +99,12 @@ def _properties_at(context, rel, gaps):
             if not path.is_file():
                 return {}, {}
             text = path.read_text(encoding="utf-8", errors="replace")
-        root, said, picked = tree("properties", text)
+        values, lines, unread = parse_properties(text)
     except (OSError, ValueError) as error:
         gaps.append(_unread(rel, error))
         return {}, {}
-    values, lines = {}, {}
-    for prop in picked(root, ("property",)):
-        key = prop.named_children[0]
-        value = next((said(child) for child in prop.named_children if child.type == "value"), "")
-        for name, decoded in _properties(f"{said(key)}={value}").items():
-            values[name], lines[name] = decoded, prop.start_point[0] + 1
+    if unread:  # the entries the grammar read stand, as `Properties.load` reads them
+        gaps.append(_unread(rel, ValueError(f"properties: {unread}")))
     return values, lines
 
 

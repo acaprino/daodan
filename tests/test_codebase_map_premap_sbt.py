@@ -88,3 +88,22 @@ def test_sbt_read_emits_command_files_builds_and_tests(tmp_path):
     nodes = {n["name"]: n for cf in record["command_files"] for n in cf["nodes"]}
     assert {"root:compile", "root:test", "core:compile", "api:test"} <= set(nodes)
     assert nodes["api:test"]["call"] == ["sbt", "-batch", "-no-colors", "api/test"]
+
+
+def test_a_show_that_fails_keeps_the_projects_sbt_showed_before_it():
+    """`libcore` is a project of another build (`In file:/work/lib/`): its bare id fails and ends the batch. `root` and
+    `core`, shown before it, stay units, and the gap names what sbt did not show."""
+    stdout = "\n".join([
+        "[info] set current project to shop (in build file:/work/)", "[info] In file:/work/", "[info] \t   core",
+        "[info] \t * root", "[info] In file:/work/lib/", "[info] \t   libcore",
+        "[info] core / thisProject", "[info] \tProject(id core, base: /work/core, configurations: List(compile))",
+        "[info] thisProject", "[info] \tProject(id root, base: /work, dependencies: List(ResolvedClasspathDependency("
+        "ProjectRef(file:/work/,core),None)), configurations: List(compile))"])
+    command = {"tool": "sbt", "argv": ["sh", "-c", sbt.SCRIPT], "cwd": ".", "env": {}, "phase": "prepare"}
+    record = sbt.read(None, [command], [{"returncode": 1, "root": "/work", "stdout": stdout,
+                                         "stderr": "[error] Not a valid project ID: libcore"}])
+    units = {u["name"]: (u["root"], u["depends_on"], u.get("display_name")) for u in record["facts"]["units"]}
+    assert units == {"core": ("core", [], None), "root": (".", ["core"], "shop")}
+    [gap] = record["gaps"]
+    assert (gap["kind"], gap["path"]) == ("model_partial", ".")
+    assert gap["detail"].startswith("sbt showed no thisProject of libcore: ") and "Not a valid" in gap["detail"]

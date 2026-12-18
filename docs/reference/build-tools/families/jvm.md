@@ -41,8 +41,9 @@ Gradle and Maven come only from verified official distributions
 
 - Step 4 always runs the pinned versions (`TOOLS` in `daodan/core/container_runner.py`).
 - Steps 5 and 7 follow the wrapper (`wanted`, `builders` in `daodan/core/preparation/jvm.py`): the `distributionUrl`
-  of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`; without a wrapper, the
-  pinned version.
+  of `gradle/wrapper/gradle-wrapper.properties` or `.mvn/wrapper/maven-wrapper.properties`, read with the properties
+  grammar as `java.util.Properties` reads it; without a wrapper, the pinned version. A wrapper whose
+  `distributionUrl` the grammar does not read is a gap, never the pinned version.
 - A Gradle URL must be `https://services.gradle.org/distributions/gradle-<version>-(bin|all).zip`; a Maven URL must be
   `apache-maven-<version>-bin.zip` on `repo.maven.apache.org` or `repo1.maven.org`. Any other site raises a gap and
   nothing is fetched from it.
@@ -63,7 +64,8 @@ Each tool has a model source in `daodan/core/premap/` that asks the tool itself 
 `premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven
 build declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
 `gradle/gradle-daemon-jvm.properties`, and the packages a pom, a Gradle script or `gradle/libs.versions.toml` names.
-The properties grammar identifies each wrapper and daemon setting, including its line. Wrapper configuration
+The properties grammar identifies each wrapper and daemon setting, including its line; a line it does not read is a
+`manifest_unreadable` gap, and the settings it read stand. Wrapper configuration
 belongs to the unit that the corresponding model supplies. The fast scan can report the tool version on its own.
 A toolchain value it cannot resolve is a `toolchain_undeclared` gap; so is the Java version of a Gradle build with
 settings and no daemon JVM file, at the build's folder, until Gradle's model configures the build and answers for it

@@ -711,6 +711,16 @@ def test_a_daemon_jvm_file_with_no_vendor_states_none_and_one_with_no_version_st
     assert "." in {g["path"] for g in gaps(record, "toolchain_undeclared")}
 
 
+def test_a_daemon_jvm_file_line_the_grammar_does_not_read_leaves_the_version_stated(tmp_path):
+    """`Properties.load`, Gradle's reader, takes an unclosed `${` as text; the grammar does not read that line, which is
+    a gap of its own, and the version on the next line is stated."""
+    _, _, record = build(tmp_path, "jvm_files", extra={DAEMON_FILE: "toolchainUrl.LINUX.X86_64=${\ntoolchainVersion=21\n"})
+    [java] = [t for t in record["toolchains"] if t["declared_in"].startswith(DAEMON_FILE)]
+    assert (java["version"], java["line"]) == ("21", 2)
+    assert [(g["path"], g["detail"]) for g in gaps(record, "manifest_unreadable")] == [
+        (DAEMON_FILE, "properties: syntax error: line 1")]
+
+
 def test_a_compiler_plugin_setting_is_named_by_its_path_in_the_pom(tmp_path):
     """D-226: a toolchain's field is its path in the pom, as `properties.maven.compiler.release` is, the plugin
     named by its artifactId: `<configuration><source>` of maven-compiler-plugin is
