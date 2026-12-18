@@ -31,7 +31,8 @@ from daodan.core.build_units import normalize_pypi_name, parse_error
 from daodan.core.premap import command_nodes, make, requirements, shell
 from daodan.core.preparation.base import inside
 
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v4", "reader"  # v4: a parse error by its line, never its text
+# v5: a make variable `!=` or `define` also sets is no recipe literal
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v5", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.py", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
