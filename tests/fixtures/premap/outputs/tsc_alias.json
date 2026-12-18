@@ -3,8 +3,7 @@
   "go": "go version go1.27.3 linux/amd64",
   "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
   "uv": "uv 0.11.28 (x86_64-unknown-linux-gnu)",
-  "renovate": "44.239.1",
-  "typescript": "6.0.2: the `tsc` BASES run, on its files outside the container"
+  "renovate": "44.239.1"
  },
  "runs": [
   {
@@ -34,108 +33,6 @@
     "stdout": "{\"problems\":[{\"name\":\"renovate\",\"level\":40,\"logContext\":\"78ec1411-0a84-4faf-8eb7-53f15a747571\",\"err\":{\"code\":\"MODULE_NOT_FOUND\",\"requireStack\":[\"/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\",\"/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\"],\"message\":\"Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\",\"stack\":\"Error: Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\\n    at require (node:internal/modules/helpers:157:16)\\n    at Object.<anonymous> (/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js:4:13)\\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\"},\"msg\":\"RE2 not usable, falling back to RegExp\"}],\"repositories\":{\"local\":{\"problems\":[],\"branches\":[],\"packageFiles\":{\"npm\":[{\"deps\":[],\"extractedConstraints\":{},\"managerData\":{\"packageJsonName\":\"web\",\"hasPackageManager\":false,\"yarnZeroInstall\":false,\"npmrcFileName\":null},\"skipInstalls\":true,\"packageFile\":\"package.json\"}]}}}}",
     "stderr": "{\"name\":\"renovate\",\"hostname\":\"modal\",\"pid\":393,\"level\":40,\"logContext\":\"78ec1411-0a84-4faf-8eb7-53f15a747571\",\"err\":{\"code\":\"MODULE_NOT_FOUND\",\"requireStack\":[\"/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\",\"/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\"],\"message\":\"Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\",\"stack\":\"Error: Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/dist/expose.js\\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\\n    at require (node:internal/modules/helpers:157:16)\\n    at Object.<anonymous> (/opt/node-v24.22.3-linux-x64/lib/node_modules/renovate/node_modules/re2/re2.js:4:13)\\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\"},\"msg\":\"RE2 not usable, falling back to RegExp\",\"time\":\"2026-11-15T10:47:18.510Z\",\"v\":0}\n",
     "root": "/work/tsc_alias"
-   }
-  },
-  {
-   "command": {
-    "tool": "tsc",
-    "argv": [
-     "tsc",
-     "--showConfig",
-     "-p",
-     "tsconfig.json"
-    ],
-    "cwd": "tools",
-    "env": {},
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 1,
-    "stdout": "tsconfig.json(1,13): error TS6053: File '@tsconfig/node20/tsconfig.json' not found.\nerror TS18003: No inputs were found in config file '/work/tsc_alias/tools/tsconfig.json'. Specified 'include' paths were '[\"**/*\"]' and 'exclude' paths were '[]'.\n",
-    "stderr": "",
-    "root": "/work/tsc_alias"
-   }
-  },
-  {
-   "command": {
-    "tool": "tsc",
-    "argv": [
-     "tsc",
-     "--showConfig",
-     "-p",
-     "tsconfig.app.json"
-    ],
-    "cwd": ".",
-    "env": {},
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n    \"compilerOptions\": {\n        \"target\": \"es2022\",\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\",\n        \"baseUrl\": \"./\",\n        \"paths\": {\n            \"@/*\": [\n                \"./src/*\"\n            ]\n        }\n    },\n    \"files\": [\n        \"./src/lib.ts\",\n        \"./src/main.ts\"\n    ],\n    \"include\": [\n        \"src\"\n    ]\n}\n",
-    "stderr": "",
-    "root": "/work/tsc_alias"
-   }
-  },
-  {
-   "command": {
-    "tool": "tsc",
-    "argv": [
-     "tsc",
-     "--showConfig",
-     "-p",
-     "tsconfig.json"
-    ],
-    "cwd": ".",
-    "env": {},
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n    \"compilerOptions\": {},\n    \"references\": [\n        {\n            \"path\": \"./tsconfig.app.json\"\n        },\n        {\n            \"path\": \"./tsconfig.node.json\"\n        }\n    ]\n}\n",
-    "stderr": "",
-    "root": "/work/tsc_alias"
-   }
-  },
-  {
-   "command": {
-    "tool": "tsc",
-    "argv": [
-     "tsc",
-     "--showConfig",
-     "-p",
-     "tsconfig.node.json"
-    ],
-    "cwd": ".",
-    "env": {},
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\n    \"compilerOptions\": {\n        \"module\": \"esnext\",\n        \"moduleResolution\": \"bundler\"\n    },\n    \"files\": [\n        \"./vite.config.ts\"\n    ],\n    \"include\": [\n        \"vite.config.ts\"\n    ]\n}\n",
-    "stderr": "",
-    "root": "/work/tsc_alias"
-   }
-  },
-  {
-   "command": {
-    "tool": "tsc",
-    "argv": [
-     "node",
-     "-e",
-     "const path = require('node:path'); const out = {};for (const file of process.argv.slice(1)) {  out[file] = null;  try {    const ts = require(require.resolve('typescript',      {paths: [path.dirname(path.resolve(file)), '/daodan/state/tools/npm/lib']}));    const host = {...ts.sys, readDirectory: () => [], onUnRecoverableConfigFileDiagnostic() {}};    const parsed = ts.getParsedCommandLineOfConfigFile(file, {}, host);    const base = parsed && ts.getPathsBasePath(parsed.options, host);    if (base) out[file] = path.relative(process.cwd(), base).split(path.sep).join('/') || '.';  } catch (error) { console.error(`${file}: ${error.message}`); }} process.stdout.write(JSON.stringify(out));",
-     "tools/tsconfig.json",
-     "tsconfig.app.json",
-     "tsconfig.json",
-     "tsconfig.node.json"
-    ],
-    "cwd": ".",
-    "env": {},
-    "phase": "execute"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "{\"tools/tsconfig.json\":null,\"tsconfig.app.json\":\".\",\"tsconfig.json\":null,\"tsconfig.node.json\":null}",
-    "stderr": ""
    }
   },
   {
