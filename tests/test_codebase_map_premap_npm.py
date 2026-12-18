@@ -1,7 +1,12 @@
-"""Replay the npm script listing through the pre-map and the two command boxes."""
+"""Replay the npm script listing through the pre-map and the two command boxes; run `npm.MODEL` with Modal's npm."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
 
 from daodan.core import premap, snapshot
 from daodan.core.delegated_tasks import commands, module_commands
@@ -130,6 +135,42 @@ def test_only_the_container_can_supply_the_package_name_or_a_hosted_git_origin(t
     assert not failed_record["units"]
     assert any(g["kind"] == "model_failed" and "npm query" in g["detail"] for g in failed_record["gaps"])
     assert any(g["kind"] == "model_partial" and "npm-package-arg" in g["detail"] for g in failed_record["gaps"])
+
+
+def test_a_query_the_memory_limit_killed_names_the_limit_on_each_folder_it_answers(tmp_path):
+    """`npm.MODEL` asks the root alone and answers the member from it: where the run's memory limit killed the queries
+    (137), the root and the member each have the cause with the run's limit, as their own queries would."""
+    root = {"name": "root", "workspaces": ["packages/*"]}
+    manifest = _project(tmp_path, {"package.json": json.dumps(root), "packages/a/package.json": '{"name": "a"}'})
+    killed = {"returncode": 137, "stdout": "", "stderr": ""}
+    said = json.dumps({".": dict.fromkeys(premap.npm.QUERIES, killed), "packages/a": "."})
+
+    def run(commands, **_):
+        return [{"returncode": 0, "stderr": "", "memory": 2 * 2**30,
+                 "stdout": "11.6.0" if "--version" in command["argv"] else said} for command in commands]
+
+    record = premap.write(manifest, sources=(premap.npm,), runner=run)
+    assert {g["path"] for g in record["gaps"] if g["kind"] == "model_failed"
+            and g.get("cause") == "killed at the memory limit of its run (2 GB)"} == {".", "packages/a"}
+
+
+def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp_path):
+    """`npm.MODEL` with the image's npm: a query a signal ended has 128 + its number (137 for the kill of the memory
+    limit), one that did not start 127; never no code, which `premap._killed` reads as a kill of the run."""
+    if not shutil.which("npm"):
+        pytest.skip("needs Node and npm in Modal")
+    bundled = str(Path(shutil.which("npm")).resolve().parents[1])
+    script = [shutil.which("node"), *(word.replace(premap.npm.NPM, bundled) for word in premap.npm.MODEL[1:]), "."]
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    killer = tmp_path / "bin" / "npm"
+    killer.parent.mkdir()
+    killer.write_text("#!/bin/sh\nkill -9 $$\n", encoding="utf-8")
+    killer.chmod(0o755)
+    for folder, code in ((killer.parent, 137), (tmp_path / "none", 127)):
+        done = subprocess.run(script, cwd=tmp_path, env={"PATH": str(folder)}, capture_output=True, text=True,
+                              timeout=60, check=True)
+        codes = {query: answer["returncode"] for query, answer in json.loads(done.stdout)["."].items()}
+        assert codes == dict.fromkeys(premap.npm.QUERIES, code)
 
 
 def test_deno_jsonc_retains_nested_workspace_imports_and_has_a_specifier_gap(tmp_path):

@@ -24,7 +24,7 @@ from daodan.core.premap import npm_lock, npm_start
 from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "npm", "bundled with Node", "model"  # the version that answers (`npm --version`) labels the facts
-CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v1")
+CACHE_KEYS = ("npm-registry-aliases-v2", "npm-command-files-v2", "npm-manager-gaps-v1", "npm-workspace-roots-v2")
 COMMAND_NODES = True
 COMMAND_MANIFESTS = ("package.json",)
 MODEL_FACETS = ("units", "workspace")
@@ -36,10 +36,13 @@ QUERIES = {"lock": [*QUERY, "--package-lock-only"], "tree": QUERY, "links": LINK
 NPM = f"{preparation.T}/node/lib/node_modules/npm"  # the npm of the pinned Node, the one `npm` runs
 # npm answers a folder from the tree of its workspace's root, which npm's config names as `npm query` there does
 # (`loadLocalPrefix`, with `@npmcli/map-workspaces`): `QUERIES` run once for each root, in its first folder (parents
-# first: the root's own), and each other folder of the root prints that folder.
-# `{folder: {query: {returncode, stdout, stderr}} | folder}`.
+# first: the root's own), and each other folder of the root prints that folder. A query's code is the one the runner's
+# shell records for a command (`container.command_lines`): 128 + the number of the signal that ended it (137, the
+# memory limit's kill: `premap._killed`), 127 where it did not start. `{folder: {query: {returncode, stdout, stderr}} |
+# folder}`.
 MODEL = ["node", "-e",
-         "const { spawnSync } = require('node:child_process'), path = require('node:path');"
+         "const { spawnSync } = require('node:child_process'), path = require('node:path'),"
+         " { signals } = require('node:os').constants;"
          f"const Config = require('{NPM}/node_modules/@npmcli/config');"
          f"const {{ definitions, flatten, shorthands }} = require('{NPM}/node_modules/@npmcli/config/lib/definitions');"
          f"const queries = Object.entries({json.dumps(QUERIES)});"
@@ -52,9 +55,10 @@ MODEL = ["node", "-e",
          "    if (asked.has(prefix)) { out[folder] = asked.get(prefix); continue; }"
          "    if (prefix) asked.set(prefix, folder);"
          "    out[folder] = Object.fromEntries(queries.map(([query, [command, ...args]]) => {"
-         "      const { status, stdout, stderr, error } = spawnSync(command, args, { cwd: folder, encoding: 'utf8',"
-         "        maxBuffer: Infinity });"
-         "      return [query, { returncode: status, stdout: stdout || '', stderr: error ? error.message : stderr }];"
+         "      const { status, signal, stdout, stderr, error } = spawnSync(command, args, { cwd: folder,"
+         "        encoding: 'utf8', maxBuffer: Infinity });"
+         "      return [query, { returncode: signal ? 128 + signals[signal] : status ?? 127, stdout: stdout || '',"
+         "        stderr: error ? error.message : stderr }];"
          "    }));"
          "  }"
          "  process.stdout.write(JSON.stringify(out));"
@@ -142,6 +146,8 @@ def _scripts(context, node: dict, root: str, manifest: dict, managers: dict) -> 
 
 
 def read(context: FactContext, commands: list[NativeCommand], results: list[CommandResult]) -> FactResult | None:
+    from daodan.core import premap
+
     manifests = npm_lock.manifests(context)
     managers = npm_start.named(manifests)
     answers: dict[str, dict | str] = {}
@@ -161,6 +167,11 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         said, base = _json(result), result.get("root")  # `MODEL`
         if isinstance(said, dict):
             answers = said
+            # A query the run's memory limit killed: the gap of a killed command, on each folder it is the answer of.
+            asked = [(folder, query, answer) for folder, own in said.items()
+                     for query, answer in (own if isinstance(own, dict) else said[own]).items()]
+            gaps += premap._killed([{"tool": "npm", "argv": QUERIES[q], "cwd": folder} for folder, q, _ in asked],
+                                   [{**answer, "memory": result.get("memory")} for _, _, answer in asked])
         else:
             stderr = (result["stderr"] or "").strip()[-400:]
             gaps += [{"kind": "model_failed", "path": folder, "detail": f"npm's config and npm query did not answer. "

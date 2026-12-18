@@ -56,7 +56,10 @@ One `node -e` process (`npm.MODEL`) takes the folders with a `package.json`, par
 config (`@npmcli/config`'s `loadLocalPrefix`, with `@npmcli/map-workspaces`) names the workspace root npm would answer
 it from. The three queries run in the first folder of each root; each other folder of that root prints that folder,
 since npm answers a member from its root's tree. A member that the root's answer does not list, as without npm's
-lockfile, has the `model_failed` gap its own query would give, with the root's errors.
+lockfile, has the `model_failed` gap its own query would give, with the root's errors. Each query's exit code is the
+one the runner's shell records for a command: 128 plus the number of the signal that ended it, 127 when it did not
+start. A query the run's memory limit killed (137) has the second `model_failed` gap of a killed Step 4 command
+([Node.js](families/node.md)), with the run's limit in GB, on the root and on each folder that has the root's answer.
 
 In folders with a possible Git shorthand, `node -e` calls `npm-package-arg.resolve` on dependency entries. The
 script reads the manifest as JSON and returns the domains of hosted repositories.
