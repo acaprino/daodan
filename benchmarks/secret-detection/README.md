@@ -978,6 +978,18 @@ label:
 A short database password (COV-05: 6 to 17 characters in the corpus) needs no rule: it is a chosen value, which
 «still goes as the project wrote it» (the owner's rule of 10 December 2026); the minimum of 20 characters stays.
 
+**Results**, measured on 18 December 2026 against the catalog of the stage's base (873 rules), on the 589 findings
+of the 80 projects and the 366 of the extra corpus.
+
+- Rule 36 is taken. The 56 variants (two for each of the 28 `dotenv` patterns, 929 rules) leave the findings of both
+  corpora as they were, byte for byte, and the 291 negatives masked; `--check-settings`, now under `compose.yaml`
+  too, makes no hit in 9,810 checks (8,175 under the five paths before); the probes pass 387 of 387, their CSV the
+  same. The 12 reviewed names are masked in the 7 YAML forms (84 of 84). Time on the corpus (`measure_rules.py
+  --times`, runs interleaved with the base's): 64.7 s and 66.0 s before, 66.3 s and 65.2 s after, a ratio of 1.006.
+  Outside the forms, each a strict xfail (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`): a
+  Dockerfile's `ENV`, JSON (`app.json`), TOML, a YAML block scalar, GitLab's `description:` before `value:` and
+  Compose's `- KEY="value"`.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs

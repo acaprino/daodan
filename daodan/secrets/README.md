@@ -82,6 +82,14 @@ Use a value expression with no capturing groups and set `secretGroup` to 2. At b
 adds the file scope from `ENV_PATTERNS`, line boundaries, optional `export`, paired quotes and a
 trailing comment. It emits ordinary RE2 variants into the single runtime catalog. The quote groups
 keep delimiters out of the selected value. A file with several assignments is checked line by line.
+The same names are read in YAML (rule 36 of [the benchmark](../../benchmarks/secret-detection/README.md)): two more
+variants of each pattern, `daodan:<id>#yaml` and `daodan:<id>#yaml-item`, scoped to `.yaml` and `.yml` files, read the
+map entry (`KEY: value`, the key quoted or not, in a list item or not: Compose's `environment`, GitHub Actions's
+`env`, GitLab CI's `variables`), the entry whose `value:` is on the next line (Kubernetes's `- name: KEY`, GitLab's
+`KEY:`) and Compose's list item (`- KEY=value`, quoted whole or not), with the pattern's expression and check. List
+both in the pattern's identity and give them its overrides
+(`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). A Dockerfile's `ENV`, JSON, TOML,
+a block scalar and GitLab's `description:` before `value:` are not read.
 
 Use the existing provider ID where the credential is identifiable. For an opaque setting use
 `dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.

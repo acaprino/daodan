@@ -90,12 +90,25 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
+# The YAML forms of a named setting (rule 36 of the benchmark), each a variant `<id>#<form>` of its `dotenv` pattern:
+# `yaml` is a map entry (`KEY: value`: Compose's `environment`, GitHub Actions's `env`, GitLab CI's `variables`) or an
+# entry whose `value:` is on the next line (Kubernetes's `EnvVar`, `- name: KEY`; GitLab CI's `KEY:`), `yaml-item`
+# Compose's list item (`- KEY=value`). Any YAML file: Kubernetes, Compose (`-f`) and CI files take any name. A YAML
+# parser (PyYAML, tree-sitter-yaml) was weighed: the engine reads every catalogue as RE2 rules over a text, decoded
+# base64 too, and masks ranges of it, so a parser would be a second reader beside it; the forms are rules, as the
+# environment file's is, and their limits (a block scalar, JSON, TOML) are known gaps with tests.
+FORMS = ("yaml", "yaml-item")
+YAML = r"(?i)\.ya?ml\z"
+
+
 def _dotenv_rule(rule: dict) -> dict:
     """Turn exact setting names and a value shape into an ordinary, path-scoped catalog variant.
 
     The masker needs original text ranges, including quotes and comments around the literal. A dotenv
     reader returns decoded values. Use the same filename globs as classification, restricted to literal
     segments and stars, so a change in glob syntax needs review before publishing the next catalog.
+    `dotenv` is `True` for an environment file, or one of `FORMS`; every form keeps the three groups (the quotes
+    and the value) that `configured_literal` and `mnemonic` read.
     """
     if any("?" in glob or "[" in glob for glob in ENV_PATTERNS):
         raise ValueError("review the dotenv path patterns")
@@ -107,12 +120,22 @@ def _dotenv_rule(rule: dict) -> dict:
     if rule.get("secretGroup") != 2 or not rule.get("regex"):
         raise ValueError("dotenv rules require a value expression and secretGroup 2")
     keys = "|".join(names)
-    expression = (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*"
-                  rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""")
+    value = rf"""(["']?)({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$"""
+    key = rf"""["']?(?:{keys})["']?"""
+    forms = {True: (rf"(?m)^[ \t]*(?:export[ \t]+)?(?:{keys})[ \t]*=[ \t]*" + value,
+                    rf"(?i)(?:^|[/\\])(?:{paths})\z"),
+             "yaml": (rf"(?m)^[ \t]*(?:-[ \t]+)?(?:{key}[ \t]*:[ \t]+|(?:name:[ \t]*{key}|{key}[ \t]*:)"
+                      rf"[ \t]*(?:#[^\r\n]*)?\r?\n[ \t]*value:[ \t]+)" + value, YAML),
+             "yaml-item": (rf"""(?m)^[ \t]*-[ \t]+(["']?)(?:{keys})=({rule["regex"]})(["']?)[ \t]*(?:#[^\r\n]*)?\r?$""",
+                           YAML)}
+    form = rule.get("dotenv")
+    if form is not True and form not in FORMS:
+        raise ValueError("unsupported dotenv form")
+    expression, path = forms[form]
     check = rule.get("check", "configured_literal")
     if check not in ("configured_literal", "mnemonic"):
         raise ValueError("unsupported dotenv check")
-    return {**rule, "regex": expression, "path": rf"(?i)(?:^|[/\\])(?:{paths})\z", "check": check}
+    return {**rule, "regex": expression, "path": path, "check": check}
 
 
 def engine_rule(rule: dict, source: str = "betterleaks") -> dict | str:
@@ -240,8 +263,19 @@ def _secretlint(files: list[bytes]) -> list[dict]:
     return secretlint.read(load()["secretlint"], files[0])
 
 
+def _daodan(files: list[bytes]) -> list[dict]:
+    """The register's own `patterns`, each named setting (`dotenv`) followed by its YAML forms (`FORMS`), `<id>#<form>`:
+    the register gives each its identity and overrides, as it does the pattern's."""
+    read = []
+    for pattern in load()["patterns"]:
+        read.append(pattern)
+        if pattern.get("dotenv") is True:
+            read.extend({**pattern, "id": f"{pattern['id']}#{form}", "dotenv": form} for form in FORMS)
+    return read
+
+
 READERS = {"secretlint": _secretlint, "gitleaks": _gitleaks, "betterleaks": _betterleaks, "kingfisher": _kingfisher, "titus": _titus,
-           "daodan": lambda files: load()["patterns"]}
+           "daodan": _daodan}
 
 
 def files(source: str, fetched: Iterable[Path] = ()) -> list[bytes]:

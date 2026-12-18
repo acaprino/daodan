@@ -165,8 +165,9 @@ pinned sources, custom rules and promotion. Source attribution stays in the cata
 Daodan IDs. Project comments cannot disable a rule.
 
 [Scoped literals](../../../daodan/secrets/README.md#named-configuration-settings) cover a limited set of
-named assignments in environment files and specific Django, Flask, Maven and Gradle settings. A
-`dotenv.*` finding identifies the purpose of the setting. The value alone may have no identifiable issuer.
+named assignments in environment files and YAML files (Compose, Kubernetes, CI) and specific Django, Flask, Maven
+and Gradle settings. A `dotenv.*` finding identifies the purpose of the setting. The value alone may have no
+identifiable issuer.
 
 `_mask` replaces matched ranges with `*` in UTF-16 units and keeps line breaks. Rules scoped to paths
 need the original path, including directories. Context packets check such files before slicing the
@@ -220,7 +221,7 @@ Betterleaks's rule for `password = value`, with its own filters, reports 1,865 t
 | Project text outside the environment file checks can still enter local indexes without a secret scan | high | `source_files.iter_walked`, `retrieval._documents` | scan before text enters the graph |
 | Measured misses of the rules Daodan runs: a unique token followed by a character the widened suffix does not end it at (`\|`, `(`, `!`, `?` and the like; rules 26 and 30 of the benchmark end it at `<>&,)]}` and `:[{#@` too); a name-bound value (no prefix of its own) followed by anything but a quote, a space or `;`; nine documented formats no rule reads (`tests/test_secrets_adversarial.py`, `KNOWN`) | medium | [the register](../../upstream-gaps.md#register-of-forks-and-gaps) | the fix upstream, then the release that holds it |
 | A random value without a digit at a named setting stays readable: `configured_literal` wants a digit, as Gitleaks's and Betterleaks's generic rules drop `^[a-zA-Z_.-]+$` (one 20-character base64url key in 30, 0.36 % of 32-character base62 ones). An entropy floor (rule 31 of the benchmark) masks it, but also the reference `settings.DB_PASSWORD` and two placeholders that Daodan's tests keep readable | medium | `checks.configured_literal`, `test_a_random_value_without_a_digit_is_masked_at_every_named_setting` | rule 31, if the owner accepts those masks; otherwise Betterleaks's token-efficiency filter (a BPE vocabulary), which tells a random value from a reference and which the engine does not run |
-| Named settings are read only in `.env`-family files: `POSTGRES_PASSWORD` and the like in a Compose `environment`, a Kubernetes `env` or a CI `env` stay readable (seven of the 80 corpus projects, review of 17 December 2026) | medium | `patterns._dotenv_rule`, `ENV_PATTERNS` | measure the named settings under those paths, as `false_positives.check_settings` does for `.env` |
+| Named settings are read in `.env`-family files and in YAML's map entry, `value:` entry and list item (rule 36 of the benchmark: Compose, Kubernetes, GitHub Actions, GitLab CI); a Dockerfile's `ENV`, JSON (`app.json`), TOML, a YAML block scalar, GitLab's `description:` before `value:` and Compose's `- KEY="value"` stay readable | medium | `patterns._dotenv_rule`, `FORMS`, `test_a_named_setting_outside_its_read_forms_is_a_known_gap` | another form, measured as rule 36 measured the YAML ones |
 | Container rows, the build log and the live phase output are scanned only when the project has private `.env` values | medium | `container.mask_row` | scan them whatever the environment holds |
 | The text scanner skips binary PKCS#12 key stores. Gitleaks reports three by file type in the corpus. | medium | [the secret-detection benchmark](../../../benchmarks/secret-detection/README.md#attribution-and-remaining-technologies) | handle binary files separately at the disclosure boundary |
 | Process values passed with `-e` can appear in the host's process list during the authorised phase | medium | `container.exported`, `run_once` | pass a private environment file with mode `0600` |

@@ -14,6 +14,10 @@ generator writes the whole key as that prefix and the base64 of the presigned UR
 
 Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
 read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
+
+Named settings in YAML (rule 36 of the benchmark): the names of an environment file hold a literal in the forms their
+tools write in YAML too, Compose's `environment` (a map, a list), Kubernetes's `EnvVar`, GitHub Actions's `env` and
+GitLab CI's `variables`; the names, the value's shape and its checks are those of the environment file.
 """
 from __future__ import annotations
 
@@ -328,3 +332,85 @@ def test_a_django_secret_key_in_an_environment_file_is_masked_whole(quote):
     for placeholder in ("${SECRET_KEY}", "$(openssl rand -base64 32)", "changeme"):
         text = f"SECRET_KEY={quote}{placeholder}{quote}\n"
         assert secret_mask.masked(text, ".env")["text"] == text
+
+
+# Rule 36 of the benchmark: each form as its tool's reference writes it, with the file names it takes.
+YAML_FORMS = {
+    "compose map": ("docker-compose.yml", "services:\n  db:\n    environment:\n      {key}: {value}\n"),
+    "compose map, quoted": ("compose.yaml", 'services:\n  db:\n    environment:\n      "{key}": "{value}"  # rotate\n'),
+    "compose list": ("compose.yml", "services:\n  db:\n    environment:\n      - {key}={value}\r\n"),
+    "compose list, quoted": ("deploy/docker-compose.prod.yaml", "    environment:\n      - '{key}={value}'\n"),
+    "kubernetes env": ("k8s/deployment.yaml",
+                       "      containers:\n      - name: db\n        env:\n        - name: {key}\n          value: \"{value}\"\n"),
+    "github actions env": (".github/workflows/ci.yml", "jobs:\n  test:\n    env:\n      {key}: {value}\n"),
+    "gitlab ci variables": (".gitlab-ci.yml", "variables:\n  {key}:\n    value: '{value}'\n    description: rotate\n"),
+}
+SETTINGS = [  # a name of each kind of value, with the identity it is masked as
+    ("POSTGRES_PASSWORD", _literal("yaml postgres"), "dotenv.password"),
+    ("JWT_SECRET", _literal("yaml jwt"), "dotenv.signing-secret"),
+    ("NX_CLOUD_ACCESS_TOKEN", _literal("yaml nx"), "dotenv.access-token"),
+    ("RAILS_MASTER_KEY", _literal("yaml rails"), "rails.master-key"),
+    ("SEED_PHRASE", " ".join(["zexample"] * 12), "wallet.mnemonic"),
+]
+
+
+@pytest.mark.parametrize("form", sorted(YAML_FORMS))
+@pytest.mark.parametrize("key, value, identity", SETTINGS)
+def test_a_named_setting_is_masked_in_its_yaml_forms(form, key, value, identity):
+    from daodan.core import secret_mask
+
+    name, template = YAML_FORMS[form]
+    text = template.format(key=key, value=value)
+    checked = secret_mask.masked(text, name)
+    assert checked["text"] == text.replace(value, "*" * len(value))
+    assert checked["kinds"] == [identity]
+
+
+@pytest.mark.parametrize("name, text", [
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: changethis\n"),  # short: it goes as written (owner, 10 December 2026)
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it}\n"),
+    ("docker-compose.yml", "      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}\n"),
+    (".github/workflows/ci.yml", "      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}\n"),
+    ("k8s/deployment.yaml", "        - name: POSTGRES_PASSWORD\n          valueFrom:\n            secretKeyRef: {name: db, key: pw}\n"),
+    ("docker-compose.yml", "      postgres_password: " + _literal("lower case") + "\n"),  # names are exact
+    ("docker-compose.yml", "      POSTGRES_USER: " + _literal("user") + "\n"),
+    ("docker-compose.yml", "      POSTGRES_PASSWORD_FILE: /run/secrets/" + _literal("file") + "\n"),
+    ("docker-compose.yml", "      # POSTGRES_PASSWORD: " + _literal("comment") + "\n"),
+    ("docker-compose.yml", "      - POSTGRES_PASSWORD=" + "a" * 32 + "\n"),  # `configured_literal`: a digit and a letter
+    ("docker-compose.yml", "      POSTGRES_PASSWORD: '" + _literal("quotes") + '"\n'),
+    ("compose.json", '{"POSTGRES_PASSWORD": "' + _literal("json") + '"}\n'),  # not YAML
+    ("notes.md", "      POSTGRES_PASSWORD: " + _literal("prose") + "\n"),
+])
+def test_yaml_forms_leave_short_values_references_and_other_files_alone(scanner, name, text):
+    assert not masked(scanner, text, name)
+
+
+def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides():
+    register = patterns.load()
+    owner = {ref: name for name, refs in register["identities"].items() for ref in refs}
+    named = [rule for rule in register["patterns"] if rule.get("dotenv") is True]
+    assert len(patterns.READERS["daodan"]([])) == len(register["patterns"]) + len(patterns.FORMS) * len(named)
+    for rule in named:
+        ref = f"daodan:{rule['id']}"
+        for form in patterns.FORMS:
+            assert owner[f"{ref}#{form}"] == owner[ref]
+            assert register["overrides"].get(f"{ref}#{form}") == register["overrides"].get(ref)
+    with pytest.raises(ValueError, match="unsupported dotenv form"):
+        patterns.engine_rule(dict(named[0], dotenv="json"), "daodan")
+
+
+@pytest.mark.xfail(strict=True, reason="rule 36 of the benchmark reads a named setting in an environment file and in "
+                   "YAML's map entry, entry with `value:` on the next line and list item: a Dockerfile's `ENV`, JSON, "
+                   "TOML, a YAML block scalar, GitLab's `description:` before `value:` and Compose's `- KEY=\"value\"` "
+                   "stay a known gap")
+@pytest.mark.parametrize("name, template", [
+    ("Dockerfile", "ENV POSTGRES_PASSWORD={value}\n"),
+    ("app.json", '{{"env": {{"POSTGRES_PASSWORD": "{value}"}}}}\n'),
+    ("config.toml", 'POSTGRES_PASSWORD = "{value}"\n'),
+    ("compose.yaml", "      POSTGRES_PASSWORD: >-\n        {value}\n"),
+    (".gitlab-ci.yml", "variables:\n  POSTGRES_PASSWORD:\n    description: rotate\n    value: '{value}'\n"),
+    ("compose.yaml", '      - POSTGRES_PASSWORD="{value}"\n'),
+])
+def test_a_named_setting_outside_its_read_forms_is_a_known_gap(scanner, name, template):
+    value = _literal("gap " + name + template)
+    assert ("dotenv.password", value) in masked(scanner, template.format(value=value), name)
