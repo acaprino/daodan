@@ -14,7 +14,8 @@
         "cd viewer && npx --no sigrid-check start",
         "cd viewer && npx --no sigrid-check pipeline",
         "\"$RUNNER_TEMP/venv/bin/pytest\" tests/test_module_taxonomy.py tests/references/test_reference.py tests/references/test_real_references.py tests/references/test_case_pages.py tests/references/test_project_files.py tests/references/test_verify_corpus.py -q",
-        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py -m \"not security_integration\" -q"
+        "\"$RUNNER_TEMP/venv/bin/pytest\" --noconftest tests/test_security.py tests/test_security_transport.py tests/test_versions.py tests/test_codebase_map_project_file.py -m \"not security_integration\" -q",
+        "PYTHONPATH=. \"$RUNNER_TEMP/venv/bin/python\" benchmarks/project-history/measure.py"
       ]
     },
     "windows": {
