@@ -900,6 +900,53 @@ probes pass 387 of 387 and the scoped settings 9,920 checks. The owner chooses, 
 back Betterleaks's `ibm-cloud-user-api-key` and the other rules of the table, or to retire `posthog.project-api-key` as
 a public key.
 
+### Microsoft security-utilities, 18 December 2026
+
+**Question.** The owner's decision of 18 December 2026 (INTAKE-13 of the review): Microsoft's
+[security-utilities](https://github.com/microsoft/security-utilities) (MIT) as a sixth catalogue, of which only the
+patterns it marks `Identifiable` or `FixedSignature` are taken. Do they mask what the catalog leaves, and at what cost?
+
+**The source.** Its rules are data, `GeneratedRegexPatterns/PreciselyClassifiedSecurityKeys.json`, which its own command
+writes from its high-confidence models (`src/Microsoft.Security.Utilities.Cli/ExportDetectionsCommand.cs`), in RE2's
+syntax (its tests run them in RE2 too, `RE2RegexEngine.cs`): `Id`, `Name`, `Label`, `DetectionMetadata`, `Pattern`
+(the secret in the group `refine`, the one its scanner takes, `RegexPattern.GetDetections`), `Signatures` (literals of
+which one must occur, in its case, before the pattern runs), `CreatedVersion`, `LastUpdatedVersion`. Its git tags stop at
+v1.4.22: a release is a branch (`release/v1.21.0`) and a NuGet package (`Microsoft.Security.Utilities.Core` 1.21.0, 15
+October 2025, the latest), whose `.nuspec` names the same commit, `a164cb75`; `main` holds the same file. Of its 79
+patterns, 74 hold the flag `FixedSignature`, alone (3) or within `Identifiable` (71; `Identifiable = FixedSignature |
+EmbeddedChecksum | HighEntropy | HighConfidence` in `src/Microsoft.Security.Utilities.Core/DetectionMetadata.cs`); five
+do not (Azure DevOps's legacy PAT, the legacy Cosmos DB, messaging and storage credentials, Databricks's PAT). The 74
+have 68 distinct expressions: upstream tells Azure Search's query and admin keys, IoT Hub's three keys and API
+Management's four apart only by the checksum seed `GetMatchIdAndName` tries. The Id `SEC101/199` names two patterns
+(Event Grid's identifiable key and its legacy common annotated one). It ships no example: its tests generate keys in C#
+(each class's `GenerateTruePositiveExamples`, and for NuGet alone `GenerateFalsePositiveExamples`: a key of mixed case,
+which `GetMatchIdAndName` drops).
+
+**Decision rule**, written on 18 December 2026 before the measure:
+
+30. (C2-microsoft) security-utilities 1.21.0 enters as a catalogue read as data: `PreciselyClassifiedSecurityKeys.json`
+    at commit `a164cb75`, by its sha256, each pattern under its `Id` and `Name`. Only the patterns whose
+    `DetectionMetadata` holds `FixedSignature` are read; the others are listed in the intake report with their flags.
+    The secret is the group `refine`, the keywords its `Signatures` in lower case; no filter of `GetMatchIdAndName` runs
+    (the checksum, NuGet's case, the provider list of `SEC101/200`), as rule 22's choice runs none. A pattern joins the
+    identity of its credential when the catalog has one, patterns of one expression share one, and the others get
+    identities of their own. Each pattern is measured against the catalog without the source: it enters when it masks,
+    whole, a secret that catalog leaves or masks in part, of the values sampled from its expression (rule 29's
+    `containment.py`), of the source's own true-positive forms rebuilt at run time as its generators write them (a key
+    with its Marvin32 checksum; alone, after `=` and before `;`), of the 80 projects, of the extra corpus or of the
+    catalogues' positive examples; and when it masks no `not_secret` on the 80 projects or the extra corpus (rule 9)
+    and no negative example that catalog leaves but rule 10's. A value upstream's own filter drops (NuGet's mixed case,
+    its negative example, and a sampled value of mixed case) counts as no gain; masked, it is rule 10's sample key of a
+    wrong form. `SecretScanningSampleToken`, «a non-functional secret scanning sample token» by its `Label`, is no
+    credential: it has nothing to gain (rule 10) and goes under `except`. A pattern that does not enter goes under
+    `except` with what it adds or its harm. The legacy common annotated patterns that name a provider prefer their
+    identity over `SEC101/200`'s on the same interval (`prefer_over`), since upstream names a key `SEC101/200` only when
+    its provider is none of theirs (`LegacyCaskProviderSignatures`); any other additional label is recorded. With the
+    patterns that enter, the Stack Analyzer probes and the scoped settings pass as before and the time on the corpus
+    grows by less than 10 % (interleaved); otherwise the source does not enter and the measure is written here. Rule 8
+    is not measured: the source is a .NET library, with no executable here, and its expressions are written in RE2's
+    syntax.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
