@@ -27,6 +27,8 @@ import { ProjectFileCommands } from './project-screen.tsx';
 import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
+import { askKeys } from './dialogue.ts';
+import { explorationActions, ExplorationScreen } from './exploration-screen.tsx';
 import { serviceLine } from './notices.ts';
 import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
 import { overviewActions, OverviewScreen } from './overview-screen.tsx';
@@ -47,6 +49,7 @@ const PLACES: Screen[] = [
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
   { id: 'code', label: 'Codice', icon: 'code', command: 'Vai al Codice', Screen: CodeScreen, actions: codeActions },
+  { id: 'exploration', label: 'Esplorazione', icon: 'comment', command: 'Vai all’Esplorazione', Screen: ExplorationScreen, actions: explorationActions },
   { id: 'engine', label: 'Motore', icon: 'ai', command: 'Vai a Motore e domande', Screen: EngineScreen, actions: engineActions },
 ];
 
@@ -126,9 +129,11 @@ function App() {
   };
   // The drawer of the requests opens by itself when something new asks, and moves no focus; closed by the person, it waits for something
   // else. Where it is not beside the page but over it, what asks is said, and the button opens it. With Daodan not in front Windows says it.
-  const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length);
+  const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length), asks = askKeys(s.server?.dialogue);
   useEffect(() => {
     if (!asksNow(requests, s.kept.requestsClosed)) return;
+    // What the exploration asks is answered in its conversation: on its screen the request is already in sight, and no drawer covers it.
+    if (s.kept.screen === 'exploration' && !asksNow(requests.filter(key => !asks.includes(key)), s.kept.requestsClosed)) return;
     if (tight) notify(waiting, { id: 'daodan.requests', actions: [{ label: 'Richieste', items: [{ id: 'open', label: 'Apri', onClick: ask }] }] });
     else ask();
     if (s.kept.desktopNotices) void window_.tell(waiting, 'Apri Daodan per rispondere.', ask);

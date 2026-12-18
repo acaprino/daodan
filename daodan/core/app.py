@@ -33,6 +33,8 @@ answers «always» and «block» (`egress`); those of a file received from someo
 (`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
 file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
 before.
+The UI exploration talks to the person through its conversation (`ui_dialogue`): the page reads it and answers what it
+asks at `/api/app/dialogue`.
 An analysis always runs the project's tests and starts its apps in Daodan's container (what the person chose, else
 each slot's preselection); only the person turns that off, before it starts (`_off`).
 """
@@ -58,6 +60,7 @@ from daodan.core import app_view  # noqa: E402
 from daodan.core import commands  # noqa: E402
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core.dynamic import ui_dialogue  # noqa: E402
 from daodan.core import engines  # noqa: E402
 from daodan.core import llm_orchestrator  # noqa: E402
 from daodan.core import project_file  # noqa: E402
@@ -336,6 +339,7 @@ class App:
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
                 "egress": egress.groups([project]) if project is not None else [],
+                "dialogue": ui_dialogue.summary(project) if project is not None else None,
                 "commands": kept}
 
     def _project(self, context: dict | None = None) -> str:
@@ -351,6 +355,20 @@ class App:
         """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
         | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
         egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        return self.state({})
+
+    def dialogue(self, query: dict) -> dict:
+        """The conversation of the selected checkout's UI exploration after message `after` (`ui_dialogue.messages`)."""
+        return ui_dialogue.messages(self._project(), int(query.get("after", 0)))
+
+    def dialogue_reply(self, body: dict) -> dict:
+        """What the person says in that conversation: `{"ask": id, "value": text | null}` answers or declines a
+        request (`ui_dialogue.reply`), `{"say": text}` writes to the exploration (`ui_dialogue.tell`). Only this
+        action answers: MCP and the command line only read."""
+        if "ask" in body:
+            ui_dialogue.reply(self._project(), body.get("ask"), body.get("value"))
+        else:
+            ui_dialogue.tell(self._project(), body.get("say"))
         return self.state({})
 
     def command(self, body: dict) -> dict:
@@ -1436,9 +1454,11 @@ class App:
                   "/api/app/project/conflicts": self.project_conflicts,
                   "/api/app/project/field": self.project_field, "/api/app/project/records": self.project_records,
                   "/api/app/project/network": self.project_network,
-                  "/api/app/engine/harnesses": self.engine_harnesses}
+                  "/api/app/engine/harnesses": self.engine_harnesses,
+                  "/api/app/dialogue": self.dialogue}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
+                   "/api/app/dialogue": self.dialogue_reply,
                    "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/engine/models": self.engine_models,
                    "/api/app/probe": self.probe, "/api/app/ask": self.ask, "/api/app/ask/stop": self.stop_ask,
