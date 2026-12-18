@@ -619,9 +619,10 @@ def _check_rows(facts: dict) -> None:
 
 def _killed(commands: list[dict], results: list[dict]) -> list[dict]:
     """A gap for each command the memory limit of its run killed: exit 137, or no exit status where the kill ended the
-    run's shell before the command wrote one; the commands after it in that shell never started, give no status either
-    and have no gap of their own. The run's time limit ends the whole run, which raises (`container_runner`): no answer
-    reaches here. Under its source's own `timeout`, 137 is also `timeout`'s, and the source says both
+    run's shell before the command wrote one; the commands after it in that shell never started and give no status
+    either: they have no killed gap of their own, and their source still reads each as a command with no status. The
+    run's time limit ends the whole run, which raises (`container_runner`): no answer reaches here. Under its source's
+    own `timeout`, 137 is also `timeout`'s, and the source says both
     (`entry_points.frameworks.stopped`). A runner that does not say the limit (`memory`) gets no number; a run that had
     the most a pre-map run gets (`container.MEMORY`) gets no more from memory freed on the machine."""
     from daodan.core.container import MEMORY
