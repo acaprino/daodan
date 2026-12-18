@@ -29,14 +29,9 @@ def recorded(name: str) -> dict:
                       gzip.decompress((RUNS / f"{name}.json.gz").read_bytes()).decode("utf-8"))
 
 
-# A command no recording holds did not run, as `container.run_commands` says of one: no invented answer. Gradle's run
-# in the folder of an included build with its own settings is one (`gradle.read` leaves it to the including build's).
-NOT_RUN = {"returncode": None, "stdout": "", "stderr": "", "root": "/work"}
-
-
 def replay(*names: str):
     table = {json.dumps(run["command"], sort_keys=True): run["result"] for name in names for run in recorded(name)["runs"]}
-    return lambda commands: [table.get(json.dumps(command, sort_keys=True), NOT_RUN) for command in commands]
+    return lambda commands: [table[json.dumps(command, sort_keys=True)] for command in commands]
 
 
 def build(tmp_path, name: str, sources, files: dict | None = None, answers: str | None = None) -> dict:
@@ -167,45 +162,16 @@ def test_gradle_runs_in_each_build_s_root_with_the_registries_open():
                for c in commands)
 
 
-def test_a_build_with_its_own_settings_is_configured_in_its_folder_unless_a_build_above_configured_it(tmp_path):
-    """`samples/demo` has its own settings and the root build does not include it: Gradle configures it in its own
-    folder, so its project is a unit, its start is stated and the Java gap at its root is answered. `tooling`, which
-    the root includes and configured, keeps the root's answer: its own run (which fails alone) is not read. `sub`,
-    a project of the root build with settings of its own, is the root's project: its own run is not a second unit."""
-    files = {"settings.gradle.kts": 'rootProject.name = "shop"\ninclude("sub")\nincludeBuild("tooling")\n',
-             "build.gradle.kts": "plugins { java }\n", "tooling/settings.gradle.kts": 'rootProject.name = "tooling"\n',
-             "tooling/build.gradle.kts": "plugins { java }\n", "sub/settings.gradle.kts": 'rootProject.name = "sub"\n',
-             "sub/build.gradle.kts": "plugins { application }\n",
-             "samples/demo/settings.gradle.kts": 'rootProject.name = "demo"\n',
-             "samples/demo/build.gradle.kts": "plugins { application }\n"}
-    project = tmp_path / "proj"
-    for rel, text in files.items():
-        (project / rel).parent.mkdir(parents=True, exist_ok=True)
-        (project / rel).write_text(text, encoding="utf-8")
-    manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.read_project(project, manifest)
-
-    def build(folder, name, nested, *subprojects):
-        return {"kind": "build", "root": f"/work{folder}", "name": name, "nested": nested, "gradle": "9.9.1",
-                "projects": [{"path": path, "dir": f"/work{folder}{sub}", "buildFileExists": True,
-                              "buildFile": f"/work{folder}{sub}/build.gradle.kts"}
-                             for path, sub in ((":", ""), *subprojects)]}
-
-    def configured(folder, name, *applies, path=":"):
-        return {"kind": "project", "build": name, "path": path, "buildFile": f"/work{folder}/build.gradle.kts",
-                "uses": [], "facts": {}, "applies": list(applies)}
-
-    def answer(returncode, *records):
-        return {"returncode": returncode, "root": "/work", "stderr": "alone it fails" if returncode else "",
-                "stdout": "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)}
-    answers = {".": answer(0, build("", "shop", False, (":sub", "/sub")), build("/tooling", "tooling", True),
-                           configured("", None), configured("/sub", None, "application", path=":sub"),
-                           configured("/tooling", "tooling")),
-               "sub": answer(0, build("/sub", "sub", False), configured("/sub", None, "application")),
-               "tooling": answer(1), "samples/demo": answer(0, build("/samples/demo", "demo", False),
-                                                            configured("/samples/demo", None, "application"))}
-    record = premap.write(manifest, sources=(jvm_files, gradle),
-                          runner=lambda commands: [answers[command["cwd"]] for command in commands])
+def test_gradle_runs_once_per_build_and_never_in_a_fixture_among_a_project_s_resources(tmp_path):
+    """`samples/demo` has its own settings and no build includes it: Gradle configures it in its folder, so its project
+    is a unit and its start is stated. `tooling`, which the root includes and configured, `sub`, a project of the root
+    build with settings of its own, and `src/test/resources/fixture`, a TestKit fixture among the root project's test
+    resources, run no Gradle in the container: the root's answer stands for them, the fixture is no unit, and the Java
+    gap jvm-files leaves at each folder is answered."""
+    runs = {run["command"]["cwd"]: run["result"] for run in recorded("gradle/nested-builds")["runs"]}
+    assert {cwd: bool(result["stdout"]) for cwd, result in runs.items()} == {
+        ".": True, "sub": False, "tooling": False, "samples/demo": True, "src/test/resources/fixture": False}
+    record = gradle_build(tmp_path, "nested-builds", sources=(jvm_files, gradle))
     assert sorted((u["root"], u["name"], u.get("display_name")) for u in record["units"]
                   if u["kind"] == "gradle-project") == [
         (".", ":", "shop"), ("samples/demo", ":", "demo"), ("sub", ":sub", None), ("tooling", ":tooling", "tooling")]
