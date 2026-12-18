@@ -61,7 +61,7 @@ RULE_KEYS = {
 # Betterleaks's and Gitleaks's generator closes a token with `secretSuffix` (`cmd/generate/config/utils/generate.go`):
 # a quote, a space, `;`, an escaped line break or the end. A unique token (`generateUniqueTokenRegex`: `\b(` and the
 # secret before the suffix) followed by `<` (XML, a plist), `&` (a query), `,`, `)`, `]`, `}`, `>`, `:` (a URL's user,
-# `curl -u`), `[`, `{`, `#` or `@` is then lost: rules 26 and 30 of the benchmark widen its suffix by those characters
+# `curl -u`), `[`, `{`, `#` or `@` is then lost: rules 26 and 41 of the benchmark widen its suffix by those characters
 # (`|` and `(` stay out: Vault's `s.` token then reads minified code). The name-bound form keeps it, since its value
 # has no prefix of its own (rule 25). `docs/upstream-gaps.md` keeps the row; a pin whose generator writes another suffix
 # fails `test_every_generated_token_ends_at_markup`.
@@ -90,7 +90,7 @@ def load(path: Path | None = None) -> dict:
     return data
 
 
-# The YAML forms of a named setting (rule 36 of the benchmark), each a variant `<id>#<form>` of its `dotenv` pattern:
+# The YAML forms of a named setting (rule 47 of the benchmark), each a variant `<id>#<form>` of its `dotenv` pattern:
 # `yaml` is a map entry (`KEY: value`: Compose's `environment`, GitHub Actions's `env`, GitLab CI's `variables`) or an
 # entry whose `value:` is on the next line (Kubernetes's `EnvVar`, `- name: KEY`; GitLab CI's `KEY:`), `yaml-item`
 # Compose's list item (`- KEY=value`). Any YAML file: Kubernetes, Compose (`-f`) and CI files take any name. A YAML

@@ -51,7 +51,7 @@ CHUNK = 1 << 20  # characters encoded at a time to count a text's UTF-16 units, 
 
 def _units(text: str, offsets: set[int]) -> dict[int, int]:
     """Each character offset of `offsets` in `text` as an offset in UTF-16 code units, as `_mask` counts."""
-    if text.isascii():  # one character, one unit: no copy of the text before each offset (benchmark rule 28)
+    if text.isascii():  # one character, one unit: no copy of the text before each offset (benchmark rule 39)
         return {offset: offset for offset in offsets}
     found, units, last = {}, 0, 0
     for offset in sorted(offsets):

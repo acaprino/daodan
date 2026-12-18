@@ -276,7 +276,7 @@ TOKEN_TAIL = r"""(?:\\?['"\x60]|[\s;]|\\[nr]|$)"""  # Betterleaks's `secretSuffi
 # (the first group that matched, as Betterleaks takes it).
 WRITTEN = [
     # a token rule of `GenerateUniqueTokenRegex`: RE2's ASCII classes, `$` the end of the text, the suffix widened by
-    # `<>&,)]}` and `:[{#@` (rules 26 and 30 of the benchmark)
+    # `<>&,)]}` and `:[{#@` (rules 26 and 41 of the benchmark)
     (r"\b(AIza[\w-]{35})" + TOKEN_TAIL,
      r"""\b(AIza[0-9A-Za-z_\-]{35})(?:\\?['"`]|[\t\n\f\r ;<>&,)\]}:\[{#@]|\\[nr]|\z)""",
      '<string>AIza' + "B" * 35 + '</string>', "AIza" + "B" * 35),

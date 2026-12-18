@@ -65,7 +65,7 @@ def test_a_text_without_secrets_passes_as_it_is_and_a_blank_one_asks_nothing(see
 def test_a_large_text_is_masked_in_a_few_times_its_size(head, secret, times):
     """ENG-12: a 4 MB log took 7 times its size, 15 with an `é`: its UTF-8 and lower-case copies, CPython's three UCS-4
     characters a character to lower a text outside ASCII, the keyword automaton's UCS-4 copy of all of it, the copies
-    before each offset, and the mask's UTF-16 copy and its edit (rules 27 to 29 of the benchmark)."""
+    before each offset, and the mask's UTF-16 copy and its edit (rules 38 to 40 of the benchmark)."""
     line = "2026-12-17T11:00:00Z INFO request id=0123456789abcdef user=alice host=api.local status=200\n"
     text = head + line * ((4 << 20) // len(line)) + secret + line * 100
     secret_mask._engine()  # compiled before the measure

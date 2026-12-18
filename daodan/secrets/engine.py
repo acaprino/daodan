@@ -18,7 +18,7 @@ secret at its encoded place. A run is found by an expression (base64 has no gram
 gitleaks's decoder is Go code that Python cannot call. Not decoded: a run broken across lines (MIME's 76 columns),
 percent-encoding and hex. Of the 4.3 million runs of the 80 projects of the benchmark, 300 are text: the expression
 leaves out a run whose first digit cannot begin text (`_runs`), and a length one more than a multiple of four is no
-base64, before any run is decoded (rule 27 of `benchmarks/secret-detection/README.md`).
+base64, before any run is decoded (rule 38 of `benchmarks/secret-detection/README.md`).
 
 Memory and time: RE2 matches in time linear in the text, and each expression keeps the memory RE2's options give it
 (`MEMORY`); a rule that needs more falls back to RE2's slower matcher, never to backtracking. Beside a text the engine
@@ -251,7 +251,7 @@ def spans_of(compiled: _Compiled, data: bytes, lowered: bytes | None, name: str)
 
 def _characters(data: bytes, offsets: set[int]) -> dict[int, int]:
     """Each byte offset of `offsets`, a character boundary of `data`, as an offset in characters."""
-    if data.isascii():  # one byte, one character: no copy of the text before each offset (benchmark rule 28)
+    if data.isascii():  # one byte, one character: no copy of the text before each offset (benchmark rule 39)
         return {offset: offset for offset in offsets}
     found, characters, last = {}, 0, 0
     for offset in sorted(offsets):

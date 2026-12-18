@@ -15,11 +15,11 @@ generator writes the whole key as that prefix and the base64 of the presigned UR
 Django draws `SECRET_KEY` from `abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*(-_=+)` (`get_random_secret_key`); the rule
 read only part of that alphabet and missed 768 of 800 such keys, so its value class holds the whole alphabet.
 
-Named settings in YAML (rule 36 of the benchmark): the names of an environment file hold a literal in the forms their
+Named settings in YAML (rule 47 of the benchmark): the names of an environment file hold a literal in the forms their
 tools write in YAML too, Compose's `environment` (a map, a list), Kubernetes's `EnvVar`, GitHub Actions's `env` and
 GitLab CI's `variables`; the names, the value's shape and its checks are those of the environment file.
 
-SQLAlchemy's URLs (rule 38): `dialect+driver://username:password@host/database`, whose password no catalogue reads
+SQLAlchemy's URLs (rule 49): `dialect+driver://username:password@host/database`, whose password no catalogue reads
 after a driver. References in Python's formats (`{password}`, `%(password)s`) are left alone: the password holds no
 brace, and `%` only as URL encoding (`%40`), as SQLAlchemy asks for special characters.
 """
@@ -137,7 +137,7 @@ def _without_digit(seed: str, length: int = 32) -> str:
 
 
 @pytest.mark.xfail(strict=True, reason="`configured_literal` keeps a value only with a digit, as Gitleaks's and "
-                   "Betterleaks's generic rules drop `^[a-zA-Z_.-]+$`; rule 31 of the benchmark (an entropy floor) "
+                   "Betterleaks's generic rules drop `^[a-zA-Z_.-]+$`; rule 42 of the benchmark (an entropy floor) "
                    "also masked the reference `settings.DB_PASSWORD`, and telling the two apart takes Betterleaks's "
                    "token-efficiency filter (a BPE vocabulary), which the engine does not run")
 def test_a_random_value_without_a_digit_is_masked_at_every_named_setting(scanner):
@@ -338,7 +338,7 @@ def test_a_django_secret_key_in_an_environment_file_is_masked_whole(quote):
         assert secret_mask.masked(text, ".env")["text"] == text
 
 
-# Rule 36 of the benchmark: each form as its tool's reference writes it, with the file names it takes.
+# Rule 47 of the benchmark: each form as its tool's reference writes it, with the file names it takes.
 YAML_FORMS = {
     "compose map": ("docker-compose.yml", "services:\n  db:\n    environment:\n      {key}: {value}\n"),
     "compose map, quoted": ("compose.yaml", 'services:\n  db:\n    environment:\n      "{key}": "{value}"  # rotate\n'),
@@ -406,7 +406,7 @@ def test_a_short_chosen_database_password_goes_as_written(scanner, length, name,
 
 @pytest.mark.parametrize("key", ["MARIADB_ROOT_PASSWORD", "MARIADB_PASSWORD", "MYSQL_PASSWORD"])
 def test_the_mariadb_and_mysql_images_passwords_are_named_settings(scanner, key):
-    """Rule 38: the MariaDB image (its Knowledge Base, «MariaDB Docker Environment Variables») and the MySQL image
+    """Rule 49: the MariaDB image (its Knowledge Base, «MariaDB Docker Environment Variables») and the MySQL image
     (Docker's official images) document them; a literal stands at each in 4 to 6 of the 105 projects."""
     value = _literal(key)
     assert masked(scanner, f"{key}={value}\n", ".env") == [("dotenv.password", value)]
@@ -427,12 +427,12 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
         patterns.engine_rule(dict(named[0], dotenv="json"), "daodan")
 
 
-@pytest.mark.xfail(strict=True, reason="rule 36 of the benchmark reads a named setting in an environment file and in "
+@pytest.mark.xfail(strict=True, reason="rule 47 of the benchmark reads a named setting in an environment file and in "
                    "a `.yaml` or `.yml` file's block map entry, entry with `value:` on the next line and list item: a "
                    "Dockerfile's `ENV`, JSON, TOML, YAML's flow collections, block scalars, explicit keys, anchors and "
                    "tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's "
                    "`description:` before `value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` and YAML under "
-                   "another file name stay a known gap, counted in the 105 projects in rule 36's results")
+                   "another file name stay a known gap, counted in the 105 projects in rule 47's results")
 @pytest.mark.parametrize("name, template", [
     ("Dockerfile", "ENV POSTGRES_PASSWORD={value}\n"),
     ("app.json", '{{"env": {{"POSTGRES_PASSWORD": "{value}"}}}}\n'),
@@ -457,7 +457,7 @@ def test_a_named_setting_outside_its_read_forms_is_a_known_gap(scanner, name, te
     assert ("dotenv.password", value) in masked(scanner, template.format(value=value), name)
 
 
-@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no rule Daodan runs reads these names (all but "
+@pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these names (all but "
                    "ORACLE_PWD only the generic rules under `except`), and none holds a literal in 2 of the 105 "
                    "projects (MSSQL_SA_PASSWORD, SA_PASSWORD and MONGO_INITDB_ROOT_PASSWORD 1 each, the others 0), "
                    "nor a Django `SECRET_KEY` in a settings package")
@@ -514,7 +514,7 @@ def test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_charact
     """The placeholders are Betterleaks's filter alone (the owner's choice «Solo i segnaposto»), which has no
     `$(NAME)` form: a reference of Make, of Kubernetes's dependent variables or of Azure Pipelines' macros is masked
     where a rule's value takes `$`, `(` and `)` (`sqlalchemy-url-password`, Titus's `kingfisher.jdbc.3` and
-    `np.postgres.1`, Django's alphabet in `dotenv-signing-secret-env`), as an angle-bracket placeholder is (rule 32 of
+    `np.postgres.1`, Django's alphabet in `dotenv-signing-secret-env`), as an angle-bracket placeholder is (rule 43 of
     the benchmark): no harm (rule 10), the model loses the reference's name. No finding of the benchmark's 105
     projects holds one."""
     from daodan.core import secret_mask

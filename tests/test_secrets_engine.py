@@ -77,7 +77,7 @@ def test_a_rule_the_engine_cannot_run_is_refused_with_its_reason(rule, reason):
     "",
 ])
 def test_the_keywords_are_found_piece_by_piece_as_in_the_whole_text(monkeypatch, text):
-    """Rule 29 of the benchmark: the prefilter lowers and reads a text a piece at a time, and finds the rules that the
+    """Rule 40 of the benchmark: the prefilter lowers and reads a text a piece at a time, and finds the rules that the
     whole text lowered finds."""
     scanner = Engine([Rule(f"t:{word}", word, keywords=(word,)) for word in ("api_key", "key", "token", "ey=1")])
     whole = {scanner.rules[index].rule.name for _end, found in scanner._keywords.iter(text.lower()) for index in found}

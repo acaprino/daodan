@@ -65,7 +65,7 @@ credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` an
 (`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
 masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
 `kingfisher.jdbc.3` takes its `password` group, whose whole match is the JDBC URL: the placeholders then keep
-`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 37 of the benchmark). A SQL Server
+`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 48 of the benchmark). A SQL Server
 password in braces (`password={…}`) it takes with the braces, nested around Kingfisher's
 `connection-string.password.odbc-braced`, which takes the value inside: both labels stay
 (`test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels`).
@@ -77,7 +77,7 @@ both settings and record every remaining additional label in the credential revi
 The `placeholders` policy applies across sources. Expressions match complete values, including standalone
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
 suppression comments and network validators have no authority over masking. An angle-bracket placeholder
-(`<db_password>`) is no form of Betterleaks's filter, so a rule that reads it masks it (rule 32 of
+(`<db_password>`) is no form of Betterleaks's filter, so a rule that reads it masks it (rule 43 of
 [the benchmark](../../benchmarks/secret-detection/README.md)). Nor is a reference `$(NAME)` of Make, of Kubernetes's
 dependent variables or of Azure Pipelines' macros: a rule whose value takes `$`, `(` and `)` masks it
 (`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`); no finding of the benchmark's
@@ -90,7 +90,7 @@ Use a value expression with no capturing groups and set `secretGroup` to 2. At b
 adds the file scope from `ENV_PATTERNS`, line boundaries, optional `export`, paired quotes and a
 trailing comment. It emits ordinary RE2 variants into the single runtime catalog. The quote groups
 keep delimiters out of the selected value. A file with several assignments is checked line by line.
-The same names are read in YAML (rule 36 of [the benchmark](../../benchmarks/secret-detection/README.md)): two more
+The same names are read in YAML (rule 47 of [the benchmark](../../benchmarks/secret-detection/README.md)): two more
 variants of each pattern, `daodan:<id>#yaml` and `daodan:<id>#yaml-item`, scoped to `.yaml` and `.yml` files, read the
 map entry (`KEY: value`, the key quoted or not, in a list item or not: Compose's `environment`, GitHub Actions's
 `env`, GitLab CI's `variables`), the entry whose `value:` is on the next line (Kubernetes's `- name: KEY`, GitLab's
@@ -109,7 +109,7 @@ For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.
 document different environment names for database passwords. Both use `dotenv.password`, as do the
 [MariaDB image](https://mariadb.com/kb/en/mariadb-docker-environment-variables/)'s `MARIADB_ROOT_PASSWORD` and
 `MARIADB_PASSWORD`. A name enters with its publisher's documentation and a literal at it in 2 of the benchmark's 105
-projects (rule 38): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none. Microsoft
+projects (rule 49): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none. Microsoft
 [documents](https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables)
 `SA_PASSWORD` as the deprecated name of `MSSQL_SA_PASSWORD`: counted by setting, not by name, they have two, which
 is the owner's call.
@@ -120,7 +120,7 @@ rejects common references and repeated placeholder payloads. A leading `/` is no
 in 64 starts with it; the placeholder policy leaves absolute paths under common folders alone. A random value
 without a digit stays readable (one 20-character base64url key in 30): an entropy floor masks it, but also the
 reference `settings.DB_PASSWORD` and two placeholders the tests keep readable, so taking it is the owner's
-decision (rule 31 of [the benchmark](../../benchmarks/secret-detection/README.md)). The
+decision (rule 42 of [the benchmark](../../benchmarks/secret-detection/README.md)). The
 expression sets the length and alphabet for each setting. The separate `mnemonic` check accepts 12, 15, 18, 21 or 24 space-separated
 words in a named setting, using the [English BIP-39 shape](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki).
 It pairs quotes without checking dictionary membership, computing a checksum or deriving a key.
@@ -154,7 +154,7 @@ agent only in a trusted project and with the session's sandbox.
    read what it does upstream, then take it in the reader or list it among the keys left to the tool.
    A Betterleaks or Gitleaks pin whose generator closes its tokens with another `secretSuffix` fails
    `test_every_generated_token_ends_at_markup`: write the new suffix and its widened form in `patterns.SUFFIXES`
-   and measure them again under rules 26 and 30 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
+   and measure them again under rules 26 and 41 of [the benchmark](../../benchmarks/secret-detection/README.md#where-a-token-ends-17-december-2026).
 3. For an original format, add `id`, `regex`, `keywords`, `secretGroup` and the provider URL in `source`
    to `patterns`. Add `daodan:<id>` to `identities`. Use the LaunchDarkly example and
    [its tests](../../tests/test_secrets_own_rules.py). Include exact spans, delimiters, adjacent values,

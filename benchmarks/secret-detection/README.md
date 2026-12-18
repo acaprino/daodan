@@ -742,7 +742,7 @@ the same places in less time, and can the mask hold less than its 9 to 10 times 
 
 **Decision rule**, written on 17 December 2026 before the measure:
 
-27. (B1-engine) A change that only makes `engine.py` or `secret_mask.py` cheaper is taken when all three hold:
+38. A change that only makes `engine.py` or `secret_mask.py` cheaper is taken when all three hold:
     (a) on every tracked text file of the 80 corpus projects (the 79,773 files `measure_rules.py --times` reads) and on
     every case of the adversarial oracle (each format of `tests/secret_formats.py` in each context it applies to),
     `Engine.findings` (each rule, start and end, in its order) and `secret_mask.masked` (the masked text, `found` and
@@ -755,25 +755,25 @@ the same places in less time, and can the mask hold less than its 9 to 10 times 
     85,000 runs in 3.5 MB) is reported, not a condition.
 
 **Decision rule**, written on 17 December 2026 after a probe showed that a text with a credential still peaks at four
-times its size under rule 27, and before the measure:
+times its size under rule 38, and before the measure:
 
-28. (B1-engine) The offsets of the findings are converted (`engine._characters`, `secret_mask._units`) with no copy of
+39. The offsets of the findings are converted (`engine._characters`, `secret_mask._units`) with no copy of
     a text whose characters are all ASCII, where an offset in bytes, in characters and in UTF-16 units is the same.
-    Taken when rule 27 (a) holds with it, and the peak of Python's allocations during `secret_mask.masked` (tracemalloc,
+    Taken when rule 38 (a) holds with it, and the peak of Python's allocations during `secret_mask.masked` (tracemalloc,
     each in a fresh process) is lower on an 8 MB log of `perf.py` with one synthetic GitHub token in its middle, and no
     higher on the same log with an `é` on its first line.
 
-**Decision rule**, written on 17 December 2026 after a probe showed that the second log of rule 28 peaks at 13 times
+**Decision rule**, written on 17 December 2026 after a probe showed that the second log of rule 39 peaks at 13 times
 its size in CPython's `str.lower`, which reserves three UCS-4 characters for each character of a text outside ASCII,
 and before the measure:
 
-29. (B1-engine) The keyword prefilter (`Engine._candidates`) lowers the text piece by piece, each piece longer by a
+40. The keyword prefilter (`Engine._candidates`) lowers the text piece by piece, each piece longer by a
     keyword less one character, and lowers it whole only when it holds `Σ` (U+03A3), the one character whose lower case
-    in CPython depends on the characters around it. Taken when rule 27 (a) holds with it, and the peak of Python's
-    allocations during `secret_mask.masked` (as rule 28 measures it) is lower on the second log of rule 28 and no
-    higher on the first log of rule 28 and on the four texts of rule 27 (c).
+    in CPython depends on the characters around it. Taken when rule 38 (a) holds with it, and the peak of Python's
+    allocations during `secret_mask.masked` (as rule 39 measures it) is lower on the second log of rule 39 and no
+    higher on the first log of rule 39 and on the four texts of rule 38 (c).
 
-**Result of rules 27, 28 and 29**, all taken, measured on 17 December 2026 in a cloud container that other jobs
+**Result of rules 38, 39 and 40**, all taken, measured on 17 December 2026 in a cloud container that other jobs
 shared:
 
 - (a) On 133,953 texts the sha256 of `Engine.findings` and of `secret_mask.masked` are the same before and after:
@@ -794,16 +794,16 @@ shared:
   35 and 6.0. Each part lowers them, measured with the others in place: the keywords looked for before the UTF-8 copy
   and the lower-case bytes made only for a rule of lines (the log 155 MB without it), the mask written in the text's
   own characters (250 MB without it), the text lowered for pyahocorasick a piece at a time (250 MB without it).
-- Rule 28: on the 8 MB log with a token, 24 MB without the ASCII path and 16 with it (56 before); with an `é`, 104 and
-  104. Rule 29: on the log with an `é`, 104 MB before it and 28 after (120 before all three); the others no higher
+- Rule 39: on the 8 MB log with a token, 24 MB without the ASCII path and 16 with it (56 before); with an `é`, 104 and
+  104. Rule 40: on the log with an `é`, 104 MB before it and 28 after (120 before all three); the others no higher
   (16 and 16, 55 and 50, 20 and 20, 7.7 and 6.0, 10 and 6.0).
 
 A text that holds `Σ` is still lowered whole, 14 times its size; the 1,468,451 runs that can begin text and have a
 length base64 can have are still decoded one by one.
 
-Before rule 27 was written, the engine was profiled on a synthetic text, and the decoding's time, candidate decoders,
+Before rule 38 was written, the engine was profiled on a synthetic text, and the decoding's time, candidate decoders,
 candidate run expressions and the rules' runs were measured on the corpus files, to choose what to build. Those
-measures are no part of the result: (a), (b) and (c) came after the rule's commit, and rules 28 and 29 were each
+measures are no part of the result: (a), (b) and (c) came after the rule's commit, and rules 39 and 40 were each
 committed before their own measures.
 
 ### Tokens closed by `:`, `(`, `[`, `{`, `#` or `@`, 17 December 2026
@@ -813,7 +813,7 @@ failed on `|`, in minified bundles). Which of the others can close a token too?
 
 **Decision rule**, written on 17 December 2026 before the measure:
 
-30. (B1-engine) The suffix of the generator's unique tokens (rule 26) is widened by `:`, `(`, `[`, `{`, `#` and `@`,
+41. The suffix of the generator's unique tokens (rule 26) is widened by `:`, `(`, `[`, `{`, `#` and `@`,
     which follow a token in a URL's user and path, a call, an index, a literal or a comment. Each character is taken
     when the findings it adds on the 80 corpus projects (a finding is added by the character after its secret) hold no
     `not_secret`, and the negative examples it adds to those masked (rule 22) are placeholders, sample keys or secrets
@@ -821,7 +821,7 @@ failed on `|`, in minified bundles). Which of the others can close a token too?
     before, and the time on the corpus does not change measurably. A character left out stays a known gap in
     `tests/test_secrets_adversarial.py` and in `docs/upstream-gaps.md`.
 
-**Result of rule 30**: `:`, `[`, `{`, `#` and `@` taken, `(` not. With the six characters, the 588 findings of the 80
+**Result of rule 41**: `:`, `[`, `{`, `#` and `@` taken, `(` not. With the six characters, the 588 findings of the 80
 projects stay and 7 are added: 6 `not_secret` closed by `(`, Vault's legacy `s.` token on a camel-case method call of
 a minified bundle (three in each Yarn release of `actual` and `electron-fiddle`, as rule 25 found with `||`), and 1
 closed by `:`, `hoppscotch`'s Stripe placeholder of line 253 again (the same value, so the same labelled group).
@@ -843,7 +843,7 @@ without masking words?
 
 **Decision rule**, written on 17 December 2026 before the measure:
 
-31. (B1-engine) `configured_literal` keeps a value with a letter and no digit when its Shannon entropy is above 3.5
+42. `configured_literal` keeps a value with a letter and no digit when its Shannon entropy is above 3.5
     bits per character, the floor of Gitleaks's and Betterleaks's `generic-api-key`; every other exclusion stays, and
     a short chosen value (`changethis`) stays as written, since the shapes read 20 characters at least. It is taken
     when, against the check without the change: the 80 corpus projects show no further `not_secret` (rule 9) and
@@ -851,13 +851,13 @@ without masking words?
     secrets of another shape (rule 22); `false_positives.py --check-settings` and the Stack Analyzer probes pass as
     before. Otherwise the digit test stays, and a value without a digit stays a known gap with its test.
 
-**Result of rule 31**: the conditions it writes hold, it is not taken on one it does not write, and taking it is the
+**Result of rule 42**: the conditions it writes hold, it is not taken on one it does not write, and taking it is the
 owner's decision. With the floor, a random value without a digit is masked at the 132 generic named settings of
 `.env` (32 letters: 132 instead of 1; 20 characters of base64url's letters, `-` and `_`: 130 instead of 0, the other
 two at or under the floor). The 589 findings of the 80 projects and the 366 of the extra corpus do not change, nor
 do the 291 negatives masked; the scoped settings pass 8,175 checks and the probes 387 of 387. Those negatives are the
-catalogues', as `false_positives.py` lists them: rule 22, which rule 31 cites, also writes the negatives of Daodan's
-own rules in their tests, and rule 31 did not name them. With it 8 tests fail: `tests/test_secrets_adversarial.py`
+catalogues', as `false_positives.py` lists them: rule 22, which rule 42 cites, also writes the negatives of Daodan's
+own rules in their tests, and rule 42 did not name them. With it 8 tests fail: `tests/test_secrets_adversarial.py`
 finds the reference `settings.DB_PASSWORD` masked at `DB_PASSWORD=` in `.env` and in a Maven `<password>` (2 cases),
 a value a model reads; the own rules' tests find two placeholders masked,
 `bb_live_lowercase_identifier_without_digits_or_caps` (1 case) and `django-insecure-$(KEY)` (4), no harm by rule 10;
@@ -880,19 +880,19 @@ Daodan change?
 **Decision rules**, written on 17 December 2026 before the measure. Each counts the findings of the current catalogue
 on the 80 corpus projects and the 25 of the extra corpus, with their labels:
 
-32. (B1-engine) An angle-bracket placeholder stays masked where a rule reads it: the placeholders are Betterleaks's
+43. An angle-bracket placeholder stays masked where a rule reads it: the placeholders are Betterleaks's
     filter alone (the owner's choice «Solo i segnaposto»), which writes no such form in 1.10.1 or 2.0.3, and a masked
     placeholder is no harm (rule 10); the cost is its name, hidden from the model. The rule holds when no finding
     whose secret holds a `<…>` is labelled `not_secret`; otherwise the form goes to the owner with those findings.
-33. (B1-engine) A fixed-length token rule keeps its upstream expression: the characters it masks are a whole token,
+44. A fixed-length token rule keeps its upstream expression: the characters it masks are a whole token,
     and an end boundary would leave a token followed by a letter or a digit wholly in clear. The tail of a longer run
     stays a known gap, with its row and proposal in `docs/upstream-gaps.md`, unless a finding of such a rule is
     followed by a letter or a digit: each is listed, and a `provider_token` among them goes to the owner.
-34. (B1-engine) Secretlint's URI rule and Betterleaks's `jwt` keep their upstream extent (Daodan's port of the URI
+45. Secretlint's URI rule and Betterleaks's `jwt` keep their upstream extent (Daodan's port of the URI
     rule is at parity with Secretlint): what they mask beyond the secret is the text around it, never a secret left
     readable. It stays a known gap with its row in `docs/upstream-gaps.md`; the findings of those rules whose masked
     text ends in a quote, a backslash, `,`, `]` or `}` are counted as its cost.
-35. (B1-engine) A public value of a known shape stays masked: the owner's pact of 15 December 2026 masks «a token of
+46. A public value of a known shape stays masked: the owner's pact of 15 December 2026 masks «a token of
     a known shape wherever it is», and a sample key found is no harm (rules 10 and 22). A rule that reads a public
     value without a shape of its own goes under `except`, as Titus's `kingfisher.launchdarkly.2` did (the owner's
     decision of 16 December 2026). The findings of the catalogue's identities for public values (publishable and
@@ -902,16 +902,16 @@ on the 80 corpus projects and the 25 of the extra corpus, with their labels:
 **Results**, measured on the 589 findings of the 80 projects and the 366 of the extra corpus; all four rules hold and
 nothing changes.
 
-- Rule 32: 2 findings hold a `<…>`, both `placeholder` (a .NET connection string's password); on the extra corpus 1,
+- Rule 43: 2 findings hold a `<…>`, both `placeholder` (a .NET connection string's password); on the extra corpus 1,
   a GCP service account's whole JSON (`provider_token`), where the brackets are incidental. Angle-bracket
   placeholders stay masked.
-- Rule 33: 2 findings of a fixed-length rule are followed by a letter or a digit, both `atuin`'s GitHub placeholders:
+- Rule 44: 2 findings of a fixed-length rule are followed by a letter or a digit, both `atuin`'s GitHub placeholders:
   one leaves one digit in clear, a longer finding covers the other. On the extra corpus, Azurite's public emulator key
   (`not_secret` there) leaves 9 characters in clear. No `provider_token`: the tail stays a known gap.
-- Rule 34: the masked text of 26 of the 190 findings of `database.connection-string` (6 of 21 on the extra corpus)
+- Rule 45: the masked text of 26 of the 190 findings of `database.connection-string` (6 of 21 on the extra corpus)
   ends in a quote, `,`, `]` or `}`; none of the 9 (22) of `jwt.token` ends in a backslash. The extent stays
   Secretlint's and Betterleaks's, with their rows in `docs/upstream-gaps.md`.
-- Rule 35: the identities for public values find the AWS key ID 8 times (`placeholder`; 18 on the extra corpus, 8 of
+- Rule 46: the identities for public values find the AWS key ID 8 times (`placeholder`; 18 on the extra corpus, 8 of
   them `provider_token`) and Sentry's DSN 3 times (1), labelled `provider_token`; AWS's documentation pair is 8 key IDs
   and 2 secret keys (8 key IDs), all `placeholder`. None is `not_secret`, and no client ID or publishable key is
   found: they stay masked; the text keeps their place and length, and `secret_mask.masked` names their kind.
@@ -952,7 +952,7 @@ A Kubernetes Secret's base64 `.dockerconfigjson` is masked since the base64 deco
 without the change on the 80 corpus projects and on the 25 of the extra corpus, every finding added listed with its
 label:
 
-36. (B2-settings) A named setting is read in its YAML forms too: in a `.yaml` or `.yml` file, the map entry
+47. A named setting is read in its YAML forms too: in a `.yaml` or `.yml` file, the map entry
     (`KEY: value`, the key quoted or not, in a list item or not), the entry whose `value:` is on the next line
     (Kubernetes's `- name: KEY`, GitLab CI's `KEY:`), and the list item (`- KEY=value`, quoted whole or not). The
     names, the value's expression and `configured_literal` stay as they are, so a value shorter than a pattern's
@@ -963,7 +963,7 @@ label:
     `false_positives.py --check-settings`, with `compose.yaml` added to its paths, finds nothing; the Stack Analyzer
     probes pass as before; the time on the corpus does not change measurably. A form that fails one stays out, a
     known gap with its test.
-37. (B2-settings) Rule 24's second sentence, for three rules under `except` for a reference to a variable: Titus's
+48. Rule 24's second sentence, for three rules under `except` for a reference to a variable: Titus's
     `kingfisher.jdbc.2` and `kingfisher.jdbc.3`, with `take: password` (their `token` is the whole URL, which Titus
     keeps from references by a filter Daodan does not run), and Betterleaks's `generic-credential-uri`, whose secret
     is the password. Each is taken alone under rule 23, in the identity of its kind (`jdbc.credentials`,
@@ -971,12 +971,12 @@ label:
     leaves, no `not_secret` on either corpus and no negative example the catalog leaves. It goes to the owner when
     what it masks there is a placeholder or a sample secret; otherwise it stays under `except`, its reason updated
     with what it adds and its harm.
-38. (B2-settings) A name, a path scope or a shape that no catalogue reads (COV-07, COV-13, TC2-05, TC2-14) enters
+49. A name, a path scope or a shape that no catalogue reads (COV-07, COV-13, TC2-05, TC2-14) enters
     Daodan's own rules only under rule 11 read across both corpora: its publisher documents it as a secret, and a
     literal value (not a reference to a variable, not kept by the placeholders) of any length is seen at that name or
-    in that shape in at least 2 of the 105 projects: in an environment file or a form of rule 36 for a name, in a
+    in that shape in at least 2 of the 105 projects: in an environment file or a form of rule 47 for a name, in a
     module of a `settings` package for Django's `SECRET_KEY`, in any text file for a shape. A name joins the
-    `dotenv` pattern of its kind (a password, a key, a token) with that pattern's expression, under rule 36's
+    `dotenv` pattern of its kind (a password, a key, a token) with that pattern's expression, under rule 47's
     conditions. Otherwise it stays a known gap with its count, a row of the Known secret holes table and a strict
     xfail.
 
@@ -986,7 +986,7 @@ A short database password (COV-05: 6 to 17 characters in the corpus) needs no ru
 **Results**, measured on 18 December 2026 against the catalog of the stage's base (873 rules), on the 589 findings
 of the 80 projects and the 366 of the extra corpus.
 
-- Rule 36 is taken. The 56 variants (two for each of the 28 `dotenv` patterns, 929 rules) leave the findings of both
+- Rule 47 is taken. The 56 variants (two for each of the 28 `dotenv` patterns, 929 rules) leave the findings of both
   corpora as they were, byte for byte, and the 291 negatives masked; `--check-settings`, now under `compose.yaml`
   too, makes no hit in 9,810 checks (8,175 under the five paths before); the probes pass 387 of 387, their CSV the
   same. The 12 reviewed names are masked in the 7 YAML forms (84 of 84). Time on the corpus (`measure_rules.py
@@ -1000,7 +1000,7 @@ of the 80 projects and the 366 of the extra corpus.
   at a named setting's name in them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:`
   (extra corpus) and 5 in a Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a
   label at `SECRET_KEY` and `APP_SECRET` (one project's locale files), TOML none.
-- Rule 37 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
+- Rule 48 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
   `generic-credential-uri`, each measured alone. `jdbc.3` (`take: password`, in `jdbc.credentials`) masks its 3
   examples, which the catalog leaves, adds no finding on either corpus and masks no negative. `jdbc.2` does the same,
   but masks one negative the catalog leaves, a sample password of Kingfisher's
@@ -1011,14 +1011,14 @@ of the 80 projects and the 366 of the extra corpus.
   masks 9 negatives the catalog leaves, all placeholders or sample passwords: it stays under `except`, its reason
   updated. With it stays a Redis URL with an empty user (`redis://:…@`, as redis-py and Celery write it), which
   Titus's `np.redis.1` misses in its own example (a row of `docs/upstream-gaps.md`): a literal stands in that form in
-  3 of the 105 projects (Rust, TypeScript and Ruby sources, an `.env` example). Rule 38 does not reach it, since a
+  3 of the 105 projects (Rust, TypeScript and Ruby sources, an `.env` example). Rule 49 does not reach it, since a
   catalogue's rule reads it. A JDBC password in a query stays a gap too: Kingfisher's rule is refused by RE2 and
   `jdbc.2` waits for the owner (`test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`). A SQL
   Server password in braces (`password={…}`, the driver's escape) carries two labels: `jdbc.3` takes the braces with
   it, up to a `;`, nested around Kingfisher's `connection-string.password.odbc-braced`, which takes the whole value
   inside; nothing stays readable, and `prefer_over` drops only an identical interval
   (`test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels`).
-- Rule 38 is taken for three names and one shape. `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD` (the MariaDB
+- Rule 49 is taken for three names and one shape. `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD` (the MariaDB
   Knowledge Base, «MariaDB Docker Environment Variables») hold a literal in 4 projects each, `MYSQL_PASSWORD` (the
   MySQL image on Docker Hub) in 6: they join `dotenv-password-env`. Their values hold 4 to 14 characters, under the
   pattern's 20, so they add no finding today. SQLAlchemy's `dialect+driver://user:password@host` (its «Database
@@ -1026,7 +1026,7 @@ of the 80 projects and the 366 of the extra corpus.
   Python's `{password}` and `%(password)s` stay as written) adds 5 findings on the 80 projects, one 8-character test
   password in sqlmodel's `.github/workflows/test.yml`, labelled `chosen_secret`, and 2 on the extra corpus, the word
   `password` in a CI file, a chosen test value. With the three rules (931 rules) the negatives, `--check-settings` and
-  the probes give what rule 36 gave; the time is 65.5 s and 66.6 s before, 66.6 s and 66.2 s after, a ratio of
+  the probes give what rule 47 gave; the time is 65.5 s and 66.6 s before, 66.6 s and 66.2 s after, a ratio of
   1.005. The rest stays a gap with its count of projects: `MSSQL_SA_PASSWORD`, `SA_PASSWORD` and
   `MONGO_INITDB_ROOT_PASSWORD` 1 each; `MSSQL_PASSWORD`, `ORACLE_PWD`, `ORACLE_PASSWORD`, `APP_USER_PASSWORD`,
   `PGPASSWORD`, `CLICKHOUSE_PASSWORD`, `DOCKER_INFLUXDB_INIT_PASSWORD`, `DOCKER_INFLUXDB_INIT_ADMIN_TOKEN`,
@@ -1039,9 +1039,9 @@ of the 80 projects and the 366 of the extra corpus.
   `MSSQL_SA_PASSWORD` are one setting, which Microsoft's
   [list](https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables) describes as «Configures the
   `sa` password. The `SA_PASSWORD` environment variable is deprecated»: read by setting, a literal stands at it in 2
-  projects (one of 25 characters), but rule 38, written before the measure, counts at a name, so it stays out.
+  projects (one of 25 characters), but rule 49, written before the measure, counts at a name, so it stays out.
 - COV-05: at the database images' passwords Daodan reads (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD` and the three of
-  rule 38) the 105 projects hold 220 literals of 4 to 17 characters, none of 20 or more (5 to 17 on the 80 projects,
+  rule 49) the 105 projects hold 220 literals of 4 to 17 characters, none of 20 or more (5 to 17 on the 80 projects,
   not 6 as written above, which came from the review's count of environment files and Compose): 219 in the forms
   Daodan reads and one, of 12, in a Kubernetes `EnvVar` with a comment line before `value:`; PyYAML counts 222, since
   a merge key (`<<: *anchor`) repeats 2 of them in one project. One project of the extra corpus holds 25 at
@@ -1050,7 +1050,7 @@ of the 80 projects and the 366 of the extra corpus.
   masked by `sqlalchemy-url-password` and `jdbc.3`, as by Titus's URI rules at the base (`np.postgres.1`,
   `np.redis.1`, `kingfisher.rabbitmq.1`), and at a name of `dotenv-signing-secret-env` (Django's alphabet) in `.env`
   at the base and now in YAML: Betterleaks's filter, the only placeholders the engine runs (the owner's choice), has
-  no such form, and a masked placeholder is no harm (rule 10), as rule 32 found for `<…>`. No finding on the 105
+  no such form, and a masked placeholder is no harm (rule 10), as rule 43 found for `<…>`. No finding on the 105
   projects holds `$(`, which 2,186 of their files contain
   (`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`).
 - TC2-14: a Kubernetes Secret's `.dockerconfigjson` was already masked at the stage's base;

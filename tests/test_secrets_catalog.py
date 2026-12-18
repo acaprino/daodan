@@ -335,7 +335,7 @@ def test_an_authress_key_is_masked_to_its_last_character(scanner, last):
 
 
 def test_every_generated_token_ends_at_markup():
-    """Rules 26 and 30: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix
+    """Rules 26 and 41: every unique token Betterleaks's generator closes with `secretSuffix` is taken with the suffix
     widened by `<>&,)]}` and `:[{#@`; its name-bound rules keep it. A pin whose generator writes another suffix leaves
     the tokens narrow and fails here: `patterns.SUFFIXES` then gets the new suffix, measured again."""
     from daodan.secrets import translate
@@ -390,7 +390,7 @@ def test_a_gitlab_token_right_after_an_escaped_line_break_is_masked(scanner):
     "jdbc:jtds:sqlserver://db.example.com:1433/app;user=svc;password={password};ssl=require",
 ])
 def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
-    """Rule 37 of the benchmark: Titus's `kingfisher.jdbc.3`, taking the password alone (`take: password`), so the
+    """Rule 48 of the benchmark: Titus's `kingfisher.jdbc.3`, taking the password alone (`take: password`), so the
     placeholders keep a reference where Titus keeps it by a filter the engine does not run."""
     password = _hex("jdbc properties " + url, 16)
     text = 'String url = "' + url.format(password=password) + '";'
@@ -434,7 +434,7 @@ def test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_c
     assert len(encoding) >= 50 and all(masked[len(before) + index] == "*" for index in encoding)
 
 
-@pytest.mark.xfail(strict=True, reason="rule 37 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
+@pytest.mark.xfail(strict=True, reason="rule 48 of the benchmark: Titus's `kingfisher.jdbc.2` would mask it, but also a "
                    "sample password of Kingfisher's negatives (`?PASSWORD=` in capitals): the owner's choice; Betterleaks's "
                    "`generic-credential-uri` reads `redis://:…@` but masks references split at `${VAR:-default}` "
                    "(rule 9); Titus's `np.redis.1` needs a user name")
@@ -450,7 +450,7 @@ def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner
     assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))
 
 
-@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no rule Daodan runs reads these forms (Prisma's "
+@pytest.mark.xfail(strict=True, reason="rule 49 of the benchmark: no rule Daodan runs reads these forms (Prisma's "
                    "URL, the Polkadot JSON seed, `.npmrc` and containerd only the generic rules under `except`), and "
                    "none holds a literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
 @pytest.mark.parametrize("name, template, value", [
