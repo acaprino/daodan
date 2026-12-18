@@ -26,7 +26,8 @@ Family: [Node.js](families/node.md).
 | 6 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
 | 7 `run_and_observe` | container | builds and starts run with `yarn`, on the project's own linker; recorded test scripts start with `npm run` | observed call sites, run logs |
 
-**Classic or Berry.** The restore tells them apart by the `.yarnrc.yml` in the folder.
+**Classic or Berry.** The restore tells them apart by the version of the Yarn Corepack runs in the folder
+(`corepack yarn --version`), the one its `packageManager` names: a Berry project needs no `.yarnrc.yml`.
 
 **Plug'n'Play.** A Berry folder whose `.yarnrc.yml` sets no `nodeLinker` of `node-modules` or `pnpm` is on
 Plug'n'Play. TypeScript's resolver reads no `.pnp.cjs`, so the index's restore and rebuild lines are prefixed with
@@ -48,11 +49,11 @@ Restore and lifecycle scripts (`RESTORES["yarn"]`), after the family's Corepack 
 
 ```sh
 # with a lockfile
-if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build; else corepack yarn install --frozen-lockfile --ignore-scripts; fi
+case $(corepack yarn --version) in 1.*) corepack yarn install --frozen-lockfile --ignore-scripts ;; *) corepack yarn install --immutable --mode=skip-build ;; esac
 # without a lockfile
-if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build; else corepack yarn install --ignore-scripts; fi
+case $(corepack yarn --version) in 1.*) corepack yarn install --ignore-scripts ;; *) corepack yarn install --mode=skip-build ;; esac
 # lifecycle scripts
-timeout 600 sh -c 'if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi'
+timeout 600 sh -c 'case $(corepack yarn --version) in 1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac'
 ```
 
 Step 7, after the family's [Corepack](families/node.md#corepack) lines:

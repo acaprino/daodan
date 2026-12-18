@@ -424,7 +424,7 @@ def test_a_restore_runs_no_lifecycle_script_and_the_manager_s_rebuild_runs_them_
     assert all(line.startswith(preparation.node.SCRIPTS_PROXY) for line in (line, pnpm))
     assert "NODE_USE_ENV_PROXY=1" in line and 'npm_config_https_proxy="$HTTPS_PROXY"' in line and "YARN_HTTPS_PROXY" in line
     # Yarn 1 has no `rebuild`: npm's walks the node_modules it lays out.
-    assert "'if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi'" in preparation.rebuild("yarn", ["."])
+    assert "1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac'" in preparation.rebuild("yarn", ["."])
     stderr = ("DAODAN-GENERATE-FAILED npm web/app\nnpm error code 1\nnpm error command sh -c svelte-kit sync\n"
               "DAODAN-GENERATE-END\nDAODAN-RESTORE-FAILED npm api\nnpm error code E404\nDAODAN-RESTORE-END\n")
     assert preparation.generation_gaps(stderr) == [{

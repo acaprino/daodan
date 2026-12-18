@@ -165,6 +165,7 @@ SCRIPTS_PROXY = (
     ' npm_config_proxy="${HTTP_PROXY:-$HTTPS_PROXY}"; fi; ' + YARN_PROXY
 )
 PNPM_LOCKS = {"6": "8"}
+YARN_LINE = "case $(corepack yarn --version) in"  # Classic (1.x) or Berry: what Corepack runs here says
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies")
 LERNA_PACKAGES = ["packages/*"]
 NODE_LOCAL = ("file:", "link:", "portal:")
@@ -211,14 +212,16 @@ RESTORES = {
         "before": COREPACK,
         "error": "^error|YN0[0-9]+: .*Error",
         "hosts": ("repo.yarnpkg.com",),
-        "rebuild": "if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi",
+        # The line of the Yarn Corepack runs in the folder, as `packageManager` or a `yarnPath` names it: Yarn 1 has no
+        # `rebuild`, and npm's walks the node_modules it lays out.
+        "rebuild": f"{YARN_LINE} 1.*) npm rebuild ;; *) corepack yarn rebuild ;; esac",
         "line": (
-            "if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build;"
-            " else corepack yarn install --frozen-lockfile --ignore-scripts; fi"
+            f"{YARN_LINE} 1.*) corepack yarn install --frozen-lockfile --ignore-scripts ;;"
+            " *) corepack yarn install --immutable --mode=skip-build ;; esac"
         ),
         "unlocked": (
-            "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
-            " else corepack yarn install --ignore-scripts; fi"
+            f"{YARN_LINE} 1.*) corepack yarn install --ignore-scripts ;;"
+            " *) corepack yarn install --mode=skip-build ;; esac"
         ),
     },
     "bun": {
@@ -483,7 +486,9 @@ def _lerna(text: str) -> dict:
     }
 
 
-def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> str:
+def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json", declared: str = "") -> str:
+    """Lerna's version in the root's lockfile. In a `yarn.lock`, where the root declares a range, the entry whose
+    descriptor is that range (`lerna@<range>`, Berry's `lerna@npm:<range>`), as Yarn resolves it; else the first."""
     if not lock:
         return ""
     if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
@@ -513,11 +518,16 @@ def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json") -> st
                     return key.split("@", 1)[1].split("(")[0]
         return ""
     if lock_name == "yarn.lock":
+        # Evaluated: Yarn's own reader, `@yarnpkg/parsers`, which the pre-map runs in its container
+        # (`premap/renovate.py`); this plan is made on the host, where no container answers.
+        # shortcut: the entries' keys and `version` lines, not Yarn's grammar; take the version from the pre-map when
+        # it carries one.
+        wanted = {f"lerna@{declared}", f"lerna@npm:{declared}"} if declared else set()
         in_lerna = False
         for line in lock.splitlines():
             if line and not line[0].isspace():
-                stripped = line.strip().rstrip(":")
-                in_lerna = any(part.strip().strip('"').startswith("lerna@") for part in stripped.split(","))
+                keys = {part.strip().strip('"') for part in line.strip().rstrip(":").split(",")}
+                in_lerna = bool(keys & wanted) if wanted else any(key.startswith("lerna@") for key in keys)
             elif in_lerna:
                 s = line.strip()
                 if s.startswith("version "):
@@ -532,7 +542,7 @@ def lerna_major(manifest: dict, lock: str, lock_name: str = "package-lock.json")
         (str(manifest[field]["lerna"]) for field in DECLARED if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]),
         "",
     )
-    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name))
+    return versioning.npm_major(declared, locked=_locked_lerna_version(lock, lock_name, declared))
 
 
 def _names(patterns: list[str], rel: str) -> bool:

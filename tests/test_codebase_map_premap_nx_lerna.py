@@ -129,6 +129,16 @@ def test_lerna_major_reads_yarn_and_pnpm_lockfiles():
     assert preparation.lerna_major({}, pnpm_lock, "pnpm-lock.yaml") == 8
 
 
+def test_lerna_major_takes_the_yarn_lock_entry_of_the_range_the_root_declares():
+    """A dependency can hold another Lerna: Yarn resolves the root's from the entry of the range it declares."""
+    classic = ('# yarn lockfile v1\n\nlerna@^6.0.0:\n  version "6.6.2"\n\n'
+               'lerna@^7.1.0, lerna@^7.2.0:\n  version "7.4.2"\n')
+    berry = ('__metadata:\n  version: 8\n\n"lerna@npm:^6.0.0":\n  version: 6.6.2\n\n'
+             '"lerna@npm:^7.1.0":\n  version: 7.4.2\n')
+    root = {"devDependencies": {"lerna": "^7.1.0"}}
+    assert [preparation.lerna_major(root, lock, "yarn.lock") for lock in (classic, berry)] == [7, 7]
+
+
 def test_npm_tests_detects_lerna_and_javascript_scripts_sets_nx_env(tmp_path):
     ctx = _context(tmp_path, {
         "package.json": json.dumps({"scripts": {"test": "lerna run test"}}),

@@ -339,6 +339,53 @@ def test_yarn_installs_from_its_lockfile_and_one_out_of_date_is_a_gap():
     assert "lockfile" in gaps[0]["detail"].lower()
 
 
+def test_lifecycle_scripts_stopped_at_the_limit_are_a_generation_gap_that_names_it(tmp_path, monkeypatch):
+    """GNU timeout prints nothing when it stops the scripts: the gap says they were stopped at Daodan's limit."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    monkeypatch.setattr(preparation.base, "LIMIT", 1)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "npm").write_text("#!/bin/sh\nsleep 5\n", encoding="utf-8", newline="\n")
+    (tools / "npm").chmod(0o755)
+    (tmp_path / "web").mkdir()
+    done = subprocess.run(["sh", "-c", preparation.rebuild("npm", ["web"])], cwd=tmp_path, capture_output=True,
+                          text=True, timeout=60, env={**os.environ, "PATH": f"{tools}:{os.environ['PATH']}"})
+    [gap] = preparation.generation_gaps(done.stderr)
+    assert (gap["kind"], gap["manager"], gap["path"]) == ("generation_failed", "npm", "web")
+    assert gap["detail"].startswith("stopped after 1 s"), gap
+
+
+FAKE_COREPACK = """#!/bin/sh
+[ "$*" = "yarn --version" ] && { echo "$YARN"; exit 0; }
+echo "corepack $*" >> "$CALLS"
+"""
+
+
+def test_yarn_restores_and_rebuilds_with_the_line_of_the_yarn_corepack_runs(tmp_path, monkeypatch):
+    """A Yarn 2+ folder needs no `.yarnrc.yml` (its `packageManager` names it): the line follows the Yarn Corepack runs
+    there, `--immutable` and `yarn rebuild` from 2, `--frozen-lockfile` and npm's rebuild for 1, which has none."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    tools = tmp_path / "tools"
+    (tools / "corepack" / "bin").mkdir(parents=True)
+    for path, text in ((tools / "corepack" / "bin" / "corepack", FAKE_COREPACK),
+                       (tools / "npm", '#!/bin/sh\necho "npm $*" >> "$CALLS"\n')):
+        path.write_text(text, encoding="utf-8", newline="\n")
+        path.chmod(0o755)
+    (tmp_path / "web").mkdir()
+    ran = {}
+    for version in ("4.6.0", "1.22.22"):
+        calls = tmp_path / f"calls-{version}"
+        for line in (preparation.restore("yarn", ["web"]), preparation.rebuild("yarn", ["web"])):
+            subprocess.run(["sh", "-c", line.replace(preparation.T, str(tools))], cwd=tmp_path, check=True, timeout=60,
+                           env={**os.environ, "PATH": f"{tools}/corepack/bin:{tools}:{os.environ['PATH']}",
+                                "CALLS": str(calls), "YARN": version})
+        ran[version] = calls.read_text(encoding="utf-8").splitlines()
+    assert ran == {"4.6.0": ["corepack yarn install --immutable --mode=skip-build", "corepack yarn rebuild"],
+                   "1.22.22": ["corepack yarn install --frozen-lockfile --ignore-scripts", "npm rebuild"]}
+
+
 FAKE_NPM = """#!/bin/sh
 echo "npm $*" >> "$CALLS"
 [ -n "${REFUSE:-}" ] && { echo "npm error code EBADENGINE" >&2; exit 1; }

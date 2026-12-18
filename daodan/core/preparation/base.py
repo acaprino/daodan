@@ -191,11 +191,14 @@ def restores_for(specs: dict[str, dict], files) -> dict[str, list[str]]:
     return out
 
 
-def report_failure(specs: dict[str, dict], manager: str, mark: str, log: str | None = None, *, scoped: bool = False) -> str:
-    """Shell printing `DAODAN-<mark>-FAILED manager folder` (`$f`), matching error lines, and `DAODAN-<mark>-END`."""
+def report_failure(specs: dict[str, dict], manager: str, mark: str, log: str | None = None, *, scoped: bool = False,
+                   cause: str = "") -> str:
+    """Shell printing `DAODAN-<mark>-FAILED manager folder` (`$f`), the line `cause` prints, matching error lines, and
+    `DAODAN-<mark>-END`."""
     target_log = restore_log(log)
     flag = 'touch "$DAODAN_RESTORE_FAILURE"; ' if scoped else ""
-    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{specs[manager]['error']}'"
+    said = f"{cause}; " if cause else ""
+    return (f"{{ {flag}printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {said}{{ grep -E '{specs[manager]['error']}'"
             f" {target_log} || tail -n 30 {target_log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
 
 
@@ -247,8 +250,11 @@ def rebuild_line(
     target_log = restore_log()
     names = " ".join(sq(f) for f in folders)
     before = f"{corepack[1]}; {corepack[0]}; " if corepack and spec.get("before") == corepack[0] else ""
+    # GNU timeout prints nothing when it stops the scripts: its status, 124, is said as the cause.
+    stopped = f'[ "$s" -ne 124 ] || echo "stopped after {LIMIT} s, the time Daodan gives the lifecycle scripts of a folder"'
+    report = report_failure(specs, manager, "GENERATE", target_log, scoped=scoped, cause=stopped)
     return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {target_log} 2>&1"
-            f" || {report_failure(specs, manager, 'GENERATE', target_log, scoped=scoped)}; done; true")
+            f" || {{ s=$?; {report}; }}; done; true")
 
 
 def invocations(one: dict, name: str) -> list[dict]:
