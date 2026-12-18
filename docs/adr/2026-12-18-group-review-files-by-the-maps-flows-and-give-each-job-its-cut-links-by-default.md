@@ -12,7 +12,7 @@ but no step of the review called it, and `composition.bind` kept only each unit'
 held one end of a cut link did not know the link existed.
 
 Whether flow units find more defects than groups by path is not measured. The `review-recall` benchmark names the
-step as its configuration C, to compare with B (groups by path) under its decision rule. The first version of this
+step as its configuration `flow-groups`, to compare with `map-docs` (groups by path) under its decision rule. The first version of this
 decision bound the units only on request (`--flow-units`) until that measure. On 18 December 2026 the owner decided
 that the units are bound by default, before the measure, and that the measure decides whether they stay.
 
@@ -38,13 +38,13 @@ that the units are bound by default, before the measure, and that the measure de
 
 - Flow units only on request until measured: the first version of this decision, replaced by the owner's on
   18 December 2026. The benchmark's rule now decides whether the default stays, on two cases from different projects;
-  configuration B withholds the units with `--no-flow-units`.
+  configuration `map-docs` withholds the units with `--no-flow-units`.
 - The unit and cut records copied into the bindings by the coordinator: rejected. A model copying long JSON lists
   spends tokens and can alter them; a path costs neither.
 - The cut links recomputed by `bind` from the map's links against its own groups: not designed. `bind` packs each
   unit under the same budget `flows units` used, so a unit stays whole. A listed link whose ends one job holds is
   left out; a link that only a reviewer's own packing separates is not listed.
-- The entry points of each unit on the job: left out. Configuration C is the units and their cut links; a further
+- The entry points of each unit on the job: left out. `flow-groups` is the units and their cut links; a further
   field enters with its own measure.
 - `account` keeping a job's files open until its result names the other ends as read: left out. The benchmark counts
   the reads from the session's stream (`cut_read_rate`); a rule enters if the workers do not follow the links.
@@ -62,7 +62,7 @@ that the units are bound by default, before the measure, and that the measure de
   dollars against 4.43, on another model and gateway whose map session, which the units do not touch, also cost
   twice as much. The figures are no measure of the step; they say the default can cost more.
 - Under `--no-map-tools` the worker cannot query the map: a dependency that no cut link names it finds from the
-  source or not at all. By default, the benchmark's configuration D, the worker may ask the map's run.
+  source or not at all. By default, the benchmark's configuration `map-queries`, the worker may ask the map's run.
 
 ## Evidence
 

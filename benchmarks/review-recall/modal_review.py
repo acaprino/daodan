@@ -1,6 +1,6 @@
 """One blind Senior Review of a case's repository, by Claude Code without a person, in a Modal VM with Kiri.
 
-    modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration B --model MODEL --out RUN_DIR
+    modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR
 
 Only the case's `source` (repository and commit) enters the VM: its defects stay on the machine that starts the run.
 Every run costs (the VM and the model's tokens): ask the owner before starting one. A tree with changes under
@@ -53,8 +53,10 @@ MAP = (f"/codebase-map:map . --resume-from --run-name {RUN_ID} The run `{RUN_ID}
        " the static analysis of the whole project: complete its map, link rules included." + ASKED)
 REVIEW = ("/senior-review:review-method {target} {flags} Review the whole current content of `{target}` (`full` basis),"
           " not a change. Save the final-report record as final-report.json and render the HTML report." + ASKED)
-# The review binds the flow units and the map queries by itself with a bound map: B and C withhold them.
-FLAGS = {"A": "--no-context", "B": "--no-flow-units --no-map-tools", "C": "--no-map-tools", "D": ""}
+# Each configuration adds one thing to the one before it. The review binds the flow units and the map queries by
+# itself with a bound map: `map-docs` and `flow-groups` withhold them.
+FLAGS = {"source-only": "--no-context", "map-docs": "--no-flow-units --no-map-tools", "flow-groups": "--no-map-tools",
+         "map-queries": ""}
 MAP_WORKER = "isolated-worker-map"  # the agent of a job with `map_run` (plugins/senior-review/roles)
 # A reviewer that searches the web could meet the case's defects: the review reads the checkout and the map only.
 NO_WEB = ("WebSearch", "WebFetch")
@@ -229,28 +231,29 @@ def map_use(stream: Path, prepared: dict | None) -> dict:
 
 
 def as_claimed(configuration: str, use: dict) -> list[str]:
-    """Why the review is not the configuration it claims; none when it is. A binds no map and no discovery worker
-    reads one. B, and C and D after it, give the map to every discovery job. Only C, and D after it, bind the units
-    of `flows units`. Only D gives the jobs the map's run to query, each on the worker that can; in the others no
+    """Why the review is not the configuration it claims; none when it is. `source-only` binds no map and no discovery
+    worker reads one. `map-docs`, and `flow-groups` and `map-queries` after it, give the map to every discovery job.
+    Only `flow-groups`, and `map-queries` after it, bind the units of `flows units`. Only `map-queries` gives the jobs
+    the map's run to query, each on the worker that can; in the others no
     discovery worker calls a map tool. Whether the workers read the map or the other end of a cut link, whether they
     asked the map anything, and whether a worker delivered at all, is the review's outcome (`map_read_rate`,
     `cut_read_rate`, `map_queries`, the coverage), not its configuration."""
     if not use["prepared"]:
         return ["no prepared review was written after the review started"]
-    units = ["the bind bound flow units"] if use["flow_units"] and configuration in ("A", "B") else []
-    if configuration != "D":
+    units = ["the bind bound flow units"] if use["flow_units"] and configuration in ("source-only", "map-docs") else []
+    if configuration != "map-queries":
         units += (["the bind gave the jobs the map's run to query"] if use["map_tools"] else []) + (
             [f"discovery workers called a map tool {use['map_queries']} times"] if use["map_queries"] else [])
-    if configuration == "A":
+    if configuration == "source-only":
         return units + ([f"the bind bound map run {use['map']['run_id']}"] if use["map"] else []) + (
             [f"discovery workers read the map {use['map_reads']} times"] if use["map_reads"] else [])
     if not use["map"]:
         return ["the bind bound no map"]
     if not use["jobs"]:
         return ["the prepared review has no discovery job"]
-    if configuration != "B" and not use["flow_units"]:
+    if configuration != "map-docs" and not use["flow_units"]:
         units.append("the bind bound no flow units")
-    if configuration == "D":
+    if configuration == "map-queries":
         units += ["the bind gave no job the map's run to query"] if not use["map_tools"] else [
             f"{job['job_id']} ran on {agent}" for job in use["jobs"] if job["map_run"]
             for agent in job["agents"] if agent.rpartition(":")[2] != MAP_WORKER]
