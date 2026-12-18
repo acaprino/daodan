@@ -128,6 +128,19 @@ can construct a missing installation from project evidence. `VERSION` is 8 and t
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
 
+### Reviewing the native plan
+
+Daodan computes the base plan before asking the optional module planner to review it. Each unit
+includes the relevant restore roots and lockfiles, tool versions and local service declarations.
+CI evidence names the environment keys for the matching job and omits their values.
+
+Version 12 uses two local adaptations by default when the planner is enabled. `run-this-repo`
+guides the review of commands, services, variables and ports. `repo-runner` guides checks of
+versions and setup, with diagnosis by phase on correction. See [sources and licenses](NOTICE.txt).
+The planner never loads skills from the project. Daodan checks proposals and Kiri alone runs the
+project and verifies readiness. The [benchmark](../../../benchmarks/module-runtime/README.md)
+can switch off both adaptations while keeping the same evidence.
+
 ## The `runnable` task
 
 Which modules start and can be watched, of what type, and what each does

@@ -74,10 +74,9 @@ def test_a_batch_runs_only_what_failed_and_ends_when_nothing_is_left():
     assert asked == [("r0", {"web": _said("a")["text"]})] and ran == [("r1", ["web"])]
     assert sorted((app["root"], app["state"]) for app in result["apps"]) == [(".", "ready"), ("web", "ready")]
     # round 0 is the plan as first run: the arm with no correction of the same run
-    assert history[0] == {"round": 0, "seconds": 40, "apps": [{"root": ".", "state": "ready"},
-                                                              {"root": "web", "state": "not_started"}]}
+    assert history[0] == {"round": 0, "seconds": 40, "apps": first["apps"]}
     assert history[1] == {"round": 1, "roots": ["web"], "reports": {"web": _said("a")["text"]}, "calls": 1,
-                          "gateway": {"calls": [{}]}, "seconds": 7, "apps": [{"root": "web", "state": "ready"}]}
+                          "gateway": {"calls": [{}]}, "seconds": 7, "apps": [_app("web", "ready")]}
 
 
 def test_a_folder_that_fails_the_same_way_twice_is_not_asked_again():
@@ -122,3 +121,93 @@ def test_a_revision_kiri_does_not_run_leaves_the_result_and_its_plan():
         lambda record, roots: {"state": "blocked", "cause": "exit 1"}, 3)
     assert ended == "run_blocked" and result is first and model["output"]["revision"] == "r0"
     assert history[1]["apps"] == []
+
+
+def test_partial_rerun_keeps_the_missing_folders_test_and_gap_and_updates_only_returned_folders():
+    suite = {"path": "Cargo.toml", "state": "passed", "exit": 0}
+    root = _app(".", "not_started", tests=[suite])
+    child = _app("child", "not_started")
+    other = _app("api", "ready")
+    gaps = [{"kind": "app_not_started", "path": app["declared_in"]} for app in (root, child)]
+    first = _result(root, child, other, gaps=gaps, reports={".": _said("a"), "child": _said("b")})
+    again = _result(_app("./child/", "ready"), _app("api", "not_started"),
+                    gaps=[{"kind": "app_not_started", "path": other["declared_in"]}])
+    result, _, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record("r1"), lambda *_: again, 3)
+    assert ended == "incomplete"
+    assert result["apps"] == [root, other, again["apps"][0]]
+    assert result["gaps"] == gaps[:1]
+    assert history[0]["apps"][0]["tests"] == [suite]
+    assert history[1]["missing_roots"] == ["."]
+    assert len(history) == 2
+
+
+def test_empty_retry_cannot_replace_the_last_run_or_claim_a_correction():
+    first = _result(_app("tools", "not_started"), reports={"tools": _said("a")})
+    result, model, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record("r1"), lambda *_: _result(seconds=0.1), 1)
+    assert ended == "incomplete" and model["output"]["revision"] == "r0"
+    assert result["apps"] == first["apps"]
+    assert history[1]["apps"] == [] and history[1]["missing_roots"] == ["tools"]
+    assert history[1]["calls"] == 1 and history[1]["seconds"] == 0.1
+
+
+@pytest.mark.parametrize("limit", [1, 3])
+@pytest.mark.parametrize("after", [
+    _app("web", "not_started"), _app("web", "not_verified"),
+    _app("web", "ready", tests=[{"path": "test", "state": "no_tests"}]),
+    _app("web", "ready", voices=[{"voice": "build", "state": "failed"}]),
+    _app("web", "ready", voices=[{"voice": "start", "state": "not_run"}]),
+])
+def test_silence_without_verification_is_not_recovery(after, limit):
+    first = _result(_app("web", "not_started"), reports={"web": _said("a")})
+    result, _, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record("r1"), lambda *_: _result(after), limit)
+    assert ended == "unresolved" and len(history) == 2 and result["apps"] == [after]
+
+
+def test_an_app_without_a_report_is_never_claimed_as_a_success_by_default():
+    def unexpected(*args):
+        pytest.fail("no failure report to send")
+
+    for apps, expected in (([], "unresolved"), ([_app("api", "not_started")], "unresolved"),
+                           ([_app("web", "ready")], "not_needed")):
+        _, _, history, ended = correction.correct(_result(*apps), _record("r0"), unexpected, unexpected, 3)
+        assert ended == expected and len(history) == 1
+
+
+@pytest.mark.parametrize("path", ["ci.yml#integration", "ci.yml#unit"])
+def test_a_ready_replacement_that_drops_a_suite_keeps_the_old_evidence_only_in_history(path):
+    tests = [{"path": "ci.yml#unit", "state": "passed"}, {"path": path, "state": "failed"}]
+    first = _result(_app("web", "not_started", tests=tests), reports={"web": _said("a")})
+    other = [{"path": "ci.yml#unit", "state": "passed"}, {"path": "other", "state": "passed"}]
+    result, _, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record("r1"),
+        lambda *_: _result(_app("web", "ready", tests=other)), 3)
+    assert ended == "incomplete" and history[1]["missing_tests"] == {"web": [path]}
+    assert history[0]["apps"][0]["tests"] == tests and result["apps"][0]["tests"] == other
+
+
+def test_a_stalled_folder_cannot_be_forgotten_when_another_folder_recovers():
+    first = _result(_app("a", "not_started"), _app("b", "not_started"),
+                    reports={"a": _said("x"), "b": _said("y")})
+    retries = iter([_result(*first["apps"], reports={"a": _said("x"), "b": _said("new")}),
+                    _result(_app("b", "ready"))])
+    revisions = iter(["r1", "r2"])
+    result, _, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record(next(revisions)), lambda *_: next(retries), 3)
+    assert [turn["roots"] for turn in history[1:]] == [["a", "b"], ["b"]]
+    assert ended == "same_failure" and result["reports"] == {"a": _said("x")}
+
+
+def test_a_later_observation_can_restore_a_missing_suite_and_replace_its_failure():
+    unit, integration = {"path": "unit", "state": "passed"}, {"path": "integration", "state": "failed"}
+    first = _result(_app("web", "not_started", tests=[unit, integration]), reports={"web": _said("a")})
+    last = _app("web", "ready", tests=[{**integration, "state": "passed"}, unit],
+                voices=[{"voice": "environment", "state": "not_run"}, {"voice": "start", "state": "passed"}])
+    retries = iter([_result(_app("web", "not_started", tests=[unit]), reports={"web": _said("b")}), _result(last)])
+    revisions = iter(["r1", "r2"])
+    result, _, history, ended = correction.correct(
+        first, _record("r0"), lambda *_: _record(next(revisions)), lambda *_: next(retries), 2)
+    assert history[1]["missing_tests"] == {"web": ["integration"]} and "missing_tests" not in history[2]
+    assert ended == "corrected" and result["apps"] == [last]

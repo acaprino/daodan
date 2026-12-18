@@ -7,6 +7,8 @@ Follow the example shop from the web request to the server. You can read the who
 
 [Make your own map](#make-your-own-map) · [Glossary](concepts/glossary.md) · [Reference](#l4--reference) · [Research](#decisions-research-measures)
 
+[Cosa riusiamo in Daodan](reference/upstream-repositories.md) · Stack Analyzer, segreti, esplorazione GUI, avvio dei repository, Kiri e ZAP.
+
 ## Daodan at a glance
 
 ```mermaid
