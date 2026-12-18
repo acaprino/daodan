@@ -23,7 +23,7 @@ from daodan.core.build_units import normalize_pypi_name
 from daodan.core.premap import requirements
 
 NAME, VERSION, RANK = "uv-pip", "0.11.28", "model"  # uv at the pre-map's pin (`premap.uv`)
-CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v2",)
+CACHE_KEYS = ("uv-pip-markers-and-requirement-sites-v3",)
 COMPILE = ["uv", "pip", "compile", "--universal", "--no-header", "--quiet"]
 ENV = {"UV_NO_PROGRESS": "1", "UV_PYTHON_DOWNLOADS": "never"}
 
@@ -42,7 +42,8 @@ def _roots(members: list[str], text) -> list[str]:
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
-    disk = requirements._in_files(context)  # the `.in` files the snapshot does not hold, as the `requirements` source
+    # the `.in` files the snapshot does not hold, as the `requirements` source reads them; it states their gaps
+    disk = requirements._in_files(context, [])
     text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
     return [{"tool": NAME, "argv": [*COMPILE, posixpath.relpath(rel, unit["root"])], "cwd": unit["root"], "env": ENV,
              "phase": "execute"}
@@ -69,7 +70,8 @@ def _graph(text: str, manifest: str, *, cwd=".", root=None, members=()) -> list[
         end = next((line - 1 for line in starts if line > start), len(lines))
         for line in lines[start:end]:
             said = line.strip().removeprefix("#").strip()
-            said = said.removeprefix("via").strip()
+            word, _, rest = said.partition(" ")
+            said = rest.strip() if word == "via" else said  # `via` only as a word: a parent may be `viam-sdk`
             for parent in filter(None, (part.strip() for part in said.split(","))):
                 if parent.startswith("-c "):
                     continue

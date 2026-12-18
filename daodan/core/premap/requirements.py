@@ -4,7 +4,8 @@ A requirements file is a `.txt` or `.in` whose name holds `requirements`, or one
 (it belongs to the folder above). A folder whose only Python manifest is a requirements file is a
 `python-project` unit, without a name, its manifest `requirements.in`, else `requirements.txt`, else the first
 by name; a requirements file beside a `pyproject.toml` or below a Python unit adds to that unit and makes no
-other. `-r` includes belong to the including file's unit, `-c` constraints to none; `-e` and bare local paths
+other. `-r` includes, followed to the last as pip reads them, belong to the including file's unit (one the snapshot
+does not hold is a `manifest_partial` gap), `-c` constraints to none; `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
 is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
@@ -26,7 +27,7 @@ from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
 from daodan.core.premap.origins import origin
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v7", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v8", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
 COMPILED = re.compile(r"^#\s+pip-compile\b.*?\s(\S+\.in)\s*$")
 PREFERRED = ("requirements.in", "requirements.txt")
@@ -202,9 +203,10 @@ def _parse(text: str) -> dict:
     return out
 
 
-def _in_files(context) -> dict[str, str]:
+def _in_files(context, gaps: list[dict]) -> dict[str, str]:
     """The `.in` requirements files of the folders the snapshot holds: the snapshot does not inventory `.in`, so
-    they are read from disk, in those folders only (the map's perimeter)."""
+    they are read from disk, in those folders only (the map's perimeter); a link or a file that cannot be read is a
+    gap of its own, and the others are still read."""
     from daodan.core import confinement
     found = {}
     for folder in sorted(context.inventory.directories):
@@ -216,16 +218,22 @@ def _in_files(context) -> dict[str, str]:
         for name in names:
             rel = name if folder == "." else f"{folder}/{name}"
             if rel.endswith(".in") and is_requirements(rel):
-                confinement.reject_link_chain(base / name)
-                found[rel] = (base / name).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+                try:
+                    confinement.reject_link_chain(base / name)
+                    found[rel] = (base / name).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
+                except (OSError, confinement.ConfinementError) as error:
+                    gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                                 "detail": str(error),
+                                 "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
     return found
 
 
 def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
-    disk = _in_files(context)
+    gaps = []
+    disk = _in_files(context, gaps)
     files = sorted({rel for rel in inventory.files if is_requirements(rel)} | set(disk))
-    if not files:
+    if not files and not gaps:
         return None
     text = lambda rel: disk[rel] if rel in disk else inventory.text(rel)  # noqa: E731
     from daodan.core.premap.module_graph import references
@@ -235,13 +243,23 @@ def run(context: FactContext) -> FactResult | None:
     python = sorted(known | {_parent(rel) for rel in python_manifests.uv_manifests(inventory)},
                     key=lambda r: (-len(r), r == ".", r))
     roots = {m["members"][0]["path"]: ref[m["id"]] for m in context.graph["modules"] if m["provenance"] == "build"}
-    parsed = {rel: _parse(text(rel)) for rel in files}
+    parsed = {}
+
+    def includes(rel: str) -> list[str]:
+        """The files `rel` includes (`-r`) that the snapshot holds, each read once: pip reads their includes too, to
+        the last. pip's parser can follow them (`include_nested`), but it opens each from disk, past the snapshot and
+        the refusal of links, and merges their lines into one file."""
+        if rel not in parsed:
+            parsed[rel] = _parse(text(rel))
+        return [target for name in parsed[rel]["includes"]
+                if (target := _join(_parent(rel), name)) in inventory.headers or target in disk]
+    files = sorted(graph_algorithms.reachable(files, includes))
+    gaps += [{"kind": "manifest_partial", "path": rel, "cause": "include not read",
+              "detail": f"-r {name}: the snapshot holds no {target}, so the requirements pip reads there are not "
+                        "in the map.", "remedy": "Keep the included file in the project, or correct the path."}
+             for rel in files for name in parsed[rel]["includes"] if (target := _join(_parent(rel), name)) not in parsed]
     compiled = {rel: _join(_parent(rel), parsed[rel]["compiled"]) for rel in files if parsed[rel]["compiled"]}
     included = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["includes"]}
-    for target in sorted(included & set(inventory.files) - set(files)):
-        files.append(target)
-        parsed[target] = _parse(text(target))
-    files.sort()
     constraints = {_join(_parent(rel), name) for rel in files for name in parsed[rel]["constraints"]}
     # Each file's unit folder: a file no other includes speaks for its own folder; an included one goes with
     # the first file that includes it.
@@ -257,9 +275,9 @@ def run(context: FactContext) -> FactResult | None:
         if source in home:
             home[rel] = home[source]
     units, by_folder = [], {}
-    gaps = [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
-             "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
-            for rel in files for number in parsed[rel]["invalid"]]
+    gaps += [{"kind": "manifest_unreadable", "path": rel, "cause": "invalid pip input",
+              "detail": f"pip rejected line {number}.", "remedy": "Correct the requirement or its pip options."}
+             for rel in files for number in parsed[rel]["invalid"]]
     for rel, folder in sorted(home.items()):
         by_folder.setdefault(folder, []).append(rel)
     for folder, members in sorted(by_folder.items()):
