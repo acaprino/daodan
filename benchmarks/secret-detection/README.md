@@ -824,6 +824,21 @@ and with example values, and leaving it out loses two of its examples. Still ref
 construct: a lookaround in 4 Titus rules (`np.aws.6`, `np.generic.5`, `np.generic.6`, `titus.http-json.1`) and a nested
 count past 1000 in Kingfisher's `connection-string.password.jdbc-query` (`{0,16}` around `{0,63}` and `{0,200}`).
 
+**Decision rule**, written on 18 December 2026 after the review of rules 27 and 28 and before its own measure. The
+review found forms that the catalog of 1.10.1 masked whole and the catalog of rules 27 and 28 leaves (an IBM Cloud key
+after `APP_IBM_API_KEY=` or `export TF_VAR_ibmcloud_api_key=`, Facebook app credentials written on one line): rule 27's
+gate read no positive form but the catalogues' examples.
+
+29. (C1-betterleaks2) For every identity whose variants rules 27 and 28 change, 150 values are sampled from each of its
+    variants in the catalog of 1.10.1 (`hypothesis.from_regex`, derandomized, as rule 23 samples) and masked by the
+    catalog after the move, and 150 from each of its variants after the move by the catalog of 1.10.1: what the move
+    loses and what it gains. A Titus rule that rule 17 leaves out after the move and did not before is taken again
+    when, without it, the catalog leaves whole or in part the secret of one of its sampled values or of one of the
+    adversarial oracle's contexts (`tests/test_secrets_adversarial.py`), and it masks no `not_secret` on the corpus
+    and no negative but rule 10's. Every other identity that loses sampled values keeps the decision of rule 27 or 28;
+    its loss is written with its cause (the register's reason, `docs/upstream-gaps.md`, the known holes, a strict
+    `xfail` on a lost form) and goes to the owner with the cost of the rule that would keep it.
+
 ## Stack Analyzer credential probes
 
 The [catalog workflow](../../.github/workflows/secret-catalog.yml) runs
