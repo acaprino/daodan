@@ -160,16 +160,17 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                          "completezza_llm", "errori_llm", "chiamate_llm", "risposte_llm",
                          "retry_llm", "risposte_dopo_retry", "comandi_llm", "citazioni_scartate",
                          "gateway_irraggiungibile", "giri_correzione", "pronti_senza_correzione",
-                         "fine_correzione"])
+                         "fine_correzione", "avviati_non_verificati"])
         for name in sorted(expected):
             source, row = sources[name], rows.get(name)
             if row is None:
                 pending = "in_attesa" if partial else "senza_esito"
                 states[pending] += 1
-                writer.writerow([name, source["commit"], pending] + [""] * 26)
+                writer.writerow([name, source["commit"], pending] + [""] * 27)
                 continue
             apps, starts = row.get("apps", ()), row.get("starts", ())
             ready = sum(app["state"] == "ready" for app in apps)
+            unverified = sum(app["state"] == "not_verified" for app in apps)  # started, a test not passed or not run
             catalog = json.loads((folders[name] / "commands.json").read_text(encoding="utf-8"))
             has_catalog_start = any(entry["kind"] == "starts" for entry in catalog["commands"])
             roots = {item["root"] or "." for item in starts}
@@ -236,7 +237,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                     discovery["progetti_con_proposta_avviata"] += 1
             status = (
                 "bloccato" if row["state"] != "ran" else "pronti" if ready and ready == len(roots)
-                else "pronto_in_parte" if ready else "non_avviato" if apps else "avvio_non_supportato" if starts
+                else "pronto_in_parte" if ready else "avviato_non_verificato" if unverified
+                else "non_avviato" if apps else "avvio_non_supportato" if starts
                 else "avvio_proposto" if model_starts else "rilevamento_llm_incompleto" if model.get("state") == "failed"
                 else "avvio_non_rilevato" if has_catalog_start else "senza_avvio"
             )
@@ -264,7 +266,7 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
                              len(approved) if model else "", _cell(", ".join(premap_gaps)), coverage,
                              _cell(" / ".join(errors)), len(calls) if calls is not None else "",
                              answers, retries, recovered, kept, uncited, _cell(unreachable),
-                             *corrected(row)])
+                             *corrected(row), unverified])
     rounds, guidance = next(iter(plans), (0, "off"))
     return {"daodan": next(iter(revisions), None), "attesi": len(expected), "misurati": len(rows),
             "correct": rounds, "skills": guidance,

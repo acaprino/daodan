@@ -38,6 +38,17 @@ def test_supplement_fills_missing_projects_and_counts_repeated_measurements_once
         assert [(r["progetto"], r["secondi"]) for r in csv.DictReader(stream)] == [("alpha", "2"), ("beta", "7")]
 
 
+def test_a_module_that_started_with_a_test_not_passed_is_counted_apart_from_the_ready_ones(tmp_path, runs):
+    first, _ = runs
+    row = {"commit": "alpha", "state": "ran", "starts": [{"root": "."}],
+           "apps": [{"state": "not_verified", "tests": [{"path": "package.json#scripts.test", "state": "failed"}]}]}
+    shard(first, {"alpha": row})
+    assert SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")["esiti"] == {"avviato_non_verificato": 1}
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert (entry["esito"], entry["pronti"], entry["avviati_non_verificati"]) == ("avviato_non_verificato", "0", "1")
+
+
 def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path, runs):
     first, _ = runs
     assert "memoria_gb" not in SUMMARY(tmp_path, first, tmp_path / "report")  # Daodan's own limit

@@ -519,7 +519,7 @@ def module_voices(one: dict, number: int, environment: str | None, exec_marks: d
                         "gap": "no_tests" if test["state"] == "no_tests" else None if not failed
                         else "module_test_unresolved" if not one["verify"][index].get("argv")
                         else "memory_limit_reached" if (number, "test", index) in killed else "module_test_failed"})
-    started = entry["state"] in ("ready", "not_verified")
+    started = entry["state"] in module_runtime.STARTED
     own = next((gap["kind"] for gap in gaps if gap.get("path") == one["declared_in"]
                 and gap["kind"] not in ("module_environment_failed", "build_failed")), None)
     planned.append({"voice": "start", "state": "passed" if started else "failed",
@@ -731,13 +731,8 @@ def _build_images(
         if not one.get("image"):
             runnable.append({**one, "_index": number})
             continue
-        if one.get("verify"):
-            pre_outcomes[number] = (
-                {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"},
-                [{"kind": "module_tests_need_image_runner", "path": one["declared_in"],
-                  "detail": f"{one['root']}: the selected image cannot run the module's required tests before startup"}],
-            )
-            continue
+        if one.get("verify"):  # the image runs no test of the module: it starts without them (`run_processes`)
+            one = {**one, "verify": [], "_unverified": one["verify"]}
         img_spec = one["image"]
         df_rel = img_spec.get("dockerfile") or one.get("declared_in") or "Dockerfile"
         built = container.build_image(
@@ -1144,39 +1139,11 @@ def run_processes(
             svc_row = app_svc_rows.get(one.get("_service", ""))
             checked = module_runtime.results(status_log, number, one.get("verify", []),
                                              lambda index: read_text(checks_back / f"verify-{number}-{index}.log"))
-            failed = [test for test in checked if test["state"] == "failed"]
             if number in failed_environments:
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
                 own_gaps = [{"kind": "module_environment_failed", "path": one["declared_in"],
                              "detail": f"{one['root']}: the required tools or dependencies were not prepared; "
                                        "see prepare.log and node-restore.log"}]
-            elif failed:
-                entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
-                own_gaps, held = [], []  # each failed test's gap, and what the start says of it
-                for index, test in enumerate(checked):
-                    if test["state"] != "failed":
-                        continue
-                    log = f"verify-{number}-{index}.log"
-                    if not one["verify"][index].get("argv"):
-                        said = "has no command Daodan could resolve"
-                        own_gaps.append({"kind": "module_test_unresolved", "path": test["path"],
-                                         "detail": f"{one['root']}: Daodan could not resolve the declared test command"})
-                    elif (number, "test", index) in killed:
-                        said = "was killed at the memory limit"
-                        own_gaps.append(memory_gap(one, "test", test["path"], limit, log, cpus_seen))
-                    elif test["exit"] == module_runtime.TIMED_OUT:
-                        said = f"did not end within {module_runtime.TEST_TIMEOUT} s"
-                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
-                                         "detail": f"{one['root']}: the test {said}; see {log}",
-                                         "remedy": "choose a test command that ends (not a watch mode)"})
-                    else:
-                        said = f"exited with code {test['exit']}"
-                        own_gaps.append({"kind": "module_test_failed", "path": test["path"],
-                                         "detail": f"{one['root']}: the test {said}; see {log}"})
-                    held.append(f"{test['path']} {said}")
-                own_gaps.insert(0, {"kind": "app_not_started", "path": one["declared_in"],
-                                    "detail": f"{command_text(one)} in {one['root']} was not started: its required "
-                                              f"test{'s' if len(held) > 1 else ''} {'; '.join(held)}"})
             elif svc_row and svc_row.get("outcome") != "ready":
                 entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
                 own_gaps = [{
@@ -1194,6 +1161,26 @@ def run_processes(
                 if entry["state"] == "not_started" and (number, step, None) in killed:
                     log = f"build-{number}.log" if step == "build" else f"driver-{number}.log"
                     own_gaps = [memory_gap(one, step, one["declared_in"], limit, log, cpus_seen)]
+            failed_tests = []  # each failed test's gap, before the start's: a failed test stops no start
+            for index, test in enumerate(checked):
+                if test["state"] != "failed":
+                    continue
+                log = f"verify-{number}-{index}.log"
+                if not one["verify"][index].get("argv"):
+                    failed_tests.append({"kind": "module_test_unresolved", "path": test["path"],
+                                         "detail": f"{one['root']}: Daodan could not resolve the declared test command"})
+                elif (number, "test", index) in killed:
+                    failed_tests.append(memory_gap(one, "test", test["path"], limit, log, cpus_seen))
+                elif test["exit"] == module_runtime.TIMED_OUT:
+                    failed_tests.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test did not end within "
+                                                   f"{module_runtime.TEST_TIMEOUT} s; see {log}",
+                                         "remedy": "choose a test command that ends (not a watch mode)"})
+                else:
+                    failed_tests.append({"kind": "module_test_failed", "path": test["path"],
+                                         "detail": f"{one['root']}: the test exited with code {test['exit']}; "
+                                                   f"see {log}"})
+            own_gaps = [*failed_tests, *own_gaps]
             if "verify" in one:
                 entry["tests"] = checked
                 own_gaps += [{"kind": "no_tests", "path": test["path"],
@@ -1201,11 +1188,18 @@ def run_processes(
                                         f"nothing; see verify-{number}-{index}.log"}
                              for index, test in enumerate(checked) if test["state"] == "no_tests"]
                 if entry["state"] == "ready" and any(test["state"] != "passed" for test in checked):
-                    entry["state"] = "not_verified"
-                    if any(test["state"] not in ("passed", "no_tests") for test in checked):
+                    entry["state"] = "not_verified"  # it started: a test that failed has its own gap above
+                    if any(test["state"] == "not_run" for test in checked):
                         own_gaps.append({"kind": "module_verification_incomplete", "path": one["declared_in"],
                                          "detail": f"{one['root']}: the launch did not record every required test "
                                                    "result"})
+            if one.get("_unverified"):  # an image's module: its tests have no runner, and the start is tried
+                checked = entry["tests"] = [{"path": test["path"], "state": "not_run"} for test in one["_unverified"]]
+                own_gaps.append({"kind": "module_tests_need_image_runner", "path": one["declared_in"],
+                                 "detail": f"{one['root']}: the selected image cannot run the module's required "
+                                           "tests: it is started without them"})
+                if entry["state"] == "ready":
+                    entry["state"] = "not_verified"
             if "verify" in one:  # a module's run, with its environment check and its required tests
                 entry["voices"] = module_voices(one, number, checked_environments.get(number), exec_marks, checked,
                                                 killed, entry, own_gaps)

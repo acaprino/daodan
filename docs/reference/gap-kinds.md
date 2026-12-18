@@ -278,7 +278,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `passive_scan_not_piloted` | `app.py` | the selected start lacks a supported web pilot |
 | `passive_scan_not_started` | `app.py` | the launcher cannot verify isolation and a private reader for this request. A successful visit gives no scan result |
 | `build_failed` | `runner.py` | the build before the start exited with an error |
-| `app_not_started` | `runner.py` | the start wrote nothing, opened no window, exited, or its required tests held it |
+| `app_not_started` | `runner.py` | the start wrote nothing, opened no window or exited. A failed test does not hold it |
 | `display_failed` | `runner.py` | the display for a desktop app failed |
 | `app_port_in_use` | `runner.py` | the port already answers |
 | `not_ready` | `runner.py` | readiness failed, including when the verified web start could not establish ownership of its listener |
@@ -286,9 +286,9 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `app_not_stopped` | `runner.py` | processes outlived the stop |
 | `image_build_failed`, `image_port_missing` | `runner.py` | the image did not build, or declares no port. Remedy for the port: set one in the App or expose one |
 | `module_environment_failed` | `runner.py` | the tools or dependencies of the module were not prepared |
-| `module_tests_need_image_runner` | `runner.py` | the selected image cannot run the module's required tests |
+| `module_tests_need_image_runner` | `runner.py` | the selected image cannot run the module's required tests: it is started without them, `not_verified` |
 | `module_test_unresolved` | `runner.py` | the declared test command could not be resolved |
-| `module_test_failed` | `runner.py` | a required test failed or did not end. Remedy: choose a test command that ends |
+| `module_test_failed` | `runner.py` | a required test failed or did not end; the start is tried all the same. Remedy: choose a test command that ends |
 | `module_verification_incomplete` | `runner.py` | the launch did not record every required test result |
 | `page_without_controls` | `explore.cjs` | a page shows no control to press |
 | `explore_page_failed` | `explore.cjs` | a page did not load |
