@@ -43,10 +43,12 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    scdoc, terminfo twice, make, snapcraft, nix), and one gave cargo-deny a test scope its CI step does not show.
 2. **Frozen inputs** (`discover.py`, on Modal's VM worker with Daodan's own Kiri, no model): each project fetched at
    its pin and analysed up to `find_modules`; `inputs/<case>.json` keeps the physical modules (paths, assigned
-   technologies, libraries), the records' gaps, the sources' states, the container engine and the review's input
-   (`stack_review.build`). The members of a monorepo come from the build tools' own models, which run only in Daodan's
-   container: without it `discover.py` stops (measured on `actual`: one virtual module instead of its workspace). One
-   case per invocation:
+   technologies, libraries), the records' gaps, the sources' states, the container engine, the review's input
+   (`stack_review.build`) and, in `open`, every question it would ask with no budget. The members of a monorepo come
+   from the build tools' own models, which run only in Daodan's container: without it `discover.py` stops (measured on
+   `actual`: one virtual module instead of its workspace). Each host Kiri asks for is allowed once for that analysis,
+   as AGENTS.md says, and kept in `network`; unanswered, the models that need one do not run (measured on `actual`'s
+   npm and `atuin`'s cargo). One case per invocation:
    ```sh
    for case in actual healthchecks paperless-ngx normcap atuin alacritty; do
      modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py $case" \
@@ -70,13 +72,18 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    also counted apart (`component_errors`, `components_corrected`). Identities are compared as Daodan spells them
    (`daodan/core/ecosystems.py`: `cargo:` is `crates:`, a PyPI name is normalised), and a package that the frozen
    records map to one registry id anywhere in the case is that id too, as the review asks it, when the label says it is
-   present (a package's absence does not say no other brings its technology). A `suggest` on an omission recovers it, a `challenge` on a wrong assignment corrects it, each label once per run. A
-   `suggest` on a label of absence is a false addition, a `challenge` on a label of presence a false challenge.
+   present (a package's absence does not say no other brings its technology). A proposal answers the one label it names
+   most closely (its own identity, then what it is, then what a present label's package is; the first label among
+   equals), whatever the labels' order. A `suggest` on an omission recovers it, a `challenge` on a wrong assignment
+   corrects it, each label once per run. A `suggest` on a label of absence is a false addition, a `challenge` on a
+   label of presence a false challenge.
    Reported per project and arm: errors corrected per run and their median, false moves on controls, precision and
-   recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about, unscored labels and
-   proposals, failed runs, tokens, cost and time. An arm is scored only with its three repetitions in every case, and a
+   recall of suggestions and of challenges, scope accuracy, labelled errors the review asked about (`asked_errors`) and
+   would ask with no budget (`askable_errors`; the rest are blind spots, errors no question reaches), unscored labels
+   and proposals, failed runs, tokens, cost and time. An arm is scored only with its three repetitions in every case, and a
    repetition logged twice (two logs of one case) is refused: pass one log per case.
-   `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py` runs their offline checks.
+   `pytest benchmarks/stack-review/score.py benchmarks/stack-review/ask.py benchmarks/stack-review/discover.py` runs
+   their offline checks.
 
 ## Decision rule
 

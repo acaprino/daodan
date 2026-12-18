@@ -46,32 +46,45 @@ def _aliases(case: dict) -> dict[str, str]:
     return {name: next(iter(ids)) for name, ids in found.items() if len(ids) == 1}
 
 
-def _names(module: dict, candidate: str, aliases: dict) -> set[str]:
-    """What a Daodan candidate is called: itself, the `ecosystem:name` of each library of the module it identifies, and
-    the id the case's records give a package."""
-    wanted = _ident(candidate)
-    names = {wanted}
+def _what(module: dict, aliases: dict, text: str) -> set[str]:
+    """An identity and what Daodan's records say it is: the registry id a package has in the module's declaration, or
+    anywhere in the case (`_aliases`)."""
+    wanted = _ident(text)
+    found = {wanted, *([aliases[wanted]] if wanted in aliases else [])}
     for ident, ecosystem, name in module.get("libraries") or ():
-        spelled = _ident(f"{ecosystem}:{name}")
-        if spelled == wanted or (ident and _ident(ident) == wanted):
-            names |= {_ident(ident), spelled} - {""}
-    return names | {aliases[name] for name in names if name in aliases}
+        if ident and _ident(f"{ecosystem}:{name}") == wanted:
+            found.add(_ident(ident))
+    return found
 
 
-def _matches(label: dict, module: dict, candidate: str, aliases: dict) -> bool:
-    """A present package is also its catalogue id; an absent one is only itself: no package of a technology does not
-    say that no other brings it."""
+def _level(label: dict, module: dict, candidate: str, aliases: dict) -> int | None:
+    """How directly a candidate names a label, the smaller the closer: 0 by its own identity, 1 by what the candidate
+    is, 2 by what a package of a present label is; None if not at all. An absent package is only itself: no package of
+    a technology does not say that no other brings it."""
     ids = {_ident(i) for i in label["ids"]}
-    if label["present"]:
-        ids |= {aliases[i] for i in ids if i in aliases}
-    return bool(_names(module, candidate, aliases) & ids)
+    if _ident(candidate) in ids:
+        return 0
+    what = _what(module, aliases, candidate)
+    if what & ids:
+        return 1
+    if label["present"] and any(what & _what(module, aliases, i) for i in label["ids"]):
+        return 2
+    return None
+
+
+def _row(rows, labels: list[dict], module: dict, candidate: str, aliases: dict) -> dict | None:
+    """The labelled row a candidate answers: the one it names most closely, the first label among equals; one per
+    candidate, as the review keeps one answer per question."""
+    ranked = [(level, row["label"], row) for row in rows
+              if (level := _level(labels[row["label"]], module, candidate, aliases)) is not None]
+    return min(ranked, key=lambda item: item[:2])[2] if ranked else None
 
 
 def _assigned(label: dict, module: dict, aliases: dict) -> bool:
     """Whether A assigns the label's candidate to the module: it is among the module's technologies, as the review
     reads an assignment (`stack_review._questions`). A declared package with no registry entry is no assignment: the
     review asks it as an omission, and a `suggest` flags the catalogue gap."""
-    return any(_matches(label, module, tech, aliases) for tech in module["technologies"])
+    return any(_level(label, module, tech, aliases) is not None for tech in module["technologies"])
 
 
 def _component(label: dict, aliases: dict) -> bool:
@@ -103,13 +116,17 @@ def baseline(case: dict, labels: list[dict]) -> dict:
     return {"rows": rows, "unscored_labels": unscored, "credit": credit}
 
 
-def asked(case: dict, labels: list[dict], rows: list[dict]) -> int:
-    """The labelled errors the review asked a question about: what any arm can at most correct."""
-    questions = {(call["module"], q["candidate"]) for call in case["given"]["calls"] for q in call["questions"]}
-    aliases = _aliases(case)
-    return sum(1 for row in rows if row["error"] and any(
-        module == row["module"] and _matches(labels[row["label"]], case["modules"][module], candidate, aliases)
-        for module, candidate in questions))
+def asked(case: dict, labels: list[dict], rows: list[dict], questions=None) -> int:
+    """The labelled errors a question of the review answers (`_row`): what any arm can at most correct. `questions`,
+    (module, candidate) pairs, default the ones sent (`given`)."""
+    if questions is None:
+        questions = {(call["module"], q["candidate"]) for call in case["given"]["calls"] for q in call["questions"]}
+    by_module, aliases = {}, _aliases(case)
+    for row in rows:
+        by_module.setdefault(row["module"], []).append(row)
+    answered = (_row(by_module.get(module, ()), labels, case["modules"][module], candidate, aliases)
+                for module, candidate in set(questions) if module in case["modules"])
+    return len({(row["module"], row["label"]) for row in answered if row and row["error"]})
 
 
 def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
@@ -122,12 +139,10 @@ def run_score(case: dict, labels: list[dict], base: dict, run: dict) -> dict:
          "support_of_error", "scoped", "scope_right"), 0), 0
     for proposal in (run.get("output") or {}).get("proposals") or ():
         module = case["modules"].get(proposal["module"])
-        found = [row for row in by_module.get(proposal["module"], ())
-                 if module and _matches(labels[row["label"]], module, proposal["candidate"], aliases)]
-        if not found:
+        row = module and _row(by_module.get(proposal["module"], ()), labels, module, proposal["candidate"], aliases)
+        if not row:
             unlabelled += 1
             continue
-        row = found[0]
         label = labels[row["label"]]
         decision = proposal["decision"]
         if decision == "suggest":
@@ -193,6 +208,9 @@ def summary(cases: dict, labels: dict, runs: list[dict]) -> dict:
                      "component_errors": sum(_component(wanted[row["label"]], aliases) for row in errors),
                      "omissions": sum(row["error"] == "omission" for row in errors),
                      "wrong": sum(row["error"] == "wrong" for row in errors), "asked_errors": asked(case, wanted, base["rows"]),
+                     # with no budget (`open`, discover): the rest are blind spots, errors no question reaches
+                     "askable_errors": asked(case, wanted, base["rows"], [(q["module"], q["candidate"])
+                                                                           for q in case["open"]]) if "open" in case else None,
                      "A": base["credit"], **arms}
     return out
 
@@ -334,6 +352,35 @@ def test_a_package_the_catalogue_maps_is_its_id_across_the_case():
     assert (run["corrected"], run["components_corrected"], run["unlabelled_proposals"]) == (1, 0, 0)
     per_case = summary({"p": case}, {"p": {"labels": labels}}, [])
     assert (per_case["p"]["errors"], per_case["p"]["component_errors"]) == (2, 1)
+
+
+def test_a_candidate_answers_the_label_it_names_most_closely_whatever_their_order():
+    """pytest-qt is pyqt for the catalogue, and pyqt is labelled absent: a challenge of pyqt answers the pyqt label,
+    in either order of the labels; a question counts once; an absent package is only itself."""
+    for order in (1, -1):
+        case = _case(["pyqt"], [["", "pypi", "pytest-qt"]], [{"module": "api", "questions": [{"candidate": "pyqt"}]}])
+        case["modules"]["worker"] = {"paths": ["worker"], "technologies": [], "libraries": [["pyqt", "pypi", "pytest-qt"]]}
+        labels = [_label(["pypi:pytest-qt"], True, "test"), _label(["pyqt", "pypi:pyqt6"], False)][::order]
+        base = baseline(case, labels)
+        assert sorted(r["error"] or "" for r in base["rows"]) == ["", "wrong"]
+        run = run_score(case, labels, base, _run("p", "B", ("pyqt", "challenge", "test")))
+        assert (run["challenge_true"], run["false_challenge"], asked(case, labels, base["rows"])) == (1, 0, 1)
+    for own in (["postgresql", "pypi", "psycopg2"], ["", "pypi", "psycopg2"]):  # its id in this module or another's
+        case = _case(["postgresql"], [["postgresql", "pypi", "psycopg"], own])
+        case["modules"]["worker"] = {"paths": ["worker"], "technologies": [],
+                                     "libraries": [["postgresql", "pypi", "psycopg2"]]}
+        labels = [_label(["pypi:psycopg2"], False), _label(["postgresql", "pypi:psycopg"], True, "application")]
+        base = baseline(case, labels)
+        assert [r["error"] for r in base["rows"]] == [None, None]
+        run = run_score(case, labels, base, _run("p", "B", ("postgresql", "challenge", "application")))
+        assert (run["false_challenge"], run["challenge_true"]) == (1, 0)
+    case = _case([], [["", "pypi", "mysqlclient"]], [{"module": "api", "questions": [{"candidate": "mysql"}]}])
+    case["modules"]["worker"] = {"paths": ["worker"], "technologies": [], "libraries": [["mysql", "pypi", "mysqlclient"]]}
+    case["open"] = [{"module": "api", "candidate": "mysql"}, {"module": "api", "candidate": "pypi:markdown"}]
+    labels = [_label(["pypi:mysqlclient"], True, "application"), _label(["mysql"], True, "application"),
+              _label(["pypi:markdown"], True, "build"), _label(["twilio"], True, "application")]
+    per_case = summary({"p": case}, {"p": {"labels": labels}}, [])["p"]
+    assert (per_case["errors"], per_case["asked_errors"], per_case["askable_errors"]) == (4, 1, 2)
 
 
 if __name__ == "__main__":

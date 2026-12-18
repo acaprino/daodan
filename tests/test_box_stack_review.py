@@ -132,6 +132,22 @@ def test_selection_is_ranked_bounded_and_counted():
     assert delegated_tasks.run(stack_review.TASK, empty, engine)["state"] == "ran" and not engine.tasks
 
 
+def test_a_package_s_omission_comes_after_the_questions_on_technologies():
+    """An unmapped package can at most flag a catalogue gap: its omission waits behind every technology's question, in
+    its module and among modules."""
+    record, facts, graph = project()
+    graph["modules"].append(module("aaa", "aaa", "aaa/pyproject.toml", "aaa/requirements.txt"))
+    graph["modules"][1]["files"].append("worker/requirements.txt")
+    flower = [{**library("flower", f"{root}/{name}", 3, None), "id": None}
+              for root in ("aaa", "worker") for name in ("pyproject.toml", "requirements.txt")]
+    record["units"].append(unit("aaa", flower[:2], {}))
+    record["units"][1]["libraries"] += flower[2:]
+    data = stack_review.build(record, facts, graph)
+    assert [c["module"] for c in data["calls"]] == ["api", "worker", "aaa"]
+    assert [(q["candidate"], q["issue"], q["component"]) for q in calls(data)["worker"]["questions"]] == [
+        ("celery", "scope", False), ("pypi:flower", "omission", True)]
+
+
 def test_guidance_changes_the_instructions_never_the_selection():
     plain = stack_review.build(*project())
     guided = stack_review.build(*project(), guidance=sorted(stack_review.GUIDANCE))
@@ -366,6 +382,20 @@ def test_the_records_gaps_reach_the_calls_of_the_modules_they_bear_on():
     assert {q["candidate"] for q in found["api"]["questions"]} == {"fastapi", "redis"}  # the count leaves them room
     sent = json.loads(stack_review._text(found["api"]))
     assert sent["coverage"] == found["api"]["coverage"] and "ignored" not in stack_review._text(found["api"])
+    # A `#` in a file's name is no fragment; a place no fact can carry, or a fragment of no file, is no place; one gap
+    # of no place repeated by both records counts once.
+    graph["modules"][0]["files"].append("api/samples/C#/Program.cs")
+    facts["gaps"] = [{"kind": "host_values_unreadable", "path": "api/samples/C#/Program.cs"},
+                     {"kind": "manifest_unreadable", "path": "api/we\tird.toml"}, {"kind": "model_partial", "path": "#x"},
+                     {"kind": "model_partial", "paths": [""]}, {"kind": "model_not_run", "path": None, "source": "npm"}]
+    record["gaps"] = [{"kind": "model_not_run", "path": None, "source": "npm"}]
+    found = calls(stack_review.build(record, facts, graph))
+    assert found["api"]["coverage"] == [
+        {"kind": "host_values_unreadable", "count": 1, "paths": ["api/samples/C#/Program.cs"]},
+        {"kind": "manifest_unreadable", "count": 1, "paths": []}, {"kind": "model_not_run", "count": 1, "paths": []},
+        {"kind": "model_partial", "count": 2, "paths": []}]
+    assert [row["kind"] for row in found["worker"]["coverage"]] == ["manifest_unreadable", "model_not_run",
+                                                                   "model_partial"]
 
 
 def test_one_package_in_two_groups_is_two_sites_and_a_projection_joins_them():

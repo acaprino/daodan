@@ -76,7 +76,9 @@ the module planner as questions. That requires a separate execution comparison.
 
 For the pilot, send at most **one call per module, four calls per snapshot, 12,000 input characters
 per call**, including instructions. Rank questions by conflict, possible omission, then unclear role.
-Rank modules by their first question. Break ties by module ID, source location and candidate.
+An omission of a package or image with no registry entry comes after all of these: it can at most flag a
+catalog gap. (Changed on 2026-12-18, before any model run: in the first frozen inputs, GitHub Actions
+references filled the budget and no labelled error was asked.) Rank modules by their first question. Break ties by module ID, source location and candidate.
 Keep whole questions with their evidence on both sides. Count skipped questions and modules
 as gaps. An empty selection costs no call.
 

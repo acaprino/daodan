@@ -102,7 +102,8 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 - **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
   disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,
   and no assignment; a package keeps the registry id another module's declaration of it has, else its
-  `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the role of an assignment). An assignment resting
+  `ecosystem:name`, an unmapped image its `docker:<key>`), `scope` (the role of an assignment); the omissions of such
+  unmapped packages and images come last, since they can at most flag a catalogue gap. An assignment resting
   on a file name or suffix alone is no question; one whose file suffix is only the first file Step 4 met is asked with
   that file name first and the module's other sites after it. One resting only on a sign of an earlier scan is counted
   as `box_stack_review_stale`.
