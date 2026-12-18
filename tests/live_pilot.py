@@ -11,8 +11,8 @@ from daodan.core.delegated_tasks import commands, module_commands, module_graph
 def _reason(gap):
     """Keep the checker's reason on this synthetic project, without logging raw gateway responses."""
     detail = gap.get("detail") or ""
-    if gap["kind"] == "box_commands_dropped":
-        return detail
+    if gap["kind"] in ("box_commands_dropped", "box_read_dropped"):
+        return f"{gap['kind']} ({detail})"
     if gap["kind"] == "box_engine_failed":
         for marker in ("--schema root type", "output limit", "timed out", "rate limit"):
             if marker in detail:
@@ -30,8 +30,7 @@ def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
                                        mukade_path=os.environ["DAODAN_MUKADE"])
     root = tmp_path / "sample"
     root.mkdir()
-    readme = "Run the required test suite with pytest -q\n"
-    (root / "README.md").write_text(readme, encoding="utf-8")
+    (root / "README.md").write_text("Run the required test suite with pytest -q\n", encoding="utf-8")
     (root / "pyproject.toml").write_text('[tool.pytest.ini_options]\naddopts = "-q"\n', encoding="utf-8")
     project = commands.project(root)
     found = module_commands._found({"tests": [{"root": ".", "runner": "pytest", "args": ["-q"],
@@ -41,11 +40,16 @@ def test_pilot_planner_keeps_the_declared_suite(profile, tmp_path):
     assert not other
     module = {"name": "sample", "root": "."}
     evidence = module_commands._evidence({"evidence": [{"path": "pyproject.toml", "line": 1}]}, project.text)
-    prefix = f"=== README.md ===\n1| {readme}"
+    sizes = {path: (root / path).stat().st_size for path in project.files}
+    around = module_commands._around(["."], {".": ["README.md"]}, {}, sizes, project.text, module_commands.CALL_CHARS)
     text, nodes, _ = module_graph.text("sample", module_commands._meta(module, [], {}), evidence, [], marked,
-                                       {"nodes": [], "edges": []}, {}, [], module_commands.CALL_CHARS - len(prefix))
-    unit = {"module": module, "prefix": len(prefix), "roots": ["."], "found": found, "readable": {},
-            "nodes": nodes, "text": prefix + text}
+                                       {"nodes": [], "edges": []}, {}, [], module_commands.CALL_CHARS - around["prefix"])
+    # As in prepared(), the README is given whole. The manifest has no command nodes and may be requested once.
+    manifests = module_commands._manifests(sizes, {"pyproject.toml"}, set())
+    assert set(manifests) == {"pyproject.toml"}
+    text += "\nMANIFESTS:" + "".join(f"\n {path} {size}" for path, size in manifests.items())
+    unit = {"module": module, "prefix": around["prefix"], "roots": ["."], "found": found,
+            "readable": dict.fromkeys(manifests, True), "nodes": nodes, "text": around["text"] + text}
     record = delegated_tasks.run(module_commands.TASK, {"modules": {"sample": unit}}, engine, project)
     gaps = [_reason(gap) for gap in record["gaps"]]
     assert record["state"] == "ran", gaps
