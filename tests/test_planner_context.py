@@ -174,6 +174,130 @@ def test_repository_skills_review_the_native_plan_with_the_same_facts_as_the_con
         assert dynamic.base_for(manifest, record) == base
 
 
+def test_image_context_is_scoped_to_the_picked_start_and_preserves_its_identity(tmp_path, monkeypatch):
+    from daodan.core import dynamic
+    from test_module_commands import _item
+
+    manifest = _snapshot(tmp_path, {"apps/web/Dockerfile": "FROM scratch\n"}, root=False)
+    place = "compose.yml#services.front"
+    image = {"compose_service": "front", "compose_file": "compose.yml", "context": "apps/web",
+             "dockerfile": "${FILE}", "args": {"PASSWORD": SECRET}, "entrypoint": [SECRET],
+             "env": {"PORT": SECRET, "INVALID=key": SECRET}, "after": {"migrate": "service_completed_successfully"},
+             "services": [{"name": "migrate", "after": {"db": "service_healthy"}, "optional_after": ["db"],
+                           "command": [SECRET]}, {"name": "db", "ports": ["5433:5432"], "image": SECRET,
+                                                  "env": {"DB_NAME": SECRET},
+                                                  "healthcheck": {"test": ["CMD-SHELL", SECRET]}}]}
+    entry = {"root": "apps/web", "runner": "docker", "mode": "image", "argv": None, "port": 8000,
+             "declared_in": place, "image": image, "needs_build": False}
+    other = {**entry, "declared_in": "alt.yml#services.other", "image": {"compose_service": "other"}}
+    record = {**commands._premap(manifest), "starts": [entry, other],
+              "docker_builds": [{"declared_in": place + ".build", "dockerfile": "apps/web/Dockerfile"}]}
+    base = dynamic.base(record, {dynamic.APP: dynamic.offered(None, record)})
+    [native] = base["plan"]
+
+    def review(mode):
+        with module_commands.prepared(manifest, premap_record=record, base=base, skills=mode) as (given, checked):
+            assert "IMAGE base:" not in given["modules"]["api"]["text"]
+            unit = given["modules"]["web"]
+            output, _ = module_commands.check(given, {"modules": {"web": answer(_item(node="base:0"))}}, checked)
+            assert output["modules"]["web"]["plan"] == [native]
+            return unit
+
+    unit = review("repository")
+    assert unit["text"] == review("off")["text"]
+    assert SECRET not in unit["text"] and "INVALID=key" not in unit["text"]
+    rows = [json.loads(line.split(" ", 2)[2]) for line in unit["text"].splitlines() if line.startswith("IMAGE base:0 ")]
+    assert rows == [{"service": "front", "context": "apps/web", "dockerfile": "apps/web/Dockerfile",
+                     "env": ["PORT"], "after": {"migrate": "service_completed_successfully"}},
+                    {"dependency": "migrate", "after": {"db": "service_healthy"}, "optional_after": ["db"]},
+                    {"dependency": "db", "port": 5432, "env": ["DB_NAME"], "healthcheck": True}]
+    assert "port 8000" in unit["text"]
+    image["env"]["PORT"] = "another value"
+    assert review("repository")["digest"] == unit["digest"]
+    image["after"]["migrate"] = "service_started"
+    assert review("repository")["digest"] != unit["digest"]
+    monkeypatch.setattr(module_commands, "CALL_CHARS", unit["text"].index("\nIMAGE base:"))
+    tight = review("repository")
+    assert len(tight["text"]) <= module_commands.CALL_CHARS and "IMAGE base:" not in tight["text"]
+    assert tight["left"]["image context omitted"] == ["base:0"]
+
+
+def test_a_pilot_replacement_needs_its_own_checked_reason_to_drop_the_native_start(monkeypatch):
+    from daodan.core import dynamic
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus
+
+    native = {"starts": [{"root": ".", "mode": "image", "argv": None, "declared_in": "Dockerfile"}]}
+    base = dynamic.base(native, {dynamic.APP: dynamic.offered(None, native)})
+    [original] = base["plan"]
+    alternative = module_commands.item("start", ".", argv=["make", "dev"])
+    added = module_commands.item("start", "api", argv=["make", "serve"])
+    reason = {"what": original["id"], "said": "base:0", "why": "The project requires a development server."}
+
+    def pick(aside, *, other=None, confirmed=False):
+        units = {"web": {"plan": [alternative, added], "set_aside": aside}}
+        if other:
+            units["another"] = {"plan": [], "set_aside": [other]}
+        if confirmed:
+            units["another"] = {"plan": [original], "set_aside": []}
+        model = {"state": "ran", "output": {"base": base["revision"], "modules": units}}
+        goals = modal_corpus._pilot_goals(base, model)
+        _, picked, approved, _ = modal_corpus._planned_run(native, model, base)
+        assert modal_corpus._pilot_goals(base, model) == goals
+        assert goals["added"] == [alternative, added] and goals["base"] == [original]
+        assert any(one["root"] == "api" for one in approved)
+        return next(one["argv"] for one in picked if one["root"] == ".")
+
+    assert pick([]) is None
+    assert pick([], other=reason) is None
+    assert pick([{**reason, "why": "  "}]) is None
+    assert pick([{"what": original["id"], "why": "unresolved free text"}]) is None
+    assert pick([reason], confirmed=True) is None
+    assert pick([reason]) == alternative["argv"]
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_PLANNER_PILOT"), reason="requires saved pilot artifacts")
+@pytest.mark.parametrize(("model", "rep", "name", "root", "replacement"), [
+    ("27b", 1, "alacritty", ".", False), ("27b", 1, "paperless-ngx", "src-ui", True),
+    ("27b", 2, "paperless-ngx", "src-ui", True), ("27b", 3, "healthchecks", ".", True),
+    ("9b", 1, "paperless-ngx", "src-ui", True), ("9b", 2, "paperless-ngx", "docker/compose", False),
+    ("9b", 3, "healthchecks", ".", True),
+])
+def test_saved_pilot_keeps_native_starts_and_links_image_builds(model, rep, name, root, replacement, monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    import modal_corpus
+
+    folder = Path(os.environ["DAODAN_PLANNER_PILOT"]) / f"kiri-pilot-openrouter-qwen-{model}-{rep}"
+    row = json.loads((folder / "kiri-corpus-0.json").read_bytes())["projects"][name]
+    pin = Path(__file__).resolve().parents[1] / "examples" / name / "source.json"
+    assert row["commit"] == json.loads(pin.read_bytes())["commit"]
+    base = {"revision": row["goals"]["revision"], "plan": row["goals"]["base"]}
+    native = {"starts": row["starts"]}
+    assert any(x["type"] == "start" and x["root"] == root for x in row["goals"]["added"])
+    [before] = row["selected_proposals"]
+    assert before["root"] == root
+    _, picked, approved, _ = modal_corpus._planned_run(native, row["discovery"], base)
+    if not replacement:
+        assert not any(x["type"] == "start" and x["root"] == root for x in base["plan"])
+        assert [x["declared_in"] for x in approved] == [before["declared_in"]]
+        return
+    assert not approved
+    [expected] = [x for x in base["plan"] if x["type"] == "start" and x["root"] == root]
+    assert next(x["declared_in"] for x in picked if x["root"] == root) == expected["declared_in"]
+    [start] = [x for x in base["plan"] if x.get("mode") == "image"]
+    files = {s["image"]["dockerfile"] for s in row["starts"] if s.get("mode") == "image"}
+    project = commands.Project(frozenset(files), frozenset({"."}), lambda _: None)
+    lines, omitted = module_commands._image_links(native, [("base:0", start)], project, module_commands.CALL_CHARS)
+    image = json.loads(lines.strip().splitlines()[0].split(" ", 2)[2])
+    assert image["dockerfile"] in files and image["context"] == "."
+    if name == "healthchecks":
+        assert image["after"] == {"db": "service_started"} and image["service"] == "web"
+        assert len(image["env"]) == commands.LIST_ITEMS and omitted
+    else:
+        assert "after" not in image and not omitted
+
+
 def test_local_service_sites_exclude_images_and_environment_values():
     site = {"name": "db", "declared_in": "compose.yaml#services.db"}
     stack = {"configured_services": [{**site, "image": SECRET, "env": {"TOKEN": SECRET}}]}

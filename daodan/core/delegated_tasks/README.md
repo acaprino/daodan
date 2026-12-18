@@ -134,7 +134,13 @@ Daodan computes the base plan before asking the optional module planner to revie
 includes the relevant restore roots and lockfiles, tool versions and local service declarations.
 CI evidence names the environment keys for the matching job and omits their values.
 
-Version 12 uses two local adaptations by default when the planner is enabled. `run-this-repo`
+For a selected container start, version 13 adds `IMAGE` lines keyed by its `base:<i>` reference.
+They show the build context and Dockerfile, services, their direct dependencies, optional edges,
+readiness conditions, TCP ports and environment key names. Daodan uses the existing Compose and
+BuildKit records. This view cannot grant access to more files or select a service for execution.
+Omitted names and blocks that exceed the input budget are recorded as evidence gaps.
+
+The planner uses two local adaptations by default when enabled. `run-this-repo`
 guides the review of commands, services, variables and ports. `repo-runner` guides checks of
 versions and setup, with diagnosis by phase on correction. See [sources and licenses](NOTICE.txt).
 The planner never loads skills from the project. Daodan checks proposals and Kiri alone runs the

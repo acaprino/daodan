@@ -219,13 +219,36 @@ def _pilot_incomplete(row: dict) -> bool:
     return "goals" not in row or "apps" not in row or row.get("planner_fallback") in ("failed", "stale")
 
 
+def _flag_plan(answer: dict, base: dict | None) -> dict:
+    """Limit automatic replacement to the unit that explicitly set aside that native start.
+    Keep the checked answer intact for review, retries and scoring, including every extra goal."""
+    from daodan.core.delegated_tasks import module_commands
+
+    output = answer.get("output") or {}
+    if not base or not output.get("modules") or output.get("base") != base["revision"]:
+        return answer
+    starts = {one["root"]: one["id"] for one in base["plan"] if one["type"] == "start"}
+    if not starts:
+        return answer
+    kept = {one["id"] for unit in output["modules"].values() for one in unit["plan"] if one["type"] == "start"}
+    modules = {}
+    for name, unit in output["modules"].items():
+        # _aside adds "said" only when a visible reference resolved to a checked item ID.
+        dropped = {row["what"] for row in unit.get("set_aside") or () if row.get("said") and row["why"].strip()}
+        dropped -= kept  # a conflicting answer cannot displace an explicitly confirmed start
+        plan = [one for one in unit["plan"] if one["type"] != "start" or one["root"] not in starts
+                or starts[one["root"]] == one["id"] or starts[one["root"]] in dropped]
+        modules[name] = {**unit, "plan": plan}
+    return {**answer, "output": {**output, "modules": modules, "revision": module_commands.identity(modules)}}
+
+
 def _planned_run(native: dict, answer: dict, base: dict | None):
     """Adapt a model plan (`module_commands`) to `record`, selected starts and `by: 'flag'` choices for Kiri (Pilot P
     and F5 of `docs/plans/avvio-guidato-dal-modello.md`)."""
     from daodan.core import dynamic
     from daodan.core.delegated_tasks import commands, module_commands
 
-    record = module_commands.merged(native, answer, base)
+    record = module_commands.merged(native, _flag_plan(answer, base), base)
     offered = dynamic.offered(None, record)
     held = {choice["root"]: choice for choice in dynamic.preselected(offered)}
     approved, taken = [], set()

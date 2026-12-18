@@ -51,6 +51,20 @@ on the same revision. Keep a card only if its problem recurs on multiple project
 goal improves on the median and no previously passing goal regresses. Count all text sent, including
 guidance and requested files. A suggested command, a static match or a skipped test earns no success.
 
+For container starts, replay saved pilot records before comparing execution. Require the exact base
+start to retain its build file and declared dependencies in its own unit, with no environment values
+and no dependencies from another start. In at least two projects, replay proposals for the same folder
+as a native start. A different command must leave the native choice in place unless its own plan
+explicitly sets that start aside with a reason. Keep the original and additional goals in both cases.
+
+**Offline replay, planner v13.** The seven proposals selected in the [saved pilot](https://github.com/acaprino/daodan/actions/runs/50270699220)
+covered three projects. Replaying the same answers retained the native start in five cases
+(Healthchecks twice and Paperless three times). The other two proposals still filled empty folders
+in Alacritty and Paperless. The image evidence linked Healthchecks to its Dockerfile and database
+and Paperless to its own Dockerfile. This measures selection and input only. No app ran again.
+To repeat with the extracted artifacts, set `DAODAN_PLANNER_PILOT` to the directory containing the
+`kiri-pilot-openrouter-qwen-*` folders and run `tests/test_planner_context.py -k saved_pilot` with pytest.
+
 From planner version 12, compare `skills=off` with `repository` first. Both read the same native plan,
 restore roots, locks, service declarations and CI evidence. The latter adds the reviewed
 [run-this-repo and repo-runner adaptations](../../daodan/core/delegated_tasks/NOTICE.txt) to the
@@ -230,9 +244,10 @@ With `planner=true` and `correct` above 0, each project's run is three arms in o
 own (`discovery=false`), round 0 is the model's plan as first run, and the last round is the plan corrected.
 
 - After Kiri ran the plan, each module with a voice that failed or ran no test has a report
-  (`module_commands.report`): its voices in order, its own gaps and the last 4 000 characters of the first failed
-  voice's log. The logs are masked as the run keeps them; details and log pass the secret check too, and where it
-  cannot read them neither is sent (`log_withheld`).
+  (`module_commands.report`). It gives the voices in order, the selected start's declaration, the module's gaps
+  and the last 4 000 characters of the first failed voice's log. The logs are masked as the run keeps them.
+  The selected declaration, details and log pass the secret check too. If the check fails,
+  the report withholds all three (`log_withheld`).
 - A run with a `host_denied` or `approval_required` gap is not corrected: the model never sees a host or a refusal.
 - The model is asked again only for the units that planned those folders, one call each, on the same text with the
   plan as kept (`SO FAR`) and the report (`REPORT`). What it asks to read is not followed. `check` keeps the answer
@@ -252,7 +267,12 @@ Standalone suites and Dockerfile stages run in round 0 only. Network approvals a
 
 With `planner=true`, the reader runs `runnable` and `module_commands` against the base plan. Each start or test
 keeps its preselected CI steps and the model's installations offered for that slot. Suites outside app verification
-use the same choices. The report rejects mixed planner modes or profiles. It checks B for each project's module
+use the same choices. From v13 a proposed start can fill an empty folder. To replace a native start, the
+same unit must cite its original ID in `set_aside` with a reason. If any unit confirms the native start,
+the native choice wins. This rule applies only to automatic benchmark choices. The complete checked
+reply remains available for review and scoring.
+
+The report rejects mixed planner modes or profiles. It checks B for each project's module
 and round, including further reading and retries, and gives the peak in `max_caratteri_per_modulo_e_giro`.
 The project-wide `runnable` calls are counted separately from the module budget.
 

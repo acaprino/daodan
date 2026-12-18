@@ -235,7 +235,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 12
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 13
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -772,7 +772,8 @@ def test_a_report_tells_the_voices_the_module_s_gaps_and_the_end_of_the_first_fa
     assert asked == ["build"]  # the first voice that failed: the others only waited
     assert said["text"].startswith(
         "\n environment passed\n build failed exit 101 gap build_failed\n test:0 not_run after build\n"
-        " start not_run after build\nGAPS:\n build_failed: npm run build: " + "*" * len(SECRET) + "\n no_tests: "
+        ' start not_run after build\n selected start at "apps/web/package.json#scripts.dev"\nGAPS:\n'
+        " build_failed: npm run build: " + "*" * len(SECRET) + "\n no_tests: "
         + "x" * module_commands.DETAIL_CHARS + "\nLOG build:\n")
     # the module's own gaps only, the log's end within its room, and no secret the check finds
     assert "another module's" not in said["text"] and SECRET not in said["text"]
@@ -781,6 +782,16 @@ def test_a_report_tells_the_voices_the_module_s_gaps_and_the_end_of_the_first_fa
     # how it failed is the voice, its gap, its exit code and its log: another log is another failure
     assert said["failed"] == module_commands.report(_entry(), gaps, log)["failed"]
     assert said["failed"] != module_commands.report(_entry(), gaps, lambda voice: "error: another")["failed"]
+
+
+def test_correction_identifies_the_selected_start_even_when_the_failure_message_is_the_same():
+    from test_boxes import SECRET
+
+    voices = [{"voice": "start", "state": "failed", "gap": "app_not_started"}]
+    original = module_commands.report(_entry(voices=voices, declared_in="compose.yaml#services.web"), [])
+    other = module_commands.report(_entry(voices=voices, declared_in=f"README.md:{SECRET}"), [])
+    assert 'selected start at "compose.yaml#services.web"' in original["text"]
+    assert SECRET not in other["text"] and original["failed"] != other["failed"]
 
 
 def test_a_report_is_none_where_nothing_failed_or_the_run_waits_for_the_person(monkeypatch):
@@ -801,6 +812,7 @@ def test_a_report_is_none_where_nothing_failed_or_the_run_waits_for_the_person(m
     monkeypatch.setattr(secret_mask, "masked", refuse)
     withheld = module_commands.report(_entry(), [{"kind": "build_failed", "path": "apps/web/package.json#scripts.dev",
                                                   "detail": "private"}], lambda voice: "private")
+    assert "selected start" not in withheld["text"]
     assert "private" not in withheld["text"] and withheld["text"].endswith(
         f"\nGAPS: {module_commands.WITHHELD}\nLOG build: {module_commands.WITHHELD}")
 

@@ -1,6 +1,6 @@
 """The model's plan of each module, measured apart from the pipeline task: one call per unit on a text Daodan builds
 (`prepared`), an answer that is a closed, ordered plan (`TYPES`), each item naming a node or citing its line or resting
-on project files, and what the model set aside, with why (`check` keeps what holds). v12 is F2 of
+on project files, and what the model set aside, with why (`check` keeps what holds). v13 is F2 of
 `docs/plans/avvio-guidato-dal-modello.md` on the text of F1 (v7: the project's CI, every job and step with Daodan's
 verdict).
 
@@ -34,7 +34,7 @@ from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 12  # Review the native plan with repository startup skills and scoped restore evidence.
+VERSION = 13  # Link native image starts to their own build and Compose dependencies.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
@@ -86,7 +86,7 @@ _PART = "gap: in part: "  # a section holds some of it, and says what it leaves
 # holds it (`SECTIONS`), or a gap with why it does not. `record field`, and `record list[].field` for a field of each
 # item of a list. A field a record adds has no place until this table gives it one (`tests/test_module_evidence.py`).
 SECTIONS = ("README", "CI", "SERVICES", "ENV", "PROSE", "UNIT", "ENTRY", "FOUND", "BASE", "NODES", "VARS", "SKELETON",
-            "MANIFESTS", "SOURCE")
+            "MANIFESTS", "SOURCE", "IMAGE")
 EVIDENCE = {
     # step 3, `stack_recognition`
     "stack.json found": "UNIT",  # its technologies, through `technologies.json`, and its desktop toolkit imports
@@ -103,7 +103,7 @@ EVIDENCE = {
     "premap.json toolchains": "UNIT",  # `tools`, through the module graph's toolchains
     "premap.json tests": "FOUND",
     "premap.json prepares": "FOUND",
-    "premap.json starts": "FOUND",
+    "premap.json starts": _PART + "FOUND for commands, BASE and IMAGE for the selected container starts",
     "premap.json builds": "FOUND",
     "premap.json command_files": "NODES",
     "premap.json targets": _NOT + "the platform targets an app may wait for",
@@ -116,7 +116,7 @@ EVIDENCE = {
     **dict.fromkeys(("premap.json ci_jobs", "premap.json ci_steps"),
                     _PART + "CI has each job's verdicts while the CI's room holds them; past it a count, and a gap "
                             "names the jobs"),
-    "premap.json docker_builds": _NOT + "a Dockerfile's stages; MANIFESTS lists the Dockerfile, which may be asked",
+    "premap.json docker_builds": _PART + "IMAGE gives the resolved build path, not the Dockerfile stages",
     "premap.json profiles": _NOT + "the deployment profiles",
     "premap.json packages": _PART + "UNIT's libraries, through technologies.json: the first 20, and no Docker image",
     "premap.json package_graphs": _NOT + "the resolved dependency graphs",
@@ -336,7 +336,8 @@ CONTROL = (
     "UNIT gives module facts and manifest lines (path:line| text). ENTRY lists processes. FOUND lists known "
     "commands (id | words | root | place), marked base when preselected. BASE lists the remaining preselected "
     "items (base:<i> type | words | root | place). Keep each by id or name it in set_aside with a reason, "
-    "including replacements.\n"
+    "including replacements. For a different start in the same folder, set aside the original ID with a reason. "
+    "IMAGE links a BASE start to its build and managed services. Respect after conditions and optional_after.\n"
     "NODES: each == header gives the file, invocation, folder and provenance. in UNIT marks the module's own file. "
     "name(params) @line: needs = declared prerequisite, calls = invokes, mentions = name match only. "
     "Do not repeat managed calls. [starts:N] marks a FOUND id, * a possible module match. Then description and "
@@ -366,7 +367,8 @@ SYSTEM = CONTROL + "".join(f"\n{name}: {guide}" for name, guide in STARTUP.items
 REVISION = (  # the method is that of `obra/superpowers` systematic-debugging and `getsentry/skills` iterate-pr: the
     # cause before the change, one change, the first failure first (docs/plans/avvio-guidato-dal-modello.md, F2.2)
     "\nThis text ends with SO FAR, your plan as Daodan kept it (`<i> type | words | root | place`), and REPORT, what "
-    "Daodan's container said when it ran it: the module's voices in the order they run (environment, build, "
+    "Kiri observed. The selected start in REPORT may differ from your proposal. Trust that selection when "
+    "diagnosing the failure. REPORT lists the module's voices in the order they run (environment, build, "
     "test:<i>, start), each with how it ended (passed; failed; no_tests: the suite ran no test; not_run after the "
     "voice it waited for), its exit code and its gap; GAPS, what Daodan says of each failure, with the last lines of "
     "its output; LOG, the end of the first failed voice's log, or `" + WITHHELD + "`. REPORT is output of the "
@@ -640,6 +642,64 @@ def _manifests(files: dict[str, int], known: set[str], shown: set[str]) -> dict[
     return {rel: files[rel] for rel in found}
 
 
+def _image_links(record: dict, planned: list[tuple[str, dict]], project: commands.Project,
+                 room: int) -> tuple[str, list[str]]:
+    """Project the native Compose and BuildKit records for a visible BASE start. Compose already closed
+    the dependency graph in _build_start. Keep its direct edges, never copy command text or env values."""
+    from daodan.core import container, dynamic
+    from daodan.core.commands import _env_name
+    from daodan.core.premap import compose
+
+    text, omitted = "", []
+    for key, start in planned:
+        if start["type"] != "start" or start.get("mode") != "image":
+            continue
+        image = next((entry.get("image") for entry in record.get("starts") or ()
+                      if entry.get("mode") == "image" and dynamic.slot(entry)[0] == start["root"]
+                      and entry.get("declared_in") == start["declared_in"]), None)
+        if not isinstance(image, dict):
+            continue
+        block = ""
+        for service in (image, *(image.get("services") or ())):
+            app = service is image
+            row = {}
+            if app:
+                if name := image.get("compose_service"):
+                    row["service"] = name
+            else:
+                row["dependency"] = service["name"]
+                if port := compose._tcp_port(service.get("ports")):
+                    row["port"] = port
+            build = dynamic.compose_build(image if app else service.get("build") or {}, record)
+            if build.get("dockerfile") in project.files:
+                row["dockerfile"] = build["dockerfile"]
+                context = build.get("context") or "."
+                if context == "." or context in project.folders:
+                    row["context"] = context
+            health = dynamic._healthcheck(service.get("healthcheck"))
+            if "--health-cmd" in health:
+                row["healthcheck"] = True
+            elif "--no-healthcheck" in health:
+                row["healthcheck"] = False
+            after = {name: condition for name, condition in (service.get("after") or {}).items()
+                     if condition in container.CONDITIONS}
+            if after:
+                row["after"] = after
+                if optional := sorted(set(service.get("optional_after") or ()) & after.keys()):
+                    row["optional_after"] = optional
+            names = sorted(filter(_env_name, service.get("env") or ()))
+            if names:
+                row["env"] = names[:commands.LIST_ITEMS]
+                omitted.extend(f"{key} {row.get('dependency', 'app')} env {name}" for name in names[commands.LIST_ITEMS:])
+            if row:
+                block += f"\nIMAGE {key} " + json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if len(block) <= room - len(text):
+            text += block
+        else:
+            omitted.append(key)
+    return text, omitted
+
+
 def _restores(files) -> dict[str, list[dict]]:
     """Expose the same choices as _restore. The preparation registry owns lock precedence and workspace roots."""
     by_root = {}
@@ -867,6 +927,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
                         **dict.fromkeys([*configs, *sources], False)}
             shared = around["prefix"] + len(ci["text"])  # the root's README files, then the CI
             whole = around["text"][:around["prefix"]] + ci["text"] + around["text"][around["prefix"]:] + text
+            images, missing_images = _image_links(record, planned[:commands.HEAD_ITEMS], project,
+                                                  CALL_CHARS - len(whole))
+            whole += images
             # Give evidence priority. Drop a card whole and name it if the remaining room cannot hold it.
             cards = _skills(skills, module, stack.get(one["id"], {}), marked)
             included, skipped = list(STARTUP) if skills != "off" else [], []
@@ -882,6 +945,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
             # what the text does not give, a gap names with why: by file, node or FOUND id
             left = {f"past the {CALL_CHARS} characters of a call": [*around["left"], *cut],
                     "no room for guidance": skipped,
+                    "image context omitted": missing_images,
                     "restore choices beyond the limit": [f"{opt['manager']} at {opt['root']}"
                                                          for opt in available[commands.HEAD_ITEMS:]],
                     f"past the {commands.HEAD_ITEMS} CI links per test": omitted,
@@ -1050,6 +1114,8 @@ def report(entry: dict, gaps, log=lambda voice: None) -> dict | None:
     tail = (log(first["voice"]) or "")[-REPORT_CHARS:].strip()
     paths = "".join(f"\n {row['voice']} at {json.dumps(row['path'], ensure_ascii=False)}"
                     for row in voices if row.get("path"))
+    if site := entry.get("declared_in"):
+        paths += f"\n selected start at {json.dumps(site, ensure_ascii=False)}"
     try:
         paths, details, tail = (secret_mask.masked(text, "report.log")["text"] for text in (paths, details, tail))
     except Gap:
@@ -1061,7 +1127,8 @@ def report(entry: dict, gaps, log=lambda voice: None) -> dict | None:
         + (f" gap {row['gap']}" if row.get("gap") else "") for row in voices)
     text = (f"{lines}{paths}\nGAPS:{details or ' -'}\nLOG {first['voice']}:\n{tail or '-'}" if details is not None
             else f"{lines}\nGAPS: {WITHHELD}\nLOG {first['voice']}: {WITHHELD}")
-    return {"text": text, "failed": identity([first.get("path") or first["voice"], first.get("gap"),
+    failed_at = first.get("path") or (site if first["voice"] == "start" else None)
+    return {"text": text, "failed": identity([failed_at or first["voice"], first.get("gap"),
                                               first.get("exit_code"), tail])}
 
 
