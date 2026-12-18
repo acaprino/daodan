@@ -126,8 +126,9 @@ map's binding becomes a gap with its cause.
 
 ## Result
 
-None yet. Four trials on `typer` (configuration B, Claude Sonnet, 12 December 2026) checked the launcher and the
-method, not the review's recall: the case lists no defect.
+None yet. Eight trials on `typer` checked the launcher and the method, not the review's recall: the case lists no
+defect. Trials 1 to 4 ran configuration B on Claude Sonnet (12 December 2026), trials 5 to 8 configuration D
+(18 December 2026), through `--endpoint`.
 
 | Trial | What happened | Cost |
 | --- | --- | --- |
@@ -135,6 +136,10 @@ method, not the review's recall: the case lists no defect.
 | 2 | The map skill resumed the run, completed phases 0–7 and published it in 12 minutes, wrote one link rule and a partial system map (292 of 539 entry points). The review of the whole repository bound 205 discovery jobs (14 roles over 765 files, `deep`), estimated 110 to 238 million tokens before verification, and stopped before dispatch because the session's cap of 25 dollars could not finish it: `final-report.json` says `INCOMPLETE`, no finding | 3.35 dollars (map 2.93, review 0.42) |
 | 3 | Target `typer` (35 files). Map as in trial 2. The review chose two roles, bound 8 jobs at `standard` rigor, dispatched them to the plugin's isolated workers and wrote a complete report: 25 findings (8 Medium, 17 Low), none verified, because the rigor verifies only Critical and High. 22 minutes, 29.2 million tokens | 10.03 dollars (map 3.46, review 6.57) |
 | 4 | The same case after the fixes below. The review found the map fresh (no file changed); every worker delivered once and was accepted. 33 findings (11 Medium, 22 Low), none verified; they include 18 of trial 3's 25. 23 minutes, 26.6 million tokens | 8.51 dollars (map 4.08, review 4.43) |
+| 5 | D on `janura-bench` (Qwen). Map complete. The review stopped at `--max-usd 30`, priced by Claude Code at Opus's price, with 7 of 10 jobs delivered, all on `isolated-worker-map`. The workers called `codebase_map_trace` and `codebase_map_graph` 6 times: 5 answers, and one `graph` of 6 files (293,863 characters) over Claude Code's limit for a tool's answer | internal gateway |
+| 6 | Trial 5 with `--max-usd 500`. All 10 jobs delivered 51 findings and three verifiers wrote their verdict; then the gateway answered 502 and refused connections through Claude Code's 10 retries, before the consolidation: `review_failed`, no report. 2 map queries | internal gateway |
+| 7 | D on `openrouter-sonnet`. Seven minutes into the map OpenRouter refused the key (401 «User not found»): `map_failed` | 0.68 dollars |
+| 8 | Trial 7 with a valid key. Complete report: 15 jobs, each delivered by one worker on `isolated-worker-map`; every worker read both map documents (`map_read_rate` 1.0), 63% of the files at the other end of their cut links, and asked the map nothing (`map_queries` 0, no tool error). 95 findings (25 Medium, 70 Low), none verified; 18 of `mixed` provenance. 46 minutes, 53.4 million tokens | 28.58 dollars at list price (map 7.98, review 20.60) |
 
 What the second trial shows for the method: a review of a whole repository's content costs far more than a cap a
 benchmark can repeat twelve times, so a case names the folder the review covers (`target`), the same in every
