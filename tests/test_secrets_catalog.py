@@ -399,6 +399,23 @@ def test_a_jdbc_password_in_semicolon_properties_is_masked(scanner, url):
     assert not scanner.findings(text.replace(password, "${SQL_PASS}"), "App.java")
 
 
+@pytest.mark.parametrize("separator", ["", ";"])
+def test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels(separator):
+    """The SQL Server driver lets a value stand in braces (`password={…}`), `;` included. `kingfisher.jdbc.3` takes
+    the braces with the value, up to a `;`, and Kingfisher's `connection-string.password.odbc-braced` the value inside
+    them: two extents, so both labels stay (`prefer_over` drops only an identical interval, README.md of
+    `daodan/secrets`), and no character of the password stays readable."""
+    from daodan.core import secret_mask
+
+    first, second = _hex("braced jdbc first", 8), _hex("braced jdbc second", 8)
+    text = ('String url = "jdbc:sqlserver://sql.example.com:1433;databaseName=app;user=sa;password={'
+            + first + separator + second + '};encrypt=true";')
+    checked = secret_mask.masked(text, "App.java")
+    start = text.index(first)
+    assert set(checked["text"][start:start + len(first + separator + second)]) <= {"*"}
+    assert checked["kinds"] == ["connection-string.password.odbc-braced", "jdbc.credentials"]
+
+
 def test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential():
     """TC2-14: a `kubernetes.io/dockerconfigjson` Secret's `data:` is base64 of Docker's `config.json`; the decoding
     reads Kingfisher's `docker.1` in it and masks the characters that encode the credential."""
@@ -433,8 +450,9 @@ def test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap(scanner
     assert any(text[hit.start:hit.end] == value for hit in scanner.findings(text, name))
 
 
-@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no catalogue reads these forms and none holds a "
-                   "literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
+@pytest.mark.xfail(strict=True, reason="rule 38 of the benchmark: no rule Daodan runs reads these forms (Prisma's "
+                   "URL, the Polkadot JSON seed, `.npmrc` and containerd only the generic rules under `except`), and "
+                   "none holds a literal value in 2 of the 105 projects (`mssql://` 1, the others 0)")
 @pytest.mark.parametrize("name, template, value", [
     ("README.md", "mssql://sa:{value}@db:1433/app", _hex("mssql", 20)),
     (".env", 'DATABASE_URL="sqlserver://db:1433;database=app;user=sa;password={value};encrypt=true"', _hex("prisma", 20)),

@@ -65,7 +65,10 @@ credential: such an origin takes the whole match (`take: 0`), as `jwt-base64` an
 (`test_no_variant_masks_a_constant_or_one_iteration_instead_of_the_credential`). Titus's choice of the second group
 masks a user name when a Gradle block lists the password first, so `np.gradle.1` takes the whole block too.
 `kingfisher.jdbc.3` takes its `password` group, whose whole match is the JDBC URL: the placeholders then keep
-`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 37 of the benchmark).
+`password=${SQL_PASS}`, which Titus keeps by a filter the engine does not run (rule 37 of the benchmark). A SQL Server
+password in braces (`password={…}`) it takes with the braces, nested around Kingfisher's
+`connection-string.password.odbc-braced`, which takes the value inside: both labels stay
+(`test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels`).
 Use `prefer_over` on an origin only when its context distinguishes a more specific identity. It drops
 the target label only for an identical start and end. Adjacent values, nested matches and every
 masked position are preserved. Targets must exist and cannot themselves have a preference. The
@@ -75,7 +78,10 @@ The `placeholders` policy applies across sources. Expressions match complete val
 booleans. The separate `contains` list names literal fragments. Upstream entropy thresholds, project
 suppression comments and network validators have no authority over masking. An angle-bracket placeholder
 (`<db_password>`) is no form of Betterleaks's filter, so a rule that reads it masks it (rule 32 of
-[the benchmark](../../benchmarks/secret-detection/README.md)).
+[the benchmark](../../benchmarks/secret-detection/README.md)). Nor is a reference `$(NAME)` of Make, of Kubernetes's
+dependent variables or of Azure Pipelines' macros: a rule whose value takes `$`, `(` and `)` masks it
+(`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`); no finding of the benchmark's
+105 projects holds one.
 
 ### Named configuration settings
 
@@ -90,8 +96,11 @@ map entry (`KEY: value`, the key quoted or not, in a list item or not: Compose's
 `env`, GitLab CI's `variables`), the entry whose `value:` is on the next line (Kubernetes's `- name: KEY`, GitLab's
 `KEY:`) and Compose's list item (`- KEY=value`, quoted whole or not), with the pattern's expression and check. List
 both in the pattern's identity and give them its overrides
-(`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). A Dockerfile's `ENV`, JSON, TOML,
-a block scalar and GitLab's `description:` before `value:` are not read.
+(`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). Not read: a Dockerfile's `ENV`,
+JSON, TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block scalars, anchors and tags, Kubernetes's
+`value:` before `name:` or after a comment line, GitLab's `description:` before `value:`, Compose's `- KEY="value"`
+and `- KEY='value'`, and YAML under another file name (`compose.yml.example`, `values.yaml.tpl`)
+(`test_a_named_setting_outside_its_read_forms_is_a_known_gap`).
 
 Use the existing provider ID where the credential is identifiable. For an opaque setting use
 `dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.
@@ -100,7 +109,10 @@ For example, [MySQL](https://hub.docker.com/_/mysql) and [Postgres](https://hub.
 document different environment names for database passwords. Both use `dotenv.password`, as do the
 [MariaDB image](https://mariadb.com/kb/en/mariadb-docker-environment-variables/)'s `MARIADB_ROOT_PASSWORD` and
 `MARIADB_PASSWORD`. A name enters with its publisher's documentation and a literal at it in 2 of the benchmark's 105
-projects (rule 38): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none.
+projects (rule 38): `MSSQL_SA_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD` and the like have one or none. Microsoft
+[documents](https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables)
+`SA_PASSWORD` as the deprecated name of `MSSQL_SA_PASSWORD`: counted by setting, not by name, they have two, which
+is the owner's call.
 
 The default `configured_literal` check requires letters and digits, paired quotes when present, and
 rejects common references and repeated placeholder payloads. A leading `/` is not a reference: base64

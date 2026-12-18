@@ -929,17 +929,22 @@ Kubernetes and GitHub Actions files (COV-04). It also left open database contain
 forms (TC2-14). Which of them does Daodan read, and from which source?
 
 **Upstream first.** Every rule of the pinned catalogues and of Betterleaks 2.0.3, those under `except`, the noisy and
-the components too, ran alone in the engine on 112 synthetic forms of the six findings. No rule reads a named setting
-in a YAML form but the generic ones under `except` by rules 8 and 9 (Betterleaks's and Gitleaks's `generic-api-key`
-and `generic-password`, Titus's `np.generic.1` and `np.generic.17`); none reads a Kubernetes `EnvVar`. Titus's
+the components too, ran alone in the engine on 112 synthetic forms of the six findings (and, after the stage's
+verification, on the 145 names whose patterns read 20 to 256 characters, in five YAML forms). No rule reads a named
+setting in a YAML form but the generic ones under `except` by rules 8 and 9 (Betterleaks's `generic-api-key` and
+`generic-password`, Gitleaks's `generic-api-key`, Titus's `np.generic.1`, `np.generic.2` and `np.generic.17`) and
+Betterleaks's `upstash-redis-rest-token`, whose keyword `upstash` reads `UPSTASH_KAFKA_REST_PASSWORD`; none reads a
+Kubernetes `EnvVar` or GitLab's `KEY:` with `value:` under it. Titus's
 `kingfisher.jdbc.2` and `kingfisher.jdbc.3` read JDBC credentials in a query (`?password=`) and in `;` properties
 (SQL Server), and Betterleaks's `generic-credential-uri` reads a credential URI with an empty user
 (`redis://:…@`): all three are under `except` by rule 9 for a reference to a variable, which the placeholders of
 rule 22 keep when the rule takes the password alone. Titus's `np.redis.1` does not read its own example
-`redis://:…@`, since its user name needs a character. No rule of any catalogue reads `mssql://`, Prisma's
-`sqlserver://`, SQLAlchemy's `dialect+driver://` (but `mysql+pymysql`, Secretlint's), a NATS seed, a BIP-39 phrase
-outside an environment file, a Polkadot or Solana key, `.npmrc`'s `_auth` and `_password`, or containerd's registry
-credentials; Kingfisher's `connection-string.password.jdbc-query` is refused by RE2 (`invalid repetition size`).
+`redis://:…@`, since its user name needs a character. No rule of any catalogue reads `mssql://`, SQLAlchemy's
+`dialect+driver://` (but `mysql+pymysql`, Secretlint's), a NATS seed, a BIP-39 phrase outside an environment file, a
+Polkadot seed in code or a Solana keypair; Prisma's `sqlserver://`, a Polkadot `secretSeed` in JSON, `.npmrc`'s
+`_auth` and `_password` and containerd's registry credentials are read only by the generic rules under `except`
+(Betterleaks's `generic-password` and `generic-api-key`, Gitleaks's `generic-api-key`), as the named settings are;
+Kingfisher's `connection-string.password.jdbc-query` is refused by RE2 (`invalid repetition size`).
 A Kubernetes Secret's base64 `.dockerconfigjson` is masked since the base64 decoding (After the review, above): the
 52 characters that encode the credential, in 5 synthetic secrets of 5; the review measured it before.
 
@@ -987,8 +992,14 @@ of the 80 projects and the 366 of the extra corpus.
   same. The 12 reviewed names are masked in the 7 YAML forms (84 of 84). Time on the corpus (`measure_rules.py
   --times`, runs interleaved with the base's): 64.7 s and 66.0 s before, 66.3 s and 65.2 s after, a ratio of 1.006.
   Outside the forms, each a strict xfail (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`): a
-  Dockerfile's `ENV`, JSON (`app.json`), TOML, a YAML block scalar, GitLab's `description:` before `value:` and
-  Compose's `- KEY="value"`.
+  Dockerfile's `ENV`, JSON (`app.json`), TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block
+  scalars, anchors and tags, Kubernetes's `value:` before `name:` or after a comment line, GitLab's `description:`
+  before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML under another file name
+  (`docker-compose.yml.example`, `values.yaml.tpl`); `- "KEY"=value` is no YAML (PyYAML refuses it). Read with
+  PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals at a reviewed name in
+  them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:` (extra corpus) and 5 in a
+  Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a label at `SECRET_KEY` and
+  `APP_SECRET` (one project's locale files), TOML none.
 - Rule 37 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
   `generic-credential-uri`, each measured alone. `jdbc.3` (`take: password`, in `jdbc.credentials`) masks its 3
   examples, which the catalog leaves, adds no finding on either corpus and masks no negative. `jdbc.2` does the same,
@@ -1002,7 +1013,11 @@ of the 80 projects and the 366 of the extra corpus.
   Titus's `np.redis.1` misses in its own example (a row of `docs/upstream-gaps.md`): a literal stands in that form in
   3 of the 105 projects (Rust, TypeScript and Ruby sources, an `.env` example). Rule 38 does not reach it, since a
   catalogue's rule reads it. A JDBC password in a query stays a gap too: Kingfisher's rule is refused by RE2 and
-  `jdbc.2` waits for the owner (`test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`).
+  `jdbc.2` waits for the owner (`test_database_urls_left_to_the_owner_or_under_except_are_a_known_gap`). A SQL
+  Server password in braces (`password={…}`, the driver's escape) carries two labels: `jdbc.3` takes the braces with
+  it, up to a `;`, nested around Kingfisher's `connection-string.password.odbc-braced`, which takes the whole value
+  inside; nothing stays readable, and `prefer_over` drops only an identical interval
+  (`test_a_braced_sql_server_jdbc_password_is_masked_whole_under_two_labels`).
 - Rule 38 is taken for three names and one shape. `MARIADB_ROOT_PASSWORD` and `MARIADB_PASSWORD` (the MariaDB
   Knowledge Base, «MariaDB Docker Environment Variables») hold a literal in 4 projects each, `MYSQL_PASSWORD` (the
   MySQL image on Docker Hub) in 6: they join `dotenv-password-env`. Their values hold 4 to 14 characters, under the
@@ -1020,12 +1035,24 @@ of the 80 projects and the 366 of the extra corpus.
   file); Prisma's `sqlserver://`, a NATS seed, a BIP-39 phrase outside an environment file, a Polkadot seed, a Solana
   keypair (`id.json`), `.npmrc`'s `_auth` and `_password`, containerd's registry password and Django's `SECRET_KEY` in
   a settings package 0 (`test_names_and_scopes_without_two_projects_are_a_known_gap`,
-  `test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap`).
+  `test_wallet_registry_and_connection_forms_without_a_rule_are_a_known_gap`). For the owner: `SA_PASSWORD` and
+  `MSSQL_SA_PASSWORD` are one setting, which Microsoft's
+  [list](https://learn.microsoft.com/en-us/sql/linux/configure/environment-variables) describes as «Configures the
+  `sa` password. The `SA_PASSWORD` environment variable is deprecated»: read by setting, a literal stands at it in 2
+  projects (one of 25 characters), but rule 38, written before the measure, counts at a name, so it stays out.
 - COV-05: at the database images' passwords Daodan reads (`POSTGRES_PASSWORD`, `MYSQL_ROOT_PASSWORD` and the three of
-  rule 38) the 105 projects hold 219 literals of 4 to 17 characters, none of 20 or more (5 to 17 on the 80 projects,
-  not 6 as written above, which came from the review's count of environment files and Compose); one project of the
-  extra corpus holds 25 at `SA_PASSWORD`, which no rule reads. The minimum stays
-  (`test_a_short_chosen_database_password_goes_as_written`).
+  rule 38) the 105 projects hold 220 literals of 4 to 17 characters, none of 20 or more (5 to 17 on the 80 projects,
+  not 6 as written above, which came from the review's count of environment files and Compose): 219 in the forms
+  Daodan reads and one, of 12, in a Kubernetes `EnvVar` with a comment line before `value:`; PyYAML counts 222, since
+  a merge key (`<<: *anchor`) repeats 2 of them in one project. One project of the extra corpus holds 25 at
+  `SA_PASSWORD`, which no rule reads. The minimum stays (`test_a_short_chosen_database_password_goes_as_written`).
+- A reference `$(NAME)` (Make, Kubernetes's dependent variables, Azure Pipelines' macros) written as a password is
+  masked by `sqlalchemy-url-password` and `jdbc.3`, as by Titus's URI rules at the base (`np.postgres.1`,
+  `np.redis.1`, `kingfisher.rabbitmq.1`), and at a name of `dotenv-signing-secret-env` (Django's alphabet) in `.env`
+  at the base and now in YAML: Betterleaks's filter, the only placeholders the engine runs (the owner's choice), has
+  no such form, and a masked placeholder is no harm (rule 10), as rule 32 found for `<…>`. No finding on the 105
+  projects holds `$(`, which 2,186 of their files contain
+  (`test_a_make_or_kubernetes_reference_is_masked_where_a_rule_takes_its_characters`).
 - TC2-14: a Kubernetes Secret's `.dockerconfigjson` was already masked at the stage's base;
   `test_a_kubernetes_registry_secret_in_base64_is_masked_where_it_encodes_the_credential` keeps it so.
 
