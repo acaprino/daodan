@@ -993,13 +993,13 @@ of the 80 projects and the 366 of the extra corpus.
   --times`, runs interleaved with the base's): 64.7 s and 66.0 s before, 66.3 s and 65.2 s after, a ratio of 1.006.
   Outside the forms, each a strict xfail (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`): a
   Dockerfile's `ENV`, JSON (`app.json`), TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block
-  scalars, anchors and tags, Kubernetes's `value:` before `name:` or after a comment line, GitLab's `description:`
-  before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML under another file name
-  (`docker-compose.yml.example`, `values.yaml.tpl`); `- "KEY"=value` is no YAML (PyYAML refuses it). Read with
-  PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals at a named setting's name
-  in them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:` (extra corpus) and 5 in a
-  Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a label at `SECRET_KEY` and
-  `APP_SECRET` (one project's locale files), TOML none.
+  scalars, explicit keys (`? KEY`), anchors and tags, Kubernetes's `value:` before `name:` or after a comment or
+  blank line, GitLab's `description:` before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML
+  under another file name (`docker-compose.yml.example`, `values.yaml.tpl`); `- "KEY"=value` is no YAML (PyYAML
+  refuses it). Read with PyYAML's composer, `json`, `tomllib` and the `ENV` lines, the 105 projects hold 2 literals
+  at a named setting's name in them: 12 characters in a Kubernetes `EnvVar` with a comment line before `value:`
+  (extra corpus) and 5 in a Dockerfile's `ENV`, both under their pattern's 20. JSON holds only 168 translations of a
+  label at `SECRET_KEY` and `APP_SECRET` (one project's locale files), TOML none.
 - Rule 37 is taken for `kingfisher.jdbc.3`, goes to the owner for `kingfisher.jdbc.2` and fails for
   `generic-credential-uri`, each measured alone. `jdbc.3` (`take: password`, in `jdbc.credentials`) masks its 3
   examples, which the catalog leaves, adds no finding on either corpus and masks no negative. `jdbc.2` does the same,

@@ -97,10 +97,10 @@ map entry (`KEY: value`, the key quoted or not, in a list item or not: Compose's
 `KEY:`) and Compose's list item (`- KEY=value`, quoted whole or not), with the pattern's expression and check. List
 both in the pattern's identity and give them its overrides
 (`test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrides`). Not read: a Dockerfile's `ENV`,
-JSON, TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block scalars, anchors and tags, Kubernetes's
-`value:` before `name:` or after a comment line, GitLab's `description:` before `value:`, Compose's `- KEY="value"`
-and `- KEY='value'`, and YAML under another file name (`compose.yml.example`, `values.yaml.tpl`)
-(`test_a_named_setting_outside_its_read_forms_is_a_known_gap`).
+JSON, TOML, YAML's flow collections (`{KEY: value}`, `[KEY=value]`), block scalars, explicit keys (`? KEY`),
+anchors and tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's `description:`
+before `value:`, Compose's `- KEY="value"` and `- KEY='value'`, and YAML under another file name
+(`compose.yml.example`, `values.yaml.tpl`) (`test_a_named_setting_outside_its_read_forms_is_a_known_gap`).
 
 Use the existing provider ID where the credential is identifiable. For an opaque setting use
 `dotenv.*` to describe its purpose. The source link for a family gives an example of that contract.

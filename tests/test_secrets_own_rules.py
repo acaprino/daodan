@@ -429,10 +429,10 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
 
 @pytest.mark.xfail(strict=True, reason="rule 36 of the benchmark reads a named setting in an environment file and in "
                    "a `.yaml` or `.yml` file's block map entry, entry with `value:` on the next line and list item: a "
-                   "Dockerfile's `ENV`, JSON, TOML, YAML's flow collections, block scalars, anchors and tags, "
-                   "Kubernetes's `value:` before `name:` or after a comment line, GitLab's `description:` before "
-                   "`value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` and YAML under another file name stay a "
-                   "known gap, counted in the 105 projects in rule 36's results")
+                   "Dockerfile's `ENV`, JSON, TOML, YAML's flow collections, block scalars, explicit keys, anchors and "
+                   "tags, Kubernetes's `value:` before `name:` or after a comment or blank line, GitLab's "
+                   "`description:` before `value:`, Compose's `- KEY=\"value\"` and `- KEY='value'` and YAML under "
+                   "another file name stay a known gap, counted in the 105 projects in rule 36's results")
 @pytest.mark.parametrize("name, template", [
     ("Dockerfile", "ENV POSTGRES_PASSWORD={value}\n"),
     ("app.json", '{{"env": {{"POSTGRES_PASSWORD": "{value}"}}}}\n'),
@@ -445,8 +445,10 @@ def test_every_named_setting_brings_its_yaml_forms_with_its_identity_and_overrid
     ("compose.yaml", "    environment: [POSTGRES_USER=app, POSTGRES_PASSWORD={value}]\n"),
     ("compose.yaml", "      POSTGRES_PASSWORD: &password {value}\n"),
     ("compose.yaml", "      POSTGRES_PASSWORD: !!str {value}\n"),
+    ("compose.yaml", "    environment:\n      ? POSTGRES_PASSWORD\n      : {value}\n"),
     ("k8s/deployment.yaml", '        - value: "{value}"\n          name: POSTGRES_PASSWORD\n'),
     ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n          # rotate\n          value: "{value}"\n'),
+    ("k8s/deployment.yaml", '        - name: POSTGRES_PASSWORD\n\n          value: "{value}"\n'),
     ("docker-compose.yml.example", "      POSTGRES_PASSWORD: {value}\n"),
     ("chart/values.yaml.tpl", "      POSTGRES_PASSWORD: {value}\n"),
 ])
