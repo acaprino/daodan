@@ -76,11 +76,15 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
     assert sorted(b["argv"][-1] for b in facts["builds"]) == ["@org/ui:build", "web:build"]
     assert facts["tests"] == [{"root": "apps/web", "runner": "nx", "argv": ["npx", "--no", "nx", "run", "web:test"],
                                "declared_in": "apps/web/project.json#targets.test", "args": []}]
-    # Where npm-tests already states the project's own `test` script, the suite runs once, through it.
+    # Where npm-tests already states the project's own `test` script, a target that depends on nothing runs once,
+    # through it; one with a `dependsOn` stays, since Nx runs those targets first.
     ctx.stated = {"tests": [{"root": "apps/web", "runner": "vitest", "declared_in": "apps/web/package.json#scripts.test",
                              "args": []}]}
     again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
     assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
+    payload["projects"][0]["targets"]["test"]["dependsOn"] = ["^build"]
+    again = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
+    assert again["facts"]["tests"] == facts["tests"]
 
     by_path = {item["path"]: {n["name"]: n for n in item["nodes"]} for item in facts["command_files"]}
     web_nodes = by_path["apps/web/project.json"]

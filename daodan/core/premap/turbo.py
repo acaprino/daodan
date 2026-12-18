@@ -7,8 +7,9 @@ runs `./node_modules/.bin/turbo run <tasks...> --dry=json` once per workspace ro
   each workspace member's `package.json` (`npx --no turbo run <taskId>`, with `needs` from `dependencies`),
 - `builds` for runnable `build` tasks,
 - `starts` for persistent `dev`/`start`/`serve` tasks whose command starts a process (`npm_start._is_start`),
-- `tests` for non-persistent runnable `test` tasks (`runner="turbo-run"`, run via `npx --no turbo run <taskId>`) of a
-  package no earlier source states a test for (npm-tests reads its `test` script: one run per suite).
+- `tests` for non-persistent runnable `test` tasks (`runner="turbo-run"`, run via `npx --no turbo run <taskId>`) that
+  depend on other tasks (`^build`), or of a package no earlier source states a test for (npm-tests reads its `test`
+  script: a task with no dependency runs once, through it).
 """
 from __future__ import annotations
 
@@ -154,8 +155,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     starts.append({"root": root, "mode": "dev" if task_name in ("dev", "serve") else "start",
                                    "runner": CLI[0], "argv": [*CLI, "run", task_id], "declared_in": declared_in,
                                    "port": npm_start._port(parsed), "needs_build": False})
-            elif (task_name == "test" and not persistent and root not in tested
+            elif (task_name == "test" and not persistent and (root not in tested or deps)
                   and (root, declared_in) not in seen_tests):
+                # with no dependency it runs only the package's script, which npm-tests already states
                 seen_tests.add((root, declared_in))
                 # Runner `"turbo-run"` stays outside `JAVASCRIPT_RUNNERS` so `dynamic.scripted()` runs the full
                 # `npx --no turbo run <taskId>` command (including `^build` dependencies) under V8 recording.

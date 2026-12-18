@@ -36,8 +36,9 @@ What the model states from the dry run:
 - `builds`: a `build` task that is not persistent;
 - `starts`: a persistent `dev`, `start` or `serve` task whose script starts a process (`npm_start._is_start`),
   mode `dev` for `dev` and `serve`, `start` for `start`, with the port the script names;
-- `tests`: a `test` task that is not persistent, runner `turbo-run`, for a package no earlier source states a test
-  for: where `npm-tests` reads its `test` script, the suite runs once, through that script;
+- `tests`: a `test` task that is not persistent, runner `turbo-run`, where it depends on other tasks (`^build`: Turbo
+  builds them first) or no earlier source states a test for its package: where `npm-tests` reads the package's `test`
+  script and the task depends on nothing, the suite runs once, through that script;
 - a task whose command is empty or `<NONEXISTENT>`, or whose directory leaves the workspace, is skipped.
 
 The source states no `units` and no `workspace`: those come from the package manager

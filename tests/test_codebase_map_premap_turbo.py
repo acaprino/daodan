@@ -128,10 +128,14 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
     _, run_exec = dynamic_runner.build_scripts({"apps": [{**facts["starts"][0], "family": "node"}]}, [])
     assert "TURBO_TELEMETRY_DISABLED=1" in run_exec
 
-    # Where npm-tests already states the package's own `test` script, the suite runs once, through it.
+    # Where npm-tests already states the package's own `test` script, Turbo's run stays for the task that depends on
+    # a build (`@acme/api#build`); one that depends on nothing runs once, through that script.
     ctx.stated = {"tests": [{"root": "apps/api", "runner": "vitest", "declared_in": "apps/api/package.json#scripts.test",
                              "args": []}]}
     again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(dry_payload), "stderr": ""}])
+    assert again["facts"]["tests"] == facts["tests"]
+    alone = {"tasks": [{**task, "dependencies": []} if task["task"] == "test" else task for task in dry_payload["tasks"]]}
+    again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(alone), "stderr": ""}])
     assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]
 
 

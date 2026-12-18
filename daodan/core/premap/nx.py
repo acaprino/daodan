@@ -2,9 +2,9 @@
 
 Runs `nx graph --file=...` (falling back to `nx show projects` + `nx show project <name>` on older Nx) to capture
 plugin-inferred and declared targets, configurations, target `dependsOn`, inter-project dependencies, project types,
-and serve/build/test targets (a `test` only for a project no earlier source states a test for: npm-tests reads its
-`test` script, one run per suite). Declaration lines come from `project.json` or `package.json` via
-`command_nodes.json_lines`; inferred targets have `line: None`.
+and serve/build/test targets (a `test` with `dependsOn`, or of a project no earlier source states a test for: npm-tests
+reads its `test` script, and a target with no dependency runs once, through it). Declaration lines come from
+`project.json` or `package.json` via `command_nodes.json_lines`; inferred targets have `line: None`.
 """
 from __future__ import annotations
 
@@ -131,7 +131,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                                "argv": [*CLI, "run", f"{name}:{serve_target}"],
                                "declared_in": f"{anchor}#targets.{serve_target}",
                                "port": port if isinstance(port, int) else None, "needs_build": False})
-            if "test" in targets and targets["test"].get("executor") != "nx:noop" and root not in tested:
+            test = targets.get("test")  # with no `dependsOn` it runs what the `test` script npm-tests states runs
+            if test is not None and test.get("executor") != "nx:noop" and (root not in tested or test.get("dependsOn")):
                 tests.append({"root": root, "runner": NAME, "argv": [*CLI, "run", f"{name}:test"],
                               "declared_in": f"{anchor}#targets.test", "args": []})
         workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})

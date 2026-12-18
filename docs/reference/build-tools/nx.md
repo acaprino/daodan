@@ -32,8 +32,9 @@ What the model states from each project:
 - `builds`: the target `build`, else `vite:build`;
 - `starts`: the target `serve`, else `dev` on a project of type `application`, mode `dev`, with `options.port` where
   it is an integer;
-- `tests`: the target `test`, runner `nx`, for a project no earlier source states a test for: where `npm-tests`
-  reads its `test` script, the suite runs once, through that script;
+- `tests`: the target `test`, runner `nx`, where it has a `dependsOn` (Nx runs those targets first) or no earlier
+  source states a test for the project: where `npm-tests` reads its `test` script and the target depends on nothing,
+  the suite runs once, through that script;
 - a target whose executor is `nx:noop` is neither a build, a start nor a test.
 
 ## Commands Daodan runs
