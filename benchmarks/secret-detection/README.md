@@ -941,7 +941,7 @@ of them; its class now holds them. On the 80 pinned projects neither change adds
 
 A shared case proved one form of a credential, and the review counted it for every form. The probes now add the
 other forms each publisher documents and the credentials that 75 technologies issue or read themselves. The page
-for each form is beside its fixture. Of the 140 new cases 19 pass. Each of the 121 failing cases is a known miss
+for each form is beside its fixture. Of the 141 new cases 19 pass. Each of the 122 failing cases is a known miss
 with its cause in [stack-review.json](stack-review.json). The report counts them under `gaps`, and the CSV gives
 each technology its `group`, its `gap_causes` and, for a documented form the probes leave out, the reason in
 `outside_probes`. No rule changed, so Daodan masks exactly what it masked before.
@@ -950,9 +950,9 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | --- | ---: | ---: |
 | `direct` | 193 | 191 |
 | `setting` | 155 | 153 |
-| `partial` | 0 | 253 |
+| `partial` | 0 | 254 |
 | `missed` | 0 | 31 |
-| `other_rule` | 0 | 4 |
+| `other_rule` | 0 | 3 |
 | `account` | 163 | 91 |
 | `protocol` | 232 | 47 |
 | `consumer` | 585 | 558 |
@@ -963,15 +963,15 @@ each technology its `group`, its `gap_causes` and, for a documented form the pro
 | `setting-not-named`: no rule names the setting or file | 51 | 108 |
 | `header-outside-curl`: the header in a request file, a `fetch` call or Python `requests` | 28 | 115 |
 | `password-not-in-userinfo`: a password outside a URL's `user:password@` | 13 | 35 |
+| `shape-not-known`: no rule reads the issuer's documented shape | 10 | 10 |
 | `url-scheme-not-read`: a scheme or DSN the URL rules do not read | 9 | 15 |
-| `shape-not-known`: no rule reads the issuer's documented shape | 9 | 9 |
 | `secret-in-url`: a key in a URL's query or path | 5 | 5 |
 | `scheme-not-read`: an authorization scheme `curl.auth-header` does not read | 3 | 4 |
 | `curl-user-option`: `curl -u user:password` | 1 | 29 |
 | `basic-in-code`: Basic credentials in code | 1 | 29 |
 | `url-empty-user`: `redis://:password@` | 1 | 9 |
 
-IDs counts the technologies a cause leaves `partial` or `missed`; 284 IDs have at least one gap.
+IDs counts the technologies a cause leaves `partial` or `missed`; 285 IDs have at least one gap.
 
 `curl.auth-header` reads a header only in a curl command. The same header in a `.http` request file, a `fetch` call
 or Python `requests` stays readable: the 114 IDs of the nine curl header groups and thirdweb are `partial`. A Bearer
@@ -997,8 +997,9 @@ gcloud writes it, with the client ID, client secret and refresh token google-aut
 Terraform provider block are not masked, so the 49 IDs of the AWS group are `partial`. So are Scaleway's 9 for its
 configuration file, Opsgenie for its `GenieKey` scheme and Firebase for `FIREBASE_TOKEN`. No rule reads a storage SAS signature, a function
 key, the GA4 `api_secret` or a Vercel Global Config token in a URL. No rule reads the keys Cal.com, Ory, Mercado
-Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file, Tigris's `tsec_` key or
-R2's secret under AWS's names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure
+Pago, Simple Analytics and Apollo GraphOS document, a NATS user seed, a Solana keypair file, the
+`DOTENV-PRIVATE-KEY-3-SECP256K1-` key dotenvx writes to `.env.keys`, Tigris's `tsec_` key or R2's secret under AWS's
+names. A Cosmos DB connection string is masked by `azure.storage-account-key`, and an Azure
 Maps or Azure AI services key by `azure.api-management-subscription-key`. Those three IDs are `other_rule`.
 
 The publishers' documentation moved these IDs:
@@ -1006,7 +1007,9 @@ The publishers' documentation moved these IDs:
 - Out of `consumer`: Tauri (the updater's signing key and its password), Turborepo (`TURBO_TOKEN`), Testcontainers
   (`TC_CLOUD_TOKEN`), Flyway and Liquibase (their passwords), JHipster (its JWT secret), Apollo Server
   (`APOLLO_KEY`) and SQLAlchemy (`DATABASE_URL`) are `missed`. Nx (`NX_CLOUD_ACCESS_TOKEN` and `nx.json`) is
-  `partial`, LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct` and dotenv (`DOTENV_KEY`) `other_rule`.
+  `partial` and LlamaIndex (`LLAMA_CLOUD_API_KEY`) `direct`. dotenv is `partial`: Cursor's `cursor.integrations`
+  masks the `DOTENV_KEY` of dotenv 16.1 to 17 (18.0 removed `.env.vault`), and no rule reads the key of dotenvx, to
+  which dotenv's README now sends encryption.
 - Out of `consumer`, from the review's matrix: RedwoodJS (`SESSION_SECRET`), Blitz (`SESSION_SECRET_KEY`), Yii 2
   (`cookieValidationKey`), Micronaut (`JWT_GENERATOR_SIGNATURE_SECRET` and `application.properties`), Checkov
   (`BC_API_KEY`), Artillery (`ARTILLERY_CLOUD_API_KEY`), Maestro (`maestro cloud --api-key`), Oban

@@ -222,6 +222,7 @@
     "cockroachdb/DATABASE_URL": "url-scheme-not-read",
     "cratedb/DATABASE_URL": "url-scheme-not-read",
     "deno/DENO_AUTH_TOKENS": "setting-not-named",
+    "dotenv/.env.keys": "shape-not-known",
     "event-store/EVENTSTORE_URL": "url-scheme-not-read",
     "firebase.analytics/client.js": "secret-in-url",
     "firebase/FIREBASE_TOKEN": "setting-not-named",

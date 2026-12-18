@@ -668,12 +668,18 @@ def probes():
     yield "novu", None, "example.sh", 'curl -H "Authorization: ApiKey ', h, '" https://api.novu.co/v1/subscribers'
     yield "unsplash", None, "example.sh", 'curl -H "Authorization: Client-ID ', h[:43], '" https://api.unsplash.com/photos'
     yield "pocketbase", "jwt.token", "request.http", "GET https://pb.invalid/api/collections/posts/records\nAuthorization: ", jwt
-    # dotenv decrypts .env.vault with DOTENV_KEY (https://www.dotenv.org/docs/security/dotenv-key); Apollo Server reads
-    # its graph API key, which begins with service:, from APOLLO_KEY
+    # dotenv 16.1 to 17 decrypts .env.vault with DOTENV_KEY (https://www.dotenv.org/docs/security/dotenv-key). 18.0.0
+    # removed .env.vault (#1033 in its CHANGELOG) and its README sends encryption to dotenvx, whose .env.keys holds
+    # DOTENV_PRIVATE_KEY (https://dotenvx.com/docs/env-keys-file/) in format 3, `DOTENV-PRIVATE-KEY-3-SECP256K1-` and
+    # 64 hex characters (https://dotenvx.com/docs/encryption-formats/). Apollo Server reads its graph API key, which
+    # begins with service:, from APOLLO_KEY
     # (https://www.apollographql.com/docs/apollo-server/api/plugin/usage-reporting,
     # https://www.apollographql.com/docs/graphos/platform/insights/sending-operation-metrics); JHipster's JWT secret
     # (https://www.jhipster.tech/security/).
     yield "dotenv", None, ".env", "DOTENV_KEY=dotenv://:", "key_" + h, "@dotenv.org/vault/.env.vault?environment=production"
+    yield ("dotenv", None, ".env.keys", "#/------------------!DOTENV_PRIVATE_KEYS!-------------------/\n"
+           "#/ private decryption keys. DO NOT commit to source control /\n# .env\nDOTENV_PRIVATE_KEY=\"",
+           "DOTENV-PRIVATE-KEY-3-SECP256K1-" + h, '"')
     yield "apollo-server", None, ".env", "APOLLO_KEY=", "service:shop-graph:" + h[:22]
     yield ("jhipster", None, "application.yml", "jhipster:\n  security:\n    authentication:\n      jwt:\n        base64-secret: ",
            base64.b64encode(long[:64].encode()).decode())
