@@ -801,6 +801,11 @@ shared:
 A text that holds `Σ` is still lowered whole, 14 times its size; the 1,468,451 runs that can begin text and have a
 length base64 can have are still decoded one by one.
 
+Before rule 27 was written, the engine was profiled on a synthetic text, and the decoding's time, candidate decoders,
+candidate run expressions and the rules' runs were measured on the corpus files, to choose what to build. Those
+measures are no part of the result: (a), (b) and (c) came after the rule's commit, and rules 28 and 29 were each
+committed before their own measures.
+
 ### Tokens closed by `:`, `(`, `[`, `{`, `#` or `@`, 17 December 2026
 
 **Question.** Rule 26 left a unique token followed by `|`, `:`, `(`, `[`, `{`, `#` and the like unmasked (rule 25
