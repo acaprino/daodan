@@ -218,9 +218,9 @@ bilancio. La chiave per scegliere c'è già: la riga UNIT porta tecnologie, libr
       sua manutenzione. Ogni riga entra come una riga di `VERSION_RULES`: fonte ufficiale, misura su un progetto
       reale, prova nel benchmark. Gli esperti oggi sono codice che prepara, non testo: non c'è nulla da copiare.
 
-Il planner v12 offre cinque modalità: `repository`, il default, con le due skill di avvio adattate, poi `off`,
-`method`, `technology` e `both`. Le schede
-sperimentali sono in `PLANNING` negli esperti. Restano disattivate per impostazione predefinita. Il controllo
+Il planner offre cinque modalità: `both`, il default, con le due skill di avvio adattate, il metodo e le schede,
+poi `repository` (le sole skill di avvio), `off`, `method` e `technology`. Tutta la guida è accesa per impostazione
+predefinita (la regola del proprietario, 18 dicembre 2026). Le schede sono in `PLANNING` negli esperti. Il controllo
 statico sui tre progetti Playwright verifica quali file il modello può chiedere. Per adottare una scheda servono
 ancora le misure di Kiri previste sopra.
 
@@ -228,7 +228,10 @@ ancora le misure di Kiri previste sopra.
 per Make, Meson, Bazel, just, Task, tox, mise, Android, PySide, PyQt e tkinter. Make, Meson, Bazel, just, Task, tox
 e mise hanno un esperto ma nessun ID di Stack Analyzer: la loro chiave è il programma con cui inizia il comando. Una
 seconda lettura delle pagine, frase per frase, ha portato sei di queste schede alla revisione 2 (il
-[registro](../reference/planner-cards.md#register) dice che cosa è cambiato).
+[registro](../reference/planner-cards.md#register) dice che cosa è cambiato). Su richiesta del proprietario l'anagrafica delle
+tecnologie (`service-registry.json`) collega le schede: la voce della tecnologia porta `card`, il file
+dell'esperto che la tiene. Tutte le 56 schede hanno il collegamento: dalla versione `1.27.6-daodan.19` Stack Analyzer
+riconosce anche i sette programmi (make, Meson, Bazel, just, Task, tox e mise), che quindi hanno una voce.
 
 **Le prime 45.** Alle prime sette (Playwright, pnpm, Angular, uv, pytest, Django,
 Cargo) il proprietario ha chiesto di aggiungerne una per ogni tecnologia per cui ha senso, fra quelle che Stack

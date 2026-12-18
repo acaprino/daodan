@@ -9,7 +9,8 @@ sets for its program (`NAME=value` before it) and its words from the program on,
 quotes are removed; an expansion (`$X`, `${X}`, `$(...)`, `` `...` ``) stays as written, never evaluated. A command
 inside a substitution is a command too. `written(script)` gives the same with the line each command is written on
 and whether the grammar read it whole (no open quote, no missing word). Both are None where the bash grammar is not
-available.
+available. `run_lines(script)` gives the lines of a shell script file: each line a command starts on outside a
+function's body, which runs only where the script calls it.
 """
 from __future__ import annotations
 
@@ -78,6 +79,24 @@ def written(script: str, *, strict: bool = False, single: bool = False) -> list[
         line = "\n".join(rows[node.start_point[0]:node.end_point[0] + 1]).replace("\\\n", " ").strip()
         found.append((assigned, words, line, not node.has_error))
     return found
+
+
+def run_lines(script: str) -> list[tuple[int, str]] | None:
+    """The lines of `script` that run when it starts, as `(number, text)`: each line a command starts on, once, with
+    the lines the command is written on joined as `written` joins them. A command of a function's body is left out
+    (it runs only where the script calls the function), and so is one inside another's substitution, whose line the
+    outer command already gives. None where the bash grammar is not available."""
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return None
+    rows, found = script.split("\n"), {}
+    # depth-first, pre-order walk (`_treesitter.descendants`), pruned at a function and at a command
+    for node in _treesitter.descendants(loaded[0].parse(script.encode("utf-8")).root_node,
+                                        descend=lambda node: node.type not in ("function_definition", "command")):
+        if node.type == "command" and node.child_by_field_name("name") is not None:
+            first, last = node.start_point[0], node.end_point[0]
+            found.setdefault(first + 1, "\n".join(rows[first:last + 1]).replace("\\\n", " ").strip())
+    return sorted(found.items())
 
 
 def commands(script: str, *, strict: bool = False) -> list[tuple[dict, list[str]]] | None:

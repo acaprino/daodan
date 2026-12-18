@@ -689,9 +689,11 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's and those the
-    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job that
-    installs APT packages and runs no entry offers them by folder (`_unlinked`), and, while the project has tests, is a
-    fact with the packages (`wrapped`, `_wrapped`): a wrapper may run the tests without them."""
+    commands that run the entry set, `_tests_of`), `computed` naming those whose value the shell computes. A job
+    Daodan runs whose shell steps run no entry is a fact (`wrapped`): what it runs may test with a command no reader
+    knows (`python manage.py test`, a wrapper), and the `ci_jobs` facet says so (`tests` false). It offers the APT
+    packages it installs by folder (`_unlinked`) and, while the project has tests, names them (`_wrapped`): the tests
+    may run without them."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     facts, top, where, default = [], _env(doc), _directory(doc), _shell(doc)
@@ -714,7 +716,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         wanted = sorted({name for step, (names, _) in zip(steps, installs)
                          if _applies(job) and step.get("daodanUbuntu") is True for name in names}) if (
             unlinked and tests) else []
-        if wanted:
+        if unlinked and _applies(job) and any(
+                step.get("daodanUbuntu") is True and isinstance(step.get("run"), str) for step in steps):
             facts.append({"declared_in": f"{rel}#jobs.{job_id}", "wrapped": wanted})
         projects = {cwd for step, cwd in zip(steps, cwds) if isinstance(step.get("run"), str)
                     and step.get("daodanUbuntu") is not False and _installs_project(step["run"])}
@@ -1010,9 +1013,9 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
         unlinked = not any(tested)
         offered = set()
         # A wrapper may hide the test command, as in a workflow's job (`_ci_steps`)
-        if wanted := sorted({name for _, line in lines for name in system_packages.extract(line)[0]}) if (
-                unlinked and tests and not guarded) else []:
-            facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": wanted})
+        if unlinked and not guarded and lines:
+            facts.append({"declared_in": f"{rel}#{job_id}", "wrapped": sorted(
+                {name for _, line in lines for name in system_packages.extract(line)[0]}) if tests else []})
         for number, (here, line) in enumerate(lines):
             if unlinked:
                 reason = GITLAB_UNRESOLVED if guarded else None
@@ -1104,7 +1107,7 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
 
 
 def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
-    """The gap of each job that installs APT packages and runs no command Daodan reads as a test runner, for the
+    """The gap of each job (`wrapped`) that installs APT packages and runs no command Daodan reads as a test runner, for the
     packages no installation bound to a suite chooses (`system_packages.installations`): a wrapper may run the tests,
     and then they run without them."""
     chosen = {name for one in prepares if not one.get("optional") for name in system_packages.requested(one["argv"]) or ()}
@@ -1117,7 +1120,8 @@ def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
 
 def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[dict]]:
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
-    verdict on it (`ci_jobs`), as facets, and a gap for a workflow the library could not read."""
+    verdict on it (`ci_jobs`; `tests` false on a job Daodan runs whose shell steps run no test it reads, `wrapped`), as
+    facets, and a gap for a workflow the library could not read."""
     if answer["returncode"] != 0:
         return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
@@ -1158,6 +1162,8 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     before = [item for item in before if ("cause" not in item or item.get("tests")) and "wrapped" not in item]
     before, prepares = system_packages.installations(before, [*tests, *declared])
     gaps.extend(_wrapped(wrapped, prepares))
+    untested = {item["declared_in"] for item in wrapped}
+    jobs = [{**job, "tests": False} if job["declared_in"] in untested else job for job in jobs]
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
                                             ("compose", steps), ("ci_steps", before), ("tests", declared),
                                             ("prepares", prepares), ("packages", system_packages.packages(prepares)),

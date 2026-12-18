@@ -3,9 +3,11 @@
 [← Service registry](service-registry.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs)
 
 A planner card is a short text on how one technology is built, tested or started. The experimental planner
-gives a module the cards of its technologies as `GUIDANCE` lines (`module_commands._skills`). Cards are off by
-default and none is adopted yet: the [benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills)
-decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds the state of that work.
+gives a module the cards of its technologies as `GUIDANCE` lines (`module_commands._skills`). Cards are on by
+default, with the startup skills and the method (the owner's rule, 2026-12-18: all the planner's guidance is on by
+default; `skills=off`, `repository` or `method` leaves them out). None is measured yet: the
+[benchmark's rule](../../benchmarks/module-runtime/README.md#operational-context-and-skills) measures each one and
+removes a card that fails it, and the [plan](../plans/avvio-guidato-dal-modello.md) holds the state of that work.
 
 ## What a card is
 
@@ -13,7 +15,8 @@ decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds th
   pages it comes from in the comment above it.
 - **Entry conditions.** The technology has an expert, so Kiri can prepare what the card talks about. Its key is a
   Stack Analyzer technology ID or, for an expert Stack Analyzer does not recognize, the program its commands start
-  with (`make`, `meson`): the planner matches both against the module.
+  with: the planner matches both against the module. No card uses a program today, and one that does needs a Stack
+  Analyzer rule for the program first, so that its entry links it (`test_every_planner_card_is_linked_from_its_entry`).
 - **Content.** Only what no project file states: the order of steps, a default port or address, what a command
   needs before it works, a typical failure with its cause. Never a fact Daodan already reads with the official
   tool, a version condition, or a flag the project does not show.
@@ -23,6 +26,12 @@ decides each one, and the [plan](../plans/avvio-guidato-dal-modello.md) holds th
   root rule for experts. A card keeps to what holds for every release in use.
 
 `tests/test_planner_context.py` checks the key, the uniqueness and the size.
+
+The [service registry](service-registry.md#fields-daodans-code-decides) links each card: the technology's entry
+holds `card`, the file of the expert whose `PLANNING` has it, from `daodan/core/` (`preparation/node.py`). Every card
+has an entry: since `1.27.6-daodan.19` Stack Analyzer also recognizes the seven programs that key a card (`make`,
+`meson`, `bazel`, `just`, `task`, `tox`, `mise`). `tests/test_codebase_map_service_registry.py` checks that the
+links match the cards.
 
 ## Maintaining the cards
 

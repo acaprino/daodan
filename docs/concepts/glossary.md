@@ -439,8 +439,8 @@ toolchain; a launcher is a module that starts a tool in the container; a version
 (screen). The full list is in the last section. See [Species](map-model.md#species) and the
 [ADR](../adr/2026-11-26-give-each-map-node-a-closed-species-and-derive-its-natures.md).
 
-**stack-analyser.** The recognizer of a project's technologies, a fork of Specfy's. Daodan runs a pinned release in
-its own Node, outside the analyzed project. See
+**stack-analyser.** Daodan's Stack Analyzer, the recognizer of a project's technologies, derived from Specfy's
+stack-analyser (MIT). Daodan runs a pinned release in its own Node, outside the analyzed project. See
 [03 · Stack recognition](../architecture/steps/03-recognize-stack.md).
 
 **Stage.** One analyzer's run inside the engine pass. See

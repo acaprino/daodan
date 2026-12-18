@@ -5,7 +5,7 @@
 """Build the registry of external services and projects from public catalogs. A development tool.
 
 Sources, at fixed versions: the catalogue of rules of the stack-analyser release Daodan runs (`stack_analyser.catalogue`:
-id, name, type and hosts of each rule; MIT, a fork of specfy/stack-analyser), which makes the register of names and
+id, name, type and hosts of each rule; derived from Specfy's stack-analyser (MIT)), which makes the register of names and
 leaves the recognizing to the release; the marks of Simple Icons (CC0), joined by name and written, clean, as one SVG
 per entry in `data/marks/ID.svg` (the entry's `mark`), and the official marks of the services Simple Icons lacks
 (`add-mark`: the owner's file, its URL, the day and its terms, or with `--own` a drawing of Daodan's, kept in the
@@ -18,7 +18,9 @@ taken as they are, to be drawn again by Daodan); and
 decides it (`surface`, one of `SURFACES`, or a list of them for one that targets several), a mark, the name of the
 CNCF item that is the entry when the two write it otherwise (`cncf`), the Rune brand that is the entry when the names
 differ (`rune`, its slug, or false for none). Every new mark is drawn in Daodan's tile (`tile`). An entry has no signs:
-what a project shows is the release's, and the additions may not hold any.
+what a project shows is the release's, and the additions may not hold any. Daodan's own code decides two fields
+(`apply_own_fields`): how far it supports the entry (`support`) and, for a technology with a planner card, the
+expert that holds it (`card`).
 
     python registry_build.py build --out FILE [--cache DIR]
     python registry_build.py check FILE        # also the marks beside FILE: each file named, clean, none left over
@@ -47,6 +49,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import flows  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.container import Gap  # noqa: E402
 from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
@@ -96,13 +99,31 @@ CNCF_SKIPPED = {"CNCF Members", "Special"}  # companies and certified vendors, n
 # ---------------------------------------------------------------- support
 
 def support(entry: dict) -> str:
-    """How far Daodan supports an entry: `none` when the fork has no rule for it (`from`), so no project shows it.
+    """How far Daodan supports an entry: `none` when Stack Analyzer has no rule for it (`from`), so no project shows it.
     A service or a tool asks only to be recognized, and is `full` with a rule: the graph has its node and the arrows
     to it. A framework or a library is `full` when a reader of `READERS` reads how the project uses it (its routes,
     its templates, its styles), `partial` when it is recognized and nothing more."""
     if "stack-analyser" not in entry["from"]:
         return "none"
     return "partial" if entry.get("category") in ("framework", "library") and entry["id"] not in READERS else "full"
+
+
+def cards() -> dict[str, str]:
+    """The planner card of each technology that has one: the expert whose `PLANNING` holds it, from `core/`
+    (`docs/reference/planner-cards.md`). An entry's `card` links it."""
+    return {key: f"preparation/{Path(expert.__file__).name}"
+            for expert in preparation.TECHNOLOGIES.values() for key in getattr(expert, "PLANNING", {})}
+
+
+def apply_own_fields(entries: dict[str, dict]) -> None:
+    """The fields Daodan's own code decides, in place: `support` (`support`) and, where one exists, `card` (`cards`)."""
+    planned = cards()
+    for entry in entries.values():
+        entry["support"] = support(entry)
+        if entry["id"] in planned:
+            entry["card"] = planned[entry["id"]]
+        else:
+            entry.pop("card", None)
 
 
 # ---------------------------------------------------------------- check
@@ -114,7 +135,7 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
     `additions`, their records: none may hold signs, which are the release's."""
     if not isinstance(value, dict) or value.get("schema") != SCHEMA or not isinstance(value.get("entries"), list):
         return [f"the registry is {SCHEMA} with a list of entries"]
-    problems, seen = [], set()
+    problems, seen, planned = [], set(), cards()
     if len(value["entries"]) < MIN_ENTRIES:
         problems.append(f"{len(value['entries'])} entries, at least {MIN_ENTRIES} wanted")
     for entry in value["entries"]:
@@ -136,9 +157,12 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
         if entry.get("type") not in flows.NODE_TYPES:
             problems.append(f"{ident}: type is one of {', '.join(flows.NODE_TYPES)}")
         if "signs" in entry:
-            problems.append(f"{ident}: no signs, the rules are the fork's")
+            problems.append(f"{ident}: no signs, the rules are Stack Analyzer's")
         if "support" in entry and entry.get("from") and entry["support"] != support(entry):
             problems.append(f"{ident}: support is {support(entry)}, what its rule, its category and READERS give")
+        if entry.get("card") != planned.get(ident):
+            problems.append(f"{ident}: card is {planned[ident]}, the expert whose PLANNING holds it" if ident in planned
+                            else f"{ident}: no card, no expert's PLANNING holds one")
         hosts = entry.get("hosts")
         if "hosts" in entry and not (isinstance(hosts, list) and hosts and all(isinstance(h, str) and h for h in hosts)):
             problems.append(f"{ident}: hosts are a list of at least one host")
@@ -153,11 +177,11 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: mark and mark_source are two cases, an entry has one")
         if package is not None and not _package_ok(package):
             problems.append(f"{ident}: mark_source is {', '.join(PACKAGE_KEYS)}: https URLs, the sha256 and a safe member")
-    problems += [f"additions: {record.get('id')} has {field}, the rules are the fork's"
+    problems += [f"additions: {record.get('id')} has {field}, the rules are Stack Analyzer's"
                  for record in additions or () for field in ("signs", "wrong_signs") if field in record]
-    problems += [f"additions: {record.get('id')}: rune is the slug of a brand, or false for none"
-                 for record in additions or () if "rune" in record
-                 and not (record["rune"] is False or isinstance(record["rune"], str) and record["rune"])]
+    problems += [f"additions: {record.get('id')}: {field} is the slug of a brand, or false for none"
+                 for record in additions or () for field in ("rune", "simple_icon") if field in record
+                 and not (record[field] is False or isinstance(record[field], str) and record[field])]
     if data is not None:
         named = {e.get("mark") for e in value["entries"]}
         problems += [f"{MARKS}/{f.name}: no entry names this file" for f in sorted((data / MARKS).glob("*"))
@@ -281,10 +305,12 @@ def _low_contrast(colour: str) -> bool:
 
 
 def _mark_records(records: list[dict]) -> dict[str, dict]:
-    """Per-entry mark metadata from `registry-additions.json` (`mark`, `mark_source`, `simple_icon`)."""
+    """Per-entry mark metadata from `registry-additions.json` (`mark`, `mark_source`, `simple_icon`, which may be
+    false)."""
     merged: dict[str, dict] = {}
     for record in records:
-        fields = {k: record[k] for k in ("mark", "mark_source", "simple_icon") if record.get(k)}
+        fields = {k: record[k] for k in ("mark", "mark_source", "simple_icon")
+                  if record.get(k) or k == "simple_icon" and record.get(k) is False}
         if fields:
             merged.setdefault(record["id"], {}).update(fields)
     return merged
@@ -294,7 +320,8 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
     """Give each entry its mark: the Simple Icons one, written clean into `data/marks` in Daodan's tile (dark under 3:1
     on white), else its official one (`official`: id to a record with `mark`, a file kept as it is,
     `mark_source`, a package it is downloaded from, or `simple_icon`, an explicit Simple Icons slug when the curated
-    name differs). Files nobody names are removed. Returns what it refused, one line each."""
+    name differs, or false when the icon of the entry's name or id is another brand's). Files nobody names are removed.
+    Returns what it refused, one line each."""
     index, by_slug, refused, keep = mark_index(icons), {icon["slug"]: icon for icon in icons}, [], set()
     folder = data / MARKS
     folder.mkdir(parents=True, exist_ok=True)
@@ -302,7 +329,7 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
         record = official.get(ident) or {}
         sources, mark, package = set(entry["from"]) - {"simple-icons"}, record.get("mark"), record.get("mark_source")
         slug = record.get("simple_icon")
-        icon = by_slug.get(slug) if slug else simple_icon(entry, index)
+        icon = None if slug is False else by_slug.get(slug) if slug else simple_icon(entry, index)
         if slug and icon is None:
             refused.append(f"{ident}: unknown simple_icon slug {slug}")
         if icon:
@@ -567,8 +594,7 @@ def build(cache: Path, additions: Path, data: Path) -> dict:
     refused = _marks(entries, records, cache, data)
     if refused:
         print("\n".join(refused), file=sys.stderr)
-    for entry in entries.values():
-        entry["support"] = support(entry)
+    apply_own_fields(entries)
     return {"schema": SCHEMA, "versions": {"stack-analyser": stack_analyser.VERSION, **_MARK_VERSIONS,
                                            "cncf-landscape": CNCF_COMMIT},
             "entries": [entries[i] for i in sorted(entries)]}
@@ -601,6 +627,7 @@ def sync_additions(incoming: list[dict], registry: Path, additions: Path) -> int
     reg_doc = json.loads(registry.read_text(encoding="utf-8"))
     entries = {e["id"]: e for e in reg_doc["entries"]}
     apply_additions(entries, incoming)
+    apply_own_fields(entries)
     reg_doc["entries"] = [entries[k] for k in sorted(entries)]
     problems = check(reg_doc, registry.parent, add_doc["entries"])
     if problems:

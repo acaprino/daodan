@@ -67,6 +67,31 @@ def test_each_ci_job_has_daodan_s_verdict_on_it_and_on_its_steps():
         True, True, True, False, False, False]
 
 
+def test_a_job_daodan_runs_with_no_test_it_reads_is_marked_and_the_planner_says_so():
+    """A CI step tests with a command no reader knows (`python manage.py test`): the job is not lost in silence."""
+    step = {"daodanUbuntu": True}
+    doc = {"jobs": {
+        "django": {"daodanUbuntu": True, "steps": [{**step, "run": "python manage.py test"}]},
+        "unit": {"daodanUbuntu": True, "steps": [{**step, "run": "pytest"}]},
+        "mac": {"daodanUbuntu": False, "steps": [{"daodanUbuntu": False, "run": "python manage.py test"}]},
+        "guarded": {"daodanUbuntu": None, "if": "x", "steps": [{"daodanUbuntu": None, "run": "python manage.py test"}]},
+        "actions": {"daodanUbuntu": True, "steps": [{**step, "uses": "actions/deploy@v1"}]}}}
+    facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n", "stderr": ""},
+                                      lambda _: None)
+    assert {job["declared_in"].rpartition(".")[2]: job.get("tests") for job in facts["ci_jobs"]} == {
+        "django": False, "unit": None, "mac": None, "guarded": None, "actions": None}
+    assert [test["runner"] for test in facts["tests"]] == ["pytest"] and gaps == []  # a fact of the job, no gap
+    gitlab = {"django": {"script": ["python manage.py test"]}, "unit": {"script": ["pytest"]},
+              "nightly": {"script": ["python manage.py test"], "rules": [{"if": "$X"}]}}
+    facts, _ = renovate._workflows(
+        {"returncode": 0, "stdout": f".gitlab-ci.yml\n{json.dumps(gitlab)}\n", "stderr": ""}, lambda _: None)
+    assert [job.get("tests") for job in facts["ci_jobs"]] == [False, None, None]
+    jobs = [{**JOBS[0], "tests": False}, JOBS[1]]
+    assert module_commands._ci({"ci_jobs": jobs}, {}, lambda _rel: None, {})["text"].endswith(
+        f" {WORKFLOW}#jobs.test yes steps yes ? yes untested\n {WORKFLOW}#jobs.mac no steps no\n")
+    assert "untested: no FOUND test, read its steps." in module_commands.CONTROL
+
+
 def test_the_ci_files_are_whole_with_their_verdicts_and_what_does_not_fit_is_listed_and_named():
     files = {WORKFLOW: CI, ".github/workflows/big.yml": "x: 1\n" * 9_000, "README.md": "# Shop\n"}
     ci = module_commands._ci({"ci_jobs": JOBS}, files, files.get, {rel: len(body) for rel, body in files.items()})
@@ -289,7 +314,8 @@ def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_
     with module_commands.prepared(manifest, premap_record=record, base={**base, "plan": []}) as (empty, _read):
         assert {name: unit["text"] for name, unit in empty["modules"].items()} == {
             name: unit["text"] for name, unit in bare["modules"].items()}
-    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, read):
+    # the evidence alone: by default the guidance follows it in the text
+    with module_commands.prepared(manifest, premap_record=record, base=base, skills="off") as (given, read):
         units = given["modules"]
         assert given["base"] == {"revision": base["revision"]}
         assert {name: list(unit["base"]) for name, unit in units.items()} == {
@@ -317,7 +343,8 @@ def test_each_base_item_is_in_its_own_unit_s_text_a_fact_s_mark_where_found_has_
                                                          for said in ("starts:1", "apps/web/package.json:dev")]
         assert [gap["detail"] for gap in gaps if gap["kind"] == "box_commands_dropped"] == [
             "web: 'base:1' is no node of this module's text"]
-    with module_commands.prepared(manifest, premap_record=record, base={**base, "revision": "another"}) as (again, _):
+    with module_commands.prepared(manifest, premap_record=record, base={**base, "revision": "another"},
+                                  skills="off") as (again, _):
         for name, unit in again["modules"].items():  # the same text, another base: another digest
             assert unit["text"] == units[name]["text"] and unit["digest"] != units[name]["digest"]
 

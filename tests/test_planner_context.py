@@ -1,6 +1,7 @@
 """Replay planner inputs. No application, model, install or Playwright configuration is run."""
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import sys
@@ -143,7 +144,9 @@ def test_repository_skills_review_the_native_plan_with_the_same_facts_as_the_con
     base = dynamic.base_for(manifest, record)
     with module_commands.prepared(manifest, premap_record=record, base=base, skills="off") as (control, _):
         bare = control["modules"]["web"]
-    with module_commands.prepared(manifest, premap_record=record, base=base) as (given, checked):
+    with module_commands.prepared(manifest, premap_record=record, base=base) as (everything, _):
+        assert everything["modules"]["web"]["skills"][:3] == ["run-this-repo", "repo-runner", "method"]  # the default
+    with module_commands.prepared(manifest, premap_record=record, base=base, skills="repository") as (given, checked):
         unit = given["modules"]["web"]
         assert unit["skills"] == ["run-this-repo", "repo-runner"]
         assert unit["text"] == bare["text"] and unit["digest"] != bare["digest"]
@@ -312,7 +315,7 @@ def test_repository_preparation_keeps_the_workspace_lock_at_the_workspace_root(t
         assert '"manager":"npm","root":"apps/web"' not in text
 
 
-def test_repository_guidance_defaults_to_the_planner_only(monkeypatch):
+def test_all_guidance_is_the_default_of_the_planner_only(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import modal_corpus
 
@@ -320,7 +323,8 @@ def test_repository_guidance_defaults_to_the_planner_only(monkeypatch):
     monkeypatch.setenv("KIRI_PLANNER", "0")
     assert modal_corpus.skills() == "off"
     monkeypatch.setenv("KIRI_PLANNER", "1")
-    assert modal_corpus.skills() == "repository"
+    assert modal_corpus.skills() == "both"
+    assert inspect.signature(module_commands.prepared).parameters["skills"].default == "both"
     monkeypatch.setenv("KIRI_SKILLS", "off")
     assert modal_corpus.skills() == "off"
 
@@ -354,6 +358,38 @@ def test_tight_node_budget_follows_calls_from_the_test_declaration_but_not_menti
     budget = len(header + " browser @" + blocks + "\n") + module_graph.VAR_CHARS
     _, _, shown = module_graph.text("client", "{}", [], [], facts, pool, {}, [], budget)
     assert shown == ["package.json:browser", "package.json:e2e"]
+
+
+def test_launch_files_follow_the_declared_commands_and_take_words_as_args():
+    """A launch file (a shell script, a Python program) is a node of its own unit alone, after the declared commands
+    in the node budget, cut at `SCRIPT_LINES`; one with no room is named once. An item that names it takes words."""
+    graph = {"modules": [{"id": "m", "paths": ["."], "excluded": [], "provenance": "build"},
+                         {"id": "w", "paths": ["web"], "excluded": [], "provenance": "build"}]}
+    long = "".join(f"echo {number}\n" for number in range(module_graph.SCRIPT_LINES + 5))
+    nodes = [*command_nodes.read("manage.py", 'if __name__ == "__main__":\n    main()\n')[0],
+             *command_nodes.read("docker/run.sh", "./manage.py migrate\ngunicorn hc.wsgi:application\n")[0],
+             *command_nodes.read("long.sh", long)[0],
+             _command("package.json", 3, "lint", ["npm", "run", "lint"], [[3, "eslint ."]])]
+    units = {"m": "app", "w": "web"}
+    pool = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][0], graph, units)
+    text, citable, shown = module_graph.text("app", "{}", [], [], {}, pool, {}, [], 60_000)
+    assert ("== docker/run.sh | bash docker/run.sh | root . | static | in UNIT\n run.sh(args) @1\n"
+            "   1| ./manage.py migrate\n   2| gunicorn hc.wsgi:application\n") in text
+    assert "== manage.py | python <name> | root . | static | in UNIT\n manage.py(args) @1\n   2| main()\n" in text
+    assert f"   {module_graph.SCRIPT_LINES}| echo {module_graph.SCRIPT_LINES - 1}\n   +5\n" in text
+    # the project's folder is above every unit, yet another unit's launch file is none of this one's
+    other = module_graph.subgraph(nodes, module_graph.links(nodes), graph["modules"][1], graph, units)
+    assert [node["id"] for node in other["nodes"]] == ["package.json:lint"]
+    # a tight budget keeps the declared command and names the launch files in one line
+    head = len(text.partition("NODES:")[0]) + module_graph.VAR_CHARS
+    tight, _, kept = module_graph.text("app", "{}", [], [], {}, pool, {}, [], head + len(" lint @3\n   3| eslint .\n") + 1)
+    assert kept == ["package.json:lint"]
+    assert tight.endswith("== launch files\n also: docker/run.sh long.sh manage.py")
+    unit = {"nodes": citable, "found": {}}
+    item = {**dict.fromkeys(module_commands.ITEM), "type": "test", "node": "manage.py:manage.py", "args": ["test"],
+            "names": None}
+    resolved, why = module_commands._resolved(unit, item)
+    assert why is None and (resolved["root"], resolved["argv"]) == (".", ["python", "manage.py", "test"])
 
 
 def test_explicit_script_source_is_only_available_to_the_owning_module():

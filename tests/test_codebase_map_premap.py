@@ -1496,27 +1496,29 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 
 
 # The sources with model commands that no build tool of the registry names, each with why.
+# A build tool with its entry whose source still runs on every project: step 4 has two owners for it.
+UNGATED = "it looks for its own manifests whatever step 3 found (04-find-modules.md, «Contract departures»)"
 STACK_INDEPENDENT_MODELS = {
     "renovate": "the declared files of every manager, not one build tool's model",
     "compose": "the services Compose declares, not a build",
     "profiles": "deployment and runtime profiles (Skaffold, Kustomize, Helm), not a build tool",
     "buildkit": "the stages of a Dockerfile, the images: the stack's services",
-    "cmake": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "bazel": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "autotools-model": "configure.ac/configure.in selects Autotools without a stack entry",
-    "just": "the command file selects the runner without a stack entry",
-    "mise": "the command file selects the runner without a stack entry",
-    "task": "the command file selects the runner without a stack entry",
-    "ant": "the build.xml selects the runner without a stack entry in the pinned catalogue",
+    "cmake": UNGATED,
+    "meson": UNGATED,
+    "bazel": UNGATED,
+    "make": "a Makefile.in beside configure selects it too, which no rule of Stack Analyzer reads",
+    "autotools-model": UNGATED,
+    "just": UNGATED,
+    "mise": "its configurations in the mise, .mise and .config folders select it too, which the mise rule leaves out",
+    "task": UNGATED,
+    "ant": UNGATED,
     "zig": "build.zig selects the compiler even when the stack has no Zig evidence",
     "clojure": "deps.edn selects the CLI before the checkout supplies any Clojure source evidence",
     "nx": "nx.json selects the workspace CLI even when the stack has no Nx evidence",
     "lerna": "lerna.json selects the workspace CLI even when the stack has no Lerna evidence",
     "turbo": "turbo.json/turbo.jsonc selects the workspace CLI even when the stack has no Turborepo evidence",
-    "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
-    "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "sbt": UNGATED,
+    "dotnet": UNGATED,
     "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 
