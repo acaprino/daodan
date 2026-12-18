@@ -87,8 +87,9 @@ is opened beside the registries only when one of the module's tests is verified.
   installs, local paths, URLs and option lines of a file stay out of the environment.
 - A `-e` or bare local path that is absolute or leaves the copy: `local_dependency_refused`. A local path with no
   build unit at it: `dependency_unresolved`.
-- A `-r` include the snapshot does not hold (missing, ignored by Git, outside the copy, a URL): `manifest_partial`, cause
-  `include not read`, on the including file.
+- A `-r` include not read (missing, ignored by Git, outside the copy, a link, a URL): `manifest_partial`, cause
+  `include not read`, on the including file. A URL is named by its origin only, never with its user or token. An
+  included `.in` is read from disk like the others, whatever its name.
 - A `.in` file that is a link, or cannot be read: `manifest_unreadable` on that file; the other files are still read.
 
 ## Tests

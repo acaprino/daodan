@@ -93,6 +93,19 @@ def test_nested_includes_are_read_to_the_last_and_one_the_snapshot_lacks_is_a_ga
     assert gap["path"] == "base.txt" and "-r gone.txt" in gap["detail"] and gap["remedy"]
 
 
+def test_an_included_in_file_beside_the_others_is_read_and_a_url_include_is_named_by_its_origin(tmp_path):
+    manifest = project(tmp_path, {"requirements.txt": "-r https://deploy:ghp_SECRET123@git.example.com/reqs.txt\n"
+                                                      "flask\n"})
+    (tmp_path / "proj" / "requirements.in").write_text("-r base.in\nrequests\n", encoding="utf-8")
+    (tmp_path / "proj" / "base.in").write_text("django==4.2\n", encoding="utf-8")
+    record = premap.write(manifest, sources=(requirements,))
+    assert ("django", "base.in#L1") in {(p["name"], p["declared_in"]) for p in record["packages"]}
+    assert "base.in" in record["units"][0]["config"]["requirements"]
+    [gap] = [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
+    assert gap["path"] == "requirements.txt" and "https://git.example.com" in gap["detail"]
+    assert "ghp_SECRET123" not in str(record["gaps"]) and "deploy" not in str(record["gaps"])
+
+
 def test_a_linked_requirements_in_is_its_own_gap_and_the_other_files_are_read_and_resolved(tmp_path):
     shared = tmp_path / "shared" / "requirements.in"
     shared.parent.mkdir()

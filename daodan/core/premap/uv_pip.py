@@ -42,9 +42,9 @@ def _roots(members: list[str], text) -> list[str]:
 
 def commands(context: FactContext) -> list[NativeCommand] | None:
     stated = (getattr(context, "stated", None) or {}).get("units") or ()
-    # the `.in` files the snapshot does not hold, as the `requirements` source reads them; it states their gaps
-    disk = requirements._in_files(context, [])
-    text = lambda rel: disk[rel] if rel in disk else context.inventory.text(rel)  # noqa: E731
+    # a `.in` the snapshot does not hold is read from disk, as the `requirements` source reads it; it states the gaps
+    text = lambda rel: (context.inventory.text(rel) if rel in context.inventory.headers  # noqa: E731
+                        else requirements._read_in(context, rel, []))
     return [{"tool": NAME, "argv": [*COMPILE, posixpath.relpath(rel, unit["root"])], "cwd": unit["root"], "env": ENV,
              "phase": "execute"}
             for unit in stated for rel in _roots((unit.get("config") or {}).get("requirements") or [], text)] or None
