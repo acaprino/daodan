@@ -2,10 +2,13 @@
 
 Claude Code runs the hooks of a subagent's front matter before each of its tool calls
 (https://code.claude.com/docs/en/sub-agents.md, "Hooks in subagent frontmatter"): a `PreToolUse` hook whose `if` rule
-matches the command answers `deny` or `ask` (https://code.claude.com/docs/en/hooks.md, "PreToolUse decision control"),
-and `onFailure: block` stops the call when the hook cannot run. A Codex agent file cannot set sandbox or approvals,
-which are the session's; it can turn capabilities off (https://learn.chatgpt.com/docs/agent-configuration/subagents.md).
-Only these configuration fields are read here, never a brief.
+matches the command answers `deny` (https://code.claude.com/docs/en/hooks.md, "PreToolUse decision control"), and
+`onFailure: block` stops the call when the hook cannot run. A `deny` holds in every permission mode, `bypassPermissions`
+included (https://code.claude.com/docs/en/hooks-guide.md, "Hooks and permission modes"); a hook's `ask` is not among the
+prompts that mode keeps (https://code.claude.com/docs/en/permission-modes.md, "Actions no mode auto-approves"). A Codex
+agent file cannot set sandbox or approvals, which are the session's; it can turn capabilities off
+(https://learn.chatgpt.com/docs/agent-configuration/subagents.md). Only these configuration fields are read here, never
+a brief.
 """
 from __future__ import annotations
 
@@ -20,18 +23,19 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ("secret-catalog", "stack-catalog")
 # AGENTS.md, «Git e rilasci»: the owner merges, the release workflow tags and publishes, `release.mjs` changes the
-# version. A push, a pull request, a workflow and a Modal run wait for the owner.
+# version. «Agenti locali per i cataloghi»: a catalog agent hands its commits and commands to the owner or the session
+# that started it, which pushes, opens the pull request and starts workflows and Modal runs.
 DECISIONS = {
     "Bash(gh pr merge *)": "deny",
     "Bash(gh release *)": "deny",
     "Bash(git tag *)": "deny",
     "Bash(node *release.mjs*)": "deny",
-    "Bash(git *push*)": "ask",
-    "Bash(gh pr create *)": "ask",
-    "Bash(gh workflow run *)": "ask",
-    "Bash(modal *)": "ask",
-    "Bash(*modal run*)": "ask",
-    "Bash(*modal_pytest.py*)": "ask",
+    "Bash(git *push*)": "deny",
+    "Bash(gh pr create *)": "deny",
+    "Bash(gh workflow run *)": "deny",
+    "Bash(modal *)": "deny",
+    "Bash(*modal run*)": "deny",
+    "Bash(*modal_pytest.py*)": "deny",
 }
 
 
@@ -52,7 +56,7 @@ def answer(command: str) -> dict:
 
 
 @pytest.mark.parametrize("name", AGENTS)
-def test_claude_refuses_a_merge_tag_release_or_version_and_asks_before_a_push_a_workflow_or_modal(name):
+def test_claude_refuses_a_push_a_pull_request_a_workflow_modal_a_merge_a_tag_a_release_or_a_version(name):
     groups = front_matter(name)["hooks"]["PreToolUse"]
     assert [group["matcher"] for group in groups] == ["Bash"]
     decisions = {}
