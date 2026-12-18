@@ -634,18 +634,24 @@ def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value
             project_file.confirm_field(db, object_id=module, field_path=field, author="carla", base_rev=6)
         # R7: carla keeps the value held by hand: a confirmation by carla of mario's value, never a `set` of hers
         assert project_file.resolve(db, conflict["conflict_id"], "manual", author="carla") == 7
+        resolution = project_file.history(db)[-1]
+        assert resolution["opened"] == resolution["closed"] == 0
+        assert project_file.object_history(db, module)[-1]["change"] is None
+        assert project_file.conflicts(db, 6)[0]["open"] and project_file.conflicts(db)[0]["resolved_rev"] == 7
         assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 7").fetchone() == ("confirm", mario)
         assert kind(db) == ("service", {"runnable": model, "module_kind": {**held, "confirmed_by": "carla"}}, True)
         # R8, R9: a fourth value, and bob takes it: the value is the analysis's, by its model, confirmed by bob
         assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 8
         (again,) = [item for item in project_file.conflicts(db) if item["open"]]
         assert project_file.resolve(db, again["conflict_id"], "incoming", author="bob") == 9
+        assert project_file.changes(db, 8, 9)["changed"] == [module]
         assert db.execute("SELECT action, value_of FROM manual_edits WHERE rev = 9").fetchone() == ("confirm", None)
         assert kind(db) == ("plugin", {"runnable": model, "module_kind": {**other, "confirmed_by": "bob"}}, False)
         # R10: the same value again keeps the confirmation; R11: released, the field follows the analysis, unconfirmed
         assert project_file.analyse(db, rows=rows("plugin", other), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan") == 10
         assert kind(db)[1]["module_kind"] == {**other, "confirmed_by": "bob"} and not [c for c in project_file.conflicts(db) if c["open"]]
         assert project_file.release(db, object_id=module, field_path=field, author="bob", base_rev=10) == 11
+        assert project_file.changes(db, 10, 11)["changed"] == []
         assert kind(db) == ("plugin", {"runnable": model, "module_kind": other}, False)
         # the history of the field alone, revision by revision: value, who wrote it, who confirmed it, what was done
         told = [(item["rev"], item["author"], item.get("action"), item["value"]["value"], item["producer"],
@@ -672,6 +678,39 @@ def test_a_confirmation_holds_as_a_choice_and_never_replaces_who_wrote_the_value
                 {"object_id": module, "field_path": field, "action": "confirm", "base_rev": 11, "value_of": mario,
                  "base": {"present": True, "value": "plugin"}, "value": {"present": True, "value": "plugin"}}])
         assert project_file.head(db) == 11
+
+
+@pytest.mark.parametrize("version", [None, "10", "11"])
+def test_accepting_a_proposal_already_entered_by_hand_only_versions_a_change_of_producer(tmp_path, version):
+    """The person has typed the proposed name while the conflict is open. The proposal can have a new producer."""
+    source = {"git_commit": "a" * 40}
+
+    def rows(name, producer_version):
+        env = _envelope(module=name)
+        if producer_version:
+            core = next(item for item in env["entities"] if item["ref"] == "module:core")
+            core["field_provenance"] = {"name": {"origin": "model", "producer": "runnable", "version": producer_version}}
+        return project_rows.from_envelope(env, HASHES)
+
+    path = tmp_path / "resolution.daodan"
+    project_file.create(path, name="demo", source=source, analysis=ANALYSIS,
+                        rows=project_rows.assign(rows("core", "10" if version else None), {}))
+    with closing(project_file.open_project(path, write=True)) as db:
+        module = _object(db, "module:core")
+        project_file.edit(db, object_id=module, field_path="/name", value="Uno", author="ada", base_rev=1)
+        project_file.analyse(db, rows=rows("Due", version), hashes=HASHES, source=source, analysis=ANALYSIS, author="daodan")
+        conflict, = project_file.conflicts(db)
+        project_file.edit(db, object_id=module, field_path="/name", value="Due", author="ada", base_rev=3)
+        assert project_file.resolve(db, conflict["conflict_id"], "incoming", author="bob") == 5
+
+    with closing(project_file.open_project(path)) as db:
+        assert project_file.changes(db, 4, 5)["changed"] == ([module] if version == "11" else [])
+        last = project_file.object_history(db, module)[-1]
+        assert last["rev"] == 5 and last["fields"] == [] and last["edits"] == [{"field_path": "/name", "action": "confirm"}]
+        assert last["producers"] == (["name"] if version == "11" else [])
+        field = project_file.field_history(db, module, "/name")[-1]
+        assert field["confirmed_by"] == "bob" and field["conflicts"][0]["state"] == "settled"
+        assert field["producer"].get("version") == version and field["producer"]["origin"] != "manual"
 
 
 def test_a_confirmed_value_tells_who_brings_it_now_and_a_kept_value_never_takes_the_incoming_producer(tmp_path):

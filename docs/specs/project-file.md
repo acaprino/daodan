@@ -577,8 +577,8 @@ One edit per revision, object and field. Rules of the writer (`project_file.edit
   object or list: a pointer into a list is refused, because an index names no element after a reorder.
 - Values are envelopes that tell an absent field from JSON `null`: `{"present": true, "value": …}` or
   `{"present": false}`.
-- `base_rev` must be the head. The edit closes the object's version and opens one with the value, the
-  origin and the producers the old one had.
+- `base_rev` must be the head. A `set` closes the object's version and opens one with the new value and the
+  previous origin and producers. A `release` that leaves the value and producer unchanged keeps the active version.
 - For each field the last edit holds, when it is a `set` or a `confirm`. `release` gives the field back the base of
   the choice.
 - A `confirm` is a choice that holds as a `set` does: the next analysis keeps the value, and another value is a
@@ -669,15 +669,18 @@ of the incoming value.
 
 `project_file.resolve(conflict_id, keep)` writes a `resolution` revision with a new edit and sets `resolved_rev`.
 `keep` is `manual` (keep the choice that holds), `incoming` (take the incoming value) or `analysis` (follow the
-analysis again). Keeping a value is a `confirm` by who resolves, never a `set`: the value kept by hand stays of who
-set it, the incoming one of the analysis that brought it. When the object was removed and the person does not keep the choice, the object and every active row
-that depends on it close in the same revision, and the choice ends (a `release`, with either word): if the analysis
-brings the object again, it comes as the analysis says it. Read at a revision before `resolved_rev`, the conflict is still open.
+analysis again). Keeping a value records a `confirm` by the person resolving the conflict. The original writer
+keeps credit for a manual value. An accepted proposal keeps the producer that supplied it.
 
-Example. A person renames a flow at revision 2: the flow's version from revision 1 closes, one with the new name and
-the origin it had opens, and `manual_edits` gets `field_path = '/name'`, `action = 'set'`, `base_rev = 1`. Revision 3
-is a new analysis: if only an edge changed, the flow keeps the chosen name; if the analysis brings a third name,
-`conflicts` links it to the edit. Revision 4 resolves it.
+The resolution always appears in the field and object histories. If the stored value and producer stay the same,
+the current version remains open. The object history reports `change: null` and lists the edit. A different
+producer for the same value still opens a version. When the person accepts the removal of an object, the object
+and its active dependants close together and the choice ends with a `release`. An earlier revision still shows
+the conflict as open.
+
+For example, Ada renames a flow at revision 2. At revision 3 an analysis proposes a third name. At revision 4
+Bob keeps Ada's name. The history shows Ada as the writer and Bob as the person who confirmed it. The flow
+keeps its version from revision 2 if nothing else changed. Accepting the different name would open a new version.
 
 ## Outside the revisions
 
