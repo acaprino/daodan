@@ -171,7 +171,9 @@ tool at all. The `context-retrieval` benchmark had shown that more graph neighbo
   conversation, and a plugin's agent ignores only `hooks`, `mcpServers` and `permissionMode`. An agent of one plugin
   naming the server of another is not stated there. The first trial of configuration D (18 December 2026, `typer`,
   the internal gateway's model) showed it works: its seven discovery workers ran on `isolated-worker-map` and called
-  the two tools six times. That review stopped at its spending cap before its report
+  the two tools six times. That review stopped at its spending cap before its report. The eighth trial (Claude
+  Sonnet 5.5) finished with its report: its fifteen discovery workers ran on `isolated-worker-map`, read every map
+  document and called neither tool
 
 ## Related
 

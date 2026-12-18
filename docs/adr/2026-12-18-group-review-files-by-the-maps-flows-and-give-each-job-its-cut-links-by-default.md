@@ -56,8 +56,11 @@ that the units are bound by default, before the measure, and that the measure de
 - A stale or foreign units file is not refused: its files outside the inventory are ignored and its cut links reach
   no job. The coordinator writes it from the bound run just before the bind.
 - Under `--no-context` no units are bound: the cut links come from the map.
-- Every review of a whole content with a map now runs `daodan flows units` and groups by its answer. No such review
-  had finished when the default changed: a defect of the grouping reaches every review until it is seen.
+- Every review of a whole content with a map now runs `daodan flows units` and groups by its answer. One such review
+  had finished when the default changed, the eighth trial of `review-recall` on `typer`: five groups for each of its
+  three roles, where the fourth trial, packed by path, had four for each of two. Its review session cost 20.60
+  dollars against 4.43, on another model and gateway whose map session, which the units do not touch, also cost
+  twice as much. The figures are no measure of the step; they say the default can cost more.
 - Under `--no-map-tools` the worker cannot query the map: a dependency that no cut link names it finds from the
   source or not at all. By default, the benchmark's configuration D, the worker may ask the map's run.
 
