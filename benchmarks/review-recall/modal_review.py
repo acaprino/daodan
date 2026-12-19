@@ -134,21 +134,24 @@ def parse(stream: Path) -> dict:
 
 def prepared_review(folders: tuple[Path, ...], since: float) -> dict | None:
     """The newest prepared review written after `since`, known by its schema: the coordinator names the bind's
-    `--out`, in the project or in /tmp."""
-    newest = None
+    `--out`, in the project or in /tmp. One that binds a coverage, the review of the target's content, comes before
+    a newer one that binds none: a review also binds the documents it finds in the target on their own (trial 14)."""
+    newest: dict[bool, tuple[float, dict]] = {}
     for folder in folders:
         for path in folder.rglob("*.json"):
             try:
                 stat = path.stat()
-                if (".git" in path.parts or stat.st_mtime < since or stat.st_size > MAX_PREPARED
-                        or (newest and stat.st_mtime <= newest[0])):
+                if ".git" in path.parts or stat.st_mtime < since or stat.st_size > MAX_PREPARED:
                     continue
                 payload = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
             if isinstance(payload, dict) and payload.get("schema") == PREPARED:
-                newest = (stat.st_mtime, payload)
-    return newest[1] if newest else None
+                covers = isinstance(payload.get("coverage"), dict)
+                if covers not in newest or stat.st_mtime > newest[covers][0]:
+                    newest[covers] = (stat.st_mtime, payload)
+    found = newest.get(True) or newest.get(False)
+    return found[1] if found else None
 
 
 def file_pairs(links: dict) -> list[list[str]]:
