@@ -14,7 +14,8 @@
 </p>
 
 Daodan builds a local map of your app from source code, test runs and UI interactions.
-You and your AI agent can follow a feature across services, inspect the code behind each step and see what still needs testing.
+Follow a feature across services and see what still needs testing.
+Your AI agent can use the same map to **save tokens** by reading just the code it needs for the task.
 
 ## What you get
 
@@ -22,9 +23,9 @@ You and your AI agent can follow a feature across services, inspect the code beh
 | --- | --- |
 | **Code map** | Explore files, functions, modules and dependencies in [one graph](docs/concepts/map-model.md). |
 | **User flows** | Follow a [button click](docs/concepts/flows-and-links.md) to an API route, its handler and the data it touches. |
+| **AI token savings** | Give your agent a [context budget](docs/reference/mcp-tools.md#before-and-after-an-edit). Fetch relevant symbols, callers and source lines through MCP and reuse the map for follow-up questions. |
 | **Documentation** | Read [project reports](docs/reference/plugins/codebase-map.md#phases) and save notes on cards that flag stale content. |
 | **Project history** | Reopen a `.daodan` file to see [what changed and why](docs/overview/surfaces.md#read-a-projects-history). |
-| **AI context** | Give your agent selected source and callers via [MCP](docs/reference/mcp-tools.md), within a token budget. |
 | **Change impact** | [Compare snapshots](docs/reference/mcp-tools.md#before-and-after-an-edit) to find callers to update and paths to retest. |
 | **Static analysis** | Trace calls and match HTTP requests to routes [before launching the app](docs/overview/how-daodan-works.md). |
 | **Runtime analysis** | Run tests and apps in a [Kiri container](#install) and see which functions ran. |

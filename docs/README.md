@@ -14,10 +14,10 @@ to the server function that handles it. You can follow the example without insta
 | Check .NET, Java, Python or another language | [Support percentages](technology-support.md#languages-and-runtimes) | [Language tools and versions](reference/languages.md) · [Build tools](reference/build-tools/README.md) |
 | Find a framework, library, tool or service | [Stack Analyzer catalog](reference/stack-catalog.md) | [Detection rules and registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
 | Check web, desktop, Windows, Android or iOS testing | [Interfaces and devices](technology-support.md#interfaces-and-devices) | [GUI technologies](reference/stack-catalog.md#interfaces) · [UI readers and tested controls](architecture/services/ui-agent/lettori.md#copertura-per-interfaccia) |
-| Give an AI agent context safely | [MCP tools](reference/mcp-tools.md) | [Codebase Map](reference/plugins/codebase-map.md) · [Secret masking](architecture/services/secrets-and-masking.md) |
+| Save AI tokens and protect secrets | [Give an agent context](reference/mcp-tools.md#before-and-after-an-edit) | [Token savings goal](product-brief.md#5-risparmio-di-token) · [MCP tools](reference/mcp-tools.md) · [Secret masking](architecture/services/secrets-and-masking.md) |
 | Review a change before shipping | [Pre-release checks](../README.md#before-you-ship-a-vibe-coded-app) | [Senior Review](../plugins/senior-review/README.md) · [Dependency security](architecture/services/security.md) |
 | Understand or extend the analysis | [Nine pipeline steps](architecture/README.md#steps) | [Analysis playbook](architecture/analysis-playbook.md) · [Decisions and benchmarks](#decisions-research-measures) |
-| Compare Daodan with CodeRabbit and other tools | [Comparison](comparison.md) | [Product brief](product-brief.md) · [Roadmap](roadmap.md) · [Open work](technology-support.md#open-work) |
+| Compare Daodan with Repomix, CodeRabbit and other tools | [Comparison](comparison.md) · [AI context and tokens](comparison.md#repomix-and-daodan-for-ai-context) | [Product brief](product-brief.md) · [Roadmap](roadmap.md) · [Open work](technology-support.md#open-work) |
 
 ## Search the docs
 

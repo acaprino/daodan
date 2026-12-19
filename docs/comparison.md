@@ -16,6 +16,7 @@ Daodan connects source locations with calls observed during a run. You still nee
 | Start with | What you need to know about the cart | How the tool helps | Core technologies |
 | --- | --- | --- | --- |
 | **[Daodan][daodan]** | Did a test reach the code that updates the menu? | Follow the flow, inspect recorded calls and identify missing evidence. | Python, Tree-sitter, SCIP, SQLite, Kiri |
+| **[Repomix][repomix]** | How much of the cart and storefront code can I fit in one prompt? | Pack selected files, count tokens and optionally compress code to its structure. | TypeScript, Node.js, Tree-sitter, Secretlint |
 | **[CodeRabbit][coderabbit]** | Should this pull request merge with the new cart response? | Review the diff, discuss inline findings and optionally run [Verify][cr-verify] scenarios against the app. | [AI agents, static analyzers and cloud sandboxes][cr-architecture] |
 | **[Gortex][gortex]** | Which consumers could this edit break across repositories? | Simulate edits against a code graph and inspect affected symbols, contracts and tests. | Go, Tree-sitter, LSP, SQLite |
 | **[SocratiCode][socraticode]** | Where is the response shape described, even under a different name? | Search source, schemas and specs by meaning and exact terms. Follow symbol dependencies. | TypeScript, Qdrant, BM25, optional Ollama |
@@ -45,7 +46,8 @@ A dash (—) means the cited sources left that capability unclear.
 
 | Project | Structure | Agent context | Saved knowledge | Human exploration | Documentation output |
 | --- | --- | --- | --- | --- | --- |
-| **Daodan** | Modules and calls | Source within a token budget | Revisions and cards | Graph and flows | Reports and cards |
+| **Daodan** | Modules and calls | Reuse the map to [save tokens](product-brief.md#5-risparmio-di-token) on source reads | Revisions and cards | Graph and flows | Reports and cards |
+| **Repomix** | File tree and optional code outlines | Selected files and [MCP search][repomix-mcp] | Saved source bundle | File tree with token counts | [XML, Markdown, JSON or text][repomix-cli] |
 | **CodeRabbit** | Change grouped by area | Repository and review context | [Review feedback and guidelines][cr-architecture] | [Explain][cr-explain] | [PR walkthroughs][cr-walkthrough] |
 | **Gortex** | Cross-repo graph | Graph queries | [Session notes][gortex-features] | Web graph | Notes |
 | **SocratiCode** | Dependency graph | Hybrid retrieval | Search index | HTML explorer | Mermaid diagrams |
@@ -58,11 +60,26 @@ A dash (—) means the cited sources left that capability unclear.
 A saved index helps with the next search. [Daodan's history](overview/surfaces.md#read-a-projects-history) keeps
 manual corrections with project revisions. [Gortex][gortex-features] links session notes to the symbols they mention.
 
+### Repomix and Daodan for AI context
+
+**If you know the files**, use [Repomix][repomix-cli] to pack `cart/server.js` and `web/controller.js`.
+Inspect the token count per file with `--token-count-tree`. Its experimental [MCP server][repomix-mcp]
+also lets an agent search and read parts of the bundle.
+
+**If you need to find the affected code**, start with [Daodan's map](reference/mcp-tools.md#flows-and-the-system-map).
+Trace the flow, inspect callers and request [context for the edit](reference/mcp-tools.md#before-and-after-an-edit)
+within a budget. In this example, keep the line that reads `currentUser.cart.total`. Repomix's optional
+[compression][repomix-compress] can omit that line along with the function body.
+
+Daodan aims to save tokens across the whole task. Compare token use only after both answers identify
+the stale field. Count follow-up reads too.
+
 ### Review a change and protect data
 
 | Project | Change impact | Analysis evidence | Review support | Sensitive data | Dependency advisories |
 | --- | --- | --- | --- | --- | --- |
 | **Daodan** | Snapshot comparison | Source and recorded calls | [Verified, contested and unverified findings][review] | [Secret masking][masking] | [Offline version checks][advisories] |
+| **Repomix** | [Git diffs and history][repomix-cli] | Packed source | Context for an external reviewer | [Secretlint excludes flagged files by default][repomix] | — |
 | **CodeRabbit** | [Security impact of a PR][cr-secure] | Diff and analyzer findings | [Inline comments and fixes][coderabbit] | [Deep Scan secret detection][cr-secure] | [Advisories and reachability][cr-supply] |
 | **Gortex** | Edit simulation | Static graph and compiler data | PR and change review | Secret rules and review redaction | — |
 | **SocratiCode** | Symbol impact | Source and dependency graph | — | — | — |
@@ -72,9 +89,9 @@ manual corrections with project revisions. [Gortex][gortex-features] links sessi
 | **Archify** | Diagram drift | Structural analysis | Architecture diagnosis | — | — |
 | **JanuScope** | — | MCP call records | — | Policy and redaction | — |
 
-Permissions control who can open a repository. Detection flags a possible secret. Redaction changes what the
-agent receives. Daodan masks recognized values in covered outputs, and [some credentials can escape detection][masking].
-Its dependency check separately compares known package versions with advisories and reports missing coverage.
+Repomix leaves flagged files out of the bundle. Daodan [masks recognized values in MCP responses](reference/mcp-tools.md#results-masking-and-errors)
+and withholds a response if it cannot verify or safely redact it. [Some credentials can escape detection][masking].
+Daodan's dependency check separately compares known package versions with advisories and reports missing coverage.
 
 ### Check what the user experiences
 
@@ -101,6 +118,10 @@ Linux desktop toolkits. A recorded interaction tells you what ran. Usability tes
 [Open the saved map](../README.md#quick-start) · [Review a first release](../README.md#before-you-ship-a-vibe-coded-app)
 
 [daodan]: ../README.md#what-you-get
+[repomix]: https://github.com/yamadashy/repomix/blob/036d3a703c6288e9c4a4c7380fc3939267c2d486/README.md
+[repomix-cli]: https://github.com/yamadashy/repomix/blob/036d3a703c6288e9c4a4c7380fc3939267c2d486/website/client/src/en/guide/command-line-options.md
+[repomix-compress]: https://github.com/yamadashy/repomix/blob/036d3a703c6288e9c4a4c7380fc3939267c2d486/website/client/src/en/guide/code-compress.md
+[repomix-mcp]: https://github.com/yamadashy/repomix/blob/036d3a703c6288e9c4a4c7380fc3939267c2d486/website/client/src/en/guide/mcp-server.md
 [coderabbit]: https://docs.coderabbit.ai/overview/pull-request-review
 [cr-architecture]: https://docs.coderabbit.ai/overview/architecture
 [cr-explain]: https://docs.coderabbit.ai/explain
