@@ -527,7 +527,6 @@ try {
     await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan } });
     await send([
       { kind: 'step.started', step: 'recognize_stack', message: '', at }, { kind: 'step.finished', step: 'recognize_stack', message: '', at },
-      { kind: 'step.started', step: 'find_entry_points', message: '', at }, { kind: 'log', level: 'error', step: 'find_entry_points', message: 'x', data: { cause: 'manifest illeggibile' }, at },
       { kind: 'step.started', step: 'link_calls', message: '', data: { inputs: ['modules.json'] }, at },
     ]);
     await step('Chiamate').getByText('In corso · 1/4', { exact: true }).waitFor();  // the path says how far the step under way is
@@ -554,6 +553,15 @@ try {
     const entries = stepPanel('Punti di ingresso');
     await entries.waitFor();
     await activity.waitFor({ state: 'hidden' });  // the details were of the other step
+    await says(entries, 'Il passo non è ancora concluso');
+    await send([
+      { kind: 'step.finished', step: 'link_calls', message: '', at },
+      { kind: 'step.started', step: 'find_entry_points', message: '', at },
+      { kind: 'log', level: 'error', step: 'find_entry_points', message: 'x', data: { cause: 'manifest illeggibile' }, at },
+      { kind: 'step.finished', step: 'find_entry_points', message: '', at },
+    ]);
+    await serve({ run: fresh.run });
+    await stageSays('Punti di ingresso', 'completato');
     await entries.getByText(/2 punti di ingresso in 2 moduli\.$/).waitFor();
     await entries.getByRole('table', { name: 'Punti di ingresso', exact: true }).getByText('/orders', { exact: true }).click();
     assert.match(await detail('Punto di ingresso').innerText(), /rotta · POST[\s\S]*save[\s\S]*server\/orders\.ts:12[\s\S]*api/);
@@ -562,7 +570,6 @@ try {
     await stage('Chiamate').click();
     await run.waitFor();
     // The run is over with a step that failed; a pass that could not go says why, and one that failed is tried again.
-    await send([{ kind: 'step.finished', step: 'link_calls', message: '', at }]);
     await serve({ run: { pass: { state: 'unavailable', reason: 'nessun container' } } });
     await alertIn(run, 'Il passaggio che rifinisce il grafo delle chiamate non è disponibile.').filter({ hasText: 'nessun container' }).waitFor();
     assert.equal(await run.count(), 1);  // the end does not take the step away
