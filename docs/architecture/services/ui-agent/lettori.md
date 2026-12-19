@@ -2,6 +2,9 @@
 
 [← Agente UI](README.md) · [Passo 7](../../steps/07-run-and-observe.md#active-surfaces) · [Come si verifica un clic →](adattatore.md)
 
+Il [catalogo di Stack Analyzer](../../../reference/stack-catalog.md#interfaces) elenca le tecnologie
+associate a ciascuna interfaccia. Qui trovi i controlli provati e i limiti di ogni lettore.
+
 ## In breve
 
 **Se il lettore nativo non trova il comando desiderato, il percorso alternativo è visivo.**

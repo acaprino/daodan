@@ -49,7 +49,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import flows  # noqa: E402
-from daodan.core import preparation  # noqa: E402
+from daodan.core import preparation, service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core.container import Gap  # noqa: E402
 from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
@@ -612,6 +612,11 @@ def _marks(entries: dict[str, dict], records: list[dict], cache: Path, data: Pat
 
 def _write(path: Path, value: object) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    # Only the checkout's shipped registry owns the public catalog. Leave exports and fixtures alone.
+    if path.resolve() == service_registry.REGISTRY:
+        from daodan.core import registry_catalog
+        if registry_catalog.DESTINATION.parent.is_dir():
+            registry_catalog.publish()
 
 
 def sync_additions(incoming: list[dict], registry: Path, additions: Path) -> int:
@@ -756,7 +761,7 @@ def main(argv=None) -> int:
         except Gap as gap:
             print(f"{gap}: {gap.remedy}", file=sys.stderr)
             return 1
-        args.out.write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        _write(args.out, value)
         print(f"{len(value['entries'])} entries -> {args.out}")
         return 0
     additions = json.loads(args.additions.read_text(encoding="utf-8"))["entries"] if args.additions.is_file() else []

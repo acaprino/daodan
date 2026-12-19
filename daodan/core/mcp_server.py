@@ -127,7 +127,7 @@ def create_server(
         ctx: Context, run_id: str, paths: list[str] | None = None,
         hops: int = 2, limit: int = 100, engine_store: str | None = None,
     ) -> dict:
-        """Query verified static links and diagnostics for a run's source manifest."""
+        """Query verified static links and diagnostics for a run's source manifest. A call a recorded run executed lists the run's ends in `observations`, beside its proven target; edge_view.coverage names, per language, the files whose calls no run executed (`observed.files.not_executed`)."""
         return await _invoke(ctx, service.graph, run_id, paths=paths, hops=hops, limit=limit,
                              engine_store=engine_store)
 
@@ -179,7 +179,7 @@ def create_server(
     @expose(annotations=read_only)
     async def codebase_map_trace(ctx: Context, run_id: str, start: str, direction: str = "from", level: str = "codice",
                                  limit: int = 100, uncertain: bool = False) -> dict:
-        """Follow the bound run's links from start, a node as file::symbol, store:name/key or module:name; it records nothing. direction from follows what start causes, to where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli, dati (store accesses) or persone. complete false means the trace stopped: read gaps. uncertain=true (from or to, level codice) also follows the alternatives a trace stops at: each link carries uncertain_steps, an uncertain one its reason, and cut counts the links the limit left out. A link is a lead to check in the source, never a fact."""
+        """Follow the bound run's links from start, a node as file::symbol, store:name/key or module:name; it records nothing. direction from follows what start causes, to where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli, dati (store accesses) or persone. complete false means the trace stopped: read gaps. uncertain=true (from or to, level codice) also follows the alternatives a trace stops at: each link carries uncertain_steps, an uncertain one its reason, and cut counts the links the limit left out. A link is a lead to check in the source, never a fact; a link with origin osservato says a recorded run executed that call, and beside a proven link at the same site it says the proven call ran."""
         return await _invoke(ctx, service.trace, run_id, start, direction=direction, level=level, limit=limit,
                              uncertain=uncertain)
 

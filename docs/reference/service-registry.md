@@ -2,6 +2,9 @@
 
 [← Build tools](build-tools/README.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Recognize stack →](../architecture/steps/03-recognize-stack.md)
 
+Browse the [Stack Analyzer and UI catalog](stack-catalog.md) for all technologies or check
+[supported workflows](../technology-support.md) for a specific language, build tool or device.
+
 The service registry (`daodan/data/service-registry.json`) is Daodan's own list of the frameworks, libraries, tools
 and services it can name on a map: for each, an id, a name, a kind, a type, a category, a site and a mark, and
 where Daodan has one, the link to its planner card. Daodan
@@ -14,7 +17,7 @@ sources can be read again for updates.
 
 | Source | What it supplies | Pinned at | Where the pin is |
 |---|---|---|---|
-| Stack Analyzer, bundled | The base entries: id, name, type, hosts | `1.27.6-daodan.20` | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
+| Stack Analyzer, bundled | Base entries with id, name, type and hosts | [Bundled version](stack-catalog.md) | `VERSION`, `ARCHIVE`, `SHA256` in `daodan/core/stack_analyser.py` |
 | Simple Icons | Marks, joined by name | `16.37.0` | `SIMPLE_ICONS` in `daodan/core/registry_build.py` |
 | CNCF Landscape | Infrastructure entries: name, site, and a kind and type read from the subcategory | commit `75b47639d132` | `CNCF_COMMIT` in `registry_build.py` |
 | Rune Icons Brands | A site where an entry has none, and a mark where no other source gives one | `0.1.0` | `RUNE_BRANDS` in `registry_build.py` |
@@ -46,6 +49,17 @@ is missing, wrong, or set where the technology has no card.
 An entry without a planner card has no `card`. After a card is added or retired, run
 `python -m daodan.core.registry_build sync-additions FILE` with a `FILE` that holds an empty list (`[]`): it writes
 the links again. A card keyed by a program Stack Analyzer does not recognize has no entry to link it.
+
+## Publishing the catalog
+
+When `registry_build` writes `daodan/data/service-registry.json` in the checkout, it also writes
+[stack-catalog.md](stack-catalog.md). Commit both files together. Writing a registry elsewhere leaves
+the public catalog alone.
+
+If only the [active UI targets](../../daodan/core/dynamic/app.py) change, run
+`python -B -m daodan.core.registry_catalog` to refresh the Markdown from the shipped registry.
+Edit the [support guide](../technology-support.md) when language, build, control or device capabilities
+change. It describes what a user can do beyond identifying a technology.
 
 ## Refreshing the registry
 
