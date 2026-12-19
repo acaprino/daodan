@@ -20,7 +20,7 @@ Require the page's origins and embedders, the sources the server never sees (fra
 
 ## Causal checks
 
-- For each `message` handler check the exact origin allowlist and, where frames share an origin, the expected `event.source`, before the sensitive action; substring, prefix and regex matches on origin are leads. On the sending side follow sensitive data posted to `*` to an embedder that should not receive it.
+- For each `message` handler check the exact origin allowlist and, where frames share an origin, the expected `event.source`, before the sensitive action; substring, prefix and regex matches on origin are leads. On the sending side follow sensitive data posted to `*` to an embedder that should not receive it. In a browser extension apply the same to messages from pages and content scripts: the sender's URL and frame, and the origins allowed to connect.
 - For service workers resolve the final script URL, MIME type, origin and scope, and who can influence them or the imported scripts. Check that cached personalized responses carry account, tenant and authorization state in their key and are removed at logout and account switch.
 - Follow tokens, private responses, drafts and authorization decisions kept in `localStorage`, `sessionStorage`, IndexedDB, Cache Storage or extension storage to the other account or less-trusted same-origin component that can read them, and `storage` events or `BroadcastChannel` commands that a stale tab or another session can send.
 - Trace attacker-controlled keys into recursive merge or path assignment, and injected `id`/`name` attributes into globals the code trusts; require the gadget that turns the polluted or clobbered value into execution, navigation or an authorization change.

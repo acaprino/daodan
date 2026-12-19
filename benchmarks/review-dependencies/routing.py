@@ -11,6 +11,11 @@ CASES_BY_ROLE = {
     "identity-transition": "auth/oauth/callback.ts",
     "local-ipc": "ipc/channel.ts",
     "message-authority": "queues/consumer.ts",
+    "agent-harness": "agent-harness/approve.ts",
+    "execution-containment": "sandbox/launch.ts",
+    "control-parity": "middleware/auth.ts",
+    "secure-default": "config/defaults.ts",
+    "value-abuse": "checkout/total.ts",
 }
 
 
@@ -40,4 +45,5 @@ if __name__ == "__main__":
                 role = f"senior-review:{name}-auditor"
                 hits += role in members(unit, path, shape)
                 controls += sum(role in members(unit, p, shape) for p in ("tests/" + path, "src/value.ts"))
-            print(shape, unit, hits, "of 8, controls", controls, "of 16")
+            total = len(CASES_BY_ROLE)
+            print(shape, unit, hits, "of", total, "controls", controls, "of", 2 * total)

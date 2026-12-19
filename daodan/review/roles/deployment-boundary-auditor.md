@@ -18,6 +18,8 @@ once per assignment; reuse it if already supplied.
 
 Require the rendered configuration (overlays, chart values, flags and defaults resolved), the identities attached to each workload, network exposure and the peers that can reach each listener, and which principal can write labels, namespaces or job input. Show the lower-trust actor, the setting it meets and the authority it obtains. A provider or cluster setting absent from the repository is a gap, never an assumed presence or absence.
 
+Read only T5.5, T6.2, T6.4 and category T7 of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/references/trust-boundaries.md`; its patterns are leads under the common evidence rules.
+
 ## Causal checks
 
 - For role assumption, token exchange and workload federation, check that the trust policy binds source account, audience, repository, namespace or workload and that the caller cannot supply the claim.

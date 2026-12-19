@@ -52,7 +52,7 @@ class CatalogTest(unittest.TestCase):
     def test_catalog_matches_catalog_toml_and_feeds_review_roster(self):
         catalog = composition.load_catalog(PLUGIN_ROOT)
         entries = {row["id"]: row for row in catalog["entries"]}
-        self.assertEqual(len(entries), 78)
+        self.assertEqual(len(entries), 84)
         self.assertEqual(entries["senior-review:accessibility-auditor"]["members"],
                          ["senior-review:accessible-navigation-auditor", "senior-review:accessible-perception-auditor"])
         self.assertEqual(entries["senior-review:authorization-auditor"]["file"], "roles/authorization-auditor.md")
@@ -272,7 +272,7 @@ class CliTest(unittest.TestCase):
             cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
                                  cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
-            self.assertEqual(json.loads(cat.stdout)["entries"], 78)
+            self.assertEqual(json.loads(cat.stdout)["entries"], 84)
 
 
 CODE = "senior-review:code-auditor"
@@ -476,6 +476,14 @@ class CoverageBindTest(CoverageCase):
             self.assertEqual({path: cell["status"] for path, cell in cells.items()},
                              {"api/hooks.py": "open", "web/view.ts": "not-applicable"})
 
+    def test_rust_keeps_its_sources_and_cargo_files(self):
+        self.inventory([("core/src/lib.rs", "rust", 0), ("core/Cargo.toml", None, 0), ("core/build.py", "python", 0)],
+                       contents={"core/src/lib.rs": b"pub fn f() {}\n", "core/Cargo.toml": b"[package]\nname = \"core\"\n",
+                                 "core/build.py": b"print(1)\n"})
+        cells = self.cells(self.bind(["senior-review:rust-auditor"]), "senior-review:rust-auditor")
+        self.assertEqual({path: cell["status"] for path, cell in cells.items()},
+                         {"core/src/lib.rs": "open", "core/Cargo.toml": "open", "core/build.py": "not-applicable"})
+
     def test_reviewer_with_no_open_cell_has_no_job(self):
         self.inventory([("app/a.py", "python", 100), ("app/b.py", "python", 100)])
         prepared = self.bind([CODE, TYPESCRIPT])
@@ -504,7 +512,8 @@ class CoverageBindTest(CoverageCase):
                 "api/pyproject.toml": b'[project]\nname = "api"\n',
             },
         )
-        absent = [TYPESCRIPT, "senior-review:react-auditor", TAURI, "senior-review:stripe-auditor"]
+        absent = [TYPESCRIPT, "senior-review:react-auditor", TAURI, "senior-review:stripe-auditor",
+                  "senior-review:rust-auditor"]
         prepared = self.bind([*absent, "senior-review:python-auditor"])
         self.assertEqual({job["role"] for job in prepared["jobs"]}, {"senior-review:python-auditor"})
         for role in absent:
