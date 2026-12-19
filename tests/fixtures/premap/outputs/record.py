@@ -5,31 +5,33 @@ tests/modal_pytest.py's image locally):
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
-command runs, answers to `--version`. Not recorded here (`OWN`, with the recorder of its own where there is one): a
-tool whose program answers none (angular-workspace's script, go, maven, whose commands run `sh -c` and whose program
-is `mvn`), Gradle, whose runner runs a command again on the JDK its build asks for (`TOOLS`' `asks`), and one that runs
-on the C compiler, GNU Make or autotools of `container_runner.IMAGE`, which tests/modal_pytest.py's image lacks (cmake,
-meson, make, autotools-model). A case is a project of `projects.json`, whose recording is `<case>.json` beside this
-file, or a fixture of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with
-git), whose recording is its archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text
-alone (`modal_pytest.run`), so a corpus case is recorded where the checkout is mounted, in that image locally. The case
-is copied to `/work`, and the tool's commands are those the pre-map asks of it there (`premap.write`, the other tools
-answered as the tests replay the case: a case of `projects.json` from `recording.answers`, where a command asked before
-the tool's that it holds no answer to stops the script; a corpus archive from its runs, where a command it does not
-hold leaves its source `model_not_run`, as in tests/test_findings_premap.py). The run is the one Daodan's runner plans
-for them (`container_runner.prepared`, with the toolchains the pre-map states), set up as its preparation does: the
-recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in `IN`, the setup in
-`/work`, which installs through mise the toolchains the tool runs on (`TOOLS`' `runs_on`: one that needs a library of
-`container_runner.IMAGE` the tests' image lacks, as Node 26 needs libatomic, is a `toolchain_unavailable` gap of the
-first answer, the commands on the bundled Node), with, where the tool reads the project's Node packages (`TOOLS`'
-`restores`), the case's restore, refused where the sources before it refused it, and their lifecycle scripts after the
-commands of the preparation; each command runs in its folder in `/work` with the container's environment under its own.
-The network is the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the
-restore: a restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run,
-where it is a gap. The copy is the case's files as they are, not `container.copy_perimeter`'s, so its gaps (a link
-outside) and the placeholders of tracked .env files are not here. The tool's runs in the recording are replaced by
-these, where the old ones were, the first with the gaps the runner gives it (the plan's and `setup_gaps`), and its
-`versions` entry says they were made here, not by Daodan's engine, whose run the other entries may describe.
+command runs, answers to `--version`. Not recorded here (`OWN`, with the recorder of its own where there is one): a tool
+whose program answers none (angular-workspace's script and daodan-dockerfile, Daodan's own programs; go and zig, which
+answer `go version` and `zig version`; maven, whose commands run `sh -c` and whose program is `mvn`; profiles, whose
+commands run `sh -c`, kustomize and helm, which answer `version`), Gradle, whose runner runs a command again on the JDK
+its build asks for (`TOOLS`' `asks`), and one that runs on the C compiler, GNU Make or autotools of
+`container_runner.IMAGE`, which tests/modal_pytest.py's image lacks (cmake, meson, make, autotools-model). A case is a
+project of `projects.json`, whose recording is `<case>.json` beside this file, or a fixture of the corpus or a real
+project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its archive in
+`results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a corpus
+case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the tool's
+commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the tests replay the case:
+a case of `projects.json` from `recording.answers`, where a command asked before the tool's that it holds no answer to
+stops the script; a corpus archive from its runs, where a command it does not hold leaves its source `model_not_run`, as
+in tests/test_findings_premap.py). The run is the one Daodan's runner plans for them (`container_runner.prepared`, with
+the toolchains the pre-map states), set up as its preparation does: the recipes of the needs the commands name (Poetry),
+the tool's files and those the commands carry in `IN`, the setup in `/work`, which installs through mise the toolchains
+the tool runs on (`TOOLS`' `runs_on`: one that needs a library of `container_runner.IMAGE` the tests' image lacks, as
+Node 26 needs libatomic, is a `toolchain_unavailable` gap of the first answer, the commands on the bundled Node), with,
+where the tool reads the project's Node packages (`TOOLS`' `restores`), the case's restore, refused where the sources
+before it refused it, and their lifecycle scripts after the commands of the preparation; each command runs in its folder
+in `/work` with the container's environment under its own. The network is the container's, not Daodan's proxy, which
+opens only the registries, the tool's hosts and those of the restore: a restore that reaches another host (a `git+https`
+dependency) installs here what it would not in Daodan's run, where it is a gap. The copy is the case's files as they
+are, not `container.copy_perimeter`'s, so its gaps (a link outside) and the placeholders of tracked .env files are not
+here. The tool's runs in the recording are replaced by these, where the old ones were, the first with the gaps the
+runner gives it (the plan's and `setup_gaps`), and its `versions` entry says they were made here, not by Daodan's
+engine, whose run the other entries may describe.
 """
 from __future__ import annotations
 
@@ -52,8 +54,9 @@ from tests.fixtures.premap.recording import (  # noqa: E402
 
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 # the tools this script does not record (the module's docstring), with the recorder that records each, where one does
-OWN = {"angular-workspace": None, "go": None, "maven": "maven/record.py", "gradle": "versions/gradle/record.py",
-       "cmake": "cmake/record.py", "meson": "meson/record.py", "make": None, "autotools-model": None}
+OWN = {"angular-workspace": None, "daodan-dockerfile": None, "go": None, "zig": None, "maven": "maven/record.py",
+       "profiles": None, "gradle": "versions/gradle/record.py", "cmake": "cmake/record.py", "meson": "meson/record.py",
+       "make": None, "autotools-model": None}
 
 
 def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple, tuple]:
