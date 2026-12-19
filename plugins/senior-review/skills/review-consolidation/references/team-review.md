@@ -31,8 +31,8 @@ Run the single adversarial verifier at the bound roster's verification level. `-
    - `FALSE_POSITIVE` with concrete `file:line` evidence → discard (`filtered`).
    - `REAL` → survives as `verified` with the verifier's calibrated `severity_vote`.
    - `UNCERTAIN`, missing/invalid verdict, or `FALSE_POSITIVE`/`PREMISE_REFUTED` without `file:line` → survives as `contested` (fail-open), retaining the reviewer's original severity.
-5. Write `.team-review/98-verification.md`: one row per verified finding with verdict, `counterexample`, `premise_form`, calibrated severity, and flag (`verified` / `contested` / `filtered: premise-refuted` / `filtered`), plus trailing counts of `unverified (cost-guard)` and `unverified (rigor)`.
-6. Update `99-consolidated.md` to drop `filtered` findings, apply calibrated severities, and tag `contested`, `unverified (cost-guard)` and `unverified (rigor)` findings.
+5. Write `.team-review/98-verification.md`: one row per verified finding with verdict, `counterexample`, `blocker`, `premise_form`, calibrated severity, and flag (`verified` / `contested` / `filtered: premise-refuted` / `filtered`), plus trailing counts of `unverified (cost-guard)` and `unverified (rigor)`.
+6. Update `99-consolidated.md` to drop `filtered` findings, apply calibrated severities, and tag `contested` (with the verifier's `blocker`), `unverified (cost-guard)` and `unverified (rigor)` findings.
 7. Mark `phase_4b_verification` complete.
 
 ## Phase 4c: Completeness Critic

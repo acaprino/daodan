@@ -64,7 +64,7 @@ For each selected finding, dispatch **one** fresh `senior-review:isolated-worker
 - `UNCERTAIN`, missing/invalid verdict, or `FALSE_POSITIVE`/`PREMISE_REFUTED` without `file:line` → survives as `contested` (fail-open), keeping the reviewer's original severity.
 
 **After verification completes:**
-- Drop `filtered` findings; apply calibrated severities; tag `contested`, `unverified (cost-guard)` and `unverified (rigor)` findings.
+- Drop `filtered` findings; apply calibrated severities; tag `contested` (with the verifier's `blocker`), `unverified (cost-guard)` and `unverified (rigor)` findings.
 - Add to the report: `Verification: X of Y, Z false positives, W contested, V premise-refuted{cost_guard_note}`.
 
 ## Step 4c: Completeness Critic
