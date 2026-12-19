@@ -20,7 +20,8 @@
 // itself (`component`), compiler-rs gives only JSX. A namespaced tag (`<svg:rect>`) or a member (`<a.b>`) is no element here. A file
 // the Rust compiler reports an error for is given no events: its tree holds nodes made up to recover (measured: an element named `this`
 // at 0..0). Only a diagnostic of error severity is an error (Go: 1, Rust: 'error'); the fixture has produced no other, so the filter is
-// not covered by a recorded answer.
+// not covered by a recorded answer. Take the element from compiler-rs when it says `component` as the Go compiler does; record an
+// answer when a project gives a diagnostic of lower severity, so the filter is covered.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
