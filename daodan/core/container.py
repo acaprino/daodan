@@ -2881,8 +2881,7 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     lie beside the copy (`DOTENV_VALUES`) and the run keeps the check."""
     for item in commands:
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
-        in_copy = target == WORKDIR or target.startswith(WORKDIR + "/")
-        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not in_copy or (
+        if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside(target, WORKDIR) or (
                 item.get("phase", "execute") not in PHASES):
             raise ValueError(f"a command needs an argv, a folder inside the copy and a phase in {PHASES}: {item}")
     early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
