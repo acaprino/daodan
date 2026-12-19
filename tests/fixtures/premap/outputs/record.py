@@ -5,8 +5,9 @@ tests/modal_pytest.py's image locally):
         --fetch tests/fixtures/premap/outputs/rust_bin.json
 
 The tool is its name in `container_runner.TOOLS`, and its version what the program of that name, else the one its first
-command runs, answers to `--version`: a tool whose program answers none (angular-workspace's script, go) is not recorded
-here, nor Gradle, whose runner runs a command again on the JDK its build asks for (`TOOLS`' `asks`), nor one that runs
+command runs, answers to `--version`. Not recorded here (`OWN`, with the recorder of its own where there is one): a
+tool whose program answers none (angular-workspace's script, go, maven, whose commands run `sh -c` and whose program
+is `mvn`), Gradle, whose runner runs a command again on the JDK its build asks for (`TOOLS`' `asks`), and one that runs
 on the C compiler, GNU Make or autotools of `container_runner.IMAGE`, which tests/modal_pytest.py's image lacks (cmake,
 meson, make, autotools-model). A case is a project of `projects.json`, whose recording is `<case>.json` beside this
 file, or a fixture of the corpus or a real project of `examples/` (the commit its `source.json` names, fetched with
@@ -50,6 +51,9 @@ from tests.fixtures.premap.recording import (  # noqa: E402
     WORK, NotRecorded, answered, answers, require_container, run, unpack)
 
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
+# the tools this script does not record (the module's docstring), with the recorder that records each, where one does
+OWN = {"angular-workspace": None, "go": None, "maven": "maven/record.py", "gradle": "versions/gradle/record.py",
+       "cmake": "cmake/record.py", "meson": "meson/record.py", "make": None, "autotools-model": None}
 
 
 def _asked(tool: str, name: str, path: Path, record: dict) -> tuple[list[dict], tuple, tuple]:
@@ -106,11 +110,9 @@ def _case(name: str) -> tuple[Path, dict]:
 
 def main(tool: str, *cases: str) -> None:
     require_container("the tools' answers")
-    # Gradle's runner runs a command again on the JDK its build asks for; the others run on what
-    # `container_runner.IMAGE` carries (a C compiler, GNU Make, autotools), which tests/modal_pytest.py's image lacks
-    if container_runner.TOOLS[tool].get("asks") or tool in ("cmake", "meson", "make", "autotools-model"):
-        raise SystemExit(f"{tool} needs what this script does not set up: cmake/, meson/ and versions/gradle/ have "
-                         "recorders of their own")
+    if tool in OWN or container_runner.TOOLS[tool].get("asks"):
+        raise SystemExit(f"{tool} needs what this script does not set up: "
+                         + (f"{OWN[tool]} records it" if OWN.get(tool) else "no recorder records it"))
     for name in cases:
         path, record = _case(name)
         commands, refused, toolchains = _asked(tool, name, path, record)
