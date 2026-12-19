@@ -193,21 +193,19 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                 **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in needs["files"]}}
 
-    def start(packages: list[str]) -> dict:
-        return container.run_in_container(
-            project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
-            prepare=["sh", "-c", "\n".join([*pkgconfig.install(packages), prepare])], outputs=[OUT],
-            **preparation.resources(preparation.rust, project=project, least=MEMORY),
-            timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
-            engine=engine, inputs=inputs, tools=needs["tools"], keep_root=bool(packages),
-            registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
-                [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ()),
-                 *(pkgconfig.HOSTS if packages else ())])))
+    result = container.run_in_container(
+        project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
+        prepare=["sh", "-c", prepare], outputs=[OUT],
+        **preparation.resources(preparation.rust, project=project, least=MEMORY),
+        timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60),
+        engine=engine, inputs=inputs, tools=needs["tools"],
+        registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
+            [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
 
     def stopped() -> bool:  # a run's command exited with an error
         return any(_text(back / f"tests-{number}.code").split()[:1] not in ([], ["0"]) for number in range(len(runs)))
 
-    result, package_gaps = pkgconfig.runs(start, back, stopped)
+    package_gaps = pkgconfig.gaps(back) if result["state"] == "done" and stopped() else []
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": [], "facts": {}}

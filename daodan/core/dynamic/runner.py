@@ -1040,14 +1040,14 @@ def run_processes(
 
         said = None
 
-        def start(packages: list[str]) -> dict:
+        def start() -> dict:
             nonlocal said
             status.clear()
             with container.phase_reporting(progress, read_status=read_status), \
                     container.beside(all_services, beside_cfg.get("env") or {}, others["steps"]) as said:
                 return container.run_in_container(
                     project, ["sh", "-c", execute], image=preparation.IMAGE, out_dir=out_dir,
-                    prepare=["sh", "-c", "\n".join([*pkgconfig.install(packages), prepare])],
+                    prepare=["sh", "-c", prepare],
                     outputs=opts.get("outputs", [OUT]),
                     replay_execution=opts.get("replay_execution", True),
                     **({"after_execute": opts["after_execute"]} if opts.get("after_execute") else {}),
@@ -1059,7 +1059,7 @@ def run_processes(
                     prepare_timeout=3600,
                     engine=eng,
                     inputs=inputs,
-                    keep_root=keep_root or bool(packages),
+                    keep_root=keep_root,
                     dotenv_env=dotenv_env,
                     **({"file_env": file_env} if file_env else {}),
                     **({"before_start": before_start} if before_start else {}),
@@ -1076,7 +1076,6 @@ def run_processes(
                         *runtime.get("hosts", ()),
                         *(container.REGISTRIES if others["lines"] else ()),
                         *others["hosts"],
-                        *(pkgconfig.HOSTS if packages else ()),
                         *(host for _, manager in managers(run_plan) for host in preparation.RESTORES[manager]["hosts"]),
                     ])),
                 )
@@ -1089,7 +1088,8 @@ def run_processes(
                 test["state"] == "failed" for idx, one in enumerate(runnable_apps)
                 for test in module_runtime.results(log, one.get("_index", idx), one.get("verify", [])))
 
-        result, package_gaps = pkgconfig.runs(start, out_dir / Path(OUT).name, stopped)
+        result = start()
+        package_gaps = pkgconfig.gaps(out_dir / Path(OUT).name) if result["state"] == "done" and stopped() else []
         if result["state"] == "gap":
             return {
                 "state": "gap", "cause": result["cause"], "remedy": result["remedy"],

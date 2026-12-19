@@ -629,6 +629,15 @@ in the folder given to them.
   fail at another instruction in the full run (an empty `ARG` in a `FROM`, a `RUN`). No project loses a ready module
   (17 in both runs). The seconds of the 25 projects go from 12,292 to 11,678. The per-build cause of the four that remain
   is in the runs' artifacts and was not read here. **The check stays.**
+- **System packages of a build.** Runs `49009886229` at `f912ddaf` (without the install) and `49009921765` at
+  `e06c5313` (with the runs again, at most two), native, read from their `KIRI_CASE` lines. geolibre and hoppscotch
+  stop at the native phase's 1,800 s in both runs, czkawka only with the install (1,799 s without it): no log of
+  theirs is read. With the install the build gets past pkg-config in gpg-tui, halloy and spotify-player (now ready);
+  clash-verge-rev, codex-monitor, ecopaste, pake and yaak, all Tauri, still end with `system_package_unavailable`;
+  pot-desktop still fails its build, whose log is in the artifacts and was not read. That is 3 projects of 12, or 4
+  with pot-desktop, against the 8 the rule asks. Ready modules go from 4 to 5 and none is lost. The seconds of the 12
+  go from 7,630 to 10,808 (+42%), with czkawka cut at the limit. **The install does not stay** by the rule: the runs
+  again are removed, and the gap names the package from the table.
 
 ## Limits
 
