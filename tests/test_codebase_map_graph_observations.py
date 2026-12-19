@@ -164,3 +164,45 @@ def test_the_start_of_an_app_and_the_tests_are_two_runs_that_never_erase_each_ot
         assert ends == set() and "by_run" not in facts and facts["edges"] == 0  # no count of a run kept
         with pytest.raises(ValueError, match="unknown run"):
             code_graph.write_observed(snap, out, "python", [], {}, run="other")
+
+
+def test_a_proven_call_a_test_executed_keeps_its_link_and_gains_an_observed_one(tmp_path):
+    """Which statically proven calls a run executed reaches both map answers: the graph packet's call keeps its
+    proven target and lists the run's end in `observations`, the trace gives a second link `osservato` at the same
+    site, and the files whose calls no run executed are in the coverage the packet carries (`files.not_executed`).
+    A proven call in such a file has no observed end."""
+    root = tmp_path / "src"
+    root.mkdir()
+    (root / "main.py").write_text("from handlers import first\ndef main(): first()\n", encoding="utf-8")
+    (root / "other.py").write_text("from handlers import first\ndef other(): first()\n", encoding="utf-8")
+    (root / "handlers.py").write_text("def first(): pass\n", encoding="utf-8")
+    manifest = tmp_path / "run" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    with code_graph.Snapshot(manifest) as snap:
+        refs = {row[1]: row for row in snap.connection.execute(
+            "SELECT id,file,caller,l0,c0,target_id FROM sem_references WHERE kind='call'")}
+        ident, file, caller, line, col, target = refs["main.py"]
+        assert refs["other.py"][5] == target  # both calls are proven before any run
+        proven = dict(reference_id=ident, file=file, language="python", kind="call", l0=line, c0=col, caller=caller,
+                      verdict="project-callable", symbol=target, target_id=target, resolver="scip-python",
+                      confidence="confirmed", payload={"chain": []})
+        out = edge_store.default_edge_store(manifest)
+        binding = edge_store.store_binding(snap.store, manifest, snap.store.metadata["parser_fingerprint"], {
+            "python": {"engine": "scip-python", "state": "fresh",
+                       "coverage": edge_store.language_coverage(code_graph._sites(snap, "python"), [proven], [])}}, {})
+        edge_store.write_edge_store(out, [proven], binding, [])
+        executed = {**proven, "resolver": "rec@1", "confidence": edge_store.OBSERVED}
+        code_graph.write_observed(snap, out, "python", [executed], {
+            "resolver": "rec@1", "agree": 1, "files": {"executed": 1, "not_executed": ["other.py"]}})
+        packet = source_reader.graph_packet(snap.store, ["main.py", "other.py"], 1, 30)
+    calls = {call["file"]: call for call in packet["calls"]}
+    assert (calls["main.py"]["target_id"], calls["main.py"]["confidence"]) == (target, "confirmed")
+    assert calls["main.py"]["observations"] == [{"target_id": target, "confidence": "observed", "resolver": "rec@1"}]
+    assert calls["other.py"]["target_id"] == target and "observations" not in calls["other.py"]
+    seen = packet["edge_view"]["coverage"]["languages"]["python"][edge_store.OBSERVED]
+    assert seen["files"] == {"executed": 1, "not_executed": ["other.py"]}
+    links = flows.link_facts(manifest, [])
+    assert {(edge["origin"], edge.get("confidence"), edge["site"])
+            for edge in flows.trace(links, "main.py::main", "from")["edges"]} == {
+        ("diretto", None, "main.py:2"), ("osservato", "observed", "main.py:2")}
+    assert [edge["origin"] for edge in flows.trace(links, "other.py::other", "from")["edges"]] == ["diretto"]
