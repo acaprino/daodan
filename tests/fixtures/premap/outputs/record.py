@@ -10,18 +10,18 @@ here. A case is a project of `projects.json`, whose recording is `<case>.json` b
 corpus or a real project of `examples/` (the commit its `source.json` names, fetched with git), whose recording is its
 archive in `results/premap-runs/`, written again compressed: `--fetch` brings back text alone (`modal_pytest.run`), so a
 corpus case is recorded where the checkout is mounted, in that image locally. The case is copied to `/work`, and the
-tool's commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the recording holds
-them: the units and the refusals of the sources before it). The run is the one Daodan's runner plans for them
-(`container_runner.prepared`), set up as its preparation does: the recipes of the needs the commands name (Poetry), the
-tool's files and those the commands carry in `IN`, the setup in `/work` with, where the tool reads the project's Node
-packages (`TOOLS`' `restores`), the case's restore, refused where the sources before it refused it, and their lifecycle
-scripts after the commands of the preparation; each command runs in its folder in `/work` with the container's
-environment under its own. The network is the container's, not Daodan's proxy, which opens only the registries, the
-tool's hosts and those of the restore: a restore that reaches another host (a `git+https` dependency) installs here what
-it would not in Daodan's run, where it is a gap. The project's toolchains are not installed. The tool's runs in the
-recording are replaced by these, where the old ones were, the first with the gaps the runner gives it
-(`container_runner.prepared`, `setup_gaps`), and its `versions` entry says they were made here, not by Daodan's engine,
-whose run the other entries may describe.
+tool's commands are those the pre-map asks of it there (`premap.write`, the other tools answered as the tests replay the
+case: its recording, with TypeScript's where `tsc/record.py` recorded it; a command of theirs it holds no answer to
+stops the script). The run is the one Daodan's runner plans for them (`container_runner.prepared`), set up as its
+preparation does: the recipes of the needs the commands name (Poetry), the tool's files and those the commands carry in
+`IN`, the setup in `/work` with, where the tool reads the project's Node packages (`TOOLS`' `restores`), the case's
+restore, refused where the sources before it refused it, and their lifecycle scripts after the commands of the
+preparation; each command runs in its folder in `/work` with the container's environment under its own. The network is
+the container's, not Daodan's proxy, which opens only the registries, the tool's hosts and those of the restore: a
+restore that reaches another host (a `git+https` dependency) installs here what it would not in Daodan's run, where it
+is a gap. The project's toolchains are not installed. The tool's runs in the recording are replaced by these, where the
+old ones were, the first with the gaps the runner gives it (`container_runner.prepared`, `setup_gaps`), and its
+`versions` entry says they were made here, not by Daodan's engine, whose run the other entries may describe.
 """
 from __future__ import annotations
 
@@ -45,21 +45,30 @@ WORK = Path("/work")
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 
 
-def _asked(tool: str, record: dict) -> tuple[list[dict], tuple]:
+def _asked(tool: str, name: str, record: dict) -> tuple[list[dict], tuple]:
     """The tool's commands as the pre-map asks them of the case in `WORK`, and the `yarn.lock` entries the sources
-    before it refused (`premap.derive`); the other tools answer as `record` holds them."""
-    held = {json.dumps(run["command"], sort_keys=True): run["result"] for run in record["runs"]}
-    asked = []
+    before it refused (`premap.derive`); the other tools answer as the tests replay the case (`record` and
+    `tsc/<case>.json`)."""
+    runs = list(record["runs"])
+    typescript = HERE.parent / "tsc" / f"{name}.json"
+    if typescript.is_file():
+        runs += json.loads(typescript.read_text(encoding="utf-8"))["runs"]
+    held = {json.dumps(run["command"], sort_keys=True): run["result"] for run in runs}
+    asked, missing = [], []
 
     def run(commands: list[dict], refused=()) -> list[dict]:
-        if commands[0]["tool"] != tool:
-            return [held[json.dumps(command, sort_keys=True)] for command in commands]
-        asked.append((commands, refused))
-        raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
+        if commands[0]["tool"] == tool:
+            asked.append((commands, refused))
+            raise LookupError("recorded after the pre-map")  # the tool's source fails: what it reads is not needed here
+        keys = [json.dumps(command, sort_keys=True) for command in commands]
+        missing.extend(f"{c['tool']} in {c['cwd']}" for c, key in zip(commands, keys) if key not in held)
+        return [held[key] for key in keys]
     with tempfile.TemporaryDirectory() as out:
         manifest = Path(out) / "manifest.sqlite"
         snapshot.read_project(WORK, manifest)
         premap.write(manifest, runner=run)
+    if missing:  # the source failed, and the tool would be asked under a pre-map no test replays
+        raise SystemExit(f"{name}: the recording holds no answer to {sorted(set(missing))}")
     [(commands, refused)] = asked
     return commands, refused
 
@@ -115,7 +124,7 @@ def main(tool: str, *cases: str) -> None:
     require_container("the tools' answers")
     for name in cases:
         path, record = _case(name)
-        commands, refused = _asked(tool, record)
+        commands, refused = _asked(tool, name, record)
         carried, ran, files, _, gaps, tools, shared = container_runner.prepared(WORK, commands, refused=refused)
         said = _unpack(files, carried, tools)
         setup = _run(ran[0])
