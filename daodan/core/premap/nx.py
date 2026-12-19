@@ -5,10 +5,11 @@ plugin-inferred and declared targets, configurations, target `dependsOn`, inter-
 and serve/build/test targets (a `test` with `dependsOn`, or of a project no earlier source states a test for:
 npm-tests reads its `test` script, and a target with no dependency runs once, through it). Where Nx's answer is that a
 target with `dependsOn` runs the project's `test` script (`nx:run-script`, `script: test`), it runs in its place, and
-the script is a `tests_run_elsewhere` gap: step 7 does not run it. A target of its own executor runs beside it. A root
-script that runs `nx run-many` or `nx affected` stays npm-tests' runner `npm`, run as written: the projects its flags
-select are Nx's answer to that command (`--graph`), which no source asks for. Declaration lines come from
-`project.json` or `package.json` via `command_nodes.json_lines`; inferred targets have `line: None`.
+the script is a `tests_run_elsewhere` gap: step 7 does not run it unless it starts Playwright or Bun
+(`dynamic/javascript.PREPARED`). A target of its own executor runs beside it. A root script that runs `nx run-many` or
+`nx affected` stays npm-tests' runner `npm`, run as written: the projects its flags select are Nx's answer to that
+command (`--graph`), which no source asks for. Declaration lines come from `project.json` or `package.json` via
+`command_nodes.json_lines`; inferred targets have `line: None`.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from daodan.core import preparation
 from daodan.core.premap import command_nodes
 
 
-NAME, VERSION, RANK = "nx", "daodan/premap/v4", "model"
+NAME, VERSION, RANK = "nx", "daodan/premap/v5", "model"
 COMMAND_NODES = True
 SCRIPT = "nx_model.mjs"
 WORKSPACE = "nx.json"
@@ -145,8 +146,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if (script := f"{pkg_rel}#scripts.test") in scripts and test.get("dependsOn") and runs_script:
                     gaps.append({"kind": "tests_run_elsewhere", "path": script,
                                  "detail": f"{script}: Nx runs project {name}'s tests with `npx --no nx run "
-                                           f"{name}:test`, after the targets it depends on, in place of the script, "
-                                           "which does not run on its own"})
+                                           f"{name}:test`, after the targets it depends on; step 7 does not run the "
+                                           "script again unless it starts Playwright or Bun"})
         workspaces.append({"root": workspace, "tool": NAME, "members": sorted(set(members))})
     facts = {k: v for k, v in (("units", units), ("workspace", workspaces), ("starts", starts), ("builds", builds),
                                ("tests", tests), ("command_files", list(listings.values()))) if v}

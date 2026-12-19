@@ -73,7 +73,7 @@ NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" sh -c 'CI=true ex
 
 ## Code
 
-- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v3`) and
+- [`daodan/core/premap/nx.py`](../../../daodan/core/premap/nx.py) (`nx@daodan/premap/v5`) and
   [`nx_model.mjs`](../../../daodan/core/premap/nx_model.mjs).
 - [`daodan/core/build_units.py`](../../../daodan/core/build_units.py): `_nx_project`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["nx"]`.

@@ -86,6 +86,8 @@ def test_nx_read_emits_workspace_units_starts_builds_tests_and_lines(tmp_path):
         payload["projects"][0]["targets"]["test"] = target
         found = premap.nx.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(payload), "stderr": ""}])
         assert found["facts"]["tests"] == facts["tests"]
+        assert all(gap["detail"].endswith("; step 7 does not run the script again unless it starts Playwright or Bun")
+                   for gap in found["gaps"])
         record = {"units": [{"root": "apps/web", "kind": "npm-package"}], "gaps": found["gaps"],
                   "tests": [*ctx.stated["tests"], *found["facts"]["tests"]]}
         runs = [(run["root"], run["runner"]) for run in dynamic_js.plan(record, [], None)["runs"]]

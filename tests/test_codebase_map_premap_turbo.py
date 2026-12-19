@@ -134,6 +134,11 @@ def test_turbo_read_emits_command_files_builds_starts_and_tests():
                              "args": []}]}
     again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(dry_payload), "stderr": ""}])
     assert again["facts"]["tests"] == facts["tests"]
+    assert again["gaps"] == [{"kind": "tests_run_elsewhere", "path": "apps/api/package.json#scripts.test",
+                              "detail": "apps/api/package.json#scripts.test: Turborepo runs it as @acme/api#test with "
+                                        "`npx --no turbo run @acme/api#test`, after the tasks it depends on "
+                                        "(@acme/api#build); step 7 does not run the script again unless it starts "
+                                        "Playwright or Bun"}]
     alone = {"tasks": [{**task, "dependencies": []} if task["task"] == "test" else task for task in dry_payload["tasks"]]}
     again = turbo.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(alone), "stderr": ""}])
     assert "tests" not in again["facts"] and again["facts"]["builds"] == facts["builds"]

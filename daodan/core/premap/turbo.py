@@ -14,8 +14,8 @@ Turborepo run with no pass-through arguments (as npm-tests reads it, with no `pr
 - a `tests_run_elsewhere` gap for each stated command whose suites those runs run: a package's `test` script its
   `turbo-run` runs, and a root script whose only command is a Turborepo run, where Turborepo's answer to that command
   lists only `test` tasks the dry run lists, each with a run of its own, and the tasks they depend on. Step 7 does not
-  run it again (`dynamic/javascript.py`). A root script that runs anything beside them, or passes arguments to the
-  tasks (`--`), runs as written.
+  run it again unless it starts Playwright or Bun (`dynamic/javascript.PREPARED`). A root script that runs anything
+  beside them, or passes arguments to the tasks (`--`), runs as written.
 """
 from __future__ import annotations
 
@@ -222,8 +222,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if script in stated:
                     gaps.append({"kind": "tests_run_elsewhere", "path": script,
                                  "detail": f"{script}: Turborepo runs it as {task_id} with `npx --no turbo run "
-                                           f"{task_id}`, after the tasks it depends on ({', '.join(deps)}), in place "
-                                           "of the script, which does not run on its own"})
+                                           f"{task_id}`, after the tasks it depends on ({', '.join(deps)}); step 7 "
+                                           "does not run the script again unless it starts Playwright or Bun"})
 
     # a root script that runs only test tasks with a run of their own, and what they depend on, would repeat them; one
     # that runs more keeps its run, or what it runs beside them would run nowhere
