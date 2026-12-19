@@ -255,6 +255,21 @@ Trials 8, 9 and 14 do not compare the configurations: the review chose its roles
 with prior art in 8 and 14), and the number of findings follows the roles more than the grouping. A comparison needs
 the roles held the same, or enough runs for their choice to even out.
 
+### `ethel-app-core`
+
+The first case with known defects: four confirmed, in `backend/app-core/src` (77 files), with `code-auditor` as its
+one reviewer. Both trials ran on 19 December 2026 with `--sessions-here` from a Claude Code cloud session, on that
+session's Sonnet 5.5 and the pinned Claude Code. No judge wrote `matches.json`: the count of known defects is a
+reading of each finding's title, file and trigger against the case, the suppressed findings included.
+
+| Trial | What happened | Cost |
+| --- | --- | --- |
+| 1 | `source-only`, Daodan `a0b36e8e`. Static analysis in the VM with no failed step, map complete in 28 minutes, review in 8: 11 jobs of `code-auditor` on `isolated-worker`, as the case names (`not_as_claimed` empty). 12 findings (5 Medium, 7 Low) of 29 raised. None is one of the four known defects, nor is any of the 17 suppressed. `run.json` was written `invalid`, because the map server was still `pending` in the map session's first event; the session then called its tools 19 times, and the state was computed again from the saved streams with the rule of `2277e81d` (`run.as-written.json` is the file as written) | 16.61 dollars at list price (map 8.39, review 8.22), on the session's plan |
+| 2 | `map-queries`, Daodan `2277e81d`: `invalid`, «the bind bound no map». Map complete in 27 minutes (17 nodes, 5 flows verified). At the freshness gate the review passed the manifest's path, which `snapshot resolve` prints, as the target of `snapshot diff`; the change set came back `full`, `composition bind` refused the map as not fresh, and the review bound `map` null: 11 jobs on `isolated-worker`, as `source-only` would. 13 findings (4 Medium, 9 Low), none of the four known defects; 7 of them are findings of trial 1 | 14.25 dollars at list price (map 8.04, review 6.20), on the session's plan |
+
+The two trials are two runs without the map: neither found a known defect, and they share 7 of their 12 and 13
+findings. They say nothing yet of what the map adds.
+
 ## Limits
 
 - The model is Claude through Claude Code, not the internal gateway: the owner's choice for this benchmark
